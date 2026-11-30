@@ -1,10 +1,11 @@
 /**
  * 03 · 城塞（立体の箱庭・分解アクソメ図）
  * 3 つの階（B1 地下墓所・1F 城下・2F 城壁）を、建築の分解アクソメ図のように上下に離して重ねる。
- * 階と階は、階段・梯子・飛び降り・昇降機の縦の線でつながる。
- * 流れ（死にゲーの「輪」）：篝火 → 隣の扉は向こう側から閂 → 階段で城壁へ → 塔の弓兵に狙われながら城壁を進む
- *      → 塔から 1F へ飛び降りる（戻れない）→ 梯子で地下墓所へ → 天井から落ちてくる敵 → 霧の門の先のボス
- *      → 昇降機で 1F の閂の小部屋へ → 閂を外す → 篝火に戻る（近道で輪がつながる）
+ * 階と階は、階段・梯子・飛び降りの縦の線でつながる。
+ * 流れ（前へ進む一本道。寄り道の部屋はたくさんあるが、戻らない）：灯籠の間（出発）→ 階段で城壁へ
+ *      → 塔の弓兵に狙われながら城壁を進む → 塔から 1F の門楼へ飛び降りる（戻れない）→ 梯子で地下墓所へ
+ *      → 天井から落ちてくる敵 → 封印の扉の先の大広間でボス（終点）
+ * 兵舎・鐘楼・西の小塔・地下水路・骸骨の間・武器庫・地下礼拝堂は本筋から外れた寄り道（未踏のまま残る）。
  * 各階の中は方眼の最短路で歩くので、壁を通り抜けない。
  */
 import { ACCENT, G, INK, Kit, clamp01, easeInOut, gridPath, inR, lerp, noteAlpha, pal, polyLength, rng, type Pt, type R4, type Scene } from './kit';
@@ -15,7 +16,7 @@ const A = 0.9; // 横の傾き
 const B = 0.34; // 奥行きのつぶれ
 const HZ = 8.5; // 階の間隔（マス）
 const WH = 0.9; // 壁の高さ（マス）
-type LEl = { kind: 'room' | 'corr' | 'door'; r: R4; name?: string; door?: 'normal' | 'oneway' | 'fog' };
+type LEl = { kind: 'room' | 'corr' | 'door'; r: R4; name?: string; door?: 'normal' | 'oneway' | 'seal' };
 type Layer = { label: string; name: string; els: LEl[] };
 const LAYERS: Layer[] = [
   {
@@ -24,10 +25,10 @@ const LAYERS: Layer[] = [
     els: [
       { kind: 'room', r: [24, 0, 6, 6], name: '納骨堂' },
       { kind: 'corr', r: [26, 6, 2, 5] },
-      { kind: 'door', r: [26, 11, 2, 1], door: 'fog' },
+      { kind: 'door', r: [26, 11, 2, 1], door: 'seal' },
       { kind: 'room', r: [10, 12, 20, 4], name: '墓所の大広間' },
       { kind: 'corr', r: [5, 13, 5, 2] },
-      { kind: 'room', r: [0, 8, 5, 8], name: '昇降機の底' },
+      { kind: 'room', r: [0, 8, 5, 8], name: '地下礼拝堂' },
       { kind: 'room', r: [17, 7, 6, 4], name: '骸骨の間' },
       { kind: 'door', r: [19, 6, 1, 1], door: 'normal' },
       { kind: 'corr', r: [10, 4, 13, 2], name: '地下水路' },
@@ -38,8 +39,8 @@ const LAYERS: Layer[] = [
     label: '1F',
     name: '城下',
     els: [
-      { kind: 'room', r: [0, 11, 6, 5], name: '篝火の間' },
-      { kind: 'door', r: [1, 10, 2, 1], door: 'oneway' },
+      { kind: 'room', r: [0, 11, 6, 5], name: '灯籠の間' },
+      { kind: 'door', r: [1, 10, 2, 1], door: 'normal' },
       { kind: 'room', r: [0, 6, 4, 4], name: '閂の小部屋' },
       { kind: 'door', r: [1, 5, 1, 1], door: 'normal' },
       { kind: 'room', r: [0, 1, 5, 4], name: '兵舎' },
@@ -72,23 +73,18 @@ const VERTS: { kind: VKind; x: number; y: number; z0: number; z1: number; label:
   { kind: 'stairs', x: 4, y: 13, z0: 1, z1: 2, label: '階段' },
   { kind: 'drop', x: 27, y: 3, z0: 1, z1: 2, label: '飛び降り（一方通行）' },
   { kind: 'ladder', x: 28, y: 1, z0: 0, z1: 1, label: '梯子' },
-  { kind: 'lift', x: 1, y: 8, z0: 0, z1: 1, label: '昇降機' },
 ];
 type Way = { z: number; x: number; y: number; ev?: string; note?: string; pause?: number; to?: { z: number; kind: VKind } };
 const ROUTE: Way[] = [
   { z: 1, x: 2, y: 13 },
-  { z: 1, x: 2, y: 11, ev: 'gatecheck', note: '開かない — 向こう側から閂', pause: 0.9 },
   { z: 1, x: 4, y: 13, ev: 'up', note: '階段で城壁へ', pause: 0.1, to: { z: 2, kind: 'stairs' } },
   { z: 2, x: 6, y: 2, ev: 'archer', note: '塔の弓兵に狙われる — 胸壁に隠れて進む', pause: 0.4 },
   { z: 2, x: 25, y: 2, ev: 'archerdown', note: '塔の弓兵を倒す', pause: 0.8 },
   { z: 2, x: 27, y: 3, ev: 'drop', note: '飛び降りる — 戻れない一方通行', pause: 0.3, to: { z: 1, kind: 'drop' } },
   { z: 1, x: 28, y: 1, ev: 'ladder', note: '梯子で地下墓所へ', pause: 0.1, to: { z: 0, kind: 'ladder' } },
   { z: 0, x: 26, y: 8, ev: 'ambush', note: '天井から敵が落ちてくる → 返り討ち', pause: 1.0 },
-  { z: 0, x: 26, y: 11, ev: 'fog', note: '霧の門 — この先にボス', pause: 0.9 },
-  { z: 0, x: 21, y: 14, ev: 'boss', note: '墓所の主を撃破', pause: 1.8 },
-  { z: 0, x: 1, y: 8, ev: 'lift', note: '昇降機で上へ', pause: 0.1, to: { z: 1, kind: 'lift' } },
-  { z: 1, x: 1, y: 9, ev: 'shortcut', note: '閂を外す — 篝火への近道が開く', pause: 1.0 },
-  { z: 1, x: 2, y: 13, ev: 'loop', note: '篝火に戻る — 輪がつながった', pause: 2.4 },
+  { z: 0, x: 26, y: 11, ev: 'fog', note: '封印の扉 — この先にボス', pause: 0.9 },
+  { z: 0, x: 21, y: 14, ev: 'boss', note: '墓所の主を撃破 — 奥への道が開く', pause: 2.6 },
 ];
 const SPEED = 10;
 const V_DUR: Record<VKind, number> = { stairs: 0.8, drop: 0.45, ladder: 0.9, lift: 1.5 };
@@ -141,7 +137,7 @@ export const legacy = (k: Kit): Scene => {
   const notes: { t: number; text: string; hold: number }[] = [];
   const evAt: Record<string, number> = {};
   const ev = (name: string) => evAt[name] ?? Infinity;
-  notes.push({ t, text: '篝火 · 休息（ここが拠点）', hold: 1.6 });
+  notes.push({ t, text: '灯籠 · 休息地点（出発）', hold: 1.6 });
   evAt.bonfire = t;
   t += 1.2;
   samples.push({ t, x: samples[0].x, y: samples[0].y, z: samples[0].z });
@@ -313,22 +309,28 @@ export const legacy = (k: Kit): Scene => {
           ctx.stroke();
           k.iconLock((m1.x + m2.x) / 2 - 14, (m1.y + m2.y) / 2 - 2, a * (1 - o));
         }
-      } else if (e.door === 'fog') {
+      } else if (e.door === 'seal') {
+        // 封印の扉：扉の線と、中央の封印の印（ボスを倒すと消える）
         const gone = clamp01((tt - ev('boss')) / 0.8);
         if (gone < 1) {
-          const wall = rectAt([x, y + 0.45, w, 0.1], z);
-          ctx.fillStyle = ACCENT(0.14 * a * (1 - gone));
-          ctx.fill(rectAt(e.r, z));
-          ctx.strokeStyle = ACCENT(0.7 * a * (1 - gone));
-          ctx.lineWidth = 1;
+          const al = a * (1 - gone);
           ctx.beginPath();
-          for (let s = 0; s <= 6; s++) {
-            const p = P(x + (w * s) / 6, y + 0.5, z, 0.25 + Math.sin(g * 4 + s) * 0.15);
-            if (s) ctx.lineTo(p.x, p.y);
-            else ctx.moveTo(p.x, p.y);
-          }
+          ctx.moveTo(m1.x, m1.y);
+          ctx.lineTo(m2.x, m2.y);
+          ctx.strokeStyle = ACCENT(0.85 * al);
+          ctx.lineWidth = 2.5;
           ctx.stroke();
-          void wall;
+          const c = P(x + w / 2, y + 0.5, z, 0.5);
+          const pulse = 0.5 + 0.5 * Math.sin(g * 2.4);
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 6 + pulse, 0, Math.PI * 2);
+          ctx.moveTo(c.x - 3.5, c.y - 3.5);
+          ctx.lineTo(c.x + 3.5, c.y + 3.5);
+          ctx.moveTo(c.x + 3.5, c.y - 3.5);
+          ctx.lineTo(c.x - 3.5, c.y + 3.5);
+          ctx.strokeStyle = ACCENT(0.8 * al);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
         }
       } else {
         ctx.beginPath();
@@ -398,9 +400,9 @@ export const legacy = (k: Kit): Scene => {
   };
 
   const drawActors = (tt: number, g: number) => {
-    // 篝火
+    // 灯籠（休息地点）
     const bf = P(2.5, 13.5, 1);
-    k.iconFire(bf.x + 16, bf.y - 6, clamp01((tt - elAt[1][0]) / 0.4), tt >= ev('bonfire'), g);
+    k.iconLantern(bf.x + 16, bf.y - 6, clamp01((tt - elAt[1][0]) / 0.4), tt >= ev('bonfire'), g);
     // 塔の弓兵：主人公が城壁の通路にいる間、矢を放つ
     const ar = P(ARCHER.x, ARCHER.y, 2);
     const downAt = ev('archerdown') + 0.1;
@@ -500,18 +502,14 @@ export const legacy = (k: Kit): Scene => {
       }],
       ['階段 ／ 梯子', (x, y) => k.swatchLine(x, y, INK(0.5), 1, [1, 3])],
       ['飛び降り（一方通行）', (x, y) => k.swatchLine(x, y, ACCENT(0.8), 1, [3, 3])],
-      ['昇降機', (x, y) => {
-        ctx.strokeStyle = ACCENT(0.8);
-        ctx.strokeRect(x - 7, y - 4, 14, 8);
-      }],
-      ['閂の扉（片側から開く）', (x, y) => k.swatchLine(x, y, ACCENT(0.9), 3)],
-      ['霧の門', (x, y) => k.swatchBox(x, y, ACCENT(0.2), ACCENT(0.7))],
-      ['篝火', (x, y) => k.iconFire(x, y, 1, true, 0)],
+      ['封印の扉（ボスの前）', (x, y) => k.swatchLine(x, y, ACCENT(0.9), 2.5)],
+      ['灯籠（休息地点）', (x, y) => k.iconLantern(x, y + 1, 1, true, 0)],
+      ['寄り道の部屋（未踏）', (x, y) => k.swatchBox(x, y, null, INK(0.3))],
       ['プレイヤーの動線', (x, y) => k.swatchLine(x, y, ACCENT(0.75), 1.5, [3, 4])],
     ]);
-    const phase = tt < playStart ? '分解アクソメ図' : tt < ev('shortcut') ? '攻略' : '近道で輪がつながった';
+    const phase = tt < playStart ? '分解アクソメ図' : tt < ev('boss') ? '攻略' : 'ボス撃破 · 先へ';
     const zLabel = pl ? LAYERS[Math.round(pl.pos.z)].label : '—';
-    k.titleBlock(`STRONGHOLD — ${zLabel}`, phase, 'LEGACY DUNGEON', `${LAYERS.length} LEVELS · LOOP & SHORTCUT`);
+    k.titleBlock(`STRONGHOLD — ${zLabel}`, phase, 'STRONGHOLD', `${LAYERS.length} LEVELS · ONE-WAY DESCENT`);
   };
 
   return { end, still: playStart - 0.01, render };

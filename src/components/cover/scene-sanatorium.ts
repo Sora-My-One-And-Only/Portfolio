@@ -2,10 +2,10 @@
  * 01 · 療養院（屋内の箱庭・見下ろしの平面図・3 フロア）
  * 吹き抜けの中央ホール（ロゴの位置）を回廊が囲む、警察署や療養院のような屋内の箱庭。
  * B1・1F・2F の 3 枚の図面がページとして重なり、階を移るとページがめくれる。下の階の部屋は点線で透ける。
- * 鍵と扉：東病棟は病棟の鍵（B1 霊安室）、院長室は太陽と月の 2 つの紋章（1F 資料室・2F 東病棟）。
+ * 鍵と扉：東病棟は病棟の鍵（B1 霊安室）、院長室の電子錠は 2 本のヒューズ（1F 資料室・2F 東病棟）で開く。
  * 部屋は「未探索・アイテムあり・探索済み（✓）」で塗り分ける。
  * 敵：1F 回廊の徘徊者は足音で気づいて追い、西階段の扉の外で待ち伏せる。B1 の見張りは視界を回している。
- * 最後は配膳リフトで 1F に下り、玄関ホールへ戻って輪がつながる。
+ * 最後は院長室の奥の非常階段から屋上へ抜けて終わる（入口には戻らない）。
  */
 import { ACCENT, INK, Kit, clamp01, distUntil, easeInOut, easeOut, gridPath, inR, noteAlpha, pal, partOf, pointAt, polyLength, type Pt, type R4, type Scene } from './kit';
 
@@ -18,7 +18,7 @@ type Tag = 'start' | 'save' | 'boss' | 'secret';
 type El = { kind: ElKind; r: R4; name?: string; tag?: Tag; door?: DoorKind; dir?: 'h' | 'v' };
 type Stairs = { r: R4; to: number; dir: 'up' | 'down' };
 type Lift = { r: R4; to: number };
-type Item = { x: number; y: number; kind: 'key' | 'sun' | 'moon'; ev: string };
+type Item = { x: number; y: number; kind: 'key' | 'fuse'; ev: string };
 type Floor = { label: string; els: El[]; stairs: Stairs[]; lifts: Lift[]; items: Item[]; gallery?: boolean };
 
 const RING: El[] = [
@@ -65,8 +65,8 @@ const FLOORS: Floor[] = [
       { r: [3, 17, 3, 3], to: 0, dir: 'down' },
       { r: [40, 13, 3, 3], to: 2, dir: 'up' },
     ],
-    lifts: [{ r: [3, 9, 2, 2], to: 2 }],
-    items: [{ x: 23, y: 1, kind: 'sun', ev: 'sun' }],
+    lifts: [],
+    items: [{ x: 23, y: 1, kind: 'fuse', ev: 'fuseA' }],
   },
   {
     label: '2F',
@@ -80,16 +80,19 @@ const FLOORS: Floor[] = [
       { kind: 'door', r: [10, 6, 1, 1], door: 'boss', dir: 'v' },
       { kind: 'room', r: [2, 1, 8, 11], name: '院長室', tag: 'boss' },
     ],
-    stairs: [{ r: [40, 13, 3, 3], to: 1, dir: 'down' }],
-    lifts: [{ r: [3, 9, 2, 2], to: 1 }],
-    items: [{ x: 39, y: 17, kind: 'moon', ev: 'moon' }],
+    stairs: [
+      { r: [40, 13, 3, 3], to: 1, dir: 'down' },
+      { r: [2, 1, 2, 3], to: -1, dir: 'up' },
+    ],
+    lifts: [],
+    items: [{ x: 39, y: 17, kind: 'fuse', ev: 'fuseB' }],
   },
 ];
 type Way = { f: number; x: number; y: number; event?: string; note?: string; pause?: number; sneak?: boolean; to?: { f: number; x: number; y: number } };
 const ROUTE: Way[] = [
   { f: 1, x: 22, y: 25 },
   { f: 1, x: 34, y: 15, event: 'locked', note: '鍵がかかっている（病棟の鍵が必要）', pause: 1.0 },
-  { f: 1, x: 23, y: 1, event: 'sun', note: '太陽の紋章を入手', pause: 1.0 },
+  { f: 1, x: 23, y: 1, event: 'fuseA', note: '資料室で予備のヒューズを入手', pause: 1.0 },
   { f: 1, x: 4, y: 18, event: 'stairs', note: '西階段に逃げ込み B1 へ', pause: 0.3, to: { f: 0, x: 4, y: 18 } },
   { f: 0, x: 4, y: 23, event: 'wait', note: '見張りが向こうを向くまで待つ', pause: 1.2 },
   { f: 0, x: 24, y: 24, event: 'key', note: '霊安室で病棟の鍵を入手', pause: 0.9, sneak: true },
@@ -97,12 +100,11 @@ const ROUTE: Way[] = [
   { f: 1, x: 11, y: 18, event: 'fight', note: '扉の外で待ち伏せていた患者を撃退', pause: 0.9 },
   { f: 1, x: 34, y: 15, event: 'unlock', note: '病棟の鍵で東病棟を開ける', pause: 0.9 },
   { f: 1, x: 41, y: 14, event: 'stairs', note: '病棟の階段で 2F へ', pause: 0.3, to: { f: 2, x: 41, y: 14 } },
-  { f: 2, x: 39, y: 17, event: 'moon', note: '月の紋章を入手', pause: 0.9 },
+  { f: 2, x: 39, y: 17, event: 'fuseB', note: '東病棟でヒューズを入手', pause: 0.9 },
   { f: 2, x: 39, y: 4, event: 'save', note: 'セーブ · 安全な部屋', pause: 0.9 },
-  { f: 2, x: 11, y: 6, event: 'bossdoor', note: '2 つの紋章をはめる → 院長室が開く', pause: 1.2 },
-  { f: 2, x: 5, y: 5, event: 'clear', note: 'ボス撃破', pause: 1.1 },
-  { f: 2, x: 3, y: 9, event: 'lift', note: '配膳リフトで 1F の診察室へ', pause: 0.3, to: { f: 1, x: 3, y: 9 } },
-  { f: 1, x: 22, y: 25, event: 'loop', note: '玄関ホールへ — 近道で輪がつながる', pause: 2.2 },
+  { f: 2, x: 11, y: 6, event: 'bossdoor', note: 'ヒューズを 2 本はめる → 院長室の電子錠が開く', pause: 1.2 },
+  { f: 2, x: 5, y: 6, event: 'clear', note: 'ボス撃破', pause: 1.1 },
+  { f: 2, x: 3, y: 2, event: 'escape', note: '奥の非常階段から屋上へ — 脱出', pause: 2.4 },
 ];
 const SENTRY = { x: 12.5, y: 25.4, w: (Math.PI * 2) / 5, reach: 4.2 };
 const HUNTER = { home: 15, y: 21.5, cornerX: 11.5, stopY: 19.6, speed: 6 };
@@ -285,17 +287,17 @@ export const sanatorium = (k: Kit): Scene => {
     }
     if (e.door === 'locked' && open < 1) k.iconLock(x0 + (w * cs) / 2 + (vertical ? 12 : 0), y0 + (h * cs) / 2 - (vertical ? 0 : 12), a * (1 - open));
     if (e.door === 'boss' && open < 1) {
-      // 2 つの紋章をはめるくぼみ（拾うと埋まる）
+      // 電子錠の 2 つのヒューズ差し込み口（拾うと埋まる）
       const sx = x0 + w * cs + 14;
       const cy2 = y0 + (h * cs) / 2;
       ctx.lineWidth = 1.2;
       ctx.strokeStyle = ACCENT(0.85 * a * (1 - open));
       for (const [dy, name] of [
-        [-8, 'sun'],
-        [8, 'moon'],
+        [-8, 'fuseA'],
+        [8, 'fuseB'],
       ] as [number, string][]) {
         ctx.beginPath();
-        ctx.arc(sx, cy2 + dy, 5, 0, Math.PI * 2);
+        ctx.rect(sx - 3, cy2 + dy - 5, 6, 10);
         ctx.stroke();
         if (tt >= ev(name)) {
           ctx.fillStyle = ACCENT(0.7 * (1 - open));
@@ -332,7 +334,7 @@ export const sanatorium = (k: Kit): Scene => {
     ctx.strokeStyle = ACCENT(0.8 * a);
     ctx.lineWidth = 1.3;
     ctx.stroke();
-    k.label(`${up ? 'UP' : 'DN'} ${FLOORS[s.to].label}`, x0 + w * cs + 4, y0 + h * cs - 2, 0.85 * a, { size: 9, mono: true, color: ACCENT });
+    k.label(`${up ? 'UP' : 'DN'} ${s.to < 0 ? '屋上' : FLOORS[s.to].label}`, x0 + w * cs + 4, y0 + h * cs - 2, 0.85 * a, { size: 9, mono: true, color: ACCENT });
   };
 
   const drawLift = (l: Lift, a: number, tt: number) => {
@@ -351,7 +353,7 @@ export const sanatorium = (k: Kit): Scene => {
     ctx.lineTo(x0, y0 + h * cs);
     ctx.strokeStyle = color(0.35 * a);
     ctx.stroke();
-    k.label(`配膳リフト ${FLOORS[l.to].label}`, x0 + w * cs + 4, y0 + h * cs - 2, 0.75 * a, { size: 9, color });
+    k.label(`リフト ${FLOORS[l.to].label}`, x0 + w * cs + 4, y0 + h * cs - 2, 0.75 * a, { size: 9, color });
   };
 
   const drawHunter = (tt: number, a: number) => {
@@ -526,8 +528,7 @@ export const sanatorium = (k: Kit): Scene => {
       const cx = X(it.x + 0.5);
       const cy = Y(it.y + 0.5) + Math.sin(g * 2.4 + it.x) * 1.2;
       if (it.kind === 'key') k.iconKey(cx, cy, a);
-      else if (it.kind === 'sun') k.iconSun(cx, cy, a);
-      else k.iconMoon(cx, cy, a);
+      else k.iconFuse(cx, cy, a);
     });
     if (tt > playStart - 1.2) {
       const a = clamp01((tt - (playStart - 1.2)) / 0.6);
@@ -645,8 +646,8 @@ export const sanatorium = (k: Kit): Scene => {
       ['未探索の部屋', (x, y) => k.swatchBox(x, y, null)],
       ['アイテムが残る部屋', (x, y) => k.swatchBox(x, y, ACCENT(0.25))],
       ['探索済み（取り残しなし）', (x, y) => k.swatchBox(x, y, INK(0.15))],
-      ['鍵扉 ／ 紋章の扉', (x, y) => k.swatchLine(x, y, ACCENT(0.9), 2)],
-      ['階段 ／ 配膳リフト', (x, y) => {
+      ['鍵扉 ／ 電子錠の扉', (x, y) => k.swatchLine(x, y, ACCENT(0.9), 2)],
+      ['階段', (x, y) => {
         ctx.strokeStyle = INK(0.45);
         ctx.strokeRect(x - 6.5, y - 6.5, 13, 13);
         ctx.beginPath();
@@ -660,7 +661,7 @@ export const sanatorium = (k: Kit): Scene => {
       ['敵 ／ 視界', (x, y) => k.enemy(x, y, 1, 0, 9)],
       ['プレイヤーの動線', (x, y) => k.swatchLine(x, y, ACCENT(0.75), 1.5, [3, 4])],
     ]);
-    const phase = tt < playStart ? '平面図' : tt < ev('loop') ? '試遊' : '輪がつながった';
+    const phase = tt < playStart ? '平面図' : tt < ev('escape') ? '試遊' : '脱出';
     k.titleBlock(`SANATORIUM — ${FLOORS[cur].label}`, phase, 'INDOOR LEVEL', `${FLOORS.length} FLOORS · KEY & DOOR`);
   };
 
