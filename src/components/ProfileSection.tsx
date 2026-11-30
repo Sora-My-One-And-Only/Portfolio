@@ -23,7 +23,6 @@ import {
   TOOL_GROUPS,
   WEAKNESSES,
   type Trait,
-  PLATFORM_SYNCED_AT,
   PLAY_RECORDS,
   PROFILE_COPY,
   PROFILE_QA,
@@ -718,12 +717,6 @@ const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.18 }}
         >
-          {PLATFORM_SYNCED_AT[platform.id] && (
-            <div className="mb-4 text-[11px] font-mono text-[var(--c-ink-3)]">
-              {t.syncedFrom} · {PLATFORM_SYNCED_AT[platform.id]}
-            </div>
-          )}
-
           {/* プラットフォームのまとめ */}
           <div
             className="grid grid-cols-2 sm:grid-cols-6 gap-x-4 gap-y-6 pb-6 mb-2 border-b-2"
