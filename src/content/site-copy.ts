@@ -13,7 +13,7 @@ export const EDITORIAL_COPY = {
     "profileFacts": [
       { "label": "制作名義", "value": "Sora" },
       { "label": "志望職種", "value": "ゲームプランナー" },
-      { "label": "制作環境", "value": "Unity / C#" },
+      { "label": "制作環境", "value": "UE / Unity / Godot" },
       { "label": "設計領域", "value": "バトルデザイン・レベルデザイン" }
     ],
     "worksChapter": "CHAPTER 02 // SELECTED WORKS",
@@ -39,7 +39,7 @@ export const EDITORIAL_COPY = {
     "profileFacts": [
       { "label": "制作署名", "value": "Sora" },
       { "label": "目标岗位", "value": "游戏策划" },
-      { "label": "制作环境", "value": "Unity / C#" },
+      { "label": "制作环境", "value": "UE / Unity / Godot" },
       { "label": "设计方向", "value": "战斗设计 · 关卡设计" }
     ],
     "worksChapter": "CHAPTER 02 // SELECTED WORKS",
@@ -65,7 +65,7 @@ export const EDITORIAL_COPY = {
     "profileFacts": [
       { "label": "Byline", "value": "Sora" },
       { "label": "Target role", "value": "Game Designer" },
-      { "label": "Development tools", "value": "Unity / C#" },
+      { "label": "Development tools", "value": "UE / Unity / Godot" },
       { "label": "Design focus", "value": "Combat Design · Level Design" }
     ],
     "worksChapter": "CHAPTER 02 // SELECTED WORKS",

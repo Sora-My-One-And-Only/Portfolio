@@ -531,6 +531,11 @@ export default function App() {
     }
   }, [darkMode]);
 
+  useEffect(() => {
+    document.documentElement.lang =
+      locale === 'zh' ? 'zh-CN' : locale === 'en' ? 'en' : 'ja';
+  }, [locale]);
+
   const c = EDITORIAL_COPY[locale];
 
   const executeSectionScroll = useCallback((id: string) => {

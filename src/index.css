@@ -76,9 +76,9 @@
   :root {
     --font-display: 'Cormorant Garamond', 'Noto Serif JP', 'Noto Serif SC', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-mono: 'JetBrains Mono', 'Noto Sans JP', 'Noto Sans SC', monospace;
     /* 工作室のロゴ用（幾何学的なサンセリフ。名前と同じ Sora という書体） */
-    --font-logo: 'Sora', 'Noto Sans JP', sans-serif;
+    --font-logo: 'Sora', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
 
     /* 配色は役割ごとの変数（--c-*）で持ち、昼（L1〜L3）と夜（D1〜D3）で別々の配色を選べるようにする */
     --bg-canvas: var(--c-bg);
@@ -96,6 +96,14 @@
     --accent-main: var(--c-accent);
     --accent-main-bg: var(--c-ink);
     --accent-main-text: var(--c-bg);
+  }
+
+  /* 簡体字中国語モードでは SC フォントを優先し、日本語グリフやシステム明朝との混在を防ぐ */
+  html[lang="zh-CN"] {
+    --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Noto Serif JP', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans SC', 'Noto Sans JP', monospace;
+    --font-logo: 'Sora', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
   }
 }
 
