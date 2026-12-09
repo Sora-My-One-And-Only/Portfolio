@@ -1,91 +1,33 @@
 import type { Locale } from './interface-copy';
+import type { GameAnalysis } from './analysis/types';
+import { RESIDENT_EVIL_DDA } from './analysis/resident-evil-dda';
+import { ZELDA_OPENWORLD } from './analysis/zelda-openworld';
+import { DEATH_STRANDING } from './analysis/death-stranding';
+import { OUTER_WILDS } from './analysis/outer-wilds';
+import { ELDEN_RING_DUNGEONS } from './analysis/elden-ring-dungeons';
+import { ONIMUSHA_COMBAT } from './analysis/onimusha-combat';
+import { FF16_REVIEW } from './analysis/ff16-review';
+import { FF15_REVIEW } from './analysis/ff15-review';
+import { GRANBLUE_RELINK } from './analysis/granblue-relink';
+import { TLOU_PART1 } from './analysis/tlou-part1';
+import { TLOU_PART2 } from './analysis/tlou-part2';
+import { ANIMAL_WELL } from './analysis/animal-well';
 
-type Text = Record<Locale, string>;
-
-/* ------------------------------------------------------------------
- * ゲーム分析・研究
- * 遊んだゲームだけでなく、ゲームに関わるもの（システム、UI、演出、
- * 他の作品や体験から得たヒントなど）の感想と分析をまとめるページです。
- *   category   … 何についての分析か（例: ゲーム / バトルシステム / UI）
- *   impression … 感じたこと
- *   points     … 分析（観察 → 仕組み → 自分の制作への応用 など自由に）
- * TODO: 実際の内容に置き換えてください。
- * ------------------------------------------------------------------ */
-
-export interface AnalysisPoint {
-  heading: Text;
-  body: Text;
-}
-
-export interface GameAnalysis {
-  id: string;
-  title: string;
-  category: Text;
-  impression: Text;
-  points: AnalysisPoint[];
-}
-
-const todoPoints: AnalysisPoint[] = [
-  {
-    heading: { ja: '観察', zh: '观察', en: 'Observation' },
-    body: {
-      ja: 'TODO: 気づいたこと',
-      zh: 'TODO：注意到的现象',
-      en: 'TODO: what you noticed',
-    },
-  },
-  {
-    heading: { ja: '仕組み', zh: '机制', en: 'Mechanism' },
-    body: {
-      ja: 'TODO: それを生んでいる仕組みの分析',
-      zh: 'TODO：分析背后的机制',
-      en: 'TODO: the mechanism behind it',
-    },
-  },
-  {
-    heading: { ja: '応用', zh: '应用', en: 'Takeaway' },
-    body: {
-      ja: 'TODO: 自分の制作にどう活かすか',
-      zh: 'TODO：如何用到自己的制作中',
-      en: 'TODO: how you would apply it',
-    },
-  },
-];
+export type { AnalysisBlock, GameAnalysis, LocalizedText } from './analysis/types';
 
 export const GAME_ANALYSES: GameAnalysis[] = [
-  {
-    id: 'analysis-1',
-    title: 'Title 1',
-    category: { ja: 'ゲーム', zh: '游戏', en: 'Game' },
-    impression: {
-      ja: 'TODO: 感じたこと',
-      zh: 'TODO：感想',
-      en: 'TODO: your thoughts',
-    },
-    points: todoPoints,
-  },
-  {
-    id: 'analysis-2',
-    title: 'Title 2',
-    category: { ja: 'バトルシステム', zh: '战斗系统', en: 'Combat system' },
-    impression: {
-      ja: 'TODO: 感じたこと',
-      zh: 'TODO：感想',
-      en: 'TODO: your thoughts',
-    },
-    points: todoPoints,
-  },
-  {
-    id: 'analysis-3',
-    title: 'Title 3',
-    category: { ja: 'UI・演出', zh: 'UI 与演出', en: 'UI & presentation' },
-    impression: {
-      ja: 'TODO: 感じたこと',
-      zh: 'TODO：感想',
-      en: 'TODO: your thoughts',
-    },
-    points: todoPoints,
-  },
+  RESIDENT_EVIL_DDA,
+  ZELDA_OPENWORLD,
+  DEATH_STRANDING,
+  OUTER_WILDS,
+  ELDEN_RING_DUNGEONS,
+  ONIMUSHA_COMBAT,
+  FF16_REVIEW,
+  FF15_REVIEW,
+  GRANBLUE_RELINK,
+  TLOU_PART1,
+  TLOU_PART2,
+  ANIMAL_WELL,
 ];
 
 export const ANALYSIS_COPY: Record<
@@ -98,45 +40,53 @@ export const ANALYSIS_COPY: Record<
     pageTag: string;
     pageTitle: string;
     pageLead: string;
-    impression: string;
-    analysis: string;
+    allPosts: string;
+    prevPost: string;
+    nextPost: string;
+    closeZoom: string;
     back: string;
   }
 > = {
   ja: {
     chapter: 'CHAPTER 03 // ANALYSIS',
     title: 'ゲーム分析・研究',
-    lead: 'ゲームや、ゲームに関わるものについての感想と分析です。',
-    readAll: '分析をすべて読む',
-    pageTag: 'ANALYSIS',
+    lead: '遊んだゲームの感想と、システムやレベルデザインの分析メモです。',
+    readAll: '記事をすべて読む',
+    pageTag: 'ANALYSIS BLOG',
     pageTitle: 'ゲーム分析・研究',
-    pageLead: '感じたことを仕組みに分解して、自分の制作に活かします。',
-    impression: '感想',
-    analysis: '分析',
+    pageLead: '遊んで心に残ったゲームについて、感想と設計メモを気ままに書いています。',
+    allPosts: '記事一覧',
+    prevPost: '前の記事',
+    nextPost: '次の記事',
+    closeZoom: '閉じる',
     back: 'トップへ戻る',
   },
   zh: {
     chapter: 'CHAPTER 03 // ANALYSIS',
     title: '游戏分析研究',
-    lead: '关于游戏以及与游戏相关事物的感想和分析。',
-    readAll: '阅读全部分析',
-    pageTag: 'ANALYSIS',
+    lead: '平时打完游戏写下来的玩后感，以及顺手拆开的机制和关卡笔记。',
+    readAll: '阅读全部文章',
+    pageTag: 'ANALYSIS BLOG',
     pageTitle: '游戏分析研究',
-    pageLead: '把感受拆解成机制，再用到自己的制作中。',
-    impression: '感想',
-    analysis: '分析',
+    pageLead: '打完游戏后写下的杂谈与拆解，聊聊那些让人念念不忘的设计。',
+    allPosts: '全部文章',
+    prevPost: '上一篇',
+    nextPost: '下一篇',
+    closeZoom: '关闭',
     back: '返回首页',
   },
   en: {
     chapter: 'CHAPTER 03 // ANALYSIS',
     title: 'Game Analysis',
-    lead: 'Thoughts on and analysis of games, and of things related to games.',
-    readAll: 'Read all analyses',
-    pageTag: 'ANALYSIS',
+    lead: 'Play impressions and design breakdowns written after finishing games I care about.',
+    readAll: 'Read all articles',
+    pageTag: 'ANALYSIS BLOG',
     pageTitle: 'Game Analysis',
-    pageLead: 'Breaking down what I noticed into mechanics I can use in my own work.',
-    impression: 'Thoughts',
-    analysis: 'Analysis',
+    pageLead: 'Play impressions and design notes on the games that stuck with me.',
+    allPosts: 'All articles',
+    prevPost: 'Previous',
+    nextPost: 'Next',
+    closeZoom: 'Close',
     back: 'Back to portfolio',
   },
 };
