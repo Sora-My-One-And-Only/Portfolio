@@ -13,7 +13,7 @@ export type ThemeOption = {
   swatch: [string, string, string, string];
 };
 
-export const DEFAULT_THEME: Record<ThemeMode, string> = {"light":"m09","dark":"g12"};
+export const DEFAULT_THEME: Record<ThemeMode, string> = {"light":"g05","dark":"g12"};
 
 export const THEMES: ThemeOption[] = [
   {

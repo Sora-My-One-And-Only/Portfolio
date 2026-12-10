@@ -76,9 +76,9 @@
   :root {
     --font-display: 'Cormorant Garamond', 'Noto Serif JP', 'Noto Serif SC', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-mono: 'JetBrains Mono', 'Noto Sans JP', 'Noto Sans SC', monospace;
     /* 工作室のロゴ用（幾何学的なサンセリフ。名前と同じ Sora という書体） */
-    --font-logo: 'Sora', 'Noto Sans JP', sans-serif;
+    --font-logo: 'Sora', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
 
     /* 配色は役割ごとの変数（--c-*）で持ち、昼（L1〜L3）と夜（D1〜D3）で別々の配色を選べるようにする */
     --bg-canvas: var(--c-bg);
@@ -97,6 +97,14 @@
     --accent-main-bg: var(--c-ink);
     --accent-main-text: var(--c-bg);
   }
+
+  /* 簡体字中国語モードでは SC フォントを優先し、日本語グリフやシステム明朝との混在を防ぐ */
+  html[lang="zh-CN"] {
+    --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Noto Serif JP', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans SC', 'Noto Sans JP', monospace;
+    --font-logo: 'Sora', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  }
 }
 
   /*
@@ -104,21 +112,21 @@
    * 役割ごとの明度は全テーマ共通、変えるのは中間色の色相・彩度と差し色だけ。文字と差し色は背景に対して 4.5:1 以上
    */
   /* ===== 昼 ===== */
-  /* m09 バウハウス */
+  /* g05 アストロボット */
   :root,
-  html:not(.dark)[data-light="m09"] {
-    --c-bg: #F3F2F0;
-    --c-surface: #FAFAF9;
-    --c-inset: #E8E8E5;
-    --c-ink: #1F1E1B;
-    --c-ink-2: #51504C;
-    --c-ink-3: #6E6D6A;
-    --c-rule: #D6D6D3;
-    --c-accent: #CC291F;
-    --c-accent-2: #1F1E1B;
-    --cover-bg: #EDEDEA;
-    --cover-ink: #1F1E1B;
-    --cover-accent: #CC291F;
+  html:not(.dark)[data-light="g05"] {
+    --c-bg: #EFF3F8;
+    --c-surface: #F8FAFD;
+    --c-inset: #E4E8EE;
+    --c-ink: #1A1E26;
+    --c-ink-2: #4B5058;
+    --c-ink-3: #696D75;
+    --c-rule: #D2D6DD;
+    --c-accent: #3364DB;
+    --c-accent-2: #566380;
+    --cover-bg: #E9EDF3;
+    --cover-ink: #1A1E26;
+    --cover-accent: #3364DB;
     --cover-alpha: 0.8;
   }
 
@@ -187,23 +195,6 @@
     --cover-bg: #EEEDE8;
     --cover-ink: #201E18;
     --cover-accent: #8A6419;
-    --cover-alpha: 0.8;
-  }
-
-  /* g05 アストロボット */
-  html:not(.dark)[data-light="g05"] {
-    --c-bg: #EFF3F8;
-    --c-surface: #F8FAFD;
-    --c-inset: #E4E8EE;
-    --c-ink: #1A1E26;
-    --c-ink-2: #4B5058;
-    --c-ink-3: #696D75;
-    --c-rule: #D2D6DD;
-    --c-accent: #3364DB;
-    --c-accent-2: #566380;
-    --cover-bg: #E9EDF3;
-    --cover-ink: #1A1E26;
-    --cover-accent: #3364DB;
     --cover-alpha: 0.8;
   }
 
@@ -408,6 +399,23 @@
     --cover-bg: #EEEDE8;
     --cover-ink: #201E19;
     --cover-accent: #507357;
+    --cover-alpha: 0.8;
+  }
+
+  /* m09 バウハウス */
+  html:not(.dark)[data-light="m09"] {
+    --c-bg: #F3F2F0;
+    --c-surface: #FAFAF9;
+    --c-inset: #E8E8E5;
+    --c-ink: #1F1E1B;
+    --c-ink-2: #51504C;
+    --c-ink-3: #6E6D6A;
+    --c-rule: #D6D6D3;
+    --c-accent: #CC291F;
+    --c-accent-2: #1F1E1B;
+    --cover-bg: #EDEDEA;
+    --cover-ink: #1F1E1B;
+    --cover-accent: #CC291F;
     --cover-alpha: 0.8;
   }
 
@@ -860,8 +868,13 @@
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    color-scheme: light;
     scrollbar-gutter: stable;
     overflow-x: hidden;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   h1, h2, h3, .font-display, .font-editorial {
@@ -891,6 +904,38 @@ html {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* 設定資料集テイストの極細スクロールバー（Windows の白い標準スクロールバーと上下矢印を消す） */
+@supports not selector(::-webkit-scrollbar) {
+  .editorial-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--c-ink-3) 40%, transparent) transparent;
+  }
+}
+
+.editorial-scroll::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--c-ink-3) 38%, transparent);
+  border-radius: 0;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--c-accent);
+}
+
+.editorial-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .theme-surface {

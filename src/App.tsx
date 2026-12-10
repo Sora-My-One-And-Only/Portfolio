@@ -17,13 +17,14 @@ import {
   Sun,
   Moon,
   ArrowUp,
+  ArrowRight,
   ArrowUpRight,
   ChevronDown,
   Play,
   FileText,
 } from 'lucide-react';
 import type { Locale } from './content/interface-copy';
-import { PROJECTS_DATA, WORK_DESIGN_NOTES, type ProjectSpec } from './content/works';
+import { PROJECTS_DATA, type ProjectSpec } from './content/works';
 import { EDITORIAL_COPY } from './content/site-copy';
 import type { ProfileTopic } from './content/profile';
 import {
@@ -31,14 +32,22 @@ import {
   SoundEngineSnapshot,
 } from './utils/sound';
 import { WorkDetailSubPage } from './components/WorkDetailSubPage';
+import { AllWorksPage } from './components/AllWorksPage';
 import { ProfileCards, ProfileDetailPage } from './components/ProfileSection';
 import { GameAnalysisSection, GameAnalysisPage } from './components/GameAnalysis';
-import { EndingCreditsSection } from './components/PortfolioSections';
+import {
+  EndingCreditsSection,
+  ContactSection,
+  PersonalInfoList,
+  getSummaryRows,
+} from './components/PortfolioSections';
+import { CONTACT_COPY } from './content/section-copy';
+import { hasContact, SHOW_PLACEHOLDERS } from './content/personal';
 import { StudioMark } from './components/StudioMark';
 import { CoverBackdrop } from './components/CoverBackdrop';
 import { SettingsMenu } from './components/SettingsMenu';
 
-type ActivePageView = 'main' | 'spec-detail' | 'profile-detail' | 'analysis-detail';
+type ActivePageView = 'main' | 'works-list' | 'spec-detail' | 'profile-detail' | 'analysis-detail';
 
 const GITHUB_USERNAME = 'Sora-My-One-And-Only';
 
@@ -181,7 +190,6 @@ interface EditorialWorkSpreadProps {
   locale: Locale;
   platePrefix: string;
   annotationHeader: string;
-  roleLabel: string;
   openSpecLabel: string;
   playNowLabel: string;
   onOpenSpec: (proj: ProjectSpec, play?: boolean) => void;
@@ -193,7 +201,6 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
   locale,
   platePrefix,
   annotationHeader,
-  roleLabel,
   openSpecLabel,
   playNowLabel,
   onOpenSpec,
@@ -213,10 +220,9 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
   // Multi-plane parallax: inner artwork glides counter to scroll while annotation column floats with depth
   const imageParallaxY = useTransform(smoothSpread, [0, 1], ['-7%', '7%']);
   const imageParallaxScale = useTransform(smoothSpread, [0, 0.5, 1], [1.1, 1.03, 1.1]);
-  const noteColumnY = useTransform(smoothSpread, [0, 1], [34, -34]);
+  const noteColumnY = useTransform(smoothSpread, [0, 1], [24, -24]);
 
   const isEven = idx % 2 === 1;
-  const designNote = WORK_DESIGN_NOTES[project.id];
   const plateNumber = `0${idx + 1}`;
 
   return (
@@ -226,7 +232,7 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
       transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-      className="group grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start"
+      className="group grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
     >
       {/* Large Visual Plate Column (7 Columns) */}
       <div
@@ -234,14 +240,6 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
           isEven ? 'lg:order-2' : 'lg:order-1'
         }`}
       >
-        {/* Top Plate Index Caption */}
-        <div className="flex items-center justify-between text-[11px] font-mono tracking-[0.18em] text-[var(--c-ink-3)] mb-2.5">
-          <span>
-            FIG. {plateNumber} — {project.code}
-          </span>
-          <span>{project.engineTag}</span>
-        </div>
-
         {/* Large Artbook Visual Plate with Inner Parallax */}
         <div
           onClick={() => onOpenSpec(project)}
@@ -259,19 +257,9 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
             {platePrefix} #{plateNumber}
           </div>
         </div>
-
-        {/* Under-Plate Technical Callout Caption (图片下方图文注释) */}
-        <div className="mt-3 pt-2.5 min-h-[2.25rem] border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)]">
-          <span>
-            ───● {project.keyMechanics[locale][0]}
-          </span>
-          <span className="text-[var(--c-accent)] dark:text-[var(--c-accent)] shrink-0">
-            [{project.roleTag[locale]}]
-          </span>
-        </div>
       </div>
 
-      {/* Annotated Margin Commentary Column (5 Columns) with Parallax Depth & Locked Cross-Locale Geometry */}
+      {/* Concise Unified Game Spec Column (5 Columns) */}
       <motion.div
         style={{ y: noteColumnY }}
         className={`lg:col-span-5 flex flex-col justify-between will-change-transform ${
@@ -294,45 +282,22 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
             {project.summary[locale]}
           </p>
 
-          {/* 担当 */}
-          <div className="mt-4 pl-3 border-l-2 border-l-[var(--c-accent)] dark:border-l-[var(--c-accent)]">
-            <div className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-accent)] dark:text-[var(--c-accent)]">
-              {roleLabel}
-            </div>
-            <p className="mt-0.5 text-sm leading-relaxed">{project.role[locale]}</p>
-          </div>
-
-          {/* Marginalia Spec Callout List (设定集参数注释条) */}
-          <div className="mt-6 pt-5 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] space-y-2">
-            {project.metrics.slice(0, 3).map((m, mIdx) => (
+          {/* Unified Core Game Info Rows */}
+          <div className="mt-6 pt-5 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] divide-y divide-[var(--c-rule)]/70 dark:divide-[var(--c-rule)]/70">
+            {project.metrics.map((m, mIdx) => (
               <div
                 key={mIdx}
-                className="min-h-[1.5rem] flex items-center justify-between gap-4 text-xs font-mono"
+                className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-xs font-mono"
               >
-                <span className="text-[var(--c-ink-3)]">
+                <span className="text-[var(--c-ink-3)] shrink-0">
                   0{mIdx + 1}. {m.label[locale]}
                 </span>
-                <span className="font-medium text-[var(--c-ink)] dark:text-[var(--c-ink)] tabular-nums shrink-0">
-                  {m.value}
+                <span className="font-medium text-[var(--c-ink)] dark:text-[var(--c-ink)] text-right">
+                  {m.value[locale]}
                 </span>
               </div>
             ))}
           </div>
-
-          {/* DEV LOG (課題 → 解決 → 結果) */}
-          {designNote && (
-            <div className="mt-5 p-4 bg-[var(--c-inset)]/85 dark:bg-[var(--c-surface)]/90 border border-[var(--c-rule)] dark:border-[var(--c-rule)] space-y-2 text-xs">
-              <div className="text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed">
-                {designNote.challenge[locale]}
-              </div>
-              <div className="text-[var(--c-ink)] dark:text-[var(--c-ink)] leading-relaxed">
-                {designNote.solution[locale]}
-              </div>
-              <div className="font-mono text-[11px] text-[var(--c-accent)] dark:text-[var(--c-accent)] pt-1">
-                ★ {designNote.result[locale]}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Editorial Action Links (Fixed Button Dimensions Across Locales) */}
@@ -346,6 +311,20 @@ const EditorialWorkSpread: React.FC<EditorialWorkSpreadProps> = ({
             <span>{openSpecLabel}</span>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
           </button>
+
+          {project.proposalPdf && (
+            <a
+              href={project.proposalPdf.url}
+              target="_blank"
+              rel="noreferrer"
+              onMouseEnter={() => soundFX.playBlip(620)}
+              className="inline-flex items-center justify-center gap-2 h-10 px-4 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer whitespace-nowrap"
+            >
+              <FileText className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)] shrink-0" />
+              <span>{project.proposalPdf.title}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+            </a>
+          )}
 
           {project.playUrl && (
             <button
@@ -382,6 +361,7 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActivePageView>('main');
   const [selectedProject, setSelectedProject] = useState<ProjectSpec>(PROJECTS_DATA[0]);
   const [startPlaying, setStartPlaying] = useState<boolean>(false);
+  const [specReturnView, setSpecReturnView] = useState<'main' | 'works-list'>('main');
   const [profileTopic, setProfileTopic] = useState<ProfileTopic>('intro');
   const [analysisFocusId, setAnalysisFocusId] = useState<string | undefined>(undefined);
 
@@ -493,7 +473,7 @@ export default function App() {
 
     // Update active top nav chapter highlight smoothly during scroll
     if (activeView === 'main') {
-      const sectionIds = ['analysis', 'works', 'about'];
+      const sectionIds = ['contact', 'analysis', 'works', 'about'];
       const probeY = latestY + vh * 0.32;
       for (const secId of sectionIds) {
         const el = document.getElementById(secId);
@@ -530,6 +510,11 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [darkMode]);
+
+  useEffect(() => {
+    document.documentElement.lang =
+      locale === 'zh' ? 'zh-CN' : locale === 'en' ? 'en' : 'ja';
+  }, [locale]);
 
   const c = EDITORIAL_COPY[locale];
 
@@ -593,11 +578,22 @@ export default function App() {
     [activeView, executeSectionScroll]
   );
 
-  const openSpecPage = (proj: ProjectSpec, play = false) => {
+  const openSpecPage = (
+    proj: ProjectSpec,
+    play = false,
+    from: 'main' | 'works-list' = 'main'
+  ) => {
     soundFX.playPageTurn();
     setSelectedProject(proj);
     setStartPlaying(play);
+    setSpecReturnView(from);
     setActiveView('spec-detail');
+  };
+
+  const openWorksListPage = () => {
+    soundFX.playPageTurn();
+    setActiveView('works-list');
+    window.scrollTo({ top: 0 });
   };
 
   const openProfilePage = (topic: ProfileTopic) => {
@@ -723,6 +719,9 @@ export default function App() {
                 { id: 'about', label: c.nav.about, num: '01' },
                 { id: 'works', label: c.nav.works, num: '02' },
                 { id: 'analysis', label: c.nav.analysis, num: '03' },
+                ...(hasContact || SHOW_PLACEHOLDERS
+                  ? [{ id: 'contact', label: CONTACT_COPY[locale].title, num: '04' }]
+                  : []),
               ].map((item) => {
                 const isCurrent = activeView === 'main' && activeNavSection === item.id;
                 return (
@@ -822,6 +821,23 @@ export default function App() {
 
       {/* Main View vs Sub-Page Router with Smooth Flash-Free Transitions */}
       <AnimatePresence mode="wait">
+        {activeView === 'works-list' && (
+          <motion.div
+            key="works-list"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+            className="relative z-10 pt-16 will-change-transform"
+          >
+            <AllWorksPage
+              locale={locale}
+              onBackToMain={() => backToMainAt('works')}
+              onOpenSpec={(proj, play = false) => openSpecPage(proj, play, 'works-list')}
+            />
+          </motion.div>
+        )}
+
         {activeView === 'spec-detail' && (
           <motion.div
             key="spec-detail"
@@ -836,8 +852,13 @@ export default function App() {
               locale={locale}
               githubUsername={GITHUB_USERNAME}
               startPlaying={startPlaying}
-              onBackToMain={() => backToMainAt('works')}
-              onSelectProject={(proj) => openSpecPage(proj)}
+              backLabel={specReturnView === 'works-list' ? c.backToAllWorks : undefined}
+              onBackToMain={() =>
+                specReturnView === 'works-list'
+                  ? openWorksListPage()
+                  : backToMainAt('works')
+              }
+              onSelectProject={(proj) => openSpecPage(proj, false, specReturnView)}
             />
           </motion.div>
         )}
@@ -983,7 +1004,7 @@ export default function App() {
               className="lg:min-h-screen flex items-center py-20 lg:py-24 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
             >
               <div className="w-full max-w-6xl mx-auto px-6 sm:px-12">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                   <motion.div
                     initial={{ opacity: 0, y: 40 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -1002,26 +1023,25 @@ export default function App() {
                     </p>
                   </motion.div>
 
-                  {/* 基本情報 */}
-                  <motion.dl
+                  {/* 基本情報（要点のみ。全項目は自己紹介ページへ） */}
+                  <motion.div
                     initial={{ opacity: 0, y: 32 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.8, delay: 0.08, ease: EASE_OUT_EXPO }}
-                    className="lg:col-span-5 grid grid-cols-3 gap-x-5 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+                    className="lg:col-span-5"
                   >
-                    {c.profileFacts.map((fact, idx) => (
-                      <div
-                        key={idx}
-                        className={`py-3.5 border-b border-[var(--c-rule)] dark:border-[var(--c-rule)] flex flex-col gap-1 ${idx === c.profileFacts.length - 1 ? 'col-span-3' : ''}`}
-                      >
-                        <dt className="text-[11px] font-mono tracking-wider text-[var(--c-ink-3)]">
-                          0{idx + 1} / {fact.label}
-                        </dt>
-                        <dd className="text-sm font-medium">{fact.value}</dd>
-                      </div>
-                    ))}
-                  </motion.dl>
+                    <PersonalInfoList rows={getSummaryRows(locale)} />
+                    <button
+                      type="button"
+                      onMouseEnter={() => soundFX.playBlip(580)}
+                      onClick={() => openProfilePage('intro')}
+                      className="mt-4 inline-flex items-center gap-2 text-xs font-mono tracking-wider text-[var(--c-ink-2)] hover:text-[var(--c-accent)] transition-colors cursor-pointer"
+                    >
+                      <span>{{ ja: '詳しいプロフィールを見る', zh: '查看完整资料', en: 'Full profile' }[locale]}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.div>
                 </div>
 
                 <div className="mt-12 pt-10 rule-top">
@@ -1058,11 +1078,21 @@ export default function App() {
                       {c.worksLead}
                     </p>
                   </div>
+
+                  <button
+                    type="button"
+                    onMouseEnter={() => soundFX.playBlip(580)}
+                    onClick={openWorksListPage}
+                    className="inline-flex items-center justify-between gap-2.5 h-11 min-w-[220px] px-5 text-xs font-mono tracking-wider btn-3d-secondary self-start lg:self-auto cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <span>{c.viewAllWorks}</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                  </button>
                 </motion.div>
 
-                {/* Full-Spread Annotated Artbook Plates with Multi-Plane Parallax */}
+                {/* Full-Spread Annotated Artbook Plates with Multi-Plane Parallax (Top 3 Featured on Home) */}
                 <div className="space-y-28 lg:space-y-36">
-                  {PROJECTS_DATA.map((project, idx) => (
+                  {PROJECTS_DATA.slice(0, 3).map((project, idx) => (
                     <EditorialWorkSpread
                       key={project.id}
                       project={project}
@@ -1070,7 +1100,6 @@ export default function App() {
                       locale={locale}
                       platePrefix={c.platePrefix}
                       annotationHeader={c.annotationHeader}
-                      roleLabel={c.roleLabel}
                       openSpecLabel={c.openSpec}
                       playNowLabel={c.playNowBtn}
                       onOpenSpec={openSpecPage}
@@ -1084,6 +1113,11 @@ export default function App() {
                 CHAPTER 03. ゲーム分析・研究 (#analysis)
                ========================================================= */}
             <GameAnalysisSection locale={locale} onOpen={openAnalysisPage} />
+
+            {/* =========================================================
+                CHAPTER 04. 連絡先 (#contact)
+               ========================================================= */}
+            <ContactSection locale={locale} />
 
             {/* =========================================================
                 CREDITS (#ending)

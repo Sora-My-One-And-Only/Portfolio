@@ -461,6 +461,49 @@ export class Kit {
     ctx.closePath();
     ctx.stroke();
   }
+  /** ヒューズ（筒と両端の金具） */
+  iconFuse(cx: number, cy: number, a: number) {
+    const { ctx } = this;
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = ACCENT(0.9 * a);
+    ctx.strokeRect(cx - 5.5, cy - 3, 11, 6);
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy);
+    ctx.lineTo(cx - 5.5, cy);
+    ctx.moveTo(cx + 5.5, cy);
+    ctx.lineTo(cx + 9, cy);
+    ctx.moveTo(cx - 2, cy - 3);
+    ctx.lineTo(cx - 2, cy + 3);
+    ctx.moveTo(cx + 2, cy - 3);
+    ctx.lineTo(cx + 2, cy + 3);
+    ctx.stroke();
+  }
+  /** 灯籠（休息地点）：笠・火袋・台 */
+  iconLantern(cx: number, cy: number, a: number, lit: boolean, g: number) {
+    const { ctx } = this;
+    const col = lit ? ACCENT : INK;
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = col(0.85 * a);
+    ctx.beginPath();
+    ctx.moveTo(cx - 7, cy - 6);
+    ctx.lineTo(cx, cy - 10);
+    ctx.lineTo(cx + 7, cy - 6);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.strokeRect(cx - 4, cy - 6, 8, 7);
+    ctx.beginPath();
+    ctx.moveTo(cx - 2, cy + 1);
+    ctx.lineTo(cx - 2, cy + 6);
+    ctx.moveTo(cx + 2, cy + 1);
+    ctx.lineTo(cx + 2, cy + 6);
+    ctx.moveTo(cx - 5, cy + 6);
+    ctx.lineTo(cx + 5, cy + 6);
+    ctx.stroke();
+    if (lit) {
+      ctx.fillStyle = ACCENT((0.55 + 0.15 * Math.sin(g * 6)) * a);
+      ctx.fillRect(cx - 2.5, cy - 4.5, 5, 4);
+    }
+  }
   iconChest(cx: number, cy: number, a: number, opened = false) {
     const { ctx } = this;
     ctx.lineWidth = 1.2;
@@ -490,7 +533,7 @@ export class Kit {
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
-  /** 篝火（祝福）：小さな炎 */
+  /** 焚き火：小さな炎 */
   iconFire(cx: number, cy: number, a: number, lit: boolean, g: number) {
     const { ctx } = this;
     const f = lit ? 1 + 0.15 * Math.sin(g * 9) : 0.8;

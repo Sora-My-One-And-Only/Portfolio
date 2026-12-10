@@ -157,7 +157,7 @@ const THEMES = [
   T('t08', 'dark', 'living', { n: 350, nc: 0.015, a: 355, ac: 0.15, a2: 320, a2c: 0.08 }, N('ベリー', '莓果', 'Berries')),
 ];
 
-const DEFAULT = { light: 'm09', dark: 'g12' };
+const DEFAULT = { light: 'g05', dark: 'g12' };
 
 const build = (mode, d) => {
   const ladder = { ...LADDER[mode], ...d.ladder };
