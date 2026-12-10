@@ -1,0 +1,60 @@
+{
+  "arcane-chronicle": {
+    "width": 1680,
+    "height": 1189,
+    "pages": [
+      "proposals/pages/arcane-chronicle/p01.webp",
+      "proposals/pages/arcane-chronicle/p02.webp",
+      "proposals/pages/arcane-chronicle/p03.webp",
+      "proposals/pages/arcane-chronicle/p04.webp",
+      "proposals/pages/arcane-chronicle/p05.webp",
+      "proposals/pages/arcane-chronicle/p06.webp",
+      "proposals/pages/arcane-chronicle/p07.webp",
+      "proposals/pages/arcane-chronicle/p08.webp",
+      "proposals/pages/arcane-chronicle/p09.webp",
+      "proposals/pages/arcane-chronicle/p10.webp",
+      "proposals/pages/arcane-chronicle/p11.webp",
+      "proposals/pages/arcane-chronicle/p12.webp",
+      "proposals/pages/arcane-chronicle/p13.webp",
+      "proposals/pages/arcane-chronicle/p14.webp",
+      "proposals/pages/arcane-chronicle/p15.webp",
+      "proposals/pages/arcane-chronicle/p16.webp"
+    ]
+  },
+  "sunderplate": {
+    "width": 1680,
+    "height": 1164,
+    "pages": [
+      "proposals/pages/sunderplate/p01.webp",
+      "proposals/pages/sunderplate/p02.webp",
+      "proposals/pages/sunderplate/p03.webp",
+      "proposals/pages/sunderplate/p04.webp",
+      "proposals/pages/sunderplate/p05.webp",
+      "proposals/pages/sunderplate/p06.webp",
+      "proposals/pages/sunderplate/p07.webp",
+      "proposals/pages/sunderplate/p08.webp",
+      "proposals/pages/sunderplate/p09.webp",
+      "proposals/pages/sunderplate/p10.webp",
+      "proposals/pages/sunderplate/p11.webp",
+      "proposals/pages/sunderplate/p12.webp"
+    ]
+  },
+  "destiny-breaker": {
+    "width": 1680,
+    "height": 945,
+    "pages": [
+      "proposals/pages/destiny-breaker/p01.webp",
+      "proposals/pages/destiny-breaker/p02.webp",
+      "proposals/pages/destiny-breaker/p03.webp",
+      "proposals/pages/destiny-breaker/p04.webp",
+      "proposals/pages/destiny-breaker/p05.webp",
+      "proposals/pages/destiny-breaker/p06.webp",
+      "proposals/pages/destiny-breaker/p07.webp",
+      "proposals/pages/destiny-breaker/p08.webp",
+      "proposals/pages/destiny-breaker/p09.webp",
+      "proposals/pages/destiny-breaker/p10.webp",
+      "proposals/pages/destiny-breaker/p11.webp",
+      "proposals/pages/destiny-breaker/p12.webp"
+    ]
+  }
+}

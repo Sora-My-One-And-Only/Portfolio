@@ -88,7 +88,7 @@ export const GameAnalysisSection: FC<{
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <span className="truncate">
-                    {g.category[locale]} · {g.game[locale]}
+                    {g.game[locale]}
                   </span>
                 </div>
                 <h3 className="mt-1.5 font-editorial text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] dark:group-hover:text-[var(--c-accent)] transition-colors">
@@ -190,7 +190,7 @@ export const GameAnalysisPage: FC<{
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <span className="truncate">
-                    {g.category[locale]} · {g.game[locale]}
+                    {g.game[locale]}
                   </span>
                 </div>
                 <h2 className="mt-1.5 font-editorial text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] dark:group-hover:text-[var(--c-accent)] transition-colors">
@@ -233,14 +233,11 @@ export const GameAnalysisPage: FC<{
             <div className="max-w-3xl mx-auto">
               <header className="pb-8 mb-8 border-b border-[var(--c-rule)] dark:border-[var(--c-rule)]">
                 <div className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-accent)] dark:text-[var(--c-accent)]">
-                  ARTICLE {String(currentIndex + 1).padStart(2, '0')} // {article.category[locale]}
+                  ARTICLE {String(currentIndex + 1).padStart(2, '0')} // {article.game[locale]}
                 </div>
                 <h2 className="mt-2.5 font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-[1.22]">
                   {article.title[locale]}
                 </h2>
-                <div className="mt-3 text-xs font-mono tracking-wider text-[var(--c-ink-3)]">
-                  {article.game[locale]}
-                </div>
               </header>
 
               <div className="space-y-6">

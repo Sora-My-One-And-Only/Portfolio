@@ -3,11 +3,16 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  Download,
   ExternalLink,
+  FileText,
   Play,
 } from 'lucide-react';
 import type { Locale } from '../content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from '../content/works';
+import { getProposalDeck } from '../content/proposals';
+import { ProposalViewer } from './ProposalViewer';
 import { soundFX } from '../utils/sound';
 
 interface WorkDetailSubPageProps {
@@ -15,6 +20,7 @@ interface WorkDetailSubPageProps {
   locale: Locale;
   githubUsername: string;
   startPlaying?: boolean;
+  backLabel?: string;
   onBackToMain: () => void;
   onSelectProject: (proj: ProjectSpec) => void;
 }
@@ -22,9 +28,36 @@ interface WorkDetailSubPageProps {
 type DocTab = 'overview' | 'specTable';
 
 const PLAY_COPY = {
-  ja: { play: 'ブラウザで遊ぶ', newTab: '新しいタブで開く', soon: 'ブラウザ版は準備中です', role: '担当' },
-  zh: { play: '网页版试玩', newTab: '在新标签页打开', soon: '网页版制作中', role: '担当' },
-  en: { play: 'Play in browser', newTab: 'Open in new tab', soon: 'Browser build coming soon', role: 'My role' },
+  ja: {
+    play: 'ブラウザで遊ぶ',
+    newTab: '新しいタブで開く',
+    soon: 'ブラウザ版は準備中です',
+    role: '担当',
+    pdfSection: '企画書 PDF',
+    openPdf: '新しいタブで開く',
+    downloadPdf: 'PDFをダウンロード',
+    readProposal: (pages: number) => `企画書を読む（${pages}P）`,
+  },
+  zh: {
+    play: '网页版试玩',
+    newTab: '在新标签页打开',
+    soon: '网页版制作中',
+    role: '担当',
+    pdfSection: '企划书 PDF',
+    openPdf: '新标签页打开',
+    downloadPdf: '下载 PDF',
+    readProposal: (pages: number) => `翻阅企划书（${pages}P）`,
+  },
+  en: {
+    play: 'Play in browser',
+    newTab: 'Open in new tab',
+    soon: 'Browser build coming soon',
+    role: 'My role',
+    pdfSection: 'Proposal PDF',
+    openPdf: 'Open in new tab',
+    downloadPdf: 'Download PDF',
+    readProposal: (pages: number) => `Read proposal (${pages}P)`,
+  },
 };
 
 /**
@@ -34,7 +67,8 @@ const WorkPlayStage: React.FC<{
   project: ProjectSpec;
   locale: Locale;
   startPlaying: boolean;
-}> = ({ project, locale, startPlaying }) => {
+  proposalPageCount?: number;
+}> = ({ project, locale, startPlaying, proposalPageCount }) => {
   const t = PLAY_COPY[locale];
   const [playing, setPlaying] = useState<boolean>(startPlaying && !!project.playUrl);
 
@@ -74,6 +108,25 @@ const WorkPlayStage: React.FC<{
                   {t.play}
                 </span>
               </button>
+            ) : project.proposalPdf ? (
+              proposalPageCount ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playSelect();
+                    const el = document.getElementById('proposal-viewer');
+                    if (el) {
+                      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 76);
+                      window.scrollTo({ top, behavior: 'smooth' });
+                      el.focus({ preventScroll: true });
+                    }
+                  }}
+                  className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-2 px-4 h-10 text-xs font-mono tracking-wider btn-3d-primary cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <span>{t.readProposal(proposalPageCount)}</span>
+                </button>
+              ) : null
             ) : (
               <div className="absolute bottom-3 right-3 px-2.5 py-1 bg-[#181A1C]/80 backdrop-blur-sm text-[11px] font-mono tracking-[0.12em] text-[#F7F6F2]">
                 {t.soon}
@@ -105,6 +158,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
   locale,
   githubUsername,
   startPlaying = false,
+  backLabel,
   onBackToMain,
   onSelectProject,
 }) => {
@@ -114,6 +168,8 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
     window.scrollTo({ top: 0 });
     setTab('overview');
   }, [project.id]);
+
+  const proposalDeck = project.proposalPdf ? getProposalDeck(project.id) : null;
 
   const currentIndex = PROJECTS_DATA.findIndex((p) => p.id === project.id);
   const prevProject =
@@ -142,11 +198,12 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
           >
             <ArrowLeft className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)]" />
             <span>
-              {locale === 'ja'
-                ? 'トップへ戻る'
-                : locale === 'zh'
-                ? '返回首页'
-                : 'Back to portfolio'}
+              {backLabel ??
+                (locale === 'ja'
+                  ? 'トップへ戻る'
+                  : locale === 'zh'
+                  ? '返回首页'
+                  : 'Back to portfolio')}
             </span>
           </button>
 
@@ -191,8 +248,8 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
               {project.metrics.map((m, i) => (
                 <div key={i} className="py-3 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4">
                   <span className="text-xs text-[var(--c-ink-3)]">0{i + 1}. {m.label[locale]}</span>
-                  <span className="text-sm sm:text-base font-medium text-[var(--c-accent)] dark:text-[var(--c-accent)]">
-                    {m.value}
+                  <span className="text-sm sm:text-base font-medium text-[var(--c-accent)] dark:text-[var(--c-accent)] text-right">
+                    {m.value[locale]}
                   </span>
                 </div>
               ))}
@@ -205,6 +262,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
           project={project}
           locale={locale}
           startPlaying={startPlaying}
+          proposalPageCount={proposalDeck?.pages.length}
         />
 
         {/* Editorial Section Switcher */}
@@ -327,6 +385,63 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
             )}
           </AnimatePresence>
         </div>
+
+        {/* Embedded Proposal Folio Viewer (pre-rendered WebP deck with TOC & page turning) */}
+        {project.proposalPdf &&
+          (proposalDeck ? (
+            <ProposalViewer
+              projectId={project.id}
+              title={project.proposalPdf.title}
+              pdfUrl={project.proposalPdf.url}
+              fileName={project.proposalPdf.fileName}
+              deck={proposalDeck}
+              locale={locale}
+            />
+          ) : (
+            <section className="mt-12 pb-12 rule-bottom">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                <div>
+                  <div className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--c-accent)] dark:text-[var(--c-accent)] mb-1.5">
+                    ── {PLAY_COPY[locale].pdfSection}
+                  </div>
+                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight flex items-center gap-2.5">
+                    <FileText className="w-5 h-5 text-[var(--c-accent)] shrink-0" />
+                    <span>{project.proposalPdf.title}</span>
+                  </h2>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={project.proposalPdf.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    onMouseEnter={() => soundFX.playBlip(580)}
+                    className="inline-flex items-center gap-2 h-10 px-4 text-xs font-mono tracking-wider btn-3d-primary whitespace-nowrap"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>{PLAY_COPY[locale].openPdf}</span>
+                  </a>
+                  <a
+                    href={project.proposalPdf.url}
+                    download={project.proposalPdf.fileName}
+                    onMouseEnter={() => soundFX.playBlip(620)}
+                    className="inline-flex items-center gap-2 h-10 px-4 text-xs font-mono tracking-wider btn-3d-secondary whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5 shrink-0" />
+                    <span>{PLAY_COPY[locale].downloadPdf}</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="w-full h-[540px] sm:h-[680px] border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-[#1C1D20] overflow-hidden">
+                <iframe
+                  src={`${project.proposalPdf.url}#view=FitH`}
+                  title={project.proposalPdf.title}
+                  className="w-full h-full border-0"
+                />
+              </div>
+            </section>
+          ))}
 
         {/* Prev / Next Plate Navigation */}
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-6">
