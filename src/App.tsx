@@ -18,6 +18,7 @@ import {
   Moon,
   ArrowUp,
   ArrowUpRight,
+  ArrowRight,
   ChevronDown,
   Play,
   FileText,
@@ -33,7 +34,14 @@ import {
 import { WorkDetailSubPage } from './components/WorkDetailSubPage';
 import { ProfileCards, ProfileDetailPage } from './components/ProfileSection';
 import { GameAnalysisSection, GameAnalysisPage } from './components/GameAnalysis';
-import { EndingCreditsSection } from './components/PortfolioSections';
+import {
+  EndingCreditsSection,
+  ContactSection,
+  PersonalInfoList,
+  getSummaryRows,
+} from './components/PortfolioSections';
+import { CONTACT_COPY } from './content/section-copy';
+import { hasContact, SHOW_PLACEHOLDERS } from './content/personal';
 import { StudioMark } from './components/StudioMark';
 import { CoverBackdrop } from './components/CoverBackdrop';
 import { SettingsMenu } from './components/SettingsMenu';
@@ -493,7 +501,7 @@ export default function App() {
 
     // Update active top nav chapter highlight smoothly during scroll
     if (activeView === 'main') {
-      const sectionIds = ['analysis', 'works', 'about'];
+      const sectionIds = ['contact', 'analysis', 'works', 'about'];
       const probeY = latestY + vh * 0.32;
       for (const secId of sectionIds) {
         const el = document.getElementById(secId);
@@ -728,6 +736,9 @@ export default function App() {
                 { id: 'about', label: c.nav.about, num: '01' },
                 { id: 'works', label: c.nav.works, num: '02' },
                 { id: 'analysis', label: c.nav.analysis, num: '03' },
+                ...(hasContact || SHOW_PLACEHOLDERS
+                  ? [{ id: 'contact', label: CONTACT_COPY[locale].title, num: '04' }]
+                  : []),
               ].map((item) => {
                 const isCurrent = activeView === 'main' && activeNavSection === item.id;
                 return (
@@ -988,7 +999,7 @@ export default function App() {
               className="lg:min-h-screen flex items-center py-20 lg:py-24 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
             >
               <div className="w-full max-w-6xl mx-auto px-6 sm:px-12">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                   <motion.div
                     initial={{ opacity: 0, y: 40 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -1007,26 +1018,25 @@ export default function App() {
                     </p>
                   </motion.div>
 
-                  {/* 基本情報 */}
-                  <motion.dl
+                  {/* 基本情報（要点のみ。全項目は自己紹介ページへ） */}
+                  <motion.div
                     initial={{ opacity: 0, y: 32 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.8, delay: 0.08, ease: EASE_OUT_EXPO }}
-                    className="lg:col-span-5 grid grid-cols-3 gap-x-5 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+                    className="lg:col-span-5"
                   >
-                    {c.profileFacts.map((fact, idx) => (
-                      <div
-                        key={idx}
-                        className={`py-3.5 border-b border-[var(--c-rule)] dark:border-[var(--c-rule)] flex flex-col gap-1 ${idx === c.profileFacts.length - 1 ? 'col-span-3' : ''}`}
-                      >
-                        <dt className="text-[11px] font-mono tracking-wider text-[var(--c-ink-3)]">
-                          0{idx + 1} / {fact.label}
-                        </dt>
-                        <dd className="text-sm font-medium">{fact.value}</dd>
-                      </div>
-                    ))}
-                  </motion.dl>
+                    <PersonalInfoList rows={getSummaryRows(locale)} />
+                    <button
+                      type="button"
+                      onMouseEnter={() => soundFX.playBlip(580)}
+                      onClick={() => openProfilePage('intro')}
+                      className="mt-4 inline-flex items-center gap-2 text-xs font-mono tracking-wider text-[var(--c-ink-2)] hover:text-[var(--c-accent)] transition-colors cursor-pointer"
+                    >
+                      <span>{{ ja: '詳しいプロフィールを見る', zh: '查看完整资料', en: 'Full profile' }[locale]}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.div>
                 </div>
 
                 <div className="mt-12 pt-10 rule-top">
@@ -1089,6 +1099,11 @@ export default function App() {
                 CHAPTER 03. ゲーム分析・研究 (#analysis)
                ========================================================= */}
             <GameAnalysisSection locale={locale} onOpen={openAnalysisPage} />
+
+            {/* =========================================================
+                CHAPTER 04. 連絡先 (#contact)
+               ========================================================= */}
+            <ContactSection locale={locale} />
 
             {/* =========================================================
                 CREDITS (#ending)
