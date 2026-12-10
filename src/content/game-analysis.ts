@@ -37,6 +37,8 @@ export const ANALYSIS_COPY: Record<
     title: string;
     lead: string;
     readAll: string;
+    /** トップページに載せきれなかった記事の数の案内 */
+    moreNote: (rest: number) => string;
     pageTag: string;
     pageTitle: string;
     pageLead: string;
@@ -52,6 +54,7 @@ export const ANALYSIS_COPY: Record<
     title: 'ゲーム分析・研究',
     lead: '遊んだゲームの感想と、システムやレベルデザインの分析メモです。',
     readAll: '記事をすべて読む',
+    moreNote: (rest) => `ほか ${rest} 本の記事は記事一覧で読めます`,
     pageTag: 'ANALYSIS BLOG',
     pageTitle: 'ゲーム分析・研究',
     pageLead: '遊んで心に残ったゲームについて、感想と設計メモを気ままに書いています。',
@@ -66,6 +69,7 @@ export const ANALYSIS_COPY: Record<
     title: '游戏分析研究',
     lead: '平时打完游戏写下来的玩后感，以及顺手拆开的机制和关卡笔记。',
     readAll: '阅读全部文章',
+    moreNote: (rest) => `另有 ${rest} 篇文章，可在全部文章中阅读`,
     pageTag: 'ANALYSIS BLOG',
     pageTitle: '游戏分析研究',
     pageLead: '打完游戏后写下的杂谈与拆解，聊聊那些让人念念不忘的设计。',
@@ -80,6 +84,7 @@ export const ANALYSIS_COPY: Record<
     title: 'Game Analysis',
     lead: 'Play impressions and design breakdowns written after finishing games I care about.',
     readAll: 'Read all articles',
+    moreNote: (rest) => `${rest} more ${rest === 1 ? 'article' : 'articles'} in the full list`,
     pageTag: 'ANALYSIS BLOG',
     pageTitle: 'Game Analysis',
     pageLead: 'Play impressions and design notes on the games that stuck with me.',
