@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FC, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronDown, Music, Settings2, Volume2, X } from 'lucide-react';
-import type { Locale } from '../content/interface-copy';
-import { DEFAULT_THEME, THEMES, type ThemeGroup, type ThemeMode, type ThemeOption } from '../content/themes';
+import type { Locale } from '../../content/interface-copy';
+import { DEFAULT_THEME, THEMES, type ThemeGroup, type ThemeMode, type ThemeOption } from '../../content/themes';
 
 /**
  * 右上の「設定」ボタンと、画面中央に開く設定のウィンドウ。言語と昼夜の切り替え以外はここにまとめる。

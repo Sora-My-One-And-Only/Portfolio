@@ -1,0 +1,116 @@
+/* 配色・書体の変数と、昼夜・配色テーマを切り替えるときの色の移り変わり */
+
+/*
+ * 配色の変数を「色」として登録する。登録した変数は値そのものが補間できるので、
+ * 昼夜の切り替えや配色テーマの変更で、文字・面・罫・グラデーション・疑似要素・SVG・設定ウィンドウ・表紙のキャンバスまで、
+ * すべての色が同じ時間をかけて移り変わる（一瞬で切り替わる部分がなくなる）。
+ */
+@property --c-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-inset {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-ink-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-ink-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --c-accent-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --cover-bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --cover-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --cover-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --cover-alpha {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', 'Noto Serif JP', 'Noto Serif SC', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans JP', 'Noto Sans SC', monospace;
+    /* 工作室のロゴ用（幾何学的なサンセリフ。名前と同じ Sora という書体） */
+    --font-logo: 'Sora', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+
+    /* 配色は役割ごとの変数（--c-*）で持ち、昼（L1〜L3）と夜（D1〜D3）で別々の配色を選べるようにする */
+    --bg-canvas: var(--c-bg);
+    --bg-header: color-mix(in srgb, var(--c-bg) 92%, transparent);
+    --bg-surface: var(--c-surface);
+    --bg-surface-hover: color-mix(in srgb, var(--c-surface) 70%, var(--c-bg));
+    --bg-inset: var(--c-inset);
+    --text-primary: var(--c-ink);
+    --text-secondary: var(--c-ink-2);
+    --text-muted: var(--c-ink-3);
+    --border-subtle: var(--c-rule);
+    --border-strong: var(--c-ink);
+    --accent-editorial: var(--c-accent);
+    --accent-gold: var(--c-accent-2);
+    --accent-main: var(--c-accent);
+    --accent-main-bg: var(--c-ink);
+    --accent-main-text: var(--c-bg);
+  }
+
+  /* 簡体字中国語モードでは SC フォントを優先し、日本語グリフやシステム明朝との混在を防ぐ */
+  html[lang="zh-CN"] {
+    --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Noto Serif JP', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Noto Sans SC', 'Noto Sans JP', monospace;
+    --font-logo: 'Sora', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  }
+}
+
+/* 昼夜・配色テーマの切り替え：登録した配色の変数を、html で一度だけ補間する */
+html {
+  --theme-duration: 800ms;
+  --theme-easing: cubic-bezier(0.45, 0, 0.25, 1);
+  transition-property: --c-bg, --c-surface, --c-inset, --c-ink, --c-ink-2, --c-ink-3, --c-rule, --c-accent, --c-accent-2, --cover-bg, --cover-ink, --cover-accent, --cover-alpha;
+  transition-duration: var(--theme-duration);
+  transition-timing-function: var(--theme-easing);
+}

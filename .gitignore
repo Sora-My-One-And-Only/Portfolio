@@ -11,3 +11,6 @@ coverage/
 # 著作権に配慮して公開しない素材（ローカルにだけ残す）
 public/portraits/
 public/brand/sora-mark.svg
+
+# サイトとは別の作業フォルダ（GitHub プロフィール README の生成用）
+github-profile/

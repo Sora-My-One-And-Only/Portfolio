@@ -1,0 +1,38 @@
+/* 画面全体と表紙の地（紙の質感） */
+
+/* Archival Paper Canvas — Fixed viewport underlay that flows top-to-bottom on theme switch */
+.bg-console-canvas {
+  background-color: var(--bg-canvas);
+}
+
+.bg-console-canvas::after,
+#logo-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("../assets/textures/artbook-paper.webp") repeat 0 0 / 384px 384px;
+  mix-blend-mode: multiply;
+  opacity: 0.27;
+}
+
+#logo-stage {
+  isolation: isolate;
+}
+
+#logo-stage::after {
+  z-index: 1;
+}
+
+.dark .bg-console-canvas::after,
+.dark #logo-stage::after {
+  filter: invert(1);
+  mix-blend-mode: screen;
+  opacity: 0.16;
+}
+
+.dark .bg-console-canvas {
+  background-image:
+    radial-gradient(ellipse 85% 45% at 50% 0%, color-mix(in srgb, var(--c-accent-2) 6%, transparent), transparent 70%),
+    radial-gradient(ellipse 65% 40% at 85% 25%, color-mix(in srgb, var(--c-accent) 5%, transparent), transparent 65%);
+}

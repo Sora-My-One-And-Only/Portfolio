@@ -1,10 +1,10 @@
 import { useEffect, useRef, type FC } from 'react';
-import { G, INK, Kit, MONO, clamp01, pal, type Scene } from './cover/kit';
-import { sanatorium } from './cover/scene-sanatorium';
-import { village } from './cover/scene-village';
-import { legacy } from './cover/scene-legacy';
-import { metroArea } from './cover/scene-metro-area';
-import { metroWorld } from './cover/scene-metro-world';
+import { G, INK, Kit, MONO, clamp01, pal, type Scene } from './kit';
+import { sanatorium } from './scene-sanatorium';
+import { village } from './scene-village';
+import { legacy } from './scene-legacy';
+import { metroArea } from './scene-metro-area';
+import { metroWorld } from './scene-metro-world';
 
 /**
  * 表紙の背景（すべてコードで描くオリジナルのアニメーション）。5 枚のレベルデザインの設計図を順に見せる。
