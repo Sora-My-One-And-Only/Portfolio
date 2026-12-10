@@ -2,15 +2,12 @@ import { useEffect, useState, type FC } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import type { Locale } from '../content/interface-copy';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../content/game-analysis';
-import { soundFX } from '../utils/sound';
-import { SubPageFrame } from './ProfileSection';
-
-const EASE_OUT_EXPO: [number, number, number, number] = [0.19, 1, 0.22, 1];
-
-const assetSrc = (path: string) =>
-  /^https?:\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path}`;
+import type { Locale } from '../../content/interface-copy';
+import { ANALYSIS_COPY, GAME_ANALYSES } from '../../content/game-analysis';
+import { soundFX } from '../../lib/sound';
+import { EASE_OUT_EXPO } from '../../lib/motion';
+import { assetUrl } from '../../lib/asset-url';
+import { SubPageFrame } from '../common/SubPageFrame';
 
 /**
  * トップページの「ゲーム分析・研究」章 (`#analysis`)
@@ -75,7 +72,7 @@ export const GameAnalysisSection: FC<{
 
               <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-black/15">
                 <img
-                  src={assetSrc(g.cover)}
+                  src={assetUrl(g.cover)}
                   alt={g.game[locale]}
                   loading="lazy"
                   className="w-full aspect-[1920/620] object-cover group-hover:scale-[1.03] transition-transform duration-500"
@@ -177,7 +174,7 @@ export const GameAnalysisPage: FC<{
 
               <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-black/15">
                 <img
-                  src={assetSrc(g.cover)}
+                  src={assetUrl(g.cover)}
                   alt={g.game[locale]}
                   loading="lazy"
                   className="w-full aspect-[1920/620] object-cover group-hover:scale-[1.03] transition-transform duration-500"
@@ -215,14 +212,14 @@ export const GameAnalysisPage: FC<{
             type="button"
             onClick={() =>
               setLightbox({
-                src: assetSrc(article.cover),
+                src: assetUrl(article.cover),
                 caption: article.game[locale],
               })
             }
             className="group relative block w-full overflow-hidden border-b border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-black/20 cursor-zoom-in text-left"
           >
             <img
-              src={assetSrc(article.cover)}
+              src={assetUrl(article.cover)}
               alt={article.game[locale]}
               className="w-full aspect-[16/7] sm:aspect-[1920/620] object-cover group-hover:scale-[1.015] transition-transform duration-700"
             />
@@ -253,7 +250,7 @@ export const GameAnalysisPage: FC<{
                     );
                   }
                   if (block.type === 'image') {
-                    const src = assetSrc(block.src);
+                    const src = assetUrl(block.src);
                     const cap = block.caption[locale];
                     return (
                       <figure key={bIdx} className="my-8 space-y-2.5">

@@ -1,0 +1,129 @@
+/* 包み枠（外枠・台紙・内枠）と光の演出。Steam の実績アイコンで使う */
+
+/*
+ * 縁を流れる光の角度。すべての枠がこの 1 つの値で回るので、速さも向き（時計回り）もそろう。
+ * inherits: true にして、枠の子要素（縁・辉光）も同じ角度を使う。
+ */
+@property --gf-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes gf-spin {
+  to { --gf-angle: 360deg; }
+}
+
+.gf {
+  --gf-base: #c9c6bc;
+  position: relative;
+  isolation: isolate;
+  padding: 1px;
+}
+.dark .gf { --gf-base: #3a342e; }
+.gf-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--gf-base);
+}
+.gf-mat {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 2px;
+  background: var(--c-surface);
+}
+
+/*
+ * 銅の枠：枠そのものを金属の質感（斜めのハイライト）にし、
+ * その上を白い光が彗星のように 1 本流れる（明るい頭と、後ろに消えていく尾）。
+ * 流れる速さ・向き（時計回り）は虹色・金・銀の枠と同じ。
+ */
+.gf-flow {
+  animation: gf-spin 3s linear infinite;
+}
+.gf-streaks-1 { --period: 360deg; }
+.gf-metal-bronze {
+  --metal: linear-gradient(135deg, #774319 0%, #d9a070 30%, #9a5a2c 55%, #ebbd92 78%, #774319 100%);
+}
+.gf-flow .gf-ring {
+  background:
+    repeating-conic-gradient(
+      from var(--gf-angle),
+      transparent 0deg calc(var(--period, 360deg) * 0.4),
+      rgb(255 255 255 / 0) calc(var(--period, 360deg) * 0.4),
+      rgb(255 250 232 / 0.55) calc(var(--period, 360deg) * 0.86),
+      #fff calc(var(--period, 360deg) * 0.97),
+      transparent var(--period, 360deg)
+    ),
+    var(--metal, var(--gf-base));
+}
+
+/*
+ * Apple Intelligence の縁の光のような枠（Steam の上位 3 つの実績）。
+ * 枠全体がグラデーションで時計回りにめぐり、同じグラデーションをぼかして外側に置いて呼吸させる。
+ * 光晕の広さは 虹色（1 番）> 金（2 番）> 銀（3 番）。
+ */
+.gf-ai .gf-ring {
+  background: var(--ai-grad);
+}
+.gf-ai::before {
+  content: '';
+  position: absolute;
+  inset: var(--bloom-inset, 0);
+  z-index: -1;
+  border-radius: 2px;
+  background: var(--ai-grad);
+  animation: gf-bloom 3.6s ease-in-out infinite;
+}
+@keyframes gf-bloom {
+  0%, 100% { opacity: var(--bloom-o-min); filter: blur(var(--bloom-min)); }
+  40% { opacity: var(--bloom-o-max); filter: blur(var(--bloom-max)); }
+  70% { opacity: calc((var(--bloom-o-min) + var(--bloom-o-max)) / 2); filter: blur(calc((var(--bloom-min) + var(--bloom-max)) / 2)); }
+}
+.gf-ai .gf-mat {
+  box-shadow: inset 0 0 var(--inner-blur, 5px) var(--inner-glow);
+}
+
+/* 1 番：虹色・光晕はいちばん大きい */
+.gf-ai-rainbow {
+  --ai-grad: conic-gradient(
+    from var(--gf-angle),
+    #bc82f3, #f5b9ea, #8d9fff, #aa6eee, #ff6778, #ffba71, #c686ff, #bc82f3
+  );
+  --bloom-inset: -1px;
+  --bloom-min: 3px;
+  --bloom-max: 5px;
+  --bloom-o-min: 0.5;
+  --bloom-o-max: 0.9;
+  --inner-glow: rgb(188 130 243 / 0.45);
+  --inner-blur: 6px;
+}
+/* 2 番：金・光晕は中くらい */
+.gf-ai-gold {
+  --ai-grad: conic-gradient(
+    from var(--gf-angle),
+    #fff4c8, #ffd25e, #e59a12, #fff0b0, #c4820c, #ffcf4f, #fff4c8
+  );
+  --bloom-inset: 0px;
+  --bloom-min: 2px;
+  --bloom-max: 3.5px;
+  --bloom-o-min: 0.4;
+  --bloom-o-max: 0.75;
+  --inner-glow: rgb(242 177 42 / 0.4);
+  --inner-blur: 5px;
+}
+/* 3 番：銀・光晕はいちばん小さい */
+.gf-ai-silver {
+  --ai-grad: conic-gradient(
+    from var(--gf-angle),
+    #ffffff, #c9d0d9, #7e8894, #eef2f6, #9aa4b0, #dde2e8, #ffffff
+  );
+  --bloom-inset: 0px;
+  --bloom-min: 1.2px;
+  --bloom-max: 2.2px;
+  --bloom-o-min: 0.35;
+  --bloom-o-max: 0.6;
+  --inner-glow: rgb(160 172 186 / 0.35);
+  --inner-blur: 4px;
+}

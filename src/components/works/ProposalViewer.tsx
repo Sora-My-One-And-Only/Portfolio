@@ -10,9 +10,11 @@ import {
   Maximize2,
   X,
 } from 'lucide-react';
-import type { Locale } from '../content/interface-copy';
-import type { ProposalDeck } from '../content/proposals';
-import { soundFX } from '../utils/sound';
+import type { Locale } from '../../content/interface-copy';
+import type { ProposalDeck } from '../../content/proposals';
+import { soundFX } from '../../lib/sound';
+import { EASE_OUT_EXPO } from '../../lib/motion';
+import { assetUrl } from '../../lib/asset-url';
 
 interface ProposalViewerProps {
   projectId: string;
@@ -80,10 +82,6 @@ const VIEWER_COPY: Record<
   },
 };
 
-const EASE_OUT_EXPO: [number, number, number, number] = [0.19, 1, 0.22, 1];
-
-const pageAssetSrc = (path: string) =>
-  /^https?:\/\//.test(path) ? path : `${import.meta.env.BASE_URL}${path}`;
 
 export const ProposalViewer: React.FC<ProposalViewerProps> = ({
   projectId,
@@ -134,7 +132,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
     );
     preloadIndices.forEach((i) => {
       const img = new Image();
-      img.src = pageAssetSrc(deck.pages[i].src);
+      img.src = assetUrl(deck.pages[i].src);
     });
   }, [deck.pages, safeIdx, total]);
 
@@ -388,7 +386,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
                 <AnimatePresence mode="wait" initial={false} custom={direction}>
                   <motion.img
                     key={`${projectId}-${current.page}`}
-                    src={pageAssetSrc(current.src)}
+                    src={assetUrl(current.src)}
                     alt={`${title} — ${pad(current.page)} ${current.title[locale]}`}
                     custom={direction}
                     initial={{ opacity: 0, x: direction * 22 }}
@@ -529,7 +527,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
               onTouchEnd={handleTouchEnd}
             >
               <img
-                src={pageAssetSrc(current.src)}
+                src={assetUrl(current.src)}
                 alt={`${title} — ${pad(current.page)} ${current.title[locale]}`}
                 onClick={(e) => e.stopPropagation()}
                 className="max-w-full max-h-full object-contain shadow-2xl select-none"

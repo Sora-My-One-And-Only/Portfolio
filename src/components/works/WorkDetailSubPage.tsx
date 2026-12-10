@@ -9,11 +9,11 @@ import {
   FileText,
   Play,
 } from 'lucide-react';
-import type { Locale } from '../content/interface-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../content/works';
-import { getProposalDeck } from '../content/proposals';
+import type { Locale } from '../../content/interface-copy';
+import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
+import { getProposalDeck } from '../../content/proposals';
 import { ProposalViewer } from './ProposalViewer';
-import { soundFX } from '../utils/sound';
+import { soundFX } from '../../lib/sound';
 
 interface WorkDetailSubPageProps {
   project: ProjectSpec;

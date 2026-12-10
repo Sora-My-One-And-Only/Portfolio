@@ -1,9 +1,9 @@
 import type { FC } from 'react';
 import { ArrowRight, ArrowUpRight, FileText, Play } from 'lucide-react';
-import type { Locale } from '../content/interface-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../content/works';
-import { soundFX } from '../utils/sound';
-import { SubPageFrame } from './ProfileSection';
+import type { Locale } from '../../content/interface-copy';
+import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
+import { soundFX } from '../../lib/sound';
+import { SubPageFrame } from '../common/SubPageFrame';
 
 const ALL_WORKS_COPY: Record<
   Locale,

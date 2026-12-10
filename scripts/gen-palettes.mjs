@@ -10,7 +10,7 @@
  *   - sRGB の色域から出る色は、明度と色相を保ったまま彩度だけ下げる
  *   - 文字と差し色は、背景に対して WCAG 4.5:1 以上になるよう検算する（満たさなければ失敗）
  *
- * 出力：src/index.css の配色ブロック、src/content/themes.ts（設定ウィンドウの一覧）
+ * 出力：src/styles/palettes.css（ファイル全体）、src/content/themes.ts（設定ウィンドウの一覧）
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -206,50 +206,45 @@ for (const g of ['game', 'classic', 'modern', 'living']) console.log(`${g.padEnd
 console.log(`${built.length} themes, lowest contrast ${worst.toFixed(2)}:1`);
 if (failed) process.exit(1);
 
-/* ---------- index.css ---------- */
+/* ---------- styles/palettes.css ---------- */
 const cssBlock = (t) => {
   const { p, mode } = t;
   const isDefault = DEFAULT[mode] === t.id;
   const sel =
     mode === 'light'
-      ? `${isDefault ? ':root,\n  ' : ''}html:not(.dark)[data-light="${t.id}"]`
-      : `${isDefault ? 'html.dark,\n  ' : ''}html.dark[data-dark="${t.id}"]`;
-  return `  /* ${t.id} ${t.name.ja} */
-  ${sel} {
-    --c-bg: ${p.bg.hex};
-    --c-surface: ${p.surface.hex};
-    --c-inset: ${p.inset.hex};
-    --c-ink: ${p.ink.hex};
-    --c-ink-2: ${p.ink2.hex};
-    --c-ink-3: ${p.ink3.hex};
-    --c-rule: ${p.rule.hex};
-    --c-accent: ${p.accent.hex};
-    --c-accent-2: ${p.accent2.hex};
-    --cover-bg: ${p.cover.hex};
-    --cover-ink: ${p.ink.hex};
-    --cover-accent: ${p.accent.hex};
-    --cover-alpha: ${mode === 'light' ? 0.8 : 0.75};
-  }
+      ? `${isDefault ? ':root,\n' : ''}html:not(.dark)[data-light="${t.id}"]`
+      : `${isDefault ? 'html.dark,\n' : ''}html.dark[data-dark="${t.id}"]`;
+  return `/* ${t.id} ${t.name.ja} */
+${sel} {
+  --c-bg: ${p.bg.hex};
+  --c-surface: ${p.surface.hex};
+  --c-inset: ${p.inset.hex};
+  --c-ink: ${p.ink.hex};
+  --c-ink-2: ${p.ink2.hex};
+  --c-ink-3: ${p.ink3.hex};
+  --c-rule: ${p.rule.hex};
+  --c-accent: ${p.accent.hex};
+  --c-accent-2: ${p.accent2.hex};
+  --cover-bg: ${p.cover.hex};
+  --cover-ink: ${p.ink.hex};
+  --cover-accent: ${p.accent.hex};
+  --cover-alpha: ${mode === 'light' ? 0.8 : 0.75};
+}
 `;
 };
-let css = `  /*
-   * 配色テーマ（scripts/gen-palettes.mjs が生成。手で直さず、スクリプトを直して npm run gen:palettes）
-   * 役割ごとの明度は全テーマ共通、変えるのは中間色の色相・彩度と差し色だけ。文字と差し色は背景に対して 4.5:1 以上
-   */
+let css = `/*
+ * 配色テーマ（scripts/gen-palettes.mjs が生成。手で直さず、スクリプトを直して npm run gen:palettes）
+ * 役割ごとの明度は全テーマ共通、変えるのは中間色の色相・彩度と差し色だけ。文字と差し色は背景に対して 4.5:1 以上
+ */
 `;
 for (const mode of ['light', 'dark']) {
-  css += `  /* ===== ${mode === 'light' ? '昼' : '夜'} ===== */\n`;
+  css += `/* ===== ${mode === 'light' ? '昼' : '夜'} ===== */\n`;
   // 既定のテーマを先に書き、ほかのテーマが後から上書きできるようにする
   const list = built.filter((t) => t.mode === mode);
   for (const t of [list.find((x) => x.id === DEFAULT[mode]), ...list.filter((x) => x.id !== DEFAULT[mode])]) css += cssBlock(t) + '\n';
 }
 
-const cssPath = path.join(root, 'src/index.css');
-const s = fs.readFileSync(cssPath, 'utf8').replace(/\r\n/g, '\n');
-const start = s.search(/ {2}\/\*\n {3}\* 配色テーマ|  \/\* ===== 昼/);
-const end = s.indexOf('@layer base {\n  html {');
-if (start < 0 || end < 0) throw new Error('palette markers not found in index.css');
-fs.writeFileSync(cssPath, s.slice(0, start) + css + s.slice(end));
+fs.writeFileSync(path.join(root, 'src/styles/palettes.css'), css.replace(/\n+$/, '\n'));
 
 /* ---------- themes.ts ---------- */
 const sw = (p) => `['${p.bg.hex}', '${p.ink.hex}', '${p.accent.hex}', '${p.accent2.hex}']`;
@@ -281,4 +276,4 @@ ${built
 ];
 `;
 fs.writeFileSync(path.join(root, 'src/content/themes.ts'), ts);
-console.log('wrote src/index.css and src/content/themes.ts');
+console.log('wrote src/styles/palettes.css and src/content/themes.ts');

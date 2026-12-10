@@ -1,0 +1,82 @@
+/* 左右の余白に並べる立ち絵（components/common/CharacterMargins.tsx） */
+
+.character-margins {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.3;
+  filter: saturate(0.7);
+  transition: opacity 800ms ease, filter 800ms ease;
+}
+
+.dark .character-margins {
+  opacity: 0.2;
+  filter: saturate(0.6) brightness(0.9);
+}
+
+.character-margin {
+  width: clamp(64px, 16vw, 280px);
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  /* 本文側へ向かって薄くする。顔が本文側を向くので、消えるのは端の 3 割だけ */
+  mask-image: linear-gradient(to right, black 62%, transparent 100%);
+}
+
+.character-margin:last-child {
+  padding-top: min(4vh, 48px);
+  mask-image: linear-gradient(to left, black 62%, transparent 100%);
+}
+
+/* 本文と逆を向いている立ち絵は左右を反転して、両側とも本文のほうを向かせる */
+.character-vignette.is-flipped img {
+  transform: scaleX(-1);
+}
+
+.character-vignette {
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.character-margin:last-child .character-vignette {
+  justify-content: flex-end;
+}
+
+.character-vignette img {
+  width: auto;
+  height: auto;
+  max-width: 108%;
+  max-height: 120%;
+  mask-image: radial-gradient(ellipse closest-side at 50% 44%, black 40%, rgb(0 0 0 / 85%) 66%, transparent 100%);
+}
+
+/* 縦一列に詰まらないよう、1 人おきに本文側へずらす（ジグザグ） */
+.character-vignette:nth-child(odd) img {
+  translate: -8% 0;
+}
+
+.character-vignette:nth-child(even) img {
+  translate: 18% 0;
+}
+
+.character-margin:last-child .character-vignette:nth-child(odd) img {
+  translate: 8% 0;
+}
+
+.character-margin:last-child .character-vignette:nth-child(even) img {
+  translate: -18% 0;
+}
+
+.character-vignette:nth-child(3n + 2) img {
+  max-width: 96%;
+  mask-image: radial-gradient(ellipse closest-side at 52% 46%, black 36%, rgb(0 0 0 / 82%) 62%, transparent);
+}
+
+@media (max-width: 767px) {
+  .character-margins { opacity: 0.1; }
+}

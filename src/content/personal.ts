@@ -54,3 +54,6 @@ export const isFilled = (value: string) => value.trim().length > 0;
 export const SHOW_PLACEHOLDERS = import.meta.env.DEV;
 
 export const hasContact = isFilled(PERSONAL.email);
+
+/** GitHub のユーザー名（フッターと作品ページのリンクに使う） */
+export const GITHUB_USERNAME = 'Sora-My-One-And-Only';
