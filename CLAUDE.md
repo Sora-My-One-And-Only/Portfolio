@@ -14,14 +14,17 @@ src/
 ├─ lib/           画面を持たない共通処理（動きの曲線・スクロール・効果音・URL など）
 ├─ content/       文言とデータ。画面の部品は置かない
 │  ├─ analysis/     ゲーム分析は 1 本 1 ファイル
+│  ├─ ideas/        アイデア帳の中身
+│  ├─ interests/    趣味の詳細ページの中身は 1 趣味 1 ファイル
 │  └─ generated/    スクリプトの生成物（手で直さない）
 ├─ assets/        ビルドに含める画像（illustrations/ textures/）
 └─ components/
    ├─ layout/     全ページ共通の枠（ヘッダー・フッター・設定メニュー・ページ切り替え）
    ├─ home/       トップページの章（1 章 1 ファイル。章の中の大きな部品も 1 ファイルずつ）
-   ├─ profile/    プロフィールのカードと専用ページ。タブの中身は panels/ に 1 タブ 1 ファイル
+   ├─ profile/    プロフィールのカードと専用ページ。タブの中身は panels/ に 1 タブ 1 ファイル、趣味の詳細ページは interests/
    ├─ works/      作品一覧・作品詳細・企画書ビューア
    ├─ analysis/   ゲーム分析の章と専用ページ
+   ├─ ideas/      アイデア帳の専用ページと入口
    ├─ cover/      表紙の背景アニメーション（シーンは 1 シーン 1 ファイル、共通処理は kit.ts）
    └─ common/     2 か所以上で使う部品（SubPageFrame・Pager・PersonalInfoList・StudioMark など）
 public/           そのまま公開するファイル（play-covers/ analysis/ proposals/ audio/ など）

@@ -9,6 +9,8 @@
  *   editorial.css          引き線・ボタン・カード・区切り線
  *   trophy.css             トロフィーの特効
  *   glow-frame.css         Steam 実績アイコンの光る枠
+ *   cursor.css             独自のマウスカーソル
+ *   locale-transition.css  言語を切り替えるときの文字のぼかし
  */
 @import "tailwindcss";
 
@@ -21,5 +23,7 @@
 @import "./styles/editorial.css";
 @import "./styles/trophy.css";
 @import "./styles/glow-frame.css";
+@import "./styles/cursor.css";
+@import "./styles/locale-transition.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

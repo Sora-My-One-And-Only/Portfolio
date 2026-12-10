@@ -194,25 +194,48 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
 
           {/* 右側：言語・昼夜の切り替えと「設定」（サウンドと配色テーマ） */}
           <div className="justify-self-end flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* 言語の切り替え */}
-            <div className="grid grid-cols-3 h-8 border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]">
-              {LOCALES.map((loc) => (
-                <button
-                  key={loc}
-                  type="button"
-                  onClick={() => {
-                    soundFX.playBlip(600);
-                    onLocaleChange(loc);
-                  }}
-                  className={`w-7 sm:w-8 h-full flex items-center justify-center text-[11px] font-mono uppercase transition-colors cursor-pointer ${
-                    locale === loc
-                      ? 'bg-[var(--c-ink)] dark:bg-[var(--c-ink)] text-[var(--c-bg)] dark:text-[var(--c-bg)] font-medium'
-                      : 'text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] hover:text-[var(--c-ink)] dark:hover:text-[var(--c-ink)]'
-                  }`}
-                >
-                  {loc}
-                </button>
-              ))}
+            {/* 言語の切り替え。選択中の黒い札は、押した言語へ滑って移る（layoutId で同じ札として動かす）。
+                data-no-locale-fade：切り替え中の文字のぼかし（lib/locale-transition.ts）をここには掛けない */}
+            <div
+              data-no-locale-fade
+              className="grid grid-cols-3 h-8 border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]"
+            >
+              {LOCALES.map((loc) => {
+                const active = locale === loc;
+                return (
+                  <motion.button
+                    key={loc}
+                    type="button"
+                    aria-pressed={active}
+                    whileTap={{ scale: 0.86 }}
+                    onClick={() => {
+                      if (active) return;
+                      soundFX.playBlip(600);
+                      onLocaleChange(loc);
+                    }}
+                    className={`relative w-7 sm:w-8 h-full flex items-center justify-center text-[11px] font-mono uppercase transition-colors duration-300 cursor-pointer ${
+                      active
+                        ? 'text-[var(--c-bg)] dark:text-[var(--c-bg)] font-medium'
+                        : 'text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] hover:text-[var(--c-ink)] dark:hover:text-[var(--c-ink)]'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="locale-pill"
+                        className="absolute inset-0 bg-[var(--c-ink)] dark:bg-[var(--c-ink)]"
+                        transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+                      />
+                    )}
+                    <motion.span
+                      className="relative"
+                      animate={active ? { y: [3, 0], opacity: [0.4, 1] } : { y: 0, opacity: 1 }}
+                      transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+                    >
+                      {loc}
+                    </motion.span>
+                  </motion.button>
+                );
+              })}
             </div>
 
             {/* 昼夜の切り替え */}

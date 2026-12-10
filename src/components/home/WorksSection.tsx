@@ -7,6 +7,7 @@ import { EDITORIAL_COPY } from '../../content/site-copy';
 import { soundFX } from '../../lib/sound';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import { EditorialWorkSpread } from './EditorialWorkSpread';
+import { IdeaBookEntry } from '../ideas/IdeaBookEntry';
 
 /** トップページに大きく載せる作品の数（残りは「すべての作品」ページで） */
 const FEATURED_COUNT = 3;
@@ -18,8 +19,9 @@ const FEATURED_COUNT = 3;
 export const WorksSection: FC<{
   locale: Locale;
   onOpenWorksList: () => void;
+  onOpenIdeaBook: () => void;
   onOpenSpec: (proj: ProjectSpec, play?: boolean) => void;
-}> = ({ locale, onOpenWorksList, onOpenSpec }) => {
+}> = ({ locale, onOpenWorksList, onOpenIdeaBook, onOpenSpec }) => {
   const c = EDITORIAL_COPY[locale];
 
   return (
@@ -48,15 +50,18 @@ export const WorksSection: FC<{
             </p>
           </div>
 
-          <button
-            type="button"
-            onMouseEnter={() => soundFX.playBlip(580)}
-            onClick={onOpenWorksList}
-            className="inline-flex items-center justify-between gap-2.5 h-11 min-w-[220px] px-5 text-xs font-mono tracking-wider btn-3d-secondary self-start lg:self-auto cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            <span>{c.viewAllWorks}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-          </button>
+          <div className="flex flex-col gap-3 self-start lg:self-auto shrink-0">
+            <button
+              type="button"
+              onMouseEnter={() => soundFX.playBlip(580)}
+              onClick={onOpenWorksList}
+              className="inline-flex items-center justify-between gap-2.5 h-11 min-w-[220px] px-5 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <span>{c.viewAllWorks}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+            <IdeaBookEntry locale={locale} compact onOpen={onOpenIdeaBook} />
+          </div>
         </motion.div>
 
         {/* 作品の見開き（視差スクロール付き） */}

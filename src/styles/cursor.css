@@ -1,0 +1,115 @@
+/*
+ * サイト独自のマウスカーソル（components/layout/CursorLight.tsx）。
+ * 位置は JS が transform で動かし、見た目と状態はここで切り替える。
+ *   html.has-custom-cursor  マウスを使う端末でだけ付く（スマホではふつうの表示のまま）
+ *   html.cursor-visible     マウスがページの上にある
+ *   html.cursor-locked      ボタンやリンクを指している（その要素には data-cursor-target）
+ *   html.cursor-down        押している
+ *   html.cursor-text        文字の入力欄の上（ふつうの I 字カーソルに戻す）
+ * 色はすべて配色の変数から取るので、テーマを変えるとカーソルの色も変わる。
+ */
+
+.cursor-layer {
+  display: none;
+}
+html.has-custom-cursor .cursor-layer {
+  display: block;
+}
+
+/* ふつうの矢印は隠す。文字入力の場所だけは I 字カーソルを残す */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+
+.cursor-arrow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.cursor-arrow {
+  z-index: 121; /* 画像の拡大表示（z-100）より上 */
+}
+
+html.cursor-visible:not(.cursor-text) .cursor-arrow {
+  opacity: 1;
+}
+
+/* ---- 矢印：アクセント色の面に、地の色の縁取り ---- */
+.cursor-arrow svg {
+  display: block;
+  overflow: visible;
+  transform-origin: 1px 1px;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--c-ink) 35%, transparent));
+}
+.cursor-arrow path {
+  fill: var(--c-accent);
+  stroke: var(--c-bg);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill 0.2s ease;
+}
+/* 指しているあいだは矢印を少し小さくする */
+html.cursor-locked .cursor-arrow svg {
+  transform: scale(0.85);
+}
+html.cursor-down .cursor-arrow svg {
+  transform: scale(0.75);
+}
+
+/* ---- 指している要素：アクセント色で少し色づいて光る ----
+   filter で縁と文字にだけ色を乗せる（背景や枠線の色を直接変えないので、どのボタンの見た目にも合う）。
+   transition を足すと各要素の既存の transition を上書きしてしまうため、アニメーションで出し入れする。 */
+/* 光の色。消えている状態も transparent ではなくアクセント色の透明度 0 にする
+   （transparent との間をつなぐと、Chrome が色を黒っぽく取り違えるため） */
+:root {
+  --cursor-none: color-mix(in srgb, var(--c-accent) 0%, transparent);
+  --cursor-rim: color-mix(in srgb, var(--c-accent) 60%, transparent);
+  --cursor-halo: color-mix(in srgb, var(--c-accent) 32%, transparent);
+  --cursor-lift: 1.04;
+}
+html.dark {
+  --cursor-rim: color-mix(in srgb, var(--c-accent) 75%, transparent);
+  --cursor-halo: color-mix(in srgb, var(--c-accent) 45%, transparent);
+  --cursor-lift: 1.12;
+}
+[data-cursor-target] {
+  animation: cursor-target-in 0.22s ease-out forwards;
+}
+[data-cursor-leave] {
+  animation: cursor-target-out 0.22s ease-out forwards;
+}
+@keyframes cursor-target-in {
+  from {
+    filter: brightness(1) drop-shadow(0 0 0 var(--cursor-none)) drop-shadow(0 0 0 var(--cursor-none));
+  }
+  to {
+    filter: brightness(var(--cursor-lift)) drop-shadow(0 0 1px var(--cursor-rim)) drop-shadow(0 0 8px var(--cursor-halo));
+  }
+}
+@keyframes cursor-target-out {
+  from {
+    filter: brightness(var(--cursor-lift)) drop-shadow(0 0 1px var(--cursor-rim)) drop-shadow(0 0 8px var(--cursor-halo));
+  }
+  to {
+    filter: brightness(1) drop-shadow(0 0 0 var(--cursor-none)) drop-shadow(0 0 0 var(--cursor-none));
+  }
+}
+
+/* 動きを減らす設定では、光をすぐに付け外しする */
+@media (prefers-reduced-motion: reduce) {
+  [data-cursor-target],
+  [data-cursor-leave] {
+    animation-duration: 0s;
+  }
+  .cursor-arrow svg {
+    transition: none;
+  }
+}
