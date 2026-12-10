@@ -868,8 +868,13 @@
     font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    color-scheme: light;
     scrollbar-gutter: stable;
     overflow-x: hidden;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   h1, h2, h3, .font-display, .font-editorial {
@@ -899,6 +904,38 @@ html {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* 設定資料集テイストの極細スクロールバー（Windows の白い標準スクロールバーと上下矢印を消す） */
+@supports not selector(::-webkit-scrollbar) {
+  .editorial-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--c-ink-3) 40%, transparent) transparent;
+  }
+}
+
+.editorial-scroll::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--c-ink-3) 38%, transparent);
+  border-radius: 0;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--c-accent);
+}
+
+.editorial-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .theme-surface {
