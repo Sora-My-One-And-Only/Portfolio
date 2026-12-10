@@ -82,9 +82,9 @@ export const PROJECTS_DATA: ProjectSpec[] = [
       en: 'ARCANE CHRONICLE: Lumia’s Adventure',
     },
     summary: {
-      ja: '呪文を唱えるようにコマンドをつなぎ、魔法を放つ三人称3Dアクション。剣撃で魔力を回収し、敵の隙を見てコマンド入力・精密詠唱・四属性連携で戦況を切り開く。',
-      zh: '像吟唱咒文一样衔接指令释放魔法的第三人称 3D 动作游戏。近战用剑吸取魔力，趁敌露破绽输入符文装填施法，并用精准咏唱与四属性联动撕开防线。',
-      en: 'A third-person 3D action adventure where spells are assembled like spoken incantations—recharging mana with sword strikes, chaining rune inputs with precision timing, and triggering four-element reactions.',
+      ja: '剣で魔力を溜め、コマンド詠唱で大魔法を放つ3D魔法剣士アクション。タイミングよく唱えるほど魔法が強くなる。',
+      zh: '用剑积攒魔力、按指令咏唱释放大魔法的 3D 魔法剑士动作游戏。按得越准，魔法越强。',
+      en: 'A 3D spell-sword action game: build mana with your blade, then chant button combos to cast big spells. Better timing, stronger magic.',
     },
     designIntent: {
       ja: '魔法を単なるワンボタンの飛び道具にせず、「戦況を見て自分で呪文を組み立てる手触り」を目指した企画。近接攻撃で魔力と隙を作り、LB長押しからの符文入力とタイミング判定（精密詠唱）でリスクとリターンを直結させています。',
@@ -194,9 +194,9 @@ export const PROJECTS_DATA: ProjectSpec[] = [
       en: 'SUNDERPLATE',
     },
     summary: {
-      ja: '部位を壊し、相手の戦い方そのものを崩す一人称1v1冷兵器アクション。装甲を剥がしてから露出部位を損傷させ、四肢を弱らせるか頭・胴で決着を急ぐかを読み合う。',
-      zh: '劈碎铁甲、废掉对手武器的第一人称 1v1 冷兵器决斗企划。先剥离板甲再重创露出部位，在“废四肢降威胁”与“直取头胸抢决胜”之间展开六方向心理博弈。',
-      en: 'A first-person 1v1 armored melee duel where stripping plate armor and crippling exposed limbs rewrites how your opponent fights—forcing real choices between disabling limbs or rushing lethal torso/head blows.',
+      ja: '鎧を砕き、相手の戦い方を崩す一人称1v1剣盾アクション。装甲を剥いで腕を弱らせ、空いた急所を一閃で狙う。',
+      zh: '击碎铠甲、瓦解对手战法的第一人称 1v1 剑盾对决。先剥甲削弱手臂，再抓住破绽直击要害。',
+      en: 'A first-person 1v1 sword-and-shield duel. Break armor, cripple limbs, then feint past the shield for the killing blow.',
     },
     designIntent: {
       ja: 'HPを削り合うだけの1v1にせず、「どこを壊したか」がそのまま次の攻防と相手のAI行動を変える設計を目指しました。装甲破壊と部位損傷を二段階に分け、フェイント取消にスタミナと隙の代償を置くことで、一撃ごとの読み合いに重みを持たせています。',
@@ -285,9 +285,9 @@ export const PROJECTS_DATA: ProjectSpec[] = [
       en: 'DESTINY BREAKER',
     },
     summary: {
-      ja: '弾幕を擦ってダイスとイカサマチップを稼ぎ、0.25倍速のスロー中にタロットと出目操作で運命神を撃ち砕く3D弾幕ローグライトシューター。',
-      zh: '在被塔罗神明统治的西部荒野，靠极限擦弹闪避攒骰子与「出千币 +2」，在 0.25 倍子弹时间里选牌押注、把胜率从 50% 拉到 83%，轰碎命运神规则的 3D 弹幕肉鸽射击企划。',
-      en: 'A 3D bullet-hell roguelite shooter set in a Tarot-ruled Wild West: graze-dodge bullets to earn dice and +2 loaded chips, pick Tarot cards in 0.25x slow motion, push odds from 50% to 83%, and shatter Fate Gods’ rules.',
+      ja: 'タロットの神々に挑む3D弾幕ローグライト。弾をかわしてダイスを溜め、スロー中の賭けでピンチを逆転する。',
+      zh: '挑战塔罗神明的 3D 弹幕肉鸽射击。闪避弹幕攒骰子，在慢动作中押注，一把翻盘。',
+      en: 'A 3D bullet-hell roguelite against Tarot gods. Dodge to earn dice, then gamble in slow motion to turn the fight around.',
     },
     designIntent: {
       ja: 'ローグライトの「運が悪いだけで理不尽に負ける」不満を、アクションの上手さでねじ伏せる快感へ反転させた企画。素のダイス勝率50%を、弾幕回避で稼いだ「+2補正」で83%まで引き上げ、失敗時にも最低保証を残すことで、攻めのギャンブルが気持ちよく成立します。',
@@ -376,9 +376,9 @@ export const PROJECTS_DATA: ProjectSpec[] = [
       en: 'Level Builder',
     },
     summary: {
-      ja: 'ブラウザでグレーボックスを組み、視界やジャンプ軌道を確認しながらステージの動線を試せるツールです。',
-      zh: '在浏览器搭建白盒关卡，通过角色视野和跳跃轨迹验证关卡动线。',
-      en: 'A browser-based greybox editor for checking sight lines, jump trajectories and level routes.',
+      ja: 'ブラウザでステージを仮組みし、視界とジャンプ軌道をその場で確かめられるレベル設計ツール。',
+      zh: '在浏览器里搭建白盒关卡，当场检查视野和跳跃轨迹的关卡设计工具。',
+      en: 'A browser tool for blocking out levels and checking sight lines and jump arcs on the spot.',
     },
     designIntent: {
       ja: '次の足場が見えるか、そこまで跳べるか。ステージを組む途中で、視点を切り替えたり実際に動いたりしながら確認できるようにしました。',
@@ -463,9 +463,9 @@ export const PROJECTS_DATA: ProjectSpec[] = [
       en: 'GSParticleStudio',
     },
     summary: {
-      ja: '魔法エフェクトを制作するためのパーティクルエディタです。複数のレイヤーを重ねて演出を組み立てます。',
-      zh: '用于制作魔法特效的粒子编辑器。通过叠加多个图层组合演出。',
-      en: 'A particle editor for spell effects. It layers multiple elements to build an effect.',
+      ja: 'レイヤーを重ねて魔法エフェクトを組み立てるパーティクルエディタ。',
+      zh: '通过叠加图层制作魔法特效的粒子编辑器。',
+      en: 'A particle editor that builds spell effects by stacking layers.',
     },
     designIntent: {
       ja: '魔法の発動から消えるまでの変化を、複数のレイヤーに分けて調整できるようにしました。',

@@ -14,34 +14,38 @@ const ALL_WORKS_COPY: Record<
     back: string;
     openSpec: string;
     playNow: string;
+    proposal: string;
     count: (n: number) => string;
   }
 > = {
   ja: {
     tag: 'WORKS ARCHIVE',
     title: '作品一覧',
-    lead: 'ゲーム企画書・チーム制作ゲーム・個人制作ツールを含む、すべての制作物の一覧です。',
+    lead: '企画書・チーム制作・個人ツールの全作品です。',
     back: 'トップへ戻る',
     openSpec: '作品詳細を見る',
     playNow: 'ブラウザで遊ぶ',
+    proposal: '企画書 PDF',
     count: (n) => `全 ${n} 作品`,
   },
   zh: {
     tag: 'WORKS ARCHIVE',
     title: '全部作品',
-    lead: '包含游戏企划书、团队开发项目与个人制作工具在内的全部作品一览。',
+    lead: '企划书、团队作品与个人工具，全部在这里。',
     back: '返回首页',
     openSpec: '查看作品详情',
     playNow: '网页版试玩',
+    proposal: '企划书 PDF',
     count: (n) => `共 ${n} 件作品`,
   },
   en: {
     tag: 'WORKS ARCHIVE',
     title: 'All Works',
-    lead: 'Complete index of game design proposals, team projects, and personal development tools.',
+    lead: 'Every proposal, team project and personal tool.',
     back: 'Back to portfolio',
     openSpec: 'View work details',
     playNow: 'Play in browser',
+    proposal: 'Proposal PDF',
     count: (n) => `${n} works total`,
   },
 };
@@ -132,7 +136,7 @@ export const AllWorksPage: FC<{
                     className="inline-flex items-center gap-2 px-4 py-2 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5 text-[var(--c-accent)] shrink-0" />
-                    <span>{project.proposalPdf.title}</span>
+                    <span>{t.proposal}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                   </a>
                 )}
