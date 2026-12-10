@@ -112,21 +112,21 @@
    * 役割ごとの明度は全テーマ共通、変えるのは中間色の色相・彩度と差し色だけ。文字と差し色は背景に対して 4.5:1 以上
    */
   /* ===== 昼 ===== */
-  /* m09 バウハウス */
+  /* g05 アストロボット */
   :root,
-  html:not(.dark)[data-light="m09"] {
-    --c-bg: #F3F2F0;
-    --c-surface: #FAFAF9;
-    --c-inset: #E8E8E5;
-    --c-ink: #1F1E1B;
-    --c-ink-2: #51504C;
-    --c-ink-3: #6E6D6A;
-    --c-rule: #D6D6D3;
-    --c-accent: #CC291F;
-    --c-accent-2: #1F1E1B;
-    --cover-bg: #EDEDEA;
-    --cover-ink: #1F1E1B;
-    --cover-accent: #CC291F;
+  html:not(.dark)[data-light="g05"] {
+    --c-bg: #EFF3F8;
+    --c-surface: #F8FAFD;
+    --c-inset: #E4E8EE;
+    --c-ink: #1A1E26;
+    --c-ink-2: #4B5058;
+    --c-ink-3: #696D75;
+    --c-rule: #D2D6DD;
+    --c-accent: #3364DB;
+    --c-accent-2: #566380;
+    --cover-bg: #E9EDF3;
+    --cover-ink: #1A1E26;
+    --cover-accent: #3364DB;
     --cover-alpha: 0.8;
   }
 
@@ -195,23 +195,6 @@
     --cover-bg: #EEEDE8;
     --cover-ink: #201E18;
     --cover-accent: #8A6419;
-    --cover-alpha: 0.8;
-  }
-
-  /* g05 アストロボット */
-  html:not(.dark)[data-light="g05"] {
-    --c-bg: #EFF3F8;
-    --c-surface: #F8FAFD;
-    --c-inset: #E4E8EE;
-    --c-ink: #1A1E26;
-    --c-ink-2: #4B5058;
-    --c-ink-3: #696D75;
-    --c-rule: #D2D6DD;
-    --c-accent: #3364DB;
-    --c-accent-2: #566380;
-    --cover-bg: #E9EDF3;
-    --cover-ink: #1A1E26;
-    --cover-accent: #3364DB;
     --cover-alpha: 0.8;
   }
 
@@ -416,6 +399,23 @@
     --cover-bg: #EEEDE8;
     --cover-ink: #201E19;
     --cover-accent: #507357;
+    --cover-alpha: 0.8;
+  }
+
+  /* m09 バウハウス */
+  html:not(.dark)[data-light="m09"] {
+    --c-bg: #F3F2F0;
+    --c-surface: #FAFAF9;
+    --c-inset: #E8E8E5;
+    --c-ink: #1F1E1B;
+    --c-ink-2: #51504C;
+    --c-ink-3: #6E6D6A;
+    --c-rule: #D6D6D3;
+    --c-accent: #CC291F;
+    --c-accent-2: #1F1E1B;
+    --cover-bg: #EDEDEA;
+    --cover-ink: #1F1E1B;
+    --cover-accent: #CC291F;
     --cover-alpha: 0.8;
   }
 

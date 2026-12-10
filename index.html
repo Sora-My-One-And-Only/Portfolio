@@ -15,7 +15,7 @@
     <script>
       // 選ばれた配色テーマを、描画の前に html へ反映する（ちらつき防止）
       try {
-        var t = JSON.parse(localStorage.getItem('sora-theme') || '{}');
+        var t = JSON.parse(localStorage.getItem('sora-theme-v2') || '{}');
         if (/^[gcmt]\d{2}$/.test(t.light || '')) document.documentElement.dataset.light = t.light;
         if (/^[gcmt]\d{2}$/.test(t.dark || '')) document.documentElement.dataset.dark = t.dark;
       } catch (e) {}

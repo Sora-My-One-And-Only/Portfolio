@@ -51,6 +51,7 @@ import {
   type TrophyRank,
 } from '../content/profile';
 import { soundFX } from '../utils/sound';
+import { PersonalInfoList, getProfileRows } from './PortfolioSections';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.19, 1, 0.22, 1];
 
@@ -612,6 +613,12 @@ const IntroPanel: FC<{ locale: Locale }> = ({ locale }) => {
   const t = PROFILE_COPY[locale];
   return (
     <div className="space-y-16">
+      {/* 基本情報（氏名・学校・学年・連絡先など全項目） */}
+      <section>
+        <SectionLabel>{{ ja: '基本情報', zh: '基本信息', en: 'Basic info' }[locale]}</SectionLabel>
+        <PersonalInfoList rows={getProfileRows(locale)} cols={3} />
+      </section>
+
       {/* 経歴・制作の進め方 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
         {INTRO_SECTIONS.map((sec, i) => (
