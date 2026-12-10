@@ -10,6 +10,11 @@ const BGM_STORAGE_KEY = 'kurogane_bgm_enabled';
 const SFX_STORAGE_KEY = 'kurogane_sfx_enabled';
 const STATIC_BGM_URL = `${import.meta.env.BASE_URL}audio/jrpg-sanctuary-bgm.mp3`;
 
+/** BGM の音量（0〜1）。読む・見るじゃまにならないよう控えめにしている */
+const BGM_VOLUME = 0.07;
+/** 効果音全体にかける倍率。個々の音の大きさ（peakGain）の比はそのままで、全体だけ下げる */
+const SFX_VOLUME = 0.5;
+
 export interface SoundEngineSnapshot {
   bgmEnabled: boolean;
   sfxEnabled: boolean;
@@ -32,7 +37,7 @@ class ArtbookStaticAudioEngine {
   public bgmEnabled: boolean = true;
   public sfxEnabled: boolean = true;
   public bgmPlaying: boolean = false;
-  public volume: number = 0.13;
+  public volume: number = BGM_VOLUME;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -357,7 +362,7 @@ class ArtbookStaticAudioEngine {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, opts.startTime);
-    gain.gain.linearRampToValueAtTime(opts.peakGain, opts.startTime + opts.attackSec);
+    gain.gain.linearRampToValueAtTime(opts.peakGain * SFX_VOLUME, opts.startTime + opts.attackSec);
     gain.gain.exponentialRampToValueAtTime(0.0001, opts.startTime + opts.durationSec);
 
     src.connect(filter);

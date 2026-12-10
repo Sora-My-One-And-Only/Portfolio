@@ -1,7 +1,7 @@
 import { useEffect, useState, type FC } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { Locale } from '../../content/interface-copy';
-import { PROFILE_COPY, PROFILE_TOPICS, type ProfileTopic } from '../../content/profile';
+import { PROFILE_COPY, PROFILE_TOPICS, type InterestIconId, type ProfileTopic } from '../../content/profile';
 import { soundFX } from '../../lib/sound';
 import { SubPageFrame } from '../common/SubPageFrame';
 import { TOPIC_ICONS } from './icons';
@@ -10,7 +10,8 @@ import { QAPanel } from './panels/QAPanel';
 import { PlaylogPanel } from './panels/PlaylogPanel';
 import { SkillsPanel } from './panels/SkillsPanel';
 
-const PANELS: Record<ProfileTopic, FC<{ locale: Locale }>> = {
+/** タブの中身。趣味の詳細ページを開く関数は、使うタブ（自己紹介）だけが受け取る */
+const PANELS: Record<ProfileTopic, FC<{ locale: Locale; onOpenInterest?: (id: InterestIconId) => void }>> = {
   intro: IntroPanel,
   qa: QAPanel,
   playlog: PlaylogPanel,
@@ -21,7 +22,8 @@ export const ProfileDetailPage: FC<{
   locale: Locale;
   initialTopic: ProfileTopic;
   onBackToMain: () => void;
-}> = ({ locale, initialTopic, onBackToMain }) => {
+  onOpenInterest: (id: InterestIconId) => void;
+}> = ({ locale, initialTopic, onBackToMain, onOpenInterest }) => {
   const t = PROFILE_COPY[locale];
   const [topic, setTopic] = useState<ProfileTopic>(initialTopic);
 
@@ -76,7 +78,7 @@ export const ProfileDetailPage: FC<{
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.18 }}
           >
-            <Panel locale={locale} />
+            <Panel locale={locale} onOpenInterest={onOpenInterest} />
           </motion.div>
         </AnimatePresence>
       </div>

@@ -1,4 +1,5 @@
 import { Fragment, type FC } from 'react';
+import { ChevronRight } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
 import {
   FAVORITE_GAMES,
@@ -9,8 +10,11 @@ import {
   PROFILE_COPY,
   STRENGTHS,
   WEAKNESSES,
+  type InterestIconId,
   type Trait,
 } from '../../../content/profile';
+import { canOpenInterest } from '../../../content/interest-details';
+import { soundFX } from '../../../lib/sound';
 import { getProfileRows } from '../../../content/personal-rows';
 import { PersonalInfoList } from '../../common/PersonalInfoList';
 import { INTEREST_ICONS } from '../icons';
@@ -33,7 +37,10 @@ const TraitList: FC<{ items: Trait[]; locale: Locale; accent: string }> = ({ ite
   </div>
 );
 
-export const IntroPanel: FC<{ locale: Locale }> = ({ locale }) => {
+export const IntroPanel: FC<{ locale: Locale; onOpenInterest?: (id: InterestIconId) => void }> = ({
+  locale,
+  onOpenInterest,
+}) => {
   const t = PROFILE_COPY[locale];
   return (
     <div className="space-y-16">
@@ -71,16 +78,33 @@ export const IntroPanel: FC<{ locale: Locale }> = ({ locale }) => {
                     <div className="text-[11px] font-mono tracking-[0.14em] text-[var(--c-ink-3)] mb-2">
                       {group.label[locale]}
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    {/* 文字数が違っても札の大きさがそろうよう、同じ幅の 3 列に並べる */}
+                    <div className="grid grid-cols-3 gap-2">
                       {items.map((it) => {
                         const Icon = INTEREST_ICONS[it.id];
-                        return (
-                          <span
-                            key={it.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm bg-white dark:bg-[var(--c-surface)] border border-[var(--c-rule)] dark:border-[var(--c-rule)]"
-                          >
+                        const chipClass =
+                          'w-full flex items-center gap-1.5 px-3 py-1.5 text-sm whitespace-nowrap bg-white dark:bg-[var(--c-surface)] border border-[var(--c-rule)] dark:border-[var(--c-rule)]';
+                        const content = (
+                          <>
                             <Icon className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)] shrink-0" />
                             <span>{it.label[locale]}</span>
+                          </>
+                        );
+                        // 詳細ページに中身がある趣味だけボタンにする（ない趣味はただの札のまま）
+                        return onOpenInterest && canOpenInterest(it.id) ? (
+                          <button
+                            key={it.id}
+                            type="button"
+                            onMouseEnter={() => soundFX.playBlip(600)}
+                            onClick={() => onOpenInterest(it.id)}
+                            className={`${chipClass} cursor-pointer transition-colors hover:border-[var(--c-accent)] hover:text-[var(--c-accent)]`}
+                          >
+                            {content}
+                            <ChevronRight className="w-3 h-3 ml-auto opacity-50 shrink-0" />
+                          </button>
+                        ) : (
+                          <span key={it.id} className={chipClass}>
+                            {content}
                           </span>
                         );
                       })}

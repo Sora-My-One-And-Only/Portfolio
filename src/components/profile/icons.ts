@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   Camera,
   Compass,
   Film,
@@ -23,7 +22,6 @@ export const TOPIC_ICONS: Record<ProfileTopic, typeof Trophy> = {
 export const INTEREST_ICONS: Record<InterestIconId, typeof Trophy> = {
   game: Gamepad2,
   anime: Tv,
-  novel: BookOpen,
   movie: Film,
   photo: Camera,
   mountain: Mountain,

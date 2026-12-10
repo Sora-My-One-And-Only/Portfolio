@@ -4,6 +4,7 @@ import type { Locale } from '../../content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { soundFX } from '../../lib/sound';
 import { SubPageFrame } from '../common/SubPageFrame';
+import { IdeaBookEntry } from '../ideas/IdeaBookEntry';
 
 const ALL_WORKS_COPY: Record<
   Locale,
@@ -54,7 +55,8 @@ export const AllWorksPage: FC<{
   locale: Locale;
   onBackToMain: () => void;
   onOpenSpec: (proj: ProjectSpec, play?: boolean) => void;
-}> = ({ locale, onBackToMain, onOpenSpec }) => {
+  onOpenIdeaBook: () => void;
+}> = ({ locale, onBackToMain, onOpenSpec, onOpenIdeaBook }) => {
   const t = ALL_WORKS_COPY[locale];
 
   return (
@@ -157,6 +159,8 @@ export const AllWorksPage: FC<{
           </div>
         ))}
       </div>
+
+      <IdeaBookEntry locale={locale} onOpen={onOpenIdeaBook} />
     </SubPageFrame>
   );
 };

@@ -63,7 +63,6 @@ export const INTRO_SECTIONS: IntroSection[] = [
 export type InterestIconId =
   | 'game'
   | 'anime'
-  | 'novel'
   | 'movie'
   | 'photo'
   | 'mountain'
@@ -85,9 +84,8 @@ export const INTEREST_GROUPS: { id: InterestGroupId; label: Text }[] = [
 export const INTERESTS: InterestItem[] = [
   { id: 'game', group: 'media', label: { ja: 'ゲーム', zh: '游戏', en: 'Games' } },
   { id: 'anime', group: 'media', label: { ja: 'アニメ', zh: '动画', en: 'Anime' } },
-  { id: 'novel', group: 'media', label: { ja: '小説', zh: '小说', en: 'Novels' } },
   { id: 'movie', group: 'media', label: { ja: '映画', zh: '电影', en: 'Film' } },
-  { id: 'photo', group: 'outdoor', label: { ja: '写真', zh: '摄影', en: 'Photography' } },
+  { id: 'photo', group: 'outdoor', label: { ja: '写真', zh: '摄影', en: 'Photos' } },
   { id: 'mountain', group: 'outdoor', label: { ja: '登山', zh: '登山', en: 'Hiking' } },
   { id: 'travel', group: 'outdoor', label: { ja: '旅行', zh: '旅游', en: 'Travel' } },
 ];

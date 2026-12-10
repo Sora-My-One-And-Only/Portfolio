@@ -12,15 +12,17 @@ import { motion, AnimatePresence, useScroll, useSpring, useMotionValueEvent } fr
 import type { Locale } from './content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from './content/works';
 import { EDITORIAL_COPY } from './content/site-copy';
-import type { ProfileTopic } from './content/profile';
+import type { InterestIconId, ProfileTopic } from './content/profile';
 import { GITHUB_USERNAME } from './content/personal';
 import { soundFX, type SoundEngineSnapshot } from './lib/sound';
 import { EASE_OUT_EXPO } from './lib/motion';
 import { animateScrollTo, animateSpringScrollTo, cancelActiveSmoothScroll } from './lib/smooth-scroll';
+import { runLocaleTransition } from './lib/locale-transition';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { BackToTopButton } from './components/layout/BackToTopButton';
 import { SubPageTransition } from './components/layout/SubPageTransition';
+import { CursorLight } from './components/layout/CursorLight';
 import { CoverSection } from './components/home/CoverSection';
 import { AboutSection } from './components/home/AboutSection';
 import { WorksSection } from './components/home/WorksSection';
@@ -29,10 +31,12 @@ import { EndingCreditsSection } from './components/home/EndingCreditsSection';
 import { GameAnalysisSection } from './components/analysis/GameAnalysisSection';
 import { GameAnalysisPage } from './components/analysis/GameAnalysisPage';
 import { AllWorksPage } from './components/works/AllWorksPage';
+import { IdeaBookPage } from './components/ideas/IdeaBookPage';
 import { WorkDetailSubPage } from './components/works/WorkDetailSubPage';
 import { ProfileDetailPage } from './components/profile/ProfileDetailPage';
+import { InterestDetailPage } from './components/profile/interests/InterestDetailPage';
 
-type ActivePageView = 'main' | 'works-list' | 'spec-detail' | 'profile-detail' | 'analysis-detail';
+type ActivePageView = 'main' | 'works-list' | 'spec-detail' | 'profile-detail' | 'analysis-detail' | 'idea-book' | 'interest-detail';
 
 /** 固定ヘッダーの高さ。章へ移動するとき、この分だけ上にずらす */
 const HEADER_OFFSET = 56;
@@ -49,6 +53,8 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectSpec>(PROJECTS_DATA[0]);
   const [startPlaying, setStartPlaying] = useState<boolean>(false);
   const [specReturnView, setSpecReturnView] = useState<'main' | 'works-list'>('main');
+  const [interestId, setInterestId] = useState<InterestIconId>('game');
+  const [ideaBookReturnView, setIdeaBookReturnView] = useState<'main' | 'works-list'>('main');
   const [profileTopic, setProfileTopic] = useState<ProfileTopic>('intro');
   const [analysisFocusId, setAnalysisFocusId] = useState<string | undefined>(undefined);
 
@@ -222,10 +228,23 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  // アイデア帳は作品の章と作品一覧の 2 か所から開けるので、戻り先を覚えておく
+  const openIdeaBookPage = (from: 'main' | 'works-list') => {
+    soundFX.playPageTurn();
+    setIdeaBookReturnView(from);
+    setActiveView('idea-book');
+  };
+
   const openProfilePage = (topic: ProfileTopic) => {
     soundFX.playPageTurn();
     setProfileTopic(topic);
     setActiveView('profile-detail');
+  };
+
+  const openInterestPage = (id: InterestIconId) => {
+    soundFX.playPageTurn();
+    setInterestId(id);
+    setActiveView('interest-detail');
   };
 
   const openAnalysisPage = (analysisId?: string) => {
@@ -252,6 +271,7 @@ export default function App() {
     <div className="min-h-screen theme-surface font-normal relative">
       {/* 画面全体の地の色（配色の変数に合わせて、ほかの要素と同じ速さで色が移る） */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 bg-console-canvas" />
+      <CursorLight />
 
       <SiteHeader
         visible={isHeaderVisible}
@@ -263,7 +283,7 @@ export default function App() {
         sfxEnabled={soundState.sfxEnabled}
         onLogoClick={handleLogoClick}
         onNavigate={scrollToSection}
-        onLocaleChange={setLocale}
+        onLocaleChange={(next) => runLocaleTransition(() => setLocale(next))}
         onToggleTheme={handleToggleTheme}
         onToggleBgm={toggleBgm}
         onToggleSfx={toggleSfx}
@@ -277,6 +297,17 @@ export default function App() {
               locale={locale}
               onBackToMain={() => backToMainAt('works')}
               onOpenSpec={(proj, play = false) => openSpecPage(proj, play, 'works-list')}
+              onOpenIdeaBook={() => openIdeaBookPage('works-list')}
+            />
+          </SubPageTransition>
+        )}
+
+        {activeView === 'idea-book' && (
+          <SubPageTransition key="idea-book">
+            <IdeaBookPage
+              locale={locale}
+              fromWorksList={ideaBookReturnView === 'works-list'}
+              onBack={() => (ideaBookReturnView === 'works-list' ? openWorksListPage() : backToMainAt('works'))}
             />
           </SubPageTransition>
         )}
@@ -303,6 +334,18 @@ export default function App() {
               locale={locale}
               initialTopic={profileTopic}
               onBackToMain={() => backToMainAt('about')}
+              onOpenInterest={openInterestPage}
+            />
+          </SubPageTransition>
+        )}
+
+        {activeView === 'interest-detail' && (
+          <SubPageTransition key="interest-detail">
+            <InterestDetailPage
+              locale={locale}
+              initialId={interestId}
+              onBack={() => openProfilePage('intro')}
+              onOpenPlaylog={() => openProfilePage('playlog')}
             />
           </SubPageTransition>
         )}
@@ -328,7 +371,10 @@ export default function App() {
           >
             <CoverSection smoothScrollY={smoothScrollY} vh={vh} />
             <AboutSection locale={locale} onOpenProfile={openProfilePage} />
-            <WorksSection locale={locale} onOpenWorksList={openWorksListPage} onOpenSpec={openSpecPage} />
+            <WorksSection locale={locale} onOpenWorksList={openWorksListPage}
+              onOpenIdeaBook={() => openIdeaBookPage('main')}
+              onOpenSpec={openSpecPage}
+            />
             <GameAnalysisSection locale={locale} onOpen={openAnalysisPage} />
             <ContactSection locale={locale} />
             <EndingCreditsSection locale={locale} onScrollToSection={scrollToSection} />
