@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "vite preview",
-    "lint": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals",
     "sync:play": "node scripts/sync-play-history.mjs",
     "fetch:xbox": "node scripts/fetch-xbox-once.mjs",
     "gen:palettes": "node scripts/gen-palettes.mjs",
