@@ -1,4 +1,4 @@
-import { useEffect, type FC } from 'react';
+import { useEffect, type CSSProperties, type FC } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -10,8 +10,9 @@ export const ImageLightbox: FC<{
   src: string;
   caption: string;
   closeLabel: string;
+  imageStyle?: CSSProperties;
   onClose: () => void;
-}> = ({ src, caption, closeLabel, onClose }) => {
+}> = ({ src, caption, closeLabel, imageStyle, onClose }) => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -21,6 +22,8 @@ export const ImageLightbox: FC<{
   }, [onClose]);
 
   if (typeof document === 'undefined') return null;
+
+  const hasRotation = Boolean(imageStyle?.transform);
 
   return createPortal(
     <div
@@ -40,7 +43,14 @@ export const ImageLightbox: FC<{
             <span>{closeLabel}</span>
           </button>
         </div>
-        <img src={src} alt={caption} className="w-full max-h-[78vh] object-contain border border-white/15 bg-black" />
+        <div className={`overflow-hidden border border-white/15 bg-black ${hasRotation ? 'mx-auto w-fit max-w-full' : ''}`}>
+          <img
+            src={src}
+            alt={caption}
+            className={`max-h-[78vh] object-contain ${hasRotation ? 'block max-w-full' : 'w-full'}`}
+            style={imageStyle}
+          />
+        </div>
         <p className="text-xs sm:text-sm text-white/80 text-center leading-relaxed">{caption}</p>
       </div>
     </div>,

@@ -1,8 +1,25 @@
-import { useState, type FC } from 'react';
+import { useState, type CSSProperties, type FC } from 'react';
 import type { Locale } from '../../../content/interface-copy';
 import type { InterestEntry } from '../../../content/interest-details';
 import { assetUrl } from '../../../lib/asset-url';
 import { ImageLightbox } from '../../common/ImageLightbox';
+
+const PHOTO_FILTERS = {
+  natural: 'contrast(1.02) saturate(1.015)',
+  'open-shadows': 'brightness(1.04) contrast(0.98) saturate(1.01)',
+  'soft-haze': 'contrast(1.06) saturate(1.025)',
+  muted: 'contrast(1.025) saturate(0.94)',
+};
+
+function photoStyle({ imageTone, imageRotation }: InterestEntry): CSSProperties {
+  return {
+    filter: PHOTO_FILTERS[imageTone ?? 'natural'],
+    // わずかに拡大して、水平補正で生じる画像の角を隠す。
+    transform: imageRotation
+      ? `scale(${1 + Math.abs(imageRotation) * 0.026}) rotate(${imageRotation}deg)`
+      : undefined,
+  };
+}
 
 /**
  * 写真付きのカード（写真・登山・旅行）。写真をクリックすると拡大する。
@@ -24,13 +41,14 @@ export const InterestEntryGrid: FC<{
               <button
                 type="button"
                 onClick={() => setZoomed(entry)}
-                className="block aspect-[4/3] overflow-hidden cursor-zoom-in"
+                className="block aspect-[4/3] overflow-hidden cursor-zoom-in bg-[var(--c-bg)]"
               >
                 <img
                   src={assetUrl(entry.image)}
                   alt={entry.title[locale]}
                   loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  className="w-full h-full object-contain"
+                  style={photoStyle(entry)}
                 />
               </button>
             )}
@@ -56,6 +74,7 @@ export const InterestEntryGrid: FC<{
           src={assetUrl(zoomed.image)}
           caption={zoomed.title[locale]}
           closeLabel={closeLabel}
+          imageStyle={photoStyle(zoomed)}
           onClose={() => setZoomed(null)}
         />
       )}

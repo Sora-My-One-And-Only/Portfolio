@@ -12,7 +12,7 @@ type Text = Record<Locale, string>;
 /** 趣味の詳細ページに並べる 1 件（見た作品・登った山・行った場所など） */
 export interface InterestEntry {
   title: Text;
-  /** 見た・行った時期（「2025」「2025-08」など自由な書き方） */
+  /** ギャラリーは撮影月（YYYY-MM）。それ以外は表示用の時期。 */
   date?: string;
   /** 5 段階の評価 */
   rating?: number;
@@ -22,6 +22,10 @@ export interface InterestEntry {
   meta?: Text;
   /** public/ からの画像のパス（例：interests/photo/xxx.webp） */
   image?: string;
+  /** ギャラリーの画像に適用する軽い色調補正。 */
+  imageTone?: 'open-shadows' | 'soft-haze' | 'muted';
+  /** ギャラリーの水平を補正する回転角（度）。 */
+  imageRotation?: number;
   /** 特に好きなもの（上に寄せて印を付ける） */
   favorite?: boolean;
 }
@@ -56,11 +60,15 @@ export const INTEREST_DETAILS: Record<InterestIconId, InterestDetail> = {
 export const canOpenInterest = (id: InterestIconId) =>
   INTEREST_DETAILS[id].entries.length > 0 || import.meta.env.DEV;
 
-/** 好きなものを先に、あとは書いた順 */
-export const sortedEntries = (detail: InterestDetail) =>
-  detail.layout === 'ranking'
-    ? detail.entries
-    : [...detail.entries.filter((e) => e.favorite), ...detail.entries.filter((e) => !e.favorite)];
+export const sortedEntries = (detail: InterestDetail) => {
+  const { entries, layout } = detail;
+  if (layout === 'ranking') return entries;
+  if (layout === 'gallery') {
+    // 同じ撮影月の写真は記載順に並べる。
+    return [...entries].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  }
+  return [...entries.filter((entry) => entry.favorite), ...entries.filter((entry) => !entry.favorite)];
+};
 
 export const INTEREST_PAGE_COPY: Record<
   Locale,
