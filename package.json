@@ -13,7 +13,8 @@
     "fetch:xbox": "node scripts/fetch-xbox-once.mjs",
     "gen:palettes": "node scripts/gen-palettes.mjs",
     "analyze:covers": "node scripts/analyze-cover-colors.mjs",
-    "render:proposals": "python scripts/render-proposals.py"
+    "render:proposals": "python scripts/render-proposals.py",
+    "gen:thumbs": "python scripts/gen-thumbs.py"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

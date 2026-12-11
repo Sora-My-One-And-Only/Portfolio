@@ -200,9 +200,8 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
           {/* 右側：言語・昼夜の切り替えと「設定」（サウンドと配色テーマ） */}
           <div className="justify-self-end flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* 言語の切り替え。選択中の黒い札は、押した言語へ滑って移る（layoutId で同じ札として動かす）。
-                data-no-locale-fade：切り替え中の文字のぼかし（lib/locale-transition.ts）をここには掛けない */}
+                本文の文字はぼかさずにすぐ入れ替える（ぼかすと切り替えが待たされて重く感じるため） */}
             <div
-              data-no-locale-fade
               className="grid grid-cols-3 h-8 border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]"
             >
               {LOCALES.map((loc) => {
