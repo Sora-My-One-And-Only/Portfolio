@@ -87,7 +87,7 @@ export default function App() {
   };
 
   // 表紙 → 2 画面目の動きは、ばねで補間したスクロール量で動かす
-  const { scrollY, scrollYProgress } = useScroll();
+  const { scrollY } = useScroll();
   const smoothScrollY = useSpring(scrollY, {
     stiffness: 72,
     damping: 20,
@@ -98,7 +98,6 @@ export default function App() {
   const [vh, setVh] = useState<number>(() =>
     typeof window !== 'undefined' ? Math.max(1, window.innerHeight) : 900
   );
-  const [scrollPct, setScrollPct] = useState<number>(0);
   const [showTopChrome, setShowTopChrome] = useState<boolean>(false);
   const [showBackToTop, setShowBackToTop] = useState<boolean>(false);
   const [activeNavSection, setActiveNavSection] = useState<string>('');
@@ -111,12 +110,6 @@ export default function App() {
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, []);
-
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const clamped = Math.max(0, Math.min(1, latest));
-    const nextPct = Math.round(clamped * 100);
-    setScrollPct((prev) => (prev === nextPct ? prev : nextPct));
-  });
 
   useMotionValueEvent(scrollY, 'change', (latestY) => {
     const enteredMenu = latestY > vh * 0.48;
@@ -275,7 +268,6 @@ export default function App() {
 
       <SiteHeader
         visible={isHeaderVisible}
-        scrollPct={scrollPct}
         currentSection={activeView === 'main' ? activeNavSection : null}
         locale={locale}
         darkMode={darkMode}

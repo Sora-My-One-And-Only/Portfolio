@@ -22,7 +22,7 @@ export const GameAnalysisSection: FC<{
   return (
     <section
       id="analysis"
-      className="py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
     >
       <div className="max-w-6xl mx-auto px-6 sm:px-12">
         <motion.div

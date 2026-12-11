@@ -27,7 +27,7 @@ export const WorksSection: FC<{
   return (
     <section
       id="works"
-      className="py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
     >
       <div className="max-w-6xl mx-auto px-6 sm:px-12">
         {/* 章の見出し */}

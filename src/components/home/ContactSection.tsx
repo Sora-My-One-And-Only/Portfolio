@@ -46,7 +46,7 @@ export const ContactSection: FC<{ locale: Locale }> = ({ locale }) => {
   };
 
   return (
-    <section id="contact" className="py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]">
+    <section id="contact" className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]">
       <div className="max-w-6xl mx-auto px-6 sm:px-12">
         <motion.div
           initial={{ opacity: 0, y: 36 }}

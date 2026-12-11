@@ -1,5 +1,5 @@
-import { useRef, type FC } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import type { FC } from 'react';
+import { motion } from 'motion/react';
 import { ArrowUpRight, FileText, Play } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
 import type { ProjectSpec } from '../../content/works';
@@ -30,29 +30,13 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
   playNowLabel,
   onOpenSpec,
 }) => {
-  const spreadRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: spreadRef,
-    offset: ['start end', 'end start'],
-  });
-
-  const smoothSpread = useSpring(scrollYProgress, {
-    stiffness: 75,
-    damping: 22,
-    mass: 0.5,
-  });
-
-  // Multi-plane parallax: inner artwork glides counter to scroll while annotation column floats with depth
-  const imageParallaxY = useTransform(smoothSpread, [0, 1], ['-7%', '7%']);
-  const imageParallaxScale = useTransform(smoothSpread, [0, 0.5, 1], [1.1, 1.03, 1.1]);
-  const noteColumnY = useTransform(smoothSpread, [0, 1], [24, -24]);
-
+  // スクロールに合わせた視差（画像の拡大・縦移動）はやめた。ばねで遅れて動き続け、
+  // 読んでいるあいだも画面が揺れて重く感じるため。出てくるときの一度きりの動きだけ残す。
   const isEven = idx % 2 === 1;
   const plateNumber = `0${idx + 1}`;
 
   return (
     <motion.article
-      ref={spreadRef}
       initial={{ opacity: 0, y: 48 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.16 }}
@@ -70,12 +54,11 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
           onClick={() => onOpenSpec(project)}
           className="relative aspect-[16/10] w-full bg-[var(--c-ink)] overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] cursor-pointer"
         >
-          <motion.img
+          <img
             src={project.image}
             alt={project.title[locale]}
             referrerPolicy="no-referrer"
-            style={{ y: imageParallaxY, scale: imageParallaxScale }}
-            className="w-full h-full object-cover will-change-transform transition-filter duration-500 group-hover:brightness-105"
+            className="w-full h-full object-cover transition-[filter] duration-500 group-hover:brightness-105"
           />
           {/* Subtle Plate Number Stamp */}
           <div className="absolute bottom-3 right-3 px-2.5 py-1 bg-[#181A1C]/80 backdrop-blur-sm text-[10px] font-mono tracking-[0.2em] text-[#F7F6F2]">
@@ -85,9 +68,8 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
       </div>
 
       {/* Concise Unified Game Spec Column (5 Columns) */}
-      <motion.div
-        style={{ y: noteColumnY }}
-        className={`lg:col-span-5 flex flex-col justify-between will-change-transform ${
+      <div
+        className={`lg:col-span-5 flex flex-col justify-between ${
           isEven ? 'lg:order-1' : 'lg:order-2'
         }`}
       >
@@ -162,7 +144,7 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
             </button>
           )}
         </div>
-      </motion.div>
+      </div>
     </motion.article>
   );
 };

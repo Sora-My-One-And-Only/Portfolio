@@ -1,67 +1,17 @@
 /*
  * サイト独自のマウスカーソル（components/layout/CursorLight.tsx）。
- * 位置は JS が transform で動かし、見た目と状態はここで切り替える。
- *   html.has-custom-cursor  マウスを使う端末でだけ付く（スマホではふつうの表示のまま）
- *   html.cursor-visible     マウスがページの上にある
- *   html.cursor-locked      ボタンやリンクを指している（その要素には data-cursor-target）
- *   html.cursor-down        押している
- *   html.cursor-text        文字の入力欄の上（ふつうの I 字カーソルに戻す）
- * 色はすべて配色の変数から取るので、テーマを変えるとカーソルの色も変わる。
+ * 矢印は JS が配色の色で描いた画像を --cursor-arrow に入れ、OS のカーソルとして使う
+ * （ページの中で要素を動かす方式より遅れがなく、引きずる感じが出ない）。
+ * html.has-custom-cursor はマウスを使う端末でだけ付く（スマホではふつうの表示のまま）。
  */
 
-.cursor-layer {
-  display: none;
-}
-html.has-custom-cursor .cursor-layer {
-  display: block;
-}
-
-/* ふつうの矢印は隠す。文字入力の場所だけは I 字カーソルを残す */
 html.has-custom-cursor,
 html.has-custom-cursor * {
-  cursor: none !important;
+  cursor: var(--cursor-arrow, auto) !important;
 }
+/* 文字入力の場所だけは I 字カーソルを残す */
 html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
   cursor: text !important;
-}
-
-.cursor-arrow {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
-}
-.cursor-arrow {
-  z-index: 121; /* 画像の拡大表示（z-100）より上 */
-}
-
-html.cursor-visible:not(.cursor-text) .cursor-arrow {
-  opacity: 1;
-}
-
-/* ---- 矢印：アクセント色の面に、地の色の縁取り ---- */
-.cursor-arrow svg {
-  display: block;
-  overflow: visible;
-  transform-origin: 1px 1px;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--c-ink) 35%, transparent));
-}
-.cursor-arrow path {
-  fill: var(--c-accent);
-  stroke: var(--c-bg);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  transition: fill 0.2s ease;
-}
-/* 指しているあいだは矢印を少し小さくする */
-html.cursor-locked .cursor-arrow svg {
-  transform: scale(0.85);
-}
-html.cursor-down .cursor-arrow svg {
-  transform: scale(0.75);
 }
 
 /* ---- 指している要素：アクセント色で少し色づいて光る ----
@@ -108,8 +58,5 @@ html.dark {
   [data-cursor-target],
   [data-cursor-leave] {
     animation-duration: 0s;
-  }
-  .cursor-arrow svg {
-    transition: none;
   }
 }

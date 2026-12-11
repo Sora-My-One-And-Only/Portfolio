@@ -1,5 +1,5 @@
-import type { FC } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useState, type FC } from 'react';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sun, Moon } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
 import { EDITORIAL_COPY } from '../../content/site-copy';
@@ -19,8 +19,6 @@ const LOCALES: Locale[] = ['ja', 'zh', 'en'];
 export interface SiteHeaderProps {
   /** 表紙では隠し、2 画面目から出す（専用ページでは常に出す） */
   visible: boolean;
-  /** ページ全体の読み進めた割合（0〜100） */
-  scrollPct: number;
   /** いま強調する章の id。トップページ以外では null */
   currentSection: string | null;
   locale: Locale;
@@ -40,7 +38,6 @@ export interface SiteHeaderProps {
  */
 export const SiteHeader: FC<SiteHeaderProps> = ({
   visible,
-  scrollPct,
   currentSection,
   locale,
   darkMode,
@@ -54,6 +51,14 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
   onToggleSfx,
 }) => {
   const c = EDITORIAL_COPY[locale];
+
+  // 読み進めた割合（0〜100）はヘッダーの中だけで持つ。App で持つとスクロールのたびにページ全体を描き直してしまうため
+  const { scrollYProgress } = useScroll();
+  const [scrollPct, setScrollPct] = useState(0);
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const next = Math.round(Math.max(0, Math.min(1, latest)) * 100);
+    setScrollPct((prev) => (prev === next ? prev : next));
+  });
   const filledBlocks = Math.round((scrollPct / 100) * TOTAL_BLOCKS);
 
   const navItems = [
