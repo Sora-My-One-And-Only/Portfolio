@@ -57,6 +57,13 @@ export const INTRO_SECTIONS: IntroSection[] = [
   },
 ];
 
+/** 自己紹介ページの基本情報の横に置く本人の写真の説明（画像は assets/photos/profile-fuji.webp） */
+export const PROFILE_PHOTO_CAPTION: Text = {
+  ja: '富士山で迎えたご来光',
+  zh: '在富士山上迎来的日出',
+  en: 'Sunrise on Mt. Fuji',
+};
+
 /*
  * 自己紹介ページの「趣味」「好きなゲーム」「長所・短所」
  */

@@ -18,6 +18,7 @@ import { soundFX } from '../../../lib/sound';
 import { getProfileRows } from '../../../content/personal-rows';
 import { PersonalInfoList } from '../../common/PersonalInfoList';
 import { INTEREST_ICONS } from '../icons';
+import { ProfilePhoto } from '../ProfilePhoto';
 import { SectionLabel } from './SectionLabel';
 
 const TraitItem: FC<{ item: Trait; locale: Locale; accent: string }> = ({ item, locale, accent }) => (
@@ -44,10 +45,17 @@ export const IntroPanel: FC<{ locale: Locale; onOpenInterest?: (id: InterestIcon
   const t = PROFILE_COPY[locale];
   return (
     <div className="space-y-16">
-      {/* 基本情報（氏名・学校・学年・連絡先など全項目） */}
+      {/* 基本情報（氏名・学校・学年・連絡先など全項目）。広い画面では左に本人の写真、右に 2 列の表 */}
       <section>
         <SectionLabel>{{ ja: '基本情報', zh: '基本信息', en: 'Basic info' }[locale]}</SectionLabel>
-        <PersonalInfoList rows={getProfileRows(locale)} cols={3} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-10 gap-y-8">
+          <div className="lg:col-span-5">
+            <ProfilePhoto locale={locale} />
+          </div>
+          <div className="lg:col-span-7">
+            <PersonalInfoList rows={getProfileRows(locale)} cols={2} />
+          </div>
+        </div>
       </section>
 
       {/* 経歴・制作の進め方 */}
