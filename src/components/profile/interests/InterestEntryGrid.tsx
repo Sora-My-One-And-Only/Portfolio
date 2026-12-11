@@ -21,8 +21,14 @@ function photoStyle({ imageTone, imageRotation }: InterestEntry): CSSProperties 
   };
 }
 
+/** 一覧に出す縮略図のパス（同じフォルダの thumbs/ に同じ名前。scripts/gen-thumbs.py が作る） */
+function thumbPath(image: string): string {
+  const slash = image.lastIndexOf('/');
+  return `${image.slice(0, slash)}/thumbs/${image.slice(slash + 1)}`;
+}
+
 /**
- * 写真付きのカード（写真・登山・旅行）。写真をクリックすると拡大する。
+ * 写真付きのカード（写真・登山・旅行）。一覧は縮略図だけを読み、クリックして拡大したときに原寸を読む。
  */
 export const InterestEntryGrid: FC<{
   entries: InterestEntry[];
@@ -44,7 +50,7 @@ export const InterestEntryGrid: FC<{
                 className="block aspect-[4/3] overflow-hidden cursor-zoom-in bg-[var(--c-bg)]"
               >
                 <img
-                  src={assetUrl(entry.image)}
+                  src={assetUrl(thumbPath(entry.image))}
                   alt={entry.title[locale]}
                   loading="lazy"
                   className="w-full h-full object-contain"
@@ -72,6 +78,7 @@ export const InterestEntryGrid: FC<{
       {zoomed?.image && (
         <ImageLightbox
           src={assetUrl(zoomed.image)}
+          placeholderSrc={assetUrl(thumbPath(zoomed.image))}
           caption={zoomed.title[locale]}
           closeLabel={closeLabel}
           imageStyle={photoStyle(zoomed)}
