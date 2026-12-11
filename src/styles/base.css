@@ -46,3 +46,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* 画面の外にあるトップページの章は、描画と配置の計算を後回しにする。
+   言語を切り替えると全章の文字を組み直すことになり、ここが一番重かったため。
+   auto を付けると一度測った高さを覚えるので、スクロール位置はずれない。 */
+@utility section-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}

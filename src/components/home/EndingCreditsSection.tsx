@@ -16,7 +16,7 @@ export const EndingCreditsSection: FC<{
   return (
     <section
       id="ending"
-      className="py-14 lg:py-20 rule-top"
+      className="section-lazy py-14 lg:py-20 rule-top"
     >
       <div className="max-w-4xl mx-auto px-6 sm:px-12 text-center">
         <motion.div
