@@ -16,6 +16,7 @@ import {
 } from '../../../content/profile';
 import { soundFX } from '../../../lib/sound';
 import { assetUrl } from '../../../lib/asset-url';
+import { animateScrollTo } from '../../../lib/smooth-scroll';
 import { Pager } from '../../common/Pager';
 import { GameAchievements } from '../GameAchievements';
 import { PS_SHEEN, PS_SHEEN_DELAY, RANKS, TrophyIcon } from '../TrophyIcon';
@@ -23,6 +24,16 @@ import { PS_SHEEN, PS_SHEEN_DELAY, RANKS, TrophyIcon } from '../TrophyIcon';
 /** 一覧に載せる本数と、1 ページの本数 */
 const PLAYLOG_LIMIT = 30;
 const PLAYLOG_PAGE_SIZE = 10;
+/** 一覧の上端を、固定ヘッダーの下からこれだけ空けた位置に合わせる */
+const LIST_TOP_OFFSET = 96;
+
+/** 切り替えの動き。プラットフォーム・並び順・ページのどれでも同じ（上へ消えて、下から出てくる） */
+const SWAP = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10 },
+  transition: { duration: 0.18 },
+};
 
 export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
   const t = PROFILE_COPY[locale];
@@ -45,8 +56,11 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
   const goToPage = (next: number) => {
     soundFX.playSelect();
     setPage(next);
+    // 一覧の上端が画面の上に隠れているときだけ、そこまでなめらかに戻す（一瞬で飛ぶと見失うため）
     const el = listTopRef.current;
-    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96 });
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < LIST_TOP_OFFSET) animateScrollTo(top + window.scrollY - LIST_TOP_OFFSET);
   };
 
   return (
@@ -80,13 +94,7 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.section
-          key={platform.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.18 }}
-        >
+        <motion.section key={platform.id} {...SWAP}>
           {/* プラットフォームのまとめ */}
           <div
             className="grid grid-cols-2 sm:grid-cols-6 gap-x-4 gap-y-6 pb-6 mb-2 border-b-2"
@@ -168,7 +176,14 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
             </div>
           </div>
 
-          <div ref={listTopRef} className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)]">
+          <div ref={listTopRef}>
+          {/* 並び順やページが変わったら、プラットフォームの切り替えと同じ動きで入れ替える */}
+          <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={`${sort}-${safePage}`}
+            {...SWAP}
+            className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)]"
+          >
             {pageRecords.map((r, i) => (
               <article key={r.id} className="py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8">
                 <div className="lg:col-span-5 min-w-0 flex gap-4">
@@ -211,6 +226,8 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
                 </div>
               </article>
             ))}
+          </motion.div>
+          </AnimatePresence>
           </div>
 
           {pageCount > 1 && (
