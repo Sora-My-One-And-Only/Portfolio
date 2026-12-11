@@ -6,6 +6,8 @@ const INTERACTIVE = 'a, button, [role="button"], [role="tab"], [role="radio"], [
 const MAX_LOCK_RATIO = 0.6;
 /** 光が消えるまでの時間（styles/cursor.css の cursor-target-out と合わせる） */
 const LEAVE_MS = 220;
+/** 火花が散り終わるまでの時間（styles/cursor.css の cursor-spark より少し長く） */
+const SPARK_MS = 600;
 /** 配色が切り替わる時間（tokens.css の色の移り変わり）。移り終わった色でカーソルを描き直す */
 const THEME_SETTLE_MS = 900;
 
@@ -24,7 +26,8 @@ function arrowCursor(fill: string, stroke: string): string {
  * サイト独自のマウスカーソル。
  * - 配色テーマのアクセント色の矢印。ページの中に要素を置いて動かす方式だと、マウスより
  *   1 コマ以上遅れて引きずるように見えるため、OS のカーソルとして画像を渡して遅れなく動かす
- * - ボタンやリンクを指すと、その要素がアクセント色で少し色づいて光る
+ * - ボタンやリンクを指すと、その要素がアクセント色で少し色づいて光る。押すと光が一瞬強まる
+ * - クリックすると、押した場所から小さな四角い火花が散る
  *   （要素に data-cursor-target を付け、見た目は styles/cursor.css で付ける）
  * マウスを使う端末でだけ動かし、スマホやタブレットではふつうの表示のままにする。
  */
@@ -86,16 +89,50 @@ export const CursorLight: FC = () => {
       if (!e.relatedTarget) setTarget(null);
     };
 
+    // ---- 押したとき：押した場所から火花が散り、指している要素の光が一瞬強まる ----
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /** 四角い火花を 4 つ、斜め外へ散らす。散り終わったら消す */
+    const spark = (x: number, y: number) => {
+      const burst = document.createElement('div');
+      burst.className = 'cursor-spark';
+      burst.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      for (let i = 0; i < 4; i++) burst.appendChild(document.createElement('i'));
+      document.body.appendChild(burst);
+      // animationend だけに頼ると、タブが裏にあってアニメーションが止まったときに残るので、時間でも消す
+      window.setTimeout(() => burst.remove(), SPARK_MS);
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      root.classList.add('cursor-down');
+      if (!reduceMotion) spark(e.clientX, e.clientY);
+    };
+    const onUp = (e: PointerEvent | FocusEvent) => {
+      root.classList.remove('cursor-down');
+      // クリックでページが切り替わると、マウスの下の要素も変わるので見直す
+      if (e instanceof PointerEvent) {
+        const { clientX, clientY } = e;
+        window.setTimeout(() => setTarget(document.elementFromPoint(clientX, clientY)), 350);
+      }
+    };
+
     document.addEventListener('mouseover', onOver, { passive: true });
     document.addEventListener('mouseout', onOut, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('blur', onUp);
 
     return () => {
       window.clearTimeout(settleTimer);
       themeObserver.disconnect();
       document.removeEventListener('mouseover', onOver);
       document.removeEventListener('mouseout', onOut);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('blur', onUp);
       locked?.removeAttribute('data-cursor-target');
-      root.classList.remove('has-custom-cursor');
+      root.classList.remove('has-custom-cursor', 'cursor-down');
       root.style.removeProperty('--cursor-arrow');
     };
   }, []);
