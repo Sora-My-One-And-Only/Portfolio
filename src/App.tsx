@@ -17,7 +17,6 @@ import { GITHUB_USERNAME } from './content/personal';
 import { soundFX, type SoundEngineSnapshot } from './lib/sound';
 import { EASE_OUT_EXPO } from './lib/motion';
 import { animateScrollTo, animateSpringScrollTo, cancelActiveSmoothScroll } from './lib/smooth-scroll';
-import { runLocaleTransition } from './lib/locale-transition';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { BackToTopButton } from './components/layout/BackToTopButton';
@@ -275,7 +274,7 @@ export default function App() {
         sfxEnabled={soundState.sfxEnabled}
         onLogoClick={handleLogoClick}
         onNavigate={scrollToSection}
-        onLocaleChange={(next) => runLocaleTransition(() => setLocale(next))}
+        onLocaleChange={setLocale}
         onToggleTheme={handleToggleTheme}
         onToggleBgm={toggleBgm}
         onToggleSfx={toggleSfx}
