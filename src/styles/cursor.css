@@ -24,6 +24,8 @@ html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
   --cursor-rim: color-mix(in srgb, var(--c-accent) 60%, transparent);
   --cursor-halo: color-mix(in srgb, var(--c-accent) 32%, transparent);
   --cursor-lift: 1.04;
+  --cursor-press-lift: 0;
+  --cursor-press-glow: 8px;
 }
 html.dark {
   --cursor-rim: color-mix(in srgb, var(--c-accent) 75%, transparent);
@@ -33,6 +35,13 @@ html.dark {
 [data-cursor-target] {
   animation: cursor-target-in 0.22s ease-out forwards;
 }
+/* 押しているあいだは光を強める。アニメーションを差し替えると光り始めからやり直して
+   ちらつくので、光の強さの変数だけを上げる（キーフレームの中の変数は値の変化に追従する） */
+html.cursor-down {
+  --cursor-press-lift: 0.08;
+  --cursor-press-glow: 14px;
+  --cursor-halo: var(--cursor-rim);
+}
 [data-cursor-leave] {
   animation: cursor-target-out 0.22s ease-out forwards;
 }
@@ -41,15 +50,61 @@ html.dark {
     filter: brightness(1) drop-shadow(0 0 0 var(--cursor-none)) drop-shadow(0 0 0 var(--cursor-none));
   }
   to {
-    filter: brightness(var(--cursor-lift)) drop-shadow(0 0 1px var(--cursor-rim)) drop-shadow(0 0 8px var(--cursor-halo));
+    filter: brightness(calc(var(--cursor-lift) + var(--cursor-press-lift))) drop-shadow(0 0 1px var(--cursor-rim)) drop-shadow(0 0 var(--cursor-press-glow) var(--cursor-halo));
   }
 }
 @keyframes cursor-target-out {
   from {
-    filter: brightness(var(--cursor-lift)) drop-shadow(0 0 1px var(--cursor-rim)) drop-shadow(0 0 8px var(--cursor-halo));
+    filter: brightness(calc(var(--cursor-lift) + var(--cursor-press-lift))) drop-shadow(0 0 1px var(--cursor-rim)) drop-shadow(0 0 var(--cursor-press-glow) var(--cursor-halo));
   }
   to {
     filter: brightness(1) drop-shadow(0 0 0 var(--cursor-none)) drop-shadow(0 0 0 var(--cursor-none));
+  }
+}
+
+/* ---- クリックの火花：四角い粒が 4 方向の斜めへ散る ---- */
+.cursor-spark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 120; /* 画像の拡大表示（z-100）より上 */
+}
+.cursor-spark i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  left: -2px;
+  top: -2px;
+  background: var(--c-accent);
+  animation: cursor-spark 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.cursor-spark i:nth-child(1) {
+  --dx: -14px;
+  --dy: -14px;
+}
+.cursor-spark i:nth-child(2) {
+  --dx: 14px;
+  --dy: -14px;
+}
+.cursor-spark i:nth-child(3) {
+  --dx: -14px;
+  --dy: 14px;
+}
+.cursor-spark i:nth-child(4) {
+  --dx: 14px;
+  --dy: 14px;
+}
+@keyframes cursor-spark {
+  from {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(90deg) scale(0.3);
+    opacity: 0;
   }
 }
 
