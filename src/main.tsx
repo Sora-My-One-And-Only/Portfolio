@@ -13,7 +13,9 @@ if ((localPreview && query.has('insights')) || (connected && (query.has('admin')
   document.title = '访问统计 · Sora';
   document.documentElement.lang = 'zh-CN';
   document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex,nofollow' }));
-  void import('./components/Insights').then(({ default: Insights }) =>
+  if (window.top !== window.self) {
+    root.render(<p>请在独立窗口打开管理后台。</p>);
+  } else void import('./components/Insights').then(({ default: Insights }) =>
     root.render(<Insights code={code} failed={failed} offline={offline} />));
 } else {
   enableAnalytics();

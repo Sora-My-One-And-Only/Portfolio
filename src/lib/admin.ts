@@ -17,13 +17,14 @@ async function post(path: string, body: object, token?: string) {
   if (token) headers.set('Authorization', 'Bearer ' + token);
   const response = await fetch(url + path, {
     method: 'POST', headers, body: JSON.stringify(body), referrerPolicy: 'no-referrer',
-    cache: 'no-store', signal: AbortSignal.timeout(12000),
+    cache: 'no-store', redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) throw new Error(String(response.status));
   return response;
 }
 
-export async function sendLink(email: string) {
+export async function sendLink(email: string, captchaToken: string) {
+  if (!captchaToken) throw new Error('captcha');
   const verifier = encode(crypto.getRandomValues(new Uint8Array(32)));
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
   const redirect = new URL(location.pathname, location.origin).href;
@@ -32,7 +33,8 @@ export async function sendLink(email: string) {
   localStorage.setItem(pending, next);
   try {
     await post('/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect), {
-      email, create_user: true, code_challenge: encode(new Uint8Array(digest)), code_challenge_method: 's256',
+      email, create_user: false, gotrue_meta_security: { captcha_token: captchaToken },
+      code_challenge: encode(new Uint8Array(digest)), code_challenge_method: 's256',
     });
   } catch (error) {
     if (localStorage.getItem(pending) === next) localStorage.setItem(pending, previous ?? '');
@@ -44,7 +46,10 @@ export async function sendLink(email: string) {
 export async function exchange(code: string): Promise<Session> {
   const saved = localStorage.getItem(pending);
   const { verifier, until } = JSON.parse(saved || '{}');
-  if (!verifier || !(until > Date.now())) throw new Error('expired');
+  if (!verifier || !(until > Date.now())) {
+    localStorage.removeItem(pending);
+    throw new Error('expired');
+  }
   const response = await post('/auth/v1/token?grant_type=pkce', { auth_code: code, code_verifier: verifier });
   const { access_token, expires_in } = await response.json();
   if (!access_token || !(expires_in > 0)) throw new Error('invalid');

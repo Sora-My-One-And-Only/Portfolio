@@ -1,5 +1,12 @@
 -- Run after portfolio.sql. Only the database owner can set the allowed address.
 begin;
+do $$
+begin
+  if to_regprocedure('portfolio_private.throttle(text)') is not null then
+    raise exception 'Already hardened. Use incremental migrations, not bootstrap scripts.';
+  end if;
+end;
+$$;
 create table if not exists portfolio_private.admin_access (
   singleton boolean primary key default true check (singleton),
   email text not null,
