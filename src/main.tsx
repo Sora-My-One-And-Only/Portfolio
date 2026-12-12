@@ -1,13 +1,21 @@
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
 import './index.css';
-import { enableAnalytics, localPreview } from './lib/engagement';
+import { connected, enableAnalytics, localPreview } from './lib/engagement';
 
 const root = createRoot(document.getElementById('root')!);
-if ((import.meta.env.DEV || import.meta.env.MODE === 'offline') &&
-    localPreview && new URLSearchParams(location.search).has('insights')) {
-  void import('./components/Insights').then(({ default: Insights }) => root.render(<Insights />));
+const query = new URLSearchParams(location.search);
+const hash = new URLSearchParams(location.hash.slice(1));
+const code = query.get('code');
+const failed = query.has('error') || hash.has('error') || hash.has('access_token');
+const offline = localPreview && !connected;
+if ((localPreview && query.has('insights')) || (connected && (query.has('admin') || code || failed))) {
+  if (connected) history.replaceState(null, '', location.pathname + '?admin');
+  document.title = '访问统计 · Sora';
+  document.documentElement.lang = 'zh-CN';
+  document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex,nofollow' }));
+  void import('./components/Insights').then(({ default: Insights }) =>
+    root.render(<Insights code={code} failed={failed} offline={offline} />));
 } else {
   enableAnalytics();
-  root.render(<App />);
+  void import('./App').then(({ default: App }) => root.render(<App />));
 }
