@@ -5,7 +5,7 @@
 - 执行 `npm run preview:local`，双击 `build/reader/index.html`。保留同目录的所有资源。这个版本强制关闭两项外部数据服务，页脚的「閲覧データ / 本机统计」可以查看本机记录。它复制的作品和文章链接指向公开站点，部署新版后才能在公开站点直接打开详情。
 - 开发时运行 `npm run dev`。访问 [作品集](http://localhost:3000/) 或 [统计面板](http://localhost:3000/?insights)。端口以终端输出为准。
 - 浏览器、端口、文件打开方式不同，记录可能分开保存。清理站点数据会移除本地阅读进度。浏览器限制存储时，操作仅在当前页面生效。
-- 本机记录不会自动上传。仅接入 Cloudflare 时也不会上传点赞。两个服务可以独立启用。
+- 开发服务器和离线预览都关闭生产数据库连接。本机记录不会自动上传。仅接入 Cloudflare 时也不会上传点赞。两个服务可以独立启用。
 - 运行 `npm run test:reader` 检查三语渲染、去重、续读、反馈撤销和请求失败处理。
 
 ## Supabase 收集匿名点赞与阅读数据
@@ -20,7 +20,7 @@ values ('你的管理员邮箱', null)
 on conflict (singleton) do nothing;
 ```
 
-4. 在 Authentication → URL Configuration → Redirect URLs 中加入站点的完整地址 `https://sora-my-one-and-only.github.io/Portfolio/`。保留邮件模板中的确认链接。仅允许验证过邮箱且与私有表中记录一致的账号读取汇总。使用默认邮件服务时，收件人须为项目团队成员。
+4. 在 Authentication → Users 预先创建并验证自己的管理员账号，确保邮箱与私有表一致。关闭公开注册和匿名登录，保留邮箱确认。在 Authentication → URL Configuration 的 Site URL 和 Redirect URLs 中设置站点的完整地址 `https://sora-my-one-and-only.github.io/Portfolio/`。保留邮件模板中的确认链接。仅允许验证过邮箱且与私有表中记录一致的账号读取汇总。使用默认邮件服务时，收件人须为项目团队成员。
 5. 在项目的 Connect 窗口复制 Project URL 和 Publishable key。将以下两行追加到仓库根目录的 `.env.local`，保留原有游戏履历配置。不要提交此文件。
 
 ```dotenv
@@ -28,7 +28,7 @@ VITE_SUPABASE_URL=https://你的项目编号.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_替换为实际值
 ```
 
-6. 部署后打开[管理员页面](https://sora-my-one-and-only.github.io/Portfolio/?admin)，输入管理员邮箱。在同一浏览器打开最新登录邮件中的链接。会话只保留在当前页面内，使用后台的「刷新」更新数据。访问凭证到期、刷新网页或关闭页面后需要再次登录。
+6. 执行下方的安全加固步骤。部署后打开[管理员页面](https://sora-my-one-and-only.github.io/Portfolio/?admin)，输入管理员邮箱。在同一浏览器打开最新登录邮件中的链接。会话只保留在当前页面内，使用后台的「刷新」更新数据。访问凭证到期、刷新网页或关闭页面后需要再次登录。
 
 ## Cloudflare Web Analytics 统计访问量
 
@@ -59,3 +59,17 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_替换为实际值
 - 匿名点赞按内容分配随机标识，可在同一浏览器撤销。它无法阻止清空数据或更换浏览器后的重复投票。公开前应考虑限流与数据保留期。
 - 只在本机保存最近浏览和续读位置。公开站点不显示总票数。Cloudflare 的站点访问数据和 Supabase 的单篇阅读数据采用不同统计口径。
 - [Supabase 密钥](https://supabase.com/docs/guides/api/api-keys) · [Cloudflare 接入指南](https://developers.cloudflare.com/web-analytics/get-started/) · [GitHub Actions 变量](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)
+
+## 生产环境加固与恢复
+
+1. 确认已验证的管理员账号存在，按顺序执行 [hardening.sql](../supabase/hardening.sql) 和 [maintenance.sql](../supabase/maintenance.sql)。脚本会将管理员账号 ID 固定在私有表中，并验证当前登录会话。旧报表接口已撤销授权。若重建账号，需由项目所有者重新核对并绑定 ID。
+2. Cloudflare Turnstile 只允许作品集所在的 GitHub Pages 主机名。发布工作流中的 `VITE_TURNSTILE_SITE_KEY` 是公开站点标识，若更换站点需要同步更新。部署并确认控件正常后，在 Supabase Authentication → Attack Protection 选择 Turnstile 并填写配套私钥。私钥不得进入仓库、日志或前端环境变量。
+3. 匿名写入会检查来源及每 5 分钟的计数，每个网络地址允许 24 次点赞或撤销、30 次访问、120 次内容阅读事件。IPv6 按 /64 聚合，全站合计上限为 1200 次。共享网络可能共用额度。使用按时间窗口变化的加盐摘要，每 15 分钟清理过期计数。来源和 IP 只作辅助防滥用信号，不能证明访客身份。
+4. 每天东京时间 03:15 保存互动和访问表的同库副本，仅保留最近 7 个自然日。检查 `cron.job_run_details` 中失败的记录。源表合计超过 32 MiB 或单份未压缩快照超过 12 MiB 时会中止新副本，需评估空间。副本无法应对整个数据库丢失，建议另外保存加密的离线导出。
+5. 恢复前先导出当前数据。通过下方只读查询核对日期和数量，使用 `jsonb_populate_recordset` 在隔离表中验证后再按需恢复。避免把已撤销的赞一并恢复。
+
+```sql
+select day, captured_at, jsonb_array_length(events) as events,
+  jsonb_array_length(visits) as visits
+from portfolio_private.reader_snapshots order by day desc;
+```

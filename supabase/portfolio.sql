@@ -1,5 +1,12 @@
 -- Supabase SQL Editor で一度実行。管理者の UUID は別途登録する。
 begin;
+do $$
+begin
+  if to_regprocedure('portfolio_private.throttle(text)') is not null then
+    raise exception 'Already hardened. Use incremental migrations, not bootstrap scripts.';
+  end if;
+end;
+$$;
 create schema if not exists portfolio_private;
 revoke all on schema portfolio_private from public, anon, authenticated;
 

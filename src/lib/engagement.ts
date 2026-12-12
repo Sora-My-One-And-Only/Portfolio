@@ -42,7 +42,7 @@ export function itemLink(item: Item, locale: Locale) {
 
 export const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
 export const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const connected = Boolean(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && apiKey?.startsWith('sb_publishable_'));
+export const connected = import.meta.env.MODE !== 'development' && Boolean(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && apiKey?.startsWith('sb_publishable_'));
 const scope = connected ? url + ':' : 'local:';
 
 export function reactionKey(action: Reaction, item: Item) {

@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -23,6 +21,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v7
@@ -42,21 +42,29 @@ jobs:
           STEAM_ID: ${{ secrets.STEAM_ID }}
           PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
 
+      - name: Check reader and admin functionality
+        run: npm run test:reader
+
       - name: Build static site for .github.io
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          # Public widget ID. The secret is managed exclusively by Supabase Auth.
+          VITE_TURNSTILE_SITE_KEY: '0x4AAAAAAGsGiPeB9_5Z3sHT'
           VITE_CF_BEACON_TOKEN: ${{ vars.VITE_CF_BEACON_TOKEN }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
-          # v4 以降は「.」で始まるファイルを既定で除外するので、public/.nojekyll も含める
-          include-hidden-files: true
+          include-hidden-files: false
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

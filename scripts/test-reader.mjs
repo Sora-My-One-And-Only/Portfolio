@@ -150,6 +150,9 @@ test('メール認証の検証値は一度だけ使用し、権限不足の応�
     const body = JSON.parse(options.body);
     if (url.includes('/otp?')) {
       assert.equal(new URL(url).searchParams.get('redirect_to'), 'http://localhost:3000/Portfolio/');
+      assert.equal(body.create_user, false);
+      assert.equal(body.gotrue_meta_security.captcha_token, 'test-challenge');
+      assert.equal(options.redirect, 'error');
       challenge = body.code_challenge;
       return { ok: true };
     }
@@ -163,10 +166,17 @@ test('メール認証の検証値は一度だけ使用し、権限不足の応�
     assert.equal(body.p_days, 7);
     return { ok: false, status: 403 };
   });
-  await remote.sendLink('owner@example.com');
+  await assert.rejects(remote.sendLink('owner@example.com', ''), /captcha/);
+  await remote.sendLink('owner@example.com', 'test-challenge');
   const session = await remote.exchange('sample');
   await assert.rejects(remote.exchange('sample'), /expired/);
   await assert.rejects(remote.getReport(session, 7), /403/);
+});
+
+test('開発サーバーから本番環境にアクセスしない', () => {
+  const dev = load({ MODE: 'development', VITE_SUPABASE_URL: 'https://test.supabase.co',
+    VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example' });
+  assert.equal(dev.connected, false);
 });
 
 test('ストレージが無効でも操作できる', async () => {

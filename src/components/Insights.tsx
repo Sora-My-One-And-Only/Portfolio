@@ -3,12 +3,15 @@ import { ArrowLeft, ArrowRight, LockKeyhole, Mail, LogOut, RefreshCw } from 'luc
 import { connected, localStats } from '../lib/engagement';
 import { sendLink, exchange, getReport, logout, type Report, type Session } from '../lib/admin';
 import { Ranking, Overview, titles } from './ReaderReport';
+import { LoginChallenge } from './LoginChallenge';
 import { StudioMark } from './common/StudioMark';
 
 const home = location.protocol === 'file:' ? './index.html#lang=zh' : '?lang=zh';
 const invalid = '链接已过期或无法验证。请用申请登录的浏览器打开最新邮件中的链接。';
 
 function Login({ error, checking }: { error: string; checking: boolean }) {
+  const [token, setToken] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState(error);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -20,18 +23,22 @@ function Login({ error, checking }: { error: string; checking: boolean }) {
   }, [cooldown]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending || cooldown) return;
+    if (sending || cooldown || !token) return;
     const email = String(new FormData(event.currentTarget).get('email')).trim();
     setSending(true);
     setMessage('');
     try {
-      await sendLink(email);
+      await sendLink(email, token);
       setSent(true);
       setCooldown(true);
     } catch (e) {
       setMessage(e instanceof Error && e.message === '429' ? '邮件发送次数已达上限，请稍后再试。' :
         '发送失败，请检查邮箱、网络和浏览器存储权限。');
-    } finally { setSending(false); }
+    } finally {
+      setToken('');
+      setAttempt(n => n + 1);
+      setSending(false);
+    }
   }
   return <main className="studio login-page">
     <div className="login-cover" style={{ backgroundImage: 'linear-gradient(180deg,#0b262f55,transparent 45%,#071f2ba8),url(' + import.meta.env.BASE_URL + 'interests/mountain/fuji-sunrise.webp)' }}>
@@ -49,7 +56,10 @@ function Login({ error, checking }: { error: string; checking: boolean }) {
             <label htmlFor="admin-email">管理员邮箱</label>
             <div className="email-field"><Mail size={18} /><input id="admin-email" type="email" name="email"
               autoComplete="email" required placeholder="name@example.com" onChange={() => setSent(false)} /></div>
-            <button disabled={sending || cooldown} className="login-submit">
+            {import.meta.env.VITE_TURNSTILE_SITE_KEY
+              ? !cooldown && <LoginChallenge key={attempt} onToken={setToken} />
+              : <p role="alert">此版本未配置登录验证，请使用线上管理后台。</p>}
+            <button disabled={sending || cooldown || !token} className="login-submit">
               {sending ? '正在发送…' : cooldown ? '请稍候再发送' : sent ? '重新发送' : '发送登录链接'}<ArrowRight size={18} />
             </button>
           </form>
