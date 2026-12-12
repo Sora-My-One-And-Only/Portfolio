@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 3000",
+    "preview:local": "vite build --mode offline",
+    "test:reader": "node --test scripts/test-reader.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "start": "vite preview",

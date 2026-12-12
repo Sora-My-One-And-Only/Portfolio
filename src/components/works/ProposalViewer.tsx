@@ -15,6 +15,7 @@ import type { ProposalDeck } from '../../content/proposals';
 import { soundFX } from '../../lib/sound';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import { assetUrl } from '../../lib/asset-url';
+import { read, visit, write } from '../../lib/engagement';
 
 interface ProposalViewerProps {
   projectId: string;
@@ -38,7 +39,6 @@ const VIEWER_COPY: Record<
     openPdf: string;
     downloadPdf: string;
     keyHint: string;
-    pagesUnit: (total: number) => string;
   }
 > = {
   ja: {
@@ -52,7 +52,6 @@ const VIEWER_COPY: Record<
     openPdf: 'PDFを開く',
     downloadPdf: 'ダウンロード',
     keyHint: '← → キーでページ送り',
-    pagesUnit: (total) => `全 ${total} ページ`,
   },
   zh: {
     sectionTag: '企划书翻阅',
@@ -65,7 +64,6 @@ const VIEWER_COPY: Record<
     openPdf: '打开原 PDF',
     downloadPdf: '下载 PDF',
     keyHint: '支持 ← → 方向键翻页',
-    pagesUnit: (total) => `共 ${total} 页`,
   },
   en: {
     sectionTag: 'PROPOSAL FOLIO',
@@ -78,7 +76,6 @@ const VIEWER_COPY: Record<
     openPdf: 'Open PDF',
     downloadPdf: 'Download',
     keyHint: 'Use ← → arrow keys to turn pages',
-    pagesUnit: (total) => `${total} pages`,
   },
 };
 
@@ -92,7 +89,11 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
   locale,
 }) => {
   const t = VIEWER_COPY[locale];
-  const [pageIdx, setPageIdx] = useState(0);
+  const [pageIdx, setPageIdx] = useState(() => {
+    const stored = Number(read('page:' + projectId));
+    return Number.isInteger(stored) && stored >= 0 && stored < deck.pages.length ? stored : 0;
+  });
+  const slideRef = useRef<HTMLDivElement>(null);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [zoomed, setZoomed] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
@@ -103,13 +104,33 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
   const safeIdx = Math.min(pageIdx, Math.max(0, total - 1));
   const current = deck.pages[safeIdx];
 
-  // 作品切り替え時に先頭ページへ戻す
+  // スライドが実際に画面に入ったときだけ閲覧と最終ページ到達を記録する。
   useEffect(() => {
-    setPageIdx(0);
-    setDirection(1);
-    setZoomed(false);
-    setMobileTocOpen(false);
-  }, [projectId]);
+    const slide = slideRef.current;
+    if (!slide || !('IntersectionObserver' in window)) return;
+    let visible = false;
+    let timer: number;
+    const observe = () => {
+      clearTimeout(timer);
+      if ((visible || zoomed) && !document.hidden) {
+        timer = window.setTimeout(() => {
+          visit(`deck:${projectId}`);
+          if (safeIdx === total - 1) visit(`deck:${projectId}`, true);
+        }, 700);
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.4;
+      observe();
+    }, { threshold: 0.4 });
+    observer.observe(slide);
+    document.addEventListener('visibilitychange', observe);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', observe);
+    };
+  }, [projectId, safeIdx, total, zoomed]);
 
   const goTo = useCallback(
     (nextIndex: number) => {
@@ -117,9 +138,10 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
       if (clamped === safeIdx) return;
       setDirection(clamped > safeIdx ? 1 : -1);
       setPageIdx(clamped);
+      write('page:' + projectId, String(clamped));
       soundFX.playPageTurn();
     },
-    [safeIdx, total]
+    [projectId, safeIdx, total]
   );
 
   const goPrev = useCallback(() => goTo(safeIdx - 1), [goTo, safeIdx]);
@@ -138,7 +160,12 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
 
   // 目次リスト内の現在ページが常に見える位置にスクロール
   useEffect(() => {
-    tocActiveRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const row = tocActiveRef.current;
+    const nav = row?.closest('nav');
+    if (!row || !nav) return;
+    const top = row.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+    if (top < 0) nav.scrollTop += top;
+    else if (top + row.offsetHeight > nav.clientHeight) nav.scrollTop += top + row.offsetHeight - nav.clientHeight;
   }, [safeIdx]);
 
   // キーボード操作（拡大時はどこからでも ← / → / Esc が効く）
@@ -203,7 +230,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <div className="text-xs font-mono uppercase tracking-[0.22em] text-[var(--c-accent)] dark:text-[var(--c-accent)] mb-2 editorial-callout-line">
-            {t.sectionTag} // {t.pagesUnit(total)}
+            {t.sectionTag} // {pad(safeIdx + 1)} / {pad(total)}
           </div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2.5">
             <FileText className="w-5 h-5 text-[var(--c-accent)] dark:text-[var(--c-accent)] shrink-0" />
@@ -380,6 +407,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
               onTouchEnd={handleTouchEnd}
             >
               <div
+                ref={slideRef}
                 className="relative w-full overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-[var(--c-surface)] shadow-[0_8px_28px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_32px_rgba(0,0,0,0.42)]"
                 style={{ aspectRatio: `${deck.width} / ${deck.height}` }}
               >
@@ -452,6 +480,10 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
             </div>
 
             {/* 下部コントロールバー：前へ / 現在ページ名 / 次へ */}
+            <div role="progressbar" aria-label={t.sectionTag} aria-valuemin={1} aria-valuemax={total}
+              aria-valuenow={safeIdx + 1} className="h-1 bg-[var(--c-rule)]">
+              <div className="h-full bg-[var(--c-accent)] transition-[width]" style={{ width: (safeIdx + 1) / total * 100 + '%' }} />
+            </div>
             <div className="px-4 py-3 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-[var(--c-surface)] dark:bg-[var(--c-surface)] flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
@@ -463,6 +495,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
                   <ChevronLeft className="w-3.5 h-3.5 text-[var(--c-accent)]" />
                   <span>{t.prev}</span>
                 </button>
+                <span className="font-mono text-xs tabular-nums">{pad(safeIdx + 1)} / {pad(total)}</span>
                 <button
                   type="button"
                   disabled={safeIdx >= total - 1}

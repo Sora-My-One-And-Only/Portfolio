@@ -5,6 +5,7 @@ import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { soundFX } from '../../lib/sound';
 import { SubPageFrame } from '../common/SubPageFrame';
 import { IdeaBookEntry } from '../ideas/IdeaBookEntry';
+import { ReaderTools, useShelf } from '../common/ReaderTools';
 
 const ALL_WORKS_COPY: Record<
   Locale,
@@ -58,6 +59,7 @@ export const AllWorksPage: FC<{
   onOpenIdeaBook: () => void;
 }> = ({ locale, onBackToMain, onOpenSpec, onOpenIdeaBook }) => {
   const t = ALL_WORKS_COPY[locale];
+  const shelf = useShelf(locale, PROJECTS_DATA, p => `work:${p.id}`);
 
   return (
     <SubPageFrame
@@ -67,8 +69,9 @@ export const AllWorksPage: FC<{
       title={t.title}
       lead={t.lead}
     >
+      {shelf.controls}
       <div className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)] border-t border-b border-[var(--c-rule)] dark:border-[var(--c-rule)]">
-        {PROJECTS_DATA.map((project, idx) => (
+        {shelf.entries.map((project, idx) => (
           <div
             key={project.id}
             className="group py-7 flex flex-col md:flex-row md:items-center gap-5 md:gap-8 hover:bg-white/50 dark:hover:bg-[var(--c-surface)] px-4 -mx-4 transition-colors"
@@ -119,6 +122,7 @@ export const AllWorksPage: FC<{
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
+                <ReaderTools mode="links" item={`work:${project.id}`} locale={locale} />
                 <button
                   type="button"
                   onMouseEnter={() => soundFX.playBlip(600)}

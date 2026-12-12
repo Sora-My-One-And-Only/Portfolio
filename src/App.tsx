@@ -11,6 +11,8 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring, useMotionValueEvent } from 'motion/react';
 import type { Locale } from './content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from './content/works';
+import { GAME_ANALYSES } from './content/game-analysis';
+import { visit } from './lib/engagement';
 import { EDITORIAL_COPY } from './content/site-copy';
 import type { InterestIconId, ProfileTopic } from './content/profile';
 import { GITHUB_USERNAME } from './content/personal';
@@ -43,19 +45,46 @@ const HEADER_OFFSET = 56;
 /** スクロール中に「いまどの章か」を判定する順（下の章から調べる） */
 const NAV_SECTION_IDS = ['contact', 'analysis', 'works', 'about'];
 
+// GitHub Pages でも再読み込みできるよう、詳細ページはクエリで表す。
+const fromDisk = location.protocol === 'file:';
+const query = new URLSearchParams(fromDisk && location.hash ? location.hash.slice(1) : location.search);
+const initialProject = PROJECTS_DATA.find(p => p.id === query.get('work'));
+const initialArticle = GAME_ANALYSES.find(a => a.id === query.get('analysis'));
+const lang = query.get('lang');
+
 export default function App() {
-  const [locale, setLocale] = useState<Locale>('ja');
+  const [locale, setLocale] = useState<Locale>(lang === 'zh' || lang === 'en' ? lang : 'ja');
   const [darkMode, setDarkMode] = useState<boolean>(false);
   const [soundState, setSoundState] = useState<SoundEngineSnapshot>(() => soundFX.getSnapshot());
 
-  const [activeView, setActiveView] = useState<ActivePageView>('main');
-  const [selectedProject, setSelectedProject] = useState<ProjectSpec>(PROJECTS_DATA[0]);
+  const [activeView, setActiveView] = useState<ActivePageView>(
+    initialProject ? 'spec-detail' : initialArticle ? 'analysis-detail' : 'main'
+  );
+  const [selectedProject, setSelectedProject] = useState<ProjectSpec>(initialProject ?? PROJECTS_DATA[0]);
   const [startPlaying, setStartPlaying] = useState<boolean>(false);
   const [specReturnView, setSpecReturnView] = useState<'main' | 'works-list'>('main');
   const [interestId, setInterestId] = useState<InterestIconId>('game');
   const [ideaBookReturnView, setIdeaBookReturnView] = useState<'main' | 'works-list'>('main');
   const [profileTopic, setProfileTopic] = useState<ProfileTopic>('intro');
-  const [analysisFocusId, setAnalysisFocusId] = useState<string | undefined>(undefined);
+  const [analysisFocusId, setAnalysisFocusId] = useState<string | undefined>(initialArticle?.id);
+
+  useEffect(() => {
+    const address = new URL(location.href);
+    const params = fromDisk ? new URLSearchParams() : address.searchParams;
+    params.delete('analysis');
+    params.delete('work');
+    if (activeView === 'spec-detail') {
+      params.set('work', selectedProject.id);
+      visit(`work:${selectedProject.id}`);
+    } else if (activeView === 'analysis-detail' && analysisFocusId) {
+      params.set('analysis', analysisFocusId);
+      visit(`analysis:${analysisFocusId}`);
+    }
+    if (locale === 'ja') params.delete('lang');
+    else params.set('lang', locale);
+    if (fromDisk) address.hash = params.toString();
+    if (location.href !== address.href) history.replaceState(history.state, '', address);
+  }, [activeView, selectedProject.id, analysisFocusId, locale]);
 
   useEffect(() => {
     return soundFX.subscribe((snap) => {
@@ -346,6 +375,7 @@ export default function App() {
             <GameAnalysisPage
               locale={locale}
               focusId={analysisFocusId}
+              onSelect={setAnalysisFocusId}
               onBackToMain={() => backToMainAt('analysis')}
             />
           </SubPageTransition>
