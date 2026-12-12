@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
 import { EDITORIAL_COPY } from '../../content/site-copy';
 import { GITHUB_USERNAME } from '../../content/personal';
+import { localPreview } from '../../lib/engagement';
 
 /** 奥付（COLOPHON） */
 export const SiteFooter: FC<{ locale: Locale }> = ({ locale }) => {
@@ -13,6 +14,9 @@ export const SiteFooter: FC<{ locale: Locale }> = ({ locale }) => {
         <div className="font-mono tracking-wider">
           COLOPHON // © {new Date().getFullYear()} {c.name} · OFFICIAL GAME DESIGN WORKS
         </div>
+        {localPreview && <a href="?insights" className="underline underline-offset-4">
+          {{ ja: '閲覧データ', zh: '本机统计', en: 'Reader insights' }[locale]}
+        </a>}
         <a
           href={`https://github.com/${GITHUB_USERNAME}`}
           target="_blank"

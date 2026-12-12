@@ -13,6 +13,7 @@ import type { Locale } from '../../content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { getProposalDeck } from '../../content/proposals';
 import { ProposalViewer } from './ProposalViewer';
+import { ReaderTools } from '../common/ReaderTools';
 import { soundFX } from '../../lib/sound';
 
 interface WorkDetailSubPageProps {
@@ -238,6 +239,9 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
               </div>
               <p className="text-sm leading-relaxed">{project.role[locale]}</p>
             </div>
+            <div className="mt-5">
+              <ReaderTools mode="links" item={`work:${project.id}`} locale={locale} />
+            </div>
           </div>
 
           <aside className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[var(--c-rule)] dark:border-[var(--c-rule)] pt-6 lg:pt-0 lg:pl-8 flex flex-col justify-between">
@@ -390,6 +394,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
         {project.proposalPdf &&
           (proposalDeck ? (
             <ProposalViewer
+              key={project.id}
               projectId={project.id}
               title={project.proposalPdf.title}
               pdfUrl={project.proposalPdf.url}
@@ -444,6 +449,9 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
           ))}
 
         {/* Prev / Next Plate Navigation */}
+        <div className="mt-8">
+          <ReaderTools item={`work:${project.id}`} locale={locale} />
+        </div>
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-6">
           <button
             type="button"

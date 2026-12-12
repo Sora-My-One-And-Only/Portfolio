@@ -49,3 +49,5 @@
 ## 使用技術
 
 React・TypeScriptで画面を作り、Viteで静的サイトとしてビルドしてGitHub Pagesに公開します。ローカルでは `npm ci` の後に `npm run dev` で確認できます。
+
+サーバーなしで試す場合は `npm run preview:local` を実行し、`build/reader/index.html` をブラウザで開きます。ブックマーク・読書位置・評価はブラウザに保存されます。集計の仕組みと任意の外部連携については[設定ガイド](docs/reader-setup.md)を参照してください。

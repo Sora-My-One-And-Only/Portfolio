@@ -3,6 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import type { InterestEntry } from '../../../content/interest-details';
 import { assetUrl } from '../../../lib/asset-url';
 import { ImageLightbox } from '../../common/ImageLightbox';
+import { ReaderTools, useShelf } from '../../common/ReaderTools';
 
 const PHOTO_FILTERS = {
   natural: 'contrast(1.02) saturate(1.015)',
@@ -37,12 +38,14 @@ export const InterestEntryGrid: FC<{
   closeLabel: string;
 }> = ({ entries, locale, favoriteLabel, closeLabel }) => {
   const [zoomed, setZoomed] = useState<InterestEntry | null>(null);
+  const shelf = useShelf(locale, entries, e => `photo:${e.image}`, false);
 
   return (
     <>
+      {shelf.controls}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {entries.map((entry, i) => (
-          <article key={i} className="card-3d-console overflow-hidden flex flex-col">
+        {shelf.entries.map((entry, i) => (
+          <article key={entry.image ?? i} className="card-3d-console overflow-hidden flex flex-col">
             {entry.image && (
               <button
                 type="button"
@@ -70,6 +73,9 @@ export const InterestEntryGrid: FC<{
               )}
               {entry.meta && <div className="text-xs text-[var(--c-ink-3)]">{entry.meta[locale]}</div>}
               {entry.note && <p className="text-sm text-[var(--c-ink-2)] leading-relaxed">{entry.note[locale]}</p>}
+              {entry.image && <div className="mt-auto pt-3">
+                <ReaderTools locale={locale} item={`photo:${entry.image}`} />
+              </div>}
             </div>
           </article>
         ))}

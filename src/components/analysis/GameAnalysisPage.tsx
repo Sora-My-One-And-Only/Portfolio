@@ -1,12 +1,61 @@
-import { useEffect, useState, type FC } from 'react';
+import { useEffect, useRef, useState, type FC } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../content/game-analysis';
+import { ANALYSIS_COPY, GAME_ANALYSES, type GameAnalysis } from '../../content/game-analysis';
+import { read, visit, write } from '../../lib/engagement';
+import { ReaderTools, readerCopy, useShelf } from '../common/ReaderTools';
 import { soundFX } from '../../lib/sound';
 import { assetUrl } from '../../lib/asset-url';
 import { SubPageFrame } from '../common/SubPageFrame';
 import { ImageLightbox } from '../common/ImageLightbox';
 import { AnalysisListRow } from './AnalysisListRow';
+
+function ArticleInfo({ article, locale }: { article: GameAnalysis; locale: Locale }) {
+  const key = 'position:' + article.id;
+  const [resume, setResume] = useState(() => Number(read(key)));
+  const anchor = useRef<HTMLDivElement>(null);
+  const text = article.blocks.map(b => (b.type === 'image' ? b.caption : b.text)[locale]).join(' ');
+  const minutes = Math.ceil((locale === 'en' ? text.split(/\s+/).length / 220 : text.length / 450)
+    + article.blocks.filter(b => b.type === 'image').length / 6);
+
+  useEffect(() => {
+    const body = anchor.current!.closest('article')!.querySelector<HTMLElement>('[data-body]')!;
+    let timer: number;
+    const measure = () => {
+      const rect = body.getBoundingClientRect();
+      const range = Math.max(1, rect.height - innerHeight + 96);
+      const progress = Math.min(1, (96 - rect.top) / range);
+      if (progress <= 0) return;
+      write(key, String(progress));
+      setResume(0);
+      if (progress >= 0.995) visit(`analysis:${article.id}`, true);
+    };
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(measure, 150);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pagehide', measure);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pagehide', measure);
+    };
+  }, [article.id, key]);
+
+  return (
+    <div ref={anchor} className="mt-5 flex flex-wrap items-center gap-3 text-xs text-[var(--c-ink-2)]">
+      <span>{readerCopy[locale].minutes(minutes)}</span>
+      {resume > 0 && resume < 0.995 && (
+        <button type="button" className="btn-3d-secondary px-3 min-h-9 cursor-pointer" onClick={() => {
+          const rect = anchor.current!.closest('article')!.querySelector('[data-body]')!.getBoundingClientRect();
+          window.scrollTo({ top: scrollY + rect.top - 96 + resume * Math.max(1, rect.height - innerHeight + 96) });
+        }}>{readerCopy[locale].resume} · {Math.round(resume * 100)}%</button>
+      )}
+      <ReaderTools item={`analysis:${article.id}`} locale={locale} mode="links" />
+    </div>
+  );
+}
 
 /**
  * 「ゲーム分析・研究」の専用ブログページ
@@ -14,19 +63,19 @@ import { AnalysisListRow } from './AnalysisListRow';
 export const GameAnalysisPage: FC<{
   locale: Locale;
   focusId?: string;
+  onSelect: (id?: string) => void;
   onBackToMain: () => void;
-}> = ({ locale, focusId, onBackToMain }) => {
+}> = ({ locale, focusId, onSelect, onBackToMain }) => {
   const t = ANALYSIS_COPY[locale];
-  const [activeId, setActiveId] = useState<string | null>(() => focusId ?? null);
+  const shelf = useShelf(locale, GAME_ANALYSES, a => `analysis:${a.id}`);
   const [lightbox, setLightbox] = useState<{ src: string; caption: string } | null>(null);
 
   useEffect(() => {
-    setActiveId(focusId ?? null);
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [focusId]);
 
-  const currentIndex = activeId
-    ? GAME_ANALYSES.findIndex((g) => g.id === activeId)
+  const currentIndex = focusId
+    ? GAME_ANALYSES.findIndex((g) => g.id === focusId)
     : -1;
   const article = currentIndex >= 0 ? GAME_ANALYSES[currentIndex] : null;
   const prevArticle = currentIndex > 0 ? GAME_ANALYSES[currentIndex - 1] : null;
@@ -37,8 +86,7 @@ export const GameAnalysisPage: FC<{
 
   const selectArticle = (id: string | null) => {
     soundFX.playPageTurn();
-    setActiveId(id);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    onSelect(id ?? undefined);
   };
 
   return (
@@ -51,14 +99,17 @@ export const GameAnalysisPage: FC<{
     >
       {!article ? (
         /* 全記事の目次リスト（主視覚付き） */
-        <div className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)] border-t border-b border-[var(--c-rule)] dark:border-[var(--c-rule)]">
-          {GAME_ANALYSES.map((g, idx) => (
-            <AnalysisListRow key={g.id} article={g} index={idx} locale={locale} onSelect={selectArticle} />
+        <div>
+          {shelf.controls}
+          <div className="divide-y divide-[var(--c-rule)] border-y border-[var(--c-rule)]">
+          {shelf.entries.map(g => (
+            <AnalysisListRow key={g.id} article={g} index={GAME_ANALYSES.indexOf(g)} locale={locale} onSelect={selectArticle} />
           ))}
+          </div>
         </div>
       ) : (
         /* 単一記事のブログ本文 */
-        <article className="overflow-hidden card-3d-console">
+        <article key={article.id} className="overflow-hidden card-3d-console">
           {/* 記事トップのゲーム主視覚バナー */}
           <button
             type="button"
@@ -87,9 +138,10 @@ export const GameAnalysisPage: FC<{
                 <h2 className="mt-2.5 font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-[1.22]">
                   {article.title[locale]}
                 </h2>
+                <ArticleInfo article={article} locale={locale} />
               </header>
 
-              <div className="space-y-6">
+              <div data-body className="space-y-6">
                 {article.blocks.map((block, bIdx) => {
                   if (block.type === 'heading') {
                     return (
@@ -136,6 +188,9 @@ export const GameAnalysisPage: FC<{
               </div>
 
               {/* 前後記事ナビ */}
+              <div className="mt-10 pt-6 border-t border-[var(--c-rule)]">
+                <ReaderTools item={`analysis:${article.id}`} locale={locale} />
+              </div>
               <footer className="mt-14 pt-8 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {prevArticle ? (
                   <button
