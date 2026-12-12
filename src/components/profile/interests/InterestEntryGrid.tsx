@@ -3,7 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import type { InterestEntry } from '../../../content/interest-details';
 import { assetUrl } from '../../../lib/asset-url';
 import { ImageLightbox } from '../../common/ImageLightbox';
-import { ReaderTools, useShelf } from '../../common/ReaderTools';
+import { ReaderTools } from '../../common/ReaderTools';
 
 const PHOTO_FILTERS = {
   natural: 'contrast(1.02) saturate(1.015)',
@@ -38,13 +38,11 @@ export const InterestEntryGrid: FC<{
   closeLabel: string;
 }> = ({ entries, locale, favoriteLabel, closeLabel }) => {
   const [zoomed, setZoomed] = useState<InterestEntry | null>(null);
-  const shelf = useShelf(locale, entries, e => `photo:${e.image}`, false);
 
   return (
     <>
-      {shelf.controls}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {shelf.entries.map((entry, i) => (
+        {entries.map((entry, i) => (
           <article key={entry.image ?? i} className="card-3d-console overflow-hidden flex flex-col">
             {entry.image && (
               <button

@@ -23,7 +23,7 @@ returns void language plpgsql security definer set search_path = '' as $$
 begin
   if p_item is null or length(p_item) > 140 or p_token is null or p_active is null
     or p_item !~ '^((work|analysis|deck):[a-z0-9-]+|idea:[0-9-]+|photo:interests/(photo|travel|mountain)/[a-zA-Z0-9_-]+[.]webp)$'
-    or p_action is null or p_action not in ('view','finish','like','helpful','play','curious')
+    or p_action is null or p_action not in ('view','finish','like')
     or (p_action = 'view' and p_item !~ '^(analysis|deck|work):')
     or (p_action = 'finish' and p_item !~ '^(analysis|deck):')
     or (p_action in ('view','finish') and not p_active)

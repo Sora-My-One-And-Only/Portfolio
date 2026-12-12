@@ -1,0 +1,77 @@
+.studio {
+  --pine: #175e54;
+  --line: #d9ddd5;
+  --muted: #556764;
+  background: #f6f6ef;
+  color: #17352f;
+  min-height: 100svh;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+}
+.studio button, .studio select { cursor: pointer }
+.studio button:disabled { opacity: .62; cursor: default }
+.studio a, .studio button, .studio-label, .studio-brand, .report-stats span {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.studio a:hover, .report-page header button:hover { color: var(--pine); text-decoration: underline }
+.studio h1 { font-size: clamp(26px, 3vw, 38px); font-weight: 600; letter-spacing: .02em }
+.studio h2 { font-size: 20px; font-weight: 600 }
+.studio p { font-size: 13px; line-height: 1.9; color: var(--muted) }
+.studio p[role="alert"] { color: #963f32 }
+.studio .studio-label { font: 500 11px var(--font-mono); letter-spacing: .14em; color: var(--pine) }
+.studio-brand { font: 600 26px var(--font-logo); letter-spacing: -.045em }
+.login-page { display: grid; grid-template-columns: 46% 1fr }
+.login-cover, .login-panel { display: flex; flex-direction: column; align-items: start; padding: clamp(24px, 4vw, 72px) }
+.login-cover { color: white; background-size: cover; background-position: center; justify-content: space-between }
+.login-cover .studio-label { color: white }
+.login-panel > a { color: var(--muted) }
+.login-form { width: min(100%, 390px); margin: auto; padding: 55px 0 84px }
+.login-form h1 { margin: 16px 0 10px }
+.login-form form { margin: 36px 0 18px }
+.login-form label { font-size: 13px; font-weight: 600 }
+.email-field, .login-submit { padding: 0 17px; height: 52px; border-radius: 6px }
+.email-field { margin: 9px 0 16px; display: flex; align-items: center; gap: 12px; border: 1px solid #bac5bb; color: var(--muted); background: #fff }
+.email-field:focus-within { outline: 2px solid var(--pine) }
+.email-field input { flex: 1; min-width: 0; height: 100%; outline: none; color: #16332c; font-size: 16px }
+.login-submit { width: 100%; justify-content: space-between; background: var(--pine); color: white; font-weight: 600 }
+.login-submit:hover { background: #10483e }
+.report-wrap { width: min(1120px, 92%); margin: auto; padding-bottom: 64px }
+.report-page header, .report-head, .distribution { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+.report-page header { padding: 20px 0; border-bottom: 1px solid var(--line); margin-bottom: 40px; gap: 24px }
+.report-page header a { margin-right: auto }
+.report-head { justify-content: space-between; margin-bottom: 12px }
+.report-switch { display: flex; gap: 4px; flex-wrap: wrap }
+.report-switch button, .report-head select { border: 1px solid var(--line); border-radius: 5px; padding: 7px 12px; font-size: 13px }
+.report-switch button:hover { background: #e9f0e9 }
+.report-switch button[aria-pressed=true] { color: white; background: var(--pine); border-color: var(--pine) }
+.report-stats, .report-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px }
+.report-stats { grid-template-columns: repeat(4, minmax(0,1fr)) }
+.report-box, .report-stats > div { background: #fffefa; border: 1px solid var(--line); padding: clamp(16px,2.2vw,28px); border-radius: 10px; margin-top: 16px }
+.report-stats span { font-size: 13px; color: var(--pine) }
+.report-stats strong { display: block; font-size: clamp(28px,3vw,38px); font-weight: 500 }
+.trend { display: flex; height: 165px; margin: 16px 0 6px; background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 33.333%; border-bottom: 1px solid var(--line) }
+.trend button { flex: 1; min-width: 0; align-items: end; justify-content: center }
+.trend i { display: block; width: min(80%, 50px); background: var(--pine); border-radius: 3px 3px 0 0 }
+.trend button:is(:hover,:focus) { background: #dfeee8 }
+.trend button:is(:hover,:focus) i { background: #b86840 }
+.distribution { justify-content: space-between; position: relative; padding-bottom: 8px; margin-top: 21px; border-bottom: 3px solid #e8ede8 }
+.distribution i { height: 3px; position: absolute; bottom: -3px; background: var(--pine) }
+.report-table { overflow: auto; max-height: 540px; margin: 16px 0 }
+.report-table table { width: 100%; text-align: right; min-width: 455px }
+.report-table :is(th,td) { padding: 13px 10px; border-bottom: 1px solid var(--line) }
+.report-table th { position: sticky; top: 0; background: #eff2eb; font-weight: 500 }
+.report-table tr > :first-child { text-align: left; width: 48%; overflow-wrap: anywhere }
+.report-table small { display: block; color: var(--pine); margin-bottom: 4px }
+.report-empty { text-align: center; padding: 30px 0 }
+@media (max-width: 780px) {
+  .login-page { display: flex; flex-direction: column }
+  .login-cover { min-height: 25svh; background-position: center 48% }
+  .login-panel { flex: 1 }
+  .login-form { padding: 36px 0 }
+  .report-pair { display: block }
+  .report-stats { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px }
+  .report-stats > div { margin: 0; padding: 14px }
+  .report-wrap { width: 94% }
+  .report-switch button { padding: 6px 9px }
+}

@@ -23,5 +23,6 @@
 @import "./styles/trophy.css";
 @import "./styles/glow-frame.css";
 @import "./styles/cursor.css";
+@import "./styles/admin.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
