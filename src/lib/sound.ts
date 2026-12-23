@@ -143,6 +143,8 @@ class SoundEngine {
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
   playStep(near: number) { this.effects.playStep(near); }
+  playHeart() { this.effects.playHeart(); }
+  playBreath(signal: AbortSignal) { this.effects.playBreath(signal); }
   playKey(erasing: boolean) { this.effects.playKey(erasing); }
   playLock(pan: number) { this.effects.playLock(pan); }
   playCry(near: number, signal: AbortSignal) { this.effects.playCry(near, signal); }

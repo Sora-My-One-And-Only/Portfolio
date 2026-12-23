@@ -115,6 +115,8 @@ export class OmoteHum {
   /** 足音・物音・声の出口。低い音を断ち切ったら、これも一緒に切る */
   private events?: GainNode;
   private noise?: AudioBuffer;
+  /** 息をひそめ終わる時刻（音の時計の秒）。それまでは、心臓も物音も鳴らさない */
+  private heldUntil = 0;
   /** 心臓の音の出口。断ち切ったあとも、問い詰められている間は鳴らせるように、低い音とは分けておく */
   private heart?: GainNode;
 
@@ -151,7 +153,7 @@ export class OmoteHum {
   /** 低い音の奥で、何かを鳴らす。低い音が止まっている間は何もしない */
   private happen(sound: (ctx: AudioContext, noise: AudioBuffer, out: AudioNode) => void) {
     const { ctx } = this;
-    if (!this.on || ctx?.state !== 'running') return;
+    if (!this.on || ctx?.state !== 'running' || ctx.currentTime < this.heldUntil) return;
     if (!this.noise) {
       this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
       const data = this.noise.getChannelData(0);
@@ -178,7 +180,7 @@ export class OmoteHum {
   beat(level: number, period: number) {
     try {
       const ctx = this.open();
-      if (ctx?.state !== 'running') return;
+      if (ctx?.state !== 'running' || ctx.currentTime < this.heldUntil) return;
       if (!this.heart) {
         this.heart = ctx.createGain();
         this.heart.connect(ctx.destination);
@@ -196,6 +198,7 @@ export class OmoteHum {
   hold(seconds: number) {
     const { ctx, dials } = this;
     if (!this.on || !ctx || !dials) return;
+    this.heldUntil = ctx.currentTime + seconds;
     dials.breath.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
     dials.breath.gain.setTargetAtTime(1, ctx.currentTime + seconds, 1.1);
   }

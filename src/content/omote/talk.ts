@@ -4,7 +4,7 @@ import type { Visitor, VisitorField } from '../../lib/omote-visitor';
 import type { Absence } from '../../lib/visitor-traces';
 import { readMarks, type Mark } from '../../lib/marked-text';
 import { CHECKPOINT_TALK, resumeLine, returnLines } from './checkpoints';
-import { fragmentsOf } from './fragments';
+import { fragmentsOf, spillsOf } from './fragments';
 import { NIGHTMARE } from './nightmare';
 import { META_TALK } from './meta';
 import { VISITOR_TALK, callByName } from './visitor';
@@ -25,8 +25,8 @@ export interface Beat {
   marks?: readonly Mark[];
   /** 押されなくても先へ進み、最後まで話したら、この印の付いた最初の台詞へ戻る */
   loops?: boolean;
-  /** 言いかけたまま切れる台詞。このあと、表紙に異変が起きる */
-  breaks?: boolean;
+  /** 言いかけたまま切れる台詞の、続きの黒塗りの下に見える言葉。繰り返すたびに、次の言葉になる */
+  spills?: readonly string[];
 }
 
 export type TalkStage = 'home' | 'puzzle';
@@ -281,7 +281,7 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
   if (stage === 'puzzle') {
     return [
       ...[name ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say),
-      ...fragmentsOf(locale, Boolean(missed)).map((line, i, all) => ({ ...readMarks(line), loops: true, breaks: !missed && i === all.length - 1 })),
+      ...fragmentsOf(locale, Boolean(missed)).map((line, i, all) => ({ ...readMarks(line), loops: true, spills: !missed && i === all.length - 1 ? spillsOf(locale) : undefined })),
     ];
   }
   if (finished) {

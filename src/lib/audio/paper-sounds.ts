@@ -7,13 +7,17 @@ import { speakLine, type Line } from './girl-voice';
 import { strikeKey } from './key-sounds';
 import { OMOTE_VOLUME } from './levels';
 import { rattleLock } from './lock-sounds';
+import { beatOnce, breatheOut } from './body-sounds';
 import { playSample } from './samples';
 import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 2500, cry: 1000, drip: 650, lamp: 300 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 2500, cry: 1000, drip: 650, lamp: 300, body: 2000 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
-const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp'];
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body'];
+
+/** 女の子の言葉が、余韻まで消える長さ */
+const VOICE_TAIL_MS = 3000;
 
 interface Rustle {
   delay: number;
@@ -190,6 +194,17 @@ export class PaperSounds {
       far.connect(placeAround(ctx, bare, somewhere(150, 178), -0.4).input);
       footfall(ctx, noise, far, ctx.currentTime + 0.01, 0.1 + near * 0.22, 0.9 + Math.random() * 0.14, 'bare');
     });
+  }
+
+  /** 目が合った瞬間の、1 拍だけの心臓 */
+  playHeart() {
+    this.play('body', ({ ctx, bare }) => beatOnce(ctx, bare));
+  }
+
+  /** すぐ後ろの息。女の子が話した直後は、声と重なるので鳴らさない */
+  playBreath(signal: AbortSignal) {
+    if (performance.now() - (this.last.get('voice') ?? -Infinity) < VOICE_TAIL_MS) return;
+    this.play('body', ({ ctx, bare }) => breatheOut(ctx, bare, signal));
   }
 
   /** 表版の表紙で、うさぎの台詞が 1 文字出た（erasing なら 1 文字消えた）とき */

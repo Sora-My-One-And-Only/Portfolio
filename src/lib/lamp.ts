@@ -48,7 +48,8 @@ export const WAKE_MS = 9000;
 export const EMERGE_AFTER = (BLACK_MS + WAKE_MS * 0.45) / 1000;
 /** 割れてから、次の曲が聞こえ始めるまで（ミリ秒）。しばらくは、静けさだけにする */
 export const DARK_MUSIC_AFTER_MS = BLACK_MS + WAKE_MS * 0.6;
-export const BULB_BREAK = 'bulb-break-02';
+/** 電球が割れて、少し間を置いて破片が床に落ち、最後の 1 つは、真っ暗な中で遅れて落ちる */
+export const BULB_BREAK = 'glass-fall-05';
 export const LAMP_SOUNDS = [...Object.values(FLICKERS).map(({ sound }) => sound), LAST_FLICKER.sound, BULB_BREAK];
 
 /**
@@ -117,7 +118,7 @@ export function flickerFrames({ dips, length }: Flicker, depth: number, stays = 
 }
 
 /** 探している人が自己紹介の 2 階層目にいた時間の合計が、これに達すると割れる */
-export const BREAKS_AFTER_MS = 25_000;
+export const BREAKS_AFTER_MS = 12_000;
 
 interface Rhythm {
   kinds: readonly (keyof typeof FLICKERS)[];
@@ -133,7 +134,7 @@ export function rhythmOf(searching: boolean, near?: number, sinking = false): Rh
   if (sinking) return { kinds: ['double', 'loose', 'starter'], rest: [1500, 3200], depth: 0.4, level: 0.22 };
   if (!searching) return { kinds: ['double', 'loose'], rest: [90_000, 180_000], depth: 0.18, level: 0.2 };
   if (near === undefined) return { kinds: ['double', 'loose', 'starter'], rest: [28_000, 55_000], depth: 0.24, level: 0.28 };
-  // 割れるのが近いほど、間を詰めて、もう少し暗くする。
-  const rest = 10_000 - 4000 * near;
+  // 割れるまでに 1〜2 回は明滅させる。割れるのが近いほど、間を詰めて、もう少し暗くする。
+  const rest = 4600 - 1600 * near;
   return { kinds: ['starter', 'hallway', 'loose'], rest: [rest * 0.7, rest * 1.2], depth: 0.24 + 0.12 * near, level: 0.3 + 0.14 * near };
 }
