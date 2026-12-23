@@ -23,7 +23,11 @@
   user-select: none;
   background: linear-gradient(var(--omote-bar), var(--omote-bar)) no-repeat 0 50% / 100% 88%;
   color: transparent;
-  animation: omote-spill 1.5s calc(var(--nth) * 0.16s) cubic-bezier(0.7, 0, 0.3, 1) both;
+  animation: omote-spill var(--ink-ms) var(--ink-at) cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+/* 塗り終えたあと。もう動かさない */
+.omote-spill[data-dry] {
+  animation: none;
 }
 @keyframes omote-spill {
   0% { background-size: 0% 16%; color: inherit; }

@@ -53,7 +53,7 @@ export const RabbitTalk: FC<{
       <button ref={boxRef} type="button" className="omote-talk" data-voice={speaking}
         onClick={speaking ? voice.press : talk.advance} aria-disabled={!speaking && !talk.pressable}>
         <span className="sr-only" aria-live={repeating ? 'off' : 'polite'}>{text.replace(/█+/g, '—')}</span>
-        <Spoken key={speaking ? 'voice' : text} text={shown} marks={speaking ? undefined : talk.marks} slips={slips} />
+        <Spoken key={speaking ? 'voice' : text} text={shown} marks={speaking ? undefined : talk.marks} slips={slips} spill={speaking ? null : talk.spill} />
         {waitsForPress && <span className="omote-next" aria-hidden="true">▼</span>}
       </button>
       {/* 選択肢や入力欄が出ても下の本文が動かないよう、高さを先に取っておく */}

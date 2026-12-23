@@ -136,7 +136,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   useProdding(pageRef, !locked && !solved && !melted, locale, lampOut, { onVanish: () => deny('vanished'), speak: girl });
   const changes = useTurned(sheet.left, () => deny('turned'));
   useOmens(pageRef, { active: reading, eager, locale, deny });
-  useFollowingSteps(reading, eager, deny);
+  useFollowingSteps(reading, eager, lampOut, deny);
   useIllusions(pageRef, { active: reading, eager, dark: lampOut, locale, onMisread: () => deny('misread') });
   const sends = useSendPresses(reading && searching && lampOut);
   const extra = useExtraWork(sheet.view);

@@ -17,6 +17,7 @@ function load() {
         export * from './src/content/omote/talk';
         export { RABBIT } from './src/content/omote/rabbit';
         export * from './src/lib/miscall';
+        export * from './src/lib/spill';
         export * from './src/content/omote/haunts';
         export * from './src/content/omote/otherside';
         export * from './src/content/omote/otherside/profile';
@@ -221,8 +222,13 @@ test('手がかりは、繰り返す話の途中で色が変わり、ページ�
     const places = beatsOf(locale, { stage: 'puzzle' }).filter(beat => beat.loops).map(beat => beat.say);
     assert.doesNotMatch(places.join(''), /ふるえ|暗く|手が|逆さ|发抖|天黑|自己动|倒过来|shake|dark|my hand|hang by/i);
     // はじめの 1 周の終わりは、言いかけたまま切れる。間違えたあとは、もう起こさない。
-    assert.deepEqual(beatsOf(locale, { stage: 'puzzle' }).map((beat, i, all) => Boolean(beat.breaks) === (i === all.length - 1)).filter(ok => !ok), []);
-    assert.ok(beatsOf(locale, { stage: 'puzzle', missed: true }).every(beat => !beat.breaks));
+    assert.deepEqual(beatsOf(locale, { stage: 'puzzle' }).map((beat, i, all) => Boolean(beat.spills) === (i === all.length - 1)).filter(ok => !ok), []);
+    assert.ok(beatsOf(locale, { stage: 'puzzle', missed: true }).every(beat => !beat.spills));
+    // 続きは、黒塗りの下に一瞬だけ見える、ごく短い言葉。
+    for (const line of beatsOf(locale, { stage: 'puzzle' }).at(-1).spills) {
+      assert.doesNotMatch(line, plain);
+      assert.ok(omote.barsOf(line) >= 3 && omote.barsOf(line) <= 11, line);
+    }
     const missed = beatsOf(locale, { stage: 'puzzle', missed: true }).map(beat => beat.say);
     assert.ok(places.slice(0, -1).every(line => missed.includes(line)));
     assert.ok(missed.length >= places.length + omote.SIGNS.length);

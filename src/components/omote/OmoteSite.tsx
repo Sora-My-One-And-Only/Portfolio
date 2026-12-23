@@ -15,7 +15,7 @@ import { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import type { useSectionScroll } from '../../hooks/useSectionScroll';
 import { wearOf } from '../../lib/broken-line';
 import { dreadNow } from '../../lib/dread';
-import { BEHIND_AT, BEHIND_MS, BREAK_MS, MISCALLS, MISCALL_STAGES } from '../../lib/miscall';
+import { BEHIND_AT, BEHIND_MS, MISCALLS, MISCALL_STAGES } from '../../lib/miscall';
 import { EMERGE_AFTER } from '../../lib/lamp';
 import { DARK_MS } from '../../lib/nightmare';
 import { CHECKPOINTS, type Checkpoint, type SeenPoint } from '../../lib/omote';
@@ -154,7 +154,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     // 手がかりと、答え直し方の話は、いつでも読めるようにしておく。
     wear: searching || melted ? 0 : back.wear,
     mark: omote.mark, finished: melted, tries, solved, visitor: omote.visitor,
-    paused: Boolean(voice.open) || gone, held: glimpse.on, onBreak: resume => glimpse.show(BREAK_MS, resume), onMeet: omote.meet,
+    paused: Boolean(voice.open) || gone, held: glimpse.on, onMeet: omote.meet,
   }, rabbitRef);
 
   function onWrong() {
