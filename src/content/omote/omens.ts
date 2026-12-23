@@ -1,0 +1,73 @@
+import type { Locale } from '../interface-copy';
+import type { ChapterId } from '../../lib/omote';
+
+/** 1 回だけ起きる異変（lib/omens.ts）で、画面に出る言葉 */
+export const OMEN_WORDS: Record<Locale, {
+  /** 別のタブから戻ってきた人に、ヘッダーのリンクが左から順に言う */
+  nav: Record<ChapterId, string>;
+  /** 名乗っていない訪問者の呼び方 */
+  you: string;
+  /** 1 つ増えた作品の紹介文。time は、訪問者がこのページを開いた時刻 */
+  extra: (time: string) => string;
+  /** コピーした文の、いちばん下に足される一行 */
+  clipboard: string;
+}> = {
+  ja: {
+    nav: { about: 'さっき', works: 'どこへ', analysis: '行って', contact: 'いたの' },
+    you: 'あなた',
+    extra: time => `${time} に入ってきて、まだ出ていない。`,
+    clipboard: '……ここから出られた。ありがとう。',
+  },
+  zh: {
+    nav: { about: '你刚才', works: '到底', analysis: '去了', contact: '哪里' },
+    you: '你',
+    extra: time => `${time} 进来的，到现在还没有出去。`,
+    clipboard: '……终于出来了。谢谢你。',
+  },
+  en: {
+    nav: { about: 'Where', works: 'did', analysis: 'you', contact: 'go?' },
+    you: 'You',
+    extra: time => `Came in at ${time}. Has not left yet.`,
+    clipboard: '...I got out. Thank you.',
+  },
+};
+
+/**
+ * 異変のあとの、うさぎの言葉。何も起きていないと言い張り、変わったのは訪問者の見え方だけだと思わせる。
+ * [ ] や => の意味は lib/broken-line.ts。
+ */
+export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps';
+export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
+  // 鍵のかかった項目の題名が、はじめて塗られた
+  stain: {
+    ja: ['題名？', '……ちゃんと書いてあるよ。[見えないの？|もう、触らないで。]'],
+    zh: ['标题？', '……都写得好好的啊。[你看不见吗？|别再碰了。]'],
+    en: ['The title?', '...It is written right there. [Can you not see it?|Stop touching them.]'],
+  },
+  // いくつも塗られたあと
+  stainAgain: {
+    ja: ['きょうも、なにも変わらないね。', '……[ひとつも減ってない|また、ひとつ減った]。'],
+    zh: ['今天也什么都没变呢。', '……[一个都没有少|又少了一个]。'],
+    en: ['Nothing has changed today, either.', '...[Not one is missing|Another one is gone].'],
+  },
+  peek: {
+    ja: ['どこを見てるの？', '……わたしなら、ずっといちばん上にいるよ。どこにも行ってない。'],
+    zh: ['你在看哪里？', '……我一直在最上面啊。哪里都没去过。'],
+    en: ['What are you looking at?', '...I have been at the top the whole time. I never went anywhere.'],
+  },
+  extra: {
+    ja: ['作品の数？', '……最初から、ずっと同じだよ。[ふえてなんか、ない|あなたの分だよ]。'],
+    zh: ['作品的数量？', '……从一开始就没变过啊。[没有多出来|那是你的位置]。'],
+    en: ['How many works?', '...The same number as always. [Nothing was added|That one is yours].'],
+  },
+  creep: {
+    ja: ['いま、寝てた？', '……画面なら、あなたが自分で動かしたんだよ。'],
+    zh: ['你刚才睡着了吗？', '……画面？是你自己往下翻的啊。'],
+    en: ['Were you asleep just now?', '...The page? You moved it yourself.'],
+  },
+  steps: {
+    ja: ['止まっちゃだ=>……止まったね。疲れた？', '静かで、いいでしょ。[だれも歩いてないから|すぐうしろにいるから]。'],
+    zh: ['不要停=>……你停下来了。累了吗？', '这里很安静吧。[没有人在走路|就在你后面]。'],
+    en: ["Don't stop=>...You stopped. Are you tired?", 'It is quiet here, right? [No one is walking|Right behind you].'],
+  },
+};

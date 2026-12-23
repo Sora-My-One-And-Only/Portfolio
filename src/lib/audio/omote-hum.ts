@@ -13,6 +13,8 @@ const FOLLOW = 0.9;
 
 interface Dials {
   output: GainNode;
+  /** 息をひそめている間だけ閉じる */
+  breath: GainNode;
   /** 音の明るさ。下へ行くほど開いて、くぐもった音が近づいてくる */
   lowpass: BiquadFilterNode;
   /** 濁った響き。下のほうでだけ混ざる */
@@ -61,7 +63,8 @@ export function buildHum(ctx: BaseAudioContext): Dials {
   const lowpass = ctx.createBiquadFilter();
   lowpass.type = 'lowpass';
   lowpass.frequency.value = humLevels(0).cutoff;
-  lowpass.connect(output).connect(limiter).connect(ctx.destination);
+  const breath = ctx.createGain();
+  lowpass.connect(breath).connect(output).connect(limiter).connect(ctx.destination);
   // 向きの計算の準備を、先に始めさせておく（最初の物音が欠けないように）。
   placeAround(ctx, output);
 
@@ -99,7 +102,7 @@ export function buildHum(ctx: BaseAudioContext): Dials {
   const sour = gain(0, lowpass);
   tone(97.8, 0.1, sour, 'triangle');
   tone(130.5, 0.09, sour, 'triangle');
-  return { output, lowpass, sour };
+  return { output, breath, lowpass, sour };
 }
 
 /** 表版でずっと鳴っている、不安になる低い音と、その奥で起きる物音。低い音はその場で合成する。 */
@@ -126,8 +129,8 @@ export class OmoteHum {
     return ctx;
   }
 
-  /** depth の大きさで鳴らす。鳴っている間に呼ぶと、その大きさへゆっくり近づける */
-  play(depth: number) {
+  /** depth の大きさで鳴らす。鳴っている間に呼ぶと、その大きさへゆっくり近づける。share は、曲に席をゆずるときに掛ける割合 */
+  play(depth: number, share = 1) {
     // 止まっていたところからは、いっそうゆっくり立ち上げる。
     const seconds = this.on ? FOLLOW : FOLLOW * 2;
     this.on = true;
@@ -137,7 +140,7 @@ export class OmoteHum {
       if (!ctx) return;
       const { output, lowpass, sour } = this.dials ??= buildHum(ctx);
       const level = humLevels(depth);
-      output.gain.setTargetAtTime(level.output, ctx.currentTime, seconds);
+      output.gain.setTargetAtTime(level.output * share, ctx.currentTime, seconds);
       lowpass.frequency.setTargetAtTime(level.cutoff, ctx.currentTime, seconds);
       sour.gain.setTargetAtTime(level.sour, ctx.currentTime, seconds);
     } catch {
@@ -185,6 +188,14 @@ export class OmoteHum {
     } catch {
       // 音が出せない環境でも、ページの操作は続ける。
     }
+  }
+
+  /** seconds の間だけ黙る */
+  hold(seconds: number) {
+    const { ctx, dials } = this;
+    if (!this.on || !ctx || !dials) return;
+    dials.breath.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    dials.breath.gain.setTargetAtTime(1, ctx.currentTime + seconds, 1.1);
   }
 
   /** 余韻を残さずに切る。プツッという雑音が出ない長さだけは残す */

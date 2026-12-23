@@ -13,13 +13,18 @@ import { redact } from './redact';
 export const OPEN_WORKS = PROJECTS_DATA.filter(work => work.proposalPdf);
 
 /** 残りの作品（制作ツール）は鍵をかけ、題名の後ろも塗る。blocks は塗るマスの数 */
+/** 題名の後ろを塗る */
+const sealTail = (title: string) => [...title].map((letter, i) => (i < Math.ceil([...title].length / 3) ? letter : '█')).join('');
 export const SEALED_WORKS = PROJECTS_DATA
   .map((work, idx) => ({ work, number: idx + 1 }))
   .filter(({ work }) => !work.proposalPdf)
   .map(({ work, number }) => {
     const title = work.title.en;
     const head = title.slice(0, Math.ceil(title.length / 3));
-    return { work, number, head, blocks: title.length - head.length };
+    return {
+      work, number, head, blocks: title.length - head.length,
+      masked: { ja: sealTail(work.title.ja), zh: sealTail(work.title.zh), en: sealTail(work.title.en) } satisfies Record<Locale, string>,
+    };
   });
 
 /** ゲーム分析は先頭の記事だけを全文公開する。謎解きの R は、残りの記事のほうに隠れている */

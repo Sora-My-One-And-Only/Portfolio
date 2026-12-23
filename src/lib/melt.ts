@@ -2,6 +2,19 @@
 export const MELT_DROP = 420;
 /** 溶け始めてから、跡形もなくなるまで（秒） */
 export const MELT_SECONDS = 9;
+/** お礼の言葉を読み終えて、何も起きないと思うまで、溶けずに待つ時間（秒） */
+export const READ_SECONDS = 4.5;
+/** いちばん上が溶け始めてから、断った人が見ている画面のすぐ上が溶け始めるまで */
+const CLIMB_SECONDS = 9;
+/** 断った人が見ている画面と、ヘッダーが溶け始める時刻。上がほとんど溶けてから、最後に回す */
+export const NEAR_SECONDS = 27;
+/** 隣どうしが 1 枚の絵のように見えないよう、始まりをほんの少しだけずらす */
+export const JITTER_SECONDS = 0.5;
+/** 跡形もなくなる時刻 */
+export const MELT_END = NEAR_SECONDS + JITTER_SECONDS + MELT_SECONDS;
+/** 溶け始める時刻。height はページのどこにあるか（0 = いちばん上、1 = 断った人の画面の上端）。画面の中と、それより下は 1 以上 */
+export const meltFrom = (height: number) => (height < 1 ? READ_SECONDS + CLIMB_SECONDS * Math.max(0, height) : NEAR_SECONDS);
+
 /** 落ちる速さの上限（px／秒）と、そこへ近づくまでの重さ */
 const SPEED = 70;
 const WEIGHT = 3.5;
@@ -51,6 +64,8 @@ export function splitPieces(root: HTMLElement) {
     if (element !== root && (!width || !height || (width < 2 && height < 2))) return;
     const children = [...element.children].filter(child => child instanceof HTMLElement);
     const painted = isPainted(element);
+    // 何もない余白。溶けるものがないのに、広い範囲へフィルターをかけると重くなる。
+    if (element.matches('div:empty') && !painted && !hasRule(element)) return;
     const whole = hasRule(element) || ((painted || element instanceof HTMLButtonElement) && height <= TALL);
     if (!children.length || (whole && !element.matches(BACKDROP))) {
       pieces.push(element);

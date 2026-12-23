@@ -15,6 +15,32 @@
   color: var(--c-accent);
 }
 
+/* 触れられた文に、墨が染み出して、読めていた文字を順に塗りつぶす（components/omote/Mosaic.tsx の SpilledText） */
+.omote-spill {
+  display: inline-block;
+  /* 端の空白も残し、塗られるときに文字が動かないようにする */
+  white-space: pre-wrap;
+  user-select: none;
+  background: linear-gradient(var(--omote-bar), var(--omote-bar)) no-repeat 0 50% / 100% 88%;
+  color: transparent;
+  animation: omote-spill 1.5s calc(var(--nth) * 0.16s) cubic-bezier(0.7, 0, 0.3, 1) both;
+}
+@keyframes omote-spill {
+  0% { background-size: 0% 16%; color: inherit; }
+  45% { background-size: 100% 16%; color: inherit; }
+  100% { background-size: 100% 88%; color: transparent; }
+}
+.omote-fade {
+  opacity: 0;
+  transition: opacity 1.4s ease-in;
+}
+.omote-grain {
+  animation: omote-grain 1.8s 0.5s ease-out both;
+}
+@keyframes omote-grain {
+  from { opacity: 0; }
+}
+
 /* 黒塗りは、まぶたのように開いて閉じる */
 .omote-ink[data-said]::after {
   inset: 0;

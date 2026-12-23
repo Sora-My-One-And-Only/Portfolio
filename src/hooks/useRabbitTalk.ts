@@ -6,6 +6,7 @@ import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '
 import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
 import { ANSWERS, clearMark, isCalm, readAnswer, saveAnswer, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
 import { NOBODY, cleanField, type Visitor, type VisitorField } from '../lib/omote-visitor';
+import { readBroken } from '../lib/broken-line';
 import type { Absence } from '../lib/visitor-traces';
 import { soundFX } from '../lib/sound';
 import { useTyping } from './useTyping';
@@ -45,6 +46,8 @@ interface TalkOptions {
   finished: boolean;
   solved: boolean;
   visitor: Visitor;
+  /** 台詞のこわれ具合（lib/broken-line.ts） */
+  wear?: number;
   /** 枠の中で別の話をしている間。その間は、催促もマウスへの反応もしない */
   paused?: boolean;
   /** 名乗ってもらった（または、別の人だと言われた） */
@@ -68,7 +71,7 @@ function placeOf(event: PointerEvent, rabbit: Element | null): PointerPlace | nu
 
 /** うさぎとの会話。台本を進めながら、答え・急ぎすぎ・放置・マウスの動きにその場で反応する */
 export function useRabbitTalk(
-  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, solved, visitor, paused = false, onMeet }: TalkOptions,
+  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, solved, visitor, wear = 0, paused = false, onMeet }: TalkOptions,
   rabbitRef: React.RefObject<HTMLElement | null>,
 ) {
   const lines = TALK[locale];
@@ -107,10 +110,10 @@ export function useRabbitTalk(
       default: return lines[interrupt.kind];
     }
   }
-  const text = textNow();
+  const { say: text, draft, slips } = readBroken(textNow(), wear);
   const scripted = !solved && !interrupt;
   const lineKey = `${scene}:${index}:${solved}:${JSON.stringify(interrupt)}`;
-  const typing = useTyping(lineKey, text, scripted ? beat.draft : undefined, calm);
+  const typing = useTyping(lineKey, text, draft ?? (scripted ? beat.draft : undefined), calm);
 
   const asking = scripted && Boolean(beat.ask || beat.field) && typing.done;
   // 話し終えた（最後の台詞か、最後の問いへの返事か、話をとばしたあと）。
@@ -200,7 +203,7 @@ export function useRabbitTalk(
   }, [watching, place, rabbitRef]);
 
   return {
-    text, shown: typing.shown, inputVisible, waitsForPress, advance,
+    text, slips, shown: typing.shown, inputVisible, waitsForPress, advance,
     /** 色を変える範囲。割り込みの台詞には付けない */
     marks: scripted ? beat.marks : undefined,
     pressable: waitsForPress || looping,

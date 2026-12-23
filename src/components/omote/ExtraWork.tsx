@@ -1,0 +1,58 @@
+import { useEffect, useEffectEvent, useRef, useState, type FC } from 'react';
+import { Lock } from 'lucide-react';
+import type { Locale } from '../../content/interface-copy';
+import { OMEN_WORDS } from '../../content/omote/omens';
+import { EDITORIAL_COPY } from '../../content/site-copy';
+import { PROJECTS_DATA } from '../../content/works';
+import { useSurfaceWords } from '../../hooks/useSurfaceWords';
+import { arrivedAt } from '../../lib/omens';
+
+/** 触れられてから消えるまで（styles/omote-omens.css の omote-extra-gone と合わせる） */
+const GONE_MS = 520;
+
+/** 作品の一覧に紛れ込んだ、訪問者自身のカード。触れるか、見ている所から外れると、無かったことになる */
+export const ExtraWork: FC<{ locale: Locale; name: string; onGone: () => void }> = ({ locale, name, onGone }) => {
+  const card = useRef<HTMLElement>(null);
+  const [touched, setTouched] = useState(false);
+  const { locked } = useSurfaceWords(locale);
+  const words = OMEN_WORDS[locale];
+  const gone = useEffectEvent(onGone);
+
+  useEffect(() => {
+    let seen = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      // 2 階層目に隠れている間は、まだ見られていない。
+      if (entry.isIntersecting) seen = !document.querySelector('.omote-sheet') || seen;
+      else if (seen) gone();
+    });
+    observer.observe(card.current!);
+    // 一覧がずっと画面の中にあると、見張りに変化が届かないので、覆いが外れたかを確かめ続ける。
+    const watch = window.setInterval(() => {
+      const { top, bottom } = card.current!.getBoundingClientRect();
+      if (bottom > 0 && top < window.innerHeight && !document.querySelector('.omote-sheet')) seen = true;
+    }, 400);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(watch);
+    };
+  }, []);
+  useEffect(() => {
+    if (!touched) return;
+    const timer = window.setTimeout(() => gone(), GONE_MS);
+    return () => window.clearTimeout(timer);
+  }, [touched]);
+
+  return (
+    <article ref={card} aria-hidden="true" data-touched={touched} onClick={() => setTouched(true)} className="omote-extra omote-sealed flex flex-col">
+      <div className="omote-extra-photo aspect-[16/10]" />
+      <div className="p-5 flex-1 flex flex-col">
+        <div className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{EDITORIAL_COPY[locale].platePrefix} #0{PROJECTS_DATA.length + 1}</div>
+        <div className="mt-3 font-editorial text-xl font-semibold tracking-tight leading-snug">{name || words.you}</div>
+        <p className="mt-3 mb-5 text-sm text-[var(--c-ink-2)] leading-relaxed">{words.extra(arrivedAt())}</p>
+        <div className="mt-auto pt-3 border-t border-[var(--c-rule)] text-xs text-[var(--c-accent)]">
+          <Lock className="inline w-3.5 h-3.5 mr-1.5 align-[-0.15em]" />{locked}
+        </div>
+      </div>
+    </article>
+  );
+};

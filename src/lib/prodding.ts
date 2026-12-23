@@ -63,9 +63,9 @@ function jolt(item: HTMLElement, force: number) {
 
 /**
  * 鍵のかかった項目を、続けて押したときの反応。押すほど暗くなり、暗がりに目が開いていき、最後に中のものが起きる。
- * 手を止めると静まって、元に戻る。項目の上に 1 枚重ねるだけで、項目の中身には触れない。
+ * start は、はじめから何回か押したことにする数（積み重なるほど、早く起きる）。手を止めると静まって、元に戻る。項目の上に 1 枚重ねるだけで、項目の中身には触れない。
  */
-export function createProd(item: HTMLElement, words: Words, onKnock: () => void, onSettled: () => void) {
+export function createProd(item: HTMLElement, words: Words, start: number, onKnock: () => void, onSettled: (presses: readonly number[], woke: boolean) => void) {
   const layer = document.createElement('div');
   layer.className = 'omote-prod';
   layer.setAttribute('aria-hidden', 'true');
@@ -78,7 +78,9 @@ export function createProd(item: HTMLElement, words: Words, onKnock: () => void,
   const pairs = placeEyes(width, height, size).map(at => makeEyes(size, at));
   layer.append(...pairs);
 
-  let count = 0;
+  let count = start;
+  /** 押された時刻。中のものが、同じ調子で叩き返すのに使う */
+  const presses: number[] = [];
   let waking = false;
   let quiet = 0;
   let unsay = () => {};
@@ -104,12 +106,12 @@ export function createProd(item: HTMLElement, words: Words, onKnock: () => void,
     delete item.dataset.prodded;
   };
   const settle = () => {
-    count = 0;
+    count = start;
     openEyes(0);
     setDark(0);
     quiet = window.setTimeout(() => {
       remove();
-      onSettled();
+      onSettled(presses, false);
     }, SETTLE_MS);
   };
 
@@ -136,7 +138,7 @@ export function createProd(item: HTMLElement, words: Words, onKnock: () => void,
     later(4850, () => {
       jolt(item, 7);
       remove();
-      onSettled();
+      onSettled(presses, true);
     });
   };
 
@@ -145,6 +147,7 @@ export function createProd(item: HTMLElement, words: Words, onKnock: () => void,
     press(pointer: Point) {
       if (waking) return;
       count += 1;
+      presses.push(performance.now());
       window.clearTimeout(quiet);
       jolt(item, count);
       if (count >= WAKES_AT) {

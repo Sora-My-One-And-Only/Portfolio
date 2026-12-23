@@ -7,6 +7,13 @@ export const RHYTHMS: readonly (readonly number[])[] = [
   [0, 210, 420, 630],
 ];
 
+/** 訪問者が押した時刻から、中のものが真似て叩く調子を作る。最後の 6 回だけにし、速すぎる所と長すぎる間は聞き取れる長さに直す */
+export function echoOf(presses: readonly number[]): number[] {
+  const recent = presses.slice(-6);
+  let at = 0;
+  return recent.map((time, i) => (at += i ? Math.min(1100, Math.max(170, time - recent[i - 1])) : 0));
+}
+
 /** 画面の左右のどこで叩かれたか（-1〜1）。音の聞こえる向きに使う */
 export function panOf(item: Element) {
   const { left, width } = item.getBoundingClientRect();
@@ -29,11 +36,11 @@ export function thump(item: HTMLElement, force: number, nth: number) {
 }
 
 /** item を、決まった調子で内側から叩く。onEnd は叩き終わったとき。戻り値を呼ぶと、途中でやめる */
-export function knockFrom(item: HTMLElement, onKnock: (force: number) => void, onEnd: () => void) {
-  const rhythm = RHYTHMS[Math.floor(Math.random() * RHYTHMS.length)];
+export function knockFrom(item: HTMLElement, onKnock: (force: number) => void, onEnd: () => void,
+  rhythm: readonly number[] = RHYTHMS[Math.floor(Math.random() * RHYTHMS.length)]) {
   const timers = rhythm.map((at, i) => window.setTimeout(() => {
     // だんだん強く叩く。
-    const force = 0.75 + (i / (rhythm.length - 1)) * 0.35;
+    const force = 0.75 + (i / Math.max(1, rhythm.length - 1)) * 0.35;
     onKnock(force);
     thump(item, force, i);
     if (i === rhythm.length - 1) onEnd();

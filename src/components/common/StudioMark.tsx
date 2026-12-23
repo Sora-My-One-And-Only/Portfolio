@@ -8,7 +8,7 @@ import { useId, type FC } from 'react';
  */
 const EAR = 'M52 43 C48 29 34 27 28 37 C22 47 22 70 26 88 C28 95 35.5 96 37 89 C38 78 38.5 64 45 54 C48 50 50 46.5 52 43 Z';
 
-export const StudioMark: FC<{ className?: string; title?: string }> = ({ className = 'w-8 h-8', title }) => {
+export const StudioMark: FC<{ className?: string; title?: string; /** 六角形の枠を付けず、うさぎだけにする */ frameless?: boolean }> = ({ className = 'w-8 h-8', title, frameless }) => {
   const mask = `studio-mark-${useId().replace(/:/g, '')}`;
   return (
     <svg
@@ -43,13 +43,13 @@ export const StudioMark: FC<{ className?: string; title?: string }> = ({ classNa
       </defs>
 
       {/* 六角形の枠（表紙の紋章） */}
-      <polygon
+      {!frameless && <polygon
         points="60,7 107,33.5 107,86.5 60,113 13,86.5 13,33.5"
         fill="none"
         stroke="currentColor"
         strokeWidth="3.2"
         strokeLinejoin="round"
-      />
+      />}
       <rect width="120" height="120" fill="currentColor" mask={`url(#${mask})`} />
     </svg>
   );

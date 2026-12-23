@@ -1,9 +1,10 @@
-import type { FC, ReactNode } from 'react';
+import { useContext, type FC, type ReactNode } from 'react';
 import { Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { Locale } from '../../content/interface-copy';
 import { PROFILE_COPY, PROFILE_TOPICS, type ProfileTopic } from '../../content/profile';
 import { soundFX } from '../../lib/sound';
+import { StainContext } from '../../lib/stains';
 import { Say } from '../common/Say';
 import { TOPIC_ICONS } from './icons';
 
@@ -15,7 +16,9 @@ export const ProfileTabs: FC<{
   /** 鍵がかかっていて選べないタブ（表版だけ） */
   shut?: ProfileTopic;
   children: ReactNode;
-}> = ({ locale, topic, onSelect, shut, children }) => (
+}> = ({ locale, topic, onSelect, shut, children }) => {
+  const stains = useContext(StainContext);
+  return (
   <>
     <div role="tablist" className="flex flex-wrap items-center gap-3 mb-10">
       {PROFILE_TOPICS.map((key) => {
@@ -29,7 +32,8 @@ export const ProfileTabs: FC<{
             role="tab"
             aria-selected={active}
             aria-disabled={locked || undefined}
-            data-shut={locked || undefined}
+            data-shut={locked ? `tab-${key}` : undefined}
+            data-stained={(locked && stains.has(`tab-${key}`)) || undefined}
             onClick={() => {
               if (locked) return;
               soundFX.playSelect();
@@ -60,4 +64,5 @@ export const ProfileTabs: FC<{
       </AnimatePresence>
     </div>
   </>
-);
+  );
+};

@@ -11,6 +11,17 @@
   opacity: 0;
   background: #000;
 }
+/* ページの下へ行くほど濃くなる暗がり（components/omote/Dusk.tsx）。真ん中は文字を読めるだけ残し、端から暗くする */
+.omote-dusk {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 85% 90% at 50% 46%, rgb(0 0 0 / 0.26) 25%, rgb(0 0 0 / 0.72) 100%);
+  /* 章を飛び越えても、ぱっと変わらないように */
+  transition: opacity 1.2s ease-out;
+}
 .omote-lamp[data-state='black'] {
   opacity: 1;
 }

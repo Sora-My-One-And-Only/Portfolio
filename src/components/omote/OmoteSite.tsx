@@ -4,12 +4,17 @@ import { OMOTE_COPY } from '../../content/omote/copy';
 import { useChapterDwell } from '../../hooks/useChapterDwell';
 import type { Omote } from '../../hooks/useOmote';
 import { closenessOf } from '../../hooks/useHeartbeat';
+import { useDayMusic } from '../../hooks/useDayMusic';
 import { useOmoteHum } from '../../hooks/useOmoteHum';
 import { useRabbitTalk } from '../../hooks/useRabbitTalk';
 import { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import type { useSectionScroll } from '../../hooks/useSectionScroll';
+import { wearOf } from '../../lib/broken-line';
+import { dreadNow } from '../../lib/dread';
 import { CHECKPOINTS, type Checkpoint, type SeenPoint } from '../../lib/omote';
 import { soundFX } from '../../lib/sound';
+import { setTabIcon } from '../../lib/tab-icon';
+import { isVacant, leaveCover, newVacancy } from '../../lib/vacancy';
 import { NameInput } from './NameInput';
 import { OmoteAwaiting } from './OmoteAwaiting';
 import { OmoteEnding } from './OmoteEnding';
@@ -48,18 +53,32 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   // 表紙を通り過ぎてから、表紙が半分より多く見える所まで戻ったときを 1 回とする（境目での揺れを数えない）。
   // 里版の下のほうから切り替わった直後（arriving）は、上へ移る途中なので数えない。
   const [place, setPlace] = useState<'arriving' | 'top' | 'below'>(scroll.isHeaderVisible ? 'arriving' : 'top');
-  const [back, setBack] = useState<{ returned: number; seen: SeenPoint[]; fresh: Checkpoint | ''; freshPoster: boolean }>({
-    returned: 0, seen: [], fresh: '', freshPoster: false,
+  const [back, setBack] = useState<{ returned: number; seen: SeenPoint[]; fresh: Checkpoint | ''; freshPoster: boolean; wear: number }>({
+    returned: 0, seen: [], fresh: '', freshPoster: false, wear: 0,
   });
-  if (scroll.showBackToTop && place === 'top') setPlace('below');
+  /** うさぎがいなかった回も含めた、戻ってきた回数 */
+  const [trips, setTrips] = useState(0);
+  const [vacancy, setVacancy] = useState(newVacancy);
+  /** 表紙に、うさぎがいない */
+  const gone = isVacant(vacancy, searching, melted) && !solved;
+  const wear = () => wearOf(dreadNow(), searching, omote.lampOut);
+  if (scroll.showBackToTop && place === 'top') {
+    setPlace('below');
+    setVacancy(leaveCover(vacancy, back.returned, searching));
+  }
   if (!scroll.isHeaderVisible && place !== 'top') {
     setPlace('top');
-    if (place === 'below') {
+    if (place === 'below') setTrips(trips + 1);
+    if (place === 'below' && gone) {
+      // いなかった回は、うさぎにとっては無かったことにする。次に戻ると、いつもの話の続きをする。
+      setVacancy({ ...vacancy, state: 'met' });
+    } else if (place === 'below') {
       setBack({
         returned: back.returned + 1,
         seen: omote.seen,
         fresh: CHECKPOINTS.filter(point => omote.seen.includes(point) && !back.seen.includes(point)).at(-1) ?? '',
         freshPoster: omote.seen.includes('poster') && !back.seen.includes('poster'),
+        wear: wear(),
       });
     }
   }
@@ -69,18 +88,31 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   const [cut, setCut] = useState({ returned: -1, y: 0 });
   /** 最後の問いで、問い詰められている度合い（0〜1） */
   const [rage, setRage] = useState(0);
+  const [snaps, setSnaps] = useState(0);
+  const cutAt = cut.returned === trips ? cut.y : undefined;
+  /** だれもいない表紙を見ている間は、音もしない */
+  const empty = gone && place === 'top';
+  useEffect(() => {
+    if (!empty) return;
+    setTabIcon('empty');
+    return () => setTabIcon('usual');
+  }, [empty]);
+  // 静かな曲も一緒に断ち切り、表紙へ戻るまでは低い音だけにする。
+  useDayMusic(!solved && !empty && !omote.lampOut && cutAt === undefined, melted ? 'melted' : searching ? 'searching' : 'plain');
   useOmoteHum({
-    silent: solved, cutAt: cut.returned === back.returned ? cut.y : undefined,
+    silent: solved || empty, cutAt,
     closeness: closenessOf(omote.seen, searching), rage: searching ? 0 : rage, haunted: omote.lampOut,
   });
 
-  const voice = useRabbitVoice(locale, !scroll.isHeaderVisible);
+  const voice = useRabbitVoice(locale, !scroll.isHeaderVisible, { gone: empty, wear });
   const talk = useRabbitTalk({
     locale, stage: searching ? 'puzzle' : 'home', visits: omote.visits, absence: omote.absence,
     // 探している間は、上へ戻ってきても同じ話を頭からやり直さない。
     ...(searching ? { returned: 0 } : back),
+    // 手がかりと、答え直し方の話は、いつでも読めるようにしておく。
+    wear: searching || omote.finished ? 0 : back.wear,
     mark: omote.mark, finished: omote.finished, solved, visitor: omote.visitor,
-    paused: Boolean(voice.open), onMeet: omote.meet,
+    paused: Boolean(voice.open) || gone, onMeet: omote.meet,
   }, rabbitRef);
 
   // 最初の話が終わるまで、本文へは進めない。一度聞いた人は、上へ戻ってきても止めない。
@@ -104,6 +136,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       locked={!heard}
       solved={solved}
       melted={melted}
+      snaps={snaps}
+      wandering={vacancy.state === 'over'}
       onOpened={(view) => {
         if (view.kind === 'profile') omote.pass('about');
       }}
@@ -112,7 +146,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       onLampBreak={omote.breakLamp}
       tools={<SoundToggle label={t.sound} />}
       cover={
-        <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef}
+        <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef} gone={gone}
           onAnswerAgain={melted ? () => {
             soundFX.playSelect();
             omote.again();
@@ -124,10 +158,11 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       }
       ending={searching ? <OmoteAwaiting locale={locale} onReturn={scroll.handleLogoClick} /> : (
         // 上へ戻った人がもう一度下まで来たら、あらためて尋ねる。
-        <OmoteEnding key={back.returned} locale={locale} name={omote.visitor.name}
-          onAsk={() => { setCut({ returned: back.returned, y: window.scrollY }); omote.pass('ending'); }}
+        <OmoteEnding key={trips} locale={locale} name={omote.visitor.name}
+          onAsk={() => { setCut({ returned: trips, y: window.scrollY }); omote.pass('ending'); }}
           onPressed={setRage}
           finished={melted}
+          onSnap={() => { soundFX.playDoor(false); setSnaps(snaps + 1); }}
           onFinish={omote.finish}
           onAwake={() => {
             omote.search();
