@@ -61,6 +61,31 @@
   90%, 100% { transform: scaleY(0); }
 }
 
+/* まばたき（1.5 秒）：0.34 秒から 0.5 秒までの、閉じきっている間に、下で中身を入れ替える（lib/nightmare.ts の DARK_MS） */
+.omote-dread[data-way='blink'] {
+  animation: omote-gone 1.5s steps(1) forwards;
+}
+.omote-dread[data-way='blink']::before,
+.omote-dread[data-way='blink']::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 49.5%;
+  background: #050506;
+  transform-origin: top;
+  animation: omote-blink-lid 1.5s both;
+}
+.omote-dread[data-way='blink']::after {
+  inset: 49.5% 0 0;
+  transform-origin: bottom;
+}
+@keyframes omote-blink-lid {
+  0% { transform: scaleY(0); animation-timing-function: ease-in; }
+  20%, 36% { transform: none; animation-timing-function: ease-out; }
+  /* 細く開いて、少しためらってから開ききる */
+  56% { transform: scaleY(0.9); animation-timing-function: ease-in-out; }
+  100% { transform: scaleY(0); }
+}
+
 /* ---- 裂け目：下に見えている画面の色を、細い帯の中だけ壊す ---- */
 .omote-dread-tear {
   position: absolute;

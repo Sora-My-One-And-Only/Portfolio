@@ -7,6 +7,10 @@
   position: relative;
   filter: drop-shadow(-2px 0 0 color-mix(in srgb, var(--glitch-red) 70%, transparent)) drop-shadow(2px 0 0 color-mix(in srgb, var(--glitch-cyan) 55%, transparent));
 }
+/* 開いたばかりのうちは、にじみのない、ふつうのマークにする */
+.omote[data-fresh='true'] .omote-rabbit {
+  filter: none;
+}
 .omote-rabbit-body,
 .omote-rabbit-ghost {
   position: absolute;

@@ -19,8 +19,11 @@
  *   omote-photo.css        「尋ね人」の写真の入れ替わりと故障
  *   omote-dread.css        表版の 2 階層目へ出入りするときの故障
  *   omote-lamp.css         表版の明かりの明滅と、電球が割れたときの暗がり
+ *   omote-abyss.css        最後の問いの手前の暗がりと、箱のまわりの明るさ
+ *   omote-warning.css      開いて最初に出る、白い注意書き
+ *   omote-turned.css       中を見たり押したりしたあとに、別の言葉へ変わる瞬間
  *   omote-haunt.css        鍵のかかった項目で、ときどき言葉がすり替わるところ
- *   omote-restless.css     暗くなったあと、記事の一覧の REPORT の 1 文字が姿を変えるところ
+ *   omote-restless.css     記事の一覧の REPORT の 1 文字が姿を変えるところ
  *   omote-prod.css         鍵のかかった項目を押し続けたときの、暗がりと目
  *   omote-omens.css        1 回だけ起きる異変と、うさぎの台詞が一瞬だけ化けるところ
  *   omote-illusions.css    目の端を通る影
@@ -50,6 +53,9 @@
 @import "./styles/omote-dread.css";
 @import "./styles/omote-plea.css";
 @import "./styles/omote-lamp.css";
+@import "./styles/omote-abyss.css";
+@import "./styles/omote-turned.css";
+@import "./styles/omote-warning.css";
 @import "./styles/omote-haunt.css";
 @import "./styles/omote-restless.css";
 @import "./styles/omote-prod.css";

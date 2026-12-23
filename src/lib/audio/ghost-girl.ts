@@ -2,20 +2,20 @@ import { createBag } from '../shuffle';
 import { playSample } from './samples';
 import { somewhere } from './space';
 
-/** ボタンを押したときに、ときどき混ざる笑い声 */
+/** ボタンを押したときと、低い音の奥で、ときどき混ざる笑い声 */
 export const LAUGHS = ['ghost-girl-01', 'ghost-girl-02', 'ghost-girl-03'] as const;
 /** 低い音の奥で、くり返し聞こえる声 */
 export const DISTANT_VOICE = 'ghost-girl-06';
-/** 最後の問いを断り続けると聞こえる、笑っているようにも聞こえる泣き声 */
-export const CRYING = 'ghost-girl-08';
+/** 最後の問いを断り続けると聞こえる、すすり泣き */
+export const CRYING = 'girl-cry-01';
 
 const nextLaugh = createBag(LAUGHS);
 
 /** 斜め後ろで笑う。振り向きたくなるように、正面には置かない */
-export function laugh(ctx: BaseAudioContext, out: AudioNode) {
+export function laugh(ctx: BaseAudioContext, out: AudioNode, level = 0.36) {
   const angle = somewhere(80, 160);
   void playSample(ctx, out, nextLaugh(), {
-    level: 0.36, angle,
+    level, angle,
     // 笑いながら、耳の後ろへ回り込む。
     move: (place, _, end) => place.moveTo(angle * 1.15, end),
   });

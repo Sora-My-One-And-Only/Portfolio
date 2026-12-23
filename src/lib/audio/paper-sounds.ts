@@ -1,17 +1,19 @@
 import { knock, knockInside, openDoor, shutDoor } from './door-sounds';
 import { footfall } from './footfall';
 import { drip } from './drip-sounds';
+import type { Locale } from '../../content/interface-copy';
 import { cry, laugh } from './ghost-girl';
+import { speakLine, type Line } from './girl-voice';
 import { strikeKey } from './key-sounds';
 import { OMOTE_VOLUME } from './levels';
 import { rattleLock } from './lock-sounds';
 import { playSample } from './samples';
 import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'step' | 'key' | 'lock' | 'laugh' | 'cry' | 'drip' | 'lamp';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, step: 120, key: 30, lock: 320, laugh: 45_000, cry: 1000, drip: 650, lamp: 300 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 2500, cry: 1000, drip: 650, lamp: 300 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
-const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'step', 'key', 'cry', 'drip', 'lamp'];
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp'];
 
 interface Rustle {
   delay: number;
@@ -200,9 +202,14 @@ export class PaperSounds {
     this.play('lock', ({ ctx, noise, bare }) => rattleLock(ctx, noise, placeAround(ctx, bare, angleOf(pan)).input));
   }
 
-  /** 表版のボタンを押すと、ときどき後ろで笑う声 */
-  playLaugh() {
-    return this.play('laugh', ({ ctx, bare }) => laugh(ctx, bare));
+  /** 表版のボタンを押すと、ときどき後ろで笑う声。sure なら、さっき笑ったばかりでも笑う */
+  playLaugh(sure: boolean) {
+    return this.play(sure ? 'snicker' : 'laugh', ({ ctx, bare }) => laugh(ctx, bare));
+  }
+
+  /** 女の子が、短い言葉を話す */
+  playVoice(line: Line, locale: Locale) {
+    return this.play('voice', ({ ctx, bare }) => speakLine(ctx, bare, line, locale));
   }
 
   /** 表版の明かりが明滅する・割れる。鳴り始めたら完了するので、画面をそれに合わせられる */

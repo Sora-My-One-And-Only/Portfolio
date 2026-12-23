@@ -1,3 +1,5 @@
+import type { Locale } from '../content/interface-copy';
+import type { Line } from './audio/girl-voice';
 import { TRACKS, type MusicTrack } from '../content/music';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
@@ -145,7 +147,8 @@ class SoundEngine {
   playLock(pan: number) { this.effects.playLock(pan); }
   playCry(near: number, signal: AbortSignal) { this.effects.playCry(near, signal); }
   playDrip(pan: number, size: number) { this.effects.playDrip(pan, size); }
-  playLaugh() { return this.effects.playLaugh(); }
+  playLaugh(sure = false) { return this.effects.playLaugh(sure); }
+  playVoice(line: Line, locale: Locale) { return this.effects.playVoice(line, locale); }
   playLamp(sound: string, level: number) { return this.effects.playLamp(sound, level); }
   playDoor(opening: boolean) { this.effects.playDoor(opening); }
   playThemeSwitch(toDark: boolean) { this.effects.playThemeSwitch(toDark); }

@@ -28,6 +28,9 @@ export function isRabbitName(input: string) {
 /** 動きを減らす設定の人には、故障や打ち込みの動きを見せない */
 export const isCalm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** 指で触る端末か。タブの題名が見えず、マウスも無い */
+export const isTouchOnly = () => !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 /** 表紙がまだ見えているか。表紙では、うさぎの台詞を打つ音のほかに、勝手に鳴る音を出さない */
 export const atCover = () => window.scrollY < window.innerHeight * 0.7;
 
@@ -44,7 +47,19 @@ export const saveUnsealed = (open: boolean) => write(UNSEALED, open ? '1' : '');
 
 // 名前を探していることは、タブを閉じるまでだけ覚える（次の訪問では最初から探せるように）。
 export const readSearching = () => read(SEARCHING, true) === '1';
-export const saveSearching = (on: boolean) => write(SEARCHING, on ? '1' : '', true);
+export const saveSearching = (on: boolean) => {
+  write(SEARCHING, on ? '1' : '', true);
+  write(MISSED, '', true);
+};
+/** 名前を一度でも呼び間違えたか。間違えた人には、手がかりを増やす */
+const MISSED = 'omote-missed';
+export const readMissed = () => read(MISSED, true) === '1';
+export const saveMissed = () => write(MISSED, '1', true);
+
+const WARNED = 'omote-warned';
+// 注意書きは、サイトを開くたびに 1 回だけ見せる（読み込み直しや、里版から戻ったときには出さない）。
+export const readWarned = () => read(WARNED, true) === '1';
+export const saveWarned = () => write(WARNED, '1', true);
 
 const VISITS = 'omote-visits';
 const VISITING = 'omote-visiting';

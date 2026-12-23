@@ -8,6 +8,8 @@ import { soundFX } from '../lib/sound';
 /** 音の読み込みを待つ長さ。間に合わなければ、画面だけ先に暗くする */
 const WAIT_SOUND_MS = 400;
 const TICK_MS = 250;
+/** 真っ暗へ向かう所に入ってから、1 回目に明滅するまで。早く通り過ぎる人にも見せる */
+const SINK_MS = 450;
 /** 明滅が終わっても、電球の音の余韻が残っている長さ */
 const TAIL_MS = 1200;
 /** 動きを減らす設定の人には、明滅させずに、ゆっくり暗くする */
@@ -30,11 +32,13 @@ const kindFrom = (kinds: readonly (keyof typeof FLICKERS)[]) => {
  * 表紙では、うさぎとの話を邪魔しないよう明滅させない。
  * 名前を探している人が自己紹介の 2 階層目（near）にいると、だんだん激しくなり、やがて割れる（onBreak）。
  */
-export function useLamp(shade: RefObject<HTMLElement | null>, { active, searching, near, onBreak }: {
+export function useLamp(shade: RefObject<HTMLElement | null>, { active, searching, near, sinking, onBreak }: {
   /** 明かりが点いていて、明滅してよいか */
   active: boolean;
   searching: boolean;
   near: boolean;
+  /** 連絡先より下の、真っ暗になっていく所を下りている */
+  sinking: boolean;
   onBreak: () => void;
 }) {
   /** 自己紹介の 2 階層目にいた時間の合計。いったん離れても、続きから数える */
@@ -64,7 +68,7 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
     let timer = 0;
     let gone = false;
     let running: Animation | undefined;
-    const rhythm = () => rhythmOf(searching, near ? Math.min(1, stayed.current / BREAKS_AFTER_MS) : undefined);
+    const rhythm = () => rhythmOf(searching, near ? Math.min(1, stayed.current / BREAKS_AFTER_MS) : undefined, sinking);
     const flicker = async () => {
       const { kinds, depth, level } = rhythm();
       const kind = kindFrom(kinds);
@@ -75,20 +79,21 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
       running = shade.current?.animate(frames, { duration: ms, delay: late });
       await delay(late + ms);
     };
-    const rest = () => {
+    const rest = (first?: number) => {
       const [low, high] = rhythm().rest;
       timer = window.setTimeout(async () => {
         if (!document.hidden && !atCover()) await flicker();
         if (!gone) rest();
-      }, low + Math.random() * (high - low));
+      }, first ?? low + Math.random() * (high - low));
     };
-    rest();
+    // 出入りを繰り返しても、前の明滅とは間を空ける（光に敏感な人のため）。
+    rest(sinking ? Math.max(SINK_MS, busyUntil.current - performance.now()) : undefined);
     return () => {
       gone = true;
       window.clearTimeout(timer);
       running?.cancel();
     };
-  }, [shade, active, breaking, searching, near]);
+  }, [shade, active, breaking, searching, near, sinking]);
 
   // ---- 割れる。始まったら、2 階層目を閉じても最後まで続ける ----
   useEffect(() => {

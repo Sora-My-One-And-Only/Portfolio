@@ -1,15 +1,15 @@
 import { runPast } from './footsteps';
-import { callFromAfar } from './ghost-girl';
+import { callFromAfar, laugh } from './ghost-girl';
 import { heartbeat } from './heartbeat';
 import { OMOTE_VOLUME } from './levels';
 import { stir } from './oddities';
 import { placeAround } from './space';
 
-/** いちばん上と、いちばん下での音量。耳には差が比で聞こえるので、間は掛け算でつなぐ */
-const QUIET = 0.06;
-const LOUD = 0.3;
+/** いちばん上と、いちばん下での音量。耳には差が比で聞こえるので、間は掛け算でつなぐ。下のほうでも、文章を読む邪魔にならない大きさにする */
+const QUIET = 0.03;
+const LOUD = 0.16;
 /** スクロールに音量が追いつくまでの目安（秒）。遅らせて、いつの間にか大きくなっていたと感じさせる */
-const FOLLOW = 0.9;
+const FOLLOW = 3.4;
 
 interface Dials {
   output: GainNode;
@@ -26,7 +26,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** depth（0 = ページのいちばん上、1 = いちばん下）での各つまみの値 */
 export const humLevels = (depth: number) => {
   const d = clamp(depth);
-  return { output: QUIET * (LOUD / QUIET) ** d, cutoff: 110 + 210 * d * d, sour: clamp((d - 0.35) / 0.65) };
+  return { output: QUIET * (LOUD / QUIET) ** (d ** 1.5), cutoff: 110 + 210 * d * d, sour: clamp((d - 0.5) / 0.5) };
 };
 
 /** 低く落としたノイズ。ループの継ぎ目は、頭の部分を重ねてなめらかにつなぐ */
@@ -169,6 +169,8 @@ export class OmoteHum {
   run() { this.happen((ctx, noise, out) => runPast(ctx, noise, out)); }
   /** 床がきしむ・電球が割れる・物が落ちる */
   stir() { this.happen(stir); }
+  /** 斜め後ろで、小さく笑う */
+  laugh() { this.happen((ctx, _, out) => laugh(ctx, out, 0.2)); }
   /** 遠くで、女の子の声がする */
   call() { this.happen((ctx, _, out) => callFromAfar(ctx, out, this.depth)); }
 

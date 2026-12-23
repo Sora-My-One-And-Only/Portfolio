@@ -1,32 +1,46 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
+import { KEEP_MS, LAUGH_MS, OFFERS_AT, OFFER_MS, WRITE_MS } from '../lib/ghostwriter';
 import { isCalm } from '../lib/omote';
 import { PEN_BOX, penAt } from '../lib/pen';
+import { soundFX } from '../lib/sound';
 
-/** これだけ手を止めていると、もう 1 本のマウスが書き始める */
-const STILL_MS = 4000;
-/** 手の震えくらいでは、動いたことにしない */
-const SHAKE_PX = 4;
-/** 見つかったあと、線が散って消えるまで（styles/omote-cursor.css の other-hand-gone と合わせる） */
+/** 線が散って消えるまで（styles/omote-cursor.css の other-hand-gone と合わせる） */
 const GONE_MS = 520;
 
-/** 訪問者が何かした、とみなす操作 */
-const TOUCHES = ['pointerdown', 'wheel', 'keydown', 'touchmove', 'scroll'] as const;
+/**
+ * 「メールを送る」が押された回数を数える。press は、代わりに書き始める回のときだけ true を返す
+ * （メールの画面が開くと、書いているところが隠れるので、その回だけは開かせない）。
+ */
+export function useSendPresses(active: boolean) {
+  const count = useRef(0);
+  const [offers, setOffers] = useState(0);
+  function press() {
+    if (!active) return false;
+    count.current += 1;
+    if (count.current % OFFERS_AT) return false;
+    setOffers(offers + 1);
+    return true;
+  }
+  return { offers, press };
+}
 
 /**
- * 連絡先の章から、ページのいちばん下までのどこかで手を止めていると、だれかのマウスが出てきて、画面に文字を書く。
- * 訪問者が少しでも動くと手を止め、書いたものは散って消える。書き終えたら、動くまでそのまま待つ。
+ * offers が増えるたびに、うさぎが「書いてあげる」と言い（onOffer）、笑い声のあと、だれかのマウスが出てきて、画面に文字を書く。
+ * 書いている間は、訪問者が動いてもやめない。書き終えてしばらくするか、連絡先の章から上へ離れると、散って消える。
  */
-export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: boolean) {
+export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: boolean, offers: number, onOffer: () => void) {
+  const offer = useEffectEvent(onOffer);
+  /** もう応えた回。2 階層目から戻ったときに、また書き始めないため */
+  const answered = useRef(0);
   useEffect(() => {
     const board = boardRef.current;
     const chapter = document.getElementById('contact');
-    if (!active || !board || !chapter) return;
+    if (!active || !board || !chapter || offers <= answered.current) return;
     const strokes = [...board.querySelectorAll<SVGPathElement>('[data-stroke]')];
     const cursor = board.querySelector<SVGElement>('.second-cursor')!;
-    let timer = 0;
+    const timers = new Set<number>();
+    const later = (ms: number, act: () => void) => { timers.add(window.setTimeout(act, ms)); };
     let frame = 0;
-    let writing = false;
-    let spot: readonly [number, number] | null = null;
 
     const draw = (elapsed: number) => {
       const { place: [x, y], drawn, done } = penAt(elapsed);
@@ -45,50 +59,41 @@ export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: bo
       cursor.dataset.state = '';
       strokes.forEach(stroke => { stroke.style.visibility = 'hidden'; });
     };
+    const stop = () => {
+      timers.forEach(timer => window.clearTimeout(timer));
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', leave);
+    };
+    const scatter = () => {
+      stop();
+      board.dataset.state = 'gone';
+      cursor.dataset.state = 'caught';
+      later(GONE_MS, wipe);
+    };
+    // ほかの章を読んでいる人の前には、残さない。
+    const leave = () => { if (chapter.getBoundingClientRect().top > window.innerHeight) scatter(); };
     const write = () => {
-      // いちばん下まで進むと、連絡先の章は画面の上へ寄る。そこで手を止める人が多いので、章を過ぎていても書く。
-      if (document.hidden || chapter.getBoundingClientRect().top > window.innerHeight / 2) return wait();
-      writing = true;
       board.dataset.state = 'writing';
       cursor.dataset.state = 'following';
+      window.addEventListener('scroll', leave, { passive: true });
       const started = performance.now();
       const step = () => {
         // 動きを減らす設定の人には、書いていく様子を省いて、書き終えたものだけを見せる。
-        if (!draw(isCalm() ? Infinity : performance.now() - started)) frame = requestAnimationFrame(step);
+        if (draw(isCalm() ? Infinity : performance.now() - started)) later(KEEP_MS, scatter);
+        else frame = requestAnimationFrame(step);
       };
       step();
     };
-    const wait = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(write, STILL_MS);
-    };
-    const stir = () => {
-      if (writing) {
-        writing = false;
-        cancelAnimationFrame(frame);
-        board.dataset.state = 'gone';
-        cursor.dataset.state = 'caught';
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          wipe();
-          wait();
-        }, GONE_MS);
-      } else if (board.dataset.state !== 'gone') wait();
-    };
-    const move = ({ clientX: x, clientY: y }: PointerEvent) => {
-      if (spot && Math.hypot(x - spot[0], y - spot[1]) < SHAKE_PX) return;
-      spot = [x, y];
-      stir();
-    };
-    wait();
-    window.addEventListener('pointermove', move, { passive: true });
-    TOUCHES.forEach(type => window.addEventListener(type, stir, { passive: true }));
+
+    later(OFFER_MS, () => {
+      answered.current = offers;
+      offer();
+    });
+    later(LAUGH_MS, () => { soundFX.playLaugh(true); });
+    later(WRITE_MS, write);
     return () => {
-      window.clearTimeout(timer);
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', move);
-      TOUCHES.forEach(type => window.removeEventListener(type, stir));
+      stop();
       wipe();
     };
-  }, [boardRef, active]);
+  }, [boardRef, active, offers]);
 }

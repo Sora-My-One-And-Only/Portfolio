@@ -1,5 +1,6 @@
 /*
  * 表版の章の見出しと、ヘッダーのリンク。赤と青緑がわずかにずれ、ときどき裂けて、もうひとつの名前（data-alias）に入れ替わる。
+ * 開いてから一度も表紙へ戻っていない間（data-fresh）は、ずれも入れ替わりもない、ふつうの題名にする。
  * 明かりがある間は 36 秒に一度、見間違いかと思うくらい一瞬だけ。割れて暗くなったあと（html.dark）は 14 秒ごとに、半分近くの間、入れ替わったままになる。
  */
 .omote-glitch {
@@ -21,6 +22,12 @@
   text-shadow: var(--omote-fringe);
   opacity: 0;
   animation: var(--omote-over, omote-rename-rare) var(--omote-cycle, 36s) steps(1) var(--omote-wave, 0s) infinite;
+}
+/* ヘッダーのリンクが話しかけてくるとき（data-said）は、別の動きなので止めない */
+.omote[data-fresh='true'] .omote-glitch:not([data-said]),
+.omote[data-fresh='true'] .omote-glitch:not([data-said])::after {
+  animation: none;
+  text-shadow: none;
 }
 html.dark .omote-glitch {
   --omote-over: omote-rename;

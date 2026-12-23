@@ -24,7 +24,8 @@ export interface OmoteCopy {
   real: string;
   notReal: string;
   askKnow: string;
-  answerAgain: string;
+  /** 悪夢から抜け出そうとするボタン */
+  closeEyes: string;
   wantToKnow: string;
   noThanks: string;
   /** 割れて暗くなったあとの、鍵のかかった項目の札 */
@@ -50,7 +51,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     real: '真実',
     notReal: '真実ではない',
     askKnow: 'ほんとうのわたしを、知りたいですか？',
-    answerAgain: 'もう一度答える',
+    closeEyes: '目を閉じる',
     wantToKnow: '知りたい',
     noThanks: '知りたくない',
     sealed: '閲覧禁止',
@@ -73,7 +74,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     real: '真实',
     notReal: '不真实',
     askKnow: '你想了解真实的我吗？',
-    answerAgain: '重新回答',
+    closeEyes: '闭上眼睛',
     wantToKnow: '想',
     noThanks: '不想',
     sealed: '禁止查阅',
@@ -96,7 +97,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     real: 'It is',
     notReal: 'It is not',
     askKnow: 'Do you want to know the real me?',
-    answerAgain: 'Answer again',
+    closeEyes: 'Close your eyes',
     wantToKnow: 'I do',
     noThanks: "I don't",
     sealed: 'FORBIDDEN',

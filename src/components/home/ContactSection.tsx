@@ -7,6 +7,8 @@ import { PERSONAL, isFilled, SHOW_PLACEHOLDERS, hasContact } from '../../content
 import { soundFX } from '../../lib/sound';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 
+export type ContactButton = 'send' | 'copy';
+
 /**
  * Contact (`#contact`)
  */
@@ -15,7 +17,11 @@ export const ContactSection: FC<{
   /** 見出しと前置き（表版で差し替える） */
   title?: ReactNode;
   lead?: ReactNode;
-}> = ({ locale, title, lead }) => {
+  /** ボタンの言葉（表版で差し替える） */
+  labels?: Record<ContactButton, ReactNode>;
+  /** ボタンを押した。true を返すと、いつもの動き（メールを開く）をしない */
+  onUse?: (button: ContactButton) => boolean;
+}> = ({ locale, title, lead, labels, onUse }) => {
   const t = CONTACT_COPY[locale];
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -35,6 +41,7 @@ export const ContactSection: FC<{
 
   const copyEmail = async () => {
     soundFX.playSelect();
+    onUse?.('copy');
     try {
       await navigator.clipboard.writeText(PERSONAL.email);
     } catch {
@@ -111,11 +118,14 @@ export const ContactSection: FC<{
                 <div className="mt-6 flex flex-wrap gap-3">
                   <a
                     href={`mailto:${PERSONAL.email}`}
-                    onClick={() => soundFX.playSelect()}
+                    onClick={(event) => {
+                      soundFX.playSelect();
+                      if (onUse?.('send')) event.preventDefault();
+                    }}
                     className="inline-flex items-center justify-center gap-2 h-10 px-5 text-xs font-mono tracking-wider btn-3d-primary whitespace-nowrap"
                   >
                     <Mail className="w-3.5 h-3.5 shrink-0" />
-                    <span>{t.send}</span>
+                    <span>{labels?.send ?? t.send}</span>
                   </a>
                   <button
                     type="button"
@@ -128,7 +138,7 @@ export const ContactSection: FC<{
                     ) : (
                       <Copy className="w-3.5 h-3.5 text-[var(--c-accent)] shrink-0" />
                     )}
-                    <span>{copied ? t.copied : t.copy}</span>
+                    <span>{copied ? t.copied : labels?.copy ?? t.copy}</span>
                   </button>
                 </div>
               </>

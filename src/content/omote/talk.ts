@@ -4,7 +4,7 @@ import type { Visitor, VisitorField } from '../../lib/omote-visitor';
 import type { Absence } from '../../lib/visitor-traces';
 import { readMarks, type Mark } from '../../lib/marked-text';
 import { CHECKPOINT_TALK, resumeLine, returnLines } from './checkpoints';
-import { FRAGMENTS } from './fragments';
+import { fragmentsOf } from './fragments';
 import { NIGHTMARE } from './nightmare';
 import { META_TALK } from './meta';
 import { VISITOR_TALK, callByName } from './visitor';
@@ -25,6 +25,8 @@ export interface Beat {
   marks?: readonly Mark[];
   /** 押されなくても先へ進み、最後まで話したら、この印の付いた最初の台詞へ戻る */
   loops?: boolean;
+  /** 言いかけたまま切れる台詞。このあと、表紙に異変が起きる */
+  breaks?: boolean;
 }
 
 export type TalkStage = 'home' | 'puzzle';
@@ -49,6 +51,8 @@ export interface TalkContext {
   /** 最後の問いを断りきって、悪夢の中にいるか。tries は、抜け出そうとした回数（lib/nightmare.ts） */
   finished: boolean;
   tries?: number;
+  /** 名前を一度でも呼び間違えたか。間違えた人には、手がかりを増やす */
+  missed?: boolean;
   answer: VisitorAnswer | '';
   visitor: Visitor;
   /** この話の中で名前を尋ねるか。答えた瞬間に台詞の数が変わらないよう、話の始めに決めておく */
@@ -119,10 +123,10 @@ export const TALK: Record<Locale, TalkLines> = {
       who: 'この前、わたしがだれか聞いてくれたね。……答え、まだ見つからないの。',
     },
     search: [
-      '……「真実ではない」って、答えてくれたね。',
-      'うん。ここには、足りないものがあるの。',
-      'わたしの名前。こわれて、散らばっちゃった。',
-      '覚えているのは、すこしだけ。……うまく話せなくても、怒らないでね。',
+      '……ありがとう。わたしのこと、知りたいって思ってくれて。',
+      'でも、なにから話そうかな。……だれかとおしゃべりするの、ひさしぶりなの。',
+      'わたしの名前？　……あれ。さっきまで、覚えてたのに。',
+      '話してるうちに、思い出すかも。……ちょっとだけ、つきあってね。',
     ],
     pointer: {
       left: '……左に行った。見えてるよ。',
@@ -182,10 +186,10 @@ export const TALK: Record<Locale, TalkLines> = {
       who: '上次你问过我是谁。……答案，还没有找到。',
     },
     search: [
-      '……你回答了“不真实”，对吧。',
-      '嗯。这里，其实少了一样东西。',
-      '是我的名字。碎掉了，散得到处都是。',
-      '我只记得一点点。……说得不清楚，你别生气。',
+      '……谢谢你，想要了解我。',
+      '可是，从哪里说起呢。……我好久没跟人聊天了。',
+      '我的名字？……咦。刚才还记得的。',
+      '说着说着，也许就想起来了。……你陪我聊一会儿吧。',
     ],
     pointer: {
       left: '……往左边去了。我看得见哦。',
@@ -245,10 +249,10 @@ export const TALK: Record<Locale, TalkLines> = {
       who: 'Last time you asked who I am. ...I still have no answer.',
     },
     search: [
-      '...You said it was not the truth.',
-      'Right. Something is missing here.',
-      'My name. It broke, and the pieces went everywhere.',
-      'I only remember a little. ...Don’t be angry if I can’t say it well.',
+      '...Thank you for wanting to know me.',
+      'Where should I start, though? ...It’s been so long since I talked with anyone.',
+      'My name? ...Huh. I knew it a moment ago.',
+      'Maybe it will come back while we talk. ...Stay and chat with me for a bit.',
     ],
     pointer: {
       left: '...It went left. I can see it.',
@@ -270,14 +274,14 @@ const say = (text: string): Beat => ({ say: text });
 
 /** うさぎの台本。場面・訪問回数・時刻・見た所・前に選んだ答えで変わる */
 export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
-  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, mark, finished, tries = 0, answer, visitor, introducing } = context;
+  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, mark, finished, tries = 0, missed, answer, visitor, introducing } = context;
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
   if (stage === 'puzzle') {
     return [
       ...[name ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say),
-      ...FRAGMENTS[locale].map(line => ({ ...readMarks(line), loops: true })),
+      ...fragmentsOf(locale, Boolean(missed)).map((line, i, all) => ({ ...readMarks(line), loops: true, breaks: !missed && i === all.length - 1 })),
     ];
   }
   if (finished) {

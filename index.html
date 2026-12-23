@@ -6,11 +6,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- 名前は表版の答えなので、ここには書かない（里版に入ると hooks/useOmote.ts が付ける） -->
     <title>Game Design Portfolio</title>
-    <meta name="description" content="ゲーム企画ポートフォリオ。『ルミアの冒険譚』の戦闘と火竜戦のレベル設計、制作ツールを紹介します。" />
+    <meta name="description" content="ゲームプランナー志望の作品集。企画書、制作したゲーム、ゲーム分析の記事を載せています。" />
+    <!-- 送ったリンクに出る題名・説明・画像。画像と URL は、アプリが読めるよう https から書く -->
     <meta property="og:title" content="Game Design Portfolio" />
-    <meta property="og:description" content="ゲーム企画ポートフォリオ。『ルミアの冒険譚』の戦闘と火竜戦のレベル設計、制作ツールを紹介します。" />
+    <meta property="og:description" content="ゲームプランナー志望の作品集。企画書、制作したゲーム、ゲーム分析の記事を載せています。" />
+    <meta property="og:site_name" content="Game Design Portfolio" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://sora-my-one-and-only.github.io/Portfolio/" />
+    <meta property="og:image" content="https://sora-my-one-and-only.github.io/Portfolio/brand/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Game Design Portfolio" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Game Design Portfolio" />
+    <meta name="twitter:description" content="ゲームプランナー志望の作品集。企画書、制作したゲーム、ゲーム分析の記事を載せています。" />
+    <meta name="twitter:image" content="https://sora-my-one-and-only.github.io/Portfolio/brand/share.jpg" />
+    <link rel="canonical" href="https://sora-my-one-and-only.github.io/Portfolio/" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%tab-icon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,6 +39,8 @@
     </script>
   </head>
   <body class="bg-[var(--c-bg)] text-[var(--c-ink)] antialiased selection:bg-[var(--c-accent)] selection:text-white">
+    <!-- 本文の先頭を説明に使うアプリが、うさぎの台詞や伏せ字を拾わないよう、いちばん先に、ふつうの説明を置く（画面には出ない） -->
+    <p class="sr-only">ゲームプランナー志望の作品集。企画書、制作したゲーム、ゲーム分析の記事を載せています。</p>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

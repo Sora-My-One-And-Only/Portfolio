@@ -1,0 +1,33 @@
+import { useEffect, useEffectEvent, useState, type FC } from 'react';
+import { TriangleAlert } from 'lucide-react';
+import type { Locale } from '../../content/interface-copy';
+import { WARNING } from '../../content/omote/warning';
+
+/** 目を閉じるように暗くなるまで（styles/omote-warning.css と合わせる） */
+const SHUT_MS = 700;
+
+/** 開いて最初に出る、白い注意書き。地下通路の壁のように、何もない中に札だけがある。「入る」を押すと暗くなり、onEnter を呼ぶ */
+export const OmoteWarning: FC<{ locale: Locale; onEnter: () => void }> = ({ locale, onEnter }) => {
+  const { title, lines, enter } = WARNING[locale];
+  const [shutting, setShutting] = useState(false);
+  const leave = useEffectEvent(onEnter);
+  useEffect(() => {
+    if (!shutting) return;
+    const timer = window.setTimeout(leave, SHUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [shutting]);
+
+  return (
+    <main className="omote-warning" data-shutting={shutting}>
+      <div className="omote-warning-sign">
+        <TriangleAlert aria-hidden="true" className="w-9 h-9 mx-auto" strokeWidth={1.6} />
+        <h1 className="mt-4 text-2xl font-semibold tracking-[0.3em] indent-[0.3em]">{title}</h1>
+        <div className="mt-7 space-y-2.5 text-sm sm:text-base leading-relaxed">
+          {lines.map(line => <p key={line} className="text-balance">{line}</p>)}
+        </div>
+        <button type="button" autoFocus onClick={() => setShutting(true)}
+          className="omote-warning-enter mt-10 h-11 px-12 text-sm tracking-[0.2em] cursor-pointer">{enter}</button>
+      </div>
+    </main>
+  );
+};

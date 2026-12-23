@@ -1,0 +1,18 @@
+/* 中を見たり、押したりしたあとに、別の言葉へ変わる瞬間（components/omote/TurnedText.tsx）。一度だけ裂けて、そのまま残る */
+.omote-turned {
+  display: inline-block;
+  animation: omote-turned 0.62s steps(1);
+}
+@keyframes omote-turned {
+  0% { transform: translateX(-14px) skewX(-18deg); clip-path: inset(0 0 56% 0); text-shadow: -3px 0 var(--glitch-red), 3px 0 var(--glitch-cyan); }
+  16% { transform: translateX(10px); clip-path: inset(48% 0 0 0); }
+  30% { opacity: 0; }
+  46% { opacity: 1; transform: translateX(-5px) skewX(9deg); clip-path: inset(24% 0 30% 0); text-shadow: 2px 0 var(--glitch-red), -2px 0 var(--glitch-cyan); }
+  64% { transform: translateX(3px); clip-path: none; }
+  82%, 100% { transform: none; text-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-turned {
+    animation: none;
+  }
+}

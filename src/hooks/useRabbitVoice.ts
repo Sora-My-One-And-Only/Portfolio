@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Locale } from '../content/interface-copy';
 import type { WhisperPlace } from '../content/omote/whispers';
 import { RABBIT } from '../content/omote/rabbit';
@@ -27,7 +27,7 @@ const told = new Set<WhisperPlace>();
  * gone の間は、うさぎがいないので、だれも話しかけない。wear は、いまの台詞のこわれ具合。
  * 手が止まったとき・別のタブから戻ってきたとき（useTabWatch）にも、向こうから話しかける。
  */
-export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear }: { gone: boolean; wear: () => number }) {
+export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, onIdle }: { gone: boolean; wear: () => number; /** 手が止まった人に、声をかけた */ onIdle?: () => void }) {
   // 時間が経ってから話し始めるものもあるので、いつでも今の値を見られるようにしておく。
   const mood = useRef({ gone, wear });
   useEffect(() => { mood.current = { gone, wear }; });
@@ -116,6 +116,7 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear }:
     return () => window.clearTimeout(timer);
   }, [open, speech, typing.done, locale, text]);
 
+  const idled = useEffectEvent(() => onIdle?.());
   useEffect(() => {
     const rabbit = RABBIT[locale];
     let idle = 0;
@@ -127,6 +128,7 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear }:
         if (talking.current || silent()) return;
         asked = true;
         say(rabbit.idle);
+        idled();
       }, IDLE_MS);
     };
     active();

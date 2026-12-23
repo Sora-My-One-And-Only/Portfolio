@@ -36,7 +36,7 @@ export const OMEN_WORDS: Record<Locale, {
  * 異変のあとの、うさぎの言葉。何も起きていないと言い張り、変わったのは訪問者の見え方だけだと思わせる。
  * [ ] や => の意味は lib/broken-line.ts。
  */
-export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread';
+export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread' | 'turned' | 'vanished';
 export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
   // 鍵のかかった項目の題名が、はじめて塗られた
   stain: {
@@ -69,6 +69,18 @@ export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
     ja: ['止まっちゃだ=>……止まったね。疲れた？', '静かで、いいでしょ。[だれも歩いてないから|すぐうしろにいるから]。'],
     zh: ['不要停=>……你停下来了。累了吗？', '这里很安静吧。[没有人在走路|就在你后面]。'],
     en: ["Don't stop=>...You stopped. Are you tired?", 'It is quiet here, right? [No one is walking|Right behind you].'],
+  },
+  // 中を見て戻ってきたら、題名が別の言葉になっていた
+  turned: {
+    ja: ['題名が、変わった？', '……[最初から、これだよ|読んでくれたから、もう隠さなくていいの]。'],
+    zh: ['标题变了？', '……没有啊。[一直都是这个|你看过了，就不用再装了]。'],
+    en: ['The title changed?', '...No. [It was always like this|You read it, so it can stop pretending].'],
+  },
+  // 鍵のかかった項目を押し続けて、項目ごと消えたあと
+  vanished: {
+    ja: ['そこに、なにかあった？', '……[ずっと、空いてたよ|もう、出てきちゃった]。'],
+    zh: ['那里少了什么吗？', '……[那里一直是空的啊|它已经出来了]。'],
+    en: ['Was something there?', '...[That spot was always empty|It is already out].'],
   },
   // 読みまちがえたかと思った言葉（misreadings.ts）が、元に戻ったあと
   misread: {

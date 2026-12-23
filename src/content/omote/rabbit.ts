@@ -6,7 +6,12 @@ import type { Locale } from '../interface-copy';
 interface RabbitLines {
   /** 謎解きの間に、封鎖された項目を押されたとき */
   sealed: string[];
+  /** 名前を、はじめて呼び間違えられた。このあと、手がかりが増える（fragments.ts） */
+  firstWrong: string;
+  /** 続けて呼び間違えた回数ごとの返事（lib/miscall.ts）。間違った名前に、別のものが返事をして、近づいてくる */
   wrong: string[];
+  /** 最後まで呼び間違えて、いつもの表紙に戻ったあと。何も覚えていない */
+  forgot: string;
   remembered: string;
   idle: string;
   welcomeBack: string;
@@ -20,7 +25,16 @@ export const RABBIT: Record<Locale, RabbitLines> = {
       '……何回押しても、同じだよ。',
       'わたしも、中を見たことがないの。',
     ],
-    wrong: ['……それ、わたしの名前じゃない。', 'ちがう。……だれの名前？', 'ううん。もう一度、よく見て。'],
+    firstWrong: '……それ、わたしの名前じゃない。……でも、呼ばれたら、すこし思い出した。',
+    wrong: [
+      '……それ、わたしの名前じゃない。',
+      'ちがう。……それ、だれの名前？',
+      'その名前で呼ばないで。……[知らない人だから|いま、起きちゃった]。',
+      '……聞こえた？　その名前に、返事をした子がいる。わたしじゃないよ。',
+      'もう呼ばないで。歩いてくる。……[まだ、遠い|もう、近い]。',
+      'ふりむかな=>もう、あなたのうしろに立ってる。',
+    ],
+    forgot: '……いま、わたしを呼んだ？　ずっと、静かだったけど。',
     remembered: '……思い出した。',
     idle: '……まだ、そこにいる？',
     welcomeBack: 'おかえり。……ほかのページ、見てたでしょ。',
@@ -32,7 +46,16 @@ export const RABBIT: Record<Locale, RabbitLines> = {
       '……按多少次都一样哦。',
       '里面是什么，我也没见过。',
     ],
-    wrong: ['……那不是我的名字。', '不对。……那是谁的名字？', '不是哦。再仔细看看。'],
+    firstWrong: '……那不是我的名字。……不过，被你这么一叫，我又想起来一点。',
+    wrong: [
+      '……那不是我的名字。',
+      '不对。……你叫的是谁？',
+      '别用那个名字叫我。……[我不认识|它刚刚醒了]。',
+      '……听见了吗？有人答应了这个名字。不是我。',
+      '别再叫了。它正往这边走。……[还很远|已经很近了]。',
+      '别回头=>它已经站在你后面了。',
+    ],
+    forgot: '……你刚才叫我了吗？这里一直很安静。',
     remembered: '……我想起来了。',
     idle: '……你还在吗？',
     welcomeBack: '欢迎回来。……你刚才在看别的页面吧。',
@@ -44,7 +67,16 @@ export const RABBIT: Record<Locale, RabbitLines> = {
       '...It is the same no matter how often you press it.',
       'I have never seen inside, either.',
     ],
-    wrong: ["...That isn't my name.", 'No. ...Whose name is that?', 'Not quite. Look again, carefully.'],
+    firstWrong: "...That isn't my name. ...But hearing you call, I remember a little more.",
+    wrong: [
+      "...That isn't my name.",
+      'No. ...Who are you calling?',
+      "Don't call me that. ...[I don't know them|It just woke up].",
+      '...Did you hear that? Something answered to that name. It was not me.',
+      'Stop calling. It is walking this way. ...[Still far off|Very close now].',
+      "Don't turn aro=>It is standing right behind you.",
+    ],
+    forgot: '...Did you just call me? It has been quiet here the whole time.',
     remembered: '...I remember.',
     idle: '...Are you still there?',
     welcomeBack: 'Welcome back. ...You were looking at another page, weren’t you?',

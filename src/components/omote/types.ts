@@ -7,6 +7,4 @@ export interface ChapterProps {
   onOpen: (view: OmoteView) => void;
   /** 鍵のかかった項目を押した。開かずにガタつくだけで、謎解きの間はうさぎも断る（音は hooks/useKnocking.ts） */
   onSealed: () => void;
-  /** 名前を探している間か */
-  puzzle: boolean;
 }

@@ -6,7 +6,7 @@ import { buildSync } from 'esbuild';
 const code = buildSync({
   stdin: {
     resolveDir: process.cwd(),
-    contents: "export * from './src/lib/sound'; export * from './src/content/music';",
+    contents: "export * from './src/lib/sound'; export * from './src/content/music'; export { LINES } from './src/lib/audio/girl-voice';",
   },
   format: 'cjs', bundle: true, write: false,
   define: { 'import.meta.env.BASE_URL': '"./"' },
@@ -65,8 +65,9 @@ test('プレイリストの曲名・ファイル・音量補正がそろって�
 
 test('表版で鳴らす録音は、public/audio/omote/ にすべてあり、使っていないものは置かない', () => {
   const code = ['audio/ghost-girl', 'audio/oddities', 'audio/day-tracks', 'audio/nightmare-music', 'lamp'].map(name => readFileSync(`src/lib/${name}.ts`, 'utf8')).join();
-  const used = [...new Set(code.match(/(?<=')(?:daylight|morning|evening|night|nightmare|(?:ghost-girl|floor-creak|bulb-break|lamp-flicker)-\d\d)(?=')/g))].sort();
-  assert.deepEqual(readdirSync('public/audio/omote').sort(), used.map(name => `${name}.mp3`));
+  const used = [...new Set(code.match(/(?<=')(?:daylight|morning|evening|night|nightmare|(?:ghost-girl|girl-cry|floor-creak|bulb-break|lamp-flicker)-\d\d)(?=')/g))].sort();
+  const voices = setup().LINES.flatMap(line => ['en', 'ja', 'zh'].map(locale => `girl-voice-${line}-${locale}`));
+  assert.deepEqual(readdirSync('public/audio/omote').sort(), [...used, ...voices].sort().map(name => `${name}.mp3`));
 });
 
 test('ミュート中は選曲しても読み込まず、再訪時に設定を復元する', () => {

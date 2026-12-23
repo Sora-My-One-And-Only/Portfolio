@@ -1,5 +1,5 @@
 /*
- * 明かりが割れたあとの、記事の一覧の「REPORT」（components/omote/RestlessWord.tsx）。
+ * 記事の一覧の「REPORT」（components/omote/RestlessWord.tsx）。明かりがある間（data-rare）はごくたまに一瞬だけ、割れたあとは何度も長く。
  * どの行も、同じ文字だけが、ときどき別の姿になっては元に戻る。変わる時刻と順番はばらばらにして、並んだ行がそろって変わらないようにする。
  */
 .omote-restless-letter {
@@ -41,10 +41,29 @@
   48% { transform: rotate(-90deg); }
   78% { transform: scaleX(-1); font-weight: 800; color: var(--c-accent); }
 }
-/* 動きを減らす設定では、裏返った姿のままにする */
+/* 明かりがある間は、1 周に 1 回だけ、見まちがいかと思う長さ（2 秒前後）で元に戻る */
+.omote-restless[data-rare='true'] i {
+  animation-name: omote-turn-rare;
+}
+.omote-restless[data-rare='true'] [data-look='0'] {
+  --turned: scaleX(-1);
+}
+.omote-restless[data-rare='true'] [data-look='1'] {
+  --turned: rotate(180deg);
+}
+.omote-restless[data-rare='true'] [data-look='2'] {
+  --turned: scaleY(-1);
+}
+@keyframes omote-turn-rare {
+  0%, 52%, 100% { transform: none; }
+  50% { transform: var(--turned); }
+}
+/* 動きを減らす設定では、割れたあとだけ、裏返った姿のままにする */
 @media (prefers-reduced-motion: reduce) {
-  .omote-restless-letter > i {
+  .omote-restless .omote-restless-letter > i {
     animation: none;
+  }
+  .omote-restless[data-rare='false'] .omote-restless-letter > i {
     transform: scaleX(-1);
   }
 }
