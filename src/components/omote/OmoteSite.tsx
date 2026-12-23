@@ -1,16 +1,18 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
 import { OMOTE_COPY } from '../../content/omote/copy';
 import { useChapterDwell } from '../../hooks/useChapterDwell';
 import type { Omote } from '../../hooks/useOmote';
 import { closenessOf } from '../../hooks/useHeartbeat';
 import { useDayMusic } from '../../hooks/useDayMusic';
+import { useNightmareMusic } from '../../hooks/useNightmareMusic';
 import { useOmoteHum } from '../../hooks/useOmoteHum';
 import { useRabbitTalk } from '../../hooks/useRabbitTalk';
 import { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import type { useSectionScroll } from '../../hooks/useSectionScroll';
 import { wearOf } from '../../lib/broken-line';
 import { dreadNow } from '../../lib/dread';
+import { DARK_MS } from '../../lib/nightmare';
 import { CHECKPOINTS, type Checkpoint, type SeenPoint } from '../../lib/omote';
 import { soundFX } from '../../lib/sound';
 import { setTabIcon } from '../../lib/tab-icon';
@@ -43,8 +45,9 @@ const OPEN_MS = 2600;
 export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   const { locale, omote, scroll } = props;
   const { searching } = omote;
-  /** 最後の問いを断りきって、本文が溶けている（表紙のうさぎに「答え直す」と言うまで戻らない） */
-  const melted = omote.finished && !searching;
+  const { state: dream, tries } = omote.nightmare;
+  /** 最後の問いを断りきって、本文が溶け、表紙のうさぎが別のものになっている（lib/nightmare.ts） */
+  const melted = dream === 'during' && !searching;
   const t = OMOTE_COPY[locale];
   const rabbitRef = useRef<HTMLDivElement>(null);
   const [solved, setSolved] = useState(false);
@@ -89,6 +92,23 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   /** 最後の問いで、問い詰められている度合い（0〜1） */
   const [rage, setRage] = useState(0);
   const [snaps, setSnaps] = useState(0);
+  /** 断りきったときのスクロール位置。ここから上へ戻るほど、画面が赤くなり、曲が近づく */
+  const [fellAt, setFellAt] = useState(0);
+  const [struggling, setStruggling] = useState(false);
+  /** 画面を一度こわす。中身は、真っ暗な間（DARK_MS）に入れ替える */
+  const snap = () => {
+    soundFX.playDoor(false);
+    setSnaps(snaps + 1);
+  };
+  const struggle = useEffectEvent(omote.struggle);
+  useEffect(() => {
+    if (!struggling) return;
+    const timer = window.setTimeout(() => {
+      setStruggling(false);
+      struggle();
+    }, DARK_MS);
+    return () => window.clearTimeout(timer);
+  }, [struggling]);
   const cutAt = cut.returned === trips ? cut.y : undefined;
   /** だれもいない表紙を見ている間は、音もしない */
   const empty = gone && place === 'top';
@@ -98,25 +118,26 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     return () => setTabIcon('usual');
   }, [empty]);
   // 静かな曲も一緒に断ち切り、表紙へ戻るまでは低い音だけにする。
-  useDayMusic(!solved && !empty && !omote.lampOut && cutAt === undefined, melted ? 'melted' : searching ? 'searching' : 'plain');
+  useDayMusic(!solved && !empty && !omote.lampOut && !melted && cutAt === undefined, searching ? 'searching' : 'plain');
+  useNightmareMusic(melted, fellAt);
   useOmoteHum({
-    silent: solved || empty, cutAt,
+    silent: solved || empty, cutAt: melted ? fellAt : cutAt,
     closeness: closenessOf(omote.seen, searching), rage: searching ? 0 : rage, haunted: omote.lampOut,
   });
 
-  const voice = useRabbitVoice(locale, !scroll.isHeaderVisible, { gone: empty, wear });
+  const voice = useRabbitVoice(locale, !scroll.isHeaderVisible, { gone: empty || melted, wear });
   const talk = useRabbitTalk({
     locale, stage: searching ? 'puzzle' : 'home', visits: omote.visits, absence: omote.absence,
     // 探している間は、上へ戻ってきても同じ話を頭からやり直さない。
     ...(searching ? { returned: 0 } : back),
     // 手がかりと、答え直し方の話は、いつでも読めるようにしておく。
-    wear: searching || omote.finished ? 0 : back.wear,
-    mark: omote.mark, finished: omote.finished, solved, visitor: omote.visitor,
+    wear: searching || melted ? 0 : back.wear,
+    mark: omote.mark, finished: melted, tries, solved, visitor: omote.visitor,
     paused: Boolean(voice.open) || gone, onMeet: omote.meet,
   }, rabbitRef);
 
   // 最初の話が終わるまで、本文へは進めない。一度聞いた人は、上へ戻ってきても止めない。
-  const [heard, setHeard] = useState(omote.finished || searching);
+  const [heard, setHeard] = useState(melted || searching);
   if (talk.over && !heard) setHeard(true);
   // 自己紹介だけは、スクロールで見ただけでは数えない。2 階層目の「尋ね人」を開いて初めて数える。
   // 最後の問いかけは、質問そのものが見えたときに数える（下の onAsk）。
@@ -136,6 +157,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       locked={!heard}
       solved={solved}
       melted={melted}
+      settled={dream === 'over'}
+      fellAt={fellAt}
       snaps={snaps}
       wandering={vacancy.state === 'over'}
       onOpened={(view) => {
@@ -146,11 +169,11 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       onLampBreak={omote.breakLamp}
       tools={<SoundToggle label={t.sound} />}
       cover={
-        <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef} gone={gone}
+        <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef} gone={gone} tries={tries}
           onAnswerAgain={melted ? () => {
-            soundFX.playSelect();
-            omote.again();
-            scroll.scrollToEnding();
+            if (struggling) return;
+            snap();
+            setStruggling(true);
           } : undefined}>
           <NameInput t={t} solved={solved} onWrong={() => { voice.hush(); talk.reject(); }}
             onSolve={() => { soundFX.playThemeSwitch(false); setSolved(true); }} />
@@ -162,8 +185,10 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
           onAsk={() => { setCut({ returned: trips, y: window.scrollY }); omote.pass('ending'); }}
           onPressed={setRage}
           finished={melted}
-          onSnap={() => { soundFX.playDoor(false); setSnaps(snaps + 1); }}
-          onFinish={omote.finish}
+          settled={dream === 'over'}
+          onSnap={() => { setFellAt(window.scrollY); snap(); }}
+          onFinish={omote.fallAsleep}
+          onLeave={omote.leave}
           onAwake={() => {
             omote.search();
             // 手がかりは、表紙のうさぎが話す。

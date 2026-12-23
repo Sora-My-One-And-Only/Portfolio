@@ -5,7 +5,7 @@ import type { Absence } from '../../lib/visitor-traces';
 import { readMarks, type Mark } from '../../lib/marked-text';
 import { CHECKPOINT_TALK, resumeLine, returnLines } from './checkpoints';
 import { FRAGMENTS } from './fragments';
-import { MELTED } from './melted';
+import { NIGHTMARE } from './nightmare';
 import { META_TALK } from './meta';
 import { VISITOR_TALK, callByName } from './visitor';
 
@@ -46,7 +46,9 @@ export interface TalkContext {
   freshPoster: boolean;
   /** ページを開いたときに残っていた、前に見た所の記録 */
   mark: Checkpoint | '';
+  /** 最後の問いを断りきって、悪夢の中にいるか。tries は、抜け出そうとした回数（lib/nightmare.ts） */
   finished: boolean;
+  tries?: number;
   answer: VisitorAnswer | '';
   visitor: Visitor;
   /** この話の中で名前を尋ねるか。答えた瞬間に台詞の数が変わらないよう、話の始めに決めておく */
@@ -268,7 +270,7 @@ const say = (text: string): Beat => ({ say: text });
 
 /** うさぎの台本。場面・訪問回数・時刻・見た所・前に選んだ答えで変わる */
 export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
-  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, mark, finished, answer, visitor, introducing } = context;
+  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, mark, finished, tries = 0, answer, visitor, introducing } = context;
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
@@ -279,8 +281,8 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
     ];
   }
   if (finished) {
-    const { opening, idle } = MELTED[locale];
-    return [...opening.map(line => say(callByName(line, name))), ...idle.map(line => ({ say: line, loops: true }))];
+    const { openings, idle } = NIGHTMARE[locale];
+    return [...openings[Math.min(tries, openings.length - 1)].map(line => say(callByName(line, name))), ...idle.map(line => ({ say: line, loops: true }))];
   }
   if (returned > 0) {
     // 「最後まで見た？」と尋ねるのは、最後の問いを見たのに答えなかった人が、戻ってきたときの 1 回だけ。

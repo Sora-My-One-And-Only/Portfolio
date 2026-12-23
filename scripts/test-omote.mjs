@@ -42,6 +42,9 @@ function load() {
         export * from './src/lib/pounding';
         export * from './src/lib/broken-line';
         export * from './src/lib/vacancy';
+        export * from './src/lib/nightmare';
+        export * from './src/content/omote/nightmare';
+        export { nightmareLevels } from './src/lib/audio/nightmare-music';
         export * from './src/lib/omens';
         export * from './src/content/omote/omens';
         export * from './src/lib/lamp';
@@ -49,6 +52,11 @@ function load() {
         export * from './src/lib/stains';
         export { GAME_ANALYSES } from './src/content/game-analysis';
         export * from './src/lib/audio/day-music';
+        export * from './src/lib/audio/day-tracks';
+        export { skyOf } from './src/lib/visitor-weather';
+        export * from './src/content/omote/weather';
+        export * from './src/content/omote/misreadings';
+        export { misreadIn } from './src/lib/illusions';
         export * from './src/hooks/useHeartbeat';
         export * from './src/lib/visitor-habits';
         export * from './src/content/omote/fragments';
@@ -163,14 +171,38 @@ test('うさぎは、答える前は謎解きのことを話さず、答えた�
   }
 });
 
-test('本文が溶けたあとは、出だしを話してから、元に戻す方法を先頭に話し続ける', () => {
+test('悪夢のうさぎは、出だしを話してから、元に戻す方法を先頭に話し続け、抜け出そうとするたびに出だしが変わる', () => {
   for (const locale of LOCALES) {
-    const beats = beatsOf(locale, { finished: true });
-    const from = beats.findIndex(beat => beat.loops);
-    assert.ok(from > 0 && beats.length - from >= 6 && beats.slice(from).every(beat => beat.loops));
-    assert.match(beats[from].say, /もう一度答えて|重新回答|answer again/);
-    assert.doesNotMatch(JSON.stringify(beats), /\{name\}/);
+    const scenes = Array.from({ length: omote.ENDURES }, (_, tries) => beatsOf(locale, { finished: true, tries }));
+    assert.equal(new Set(scenes.map(beats => beats[0].say)).size, omote.ENDURES);
+    for (const beats of scenes) {
+      const from = beats.findIndex(beat => beat.loops);
+      assert.ok(from > 0 && beats.length - from >= 6 && beats.slice(from).every(beat => beat.loops));
+      assert.match(beats[from].say, /もう一度答えて|重新回答|answer again/);
+      assert.doesNotMatch(JSON.stringify(beats), /\{name\}|sora|そら|ソラ/i);
+    }
   }
+});
+
+test('悪夢は、読み込み直しても答え直しても続き、決まった回数で終わって、二度と始まらない', () => {
+  assert.deepEqual(omote.struggle({ state: 'before', tries: 0 }), { state: 'before', tries: 0 });
+  let now = { state: 'during', tries: 0 };
+  for (let i = 1; i < omote.ENDURES; i += 1) {
+    now = omote.struggle(now);
+    assert.deepEqual(now, { state: 'during', tries: i });
+    omote.saveNightmare(now);
+    assert.deepEqual(omote.readNightmare(), now);
+  }
+  now = omote.struggle(now);
+  omote.saveNightmare(now);
+  assert.equal(omote.readNightmare().state, 'over');
+  assert.equal(omote.struggle(omote.readNightmare()).state, 'over');
+  assert.equal(omote.wakeUp().state, 'over');
+  omote.saveNightmare({ state: 'before', tries: 0 });
+  assert.deepEqual([omote.ascent(1000, 1000), omote.ascent(1000, 0), omote.ascent(0, 0), omote.ascent(1000, 1200)], [0, 1, 1, 0]);
+  const levels = [0, 0.3, 0.7, 1].map(omote.nightmareLevels);
+  assert.equal(levels[0].volume, 0);
+  assert.ok(levels.every((level, i) => !i || (level.volume > levels[i - 1].volume && level.cutoff > levels[i - 1].cutoff)));
 });
 
 test('手がかりは、繰り返す話の途中で色が変わり、ページの名前も、探すものが文字だとも明かさない', () => {
@@ -312,7 +344,7 @@ test('こわれた台詞は、いつもの言葉のまま読み上げられ、�
   assert.ok(worn.includes('█') && worn === omote.readBroken(line, omote.MOST_WEAR).say);
   assert.deepEqual([omote.wearOf(0, false, false), omote.wearOf(1, true, true)], [0, omote.MOST_WEAR]);
   // 印の書き間違いが、そのまま画面に出ないようにする。
-  const all = [omote.WHISPERS, omote.CHECKPOINT_TALK, omote.HABITS, omote.META_TALK, omote.DENIALS, omote.OMEN_WORDS];
+  const all = [omote.WHISPERS, omote.CHECKPOINT_TALK, omote.HABITS, omote.META_TALK, omote.WEATHER_TALK, omote.DENIALS, omote.OMEN_WORDS];
   const lines = [];
   const collect = (value) => {
     if (typeof value === 'function') collect(value('X', 7));
@@ -441,12 +473,12 @@ test('断るたびのボタンのいたずらは、必ず元の見た目に戻�
 
 test('表版は 3 言語で描画でき、名前（答え）をどこにも出さない', () => {
   const noop = () => {};
-  const stages = { plain: {}, finished: { finished: true }, searching: { searching: true }, dark: { searching: true, lampOut: true } };
+  const stages = { plain: {}, finished: { nightmare: { state: 'during', tries: 0 } }, settled: { nightmare: { state: 'over', tries: 0 } }, searching: { searching: true }, dark: { searching: true, lampOut: true } };
   for (const locale of LOCALES) {
     for (const [stage, state] of Object.entries(stages)) {
       const html = renderToStaticMarkup(createElement(omote.OmoteSite, {
         locale, onLocaleChange: noop,
-        omote: { sealed: true, searching: false, finished: false, lampOut: false, visits: 1, mark: '', seen: [], pass: noop, visitor: { name: '', from: '' }, ...state },
+        omote: { sealed: true, searching: false, nightmare: { state: 'before', tries: 0 }, lampOut: false, visits: 1, mark: '', seen: [], pass: noop, visitor: { name: '', from: '' }, ...state },
         scroll: {
           showBackToTop: false, isHeaderVisible: false, activeNavSection: '',
           scrollToSection: noop, handleLogoClick: noop, returnToTop: noop,
@@ -455,7 +487,11 @@ test('表版は 3 言語で描画でき、名前（答え）をどこにも出�
       assert.ok(html.includes('</button>'));
       assert.doesNotMatch(html, /sora/i, `${locale} / ${stage}`);
       // うさぎの左目の S は最初からある（O は 2 階層目で、下のテストが確かめる）。入力欄とほかの文字は、最後の問いに答えるまで出さない。
-      assert.equal(html.match(/omote-eye/g)?.length, 1);
+      // 悪夢の間だけは、うさぎごと別のものになっている。
+      assert.equal(html.match(/omote-eye/g)?.length ?? 0, stage === 'finished' ? 0 : 1);
+      assert.equal(html.includes('omote-crimson'), stage === 'finished');
+      // 連絡先のあとの長い余白は、悪夢が済むまで。
+      assert.equal(html.includes('h-[300svh]'), stage !== 'settled');
       if (!state.searching) assert.doesNotMatch(html, /<input/);
       // 明かりがある間は里版と同じ文言、割れて暗くなると、捜す側の文言になる。
       const dark = Boolean(state.lampOut);
@@ -628,6 +664,34 @@ test('明かりがある間は、下へ行くほど暗くなり、曲もおか�
   assert.ok(levels.at(-1).shadow > 0 && levels.at(-1).wow > 0 && levels.at(-1).rest < normal.rest);
   // 揺れと、止まりかける動きが重なっても、逆回転しない。
   assert.ok(levels.at(-1).rate * (1 - 0.72) - levels.at(-1).wow > 0);
+});
+
+test('曲は、訪問者の時計に合わせて 4 つに分かれ、どの時刻にも 1 曲ずつある', () => {
+  const parts = Array.from({ length: 24 }, (_, hour) => omote.dayPartAt(hour));
+  assert.deepEqual([4, 5, 10, 11, 16, 17, 21, 22].map(hour => parts[hour]), ['night', 'morning', 'morning', 'day', 'day', 'evening', 'evening', 'night']);
+  assert.deepEqual([...new Set(parts)].sort(), Object.keys(omote.DAY_TRACKS).sort());
+  for (const { from, to } of Object.values(omote.DAY_TRACKS)) assert.ok(from >= 1 && to - from > 40);
+});
+
+test('窓の外の天気は、気象の番号から選ばれ、どの天気にも言葉がある', () => {
+  const cases = [[0, 5, true, 'clear'], [1, 5, false, 'starry'], [3, 5, true, 'cloud'], [3, 40, true, 'wind'], [45, 0, true, 'fog'],
+    [53, 7, false, 'rain'], [82, 50, true, 'rain'], [75, 0, true, 'snow'], [86, 0, true, 'snow'], [95, 0, false, 'thunder']];
+  for (const [code, wind, day, sky] of cases) {
+    assert.equal(omote.skyOf(code, wind, day), sky);
+    for (const locale of LOCALES) assert.equal(omote.WEATHER_TALK[locale][sky].length, 2);
+  }
+  for (const locale of LOCALES) for (const kind of ['cold', 'hot']) assert.ok(omote.WEATHER_TALK[locale][kind](-3)[0].includes('-3'));
+});
+
+test('読みまちがいは、並びを動かさない別の言葉に替わり、ほかの単語の一部は替えない', () => {
+  for (const locale of LOCALES) for (const [word, wrong] of omote.MISREADINGS[locale]) {
+    assert.notEqual(word, wrong);
+    assert.ok(Math.abs(word.length - wrong.length) <= (locale === 'en' ? 1 : 0), word);
+    assert.ok(!/sora|そら|ソラ|空/i.test(wrong));
+  }
+  assert.equal(omote.misreadIn('这是我的作品。', omote.MISREADINGS.zh), '这是我的祭品。');
+  assert.equal(omote.misreadIn('The gameplay designer.', omote.MISREADINGS.en), undefined);
+  assert.equal(omote.misreadIn('A game for two.', omote.MISREADINGS.en), 'A grave for two.');
 });
 
 test('触れた項目の題名は、並びを変えずに塗られ、訪問者が押した調子は、聞き取れる速さで返ってくる', () => {

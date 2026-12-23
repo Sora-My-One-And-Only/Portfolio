@@ -23,6 +23,7 @@
  *   omote-restless.css     暗くなったあと、記事の一覧の REPORT の 1 文字が姿を変えるところ
  *   omote-prod.css         鍵のかかった項目を押し続けたときの、暗がりと目
  *   omote-omens.css        1 回だけ起きる異変と、うさぎの台詞が一瞬だけ化けるところ
+ *   omote-illusions.css    目の端を通る影
  *   omote-plea.css         最後の問いかけを断ったときに広がる、画面の汚れ
  */
 @import "tailwindcss";
@@ -53,5 +54,7 @@
 @import "./styles/omote-restless.css";
 @import "./styles/omote-prod.css";
 @import "./styles/omote-omens.css";
+@import "./styles/omote-illusions.css";
+@import "./styles/omote-nightmare.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,0 +1,31 @@
+/*
+ * 目の端を通る影（lib/illusions.ts の passBy）。はっきり見えると「絵が出た」とわかってしまうので、
+ * 端に少しだけかかる薄いにじみにして、目を向けるころには消えている。
+ */
+.omote-passer {
+  position: fixed;
+  z-index: 40;
+  bottom: -6vh;
+  width: 26vh;
+  height: 78vh;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(9px);
+  /* 頭と、肩から下。文字の色を使うと、暗い画面では、ほの白い影になる */
+  background:
+    radial-gradient(ellipse 27% 11% at 50% 13%, var(--c-ink) 78%, transparent 100%),
+    radial-gradient(ellipse 46% 44% at 50% 66%, var(--c-ink) 72%, transparent 100%);
+  animation: omote-pass 1.05s ease-in-out both;
+}
+.omote-passer[data-side='left'] {
+  left: -17vh;
+}
+.omote-passer[data-side='right'] {
+  right: -17vh;
+  --pass-way: -1;
+}
+@keyframes omote-pass {
+  0% { opacity: 0; transform: translateX(calc(var(--pass-way, 1) * -4vh)); }
+  45% { opacity: 0.2; transform: translateX(calc(var(--pass-way, 1) * 2vh)); }
+  100% { opacity: 0; transform: translateX(calc(var(--pass-way, 1) * -5vh)); }
+}

@@ -110,11 +110,6 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
       goTo(id);
     },
     handleLogoClick: () => goTo('top'),
-    /** 表版の最後の問いかけまで降りる */
-    scrollToEnding() {
-      const top = sectionTop('ending');
-      if (top !== null) animateScrollTo(top);
-    },
     returnToTop() {
       setActiveNavSection('');
       animateSpringScrollTo(0);

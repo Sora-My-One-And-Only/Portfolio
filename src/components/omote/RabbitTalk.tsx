@@ -4,6 +4,7 @@ import type { Locale } from '../../content/interface-copy';
 import type { useRabbitTalk } from '../../hooks/useRabbitTalk';
 import type { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import { useTypingSound } from '../../hooks/useTypingSound';
+import { NightmareRabbit } from './NightmareRabbit';
 import { OmoteRabbit } from './OmoteRabbit';
 import { Spoken } from './Spoken';
 import { VisitorInput } from './VisitorInput';
@@ -15,12 +16,14 @@ export const RabbitTalk: FC<{
   /** 会話の途中で話しかけてくる声。話している間だけ、枠の言葉と入れ替わる */
   voice: ReturnType<typeof useRabbitVoice>;
   rabbitRef: RefObject<HTMLDivElement | null>;
-  /** 本文が溶けている間だけ渡す。話し終えたら、答え直すボタンを出す */
+  /** 悪夢の間だけ渡す。うさぎが別のものになり、話し終えたら、答え直すボタンを出す */
   onAnswerAgain?: () => void;
+  /** 悪夢から抜け出そうとした回数 */
+  tries?: number;
   /** うさぎも枠も、いなくなっている（lib/vacancy.ts）。場所だけは残す */
   gone?: boolean;
   children?: ReactNode;
-}> = ({ locale, talk, voice, rabbitRef, onAnswerAgain, gone, children }) => {
+}> = ({ locale, talk, voice, rabbitRef, onAnswerAgain, tries = 0, gone, children }) => {
   const boxRef = useRef<HTMLButtonElement>(null);
   const speaking = Boolean(voice.open);
   const { text, shown, slips } = speaking ? voice : talk;
@@ -37,7 +40,7 @@ export const RabbitTalk: FC<{
   return (
     // 左目の S は、自分で visibility を切り替えているので、invisible だけでは S だけが残って、答えが丸見えになる。
     <div className={`omote-rabbit-talk ${gone ? 'invisible opacity-0' : ''}`} inert={gone} onPointerDownCapture={voice.hold} onKeyDownCapture={voice.hold}>
-      <OmoteRabbit rabbitRef={rabbitRef} />
+      {onAnswerAgain ? <NightmareRabbit rabbitRef={rabbitRef} tries={tries} /> : <OmoteRabbit rabbitRef={rabbitRef} />}
       <button ref={boxRef} type="button" className="omote-talk" data-voice={speaking}
         onClick={speaking ? voice.press : talk.advance} aria-disabled={!speaking && !talk.pressable}>
         <span className="sr-only" aria-live={repeating ? 'off' : 'polite'}>{text.replace(/█+/g, '—')}</span>

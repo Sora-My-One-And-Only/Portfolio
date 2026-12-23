@@ -1,0 +1,78 @@
+/*
+ * 最後の問いを断りきったあとの悪夢（lib/nightmare.ts）。
+ * 光に敏感な人の発作を防ぐため、赤は彩度を落とし、点滅させない。動くのは、ゆっくりした濃淡と、うさぎだけ。
+ */
+.omote-crimson {
+  position: fixed;
+  inset: 0;
+  /* しずく（58）も一緒に染める。故障（60）より下 */
+  z-index: 59;
+  pointer-events: none;
+  opacity: 0;
+  /* 文字の黒はそのまま、紙だけが染まる。真ん中は、うさぎと言葉が見えるだけ薄くする */
+  mix-blend-mode: multiply;
+  background: radial-gradient(ellipse 80% 78% at 50% 42%, #eaa694 0%, #d67665 36%, #8f2f27 66%, #2a0b0a 100%);
+  transition: opacity 0.9s ease-out;
+}
+/* 濃いところが、息をするように寄せたり引いたりする */
+.omote-crimson::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 80% at 50% 44%, transparent 48%, #3a100e 100%);
+  animation: omote-crimson-breath 7s ease-in-out infinite alternate;
+}
+@keyframes omote-crimson-breath {
+  from { opacity: 0.15; }
+  to { opacity: 0.7; }
+}
+
+.omote-nightmare {
+  position: relative;
+  /* いつものうさぎ（.omote-rabbit）と同じ、赤と青緑のにじみ */
+  filter: drop-shadow(-2px 0 0 color-mix(in srgb, var(--glitch-red) 70%, transparent)) drop-shadow(2px 0 0 color-mix(in srgb, var(--glitch-cyan) 55%, transparent));
+}
+.omote-nightmare > img {
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  transform-origin: 50% 88%;
+  animation: omote-nightmare-breath 5.2s ease-in-out infinite, omote-nightmare-slip 11s steps(1) infinite;
+}
+@keyframes omote-nightmare-breath {
+  0%, 100% { transform: none; }
+  38% { transform: scale(1.012, 1.03) rotate(-0.5deg); }
+  46% { transform: scale(1.012, 1.03) rotate(-0.5deg); }
+}
+/* 11 秒に 1 回だけ、いつものマークに戻りかけて、戻れない */
+.omote-nightmare > .omote-nightmare-mask {
+  position: absolute;
+  /* 絵の枠と、いつものマークの枠を重ねる */
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  opacity: 0;
+  animation: omote-nightmare-mask 11s steps(1) infinite;
+}
+@keyframes omote-nightmare-slip {
+  0%, 100% { opacity: 1; clip-path: none; }
+  70% { clip-path: inset(0 0 46% 0); }
+  71.4% { opacity: 0; }
+  73.4% { opacity: 1; clip-path: inset(38% 0 0 0); }
+  74.4% { opacity: 1; clip-path: none; }
+}
+@keyframes omote-nightmare-mask {
+  0%, 100% { opacity: 0; }
+  70% { opacity: 1; clip-path: inset(54% 0 0 0); }
+  71.4% { opacity: 1; clip-path: none; }
+  73.4% { opacity: 1; clip-path: inset(0 0 62% 0); }
+  74.4% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .omote-crimson::after,
+  .omote-nightmare > img,
+  .omote-nightmare > .omote-nightmare-mask {
+    animation: none;
+  }
+}

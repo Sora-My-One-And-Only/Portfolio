@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Locale } from '../content/interface-copy';
-import { MELTED } from '../content/omote/melted';
+import { NIGHTMARE } from '../content/omote/nightmare';
 import { RABBIT } from '../content/omote/rabbit';
 import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
 import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
@@ -42,8 +42,9 @@ interface TalkOptions {
   fresh?: Checkpoint | '';
   freshPoster?: boolean;
   mark?: Checkpoint | '';
-  /** 最後の問いに答えたか */
+  /** 最後の問いを断りきって、悪夢の中にいるか。tries は、抜け出そうとした回数（lib/nightmare.ts） */
   finished: boolean;
+  tries?: number;
   solved: boolean;
   visitor: Visitor;
   /** 台詞のこわれ具合（lib/broken-line.ts） */
@@ -71,7 +72,7 @@ function placeOf(event: PointerEvent, rabbit: Element | null): PointerPlace | nu
 
 /** うさぎとの会話。台本を進めながら、答え・急ぎすぎ・放置・マウスの動きにその場で反応する */
 export function useRabbitTalk(
-  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, solved, visitor, wear = 0, paused = false, onMeet }: TalkOptions,
+  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, onMeet }: TalkOptions,
   rabbitRef: React.RefObject<HTMLElement | null>,
 ) {
   const lines = TALK[locale];
@@ -80,7 +81,7 @@ export function useRabbitTalk(
   const [calm] = useState(() => typeof window !== 'undefined' && isCalm());
   const [answer, setAnswer] = useState<VisitorAnswer | ''>(readAnswer);
   // 最後の問いに答えたときや上へ戻ってきたときは、新しい話を最初から始める。
-  const scene = `${stage}:${returned}:${finished}`;
+  const scene = `${stage}:${returned}:${finished}:${tries}`;
   const [at, setAt] = useState<{ scene: string; index: number; interrupt: Interrupt | null; introducing: boolean; /** 繰り返す話の、何周目か */ round: number }>(
     { scene, index: 0, interrupt: null, introducing: !visitor.name, round: 0 });
   if (at.scene !== scene) setAt({ scene, index: 0, interrupt: null, introducing: !visitor.name, round: 0 });
@@ -89,13 +90,13 @@ export function useRabbitTalk(
 
   const beats = coverTalk(locale, {
     stage, hour, visits: stranger ? 1 : visits, absence, returned, seen, fresh, freshPoster,
-    mark: stranger ? '' : mark, finished, answer, visitor, introducing: at.introducing,
+    mark: stranger ? '' : mark, finished, tries, answer, visitor, introducing: at.introducing,
   });
   const index = Math.min(at.index, beats.length - 1);
   const beat = beats[index];
   const last = index === beats.length - 1;
   const { interrupt } = at;
-  /** 手がかりや、本文が溶けたあとの話を、押されなくても順に話し続けている間 */
+  /** 手がかりや、悪夢の話を、押されなくても順に話し続けている間 */
   const looping = Boolean(beat.loops) && !solved;
 
   function textNow() {
@@ -106,7 +107,7 @@ export function useRabbitTalk(
       case 'told': return toldReply(locale, interrupt.field, visitor);
       case 'pointer': return lines.pointer[interrupt.place];
       case 'wrong': return RABBIT[locale].wrong[interrupt.miss % RABBIT[locale].wrong.length];
-      case 'skipped': return finished && stage === 'home' ? MELTED[locale].skipped : lines.skipped[stage];
+      case 'skipped': return finished && stage === 'home' ? NIGHTMARE[locale].skipped : lines.skipped[stage];
       default: return lines[interrupt.kind];
     }
   }
@@ -234,7 +235,7 @@ export function useRabbitTalk(
       }
       interruptWith({ kind: 'reply', answer: next });
     },
-    /** 話が終わったか（とばしたときは、返事を書き終えるのを待たない。溶けたあとは、繰り返しに入ったら終わりとみなす） */
+    /** 話が終わったか（とばしたときは、返事を書き終えるのを待たない。悪夢の中では、繰り返しに入ったら終わりとみなす） */
     over: ended || (looping && stage === 'home') || interrupt?.kind === 'skipped',
     canSkip: !looping && !solved && !last,
     skip() {

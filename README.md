@@ -59,6 +59,8 @@ React・TypeScriptで画面を作り、Viteで静的サイトとしてビルド�
 
 サーバーなしで試す場合は `npm run preview:local` を実行し、`build/reader/index.html` をブラウザで開きます。読書位置・いいねの状態はブラウザに保存されます。集計の仕組みと任意の外部連携については[設定ガイド](docs/reader-setup.md)を参照してください。
 
+表版のうさぎが話す天気は、IP アドレスから調べたおおよその場所（[GeoJS](https://www.geojs.io/)）と、[Open-Meteo](https://open-meteo.com/) の気象データ（CC BY 4.0）を使います。場所は記録しません。Do Not Track を有効にしている人と、サーバーなしの版では調べません。
+
 ## 変更時の確認
 
 - `npm run lint` で TypeScript の型・未使用変数・引数を確認します。

@@ -46,11 +46,6 @@ export const saveUnsealed = (open: boolean) => write(UNSEALED, open ? '1' : '');
 export const readSearching = () => read(SEARCHING, true) === '1';
 export const saveSearching = (on: boolean) => write(SEARCHING, on ? '1' : '', true);
 
-const MELTED = 'omote-melted';
-// 最後の問いを断りきって本文が溶けたことは、読み込み直しても元に戻らないように、タブを閉じるまで覚える。
-export const readMelted = () => read(MELTED, true) === '1';
-export const saveMelted = (on: boolean) => write(MELTED, on ? '1' : '', true);
-
 const VISITS = 'omote-visits';
 const VISITING = 'omote-visiting';
 /** 何回目の訪問か。同じタブで読み込み直しただけなら数えない（この端末の中だけに保存し、どこにも送らない） */

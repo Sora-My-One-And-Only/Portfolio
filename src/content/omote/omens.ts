@@ -36,7 +36,7 @@ export const OMEN_WORDS: Record<Locale, {
  * 異変のあとの、うさぎの言葉。何も起きていないと言い張り、変わったのは訪問者の見え方だけだと思わせる。
  * [ ] や => の意味は lib/broken-line.ts。
  */
-export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps';
+export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread';
 export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
   // 鍵のかかった項目の題名が、はじめて塗られた
   stain: {
@@ -69,5 +69,11 @@ export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
     ja: ['止まっちゃだ=>……止まったね。疲れた？', '静かで、いいでしょ。[だれも歩いてないから|すぐうしろにいるから]。'],
     zh: ['不要停=>……你停下来了。累了吗？', '这里很安静吧。[没有人在走路|就在你后面]。'],
     en: ["Don't stop=>...You stopped. Are you tired?", 'It is quiet here, right? [No one is walking|Right behind you].'],
+  },
+  // 読みまちがえたかと思った言葉（misreadings.ts）が、元に戻ったあと
+  misread: {
+    ja: ['いま、同じところを、もう一度読んだ？', '……[疲れてるだけだよ|合ってたのに]。文字は、ひとつも動いてないよ。'],
+    zh: ['刚才那句，你是不是又看了一遍？', '……[你只是累了|你没有看错]。字一个都没有动过。'],
+    en: ['Did you just read that line twice?', '...[You are only tired|You read it right]. Not one letter has moved.'],
   },
 };
