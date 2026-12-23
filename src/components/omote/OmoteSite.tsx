@@ -11,9 +11,9 @@ import type { useSectionScroll } from '../../hooks/useSectionScroll';
 import { CHECKPOINTS, type Checkpoint, type SeenPoint } from '../../lib/omote';
 import { soundFX } from '../../lib/sound';
 import { NameInput } from './NameInput';
+import { OmoteAwaiting } from './OmoteAwaiting';
 import { OmoteEnding } from './OmoteEnding';
 import { OmotePage } from './OmotePage';
-import { OmoteRiddles } from './OmoteRiddles';
 import { RabbitTalk } from './RabbitTalk';
 import { SoundToggle } from './SoundToggle';
 
@@ -32,8 +32,8 @@ const OPEN_MS = 2600;
 /**
  * 表版：ところどころ伏せられているだけの、ふつうに見えるサイト。
  * うさぎは話しかけてくるが、謎解きがあることは最後の問いかけまで見せない（左目の S だけは、最初から紛れている）。
- * 「知りたい」と答えると、同じページのまま、見てきた文字がどこか違ってくる（omote.searching）。
- * それを読み取って、表紙のうさぎの名前を呼ぶと里版が開く。
+ * 「知りたい」と答えると、表紙へ戻り、うさぎが思い出の断片を繰り返し話す（omote.searching）。
+ * それを手がかりに 4 つの文字を見つけて、表紙のうさぎの名前を呼ぶと里版が開く。
  */
 export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   const { locale, omote, scroll } = props;
@@ -122,14 +122,18 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
             onSolve={() => { soundFX.playThemeSwitch(false); setSolved(true); }} />
         </RabbitTalk>
       }
-      ending={searching ? <OmoteRiddles locale={locale} onReturn={scroll.handleLogoClick} /> : (
+      ending={searching ? <OmoteAwaiting locale={locale} onReturn={scroll.handleLogoClick} /> : (
         // 上へ戻った人がもう一度下まで来たら、あらためて尋ねる。
         <OmoteEnding key={back.returned} locale={locale} name={omote.visitor.name}
           onAsk={() => { setCut({ returned: back.returned, y: window.scrollY }); omote.pass('ending'); }}
           onPressed={setRage}
           finished={melted}
           onFinish={omote.finish}
-          onAwake={omote.search} />
+          onAwake={() => {
+            omote.search();
+            // 手がかりは、表紙のうさぎが話す。
+            scroll.handleLogoClick();
+          }} />
       )}
       footer={searching && <button type="button" className="hover:text-[var(--c-accent)] transition-colors cursor-pointer" onClick={omote.reseal}>{t.giveUp}</button>}
       searching={searching}

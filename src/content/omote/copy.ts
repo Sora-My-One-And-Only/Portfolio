@@ -14,6 +14,8 @@ export interface OmoteCopy {
   proposal: string;
   /** 話が終わって、本文へ進めるようになったとき */
   scrollDown: string;
+  /** 名前を探している間の、ページの終わり */
+  awaiting: string;
   goInput: string;
   /** 明かりがある間の、鍵のかかった項目の札 */
   locked: string;
@@ -41,6 +43,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     openWork: '中を見てみる',
     proposal: '企画書は残っています',
     scrollDown: '下へスクロールできます',
+    awaiting: '上で、待ってるね。',
     goInput: 'うさぎのところへ戻る',
     locked: '非公開',
     askReal: 'あなたが見たものは、ほんとうに真実ですか？',
@@ -63,6 +66,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     openWork: '进去看看',
     proposal: '企划书还在',
     scrollDown: '可以向下翻了',
+    awaiting: '我在上面等你。',
     goInput: '回到兔子那里',
     locked: '未公开',
     askReal: '你看到的，真的是真实的吗？',
@@ -85,6 +89,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     openWork: 'Look inside',
     proposal: 'Proposal remains',
     scrollDown: 'You can scroll down now',
+    awaiting: 'I am waiting at the top.',
     goInput: 'Go back to the rabbit',
     locked: 'Not public',
     askReal: 'Is what you saw really the truth?',

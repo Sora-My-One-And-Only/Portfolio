@@ -2,7 +2,9 @@ import type { Locale } from '../interface-copy';
 import { ANSWERS, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../../lib/omote';
 import type { Visitor, VisitorField } from '../../lib/omote-visitor';
 import type { Absence } from '../../lib/visitor-traces';
+import { readMarks, type Mark } from '../../lib/marked-text';
 import { CHECKPOINT_TALK, resumeLine, returnLines } from './checkpoints';
+import { FRAGMENTS } from './fragments';
 import { META_TALK } from './meta';
 import { VISITOR_TALK } from './visitor';
 
@@ -18,6 +20,10 @@ export interface Beat {
   field?: VisitorField;
   /** マウスの動きに反応する。touch はマウスのない端末での台詞 */
   pointer?: { touch: string };
+  /** 話している途中で色を変える、手がかりの範囲 */
+  marks?: readonly Mark[];
+  /** 押されなくても先へ進み、最後まで話したら、この印の付いた最初の台詞へ戻る */
+  loops?: boolean;
 }
 
 export type TalkStage = 'home' | 'puzzle';
@@ -59,7 +65,7 @@ interface TalkLines {
   recall: ByAnswer;
   /** 最後の問いに答えて、上へ戻ってきた人へ */
   finished: string[];
-  /** 最後の問いのあと、名前を探してもらう話 */
+  /** 最後の問いのあと、名前を探してもらう話の出だし（このあと fragments.ts を繰り返す） */
   search: string[];
   pointer: Record<PointerPlace, string>;
   hasty: string;
@@ -119,9 +125,8 @@ export const TALK: Record<Locale, TalkLines> = {
     search: [
       '……「真実ではない」って、答えてくれたね。',
       'うん。ここには、足りないものがあるの。',
-      'わたしの名前。四文字。さっきあなたが見たところに、散らばってる。',
-      'いちばん下に、四つの言葉を置いてきた。意味がわかったら、さがしに行って。',
-      'そろったら、ここで呼んで。……わたしは、このページから出られないから。',
+      'わたしの名前。こわれて、散らばっちゃった。',
+      '覚えているのは、すこしだけ。……うまく話せなくても、怒らないでね。',
     ],
     pointer: {
       left: '……左に行った。見えてるよ。',
@@ -134,7 +139,7 @@ export const TALK: Record<Locale, TalkLines> = {
     waiting: '……押してくれないと、続きが話せないの。',
     skipped: {
       home: '聞きたくないなら、いいよ。……最後まで見てくれたら、それで。',
-      puzzle: '聞きたくないなら、いいよ。……名前の四文字だけ、見つけてくれたら。',
+      puzzle: '聞きたくないなら、いいよ。……名前だけ、見つけてくれたら。',
     },
   },
   zh: {
@@ -188,9 +193,8 @@ export const TALK: Record<Locale, TalkLines> = {
     search: [
       '……你回答了“不真实”，对吧。',
       '嗯。这里，其实少了一样东西。',
-      '是我的名字。四个字母，散落在你刚才看过的地方。',
-      '我在最下面留了四句话。看懂了，就回去找找看。',
-      '找齐了，就在这里叫我。……因为我离不开这个页面。',
+      '是我的名字。碎掉了，散得到处都是。',
+      '我只记得一点点。……说得不清楚，你别生气。',
     ],
     pointer: {
       left: '……往左边去了。我看得见哦。',
@@ -203,7 +207,7 @@ export const TALK: Record<Locale, TalkLines> = {
     waiting: '……你不点一下，我就没法继续说。',
     skipped: {
       home: '不想听也没关系。……你能看到最后就好。',
-      puzzle: '不想听也没关系。……只要帮我找到名字的四个字母就好。',
+      puzzle: '不想听也没关系。……只要帮我找到名字就好。',
     },
   },
   en: {
@@ -257,9 +261,8 @@ export const TALK: Record<Locale, TalkLines> = {
     search: [
       '...You said it was not the truth.',
       'Right. Something is missing here.',
-      'My name. Four letters, scattered over the places you just saw.',
-      'I left four lines at the very bottom. Once you understand them, go and look.',
-      "When you have them all, call me from here. ...I can't leave this page.",
+      'My name. It broke, and the pieces went everywhere.',
+      'I only remember a little. ...Don’t be angry if I can’t say it well.',
     ],
     pointer: {
       left: '...It went left. I can see it.',
@@ -272,7 +275,7 @@ export const TALK: Record<Locale, TalkLines> = {
     waiting: "...I can't go on unless you press.",
     skipped: {
       home: "It's fine if you don't want to listen. ...Just stay until the end.",
-      puzzle: "It's fine if you don't want to listen. ...Just find the four letters of my name.",
+      puzzle: "It's fine if you don't want to listen. ...Just find my name.",
     },
   },
 };
@@ -285,7 +288,12 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
-  if (stage === 'puzzle') return [name ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say);
+  if (stage === 'puzzle') {
+    return [
+      ...[name ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say),
+      ...FRAGMENTS[locale].map(line => ({ ...readMarks(line), loops: true })),
+    ];
+  }
   if (finished) return [name ? meta.finished(name) : lines.finished[0], ...lines.finished.slice(1)].map(say);
   if (returned > 0) {
     // 「最後まで見た？」と尋ねるのは、最後の問いを見たのに答えなかった人が、戻ってきたときの 1 回だけ。

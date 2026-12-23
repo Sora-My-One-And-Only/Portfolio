@@ -20,10 +20,10 @@
   inset: 0;
   display: grid;
   place-items: center;
-  animation: omote-under 2.2s linear both;
+  animation: omote-under var(--said-for) linear both;
 }
 .omote-ink[data-said] > * {
-  animation: omote-haunt-lid 2.2s linear both;
+  animation: omote-haunt-lid var(--said-for) linear both;
 }
 @keyframes omote-haunt-lid {
   0%, 5% { clip-path: inset(0); }
@@ -47,7 +47,7 @@
 .omote-lock[data-said]::after {
   left: 0;
   top: 0;
-  animation: omote-relabel 2.8s steps(1) both;
+  animation: omote-relabel var(--said-for) steps(1) both;
 }
 /* 行の右端の札は、長くなった分を左へ伸ばす */
 .omote-row .omote-lock[data-said]::after {

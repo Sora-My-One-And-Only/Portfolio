@@ -272,13 +272,13 @@ html:not(.dark) .omote-cover::before {
   height: 1.1rem;
 }
 
-/* ---- 見覚えのない文字：気づける程度に、ときどき色がにじむ ---- */
-.omote-odd {
-  animation: omote-odd 4.5s ease-in-out infinite;
+/* ---- 話の中の手がかり：書かれて少し経ってから、赤くにじむ ---- */
+.omote-mark {
+  color: var(--c-accent);
+  animation: omote-mark 1.3s ease-out 0.5s backwards;
 }
-@keyframes omote-odd {
-  0%, 70%, 100% { color: inherit; }
-  84% { color: var(--c-accent); }
+@keyframes omote-mark {
+  from { color: var(--c-ink); }
 }
 
 /* ---- 名前を呼んだあと：画面が裂けて、明るくなって開く（OmoteSite の OPEN_MS と合わせる） ---- */
@@ -299,7 +299,7 @@ html:not(.dark) .omote-cover::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .omote :is(.omote-rabbit, .omote-next, .omote-erase, .omote-odd),
+  .omote :is(.omote-rabbit, .omote-next, .omote-erase, .omote-mark),
   .omote :is(.omote-erase::before, .omote-screen::after, .omote-cover::before, .omote-talk) {
     animation: none;
   }

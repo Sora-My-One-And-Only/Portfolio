@@ -1,7 +1,7 @@
 import type { Locale } from '../interface-copy';
 import type { ChapterId } from '../../lib/omote';
 
-/** うさぎが話しかけてくる場所。章と、2 階層目の poster（尋ね人）、最後の問いかけの ending、4 つの謎を出したあとの riddles */
+/** うさぎが話しかけてくる場所。章と、2 階層目の poster（尋ね人）、最後の問いかけの ending、名前を探し始めたあとの、ページの終わりの riddles */
 export type WhisperPlace = ChapterId | 'poster' | 'ending' | 'riddles';
 
 /**

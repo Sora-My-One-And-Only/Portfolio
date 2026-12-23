@@ -1,20 +1,21 @@
-import type { FC } from 'react';
+import { useContext, type FC } from 'react';
 import { ArrowRight, Lock } from 'lucide-react';
 import { ANALYSIS_COPY } from '../../content/game-analysis';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
+import { LampContext } from '../../lib/lamp';
 import { LISTED_ARTICLES, OPEN_ARTICLES, listedArticle } from '../../lib/omote-sealed';
-import { Anomaly } from './Anomaly';
 import { InkedText } from './Mosaic';
 import { OmoteChapter } from './OmoteChapter';
+import { RestlessWord } from './RestlessWord';
 import type { ChapterProps } from './types';
 
 const ARTICLES = Array.from({ length: LISTED_ARTICLES }, (_, index) => listedArticle(index));
-const ODD_ROW = OPEN_ARTICLES;
 
-/** 第 3 章：先頭の記事は全文、残りは題名をところどころ黒塗りにして、鍵をかける。並んだ REPORT のうち 1 つだけ、謎解きの間に R が鏡文字に入れ替わる */
+/** 第 3 章：先頭の記事は全文、残りは題名をところどころ黒塗りにして、鍵をかける。名前を探している人の明かりが割れると、REPORT の R だけが、ときどき裏返ったり逆さになったりする */
 export const OmoteAnalysis: FC<ChapterProps> = ({ locale, onOpen, onSealed, puzzle }) => {
   const a = ANALYSIS_COPY[locale];
   const { locked: status } = useSurfaceWords(locale);
+  const dark = useContext(LampContext) === 'out';
 
   return (
     <OmoteChapter id="analysis" locale={locale} chapter={a.chapter} title={a.title}>
@@ -26,9 +27,7 @@ export const OmoteAnalysis: FC<ChapterProps> = ({ locale, onOpen, onSealed, puzz
               onClick={open ? () => onOpen({ kind: 'article', index: idx }) : onSealed}
               className={`group py-5 flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 sm:gap-8 ${open ? 'cursor-pointer' : 'omote-row'}`}>
               <span className="font-mono text-xl sm:text-3xl tracking-[0.06em] flex shrink-0 w-full sm:w-auto">
-                {puzzle && idx === ODD_ROW
-                  ? <Anomaly><span className="inline-block -scale-x-100">R</span></Anomaly>
-                  : 'R'}EPORT
+                {puzzle && dark ? <RestlessWord restless="R" row={idx}>REPORT</RestlessWord> : 'REPORT'}
                 <span className="ml-3 text-[var(--c-ink-3)]">0{idx + 1}</span>
               </span>
               <span className="flex-1 min-w-0">

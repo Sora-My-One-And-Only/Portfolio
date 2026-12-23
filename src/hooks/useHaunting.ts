@@ -28,7 +28,7 @@ export function useHaunting(rootRef: RefObject<HTMLElement | null>, active: bool
         });
         if (items.length) {
           stop();
-          ({ id: last, stop } = haunt(items[Math.floor(Math.random() * items.length)], HAUNT_WORDS[locale], last));
+          ({ id: last, stop } = haunt(items[Math.floor(Math.random() * items.length)], HAUNT_WORDS[locale], !often, last));
         }
         wait();
       }, low + Math.random() * (high - low));

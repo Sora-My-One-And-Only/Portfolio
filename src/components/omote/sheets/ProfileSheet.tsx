@@ -22,14 +22,8 @@ import { TwoSides, type Stays } from './TwoSides';
 /** 趣味から制作への影響を聞く問い。設計の考えを答えるほかの問いとは違い、ところどころ塗る */
 const HOBBY_QUESTIONS = 8;
 
-/** 自己紹介と、「尋ね人」を見せておく長さ（秒）。明かりがある間は、見間違いかと思うくらいの短さで、まれにのぞかせる */
-const INTRO: Stays = {
-  lit: { first: [7, 11], own: [40, 70], other: [1.8, 2.6] },
-  uneasy: { first: [4, 6], own: [7, 11], other: [3, 5] },
-  out: { own: [12, 20], other: [10, 15] },
-};
-/** ほかのタブ。割れるまでは、いつもの文章だけにする */
-const TABS: Stays = { lit: null, uneasy: null, out: INTRO.out };
+/** 自己紹介と、「尋ね人」を見せておく長さ（秒）。明かりがある間は、いつもの文章だけにし、割れたあとは「尋ね人」のほうを長く見せる */
+const STAYS: Stays = { lit: null, uneasy: null, out: { own: [10, 16], other: [18, 28] } };
 
 /** これだけ開いていたら、読んだとみなす */
 const READ_MS = 5000;
@@ -50,10 +44,13 @@ const MissingPanel: FC<{ locale: Locale }> = ({ locale }) => {
   const { witness } = VISITOR_TALK[locale];
   // 開いている途中では変えない。
   const [again] = useState(noticeRead);
+  const dark = useContext(LampContext) === 'out';
   useEffect(() => {
+    // 明かりがある間は、「尋ね人」は出てこない。
+    if (!dark) return;
     const timer = window.setTimeout(() => { noticeRead = true; }, READ_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [dark]);
   /** 「尋ね人」のときだけ見える行 */
   const lost = (key: string, label: string, value: string) => ({ key, label, value, missing: false, className: 'omote-only-other' });
   return (
@@ -91,7 +88,7 @@ export const ProfileSheet: FC<{
     <>
       <DriftingLetters />
       {/* 割れた瞬間、暗闇が明けると「尋ね人」になっている */}
-      <TwoSides words={profileOtherWords(locale)} page={topic} startOther={intro && dark} stays={intro ? INTRO : TABS}
+      <TwoSides words={profileOtherWords(locale)} page={topic} startOther={intro && dark} stays={STAYS}
         onOther={() => { if (intro) { setNoticed(true); onNotice?.(); } }}>
         <SubPageFrame backLabel={backLabel} onBack={onBack} tag="CHAPTER 01 // PROFILE" title={PROFILE_COPY[locale].detailHeading}>
           <ProfileTabs locale={locale} topic={topic} shut="playlog" onSelect={(next) => { setTopic(next); onTopic?.(next); }}>

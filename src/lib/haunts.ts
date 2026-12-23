@@ -9,7 +9,7 @@ type Stop = () => void;
 interface Haunt {
   /** この変化が起きる所。無ければ、この項目では起こさない */
   spots: (item: HTMLElement) => HTMLElement[];
-  start: (spot: HTMLElement, words: Words) => Stop;
+  start: (spot: HTMLElement, words: Words, brief: boolean) => Stop;
 }
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
@@ -24,6 +24,7 @@ function show(spot: HTMLElement, text: string, ms: number): Stop {
   };
   const timer = window.setTimeout(stop, ms);
   spot.dataset.said = text;
+  spot.style.setProperty('--said-for', `${ms}ms`);
   return stop;
 }
 
@@ -52,13 +53,16 @@ function sag(spot: HTMLElement, depth: number): Stop {
   };
 }
 
-/** 黒塗りの下（または札）に、words のどれかを見せる。黒塗りからはみ出す言葉は選ばない */
-export function say(spot: HTMLElement, words: readonly string[]): Stop {
-  if (spot.matches('.omote-lock')) return show(spot, pick(words), 2800);
+/** 明かりがある間は、言葉がすり替わるのを、見間違いかと思うくらい一瞬にする */
+const GLIMPSE_MS = 420;
+
+/** 黒塗りの下（または札）に、words のどれかを見せる。黒塗りからはみ出す言葉は選ばない。brief なら一瞬だけ */
+export function say(spot: HTMLElement, words: readonly string[], brief = false): Stop {
+  if (spot.matches('.omote-lock')) return show(spot, pick(words), brief ? GLIMPSE_MS : 2800);
   const size = parseFloat(getComputedStyle(spot).fontSize);
   const width = (text: string) => [...text].reduce((sum, letter) => sum + (letter > '\u2e80' ? 1 : 0.52), 0) * size;
   const fitting = words.filter(text => width(text) <= spot.offsetWidth);
-  return show(spot, pick(fitting.length ? fitting.slice(-4) : words.slice(0, 1)), 2200);
+  return show(spot, pick(fitting.length ? fitting.slice(-4) : words.slice(0, 1)), brief ? GLIMPSE_MS : 2200);
 }
 
 const play = (spot: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions): Stop => {
@@ -70,12 +74,12 @@ export const HAUNTS = {
   /** 黒塗りがまぶたのように開いて、下に書いてある言葉が見える */
   word: {
     spots: item => all(item, '.omote-ink'),
-    start: (spot, { under }) => say(spot, under),
+    start: (spot, { under }, brief) => say(spot, under, brief),
   },
   /** 黒塗りが溶けて垂れる */
   drip: { spots: item => all(item, '.omote-ink'), start: spot => sag(spot, 4.6) },
   /** 札の言葉が変わる */
-  lock: { spots: item => all(item, '.omote-lock'), start: (spot, { lock }) => say(spot, lock) },
+  lock: { spots: item => all(item, '.omote-lock'), start: (spot, { lock }, brief) => say(spot, lock, brief) },
   /** 絵の中のものが、暗くなりながら近づいてきて、急に元へ戻る */
   near: {
     spots: item => all(item, 'img'),
@@ -109,12 +113,12 @@ export const HAUNTS = {
 
 export type HauntId = keyof typeof HAUNTS;
 
-/** item で起こせる変化から 1 つ選んで起こす。直前と同じ変化（last）は続けない */
-export function haunt(item: HTMLElement, words: Words, last?: HauntId) {
+/** item で起こせる変化から 1 つ選んで起こす。直前と同じ変化（last）は続けない。brief なら、言葉は一瞬だけすり替わる */
+export function haunt(item: HTMLElement, words: Words, brief: boolean, last?: HauntId) {
   const ready = (Object.keys(HAUNTS) as HauntId[])
     .filter(id => id !== last)
     .map(id => ({ id, spots: HAUNTS[id].spots(item) }))
     .filter(({ spots }) => spots.length);
   const { id, spots } = pick(ready);
-  return { id, stop: HAUNTS[id].start(pick(spots), words) };
+  return { id, stop: HAUNTS[id].start(pick(spots), words, brief) };
 }

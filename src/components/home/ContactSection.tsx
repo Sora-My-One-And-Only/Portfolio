@@ -12,11 +12,10 @@ import { EASE_OUT_EXPO } from '../../lib/motion';
  */
 export const ContactSection: FC<{
   locale: Locale;
-  /** 章番号の行、見出し、前置き（表版で差し替える） */
-  chapter?: ReactNode;
+  /** 見出しと前置き（表版で差し替える） */
   title?: ReactNode;
   lead?: ReactNode;
-}> = ({ locale, chapter, title, lead }) => {
+}> = ({ locale, title, lead }) => {
   const t = CONTACT_COPY[locale];
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -62,7 +61,7 @@ export const ContactSection: FC<{
           className="mb-12 pb-8 rule-bottom max-w-3xl"
         >
           <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
-            {chapter ?? t.chapter}
+            {t.chapter}
           </div>
           <h2 className="font-editorial text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">{title ?? t.title}</h2>
           <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed">{lead ?? t.lead}</p>

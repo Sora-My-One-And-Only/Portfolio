@@ -11,8 +11,6 @@ const RETRY_MS = 4000;
 export interface Stay {
   own: readonly [number, number];
   other: readonly [number, number];
-  /** 開いてから、最初に入れ替わるまで。なければ、長く読まない人にも起きるように、いつもより早める */
-  first?: readonly [number, number];
 }
 
 /**
@@ -47,8 +45,8 @@ export function useOtherSide(page: string, startOther: boolean, stay: Stay | nul
     const rest = ([low, high]: readonly [number, number], share = 1) => {
       after((low + Math.random() * (high - low)) * 1000 * share, turn);
     };
-    if (stay.first) rest(stay.first);
-    else rest(now ? stay.other : stay.own, 0.6);
+    // 長く読まない人にも起きるように、最初だけ、いつもより早める。
+    rest(now ? stay.other : stay.own, 0.6);
     return () => window.clearTimeout(timer);
   }, [page, startOther, stay]);
 

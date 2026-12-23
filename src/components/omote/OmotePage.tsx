@@ -24,6 +24,7 @@ import { OmoteAnalysis } from './OmoteAnalysis';
 import { OmoteContact } from './OmoteContact';
 import type { OmoteSiteProps } from './OmoteSite';
 import { OmoteWorks } from './OmoteWorks';
+import { OtherHand } from './OtherHand';
 import { RabbitVoice } from './RabbitVoice';
 import { SecondCursor } from './SecondCursor';
 import { Dread } from './sheets/Dread';
@@ -71,7 +72,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   const sheet = useOmoteSheet();
   const reading = !locked && !solved && !melted && !sheet.view;
   useHaunting(pageRef, reading, locale, lampOut);
-  useDisarray(pageRef, reading && lampOut);
+  useDisarray(pageRef, reading, lampOut);
   useProdding(pageRef, !locked && !solved && !melted, locale);
   useCardKnocks(pageRef, !solved && !melted && lampOut);
   const onOpen = (view: OmoteView) => {
@@ -84,10 +85,12 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   useChapterDwell(reading, WHISPER_MS,
     place => voice.whisper(place === 'ending' && searching ? 'riddles' : place), String(searching));
 
+  /** 表紙で手がかりを話している間は、ほかの話を割り込ませない */
+  const chatty = !locked && !solved && !melting && !(searching && !scroll.isHeaderVisible);
   const { soundState } = useSoundSettings();
-  useVisitorHabits({ active: !locked && !solved && !melting, voice, locale, lampOut, sound: soundState.bgmEnabled, searching });
+  useVisitorHabits({ active: chatty, voice, locale, lampOut, sound: soundState.bgmEnabled, searching });
 
-  const { onCursorGone } = useRabbitSenses({ active: !locked && !solved && !melting, voice, locale, view: sheet.view, lampOut });
+  const { onCursorGone } = useRabbitSenses({ active: chatty, voice, locale, view: sheet.view, lampOut });
 
   const chapter = {
     locale, onOpen, puzzle: searching,
@@ -134,7 +137,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
             <OmoteAbout {...chapter} />
             <OmoteWorks {...chapter} />
             <OmoteAnalysis {...chapter} />
-            <OmoteContact locale={locale} puzzle={searching} />
+            <OmoteContact locale={locale} />
             <section id="ending" className="py-20 lg:py-28 px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
           </div>
         </main>
@@ -154,6 +157,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         {/* 表紙では、飛び出させずに会話の枠の中で話す（RabbitTalk） */}
         {scroll.isHeaderVisible && <RabbitVoice voice={voice} />}
         <SecondCursor active={!solved && lampOut} onGone={onCursorGone} />
+        <OtherHand active={reading && searching && lampOut} />
         <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} onBreak={onLampBreak} />
         <div className="omote-screen" aria-hidden="true" />
       </div>

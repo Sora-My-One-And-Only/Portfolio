@@ -41,7 +41,8 @@ function load() {
         export * from './src/lib/lamp';
         export * from './src/hooks/useHeartbeat';
         export * from './src/lib/visitor-habits';
-        export * from './src/content/omote/riddles';
+        export * from './src/content/omote/fragments';
+        export * from './src/lib/pen';
         export * from './src/lib/omote-visitor';
         export * from './src/lib/typing';
         export * from './src/lib/omote-whispers';
@@ -142,13 +143,42 @@ test('本文から戻ったときの話は、見た所で変わり、最後の�
   }
 });
 
-test('最後の問いに答える前は、うさぎが謎解きのことを話さない', () => {
+test('うさぎは、答える前は謎解きのことを話さず、答えたあとも、探すものが文字だとは明かさない', () => {
   const spoiler = /四文字|四个字母|four letters|手がかり|线索|clue/i;
   for (const locale of LOCALES) {
     for (const scene of [{}, { visits: 2 }, { returned: 1 }, { finished: true }]) assert.doesNotMatch(talkOf(locale, scene), spoiler);
     assert.doesNotMatch(omote.TALK[locale].skipped.home, spoiler);
-    assert.match(talkOf(locale, { stage: 'puzzle' }), spoiler);
+    assert.doesNotMatch(talkOf(locale, { stage: 'puzzle' }) + omote.TALK[locale].skipped.puzzle, spoiler);
   }
+});
+
+test('手がかりは、繰り返す話の途中で色が変わり、ページの名前も、探すものが文字だとも明かさない', () => {
+  const plain = /ゲーム分析|プロフィール|連絡先|表紙|文字|个人档案|游戏分析|联系方式|封面|字母|profile|analysis|contact|cover|letter|upside|sora|そら|ソラ/i;
+  for (const locale of LOCALES) {
+    const beats = beatsOf(locale, { stage: 'puzzle' });
+    const loop = beats.filter(beat => beat.loops);
+    assert.equal(loop.length, omote.FRAGMENTS[locale].length);
+    assert.equal(loop.length, omote.FRAGMENTS.ja.length);
+    // 出だしは 1 度だけで、そのあとは最後まで全部、繰り返す話になる。
+    assert.ok(beats.length > loop.length && beats.slice(-loop.length).every(beat => beat.loops));
+    assert.doesNotMatch(loop.map(beat => beat.say).join(''), plain);
+    assert.ok(loop.flatMap(beat => beat.marks).length >= omote.SIGNS.length);
+    for (const { say, marks } of loop) {
+      assert.doesNotMatch(say, /[【】]/);
+      for (const [from, to] of marks) assert.ok(from < to && to <= [...say].length, say);
+    }
+  }
+});
+
+test('手で書く A は、1 画ずつ順に書き終わる', () => {
+  assert.deepEqual(omote.penAt(0).drawn, [0, 0, 0]);
+  let before = [0, 0, 0];
+  for (let at = 0; !omote.penAt(at).done; at += 100) {
+    const { drawn } = omote.penAt(at);
+    drawn.forEach((share, i) => assert.ok(share >= before[i] && (!share || i === 0 || drawn[i - 1] === 1)));
+    before = drawn;
+  }
+  assert.deepEqual(omote.penAt(Infinity).drawn, [1, 1, 1]);
 });
 
 test('章で話しかけてくる内容は、聞いていない組から選び、名前の要る組は名乗った人にだけ話す', () => {
@@ -279,8 +309,7 @@ test('最後の問いを断ると、決まった回数だけ違う言葉で問�
       assert.ok(quiet.trim() && !quiet.includes('{name}') && !/^(さん|[。、,])/.test(quiet), quiet);
       assert.equal(omote.callByName(line, 'Ta$&naka').includes('Ta$&naka'), line.includes('{name}'));
     }
-    assert.equal(omote.RIDDLES[locale].lines.length, omote.SIGNS.length);
-    assert.doesNotMatch(JSON.stringify([omote.PLEA[locale], omote.RIDDLES[locale]]), /sora|そら|ソラ/i);
+    assert.doesNotMatch(JSON.stringify(omote.PLEA[locale]), /sora|そら|ソラ/i);
   }
 });
 
@@ -301,14 +330,13 @@ test('表版は 3 言語で描画でき、名前（答え）をどこにも出�
       assert.doesNotMatch(html, /sora/i, `${locale} / ${stage}`);
       // うさぎの左目の S は最初からある（O は 2 階層目で、下のテストが確かめる）。入力欄とほかの文字は、最後の問いに答えるまで出さない。
       assert.equal(html.match(/omote-eye/g)?.length, 1);
-      const odd = html.match(/omote-odd/g)?.length ?? 0;
-      assert.equal(odd, state.searching ? omote.SIGNS.length - 2 : 0, `${locale} / ${stage}`);
       if (!state.searching) assert.doesNotMatch(html, /<input/);
       // 明かりがある間は里版と同じ文言、割れて暗くなると、捜す側の文言になる。
       const dark = Boolean(state.lampOut);
       const { cards } = omote.PROFILE_WORDS[locale];
       assert.equal(html.includes(`>${cards.skills.title}<`), dark);
       assert.equal(html.includes(omote.OMOTE_COPY[locale].sealed), dark);
+      assert.equal(html.includes('omote-restless'), dark);
       assert.equal(html.includes(`>${omote.PROFILE_COPY[locale].cards.skills.title}<`), !dark);
       // 断りきった人の本文は溶ける。答え直すまで、最後の問いも選択肢も出さない。
       if (stage === 'finished') assert.ok(!html.includes(omote.OMOTE_COPY[locale].askReal));
