@@ -64,8 +64,8 @@ test('プレイリストの曲名・ファイル・音量補正がそろって�
 });
 
 test('表版で鳴らす録音は、public/audio/omote/ にすべてあり、使っていないものは置かない', () => {
-  const code = ['audio/ghost-girl', 'audio/oddities', 'audio/day-music', 'lamp'].map(name => readFileSync(`src/lib/${name}.ts`, 'utf8')).join();
-  const used = [...new Set(code.match(/(?<=')(?:daylight|(?:ghost-girl|floor-creak|bulb-break|lamp-flicker)-\d\d)(?=')/g))].sort();
+  const code = ['audio/ghost-girl', 'audio/oddities', 'audio/day-music', 'audio/nightmare-music', 'lamp'].map(name => readFileSync(`src/lib/${name}.ts`, 'utf8')).join();
+  const used = [...new Set(code.match(/(?<=')(?:daylight|nightmare|(?:ghost-girl|floor-creak|bulb-break|lamp-flicker)-\d\d)(?=')/g))].sort();
   assert.deepEqual(readdirSync('public/audio/omote').sort(), used.map(name => `${name}.mp3`));
 });
 

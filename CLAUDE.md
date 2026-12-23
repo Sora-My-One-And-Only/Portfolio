@@ -56,9 +56,10 @@ scripts/          データ取得・生成のスクリプト（npm run の各コ
 - **見ていない所の並びの乱れ** → 乱れ方は `lib/disarray.ts`、起こす所と戻すきっかけは `hooks/useDisarray.ts`。各章の「前置き」と「本文の並び」（`#章 > div > *`）が対象
 - **最後の問いを断るたびの、ボタンのいたずら** → 鍵がかかる・消える・隣と入れ替わる順番は `lib/button-tricks.ts` の `TRICKS`（断った回数ごとに 1 つ）、進め方と連打の見分けは `hooks/useButtonTricks.ts`、ボタンは `omote/EndingChoices`、見た目は `styles/omote-plea.css`。動いている間のクリックと、連打の途中で隣（すなおな答え）を押したクリックは、答えにしない
 - **断るたびの、箱を叩く音と泣き声** → 断った回数ごとの中身は `lib/pounding.ts` の `POUNDINGS`（数は `PLEA_LIMIT` と同じ）、鳴らすのは `hooks/usePounding.ts`。はじめは間を空けて叩き、だんだん休まなくなり、途中から泣き声が混ざり、最後は叩く音だけが止む
-- **連絡先と最後の問いの間** → 3 画面分の何もない余白を置く（`OmotePage`）。ここには何も足さない
-- **溶けたあとの、うさぎの話** → `content/omote/melted.ts`（出だしは押して進み、そのあとは押されなくても話し続ける。追い問いと同じく、礼や甘えは言わない）
-- **最後の問いを断りきったあと** → 画面が一度こわれ、真っ暗な間にふつうの画面へ戻す（`OmoteEnding` の `onSnap`）。しばらくして、訪問者から見えないページのいちばん上から順に溶け、見ている画面とヘッダーは最後に溶ける（始まる時刻は `lib/melt.ts` の `meltFrom`、進め方は `hooks/useMelting.ts`）。その間、画面にはしずくが落ちて張り付き、だんだん増えて黒くなる（動きは `lib/drips.ts`、描き方は `lib/drip-shader.ts`、音は `lib/audio/drip-sounds.ts`）。読み込み直しても戻らない。溶かす範囲には `data-melts` を付ける。溶けている間は、うさぎの飛び出す声と「トップへ戻る」も出さない。「もう一度答える」は表紙のうさぎの所に出し、押すと元に戻る
+- **連絡先と最後の問いの間** → 3 画面分の何もない余白を置く（`OmotePage`。悪夢が済んだ人には置かない）。ここには何も足さない
+- **断りきった人だけが見る悪夢** → お礼を言われたあと、上へ戻るほど画面が赤くなり（`omote/Crimson`）、曲が近づき（`lib/audio/nightmare-music.ts`、`nightmare.mp3` は Gemini の Lyria で作った）、表紙のうさぎが別のものになる（`omote/NightmareRabbit`、絵は GPT で描いた 2 枚で、いつものマークと同じ黒 1 色の切り抜きにする。見た目は `styles/omote-nightmare.css`）。台詞は `content/omote/nightmare.ts`（礼や甘えは言わない）。読み込み直しても「もう一度答える」を押しても続き、合わせて `ENDURES` 回目で、何もなかったように終わる（`lib/nightmare.ts`。端末に覚えておき、二度と起こさない）。赤は彩度を落とし、点滅させない
+- **悪夢が済んだあとの、最後の問い** → 問い詰めずに 1 回だけ尋ね、断られたらお礼を言って終わる。溶けない。連絡先のあとの長い余白も置かない（`OmoteEnding` と `OmotePage` の `settled`）
+- **最後の問いを断りきったあと** → 画面が一度こわれ、真っ暗な間にふつうの画面へ戻す（`OmoteEnding` の `onSnap`）。しばらくして、訪問者から見えないページのいちばん上から順に溶け、見ている画面とヘッダーは最後に溶ける（始まる時刻は `lib/melt.ts` の `meltFrom`、進め方は `hooks/useMelting.ts`）。その間、画面にはしずくが落ちて張り付き、だんだん増えて黒くなる（動きは `lib/drips.ts`、描き方は `lib/drip-shader.ts`、音は `lib/audio/drip-sounds.ts`）。溶かす範囲には `data-melts` を付ける。溶けている間は、うさぎの飛び出す声と「トップへ戻る」も出さない。「もう一度答える」は表紙のうさぎの所に出す
 - **表版のもう 1 本のマウス** → `omote/SecondCursor`、見た目は `styles/omote-cursor.css`。タブの題名とアイコンの変化は `hooks/useTabWatch.ts`
 - **2 階層目の文章の入れ替わり** → いつもの文章（里版と同じ）と「もうひとつの文章」が、明かりが割れたあとだけ、長い間隔で入れ替わる（長さは `sheets/TwoSides` の `Stays`）。言葉は `content/omote/otherside/`、間隔は `hooks/useOtherSide.ts`、見た目は `styles/omote-sides.css`。画面の部品では文章を `common/Say` で出し、同じ id の言葉を otherside に足す（氏名・学校・担当・連絡先などの値は入れ替えない）。公開する作品や記事を増やしたら、その分も書く
 - **尋ね人の写真** → `omote/sheets/NoticePhoto` と `styles/omote-photo.css`（2 枚を重ね、文章と一緒に入れ替わる）

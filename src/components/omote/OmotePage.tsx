@@ -25,6 +25,7 @@ import { readVisitor } from '../../lib/omote-visitor';
 import { BackToTopButton } from '../layout/BackToTopButton';
 import { SiteHeader } from '../layout/SiteHeader';
 import { GlitchNavLabel } from './GlitchTitle';
+import { Crimson } from './Crimson';
 import { Drips } from './Drips';
 import { Dusk } from './Dusk';
 import { ExtraWork } from './ExtraWork';
@@ -70,19 +71,23 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   solved?: boolean;
   /** 表紙のほかを、全部溶かして消す */
   melted?: boolean;
+  /** 悪夢（lib/nightmare.ts）が済んで、もう起きない */
+  settled: boolean;
+  /** 断りきったときのスクロール位置 */
+  fellAt: number;
   /** 最後の問いを断りきって、画面が一瞬こわれた回数 */
   snaps: number;
   /** 最後の問いかけに答えて、名前を探している間か */
   searching: boolean;
   /** 表紙からいなくなったうさぎが、本文の側にいるか */
   wandering: boolean;
-}> = ({ locale, onLocaleChange, scroll, voice, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, locked = false, solved = false, melted = false, snaps, searching, wandering }) => {
+}> = ({ locale, onLocaleChange, scroll, voice, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, locked = false, solved = false, melted = false, settled, fellAt, snaps, searching, wandering }) => {
   const t = OMOTE_COPY[locale];
   const rabbit = RABBIT[locale];
   const denied = useRef(0);
   const pageRef = useRef<HTMLDivElement>(null);
   const gone = useMelting(pageRef, melted);
-  /** 溶けている最中。手前に重なるものは、そこだけ溶けずに浮いて見えるので出さず、うさぎも黙らせる */
+  /** 溶けている最中。手前に重なるものは、そこだけ溶けずに浮いて見えるので出さない */
   const melting = melted && !gone;
 
   const sheet = useOmoteSheet();
@@ -103,7 +108,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
     place => voice.whisper(place === 'ending' && searching ? 'riddles' : place), String(searching));
 
   /** 表紙で手がかりを話している間は、ほかの話を割り込ませない */
-  const chatty = !locked && !solved && !melting && !(searching && !scroll.isHeaderVisible);
+  const chatty = !locked && !solved && !melted && !(searching && !scroll.isHeaderVisible);
   const { soundState } = useSoundSettings();
   useVisitorHabits({ active: chatty, voice, locale, lampOut, sound: soundState.bgmEnabled, searching });
 
@@ -164,8 +169,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
             <OmoteWorks {...chapter} extra={extra.here && !melted && <ExtraWork locale={locale} name={name} onGone={() => { extra.clear(); deny('extra'); }} />} />
             <OmoteAnalysis {...chapter} />
             <OmoteContact locale={locale} />
-            {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる */}
-            <div className="h-[300svh]" />
+            {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる。悪夢が済んだ人には、もう要らない */}
+            {!settled && <div className="h-[300svh]" />}
             <section id="ending" className="py-20 lg:py-28 px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
           </div>
         </main>
@@ -188,8 +193,9 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         <PeekingRabbit active={wandering && reading} onGone={() => deny('peek')} />
         <SecondCursor active={!solved && lampOut} onGone={onCursorGone} />
         <OtherHand active={reading && searching && lampOut} />
-        <Dusk active={!lampOut && !solved} gloom={melting ? 'calm' : melted ? 'melted' : searching ? 'searching' : 'plain'} />
+        <Dusk active={!lampOut && !solved} gloom={melted ? 'calm' : searching ? 'searching' : 'plain'} />
         <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} onBreak={onLampBreak} />
+        <Crimson active={melted} from={fellAt} />
         <Drips pouring={melting} wet={melted} />
         <div className="omote-screen" aria-hidden="true" />
       </div>

@@ -53,5 +53,6 @@
 @import "./styles/omote-restless.css";
 @import "./styles/omote-prod.css";
 @import "./styles/omote-omens.css";
+@import "./styles/omote-nightmare.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

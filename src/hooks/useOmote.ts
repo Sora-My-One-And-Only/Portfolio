@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import {
-  clearMark, currentVisit, readMark, readMelted, readSearching, readUnsealed,
-  saveMark, saveMelted, saveSearching, saveUnsealed, saveVisit,
+  clearMark, currentVisit, readMark, readSearching, readUnsealed,
+  saveMark, saveSearching, saveUnsealed, saveVisit,
   type SeenPoint,
 } from '../lib/omote';
 import { signGuestbook } from '../lib/guestbook';
+import { readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
 import { readVisitor, saveVisitor, type Visitor } from '../lib/omote-visitor';
 import { readAbsence, saveLastVisit } from '../lib/visitor-traces';
 import { soundFX } from '../lib/sound';
@@ -24,8 +25,12 @@ export function useOmote(startsAtTop: boolean) {
   const [visits] = useState(currentVisit);
   /** 前に来てから、どれだけ経ったか */
   const [absence] = useState(() => readAbsence());
-  /** 最後の問いかけまで見て、答えたか */
-  const [finished, setFinished] = useState(readMelted);
+  /** 最後の問いを断りきった人の悪夢。作品や記事への直接リンクで来ただけなら、抜け出そうとした回数に数えない */
+  const [nightmare, setNightmare] = useState(() => (sealed ? wakeUp() : readNightmare()));
+  const dream = (next: Nightmare) => {
+    saveNightmare(next);
+    setNightmare(next);
+  };
   /** ページを開いたときに残っていた記録と、開いてから見た所 */
   const [mark, setMark] = useState(readMark);
   const [seen, setSeen] = useState<SeenPoint[]>([]);
@@ -51,28 +56,25 @@ export function useOmote(startsAtTop: boolean) {
   }, [sealed, visits]);
 
   return {
-    sealed, searching: sealed && searching, finished, lampOut, visits, absence, mark, seen, pass, visitor,
+    sealed, searching: sealed && searching, nightmare, lampOut, visits, absence, mark, seen, pass, visitor,
     meet(next: Visitor) {
       saveVisitor(next);
       setVisitor(next);
       void signGuestbook(next);
     },
     /** 最後の問いかけに答えて、そのまま帰る */
-    finish() {
+    leave: () => saveMark('answered'),
+    /** 最後の問いを断りきった。ここから悪夢が始まる */
+    fallAsleep() {
       saveMark('answered');
-      saveMelted(true);
-      setFinished(true);
+      dream({ state: 'during', tries: 0 });
     },
-    /** 帰ろうとした人が、やっぱり答え直す */
-    again() {
-      saveMelted(false);
-      setFinished(false);
-    },
+    /** 悪夢の中で、答え直そうとする */
+    struggle: () => dream(struggle(nightmare)),
     /** 最後の問いかけに「知りたい」と答えた。同じページのまま、名前を探し始める */
     search() {
       saveMark('answered');
       saveSearching(true);
-      setFinished(true);
       setSearching(true);
     },
     breakLamp: () => setLampOut(true),
@@ -82,16 +84,14 @@ export function useOmote(startsAtTop: boolean) {
       setSealed(false);
       window.scrollTo(0, 0);
     },
-    /** 表版の最初の姿に戻す */
+    /** 表版の最初の姿に戻す。済んだ悪夢だけは、済んだままにする */
     reseal() {
       saveUnsealed(false);
       saveSearching(false);
-      saveMelted(false);
       clearMark();
       setMark('');
       setSeen([]);
       setSearching(false);
-      setFinished(false);
       setLampOut(false);
       setSealed(true);
       window.scrollTo(0, 0);
