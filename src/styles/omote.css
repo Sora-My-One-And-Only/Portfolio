@@ -128,7 +128,6 @@ html:not(.dark) .omote-cover::before {
 }
 /* 会話の途中で話しかけてきた言葉。元の言葉と入れ替わる瞬間に、枠ごと一度ずれる */
 .omote-talk[data-voice='true'] {
-  box-shadow: inset 3px 0 0 var(--c-accent);
   cursor: pointer;
   animation: omote-cut-in 0.3s steps(1);
 }

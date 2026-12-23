@@ -5,8 +5,9 @@ import type { Absence } from '../../lib/visitor-traces';
 import { readMarks, type Mark } from '../../lib/marked-text';
 import { CHECKPOINT_TALK, resumeLine, returnLines } from './checkpoints';
 import { FRAGMENTS } from './fragments';
+import { MELTED } from './melted';
 import { META_TALK } from './meta';
-import { VISITOR_TALK } from './visitor';
+import { VISITOR_TALK, callByName } from './visitor';
 
 /** うさぎの台詞 1 つ分。クリックで次へ進む */
 export interface Beat {
@@ -63,8 +64,6 @@ interface TalkLines {
   again: (visits: number, time: string, remembered: Beat) => Beat[];
   /** 前に選んだ答えを覚えていて、次の訪問で持ち出す */
   recall: ByAnswer;
-  /** 最後の問いに答えて、上へ戻ってきた人へ */
-  finished: string[];
   /** 最後の問いのあと、名前を探してもらう話の出だし（このあと fragments.ts を繰り返す） */
   search: string[];
   pointer: Record<PointerPlace, string>;
@@ -117,11 +116,6 @@ export const TALK: Record<Locale, TalkLines> = {
       lost: 'この前は、迷子だって言ってたね。……今日も？',
       who: 'この前、わたしがだれか聞いてくれたね。……答え、まだ見つからないの。',
     },
-    finished: [
-      '最後まで見てくれて、ありがとう。',
-      '……下にあったものは、みんな溶けちゃった。',
-      '戻してほしかったら、もう一度、わたしに答えて。',
-    ],
     search: [
       '……「真実ではない」って、答えてくれたね。',
       'うん。ここには、足りないものがあるの。',
@@ -185,11 +179,6 @@ export const TALK: Record<Locale, TalkLines> = {
       lost: '上次你说迷路了。……今天也是吗？',
       who: '上次你问过我是谁。……答案，还没有找到。',
     },
-    finished: [
-      '谢谢你，看到了最后。',
-      '……下面的东西，全都化掉了。',
-      '想让它们回来的话，就重新回答我。',
-    ],
     search: [
       '……你回答了“不真实”，对吧。',
       '嗯。这里，其实少了一样东西。',
@@ -253,11 +242,6 @@ export const TALK: Record<Locale, TalkLines> = {
       lost: 'Last time you said you were lost. ...Today as well?',
       who: 'Last time you asked who I am. ...I still have no answer.',
     },
-    finished: [
-      'Thank you for staying until the end.',
-      '...Everything below has melted away.',
-      'If you want it back, answer me again.',
-    ],
     search: [
       '...You said it was not the truth.',
       'Right. Something is missing here.',
@@ -294,7 +278,10 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
       ...FRAGMENTS[locale].map(line => ({ ...readMarks(line), loops: true })),
     ];
   }
-  if (finished) return [name ? meta.finished(name) : lines.finished[0], ...lines.finished.slice(1)].map(say);
+  if (finished) {
+    const { opening, idle } = MELTED[locale];
+    return [...opening.map(line => say(callByName(line, name))), ...idle.map(line => ({ say: line, loops: true }))];
+  }
   if (returned > 0) {
     // 「最後まで見た？」と尋ねるのは、最後の問いを見たのに答えなかった人が、戻ってきたときの 1 回だけ。
     if (fresh === 'ending') return [{ say: CHECKPOINT_TALK[locale].didYouFinish, ask: ['seen', 'notYet'] }];
