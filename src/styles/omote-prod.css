@@ -7,6 +7,10 @@
   inherits: true;
   initial-value: 0;
 }
+/* 押しすぎて、いなくなった項目。場所は空けたまま残し、並びを動かさない */
+[data-vanished] {
+  visibility: hidden !important;
+}
 [data-prodded] {
   position: relative;
   transition: --prod 0.45s ease-out;

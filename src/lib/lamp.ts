@@ -7,14 +7,15 @@ import { createContext } from 'react';
 export type LampMood = 'lit' | 'uneasy' | 'out';
 export const LampContext = createContext<LampMood>('lit');
 
-/** ページの奥へ進んだときの、暗くなり方と曲のおかしくなり方の段階。plain：ふだん / searching：名前を探している / calm：最後の問いを断りきったあと（画面を染めるのは omote/Crimson に任せる） */
-export type Gloom = 'plain' | 'searching' | 'calm';
+/** ページの奥へ進んだときの、暗くなり方と曲のおかしくなり方の段階。plain：ふだん / searching：名前を探している / calm：最後の問いを断りきったあと（画面を染めるのは omote/Crimson に任せる） / dark：電球が割れたあと（曲だけに使う） */
+export type Gloom = 'plain' | 'searching' | 'calm' | 'dark';
 /**
  * depth（0 = いちばん上、1 = いちばん下）での、暗さと曲のおかしさ（0〜1）。
- * ふだんは、いちばん上では明るくふつうの曲にし、下でも文字を読める余裕を残す。
+ * ふだんは、いちばん上では明るくふつうの曲にし、下りるとすぐに暗くなり始めるが、下でも文字を読める余裕を残す。
+ * 連絡先より下の、真っ暗になる所は lib/abyss.ts。
  */
 export const gloomAt = (gloom: Gloom, depth: number) =>
-  gloom === 'calm' ? 0.08 : gloom === 'searching' ? 0.3 + 0.7 * depth : 0.8 * depth;
+  gloom === 'calm' ? 0.08 : gloom === 'dark' ? 0.55 + 0.3 * depth : gloom === 'searching' ? 0.3 + 0.7 * depth : 0.9 * (1 - (1 - depth) ** 1.6);
 
 /** 暗くなっている間（秒）。[消えた時刻, 点いた時刻] */
 type Dip = readonly [number, number];
@@ -45,6 +46,8 @@ export const BLACK_MS = 1800;
 export const WAKE_MS = 9000;
 /** 割れてから、背景の O が浮かび始めるまで（秒）。目が慣れて、ページの形が見え始めるころにする */
 export const EMERGE_AFTER = (BLACK_MS + WAKE_MS * 0.45) / 1000;
+/** 割れてから、次の曲が聞こえ始めるまで（ミリ秒）。しばらくは、静けさだけにする */
+export const DARK_MUSIC_AFTER_MS = BLACK_MS + WAKE_MS * 0.6;
 export const BULB_BREAK = 'bulb-break-02';
 export const LAMP_SOUNDS = [...Object.values(FLICKERS).map(({ sound }) => sound), LAST_FLICKER.sound, BULB_BREAK];
 
@@ -124,8 +127,10 @@ interface Rhythm {
   level: number;
 }
 
-/** near は、自己紹介の 2 階層目にいる間の、割れるまでの進み具合（0〜1）。ほかの場所では undefined */
-export function rhythmOf(searching: boolean, near?: number): Rhythm {
+/** sinking は、連絡先より下の、真っ暗になっていく所を下りている間。near は、自己紹介の 2 階層目にいる間の、割れるまでの進み具合（0〜1）。ほかの場所では undefined */
+export function rhythmOf(searching: boolean, near?: number, sinking = false): Rhythm {
+  // 下りている数秒の間に何度か起きるよう、間を詰める。明滅どうしの間は、光に敏感な人のために 1.5 秒より縮めない。
+  if (sinking) return { kinds: ['double', 'loose', 'starter'], rest: [1500, 3200], depth: 0.4, level: 0.22 };
   if (!searching) return { kinds: ['double', 'loose'], rest: [90_000, 180_000], depth: 0.18, level: 0.2 };
   if (near === undefined) return { kinds: ['double', 'loose', 'starter'], rest: [28_000, 55_000], depth: 0.24, level: 0.28 };
   // 割れるのが近いほど、間を詰めて、もう少し暗くする。

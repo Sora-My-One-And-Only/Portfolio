@@ -1,6 +1,6 @@
 import { atCover } from '../omote';
 import { createBag } from '../shuffle';
-import { DAY_TRACKS, dayPartAt, type DayTrack } from './day-tracks';
+import { DAY_TRACKS, dayPartAt, type DayPart, type DayTrack } from './day-tracks';
 import { loadSample } from './samples';
 
 const FADE_IN = 1.6;
@@ -15,6 +15,13 @@ const SHADOW_FROM = 0.4;
 export const SLIP_FROM = 0.3;
 /** つまずくまでの間（秒）。浅い所と、いちばん深い所 */
 const SLIP_REST = [26, 10] as const;
+
+/** この深さから上を「おかしい曲」と数える。こもり方と音の高さで、はっきりわかる所 */
+export const STRANGE_FROM = 0.25;
+/** おかしい曲を、合わせてこの長さ（ミリ秒）聴いたら、ふつうの曲に戻す */
+export const HEALS_AFTER_MS = 90_000;
+/** ふつうの曲へ戻っていく速さの目安（秒） */
+const HEAL = 5;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -93,10 +100,13 @@ export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTr
 const SHADOW_PITCH = 0.955;
 
 /**
- * 表版の、明かりがある間だけ流れる静かな曲。play に渡す数が大きいほど、その場でおかしくしていく。
+ * 表版で流れる静かな曲。play に渡す数が大きいほど、その場でおかしくしていく。
  * 表紙では、音の高さや響きは変えても、つまずかせはしない（うさぎの話の邪魔になるため）。
  */
 export class DayMusic {
+  /** part を渡すと、時計に関係なくその時間帯の曲にする。fadeIn は、鳴り始めの速さの目安（秒） */
+  constructor(private readonly part?: DayPart, private readonly fadeIn = FADE_IN) {}
+
   private ctx?: AudioContext;
   private deck?: ReturnType<typeof buildDay>;
   private loading = false;
@@ -107,8 +117,20 @@ export class DayMusic {
   /** 曲のどこを鳴らしているか。速さが変わるたびに、そこまでの分を足す */
   private head = { at: 0, position: 0, rate: 1 };
 
+  /** おかしくなった曲が、いま実際に聞こえているか */
+  get strayed() {
+    return this.on && Boolean(this.deck) && this.ctx?.state === 'running' && this.strange >= STRANGE_FROM;
+  }
+
+  /** 気づかないくらいゆっくり、ふつうの曲へ戻す */
+  heal() {
+    this.strange = 0;
+    this.settle(HEAL);
+  }
+
   play(strange: number) {
     const waking = !this.on;
+    const same = !waking && clamp(strange) === this.strange;
     this.on = true;
     this.strange = clamp(strange);
     // 最初の操作までは、ブラウザが音を出させてくれない。
@@ -117,8 +139,9 @@ export class DayMusic {
       const ctx = this.ctx ??= new AudioContext();
       window.clearTimeout(this.sleepTimer);
       if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
-      if (this.deck) this.settle(waking ? FADE_IN : FOLLOW);
-      else void this.load(ctx);
+      // 戻っていく途中（heal）で同じ値を渡されても、急がせない。
+      if (this.deck && !same) this.settle(waking ? this.fadeIn : FOLLOW);
+      if (!this.deck) void this.load(ctx);
     } catch {
       // 音が出せない環境でも、ページの操作は続ける。
     }
@@ -129,12 +152,12 @@ export class DayMusic {
     this.loading = true;
     try {
       // 訪問者の時計で選ぶ。聴いている途中で時間帯が変わっても、曲は替えない。
-      const track = DAY_TRACKS[dayPartAt(new Date().getHours())];
+      const track = DAY_TRACKS[this.part ?? dayPartAt(new Date().getHours())];
       const buffer = await loadSample(ctx, track.name);
       if (this.ctx !== ctx) return;
       this.deck = buildDay(ctx, buffer, track);
       this.head = { at: ctx.currentTime, position: track.from, rate: 1 };
-      if (this.on) this.settle(FADE_IN);
+      if (this.on) this.settle(this.fadeIn);
       this.plan();
     } catch {
       // 読み込めなければ、曲なしで続ける。次の操作で、もう一度試す。

@@ -3,10 +3,10 @@ import { useOtherHand } from '../../hooks/useOtherHand';
 import { ARROW_PATH } from '../../lib/cursor-shape';
 import { PEN_BOX, STROKES, strokePath } from '../../lib/pen';
 
-/** 連絡先の章で手を止めていると出てくる、だれかのマウスと、その書いた文字。動かし方は hooks/useOtherHand.ts、見た目は styles/omote-cursor.css */
-export const OtherHand: FC<{ active: boolean }> = ({ active }) => {
+/** 「メールを送る」を何度も押すと出てくる、だれかのマウスと、その書いた文字。動かし方は hooks/useOtherHand.ts、見た目は styles/omote-cursor.css */
+export const OtherHand: FC<{ active: boolean; /** 代わりに書くことになった回数 */ offers: number; onOffer: () => void }> = ({ active, offers, onOffer }) => {
   const board = useRef<HTMLDivElement>(null);
-  useOtherHand(board, active);
+  useOtherHand(board, active, offers, onOffer);
   return (
     <div ref={board} className="other-hand" aria-hidden="true" style={{ aspectRatio: `${PEN_BOX.width} / ${PEN_BOX.height}` }}>
       <svg viewBox={`0 0 ${PEN_BOX.width} ${PEN_BOX.height}`} className="w-full h-full overflow-visible">

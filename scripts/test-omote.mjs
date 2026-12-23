@@ -15,6 +15,8 @@ function load() {
       contents: `
         export * from './src/lib/omote';
         export * from './src/content/omote/talk';
+        export { RABBIT } from './src/content/omote/rabbit';
+        export * from './src/lib/miscall';
         export * from './src/content/omote/haunts';
         export * from './src/content/omote/otherside';
         export * from './src/content/omote/otherside/profile';
@@ -53,6 +55,12 @@ function load() {
         export { GAME_ANALYSES } from './src/content/game-analysis';
         export * from './src/lib/audio/day-music';
         export * from './src/lib/audio/day-tracks';
+        export { humLevels } from './src/lib/audio/omote-hum';
+        export { WARNING } from './src/content/omote/warning';
+        export * from './src/components/omote/OmoteEntrance';
+        export * from './src/lib/ghostwriter';
+        export { USED_BUTTONS, WRITING_OFFER } from './src/content/omote/contact-words';
+        export * from './src/lib/abyss';
         export { skyOf } from './src/lib/visitor-weather';
         export * from './src/content/omote/weather';
         export * from './src/content/omote/misreadings';
@@ -172,13 +180,14 @@ test('うさぎは、答える前は謎解きのことを話さず、答えた�
 });
 
 test('悪夢のうさぎは、出だしを話してから、元に戻す方法を先頭に話し続け、抜け出そうとするたびに出だしが変わる', () => {
+  assert.deepEqual(LOCALES.map(locale => omote.OMOTE_COPY[locale].closeEyes), ['目を閉じる', '闭上眼睛', 'Close your eyes']);
   for (const locale of LOCALES) {
     const scenes = Array.from({ length: omote.ENDURES }, (_, tries) => beatsOf(locale, { finished: true, tries }));
     assert.equal(new Set(scenes.map(beats => beats[0].say)).size, omote.ENDURES);
     for (const beats of scenes) {
       const from = beats.findIndex(beat => beat.loops);
       assert.ok(from > 0 && beats.length - from >= 6 && beats.slice(from).every(beat => beat.loops));
-      assert.match(beats[from].say, /もう一度答えて|重新回答|answer again/);
+      assert.match(beats[from].say, /目を閉じて|闭上眼睛|close your eyes/);
       assert.doesNotMatch(JSON.stringify(beats), /\{name\}|sora|そら|ソラ/i);
     }
   }
@@ -208,10 +217,20 @@ test('悪夢は、読み込み直しても答え直しても続き、決まっ�
 test('手がかりは、繰り返す話の途中で色が変わり、ページの名前も、探すものが文字だとも明かさない', () => {
   const plain = /ゲーム分析|プロフィール|連絡先|表紙|文字|个人档案|游戏分析|联系方式|封面|字母|profile|analysis|contact|cover|letter|upside|sora|そら|ソラ/i;
   for (const locale of LOCALES) {
-    const beats = beatsOf(locale, { stage: 'puzzle' });
+    // はじめは、ふるえる・暗くなる・手が動くといった見つけ方を言わず、場所だけを話す。呼び間違えると、その間に見つけ方が入る。
+    const places = beatsOf(locale, { stage: 'puzzle' }).filter(beat => beat.loops).map(beat => beat.say);
+    assert.doesNotMatch(places.join(''), /ふるえ|暗く|手が|逆さ|发抖|天黑|自己动|倒过来|shake|dark|my hand|hang by/i);
+    // はじめの 1 周の終わりは、言いかけたまま切れる。間違えたあとは、もう起こさない。
+    assert.deepEqual(beatsOf(locale, { stage: 'puzzle' }).map((beat, i, all) => Boolean(beat.breaks) === (i === all.length - 1)).filter(ok => !ok), []);
+    assert.ok(beatsOf(locale, { stage: 'puzzle', missed: true }).every(beat => !beat.breaks));
+    const missed = beatsOf(locale, { stage: 'puzzle', missed: true }).map(beat => beat.say);
+    assert.ok(places.slice(0, -1).every(line => missed.includes(line)));
+    assert.ok(missed.length >= places.length + omote.SIGNS.length);
+  }
+  for (const [locale, missed] of LOCALES.flatMap(id => [[id, false], [id, true]])) {
+    const beats = beatsOf(locale, { stage: 'puzzle', missed });
     const loop = beats.filter(beat => beat.loops);
-    assert.equal(loop.length, omote.FRAGMENTS[locale].length);
-    assert.equal(loop.length, omote.FRAGMENTS.ja.length);
+    assert.equal(loop.length, omote.fragmentsOf('ja', missed).length);
     // 出だしは 1 度だけで、そのあとは最後まで全部、繰り返す話になる。
     assert.ok(beats.length > loop.length && beats.slice(-loop.length).every(beat => beat.loops));
     assert.doesNotMatch(loop.map(beat => beat.say).join(''), plain);
@@ -223,6 +242,21 @@ test('手がかりは、繰り返す話の途中で色が変わり、ページ�
   }
 });
 
+test('続けて呼び間違えるほど、返事が変わり、まわりが汚れていく', () => {
+  assert.equal(omote.MISCALL_STAGES.length, omote.MISCALLS + 1);
+  const decays = omote.MISCALL_STAGES.map(stage => stage.decay);
+  assert.ok(decays.every((decay, i) => !i || decay >= decays[i - 1]) && decays[0] === 0);
+  // 1〜2 回の間違いは、ふつうの謎解きのままにする。
+  assert.equal(decays[2], 0);
+  for (const locale of LOCALES) {
+    const { wrong, forgot } = omote.RABBIT[locale];
+    assert.equal(wrong.length, omote.MISCALLS);
+    assert.equal(new Set(wrong).size, wrong.length);
+    assert.doesNotMatch([...wrong, forgot].join(''), /sora|そら|ソラ|空/i);
+  }
+  assert.ok(omote.BEHIND_AT < omote.BEHIND_MS);
+});
+
 test('手で書く A は、1 画ずつ順に書き終わる', () => {
   assert.deepEqual(omote.penAt(0).drawn, [0, 0, 0]);
   let before = [0, 0, 0];
@@ -232,6 +266,11 @@ test('手で書く A は、1 画ずつ順に書き終わる', () => {
     before = drawn;
   }
   assert.deepEqual(omote.penAt(Infinity).drawn, [1, 1, 1]);
+});
+
+test('代わりに書く A は、うさぎの申し出と笑い声のあとに、書き始める', () => {
+  assert.ok(omote.OFFER_MS < omote.LAUGH_MS && omote.LAUGH_MS < omote.WRITE_MS && omote.OFFERS_AT > 1);
+  for (const locale of LOCALES) assert.doesNotMatch(omote.WRITING_OFFER[locale].join(''), /sora|そら|ソラ/i);
 });
 
 test('章で話しかけてくる内容は、聞いていない組から選び、名前の要る組は名乗った人にだけ話す', () => {
@@ -267,8 +306,15 @@ test('言いかけた言葉は、同じ部分まで消してから書き直す',
 test('タブの題名とリンクのプレビューに、名前（答え）を出さない', () => {
   const html = readFileSync('index.html', 'utf8');
   const shown = html.match(/<title>.*<\/title>|<meta (?:name|property)="(?:description|og:|twitter:).*>/g);
-  assert.equal(shown.length, 6);
-  assert.doesNotMatch(shown.join('\n'), /sora/i);
+  // 題名・説明・画像がそろっていないと、アプリが本文（うさぎの台詞や伏せ字）から拾ってしまう。
+  for (const key of ['name="description"', 'og:title', 'og:description', 'og:site_name', 'og:url', 'og:image"', 'twitter:title', 'twitter:description', 'twitter:image']) {
+    assert.ok(shown.some(tag => tag.includes(key)), key);
+  }
+  // 公開先のアドレスそのものに入っている分は、隠しようがない。
+  assert.doesNotMatch(shown.join('\n').replaceAll('https://sora-my-one-and-only.github.io/', ''), /sora/i);
+  const intro = html.match(/<body[^>]*>[\s\S]*?<p class="sr-only">(.+?)<\/p>\s*<div id="root">/)[1];
+  assert.ok(shown.some(tag => tag.includes(intro)));
+  readFileSync('public/brand/share.jpg');
 });
 
 test('心臓は、知るほど速く大きくなり、問い詰められるとさらに速まる', () => {
@@ -486,7 +532,10 @@ test('表版は 3 言語で描画でき、名前（答え）をどこにも出�
       }));
       assert.ok(html.includes('</button>'));
       assert.doesNotMatch(html, /sora/i, `${locale} / ${stage}`);
-      // うさぎの左目の S は最初からある（O は 2 階層目で、下のテストが確かめる）。入力欄とほかの文字は、最後の問いに答えるまで出さない。
+      // 開いたばかりの間は、画面の膜も故障も出さない。
+      assert.equal(html.includes('data-fresh="true"'), stage === 'plain' || stage === 'settled');
+      assert.equal(html.includes('omote-abyss'), false);
+      // うさぎの左目の S は、描いてはあるが、故障するまで見えない（O は 2 階層目で、下のテストが確かめる）。入力欄とほかの文字は、最後の問いに答えるまで出さない。
       // 悪夢の間だけは、うさぎごと別のものになっている。
       assert.equal(html.match(/omote-eye/g)?.length ?? 0, stage === 'finished' ? 0 : 1);
       assert.equal(html.includes('omote-crimson'), stage === 'finished');
@@ -498,7 +547,8 @@ test('表版は 3 言語で描画でき、名前（答え）をどこにも出�
       const { cards } = omote.PROFILE_WORDS[locale];
       assert.equal(html.includes(`>${cards.skills.title}<`), dark);
       assert.equal(html.includes(omote.OMOTE_COPY[locale].sealed), dark);
-      assert.equal(html.includes('omote-restless'), dark);
+      // R は、はじめから、ごくたまに姿を変え、暗くなると何度も変わる。
+      assert.equal(html.match(new RegExp(`data-rare="${!dark}"`, 'g'))?.length, omote.LISTED_ARTICLES);
       assert.equal(html.includes(`>${omote.PROFILE_COPY[locale].cards.skills.title}<`), !dark);
       // 鍵のかかった項目は、触れるまではふつうに読めて、割れたあとは塗られている。
       const { title, id } = omote.GAME_ANALYSES[omote.OPEN_ARTICLES];
@@ -655,6 +705,10 @@ test('明かりがある間は、下へ行くほど暗くなり、曲もおか�
     const values = depths.map(depth => omote.gloomAt(gloom, depth));
     assert.ok(values.every((value, i) => value <= 1 && (!i || value > values[i - 1])));
   }
+  // 割れたあとの曲は、いちばん上でも、ふつうには戻らない。いつもの曲よりおかしいが、聞こえなくなるほどこもらせない。
+  assert.ok(omote.gloomAt('dark', 0) > omote.gloomAt('searching', 0) && omote.gloomAt('dark', 1) < 1);
+  assert.ok(omote.dayLevels(omote.gloomAt('dark', 1)).cutoff > 800);
+  assert.ok(omote.DARK_MUSIC_AFTER_MS > omote.BLACK_MS && omote.DARK_MUSIC_AFTER_MS < omote.BLACK_MS + omote.WAKE_MS);
   assert.equal(omote.gloomAt('plain', 0), 0);
   assert.ok(omote.gloomAt('searching', 0) > 0 && omote.gloomAt('plain', 1) < 1);
   const normal = omote.dayLevels(0);
@@ -664,6 +718,45 @@ test('明かりがある間は、下へ行くほど暗くなり、曲もおか�
   assert.ok(levels.at(-1).shadow > 0 && levels.at(-1).wow > 0 && levels.at(-1).rest < normal.rest);
   // 揺れと、止まりかける動きが重なっても、逆回転しない。
   assert.ok(levels.at(-1).rate * (1 - 0.72) - levels.at(-1).wow > 0);
+});
+
+test('連絡先のあとの余白を下りるほど暗くなり、最後の箱が見える前に真っ暗になる', () => {
+  assert.equal(omote.darknessAt(4), 0);
+  const levels = [3.2, 2.6, 2, 1.4].map(omote.darknessAt);
+  assert.ok(levels.every((level, i) => level > 0 && level < 1 && (!i || level > levels[i - 1])));
+  assert.equal(omote.darknessAt(1), 1);
+  assert.equal(omote.darknessAt(-2), 1);
+  // 本文では息にほとんど気づかず、真っ暗へ向かう所だけ、電球が続けて調子を崩す。
+  assert.ok(omote.breathAt(0, 0) === 0 && omote.breathAt(0.6, 0) < 0.08 && omote.breathAt(0.8, 0.5) > 0.2);
+  assert.deepEqual([0, 0.5, 1].map(omote.isSinking), [false, true, false]);
+  const { rest, depth } = omote.rhythmOf(false, undefined, true);
+  assert.ok(rest[0] >= 1200 && rest[1] < 5000 && depth <= 0.4);
+});
+
+test('低い音は、下へ行くほど、ゆっくり大きくなる', () => {
+  const outputs = [0, 0.25, 0.5, 0.75, 1].map(depth => omote.humLevels(depth).output);
+  assert.ok(outputs.every((level, i) => !i || level > outputs[i - 1]));
+  assert.ok(outputs[2] < outputs[4] / 2 && outputs[4] <= 0.2);
+});
+
+test('使ったあとに変わる言葉は、公開している記事と連絡先のボタンの、3 言語ぶんがそろう', () => {
+  for (const locale of LOCALES) {
+    const words = Array.from({ length: omote.OPEN_ARTICLES }, (_, i) => omote.OTHER_ARTICLES[omote.listedArticle(i).id].title[locale]);
+    for (const text of [...words, ...Object.values(omote.USED_BUTTONS[locale])]) {
+      assert.ok(text.trim());
+      assert.doesNotMatch(text, /sora|そら|ソラ/i);
+    }
+  }
+});
+
+test('はじめは注意書きだけを出し、名前（答え）もうさぎも見せない', () => {
+  for (const locale of LOCALES) {
+    const { lines, enter } = omote.WARNING[locale];
+    assert.equal(lines.length, omote.WARNING.ja.lines.length);
+    const html = renderToStaticMarkup(createElement(omote.OmoteEntrance, { locale }));
+    assert.ok(html.includes(`>${enter}</button>`) && lines.every(line => html.includes(line)));
+    assert.doesNotMatch(html, /omote-rabbit|sora|そら|ソラ/i);
+  }
 });
 
 test('曲は、訪問者の時計に合わせて 4 つに分かれ、どの時刻にも 1 曲ずつある', () => {

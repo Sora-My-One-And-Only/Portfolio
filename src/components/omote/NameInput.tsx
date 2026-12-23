@@ -11,7 +11,9 @@ export const NameInput: FC<{
   solved: boolean;
   onSolve: () => void;
   onWrong: () => void;
-}> = ({ t, solved, onSolve, onWrong }) => {
+  /** 空いているマスを × で縫う（続けて呼び間違えたとき。lib/miscall.ts） */
+  sewn?: boolean;
+}> = ({ t, solved, onSolve, onWrong, sewn }) => {
   const [value, setValue] = useState('');
   const [misses, setMisses] = useState(0);
   const composing = useRef(false);
@@ -41,9 +43,9 @@ export const NameInput: FC<{
 
   return (
     <form onSubmit={submit} className="flex flex-col items-center gap-4">
-      <div key={misses} className={`omote-name ${misses ? 'is-wrong' : ''}`} data-solved={solved}>
+      <div key={misses} className={`omote-name ${misses ? 'is-wrong' : ''}`} data-solved={solved} data-sewn={sewn && !letters.length}>
         {Array.from({ length: PASSWORD_LENGTH }, (_, i) => (
-          <span key={i} aria-hidden="true" data-filled={Boolean(letters[i])}>{letters[i] ?? ''}</span>
+          <span key={i} aria-hidden="true" data-filled={Boolean(letters[i])}>{letters[i] ?? (sewn && !letters.length ? '×' : '')}</span>
         ))}
         <input
           value={value}

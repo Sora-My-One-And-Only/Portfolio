@@ -4,7 +4,8 @@ import { NIGHTMARE } from '../content/omote/nightmare';
 import { RABBIT } from '../content/omote/rabbit';
 import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
 import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
-import { ANSWERS, clearMark, isCalm, readAnswer, saveAnswer, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
+import { ANSWERS, clearMark, isCalm, readAnswer, readMissed, saveAnswer, saveMissed, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
+import { BREAK_AFTER, BREAK_EVERY } from '../lib/miscall';
 import { NOBODY, cleanField, type Visitor, type VisitorField } from '../lib/omote-visitor';
 import { readBroken } from '../lib/broken-line';
 import type { Absence } from '../lib/visitor-traces';
@@ -27,8 +28,8 @@ type Interrupt =
   | { kind: 'reply'; answer: Reply }
   | { kind: 'pointer'; place: PointerPlace }
   | { kind: 'told'; field: VisitorField }
-  | { kind: 'wrong'; miss: number }
-  | { kind: 'hasty' | 'waiting' | 'skipped' };
+  | { kind: 'wrong'; /** 続けて何回目か（1〜） */ level: number; first: boolean }
+  | { kind: 'hasty' | 'waiting' | 'skipped' | 'forgot' };
 
 interface TalkOptions {
   locale: Locale;
@@ -51,6 +52,10 @@ interface TalkOptions {
   wear?: number;
   /** 枠の中で別の話をしている間。その間は、催促もマウスへの反応もしない */
   paused?: boolean;
+  /** 表紙に異変が起きている間。押されても、話を進めない */
+  held?: boolean;
+  /** 話が、言いかけたまま切れた。resume を呼ぶと、はじめの手がかりから話し直す */
+  onBreak?: (resume: () => void) => void;
   /** 名乗ってもらった（または、別の人だと言われた） */
   onMeet?: (visitor: Visitor) => void;
 }
@@ -72,7 +77,7 @@ function placeOf(event: PointerEvent, rabbit: Element | null): PointerPlace | nu
 
 /** うさぎとの会話。台本を進めながら、答え・急ぎすぎ・放置・マウスの動きにその場で反応する */
 export function useRabbitTalk(
-  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, onMeet }: TalkOptions,
+  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, held = false, onBreak, onMeet }: TalkOptions,
   rabbitRef: React.RefObject<HTMLElement | null>,
 ) {
   const lines = TALK[locale];
@@ -82,15 +87,15 @@ export function useRabbitTalk(
   const [answer, setAnswer] = useState<VisitorAnswer | ''>(readAnswer);
   // 最後の問いに答えたときや上へ戻ってきたときは、新しい話を最初から始める。
   const scene = `${stage}:${returned}:${finished}:${tries}`;
-  const [at, setAt] = useState<{ scene: string; index: number; interrupt: Interrupt | null; introducing: boolean; /** 繰り返す話の、何周目か */ round: number }>(
-    { scene, index: 0, interrupt: null, introducing: !visitor.name, round: 0 });
-  if (at.scene !== scene) setAt({ scene, index: 0, interrupt: null, introducing: !visitor.name, round: 0 });
+  const [at, setAt] = useState<{ scene: string; index: number; interrupt: Interrupt | null; introducing: boolean; /** 繰り返す話の、何周目か */ round: number; /** 名前を一度でも呼び間違えたか */ missed: boolean }>(
+    { scene, index: 0, interrupt: null, introducing: !visitor.name, round: 0, missed: readMissed() });
+  if (at.scene !== scene) setAt({ scene, index: 0, interrupt: null, introducing: !visitor.name, round: 0, missed: false });
   // 「別の人」と答えた人には、前の人の記録を持ち出さずに、初めて会ったときの話をする。
   const [stranger, setStranger] = useState(false);
 
   const beats = coverTalk(locale, {
     stage, hour, visits: stranger ? 1 : visits, absence, returned, seen, fresh, freshPoster,
-    mark: stranger ? '' : mark, finished, tries, answer, visitor, introducing: at.introducing,
+    mark: stranger ? '' : mark, finished, tries, missed: at.missed, answer, visitor, introducing: at.introducing,
   });
   const index = Math.min(at.index, beats.length - 1);
   const beat = beats[index];
@@ -106,7 +111,8 @@ export function useRabbitTalk(
       case 'reply': return lines.replies[interrupt.answer];
       case 'told': return toldReply(locale, interrupt.field, visitor);
       case 'pointer': return lines.pointer[interrupt.place];
-      case 'wrong': return RABBIT[locale].wrong[interrupt.miss % RABBIT[locale].wrong.length];
+      case 'wrong': return interrupt.first ? RABBIT[locale].firstWrong : RABBIT[locale].wrong[interrupt.level - 1];
+      case 'forgot': return RABBIT[locale].forgot;
       case 'skipped': return finished && stage === 'home' ? NIGHTMARE[locale].skipped : lines.skipped[stage];
       default: return lines[interrupt.kind];
     }
@@ -140,7 +146,7 @@ export function useRabbitTalk(
   }
 
   function advance() {
-    if (solved || asking || ended) return;
+    if (solved || asking || ended || held) return;
     if (looping) {
       if (typing.done) next();
       else typing.finish();
@@ -160,9 +166,13 @@ export function useRabbitTalk(
   }
 
   // ---- 話の繰り返し ----
-  const move = useEffectEvent(next);
+  const breaking = Boolean(beat.breaks) && !interrupt;
+  const move = useEffectEvent(() => {
+    if (breaking && onBreak && at.round % BREAK_EVERY === 0) onBreak(next);
+    else next();
+  });
   useEffect(() => {
-    if (!looping || !typing.done || paused) return;
+    if (!looping || !typing.done || paused || held) return;
     let timer = 0;
     const later = (ms: number) => {
       timer = window.setTimeout(() => {
@@ -171,9 +181,9 @@ export function useRabbitTalk(
         else move();
       }, ms);
     };
-    later(HOLD_MS + text.length * READ_MS);
+    later(breaking ? BREAK_AFTER : HOLD_MS + text.length * READ_MS);
     return () => window.clearTimeout(timer);
-  }, [looping, typing.done, paused, lineKey, text, rabbitRef]);
+  }, [looping, typing.done, paused, held, breaking, lineKey, text, rabbitRef]);
 
   // ---- 放置 ----
   const nudged = useRef(false);
@@ -225,7 +235,7 @@ export function useRabbitTalk(
         setAnswer('');
         clearMark();
         setStranger(true);
-        setAt({ scene, index: 0, interrupt: { kind: 'reply', answer: next }, introducing: true, round: 0 });
+        setAt({ scene, index: 0, interrupt: { kind: 'reply', answer: next }, introducing: true, round: 0, missed: false });
         return;
       }
       const purpose = ANSWERS.find(id => id === next);
@@ -242,6 +252,17 @@ export function useRabbitTalk(
       const loop = beats.findIndex(({ loops }) => loops);
       setAt(prev => ({ ...prev, index: loop < 0 ? beats.length - 1 : loop, interrupt: { kind: 'skipped' } }));
     },
-    reject: () => interruptWith({ kind: 'wrong', miss: interrupt?.kind === 'wrong' ? interrupt.miss + 1 : 0 }),
+    /** 名前を呼び間違えられた。level は、続けて何回目か */
+    reject(level: number) {
+      if (at.missed) {
+        interruptWith({ kind: 'wrong', level, first: false });
+        return;
+      }
+      // はじめて間違えたら、増えた手がかりを、はじめから順に聞かせる。
+      saveMissed();
+      setAt(prev => ({ ...prev, index: beats.findIndex(({ loops }) => loops), interrupt: { kind: 'wrong', level, first: true }, round: 0, missed: true }));
+    },
+    /** 異変のあと、何も覚えていないように話し出す */
+    forget: () => interruptWith({ kind: 'forgot' }),
   };
 }

@@ -30,7 +30,7 @@ function securityPolicy(mode: string): Plugin {
           "script-src-attr 'none'", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
           "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: blob:",
           "frame-src 'self' https://challenges.cloudflare.com",
-          `connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com ${backend}`,
+          `connect-src 'self' https://cloudflareinsights.com https://challenges.cloudflare.com https://get.geojs.io https://api.open-meteo.com ${backend}`,
           "upgrade-insecure-requests",
         ];
         return html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${rules.join('; ')}" />`);

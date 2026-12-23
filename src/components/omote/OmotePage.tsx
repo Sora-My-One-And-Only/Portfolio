@@ -1,6 +1,9 @@
-import { useEffect, useEffectEvent, useRef, type FC, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type FC, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { GAME_ANALYSES } from '../../content/game-analysis';
+import { WRITING_OFFER } from '../../content/omote/contact-words';
 import { OMOTE_COPY } from '../../content/omote/copy';
+import type { Shutter } from '../../hooks/useGlimpse';
 import { RABBIT } from '../../content/omote/rabbit';
 import { useCardKnocks } from '../../hooks/useCardKnocks';
 import { useChapterDwell } from '../../hooks/useChapterDwell';
@@ -14,17 +17,22 @@ import { useMelting } from '../../hooks/useMelting';
 import { useOmens } from '../../hooks/useOmens';
 import { useProdding } from '../../hooks/useProdding';
 import { useStains } from '../../hooks/useStains';
+import { useTurned } from '../../hooks/useTurned';
+import { useSendPresses } from '../../hooks/useOtherHand';
 import { useOmoteSheet, type OmoteView } from '../../hooks/useOmoteSheet';
 import { useRabbitSenses } from '../../hooks/useRabbitSenses';
+import type { useGirlVoice } from '../../hooks/useGirlVoice';
 import type { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import { useSoundSettings } from '../../hooks/useSiteSettings';
 import { useVisitorHabits } from '../../hooks/useVisitorHabits';
 import { LampContext } from '../../lib/lamp';
 import { StainContext } from '../../lib/stains';
+import { BUTTON_TURN_MS, TurnedContext } from '../../lib/turned';
 import { LOST_NAME } from '../../lib/omote';
 import { readVisitor } from '../../lib/omote-visitor';
 import { BackToTopButton } from '../layout/BackToTopButton';
 import { SiteHeader } from '../layout/SiteHeader';
+import { Abyss } from './Abyss';
 import { GlitchNavLabel } from './GlitchTitle';
 import { Crimson } from './Crimson';
 import { Drips } from './Drips';
@@ -53,6 +61,8 @@ const WHISPER_MS = 700;
  */
 export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 'scroll'> & {
   voice: ReturnType<typeof useRabbitVoice>;
+  /** 女の子に、短い言葉を言わせる */
+  girl: ReturnType<typeof useGirlVoice>;
   /** ヘッダーの右側に置く部品 */
   tools: ReactNode;
   /** 表紙の中央に置くもの */
@@ -67,25 +77,30 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   /** 電球が割れて、画面が暗くなっているか。ここから、異常が本格的に起き始める */
   lampOut: boolean;
   onLampBreak: () => void;
+  /** 開いてから、まだ一度も本文を見て表紙へ戻っていないか。画面の膜や、題名の故障を出さない */
+  fresh: boolean;
   /** 表紙だけを見せて、下へ進めないようにする */
   locked?: boolean;
   solved?: boolean;
   /** 表紙のほかを、全部溶かして消す */
   melted?: boolean;
-  /** 悪夢（lib/nightmare.ts）が済んで、もう起きない */
-  settled: boolean;
+  /** 連絡先と最後の問いの間に、長い余白を置くか。1 回通ったら、もう置かない */
+  blank: boolean;
+  /** 最後の問いが目に入ったか。箱に光を当てる */
+  asked: boolean;
   /** 断りきったときのスクロール位置 */
   fellAt: number;
-  /** 最後の問いを断りきって、画面が一瞬こわれた回数 */
-  snaps: number;
+  /** 画面を一瞬さえぎった回数と、そのさえぎり方（hooks/useGlimpse.ts の Shutter） */
+  snaps: { count: number; way: Shutter };
   /** 最後の問いかけに答えて、名前を探している間か */
   searching: boolean;
   /** 表紙からいなくなったうさぎが、本文の側にいるか */
   wandering: boolean;
-}> = ({ locale, onLocaleChange, scroll, voice, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, locked = false, solved = false, melted = false, settled, fellAt, snaps, searching, wandering }) => {
+}> = ({ locale, onLocaleChange, scroll, voice, girl, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, fresh, locked = false, solved = false, melted = false, blank, asked, fellAt, snaps, searching, wandering }) => {
   const t = OMOTE_COPY[locale];
   const rabbit = RABBIT[locale];
   const denied = useRef(0);
+  const [sinking, setSinking] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
   const gone = useMelting(pageRef, melted);
   /** 溶けている最中。手前に重なるものは、そこだけ溶けずに浮いて見えるので出さない */
@@ -96,10 +111,15 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   useHaunting(pageRef, reading, locale, lampOut);
   useDisarray(pageRef, reading, lampOut);
   const stained = useStains(pageRef, !locked && !solved && !melted && !lampOut);
-  useProdding(pageRef, !locked && !solved && !melted, locale, lampOut);
   useCardKnocks(pageRef, !solved && !melted && lampOut);
+  /** 中を見たものを控える。作品は、見に来た人のために変えない */
+  const visit = (view: OmoteView) => {
+    if (view.kind === 'profile') changes.visit(view.topic);
+    if (view.kind === 'article') changes.visit(GAME_ANALYSES[view.index].id);
+  };
   const onOpen = (view: OmoteView) => {
     sheet.open(view);
+    visit(view);
     onOpened?.(view);
   };
   // 2 階層目に入ったり戻ったり、文字を探しに表紙へ戻ったり、溶け始めたりしたら、前の場所の話は切り上げる。
@@ -115,16 +135,19 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
 
   const deny = useDenials(chatty, voice, stained.size);
   const eager = searching || lampOut;
+  useProdding(pageRef, !locked && !solved && !melted, locale, lampOut, { onVanish: () => deny('vanished'), speak: girl });
+  const changes = useTurned(sheet.left, () => deny('turned'));
   useOmens(pageRef, { active: reading, eager, locale, deny });
   useFollowingSteps(reading, eager, deny);
   useIllusions(pageRef, { active: reading, eager, dark: lampOut, locale, onMisread: () => deny('misread') });
+  const sends = useSendPresses(reading && searching && lampOut);
   const extra = useExtraWork(sheet.view);
   const { name } = readVisitor();
 
   const { onCursorGone } = useRabbitSenses({ active: chatty, voice, locale, view: sheet.view, lampOut });
 
   const chapter = {
-    locale, onOpen, puzzle: searching,
+    locale, onOpen,
     onSealed() {
       if (searching) voice.say(rabbit.sealed[Math.min(denied.current++, rabbit.sealed.length - 1)]);
     },
@@ -133,7 +156,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   return (
     <LampContext value={lampOut ? 'out' : searching ? 'uneasy' : 'lit'}>
     <StainContext value={stained}>
-      <div ref={pageRef} className="omote min-h-screen relative" data-solved={solved} data-locked={locked} data-searching={searching} data-melting={melted}>
+    <TurnedContext value={changes.turned}>
+      <div ref={pageRef} className="omote min-h-screen relative" data-fresh={fresh} data-solved={solved} data-locked={locked} data-searching={searching} data-melting={melted}>
         {/* 溶けきるまでは押せるままにする。急に効かなくなると、溶ける前に気づかれる */}
         <div inert={gone} data-melts>
           <SiteHeader
@@ -170,16 +194,22 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
             <OmoteAbout {...chapter} />
             <OmoteWorks {...chapter} extra={extra.here && !melted && <ExtraWork locale={locale} name={name} onGone={() => { extra.clear(); deny('extra'); }} />} />
             <OmoteAnalysis {...chapter} />
-            <OmoteContact locale={locale} />
-            {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる。悪夢が済んだ人には、もう要らない */}
-            {!settled && <div className="h-[300svh]" />}
+            <OmoteContact locale={locale} onUse={(button) => {
+              changes.turn(button, BUTTON_TURN_MS[button]);
+              return button === 'send' && sends.press();
+            }} />
+            {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる。2 回目からは、ただ長いだけになるので置かない */}
+            {blank && <div className="h-[300svh]" />}
             <section id="ending" className="py-20 lg:py-28 px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
           </div>
         </main>
 
         {sheet.drawn && <OmoteSheet key={JSON.stringify(sheet.drawn)} view={sheet.drawn} locale={locale} onClose={sheet.close} whisper={voice.whisper}
-          onNotice={onNotice} onTopic={topic => onOpened?.({ kind: 'profile', topic })} />}
-        {snaps > 0 && <Dread key={`snap-${snaps}`} way="out" />}
+          onNotice={onNotice} onTopic={(topic) => {
+            visit({ kind: 'profile', topic });
+            onOpened?.({ kind: 'profile', topic });
+          }} />}
+        {snaps.count > 0 && <Dread key={`snap-${snaps.count}`} way={snaps.way} />}
         {!sheet.view && sheet.left > 0 && <Dread key={sheet.left} way="out" />}
 
         <BackToTopButton visible={scroll.showBackToTop && !sheet.view && !melting} locale={locale} onClick={scroll.returnToTop} />
@@ -193,14 +223,22 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         {/* 表紙では、飛び出させずに会話の枠の中で話す（RabbitTalk） */}
         {scroll.isHeaderVisible && <RabbitVoice voice={voice} />}
         <PeekingRabbit active={wandering && reading} onGone={() => deny('peek')} />
-        <SecondCursor active={!solved && lampOut} onGone={onCursorGone} />
-        <OtherHand active={reading && searching && lampOut} />
+        <SecondCursor active={!solved && lampOut} onCome={() => girl('ready')} onGone={() => {
+          girl('found');
+          onCursorGone();
+        }} />
+        <OtherHand active={reading && searching && lampOut} offers={sends.offers} onOffer={() => {
+          voice.reply(WRITING_OFFER, true);
+          girl('write');
+        }} />
         <Dusk active={!lampOut && !solved} gloom={melted ? 'calm' : searching ? 'searching' : 'plain'} />
-        <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} onBreak={onLampBreak} />
+        <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} sinking={sinking && !asked} onBreak={onLampBreak} />
+        <Abyss active={!locked && !lampOut && !searching && !solved && !melted && blank} lit={asked} onSink={setSinking} />
         <Crimson active={melted} from={fellAt} />
         <Drips pouring={melting} wet={melted} />
         <div className="omote-screen" aria-hidden="true" />
       </div>
+    </TurnedContext>
     </StainContext>
     </LampContext>
   );

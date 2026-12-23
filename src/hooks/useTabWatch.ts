@@ -3,6 +3,7 @@ import type { Locale } from '../content/interface-copy';
 import { META_TALK } from '../content/omote/meta';
 import { RABBIT } from '../content/omote/rabbit';
 import { VISITOR_TALK } from '../content/omote/visitor';
+import { isTouchOnly } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
 import { setTabIcon } from '../lib/tab-icon';
 
@@ -44,6 +45,8 @@ export function useTabWatch(locale: Locale, speak: (lines: (locale: Locale) => s
       }
       leftAt = Date.now();
       times.current += 1;
+      // スマホにはタブの題名が見えない。共有の画面を開いた間に替えると、送ったリンクの題名が、うさぎの台詞になってしまう。
+      if (isTouchOnly()) return;
       const { name } = readVisitor();
       document.title = name ? VISITOR_TALK[locale].leavingTitle(name) : RABBIT[locale].leavingTitle;
       timers = META_TALK[locale].titles.map((next, i) => window.setTimeout(() => {

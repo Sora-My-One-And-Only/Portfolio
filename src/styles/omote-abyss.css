@@ -1,0 +1,60 @@
+/*
+ * 最後の問いの手前の暗がりと、問いの箱のまわりだけの明るさ（components/omote/Abyss.tsx）。
+ * 箱の真ん中（--x, --y）と大きさ（--w, --h）は、スクロールのたびに Abyss が書く。
+ * ヘッダー（z-50）も暗がりに沈め、うさぎの声（z-55）だけは、暗い中でも聞こえるように上へ出す。
+ */
+/* 明かりの息。深さ（--breath）は Abyss が書く。1 回に 6 秒以上かけるので、点滅にはならない */
+.omote-breath {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  animation: omote-breath 6.4s ease-in-out infinite;
+}
+.omote-breath[data-lit='true'] {
+  animation: none;
+}
+@keyframes omote-breath {
+  0%, 100% { opacity: 0; }
+  38% { opacity: var(--breath, 0); }
+  52% { opacity: calc(var(--breath, 0) * 0.86); }
+  60% { opacity: var(--breath, 0); }
+}
+
+.omote-abyss {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+.omote-abyss > i {
+  position: absolute;
+  inset: 0;
+}
+/* 箱のまわりだけが、丸く明るい。箱の四隅は、光の端に少しだけかかって沈む。
+   外へ向かって、境目がわからないようになだらかに落とし、外側も真っ黒にはせず、何かありそうな気配だけ残す */
+.omote-abyss-around {
+  background: radial-gradient(ellipse calc(var(--w, 0px) * 0.82 + 1rem) calc(var(--h, 0px) * 0.62 + 12rem) at var(--x, 50%) var(--y, 50%),
+    transparent 42%, rgb(4 4 5 / 0.05) 52%, rgb(4 4 5 / 0.16) 62%, rgb(4 4 5 / 0.34) 72%, rgb(4 4 5 / 0.56) 82%, rgb(4 4 5 / 0.75) 92%, rgb(4 4 5 / 0.84) 100%, rgb(4 4 5 / 0.87) 112%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-breath {
+    animation: none;
+  }
+}
+/* 箱が明るくなるまでの暗がり。音が断ち切られ、ひと呼吸おいてから明るくなる */
+.omote-abyss-dark {
+  background: rgb(4 4 5 / 0.62);
+  transition: opacity 0.7s 0.45s ease-out;
+}
+.omote-abyss[data-lit='true'] .omote-abyss-dark {
+  opacity: 0;
+}
+/* 明るい箱まで暗くしないよう、箱の前にいる間だけ、下へ行くほど濃くなる暗がりは引っこめる */
+.omote:has(.omote-abyss[data-lit='true'][data-near]) .omote-dusk {
+  opacity: 0 !important;
+}

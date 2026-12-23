@@ -62,8 +62,8 @@ function jolt(item: HTMLElement, force: number) {
 }
 
 /**
- * 鍵のかかった項目を、続けて押したときの反応。押すほど暗くなり、暗がりに目が開いていき、最後に中のものが起きる。
- * start は、はじめから何回か押したことにする数（積み重なるほど、早く起きる）。手を止めると静まって、元に戻る。項目の上に 1 枚重ねるだけで、項目の中身には触れない。
+ * 鍵のかかった項目を、続けて押したときの反応。押すほど暗くなり、暗がりに目が開いていき、最後に中のものが起きて、項目ごと消える。
+ * start は、はじめから何回か押したことにする数（積み重なるほど、早く起きる）。起きる前に手を止めると静まって、元に戻る。項目の上に 1 枚重ねるだけで、項目の中身には触れない。
  */
 export function createProd(item: HTMLElement, words: Words, start: number, onKnock: () => void, onSettled: (presses: readonly number[], woke: boolean) => void) {
   const layer = document.createElement('div');
@@ -115,7 +115,7 @@ export function createProd(item: HTMLElement, words: Words, start: number, onKno
     }, SETTLE_MS);
   };
 
-  /** 目がいっせいに閉じて静まり返り、中から 3 回叩き返され、すぐ目の前で開く */
+  /** 目がいっせいに閉じて静まり返り、中から 3 回叩き返され、すぐ目の前で開いて、いなくなる */
   const wake = () => {
     waking = true;
     setDark(1);
@@ -135,8 +135,9 @@ export function createProd(item: HTMLElement, words: Words, start: number, onKno
       near.classList.add('is-near');
       layer.append(near);
     });
+    // 目を合わせた次の瞬間、項目ごといなくなる。場所だけが空いたまま残り、読み込み直すまで戻らない。
     later(4850, () => {
-      jolt(item, 7);
+      item.dataset.vanished = '';
       remove();
       onSettled(presses, true);
     });

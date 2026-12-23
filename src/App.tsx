@@ -16,7 +16,7 @@ import { SiteFooter } from './components/layout/SiteFooter';
 import { BackToTopButton } from './components/layout/BackToTopButton';
 import { SubPageTransition } from './components/layout/SubPageTransition';
 import { CursorLight } from './components/layout/CursorLight';
-import { OmoteSite } from './components/omote/OmoteSite';
+import { OmoteEntrance } from './components/omote/OmoteEntrance';
 import { CoverSection } from './components/home/CoverSection';
 import { AboutSection } from './components/home/AboutSection';
 import { WorksSection } from './components/home/WorksSection';
@@ -50,7 +50,7 @@ export default function App() {
     return (
       <>
         <CursorLight />
-        <OmoteSite locale={locale} onLocaleChange={setLocale} omote={omote} scroll={scroll} />
+        <OmoteEntrance locale={locale} onLocaleChange={setLocale} omote={omote} scroll={scroll} />
       </>
     );
   }

@@ -31,8 +31,9 @@ function placeAt(trail: Step[], at: number) {
  * だれかのマウス。訪問者が通ったばかりの道を少し遅れてなぞり、だんだん追いついて、重なった瞬間に乱れて消える。
  * 本物の操作を邪魔しないよう、クリックは通り抜ける。マウスを使わない端末と、動きを減らす設定では出さない。
  */
-export const SecondCursor: FC<{ active: boolean; /** 消えたあと */ onGone: () => void }> = ({ active, onGone }) => {
+export const SecondCursor: FC<{ active: boolean; /** ついてき始めた */ onCome: () => void; /** 追いついて、消えたあと */ onGone: () => void }> = ({ active, onCome, onGone }) => {
   const mark = useRef<SVGSVGElement>(null);
+  const come = useEffectEvent(onCome);
   const gone = useEffectEvent(onGone);
 
   useEffect(() => {
@@ -75,6 +76,7 @@ export const SecondCursor: FC<{ active: boolean; /** 消えたあと */ onGone: 
         // 止まっているときに出すと重なって見えないので、動かしている最中を待つ。
         if (document.hidden || recent.length < 8) return later(RETRY_MS);
         show('following');
+        come();
         follow(performance.now());
       }, between(range));
     };

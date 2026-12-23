@@ -71,7 +71,7 @@ export function useOmens(rootRef: RefObject<HTMLElement | null>, { active, eager
       window.clearTimeout(timer);
       left = 0;
       timer = window.setTimeout(() => {
-        // 連絡先のあたりでは、手を止めている人に、別のことが起きる（hooks/useOtherHand.ts）。
+        // 連絡先のボタンを押そうとしている人の画面は、動かさない（hooks/useOtherHand.ts）。
         const contact = document.getElementById('contact');
         const near = contact && contact.getBoundingClientRect().top < window.innerHeight * 1.5;
         if (document.hidden || atCover() || near || !(eager || dreadNow() > 0) || !claimOmen('creep')) return;
@@ -97,7 +97,7 @@ export function useOmens(rootRef: RefObject<HTMLElement | null>, { active, eager
       const text = picked?.toString() ?? '';
       const from = picked?.anchorNode?.parentElement;
       // 連絡先やアドレスには、ぜったいに手を加えない。
-      if (!event.clipboardData || text.trim().length < LONG_COPY || text.includes('@') || from?.closest('#contact, input, textarea')) return;
+      if (!event.clipboardData || text.trim().length < LONG_COPY || /@|:\/\//.test(text) || from?.closest('#contact, input, textarea')) return;
       if (!claimOmen('clipboard')) return;
       event.clipboardData.setData('text/plain', `${text}\n\n${words.clipboard}`);
       event.preventDefault();

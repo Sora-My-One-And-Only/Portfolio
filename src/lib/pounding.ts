@@ -26,4 +26,4 @@ export const POUNDINGS: readonly Pounding[] = [
 ];
 /** 断ってから泣き始めるまでと、泣き声 1 回分の長さ（ミリ秒） */
 export const CRY_WAIT_MS = 1400;
-export const CRY_MS = 7400;
+export const CRY_MS = 4700;
