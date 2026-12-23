@@ -153,6 +153,16 @@ test('うさぎは、答える前は謎解きのことを話さず、答えた�
   }
 });
 
+test('本文が溶けたあとは、出だしを話してから、元に戻す方法を先頭に話し続ける', () => {
+  for (const locale of LOCALES) {
+    const beats = beatsOf(locale, { finished: true });
+    const from = beats.findIndex(beat => beat.loops);
+    assert.ok(from > 0 && beats.length - from >= 6 && beats.slice(from).every(beat => beat.loops));
+    assert.match(beats[from].say, /もう一度答えて|重新回答|answer again/);
+    assert.doesNotMatch(JSON.stringify(beats), /\{name\}/);
+  }
+});
+
 test('手がかりは、繰り返す話の途中で色が変わり、ページの名前も、探すものが文字だとも明かさない', () => {
   const plain = /ゲーム分析|プロフィール|連絡先|表紙|文字|个人档案|游戏分析|联系方式|封面|字母|profile|analysis|contact|cover|letter|upside|sora|そら|ソラ/i;
   for (const locale of LOCALES) {

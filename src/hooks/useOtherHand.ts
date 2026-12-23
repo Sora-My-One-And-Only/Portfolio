@@ -3,7 +3,7 @@ import { isCalm } from '../lib/omote';
 import { PEN_BOX, penAt } from '../lib/pen';
 
 /** これだけ手を止めていると、もう 1 本のマウスが書き始める */
-const STILL_MS = 6000;
+const STILL_MS = 4000;
 /** 手の震えくらいでは、動いたことにしない */
 const SHAKE_PX = 4;
 /** 見つかったあと、線が散って消えるまで（styles/omote-cursor.css の other-hand-gone と合わせる） */
@@ -13,7 +13,7 @@ const GONE_MS = 520;
 const TOUCHES = ['pointerdown', 'wheel', 'keydown', 'touchmove', 'scroll'] as const;
 
 /**
- * 連絡先の章を画面の真ん中に置いたまま手を止めていると、だれかのマウスが出てきて、画面に文字を書く。
+ * 連絡先の章から、ページのいちばん下までのどこかで手を止めていると、だれかのマウスが出てきて、画面に文字を書く。
  * 訪問者が少しでも動くと手を止め、書いたものは散って消える。書き終えたら、動くまでそのまま待つ。
  */
 export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: boolean) {
@@ -46,9 +46,8 @@ export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: bo
       strokes.forEach(stroke => { stroke.style.visibility = 'hidden'; });
     };
     const write = () => {
-      const { top, bottom } = chapter.getBoundingClientRect();
-      const middle = window.innerHeight / 2;
-      if (document.hidden || top > middle || bottom < middle) return wait();
+      // いちばん下まで進むと、連絡先の章は画面の上へ寄る。そこで手を止める人が多いので、章を過ぎていても書く。
+      if (document.hidden || chapter.getBoundingClientRect().top > window.innerHeight / 2) return wait();
       writing = true;
       board.dataset.state = 'writing';
       cursor.dataset.state = 'following';

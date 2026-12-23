@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Locale } from '../content/interface-copy';
+import { MELTED } from '../content/omote/melted';
 import { RABBIT } from '../content/omote/rabbit';
 import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
 import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
@@ -91,7 +92,7 @@ export function useRabbitTalk(
   const beat = beats[index];
   const last = index === beats.length - 1;
   const { interrupt } = at;
-  /** 手がかりを、押されなくても順に話し続けている間 */
+  /** 手がかりや、本文が溶けたあとの話を、押されなくても順に話し続けている間 */
   const looping = Boolean(beat.loops) && !solved;
 
   function textNow() {
@@ -102,7 +103,7 @@ export function useRabbitTalk(
       case 'told': return toldReply(locale, interrupt.field, visitor);
       case 'pointer': return lines.pointer[interrupt.place];
       case 'wrong': return RABBIT[locale].wrong[interrupt.miss % RABBIT[locale].wrong.length];
-      case 'skipped': return lines.skipped[stage];
+      case 'skipped': return finished && stage === 'home' ? MELTED[locale].skipped : lines.skipped[stage];
       default: return lines[interrupt.kind];
     }
   }
@@ -115,7 +116,7 @@ export function useRabbitTalk(
   // 話し終えた（最後の台詞か、最後の問いへの返事か、話をとばしたあと）。
   const ended = typing.done && !asking && last && !looping && (!interrupt || interrupt.kind === 'reply' || interrupt.kind === 'skipped');
   const inputVisible = stage === 'puzzle' && (solved || looping);
-  const waitsForPress = typing.done && !asking && !ended && !inputVisible;
+  const waitsForPress = typing.done && !asking && !ended && !looping && !solved;
 
   const interruptWith = (next: Interrupt | null) => setAt(prev => ({ ...prev, index, interrupt: next }));
 
@@ -154,7 +155,7 @@ export function useRabbitTalk(
     }
   }
 
-  // ---- 手がかりの繰り返し ----
+  // ---- 話の繰り返し ----
   const move = useEffectEvent(next);
   useEffect(() => {
     if (!looping || !typing.done || paused) return;
@@ -230,9 +231,9 @@ export function useRabbitTalk(
       }
       interruptWith({ kind: 'reply', answer: next });
     },
-    /** 話が終わったか（とばしたときは、返事を書き終えるのを待たない） */
-    over: ended || interrupt?.kind === 'skipped',
-    canSkip: !inputVisible && !last,
+    /** 話が終わったか（とばしたときは、返事を書き終えるのを待たない。溶けたあとは、繰り返しに入ったら終わりとみなす） */
+    over: ended || (looping && stage === 'home') || interrupt?.kind === 'skipped',
+    canSkip: !looping && !solved && !last,
     skip() {
       const loop = beats.findIndex(({ loops }) => loops);
       setAt(prev => ({ ...prev, index: loop < 0 ? beats.length - 1 : loop, interrupt: { kind: 'skipped' } }));
