@@ -1,7 +1,9 @@
 /*
- * 表版の最後の問いかけで、断るたびに画面の端から広がる暗がりと汚れ（描くのは components/omote/Decay.tsx）。
+ * 表版の最後の問いかけで、断るたびに画面の端から広がる暗がりと汚れ（描くのは components/omote/Decay.tsx）と、
+ * 断りきったあと、画面に落ちてくるしずく（components/omote/Drips.tsx）。
  */
-.omote-decay {
+.omote-decay,
+.omote-drips {
   position: fixed;
   inset: 0;
   /* うさぎの声（z-55）とヘッダー（z-50）も覆い、カーソル（z-120）は覆わない */

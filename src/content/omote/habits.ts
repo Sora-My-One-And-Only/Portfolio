@@ -90,14 +90,14 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
   // 上へ下へと、何度も行ったり来たりしている
   waver: [
     {
-      ja: ['上に行ったり、下に行ったり。', '……やっぱり、いま、なにか動いたよね？'],
-      zh: ['上去，又下来。', '……你也觉得，刚才有什么动了一下吧？'],
-      en: ['Up, and then down again.', '...You saw something move too, right?'],
+      ja: ['上に行ったり、下に行ったり。', '……なにか探してる？　なにも、動いてないよ。'],
+      zh: ['上去，又下来。', '……你在找什么？什么都没有动过哦。'],
+      en: ['Up, and then down again.', '...Are you looking for something? Nothing has moved.'],
     },
     {
-      ja: ['まだ探してる。', '……見まちがいじゃないよ。'],
-      zh: ['你还在找。', '……不是你看错了。'],
-      en: ['You are still looking.', '...You did not imagine it.'],
+      ja: ['まだ探してる。', '……最初から、ずっとこうだったよ。[見まちがいだよ|見まちがいじゃないよ]。'],
+      zh: ['你还在找。', '……一直都是这样的。[是你记错了|你没有看错]。'],
+      en: ['You are still looking.', '...It has always been like this. [You imagined it|You saw it right].'],
     },
   ],
   // マウスが、タブや「閉じる」のほうへ出ていった
@@ -147,14 +147,14 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
   // 鍵のかかった項目を、何度も押した
   locked: [
     {
-      ja: ['開かないよ。鍵がかかってるから。', '……内側から。'],
-      zh: ['打不开的。锁住了。', '……是从里面锁的。'],
-      en: ["It won't open. It is locked.", '...From the inside.'],
+      ja: ['そこは、まだ公開してないから、開かないよ。', '……音？　してないよ。'],
+      zh: ['那个还没公开，打不开的。', '……声音？没有啊。'],
+      en: ["That one isn't public yet. It won't open.", '...A sound? I heard nothing.'],
     },
     {
-      ja: ['もう、叩かないで。', '……中のものが、起きちゃう。'],
-      zh: ['别再敲了。', '……里面的东西会醒的。'],
-      en: ['Please stop knocking.', '...You will wake what is in there.'],
+      ja: ['中には、なにもないの。', '……[ほんとうに、なにもないの|もう、起きてる]。'],
+      zh: ['里面什么都没有。', '……[真的什么都没有|它已经醒了]。'],
+      en: ['There is nothing inside.', '...[There really is nothing|It is awake now].'],
     },
   ],
   // メールを書こうとした、アドレスをコピーした
@@ -184,14 +184,14 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
   ],
   // 電球が割れて、画面が暗くなった
   blackout: [{
-    ja: ['明かり、切れちゃった。', '……よかった。これなら、わたしがどこにいるか、わからないでしょ。'],
-    zh: ['灯灭了。', '……太好了。这样你就看不见我在哪里了。'],
-    en: ['The light is gone.', '...Good. Now you cannot tell where I am.'],
+    ja: ['どうしたの？　急に、手を止めて。', '……明かり？　ずっと、ついてるよ。'],
+    zh: ['怎么了？突然不动了。', '……灯？灯一直亮着啊。'],
+    en: ['What is wrong? You stopped all of a sudden.', '...The light? It has been on the whole time.'],
   }],
   mute: [{
-    ja: ['音、消したんだ。', '……いいよ。足音も、聞こえなくなるけど。'],
-    zh: ['你把声音关掉了。', '……没关系。只是，你也听不见脚步声了。'],
-    en: ['You turned off the sound.', "...That's fine. You won't hear the footsteps, either."],
+    ja: ['音、消したんだ。', '……いいよ。もともと、なんの音もしてなかったし。'],
+    zh: ['你把声音关掉了。', '……没关系。本来也没有什么声音。'],
+    en: ['You turned off the sound.', "...That's fine. There was never any sound in here."],
   }],
   unmute: [{
     ja: ['聞こえるようになった？', '……さっきから、何回も呼んでたの。'],

@@ -25,7 +25,7 @@ function fetchFile(name: string) {
 /** 押した瞬間に鳴らす音は、先に読み込んでおく */
 export const preload = (names: readonly string[]) => names.forEach((name) => { fetchFile(name).catch(() => {}); });
 
-function decode(ctx: BaseAudioContext, name: string) {
+export function loadSample(ctx: BaseAudioContext, name: string) {
   let sound = sounds.get(name);
   if (!sound) {
     sound = fetchFile(name).then(data => ctx.decodeAudioData(data));
@@ -42,13 +42,16 @@ export interface Playing {
   height?: number;
   /** 鳴っている間の動き。start から end（秒）まで */
   move?: (place: Place, start: number, end: number) => void;
+  /** 途中で止めたくなったら使う。ぷつりと切れないよう、短く絞る */
+  signal?: AbortSignal;
 }
 
 /** 決まった向きから鳴らす。耳に届くまでの遅れ（秒）を返すので、画面の動きを音に合わせられる */
-export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: string, { level, angle, height, move }: Playing): Promise<number> {
+export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: string, { level, angle, height, move, signal }: Playing): Promise<number> {
   try {
     const source = ctx.createBufferSource();
-    source.buffer = await decode(ctx, name);
+    source.buffer = await loadSample(ctx, name);
+    if (signal?.aborted) return 0;
     const gain = ctx.createGain();
     gain.gain.value = level;
     const place = placeAround(ctx, out, angle, height);
@@ -56,6 +59,10 @@ export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: st
     const start = ctx.currentTime + 0.01;
     move?.(place, start, start + source.buffer.duration);
     source.start(start);
+    signal?.addEventListener('abort', () => {
+      gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+      source.stop(ctx.currentTime + 0.4);
+    }, { once: true });
     // Bluetooth のイヤホンなどでは、これが大きくなる。測れないブラウザでは 0 とみなす。
     return start - ctx.currentTime + ((ctx as AudioContext).outputLatency || 0);
   } catch {

@@ -12,19 +12,19 @@ export type WhisperPlace = ChapterId | 'poster' | 'ending' | 'riddles';
 export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
   about: [
     {
-      ja: ['ここは、このサイトを作った人のこと。', '消されてないところだけ、読めるよ。'],
-      zh: ['这里写的是做这个网站的人。', '没被抹掉的部分，你可以看。'],
-      en: ['This is about the person who made this site.', 'You can read whatever was not erased.'],
+      ja: ['ここは、このサイトを作った人のこと。', 'ゆっくり見ていって。ここには[あなたしかいない|まだだれかいる]から。'],
+      zh: ['这里写的是做这个网站的人。', '慢慢看吧。[这里只有你|后面还有人]。'],
+      en: ['This is about the person who made this site.', 'Take your time. [You are alone here|Someone is behind you].'],
     },
     {
-      ja: ['このページは、あの人が自分で書いたの。', '……書いてるあいだ、わたし、となりで見てた。'],
-      zh: ['这一页是那个人自己写的。', '……写的时候，我就在旁边看着。'],
-      en: ['That person wrote this page.', '...I was right there, watching.'],
+      ja: ['このページ、書いてる途中で、あの人が——', '……なんでもない。よく書けてるでしょ。'],
+      zh: ['这一页写到一半的时候，那个人——', '……没什么。写得很好吧。'],
+      en: ['Halfway through writing this page, that person...', '...Never mind. It is well written, right?'],
     },
     {
-      ja: ['名前と、学校と、卒業の時期。……まだ、ぜんぶある。', 'ほかのところは、わからないけど。'],
-      zh: ['姓名、学校、毕业时间。……都还在。', '别的地方，就不一定了。'],
-      en: ['The name, the school, the graduation date. ...All still here.', "I can't promise that for the rest."],
+      ja: ['名前と、学校と、卒業の時期。……まだ、ぜんぶある。', 'ほかのところも、[なんともない|もう、ない]よ。'],
+      zh: ['姓名、学校、毕业时间。……都还在。', '别的地方，[也都好好的|早就没有了]。'],
+      en: ['The name, the school, the graduation date. ...All still here.', 'The rest is [perfectly fine|already gone].'],
     },
     {
       ja: ['下に、カードが四枚あるでしょ。', '一枚目は、開いてみて。', '……それで、なんて書いてあったか、教えて。'],
@@ -32,21 +32,21 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['There are four cards below.', 'Open the first one.', '...Then tell me what it says.'],
     },
     {
-      ja: ['いま、なにか聞こえた？', '……ううん、なんでもない。続き、読んでて。'],
-      zh: ['你刚才听见什么了吗？', '……没什么。继续看吧。'],
-      en: ['Did you hear something just now?', '...Never mind. Keep reading.'],
+      ja: ['いま、あなたの……', 'うしろ、見ないで=>なんでもない。続き、読んでて。'],
+      zh: ['你刚才……', '别回头=>没什么。继续看吧。'],
+      en: ['Just now, you...', "Don't look back=>Never mind. Keep reading."],
     },
     {
-      ja: ['{name}さんは、この人のこと、知ってる？', '……知らなくてもいいよ。読めば、わかるから。'],
-      zh: ['{name}，你认识这个人吗？', '……不认识也没关系。看完就认识了。'],
-      en: ['{name}, do you know this person?', "...It's fine if you don't. You will, once you read this."],
+      ja: ['{name}さんは、この人のこと、知ってる？', '……知らなくてもいいよ。読めば、[わかるから|忘れられなくなるから]。'],
+      zh: ['{name}，你认识这个人吗？', '……不认识也没关系。看完[就认识了|就忘不掉了]。'],
+      en: ['{name}, do you know this person?', "...It's fine if you don't. Read this and [you will know|you will never forget]."],
     },
   ],
   works: [
     {
-      ja: ['企画書のある作品は、ぜんぶ残ってる。', '……ほかのは、名前を消されちゃった。わたしじゃないよ。'],
-      zh: ['有企划书的作品，都还留着。', '……其他的，名字被涂掉了。不是我干的哦。'],
-      en: ['The works with proposals are all still here.', "...The others had their names erased. It wasn't me."],
+      ja: ['企画書のある作品は、ぜんぶ残ってる。', '……ほかのは、まだ公開してないだけ。[中は空っぽ|中にいるよ]。'],
+      zh: ['有企划书的作品，都还留着。', '……其他的，只是还没公开而已。[里面是空的|里面有人]。'],
+      en: ['The works with proposals are all still here.', "...The others just aren't public yet. [They are empty|Someone is inside]."],
     },
     {
       ja: ['ここのゲーム、こっそり遊んだことがあるの。', '……一回も、勝てなかった。'],
@@ -59,14 +59,14 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['Open a card and you can read the proposal.', "Turn the pages quietly. ...You'll wake someone."],
     },
     {
-      ja: ['最後のふたつ、名前、読める？', '……前に来たときは、もう何文字か残ってたの。'],
-      zh: ['最后那两个，你看得清名字吗？', '……我上次来看的时候，还多剩几个字。'],
-      en: ['The last two. Can you read their names?', '...There were a few more letters the last time I looked.'],
+      ja: ['最後のふたつも、名前はちゃんと書いてあるよ。', '……あなたにも、[そう見えてるよね|見えてないんだ]？'],
+      zh: ['最后那两个，名字都好好地写着。', '……你看到的，[也是这样吧|不是这样吧]？'],
+      en: ['The names of the last two are written there, clear as day.', '...That is [what you see, too|not what you see], right?'],
     },
     {
-      ja: ['作品がいくつあるか、数えてみて。', '……あとで、もう一回、数えてみて。'],
-      zh: ['你数一数，这里有几个作品。', '……等一下，再数一次。'],
-      en: ['Count how many works there are.', '...Then count them again later.'],
+      ja: ['作品がいくつあるか、数えてみて。', '……あとで、もう一回、数えてみて。', '何回数えても、同じだから。'],
+      zh: ['你数一数，这里有几个作品。', '……等一下，再数一次。', '不管数几次，都一样的。'],
+      en: ['Count how many works there are.', '...Then count them again later.', 'It is always the same number.'],
     },
     {
       ja: ['{name}さんなら、どれから見る？', '……わたしは、一つ目が好き。音がするから。'],
@@ -76,14 +76,14 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
   ],
   analysis: [
     {
-      ja: ['いっぱい書いてあったのに。', '……途中から、黒くなっちゃった。'],
-      zh: ['明明写了很多的。', '……从中间开始，就变黑了。'],
-      en: ['There used to be so much writing here.', '...Partway down, it turned black.'],
+      ja: ['上のほうは、ぜんぶ読めるよ。', '下のほうは、……[まだ公開してないだけ|見せちゃいけないの]。'],
+      zh: ['上面的可以看全文。', '下面的，……[只是还没公开|不能让你看见]。'],
+      en: ['You can read everything at the top.', 'The ones below ...[are just not public yet|must not be seen].'],
     },
     {
-      ja: ['上のほうは、まだ読めるよ。', '下のほうは、……想像して。'],
-      zh: ['上面的，还能读。', '下面的，……就靠猜吧。'],
-      en: ['You can still read the ones at the top.', 'The ones below, ...you will have to guess.'],
+      ja: ['この一覧、黒いところなんて、どこにもないよ。', '……ないよ。'],
+      zh: ['这一排，没有哪里是黑的。', '……没有。'],
+      en: ['There is nothing black anywhere in this list.', '...There is not.'],
     },
     {
       ja: ['これ、ぜんぶ、遊んだあとに書いたの。', '朝まで書いてた日もあった。……ずっと、明かりがついてた。'],
@@ -91,14 +91,14 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['These were all written after playing.', 'Some nights went on until morning. ...The light never went out.'],
     },
     {
-      ja: ['この中に、遊んだことのあるゲーム、ある？', '……じゃあ、黒いところに何が書いてあったか、わかるよね。'],
-      zh: ['这里面有你玩过的游戏吗？', '……那黑条下面写的是什么，你应该知道吧。'],
-      en: ['Have you played any of these?', '...Then you must know what is under the black bars.'],
+      ja: ['この中に、遊んだことのあるゲーム、ある？', '……じゃあ、最後にだれが██か、知ってるよね。'],
+      zh: ['这里面有你玩过的游戏吗？', '……那你应该知道，最后谁██了。'],
+      en: ['Have you played any of these?', '...Then you must know who ██ in the end.'],
     },
     {
-      ja: ['黒いところ、あんまり長く見ないで。', '……のびるから。'],
-      zh: ['黑条不要盯着看太久。', '……它们会变长的。'],
-      en: ["Don't stare at the black bars for too long.", '...They grow.'],
+      ja: ['おなじところ、ずっと見てるね。', 'そこにいるのは=>そこには、なにもないよ。'],
+      zh: ['你在同一个地方，看了很久。', '那里有=>那里什么都没有。'],
+      en: ['You have been looking at the same spot for a while.', 'That one is=>There is nothing there.'],
     },
   ],
   contact: [
@@ -118,9 +118,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['You are almost at the bottom.', '...Can I ask you something when you get there?'],
     },
     {
-      ja: ['わたしも、手紙を出したことがあるの。', '……まだ、返事を待ってる。'],
-      zh: ['我也寄过信。', '……现在还在等回信。'],
-      en: ['I sent a letter once, too.', '...I am still waiting for the reply.'],
+      ja: ['わたしも、手紙を出したことがあるの。', '……まだ、[返事|あの人]を待ってる。'],
+      zh: ['我也寄过信。', '……现在还在等[回信|那个人回来]。'],
+      en: ['I sent a letter once, too.', '...I am still waiting for [the reply|that person].'],
     },
     {
       ja: ['{name}さんは、手紙、書いてくれる？', '……むこうの人、きっと喜ぶよ。'],
@@ -130,24 +130,24 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
   ],
   poster: [
     {
-      ja: ['これ、ずっと前からここにあるの。', '……だれも、消しに来ない。'],
-      zh: ['这个，很早以前就在这里了。', '……谁也没有来删掉它。'],
-      en: ['This has been here for a long time.', '...No one ever comes to remove it.'],
+      ja: ['ここは、ふつうの自己紹介だよ。', '……どうして、そんな顔してるの？'],
+      zh: ['这一页是自我介绍。', '……你怎么这个表情？'],
+      en: ['This is just a normal profile page.', '...Why are you making that face?'],
     },
     {
-      ja: ['写真の人、見たことある？', '……もう一回、見て。ゆっくり。'],
-      zh: ['照片上的人，你见过吗？', '……再看一眼。慢慢看。'],
-      en: ['Have you seen the person in the photo?', '...Look again. Slowly.'],
+      ja: ['写真、よく撮れてるでしょ。', '……ずっと、[笑ってる|あなたを見てる]よね。'],
+      zh: ['照片拍得不错吧。', '……那个人一直[在笑|在看你]。'],
+      en: ['It is a good photo, right?', '...That person keeps [smiling|staring at you].'],
     },
     {
-      ja: ['これを書いた人、いまも探してるの。', '……だれなのかは、言えない。'],
-      zh: ['写这张启事的人，现在还在找。', '……是谁写的，我不能说。'],
-      en: ['Whoever wrote this is still searching.', "...I can't tell you who it is."],
+      ja: ['尋ね人？', '……そんなの、どこにもないよ。ここにあるのは、学校と、好きなもののこと。'],
+      zh: ['寻人启事？', '……没有那种东西啊。这里写的是学校和兴趣。'],
+      en: ['A missing person?', '...There is no such thing here. Only a school and some hobbies.'],
     },
     {
-      ja: ['最後にこれを見た人の名前も、書いてあるの。', '……{name}さん。あなただよ。'],
-      zh: ['最后看到这份启事的人，名字也写在上面。', '……{name}，是你呢。'],
-      en: ['It also says who saw this notice last.', "...{name}. That's you."],
+      ja: ['{name}さん、いま、声に出して読んだ？', '……あなたの名前なんて、書いてないよ。[ほんとうに|ここにある]。'],
+      zh: ['{name}，你刚才念出声了吗？', '……这里没写你的名字。[真的|写了]。'],
+      en: ['{name}, did you just read that out loud?', '...Your name is not on this page. [Really|It is].'],
     },
   ],
   ending: [

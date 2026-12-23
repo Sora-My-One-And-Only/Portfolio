@@ -1,9 +1,12 @@
-import type { FC, MouseEventHandler, ReactNode } from 'react';
+import { useContext, type FC, type MouseEventHandler, type ReactNode } from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { EDITORIAL_COPY } from '../../content/site-copy';
 import type { ProjectSpec } from '../../content/works';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
+import { LampContext } from '../../lib/lamp';
 import { OPEN_WORKS, SEALED_WORKS } from '../../lib/omote-sealed';
+import { StainContext } from '../../lib/stains';
+import { SpilledText } from './Mosaic';
 import { OmoteChapter, SealedFooter } from './OmoteChapter';
 import type { ChapterProps } from './types';
 
@@ -16,11 +19,12 @@ const WorkCard: FC<{
   badge?: ReactNode;
   footer: ReactNode;
   className: string;
-  /** 鍵がかかっていて開かない */
-  shut?: boolean;
+  /** 鍵がかかっていて開かない（変わったかどうかを覚えるための名前） */
+  shut?: string;
+  stained?: boolean;
   onClick: MouseEventHandler<HTMLElement>;
-}> = ({ work, plate, title, summary, badge, footer, className, shut, onClick }) => (
-  <article data-shut={shut} onClick={onClick} className={`group flex flex-col cursor-pointer ${className}`}>
+}> = ({ work, plate, title, summary, badge, footer, className, shut, stained, onClick }) => (
+  <article data-shut={shut} data-stained={stained || undefined} onClick={onClick} className={`group flex flex-col cursor-pointer ${className}`}>
     {/* 絵の説明は、すぐ下の題名と紹介文が兼ねる */}
     <div className="overflow-hidden"><img src={work.image} alt="" loading="lazy" className="block w-full aspect-[16/10] object-cover" /></div>
     <div className="p-5 flex-1 flex flex-col">
@@ -32,10 +36,12 @@ const WorkCard: FC<{
   </article>
 );
 
-/** 第 2 章：企画書のある作品はふつうに公開し、制作ツールは題名の後ろを黒塗りにして、鍵をかける */
-export const OmoteWorks: FC<ChapterProps> = ({ locale, onOpen, onSealed }) => {
+/** 第 2 章：企画書のある作品はふつうに公開し、制作ツールには鍵をかける。触れるか、明かりが割れると、題名の後ろが塗りつぶされる */
+export const OmoteWorks: FC<ChapterProps & { /** 一覧の最後に紛れ込むカード（ExtraWork） */ extra?: ReactNode }> = ({ locale, onOpen, onSealed, extra }) => {
   const t = useSurfaceWords(locale);
   const c = EDITORIAL_COPY[locale];
+  const dark = useContext(LampContext) === 'out';
+  const stains = useContext(StainContext);
 
   return (
     <OmoteChapter id="works" locale={locale} chapter={c.worksChapter} title={c.worksTitle}>
@@ -50,15 +56,16 @@ export const OmoteWorks: FC<ChapterProps> = ({ locale, onOpen, onSealed }) => {
               </button>
             } />
         ))}
-        {SEALED_WORKS.map(({ work, number, head, blocks }) => (
+        {SEALED_WORKS.map(({ work, number, head, blocks, masked }) => (
           <WorkCard key={work.id} work={work} plate={`${c.platePrefix} #0${number}`} summary={work.summary[locale]}
-            className="omote-sealed" shut onClick={onSealed}
-            title={<>
+            className="omote-sealed" shut={work.id} stained={dark || stains.has(work.id)} onClick={onSealed}
+            title={!dark ? <span>{stains.has(work.id) ? <SpilledText text={work.title[locale]} masked={masked[locale]} /> : work.title[locale]}</span> : <>
               <span className="mr-1.5">{head}</span>
               <span className="omote-ink min-w-0"><span className="flex">{Array.from({ length: blocks }, (_, block) => <span key={block} className="omote-block" />)}</span></span>
             </>}
             footer={<SealedFooter locale={locale} />} />
         ))}
+        {extra}
       </div>
     </OmoteChapter>
   );

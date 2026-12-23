@@ -3,8 +3,8 @@ import type { Locale } from '../content/interface-copy';
 import { META_TALK } from '../content/omote/meta';
 import { RABBIT } from '../content/omote/rabbit';
 import { VISITOR_TALK } from '../content/omote/visitor';
-import { assetUrl } from '../lib/asset-url';
 import { readVisitor } from '../lib/omote-visitor';
+import { setTabIcon } from '../lib/tab-icon';
 
 /** 離れてから、タブの題名が次の言葉に変わるまで（ミリ秒） */
 const TITLE_AT = [8_000, 25_000, 60_000];
@@ -26,8 +26,7 @@ export function useTabWatch(locale: Locale, speak: (lines: (locale: Locale) => s
   useEffect(() => {
     const title = document.title;
     /** near のあいだ、タブのうさぎが、のぞき込むように近づく */
-    const showIcon = (near: boolean) =>
-      document.querySelector('link[rel="icon"]')?.setAttribute('href', assetUrl(near ? 'tab-icon-near.svg' : 'tab-icon.svg'));
+    const showIcon = (near: boolean) => setTabIcon(near ? 'near' : 'usual');
     let timers: number[] = [];
     let leftAt = 0;
     const clear = () => {

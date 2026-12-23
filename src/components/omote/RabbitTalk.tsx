@@ -4,17 +4,9 @@ import type { Locale } from '../../content/interface-copy';
 import type { useRabbitTalk } from '../../hooks/useRabbitTalk';
 import type { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import { useTypingSound } from '../../hooks/useTypingSound';
-import type { Mark } from '../../lib/marked-text';
 import { OmoteRabbit } from './OmoteRabbit';
+import { Spoken } from './Spoken';
 import { VisitorInput } from './VisitorInput';
-
-/** 台詞の表示。█ は、別の字が見えかけてから黒く塗りつぶされる。marks の範囲は、書かれたあとに色が変わる */
-const Spoken: FC<{ text: string; marks?: readonly Mark[] }> = ({ text, marks = [] }) => (
-  <span aria-hidden="true">
-    {[...text].map((letter, i) => (letter === '█' ? <i key={i} className="omote-erase" />
-      : marks.some(([from, to]) => i >= from && i < to) ? <span key={i} className="omote-mark">{letter}</span> : letter))}
-  </span>
-);
 
 /** うさぎと、話している言葉の枠。children は答えの入力欄（最後の問いに答えたあとだけ渡す） */
 export const RabbitTalk: FC<{
@@ -25,11 +17,13 @@ export const RabbitTalk: FC<{
   rabbitRef: RefObject<HTMLDivElement | null>;
   /** 本文が溶けている間だけ渡す。話し終えたら、答え直すボタンを出す */
   onAnswerAgain?: () => void;
+  /** うさぎも枠も、いなくなっている（lib/vacancy.ts）。場所だけは残す */
+  gone?: boolean;
   children?: ReactNode;
-}> = ({ locale, talk, voice, rabbitRef, onAnswerAgain, children }) => {
+}> = ({ locale, talk, voice, rabbitRef, onAnswerAgain, gone, children }) => {
   const boxRef = useRef<HTMLButtonElement>(null);
   const speaking = Boolean(voice.open);
-  const { text, shown } = speaking ? voice : talk;
+  const { text, shown, slips } = speaking ? voice : talk;
   const repeating = !speaking && talk.repeating;
   useTypingSound(shown, boxRef, repeating);
   const waitsForPress = !speaking && talk.waitsForPress;
@@ -41,12 +35,13 @@ export const RabbitTalk: FC<{
   };
 
   return (
-    <div className="omote-rabbit-talk" onPointerDownCapture={voice.hold} onKeyDownCapture={voice.hold}>
+    // 左目の S は、自分で visibility を切り替えているので、invisible だけでは S だけが残って、答えが丸見えになる。
+    <div className={`omote-rabbit-talk ${gone ? 'invisible opacity-0' : ''}`} inert={gone} onPointerDownCapture={voice.hold} onKeyDownCapture={voice.hold}>
       <OmoteRabbit rabbitRef={rabbitRef} />
       <button ref={boxRef} type="button" className="omote-talk" data-voice={speaking}
         onClick={speaking ? voice.press : talk.advance} aria-disabled={!speaking && !talk.pressable}>
         <span className="sr-only" aria-live={repeating ? 'off' : 'polite'}>{text.replace(/█+/g, '—')}</span>
-        <Spoken key={speaking ? 'voice' : text} text={shown} marks={speaking ? undefined : talk.marks} />
+        <Spoken key={speaking ? 'voice' : text} text={shown} marks={speaking ? undefined : talk.marks} slips={slips} />
         {waitsForPress && <span className="omote-next" aria-hidden="true">▼</span>}
       </button>
       {/* 選択肢や入力欄が出ても下の本文が動かないよう、高さを先に取っておく */}

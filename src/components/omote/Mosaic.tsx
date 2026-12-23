@@ -1,8 +1,16 @@
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
+import { splitByInk } from '../../lib/stains';
 
 /** 黒塗り（█）の混じった文。塗られた所だけを包んで、ときどき変化を起こせるようにする（lib/haunts.ts） */
 export const InkedText: FC<{ children: string }> = ({ children }) => children.split(/(█+)/).map((part, i) => (
   part.startsWith('█') ? <span key={i} className="omote-ink"><span className="inline-block">{part}</span></span> : part
+));
+
+/** ふつうに読めていた文が、触れたせいで塗られていく。元の文字の上に墨を広げるので、並びは動かない。masked は塗ったあとの文 */
+export const SpilledText: FC<{ text: string; masked: string }> = ({ text, masked }) => splitByInk(text, masked).map((piece, i) => (
+  piece.inked ? (
+    <span key={i} className="omote-ink"><span className="omote-spill" style={{ '--nth': i } as CSSProperties}>{piece.text}</span></span>
+  ) : piece.text
 ));
 
 /** 文字の代わりに置くモザイク。濃さは固定の並びで、表示のたびに変わらないようにする */

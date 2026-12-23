@@ -248,6 +248,10 @@ html:not(.dark) .omote-cover::before {
     repeating-linear-gradient(-45deg, transparent 0 11px, color-mix(in srgb, var(--c-ink) 3%, transparent) 11px 22px),
     var(--c-surface);
 }
+/* 触れるまでは、ふつうのカードに見せる */
+.omote-sealed:not([data-stained]) {
+  background: var(--c-surface);
+}
 .omote-sealed,
 .omote-row {
   cursor: not-allowed;

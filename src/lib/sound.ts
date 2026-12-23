@@ -140,8 +140,11 @@ class SoundEngine {
   playPageTurn() { this.effects.playPageTurn(); }
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
+  playStep(near: number) { this.effects.playStep(near); }
   playKey(erasing: boolean) { this.effects.playKey(erasing); }
   playLock(pan: number) { this.effects.playLock(pan); }
+  playCry(near: number, signal: AbortSignal) { this.effects.playCry(near, signal); }
+  playDrip(pan: number, size: number) { this.effects.playDrip(pan, size); }
   playLaugh() { return this.effects.playLaugh(); }
   playLamp(sound: string, level: number) { return this.effects.playLamp(sound, level); }
   playDoor(opening: boolean) { this.effects.playDoor(opening); }

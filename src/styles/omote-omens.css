@@ -1,0 +1,105 @@
+/*
+ * 1 回だけ起きる異変（lib/omens.ts）と、うさぎの台詞が一瞬だけ化けるところ（lib/broken-line.ts）。
+ */
+
+/* ---- 台詞が、書き終えたあと一瞬だけ、本音に化ける ---- */
+.omote-slip {
+  position: relative;
+}
+.omote-slip[data-other] {
+  animation: omote-slip-under 1.2s 0.4s steps(1);
+}
+.omote-slip[data-other]::after {
+  content: attr(data-other) / '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  line-height: 1.2;
+  color: var(--c-accent);
+  opacity: 0;
+  animation: omote-slip-over 1.2s 0.4s steps(1);
+}
+@keyframes omote-slip-under {
+  0%, 56% { color: transparent; }
+  6% { color: inherit; }
+  12% { color: transparent; }
+  60%, 100% { color: inherit; }
+}
+@keyframes omote-slip-over {
+  0% { opacity: 1; clip-path: inset(0 0 58% 0); transform: translateX(-5px); }
+  6% { opacity: 0; }
+  12% { opacity: 1; clip-path: none; transform: skewX(-10deg); }
+  18% { opacity: 1; transform: none; text-shadow: -1px 0 var(--glitch-red), 1px 0 var(--glitch-cyan); }
+  56% { opacity: 1; clip-path: inset(46% 0 0 0); transform: translateX(6px); }
+  60%, 100% { opacity: 0; }
+}
+
+/* ---- ヘッダーのリンクが話しかけてくる ---- */
+.omote .omote-glitch-nav[data-said] {
+  animation: none;
+  color: transparent;
+}
+.omote .omote-glitch-nav[data-said]::after {
+  content: attr(data-said) / '';
+  opacity: 1;
+  text-shadow: none;
+  animation: omote-nav-said 0.24s steps(1);
+}
+@keyframes omote-nav-said {
+  0% { clip-path: inset(0 0 52% 0); transform: translateX(-4px); }
+  50% { clip-path: inset(44% 0 0 0); transform: translateX(3px); }
+  100% { clip-path: none; transform: none; }
+}
+
+/* ---- フッターの名前 ---- */
+.omote-owner {
+  display: inline-block;
+  color: var(--c-accent);
+  animation: omote-owner 0.7s steps(1);
+}
+@keyframes omote-owner {
+  0% { clip-path: inset(0 70% 0 0); transform: translateX(3px); }
+  30% { clip-path: inset(0 35% 0 0); transform: none; }
+  55% { clip-path: inset(38% 0 0 0); transform: translateX(-3px); }
+  80%, 100% { clip-path: none; transform: none; }
+}
+
+/* ---- 1 つ増えた作品 ---- */
+.omote-extra {
+  cursor: pointer;
+}
+/* まだ撮られていない写真。近づいて見ると、真ん中がわずかに明るい */
+.omote-extra-photo {
+  background: radial-gradient(ellipse 22% 46% at 50% 62%, #1b1a19, #0c0c0c 70%);
+}
+.omote-extra[data-touched='true'] {
+  animation: omote-extra-gone 0.52s steps(1) forwards;
+}
+@keyframes omote-extra-gone {
+  0% { transform: translateX(-10px); clip-path: inset(0 0 46% 0); }
+  20% { transform: translateX(14px); clip-path: inset(34% 0 22% 0); }
+  42% { transform: translateX(-4px); clip-path: inset(62% 0 0 0); }
+  64% { transform: scaleX(1.04); clip-path: inset(48% 0 49% 0); }
+  84%, 100% { opacity: 0; }
+}
+
+/* ---- 端からのぞくうさぎ。ゆっくり出てきて、見つかるとすばやく引っ込む ---- */
+.omote-peek {
+  position: fixed;
+  right: 0;
+  top: 56%;
+  z-index: 41;
+  width: 9rem;
+  height: 9rem;
+  color: #141312;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateX(100%) rotate(-16deg);
+  transition: transform 0.16s ease-in, visibility 0s 0.16s;
+}
+.omote-peek[data-state='here'] {
+  visibility: visible;
+  transform: translateX(56%) rotate(-16deg);
+  transition: transform 2.4s cubic-bezier(0.3, 0, 0.2, 1);
+}

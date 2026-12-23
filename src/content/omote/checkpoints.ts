@@ -36,13 +36,13 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
   ja: {
     names: { about: 'プロフィール', works: '作品', analysis: 'ゲーム分析', contact: '連絡先' },
     reached: {
-      about: ['作った人のこと、読んできたんだ。……ふつうの自己紹介だったでしょ。', '一枚目のカード、開いてみた？　……開くと、ちょっとちがうの。'],
-      works: ['作品、見てきたんだ。……企画書のあるのは、ちゃんと残ってたでしょ。', '最後のふたつは、名前が消えかけてたでしょ。わたしも、ぜんぶは思い出せない。'],
-      analysis: ['あの黒い線、あなたにも見えたんだ。', '前はね、にぎやかだったの。夜おそくまで、書いてる音がしてた。'],
+      about: ['作った人のこと、読んできたんだ。……ふつうの自己紹介だったでしょ。', 'カードの中も、[ふつうだった|ちがってた]でしょ。'],
+      works: ['作品、見てきたんだ。……企画書のあるのは、ちゃんと残ってたでしょ。', '最後のふたつは、まだ公開してないだけ。……名前？　ちゃんと書いてあったよ。'],
+      analysis: ['分析も、読んできたんだ。……黒い線？　どこに？', '前はね、にぎやかだったの。夜おそくまで、書いてる音がしてた。'],
       contact: ['連絡先、見つけたんだね。', '……あそこから届くのは、ほんとうの人。わたしは、ここにいるだけ。'],
     },
     cameForWorks: '見に来たって言ってた作品、見てきたんだ。……企画書も、読んでくれた？',
-    sawPoster: ['あの「尋ね人」、見つけたんだ。', '写真の人、笑ってたでしょ。……だれが撮ったのか、思い出せないの。'],
+    sawPoster: ['あのページ、ふつうの自己紹介だよ。', '……尋ね人？　なんのこと？'],
     onward: name => `次は「${name}」。ここで待ってるね。`,
     almost: 'あとは、いちばん下だけ。……着いたら、聞きたいことがあるの。',
     again: [
@@ -61,13 +61,13 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
   zh: {
     names: { about: '个人档案', works: '作品', analysis: '游戏分析', contact: '联系方式' },
     reached: {
-      about: ['你看过做网站的人的介绍了啊。……看起来很普通吧。', '第一张卡片，你点开过吗？……点开之后，会有点不一样。'],
-      works: ['你看过作品了啊。……有企划书的那些，都还好好的吧。', '最后那两个，名字快被涂掉了。我也想不起全名。'],
-      analysis: ['那些黑条，你也看到了啊。', '以前这里很热闹的。写字的声音，一直响到很晚。'],
+      about: ['你看过做网站的人的介绍了啊。……看起来很普通吧。', '卡片里面，也[很普通|不一样了]吧。'],
+      works: ['你看过作品了啊。……有企划书的那些，都还好好的吧。', '最后那两个，只是还没公开。……名字？不是好好地写在那里吗。'],
+      analysis: ['文章你也看过了啊。……黑条？哪里有黑条？', '以前这里很热闹的。写字的声音，一直响到很晚。'],
       contact: ['你找到联系方式了啊。', '……从那里能联系到的，是真正的人。我只是待在这里而已。'],
     },
     cameForWorks: '你说要来看的作品，看过了啊。……企划书，也翻了吗？',
-    sawPoster: ['那张寻人启事，你找到了啊。', '照片上的人在笑，对吧。……可我想不起来，是谁拍的。'],
+    sawPoster: ['那一页是自我介绍啊。', '……寻人启事？你在说什么？'],
     onward: name => `接下来是「${name}」。我在这里等你。`,
     almost: '只剩最下面了。……到了那里，我有件事想问你。',
     again: [
@@ -86,13 +86,13 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
   en: {
     names: { about: 'Profile', works: 'Works', analysis: 'Game Analysis', contact: 'Contact' },
     reached: {
-      about: ['You read about the person who made this. ...It looked ordinary, right?', 'Did you open the first card? ...It is a little different inside.'],
-      works: ['You saw the works. ...The ones with proposals are all still here, right?', "The names of the last two are half gone. I can't remember them, either."],
-      analysis: ['So you can see those black bars, too.', 'It used to be lively here. I could hear writing until late at night.'],
+      about: ['You read about the person who made this. ...It looked ordinary, right?', 'It was [ordinary|different] inside the cards, too, right?'],
+      works: ['You saw the works. ...The ones with proposals are all still here, right?', "The last two just aren't public yet. ...The names? They are written right there."],
+      analysis: ['You read the analyses, too. ...Black bars? Where?', 'It used to be lively here. I could hear writing until late at night.'],
       contact: ['You found the contact page.', '...That reaches the real person. I am only here.'],
     },
     cameForWorks: 'You saw the works you came for. ...Did you read the proposals, too?',
-    sawPoster: ['You found that notice.', "The person in the photo was smiling, right? ...I can't remember who took it."],
+    sawPoster: ['That page is just a profile.', '...A missing person? What are you talking about?'],
     onward: name => `Next is "${name}". I will wait here.`,
     almost: 'Only the very bottom is left. ...When you get there, I have something to ask.',
     again: [

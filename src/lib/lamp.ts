@@ -7,6 +7,15 @@ import { createContext } from 'react';
 export type LampMood = 'lit' | 'uneasy' | 'out';
 export const LampContext = createContext<LampMood>('lit');
 
+/** ページの奥へ進んだときの、暗くなり方と曲のおかしくなり方の段階。plain：ふだん / searching：名前を探している / calm：断りきって、何も起きなかったように見せている（本文が溶けている最中） / melted：本文が溶けたあと */
+export type Gloom = 'plain' | 'searching' | 'calm' | 'melted';
+/**
+ * depth（0 = いちばん上、1 = いちばん下）での、暗さと曲のおかしさ（0〜1）。
+ * ふだんは、いちばん上では明るくふつうの曲にし、下でも文字を読める余裕を残す。
+ */
+export const gloomAt = (gloom: Gloom, depth: number) =>
+  gloom === 'melted' ? 0.8 : gloom === 'calm' ? 0.08 : gloom === 'searching' ? 0.3 + 0.7 * depth : 0.8 * depth;
+
 /** 暗くなっている間（秒）。[消えた時刻, 点いた時刻] */
 type Dip = readonly [number, number];
 interface Flicker {

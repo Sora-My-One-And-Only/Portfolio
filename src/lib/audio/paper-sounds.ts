@@ -1,15 +1,17 @@
 import { knock, knockInside, openDoor, shutDoor } from './door-sounds';
-import { laugh } from './ghost-girl';
+import { footfall } from './footfall';
+import { drip } from './drip-sounds';
+import { cry, laugh } from './ghost-girl';
 import { strikeKey } from './key-sounds';
 import { OMOTE_VOLUME } from './levels';
 import { rattleLock } from './lock-sounds';
 import { playSample } from './samples';
-import { angleOf, placeAround } from './space';
+import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'key' | 'lock' | 'laugh' | 'lamp';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, key: 30, lock: 320, laugh: 45_000, lamp: 300 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'step' | 'key' | 'lock' | 'laugh' | 'cry' | 'drip' | 'lamp';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, step: 120, key: 30, lock: 320, laugh: 45_000, cry: 1000, drip: 650, lamp: 300 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
-const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'key', 'lamp'];
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'step', 'key', 'cry', 'drip', 'lamp'];
 
 interface Rustle {
   delay: number;
@@ -165,6 +167,27 @@ export class PaperSounds {
   /** 表版のカードが、内側から叩かれたとき */
   playThump(force: number, pan: number) {
     this.play('thump', ({ ctx, noise, bare }) => knockInside(ctx, noise, bare, force, pan));
+  }
+
+  /** 最後の問いで問い詰められている間の、泣き声 */
+  playCry(near: number, signal: AbortSignal) {
+    this.play('cry', ({ ctx, bare }) => cry(ctx, bare, near, signal));
+  }
+
+  /** 画面に、しずくが 1 つ落ちた。続けて落ちても、全部は鳴らさない */
+  playDrip(pan: number, size: number) {
+    this.play('drip', ({ ctx, bare }) => drip(ctx, placeAround(ctx, bare, angleOf(pan)).input, size));
+  }
+
+  /** 表版で、訪問者の後ろを歩く 1 歩。near は、どれだけ近いか（0〜1）。遠いほど、こもって小さい */
+  playStep(near: number) {
+    this.play('step', ({ ctx, noise, bare }) => {
+      const far = ctx.createBiquadFilter();
+      far.type = 'lowpass';
+      far.frequency.value = 380 + near * 1500;
+      far.connect(placeAround(ctx, bare, somewhere(150, 178), -0.4).input);
+      footfall(ctx, noise, far, ctx.currentTime + 0.01, 0.1 + near * 0.22, 0.9 + Math.random() * 0.14, 'bare');
+    });
   }
 
   /** 表版の表紙で、うさぎの台詞が 1 文字出た（erasing なら 1 文字消えた）とき */
