@@ -1,5 +1,6 @@
 /*
- * 表版の明かり（components/omote/Lamp.tsx）。ふだんは透明で、電球が弱った瞬間だけ、画面全体が暗くなる。
+ * 表版の明かり（components/omote/Lamp.tsx）。ふだんは透明で、電球が弱っている間だけ、画面全体が薄暗くなる。
+ * 割れると真っ暗になり（black）、目を開けて、だんだん暗さに慣れていく（waking）。
  */
 .omote-lamp {
   position: fixed;
@@ -8,31 +9,62 @@
   z-index: 57;
   pointer-events: none;
   opacity: 0;
-  background: #050506;
+  background: #000;
 }
-/* 割れた電球の、残り火。頭の上で、すぐに冷えて消える */
-.omote-lamp::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse 7rem 2.4rem at 50% -0.6rem, rgb(255 176 92 / 0.85), transparent 70%),
-    radial-gradient(ellipse 42vw 24vh at 50% -4vh, rgb(196 92 38 / 0.32), transparent 72%);
-}
-.omote-lamp[data-state='burst']::before {
-  animation: omote-ember 1.25s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-@keyframes omote-ember {
-  from { opacity: 0.9; }
+.omote-lamp[data-state='black'] {
+  opacity: 1;
 }
 /* 明かりが消えているうちに、色を一度で入れ替える。2 階層目に隠れている間は、色の移り変わりがブラウザに止められ、
    戻ってきた瞬間に、明るいカードから変わり始めて見えてしまうため */
-.omote:has(.omote-lamp[data-state='burst']) * {
+.omote:has(.omote-lamp[data-state='black']) * {
   transition: none !important;
 }
+
+/* 目を開ける。まぶたのすき間（--lid）が細く開いて、一度閉じかけ、それから開ききる */
+@property --lid {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.omote-lamp[data-state='waking'] {
+  opacity: 1;
+  background: none;
+}
+.omote-lamp[data-state='waking']::before,
+.omote-lamp[data-state='waking']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.omote-lamp[data-state='waking']::before {
+  background: radial-gradient(ellipse 160% var(--lid) at 50% 50%, transparent 40%, #000);
+  animation: omote-lids var(--wake) linear both;
+}
+/* 暗さに慣れる。はじめは輪郭もぼやけ、ゆっくり見えてくる */
+.omote-lamp[data-state='waking']::after {
+  background: #000;
+  animation: omote-adapt var(--wake) linear both;
+}
+@keyframes omote-lids {
+  0% { --lid: 0%; animation-timing-function: ease-out; }
+  12% { --lid: 26%; animation-timing-function: ease-in; }
+  17% { --lid: 3%; }
+  19% { --lid: 3%; animation-timing-function: ease-out; }
+  30% { --lid: 70%; animation-timing-function: ease-in; }
+  34% { --lid: 22%; animation-timing-function: ease-in-out; }
+  52%, 100% { --lid: 260%; }
+}
+@keyframes omote-adapt {
+  0% { opacity: 0.95; backdrop-filter: blur(9px); }
+  20% { opacity: 0.86; }
+  45% { opacity: 0.66; backdrop-filter: blur(5px); }
+  70% { opacity: 0.34; backdrop-filter: blur(1.5px); }
+  88% { opacity: 0.1; backdrop-filter: blur(0); }
+  100% { opacity: 0; backdrop-filter: blur(0); }
+}
+/* 動きを減らす設定では、まぶたを動かさず、ゆっくり明るくするだけにする */
 @media (prefers-reduced-motion: reduce) {
-  .omote-lamp[data-state='burst']::before {
-    animation: none;
+  .omote-lamp[data-state='waking']::before {
+    display: none;
   }
 }

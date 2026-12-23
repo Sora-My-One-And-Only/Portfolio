@@ -10,3 +10,55 @@
   height: 100%;
   pointer-events: none;
 }
+
+/* 答えのボタンへのいたずら（components/omote/EndingChoices.tsx）。鍵がかかると、言葉が消えて錠が下りる */
+/* すれ違うときに言葉が重ならないよう、地の色を敷いて、断るほうを後ろに通す */
+.omote-choice {
+  position: relative;
+  z-index: 1;
+  background: var(--c-surface);
+  transition: opacity 0.32s ease;
+}
+.omote-choice[data-refusal] {
+  z-index: 0;
+}
+.omote-choice > button {
+  position: relative;
+}
+.omote-choice > button[aria-disabled] {
+  cursor: not-allowed;
+}
+.omote-choice > button > span {
+  transition: opacity 0.2s ease;
+}
+.omote-choice-lock {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--c-accent);
+  opacity: 0;
+}
+.omote-choice[data-locked] > button {
+  border-color: var(--c-accent);
+}
+.omote-choice[data-locked] > button > span {
+  opacity: 0;
+}
+.omote-choice[data-locked] .omote-choice-lock {
+  opacity: 1;
+  animation: omote-choice-lock 0.36s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes omote-choice-lock {
+  from { opacity: 0; transform: translateY(-0.7rem); }
+}
+.omote-choice[data-gone] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-choice[data-locked] .omote-choice-lock {
+    animation: none;
+  }
+}

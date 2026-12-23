@@ -184,7 +184,7 @@ export class PaperSounds {
 
   /** 表版の明かりが明滅する・割れる。鳴り始めたら完了するので、画面をそれに合わせられる */
   playLamp(sound: string, level: number) {
-    let started = Promise.resolve();
+    let started = Promise.resolve(0);
     // 電球は、いつも頭の上の同じ所にある。
     this.play('lamp', ({ ctx, bare }) => { started = playSample(ctx, bare, sound, { level, angle: 12, height: 0.8 }); });
     return started;

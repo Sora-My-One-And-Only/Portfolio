@@ -29,47 +29,79 @@ export const LAST_FLICKER: Flicker = {
   sound: 'lamp-flicker-04', length: 2.574,
   dips: [[0.865, 0.959], [1.14, 1.29], [1.471, 1.53], [1.622, 1.664], [1.728, 1.781], [1.84, 2.447]],
 };
-/** 割れる直前に弱まったときの濃さと、割れて消えたときの濃さ。消えても、ページの形はうっすら残す */
+/** 割れる直前に弱まったときの濃さ */
 export const LAST_DEPTH = 0.4;
-export const OUT_DEPTH = 0.88;
+/** 割れてから真っ暗なままの長さ、目を開けて暗さに慣れるまでの長さ（ミリ秒）。見え方は styles/omote-lamp.css */
+export const BLACK_MS = 1800;
+export const WAKE_MS = 9000;
+/** 割れてから、背景の O が浮かび始めるまで（秒）。目が慣れて、ページの形が見え始めるころにする */
+export const EMERGE_AFTER = (BLACK_MS + WAKE_MS * 0.45) / 1000;
 export const BULB_BREAK = 'bulb-break-02';
 export const LAMP_SOUNDS = [...Object.values(FLICKERS).map(({ sound }) => sound), LAST_FLICKER.sound, BULB_BREAK];
 
 /**
- * 光に敏感な人が発作を起こさないよう、画面は音の細かい明滅には付き合わず、1.2 秒に 1 回まで、ゆっくり薄暗くなって戻るだけにする
- * （WCAG 2.3.1 の上限は 1 秒に 3 回。それよりずっと少なくしておく）
+ * 光に敏感な人が発作を起こさないよう、画面を大きく暗くするのは 1.2 秒に 1 回までにする
+ * （WCAG 2.3.1 の上限は 1 秒に 3 回。それよりずっと少なくしておく）。
+ * 音が続けて途切れている間は、まとめて 1 回の暗がりにし、短く点いた所は、その中のかすかな揺れ（RIPPLE）で見せる。
  */
 const DIP_GAP = 1.2;
-export function safeDips(dips: readonly Dip[]) {
-  let last = -Infinity;
-  return dips.filter(([from]) => {
-    if (from - last < DIP_GAP) return false;
-    last = from;
-    return true;
-  });
+/** 点いている間がこれより短ければ、明るさを戻しきらずに、次の途切れへつなぐ（秒） */
+const HOLD = 0.5;
+
+export interface Dim {
+  from: number;
+  to: number;
+  /** 暗がりの途中で、短く点いている所 */
+  sparks: readonly Dip[];
+}
+
+export function dimsOf(dips: readonly Dip[]): Dim[] {
+  const dims: { from: number; to: number; sparks: Dip[] }[] = [];
+  for (const [from, to] of dips) {
+    const last = dims.at(-1);
+    if (last && from - last.to <= HOLD) {
+      last.sparks.push([last.to, from]);
+      last.to = to;
+    } else if (!last || from - last.from >= DIP_GAP) dims.push({ from, to, sparks: [] });
+  }
+  return dims;
 }
 
 /** 薄暗くなるまでと、戻るまで（秒）。ぱっと切り替わると強い光の点滅に見えるので、どちらも時間をかける */
-const FALL = 0.25;
-const RISE = 0.4;
+const FALL = 0.24;
+const RISE = 0.36;
+/** 途中で点いたときの揺れの濃さ・変わる長さ・間隔（秒）。明るさの差が 1 割に届かず、点滅には数えられない弱さにする */
+export const RIPPLE = 0.06;
+const RIPPLE_EDGE = 0.07;
+const RIPPLE_GAP = 0.34;
 
 /**
- * 画面にかぶせる暗がりの、濃さの動きと、その長さ（ミリ秒）。depth は弱まったときの濃さ、ends は最後の濃さ。
- * 弱まっている間も下の文字が読めるよう、暗くするだけで、真っ黒にはしない。
+ * 画面にかぶせる暗がりの、濃さの動きと、その長さ（ミリ秒）。電球の音が途切れると暗くなり、また鳴ると戻る。
+ * depth は弱まったときの濃さ。弱まっている間も下の文字が読めるよう、真っ黒にはしない。
+ * stays なら、最後の暗がりから戻らずに終わる（そのまま割れる）。
  */
-export function flickerFrames({ dips, length }: Flicker, depth: number, ends = 0) {
-  const total = length + RISE;
-  const at = (time: number, opacity: number) => ({ offset: time / total, opacity });
-  const frames = [
-    at(0, 0),
-    ...safeDips(dips).flatMap(([from, to]) => {
-      const dim = Math.max(from + FALL, to);
-      return [at(from, 0), at(from + FALL, depth), at(dim, depth), at(dim + RISE, 0)];
-    }),
-    ...(ends ? [at(length, 0)] : []),
-    at(total, ends),
-  ];
-  return { frames, ms: total * 1000 };
+export function flickerFrames({ dips, length }: Flicker, depth: number, stays = false) {
+  const total = stays ? length : length + RISE;
+  const dims = dimsOf(dips);
+  const points: [time: number, opacity: number][] = [[0, 0]];
+  dims.forEach(({ from, to, sparks }, i) => {
+    // 変わり目の真ん中が、音の変わり目に重なるようにする。
+    const start = Math.max(points.at(-1)![0], from - FALL / 2);
+    const held = stays && i === dims.length - 1;
+    const end = held ? total : Math.max(start + FALL, to - RISE / 3);
+    points.push([start, 0], [start + FALL, depth]);
+    let ready = start + FALL;
+    for (const [on, off] of sparks) {
+      const top = Math.max(on + RIPPLE_EDGE, off);
+      if (on < ready || top + RIPPLE_EDGE > end) continue;
+      points.push([on, depth], [on + RIPPLE_EDGE, depth - RIPPLE], [top, depth - RIPPLE], [top + RIPPLE_EDGE, depth]);
+      ready = Math.max(on + RIPPLE_GAP, top + RIPPLE_EDGE);
+    }
+    points.push([end, depth]);
+    if (!held) points.push([end + RISE, 0]);
+  });
+  points.push([total, stays ? depth : 0]);
+  return { frames: points.map(([time, opacity]) => ({ offset: Math.min(1, time / total), opacity })), ms: total * 1000 };
 }
 
 /** 探している人が自己紹介の 2 階層目にいた時間の合計が、これに達すると割れる */

@@ -44,8 +44,8 @@ export interface Playing {
   move?: (place: Place, start: number, end: number) => void;
 }
 
-/** 決まった向きから鳴らす */
-export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: string, { level, angle, height, move }: Playing) {
+/** 決まった向きから鳴らす。耳に届くまでの遅れ（秒）を返すので、画面の動きを音に合わせられる */
+export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: string, { level, angle, height, move }: Playing): Promise<number> {
   try {
     const source = ctx.createBufferSource();
     source.buffer = await decode(ctx, name);
@@ -56,7 +56,10 @@ export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: st
     const start = ctx.currentTime + 0.01;
     move?.(place, start, start + source.buffer.duration);
     source.start(start);
+    // Bluetooth のイヤホンなどでは、これが大きくなる。測れないブラウザでは 0 とみなす。
+    return start - ctx.currentTime + ((ctx as AudioContext).outputLatency || 0);
   } catch {
     // 音が出せない環境でも、ページの操作は続ける。
+    return 0;
   }
 }

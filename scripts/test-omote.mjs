@@ -43,6 +43,7 @@ function load() {
         export * from './src/lib/visitor-habits';
         export * from './src/content/omote/fragments';
         export * from './src/lib/pen';
+        export * from './src/lib/button-tricks';
         export * from './src/lib/omote-visitor';
         export * from './src/lib/typing';
         export * from './src/lib/omote-whispers';
@@ -313,6 +314,23 @@ test('最後の問いを断ると、決まった回数だけ違う言葉で問�
   }
 });
 
+test('断るたびのボタンのいたずらは、必ず元の見た目に戻って終わり、動いている途中や、連打で隣を押した分は答えにしない', () => {
+  assert.equal(omote.TRICKS.length, omote.PLEA_LIMIT);
+  for (const moves of omote.TRICKS) {
+    assert.ok(moves[0].locked && !moves[0].swap);
+    // 待たせすぎない。
+    assert.ok(moves.reduce((sum, { ms }) => sum + ms, omote.SETTLE_MS) <= 4000);
+  }
+  // 2 回目からは、断るたびに、必ず隣と入れ替わって終わる。
+  for (const moves of omote.TRICKS.slice(1)) assert.equal(moves.filter(({ swap }) => swap).length % 2, 1);
+  const quick = 5000 - omote.CALM_MS + 1;
+  for (const refusal of [true, false]) {
+    assert.equal(omote.isAnswer(refusal, 5000, 1000, 4000), true);
+    assert.equal(omote.isAnswer(refusal, 3999, 1000, 4000), false);
+    assert.equal(omote.isAnswer(refusal, 5000, quick, 4000), refusal);
+  }
+});
+
 test('表版は 3 言語で描画でき、名前（答え）をどこにも出さない', () => {
   const noop = () => {};
   const stages = { plain: {}, finished: { finished: true }, searching: { searching: true }, dark: { searching: true, lampOut: true } };
@@ -346,19 +364,37 @@ test('表版は 3 言語で描画でき、名前（答え）をどこにも出�
   }
 });
 
-test('画面の明滅は、どの 1 秒にも 1 回までで、ゆっくり変わり、消えたまま割れるのは最後の明滅だけ', () => {
+test('画面の明滅は、電球の音が途切れた所で暗くなり、大きく変わるのは 1 秒に 1 回までで、割れる前だけ暗いまま終わる', () => {
   for (const flicker of [...Object.values(omote.FLICKERS), omote.LAST_FLICKER]) {
-    const starts = omote.safeDips(flicker.dips).map(([from]) => from);
-    assert.ok(starts.length > 0);
-    for (const start of starts) assert.ok(starts.filter(at => at >= start && at < start + 1).length <= 1, flicker.sound);
-    const ends = flicker === omote.LAST_FLICKER ? omote.OUT_DEPTH : 0;
-    const { frames, ms } = omote.flickerFrames(flicker, 0.5, ends);
-    assert.equal(frames.at(-1).opacity, ends);
+    const dims = omote.dimsOf(flicker.dips);
+    assert.ok(dims.length > 0);
+    dims.slice(1).forEach(({ from }, i) => assert.ok(from - dims[i].from > 1, flicker.sound));
+    const stays = flicker === omote.LAST_FLICKER;
+    const depth = 0.3;
+    const { frames, ms } = omote.flickerFrames(flicker, depth, stays);
+    assert.equal(frames.at(-1).opacity, stays ? depth : 0);
+    assert.equal(frames.at(-1).offset, 1);
+    const at = (seconds) => {
+      const offset = Math.min(1, seconds * 1000 / ms);
+      const next = Math.max(1, frames.findIndex(frame => frame.offset >= offset));
+      const [a, b] = [frames[next - 1], frames[next]];
+      return b.offset === a.offset ? b.opacity : a.opacity + (b.opacity - a.opacity) * (offset - a.offset) / (b.offset - a.offset);
+    };
+    // 途切れてから 0.15 秒もすれば暗くなっていて、途切れている間は明るくならない。
+    for (const { from, to } of dims) for (let time = from + 0.17; time < to - 0.13; time += 0.02) {
+      assert.ok(at(time) >= depth - omote.RIPPLE - 1e-6, `${flicker.sound} ${time}`);
+    }
+    let ripple = -Infinity;
     frames.forEach(({ offset, opacity }, i) => {
       const before = frames[i - 1] ?? { offset: 0, opacity: 0 };
       assert.ok(offset >= before.offset && offset <= 1, `${flicker.sound} ${i}`);
-      // 明るさが変わるときは、必ず 0.2 秒より長くかける。
-      if (opacity !== before.opacity) assert.ok((offset - before.offset) * ms > 200, `${flicker.sound} ${i}`);
+      const change = Math.abs(opacity - before.opacity);
+      // 大きく変わるときは、必ず 0.2 秒より長くかける。かすかな揺れは、1 秒に 3 回まで。
+      if (change > omote.RIPPLE + 1e-6) assert.ok((offset - before.offset) * ms > 200, `${flicker.sound} ${i}`);
+      else if (opacity < before.opacity) {
+        assert.ok(offset * ms - ripple > 330, `${flicker.sound} ${i}`);
+        ripple = offset * ms;
+      }
     });
   }
 });
@@ -372,7 +408,6 @@ test('明かりは、ふだんはまれに、探し始めると増え、自己�
   assert.ok(omote.rhythmOf(false).rest[0] >= 60_000);
   // 明滅は薄暗くするだけで、真っ黒にはしない。
   for (const depth of [...steps.map(step => step.depth), omote.LAST_DEPTH]) assert.ok(depth <= 0.4);
-  assert.ok(omote.OUT_DEPTH < 1);
 });
 
 test('漂う O は、自己紹介の 2 階層目にだけ置く（見えるのは、明かりが割れて暗くなってから）', () => {

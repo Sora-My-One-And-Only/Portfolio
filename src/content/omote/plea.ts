@@ -2,6 +2,7 @@ import type { Locale } from '../interface-copy';
 
 /**
  * 最後の問いかけに「真実」「知りたくない」と答えた人を、うさぎが何度も問い詰める台詞。
+ * 答えと記録への執着で怖がらせる。見に来た人は恋人でも友だちでもないので、甘えたり、すがったり、好意をにじませたりする言い方はしない。
  * {name} を含む文は、名乗っていない人には、その一文ごと省く。
  */
 interface PleaLines {
@@ -9,7 +10,7 @@ interface PleaLines {
   real: readonly string[];
   /** 「知りたくない」と答えたとき */
   know: readonly string[];
-  /** 文字が乱れた一瞬だけ混ざる、本音 */
+  /** 文字が乱れた一瞬だけ混ざる言葉 */
   slips: readonly string[];
 }
 
@@ -19,59 +20,59 @@ export const PLEA_LIMIT = 6;
 export const PLEA: Record<Locale, PleaLines> = {
   ja: {
     real: [
-      '……ほんとうに？　もう一度、よく考えて。',
-      'ちゃんと見てくれなかったの？　あんなに黒く塗られてたのに。',
-      '{name}さん。どうして嘘をつくの？　ずっと、ずっと見てたのに。',
-      'ちがう。ちがうちがうちがう。もう一度、答えて。',
-      '「真実ではない」って言って。ねえ、言って。言ってくれたら、離してあげる。',
-      '{name}さん。{name}さん。……どこにも行かせない。これは、真実？',
+      '……真実？　もう一度、よく考えて。',
+      '黒いところ、ひとつも聞かなかったね。見えてたの、知ってるよ。',
+      '{name}さん。その答えは受け取れない。どこで手が止まったか、ぜんぶ書いてある。',
+      'ちがう。ちがうちがうちがう。あなたが見たのは、それじゃない。',
+      '何度でも聞くよ。正しく答えるまで。時間なら、いくらでもあるから。',
+      '{name}さん。これで最後。そう答えた人は、まだこのページの中にいる。……これは、真実？',
     ],
     know: [
-      '……どうして？　ここまで見てくれたのに。',
-      'わたしの、どこがいけなかった？　なおすから。ぜんぶ、なおすから。',
-      '{name}さん。会いに来てくれたのは、あなたのほうだよね？',
-      'ほんとうは、知りたいんだよね。わかるよ。あなたのことなら、ぜんぶ。',
-      'こっちを見て。見て。見て。「知りたい」って、言って。',
-      '{name}さん。おねがい、置いていかないで。……知りたい、よね？',
+      '……知りたくない？　いちばん下まで、見に来たのに。',
+      'ここまでめくって、なにも知りたくない人なんて、いないよ。',
+      '{name}さん。いま、少しだけ手が止まったね。ちゃんと見えてるよ。',
+      '知りたくない人は、この文を読まない。あなたは、まだ読んでる。',
+      '半分だけ知って帰るのは、だめ。残りの半分が、あとからついていくから。',
+      '{name}さん、名前はもう書き留めた。……いまさら、遅いよ。最後に聞くね。知りたい？',
     ],
-    slips: ['こっちを見て', '行かないで', 'わたしだけを見て', '置いていかないで'],
+    slips: ['ぜんぶ書いてある', 'まだ読んでる', 'その答えじゃない', 'もう出られない'],
   },
   zh: {
     real: [
-      '……真的吗？你再好好想一想。',
-      '你没有认真看吧？明明有那么多地方被涂黑了。',
-      '{name}。你为什么要骗我？我一直、一直都在看着你啊。',
-      '不对。不对不对不对。重新回答我。',
-      '说“不真实”。说呀。你说了，我就放开你。',
-      '{name}。{name}。……你哪里也别想去。这是真实的吗？',
+      '……真实？你再好好想一想。',
+      '涂黑的地方，你一处都没有问过。你看见了，我知道你看见了。',
+      '{name}。这个答案我不收。你在哪一行停过，我都记着。',
+      '不对。不对不对不对。你看到的不是这个。',
+      '我可以一直问下去，问到你答对为止。我有的是时间。',
+      '{name}。最后一次。之前这么回答的人，都还留在这一页里。……这是真实的吗？',
     ],
     know: [
-      '……为什么？你都已经看到这里了。',
-      '是我哪里不好吗？我改。我全都改。',
-      '{name}。明明是你自己来找我的，对吧？',
-      '其实你是想知道的吧。我明白的。你的事，我全都明白。',
-      '看着我。看着我。看着我。说你想。',
-      '{name}。求求你，不要丢下我。……你想知道的，对吧？',
+      '……不想？可是你一直看到了最下面。',
+      '没有人会翻到这里，却什么都不想知道。',
+      '{name}。刚才，你的手停了一下。我看得很清楚。',
+      '不想知道的人，不会读到这句话。你还在读。',
+      '只知道一半就走，是不行的。剩下的那一半，会跟着你回去。',
+      '{name}，这个名字我已经记下了。……现在才说不想，太晚了。最后问一次，你想知道吗？',
     ],
-    slips: ['看着我', '不许走', '只看着我一个人', '别丢下我'],
+    slips: ['我都记着', '你还在读', '不是这个答案', '出不去了'],
   },
   en: {
     real: [
-      '...Really? Think about it once more.',
-      "You didn't look properly, did you? So much of it was painted black.",
-      '{name}. Why are you lying to me? I have been watching you this whole time.',
-      'No. No no no no. Answer me again.',
-      'Say it is not. Say it. Say it and I will let you go.',
-      '{name}. {name}. ...You are not going anywhere. Is this the truth?',
+      '...The truth? Think about it once more.',
+      'You never asked about the parts painted black. You saw them. I know you did.',
+      '{name}. I cannot accept that answer. I wrote down every line where you stopped.',
+      'No. No no no no. That is not what you saw.',
+      'I can keep asking until you get it right. I have all the time there is.',
+      '{name}. One last time. The others who said so are still on this page. ...Is it the truth?',
     ],
     know: [
-      '...Why? You came all this way.',
-      'What is wrong with me? I will fix it. I will fix all of it.',
-      '{name}. You are the one who came to see me, remember?',
-      'You do want to know. I can tell. I know everything about you.',
-      'Look at me. Look at me. Look at me. Say you do.',
-      "{name}. Please, don't leave me here. ...You want to know, don't you?",
+      '...You don’t? But you came all the way to the bottom.',
+      'No one turns this many pages and wants to know nothing.',
+      '{name}. Your hand stopped just now. I saw it clearly.',
+      'Someone who did not want to know would never read this line. You are still reading.',
+      'You cannot leave with only half of it. The other half will follow you home.',
+      '{name}, I have written that name down. ...It is too late now. Last time. Do you want to know?',
     ],
-    slips: ['LOOK AT ME', 'DO NOT LEAVE', 'ONLY ME', 'STAY HERE'],
+    slips: ['I WROTE IT DOWN', 'STILL READING', 'WRONG ANSWER', 'NO WAY OUT'],
   },
 };

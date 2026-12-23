@@ -1,5 +1,5 @@
 /*
- * 自己紹介の 2 階層目の背景を漂う、目のような赤い輪（components/omote/sheets/DriftingLetters.tsx）。明かりが割れて暗くなると現れる。
+ * 自己紹介の 2 階層目の背景を漂う、目のような赤い輪（components/omote/sheets/DriftingLetters.tsx）。明かりが割れて暗くなると、1 つずつ浮かび上がる。
  */
 .omote-drift {
   display: none;
@@ -29,7 +29,7 @@ html.dark .omote-drift {
   height: var(--size);
   margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   opacity: var(--glow);
-  animation: omote-drift-x var(--tx) ease-in-out var(--start) infinite alternate;
+  animation: omote-drift-x var(--tx) ease-in-out var(--start) infinite alternate, omote-drift-emerge var(--emerge) ease-in-out var(--wait) backwards;
 }
 .omote-drift-y,
 .omote-drift-ring {
@@ -65,6 +65,9 @@ html.dark .omote-drift {
   transform: translate(calc(var(--gaze-x, 0) * var(--size) * 0.08), calc(var(--gaze-y, 0) * var(--size) * 0.08));
   transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
+@keyframes omote-drift-emerge {
+  from { opacity: 0; }
+}
 @keyframes omote-drift-x {
   to { transform: translateX(var(--dx)); }
 }
@@ -79,7 +82,9 @@ html.dark .omote-drift {
 }
 /* 動きを減らす設定では、その場に浮かべておく */
 @media (prefers-reduced-motion: reduce) {
-  .omote-drift-x,
+  .omote-drift-x {
+    animation: omote-drift-emerge var(--emerge) ease-in-out var(--wait) backwards;
+  }
   .omote-drift-y,
   .omote-drift-ring {
     animation: none;
