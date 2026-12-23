@@ -9,14 +9,12 @@ import { listedArticle } from '../lib/omote-sealed';
 import { readVisitor } from '../lib/omote-visitor';
 import { batteryLeft, browserName, metersOf } from '../lib/visitor-traces';
 import { visitorWeather } from '../lib/visitor-weather';
+import { voicePace } from '../lib/voice-pace';
 import type { OmoteView } from './useOmoteSheet';
 import type { useRabbitVoice } from './useRabbitVoice';
 
 type Lines = (locale: Locale) => string[];
 
-/** 手元のことを話す間隔（ミリ秒）。続くとうるさいので、忘れたころに話す */
-const FIRST_MS = [35_000, 55_000];
-const NEXT_MS = [75_000, 130_000];
 /** ほかの話と重なって話せなかったときは、少し待って話し直す */
 const RETRY_MS = [8_000, 14_000];
 const between = ([low, high]: number[]) => low + Math.random() * (high - low);
@@ -106,15 +104,17 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
       told.current.add(chosen[0]);
       return true;
     };
+    // 続くとうるさいので、忘れたころに話す。
+    const { first, next } = voicePace();
     let timer = 0;
     let stopped = false;
     const later = (range: number[]) => {
       timer = window.setTimeout(async () => {
         const spoken = await look();
-        if (!stopped) later(spoken ? NEXT_MS : RETRY_MS);
+        if (!stopped) later(spoken ? next : RETRY_MS);
       }, between(range));
     };
-    later(FIRST_MS);
+    later(first);
     return () => {
       stopped = true;
       window.clearTimeout(timer);

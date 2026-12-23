@@ -705,8 +705,8 @@ test('明かりがある間は、下へ行くほど暗くなり、曲もおか�
     const values = depths.map(depth => omote.gloomAt(gloom, depth));
     assert.ok(values.every((value, i) => value <= 1 && (!i || value > values[i - 1])));
   }
-  // 割れたあとの曲は、いちばん上でも、ふつうには戻らない。いつもの曲よりおかしいが、聞こえなくなるほどこもらせない。
-  assert.ok(omote.gloomAt('dark', 0) > omote.gloomAt('searching', 0) && omote.gloomAt('dark', 1) < 1);
+  // 暗い間の曲は、それだけで不気味なので、表紙ではほとんどいじらず、下へ行くほど少し崩す。
+  assert.ok(omote.gloomAt('dark', 0) < 0.2 && omote.gloomAt('dark', 1) > 0.3);
   assert.ok(omote.dayLevels(omote.gloomAt('dark', 1)).cutoff > 800);
   assert.ok(omote.DARK_MUSIC_AFTER_MS > omote.BLACK_MS && omote.DARK_MUSIC_AFTER_MS < omote.BLACK_MS + omote.WAKE_MS);
   assert.equal(omote.gloomAt('plain', 0), 0);
@@ -763,7 +763,7 @@ test('曲は、訪問者の時計に合わせて 4 つに分かれ、どの時�
   const parts = Array.from({ length: 24 }, (_, hour) => omote.dayPartAt(hour));
   assert.deepEqual([4, 5, 10, 11, 16, 17, 21, 22].map(hour => parts[hour]), ['night', 'morning', 'morning', 'day', 'day', 'evening', 'evening', 'night']);
   assert.deepEqual([...new Set(parts)].sort(), Object.keys(omote.DAY_TRACKS).sort());
-  for (const { from, to } of Object.values(omote.DAY_TRACKS)) assert.ok(from >= 1 && to - from > 40);
+  for (const { from, to } of [...Object.values(omote.DAY_TRACKS), omote.DARK_TRACK]) assert.ok(from >= 1 && to - from > 40);
 });
 
 test('窓の外の天気は、気象の番号から選ばれ、どの天気にも言葉がある', () => {

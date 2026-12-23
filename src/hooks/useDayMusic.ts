@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DayMusic, HEALS_AFTER_MS } from '../lib/audio/day-music';
+import { DARK_TRACK } from '../lib/audio/day-tracks';
 import { onBreath, watchGloom } from '../lib/dread';
 import { DARK_MUSIC_AFTER_MS, type Gloom } from '../lib/lamp';
 import { useSoundSettings } from './useSiteSettings';
@@ -19,7 +20,7 @@ const healed = () => endured >= HEALS_AFTER_MS;
 export function useDayMusic(active: boolean, gloom: Gloom) {
   const { soundState } = useSoundSettings();
   const on = active && soundState.bgmEnabled;
-  const [music] = useState(() => (gloom === 'dark' ? new DayMusic('night', DARK_FADE) : new DayMusic()));
+  const [music] = useState(() => (gloom === 'dark' ? new DayMusic(DARK_TRACK, DARK_FADE) : new DayMusic()));
   const lasting = gloom === 'dark';
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function useDayMusic(active: boolean, gloom: Gloom) {
   useEffect(() => () => music.dispose(), [music]);
 }
 
-/** 電球が割れると、それまでの曲は途切れ、しばらくの静けさのあと、遅く、低く、こもった夜の曲が聞こえてくる */
+/** 電球が割れると、それまでの曲は途切れ、しばらくの静けさのあと、暗い間だけの曲（DARK_TRACK）が聞こえてくる */
 export function useDarkMusic(active: boolean) {
   const [ready, setReady] = useState(false);
   useEffect(() => {

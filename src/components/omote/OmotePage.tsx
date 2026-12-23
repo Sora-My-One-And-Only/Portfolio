@@ -37,6 +37,7 @@ import { GlitchNavLabel } from './GlitchTitle';
 import { Crimson } from './Crimson';
 import { Drips } from './Drips';
 import { Dusk } from './Dusk';
+import { voicePace } from '../../lib/voice-pace';
 import { ExtraWork } from './ExtraWork';
 import { FooterOwner } from './FooterOwner';
 import { Lamp } from './Lamp';
@@ -51,9 +52,6 @@ import { RabbitVoice } from './RabbitVoice';
 import { SecondCursor } from './SecondCursor';
 import { Dread } from './sheets/Dread';
 import { OmoteSheet } from './sheets/OmoteSheet';
-
-/** 章に着いてから、うさぎが話しかけてくるまで */
-const WHISPER_MS = 700;
 
 /**
  * 表版のページ本体。整った並びの中で、うさぎと見出しだけがときどきずれる。
@@ -125,7 +123,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   // 2 階層目に入ったり戻ったり、文字を探しに表紙へ戻ったり、溶け始めたりしたら、前の場所の話は切り上げる。
   const hush = useEffectEvent(voice.hush);
   useEffect(() => hush(), [sheet.view, searching, melted]);
-  useChapterDwell(reading, WHISPER_MS,
+  useChapterDwell(reading, () => voicePace().dwell,
     place => voice.whisper(place === 'ending' && searching ? 'riddles' : place), String(searching));
 
   /** 表紙で手がかりを話している間は、ほかの話を割り込ませない */

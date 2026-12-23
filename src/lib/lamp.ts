@@ -15,7 +15,7 @@ export type Gloom = 'plain' | 'searching' | 'calm' | 'dark';
  * 連絡先より下の、真っ暗になる所は lib/abyss.ts。
  */
 export const gloomAt = (gloom: Gloom, depth: number) =>
-  gloom === 'calm' ? 0.08 : gloom === 'dark' ? 0.55 + 0.3 * depth : gloom === 'searching' ? 0.3 + 0.7 * depth : 0.9 * (1 - (1 - depth) ** 1.6);
+  gloom === 'calm' ? 0.08 : gloom === 'dark' ? 0.1 + 0.35 * depth : gloom === 'searching' ? 0.3 + 0.7 * depth : 0.9 * (1 - (1 - depth) ** 1.6);
 
 /** 暗くなっている間（秒）。[消えた時刻, 点いた時刻] */
 type Dip = readonly [number, number];

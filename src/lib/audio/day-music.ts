@@ -1,6 +1,6 @@
 import { atCover } from '../omote';
 import { createBag } from '../shuffle';
-import { DAY_TRACKS, dayPartAt, type DayPart, type DayTrack } from './day-tracks';
+import { DAY_TRACKS, dayPartAt, type DayTrack } from './day-tracks';
 import { loadSample } from './samples';
 
 const FADE_IN = 1.6;
@@ -104,8 +104,8 @@ const SHADOW_PITCH = 0.955;
  * 表紙では、音の高さや響きは変えても、つまずかせはしない（うさぎの話の邪魔になるため）。
  */
 export class DayMusic {
-  /** part を渡すと、時計に関係なくその時間帯の曲にする。fadeIn は、鳴り始めの速さの目安（秒） */
-  constructor(private readonly part?: DayPart, private readonly fadeIn = FADE_IN) {}
+  /** track を渡すと、時計に関係なくその曲にする。fadeIn は、鳴り始めの速さの目安（秒） */
+  constructor(private readonly track?: DayTrack, private readonly fadeIn = FADE_IN) {}
 
   private ctx?: AudioContext;
   private deck?: ReturnType<typeof buildDay>;
@@ -152,7 +152,7 @@ export class DayMusic {
     this.loading = true;
     try {
       // 訪問者の時計で選ぶ。聴いている途中で時間帯が変わっても、曲は替えない。
-      const track = DAY_TRACKS[this.part ?? dayPartAt(new Date().getHours())];
+      const track = this.track ?? DAY_TRACKS[dayPartAt(new Date().getHours())];
       const buffer = await loadSample(ctx, track.name);
       if (this.ctx !== ctx) return;
       this.deck = buildDay(ctx, buffer, track);

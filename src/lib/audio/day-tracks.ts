@@ -21,6 +21,12 @@ export const DAY_TRACKS: Record<DayPart, DayTrack> = {
   night: { name: 'night', from: 1, to: 65 },
 };
 
+/**
+ * 電球が割れたあとだけの曲。調子の外れたオルゴールが、いつも 1 音手前でやめる子守唄。Lyria で作った 1 曲から、
+ * 大きく盛り上がる所を抜き、同じ音型の小節どうしをつないで、静かなまま 96 秒で繰り返すようにした。
+ */
+export const DARK_TRACK: DayTrack = { name: 'dark', from: 1, to: 97 };
+
 /** 訪問者の時計の「時」から、時間帯を決める */
 export function dayPartAt(hour: number): DayPart {
   if (hour >= 5 && hour < 11) return 'morning';

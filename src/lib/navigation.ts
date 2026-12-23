@@ -16,13 +16,21 @@ export type Page =
   | { kind: 'interest-detail'; id: InterestIconId }
   | { kind: 'analysis-detail'; id?: string };
 
+const paramsOf = (url: URL) =>
+  url.protocol === 'file:' && url.hash ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
+
+/** アドレスに書かれた言語。なければ日本語 */
+export function localeOf(url: URL): Locale {
+  const lang = paramsOf(url).get('lang');
+  return lang === 'zh' || lang === 'en' ? lang : 'ja';
+}
+
 // オフライン版は file: のパスを変えずにハッシュで状態を復元する。
 export function parseAddress(url: URL, projects: ProjectSpec[], articles: { id: string }[]): {
   page: Page; locale: Locale;
 } {
-  const params = url.protocol === 'file:' && url.hash ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
-  const lang = params.get('lang');
-  const locale = lang === 'zh' || lang === 'en' ? lang : 'ja';
+  const params = paramsOf(url);
+  const locale = localeOf(url);
   const project = projects.find(p => p.id === params.get('work'));
   if (project) return { locale, page: { kind: 'spec-detail', project, play: false, from: 'main' } };
   const article = articles.find(a => a.id === params.get('analysis'));

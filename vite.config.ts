@@ -1,3 +1,4 @@
+import { preloadApp } from './scripts/preload-app.ts';
 import { readerIndex } from './scripts/reader-index.ts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -72,6 +73,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     tailwindcss(),
     mode === 'production' && readerIndex(),
+    mode === 'production' && preloadApp(),
     mode === 'production' && securityPolicy(mode),
     mode === 'offline' && offlinePreview(),
   ],

@@ -173,7 +173,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   if (talk.over && !heard) setHeard(true);
   // 自己紹介だけは、スクロールで見ただけでは数えない。2 階層目の「尋ね人」を開いて初めて数える。
   // 最後の問いかけは、質問そのものが見えたときに数える（下の onAsk）。
-  useChapterDwell(heard, SEEN_MS, place => { if (place !== 'about' && place !== 'ending') omote.pass(place); });
+  useChapterDwell(heard, () => SEEN_MS, place => { if (place !== 'about' && place !== 'ending') omote.pass(place); });
 
   useEffect(() => {
     if (!solved) return;
