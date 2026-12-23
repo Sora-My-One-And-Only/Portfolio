@@ -6,51 +6,7 @@ import { soundFX } from '../../lib/sound';
 import { SubPageFrame } from '../common/SubPageFrame';
 import { IdeaBookEntry } from '../ideas/IdeaBookEntry';
 import { ReaderTools, useShelf } from '../common/ReaderTools';
-
-const ALL_WORKS_COPY: Record<
-  Locale,
-  {
-    tag: string;
-    title: string;
-    lead: string;
-    back: string;
-    openSpec: string;
-    playNow: string;
-    proposal: string;
-    count: (n: number) => string;
-  }
-> = {
-  ja: {
-    tag: 'WORKS ARCHIVE',
-    title: '作品一覧',
-    lead: '企画書・チーム制作・個人ツールの全作品です。',
-    back: 'トップへ戻る',
-    openSpec: '作品詳細を見る',
-    playNow: 'ブラウザで遊ぶ',
-    proposal: '企画書 PDF',
-    count: (n) => `全 ${n} 作品`,
-  },
-  zh: {
-    tag: 'WORKS ARCHIVE',
-    title: '全部作品',
-    lead: '企划书、团队作品与个人工具，全部在这里。',
-    back: '返回首页',
-    openSpec: '查看作品详情',
-    playNow: '网页版试玩',
-    proposal: '企划书 PDF',
-    count: (n) => `共 ${n} 件作品`,
-  },
-  en: {
-    tag: 'WORKS ARCHIVE',
-    title: 'All Works',
-    lead: 'Every proposal, team project and personal tool.',
-    back: 'Back to portfolio',
-    openSpec: 'View work details',
-    playNow: 'Play in browser',
-    proposal: 'Proposal PDF',
-    count: (n) => `${n} works total`,
-  },
-};
+import { ALL_WORKS_COPY } from '../../content/works/copy';
 
 export const AllWorksPage: FC<{
   locale: Locale;
@@ -70,13 +26,13 @@ export const AllWorksPage: FC<{
       lead={t.lead}
     >
       {shelf.controls}
-      <div className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)] border-t border-b border-[var(--c-rule)] dark:border-[var(--c-rule)]">
+      <div className="divide-y divide-[var(--c-rule)] border-t border-b border-[var(--c-rule)]">
         {shelf.entries.map((project, idx) => (
           <div
             key={project.id}
             className="group py-7 flex flex-col md:flex-row md:items-center gap-5 md:gap-8 hover:bg-white/50 dark:hover:bg-[var(--c-surface)] px-4 -mx-4 transition-colors"
           >
-            <div className="hidden md:block w-7 shrink-0 text-xs font-mono text-[var(--c-accent)] dark:text-[var(--c-accent)]">
+            <div className="hidden md:block w-7 shrink-0 text-xs font-mono text-[var(--c-accent)]">
               {String(idx + 1).padStart(2, '0')}
             </div>
 
@@ -84,7 +40,7 @@ export const AllWorksPage: FC<{
               type="button"
               onMouseEnter={() => soundFX.playBlip(560)}
               onClick={() => onOpenSpec(project, false)}
-              className="w-full md:w-[300px] lg:w-[360px] shrink-0 overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-black/15 cursor-pointer text-left"
+              className="w-full md:w-[300px] lg:w-[360px] shrink-0 overflow-hidden border border-[var(--c-rule)] bg-black/15 cursor-pointer text-left"
             >
               <img
                 src={project.image}
@@ -112,12 +68,12 @@ export const AllWorksPage: FC<{
                 onClick={() => onOpenSpec(project, false)}
                 className="block mt-1.5 text-left cursor-pointer"
               >
-                <h2 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] dark:group-hover:text-[var(--c-accent)] transition-colors">
+                <h2 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] transition-colors">
                   {project.title[locale]}
                 </h2>
               </button>
 
-              <p className="mt-2 text-sm text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed line-clamp-2">
+              <p className="mt-2 text-sm text-[var(--c-ink-2)] leading-relaxed line-clamp-2">
                 {project.summary[locale]}
               </p>
 

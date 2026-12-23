@@ -2,6 +2,8 @@
  * プレイ履歴の両側に並べていた人物の立ち絵（public/portraits）。
  * 著作権の配慮で、いまはどのページにも表示していない。素材とこの部品は、再利用に備えて残している。
  */
+import '../../styles/character-margins.css';
+
 const playStation = [
   'djeeta', 'kliff', 'tarnished', 'cloud', 'aloy', 'jin-sakai', 'clive', 'noctis',
   'sam-bridges', 'kratos', 'musashi', 'ellie', 'jack-garland', 'nameless-militia',

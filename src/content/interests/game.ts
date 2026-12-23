@@ -1,9 +1,9 @@
-import type { InterestDetail } from '../interest-details';
-import { FAVORITE_GAMES } from '../profile';
+import type { InterestDetail } from './types';
+import { FAVORITE_GAMES } from '../profile/interests';
 
 /*
  * 趣味「ゲーム」の詳細ページの中身。
- * 好きなゲーム BEST 10（profile.ts）をそのまま並べる。感想を足すときは GAME_NOTES に書く。
+ * 好きなゲーム BEST 10（profile/interests.ts）をそのまま並べる。感想を足すときは GAME_NOTES に書く。
  */
 
 /** 好きなゲームの順位（0 始まり）ごとのひとこと */

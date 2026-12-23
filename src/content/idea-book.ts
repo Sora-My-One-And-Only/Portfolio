@@ -1,14 +1,6 @@
 import type { Locale } from './interface-copy';
 import { DAILY_IDEAS } from './ideas/daily-ideas';
-
-type Text = Record<Locale, string>;
-
-export interface DailyIdea {
-  id: string;
-  /** 投稿日（YYYY-MM-DD）。並び順にだけ使い、画面には出さない */
-  date: string;
-  text: Text;
-}
+import type { DailyIdea } from './ideas/types';
 
 /** 新しい順に並べたアイデア（日付は表示しないが、順番は投稿順に合わせる） */
 export const IDEAS_NEWEST_FIRST: DailyIdea[] = [...DAILY_IDEAS].sort((a, b) =>

@@ -1,0 +1,67 @@
+/*
+ * 表版にときどき現れる、もう 1 本のマウスカーソル。
+ * 動かし方と、いつ現れるかは components/omote/SecondCursor.tsx。長さはそちらの CAUGHT_MS とそろえる。
+ */
+.second-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 119; /* クリックの火花（120）より下、ほかのすべてより上 */
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  fill: var(--c-ink);
+  stroke: var(--c-bg);
+  filter: drop-shadow(-1.5px 0 0 color-mix(in srgb, var(--glitch-red) 75%, transparent)) drop-shadow(1.5px 0 0 color-mix(in srgb, var(--glitch-cyan) 60%, transparent));
+  transition: opacity 0.7s ease-out;
+}
+.second-cursor[data-state='following'] {
+  visibility: visible;
+  opacity: 0.85;
+}
+.second-cursor[data-state='caught'] {
+  visibility: visible;
+  animation: second-cursor-caught 0.42s steps(1) forwards;
+}
+@keyframes second-cursor-caught {
+  0% { opacity: 1; transform: translateX(-9px) scaleX(1.5); }
+  18% { opacity: 0.9; transform: translateX(12px); clip-path: inset(0 0 55% 0); }
+  36% { opacity: 1; transform: translateX(-5px) scaleX(2.4); clip-path: inset(38% 0 20% 0); }
+  56% { opacity: 0.7; transform: translateX(18px) scaleX(0.7); clip-path: inset(60% 0 0 0); }
+  76% { opacity: 0.9; transform: scaleX(4); clip-path: inset(46% 0 46% 0); }
+  100% { opacity: 0; }
+}
+
+/* ---- 手を止めている間に、もう 1 本のマウスが書く文字（components/omote/OtherHand.tsx） ---- */
+.other-hand {
+  position: fixed;
+  /* 画面のガラスに、向こう側から書いているように、真ん中に大きく置く */
+  inset: 0;
+  margin: auto;
+  height: min(46vh, 78vw);
+  z-index: 40;
+  pointer-events: none;
+  visibility: hidden;
+}
+.other-hand:is([data-state='writing'], [data-state='gone']) {
+  visibility: visible;
+}
+.other-hand [data-stroke] {
+  fill: none;
+  stroke: var(--glitch-red);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.other-hand[data-state='gone'] > svg:first-child {
+  animation: other-hand-gone 0.52s steps(1) forwards;
+}
+@keyframes other-hand-gone {
+  0% { transform: translateX(-10px); }
+  22% { transform: translateX(16px) skewX(-14deg); clip-path: inset(0 -20% 42%); opacity: 0.8; }
+  44% { transform: translateX(-24px) skewX(9deg); clip-path: inset(30% -20% 24%); opacity: 0.6; }
+  70% { transform: translateX(34px); clip-path: inset(58% -20% 18%); opacity: 0.4; }
+  100% { opacity: 0; }
+}

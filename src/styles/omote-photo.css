@@ -1,0 +1,124 @@
+/*
+ * 「尋ね人」の写真：2 枚の入れ替わりと故障。
+ * どの故障をいつ起こすかは omote/sheets/NoticePhoto.tsx が決めて data-glitch に書く。長さはそちらの GLITCHES とそろえる。
+ */
+.omote-photo {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--c-rule);
+  aspect-ratio: 3 / 4;
+  isolation: isolate;
+  background: var(--c-inset);
+  --photo-now: var(--photo-own);
+}
+[data-side='other'] .omote-photo {
+  --photo-now: var(--photo-other);
+}
+.omote-photo-frame,
+.omote-photo-frame > img,
+.omote-photo > i {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.omote-photo-frame > img {
+  object-fit: cover;
+}
+/* 隠れているほうを上に重ねておき、故障のときだけのぞかせる */
+[data-side='own'] .omote-photo .is-other,
+[data-side='other'] .omote-photo .is-own {
+  z-index: 1;
+  opacity: 0;
+}
+.omote-photo-ghost {
+  opacity: 0;
+  background-image: var(--photo-now);
+  background-size: cover;
+  background-position: center;
+  background-blend-mode: multiply;
+  mix-blend-mode: screen;
+}
+.omote-photo-ghost.is-red { background-color: var(--glitch-red); --side: -1; }
+.omote-photo-ghost.is-cyan { background-color: var(--glitch-cyan); --side: 1; }
+/* 古い画面のような細い横線。故障している間だけ濃くなる */
+.omote-photo-lines {
+  opacity: 0.12;
+  background: repeating-linear-gradient(#000 0 1px, transparent 1px 4px);
+}
+.omote-photo[data-glitch] .omote-photo-lines {
+  opacity: 0.4;
+}
+
+/* ---- 裂ける：帯の形に、隠れていたほうの写真がのぞく ---- */
+[data-glitch='tear'] .omote-photo-frame { animation: photo-shake 0.8s steps(1); }
+[data-side='own'] [data-glitch='tear'] .is-other,
+[data-side='other'] [data-glitch='tear'] .is-own { animation: photo-tear 0.8s steps(1); }
+@keyframes photo-shake {
+  0%, 48% { transform: translateX(-3%); }
+  16%, 64% { transform: translateX(2%); }
+  32%, 80%, 100% { transform: none; }
+}
+@keyframes photo-tear {
+  0% { opacity: 1; clip-path: inset(34% 0 52% 0); transform: translateX(9%); }
+  16% { opacity: 1; clip-path: inset(38% 0 18% 0); transform: translateX(-7%); }
+  32% { opacity: 1; clip-path: inset(8% 0 70% 0); transform: translateX(4%); }
+  48% { opacity: 1; clip-path: inset(36% 0 40% 0); transform: none; }
+  64% { opacity: 1; clip-path: inset(66% 0 6% 0); transform: translateX(-11%); }
+  80%, 100% { opacity: 0; clip-path: none; transform: none; }
+}
+
+/* ---- 色が離れる ---- */
+[data-glitch='split'] .omote-photo-ghost { animation: photo-split 0.9s steps(1); }
+@keyframes photo-split {
+  0% { opacity: 0.8; transform: translateX(calc(2% * var(--side))); }
+  18% { opacity: 0.9; transform: translateX(calc(6% * var(--side))); }
+  34% { opacity: 0.9; transform: translate(calc(11% * var(--side)), calc(1% * var(--side))); }
+  52% { opacity: 0.7; transform: translateX(calc(4% * var(--side))) skewX(calc(3deg * var(--side))); }
+  70% { opacity: 0.9; transform: translateX(calc(8% * var(--side))); }
+  86%, 100% { opacity: 0; }
+}
+
+/* ---- 縦に流れる：同期が外れ、流れたあとの隙間に隠れていたほうが出る ---- */
+[data-glitch='roll'] .omote-photo-frame { animation: photo-roll 0.9s steps(1); }
+[data-side='own'] [data-glitch='roll'] .is-other,
+[data-side='other'] [data-glitch='roll'] .is-own { animation: photo-roll-next 0.9s steps(1); }
+@keyframes photo-roll {
+  0% { transform: translateY(12%); }
+  16% { transform: translateY(34%); }
+  32% { transform: translateY(66%) skewX(-3deg); }
+  48% { transform: translateY(-38%); }
+  64% { transform: translateY(-14%); }
+  80%, 100% { transform: none; }
+}
+@keyframes photo-roll-next {
+  0%, 32% { opacity: 1; transform: translateY(-100%); }
+  48%, 64% { opacity: 1; transform: translateY(100%); }
+  80%, 100% { opacity: 0; transform: none; }
+}
+
+/* ---- 途切れる：細い横線だけになって消えかける ---- */
+[data-glitch='dropout'] .omote-photo-frame { animation: photo-dropout 0.8s steps(1); }
+@keyframes photo-dropout {
+  0% { mask: repeating-linear-gradient(#000 0 9px, transparent 9px 13px); transform: translateX(1%); }
+  20% { mask: repeating-linear-gradient(#000 0 3px, transparent 3px 14px); transform: scaleX(1.08); }
+  38% { opacity: 0; }
+  54% { opacity: 1; mask: repeating-linear-gradient(#000 0 2px, transparent 2px 18px); transform: scaleX(1.2); }
+  70% { mask: repeating-linear-gradient(#000 0 8px, transparent 8px 12px); transform: translateX(-2%); }
+  86%, 100% { opacity: 1; mask: none; transform: none; }
+}
+
+/* ---- のぞく：隠れていたほうが、2 度だけ全体に出る ---- */
+[data-side='own'] [data-glitch='peek'] .is-other,
+[data-side='other'] [data-glitch='peek'] .is-own { animation: photo-peek 0.7s steps(1); }
+@keyframes photo-peek {
+  0%, 46% { opacity: 1; transform: scale(1.04); }
+  14%, 74%, 100% { opacity: 0; }
+}
+
+/* 文章が入れ替わる瞬間は、写真も一緒に裂ける */
+[data-tearing] .omote-photo-frame { animation: photo-roll 0.76s steps(1); }
+[data-tearing] .omote-photo-ghost { animation: photo-split 0.76s steps(1); }
+@media (prefers-reduced-motion: reduce) {
+  .omote-photo * { animation: none !important; }
+}

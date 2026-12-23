@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
-import type { DailyIdea } from '../../content/idea-book';
+import type { DailyIdea } from '../../content/ideas/types';
 import { ReaderTools } from '../common/ReaderTools';
 
 /** アイデア 1 本（本文だけ。日付やタグは出さない） */

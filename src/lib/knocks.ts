@@ -1,0 +1,42 @@
+/** 中から叩かれる調子（ミリ秒）。続けて同じにならないよう、いくつか用意する */
+export const RHYTHMS: readonly (readonly number[])[] = [
+  [0, 340, 680],
+  [0, 290, 580],
+  [0, 420, 840],
+  [0, 300, 600, 1500, 1720, 1940],
+  [0, 210, 420, 630],
+];
+
+/** 画面の左右のどこで叩かれたか（-1〜1）。音の聞こえる向きに使う */
+export function panOf(item: Element) {
+  const { left, width } = item.getBoundingClientRect();
+  return Math.min(1, Math.max(-1, ((left + width / 2) / window.innerWidth) * 2 - 1)) * 0.7;
+}
+
+/**
+ * 内側から 1 回叩かれて、跳ねる。ホバーやガタつきの transform とぶつからないよう、translate と scale を動かす。
+ * 横に長い行は、少し広げるだけで大きく動くので、幅に合わせて控えめにする。
+ */
+export function thump(item: HTMLElement, force: number, nth: number) {
+  const swell = 1 + Math.min(0.022, 9 / item.offsetWidth) * force;
+  const rest = { translate: '0px 0px', scale: '1' };
+  item.animate([
+    { ...rest, easing: 'ease-out' },
+    { translate: `${(nth % 2 ? -2.5 : 2.5) * force}px ${-6 * force}px`, scale: String(swell), offset: 0.2, easing: 'ease-in' },
+    { translate: `0px ${1.5 * force}px`, scale: '1', offset: 0.6, easing: 'ease-out' },
+    rest,
+  ], { duration: 230 });
+}
+
+/** item を、決まった調子で内側から叩く。onEnd は叩き終わったとき。戻り値を呼ぶと、途中でやめる */
+export function knockFrom(item: HTMLElement, onKnock: (force: number) => void, onEnd: () => void) {
+  const rhythm = RHYTHMS[Math.floor(Math.random() * RHYTHMS.length)];
+  const timers = rhythm.map((at, i) => window.setTimeout(() => {
+    // だんだん強く叩く。
+    const force = 0.75 + (i / (rhythm.length - 1)) * 0.35;
+    onKnock(force);
+    thump(item, force, i);
+    if (i === rhythm.length - 1) onEnd();
+  }, at));
+  return () => timers.forEach(timer => window.clearTimeout(timer));
+}

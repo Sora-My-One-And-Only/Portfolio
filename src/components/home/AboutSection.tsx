@@ -23,7 +23,7 @@ export const AboutSection: FC<{
   return (
     <section
       id="about"
-      className="section-lazy lg:min-h-screen flex items-center py-20 lg:py-24 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+      className="section-lazy lg:min-h-screen flex items-center py-20 lg:py-24 border-t border-[var(--c-rule)]"
     >
       <div className="w-full max-w-6xl mx-auto px-6 sm:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
@@ -34,13 +34,13 @@ export const AboutSection: FC<{
             transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
             className="lg:col-span-7"
           >
-            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] dark:text-[var(--c-accent)] mb-4 editorial-callout-line">
+            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
               {c.aboutChapter}
             </div>
             <h2 className="font-editorial text-3xl sm:text-4xl lg:text-[36px] font-semibold tracking-tight leading-[1.25]">
               {c.aboutTitle}
             </h2>
-            <p className="mt-5 text-sm sm:text-base text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed">
+            <p className="mt-5 text-sm sm:text-base text-[var(--c-ink-2)] leading-relaxed">
               {c.aboutLead}
             </p>
           </motion.div>

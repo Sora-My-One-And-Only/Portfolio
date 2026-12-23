@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { Star } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
-import type { InterestEntry } from '../../../content/interest-details';
+import type { InterestEntry } from '../../../content/interests/types';
 
 /** 5 段階の評価を星で表示する */
 const Rating: FC<{ value: number }> = ({ value }) => (

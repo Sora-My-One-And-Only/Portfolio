@@ -10,7 +10,8 @@ import {
   UserRound,
   Wrench,
 } from 'lucide-react';
-import type { InterestIconId, ProfileTopic } from '../../content/profile';
+import type { InterestIconId } from '../../content/profile/interests';
+import type { ProfileTopic } from '../../content/profile';
 
 export const TOPIC_ICONS: Record<ProfileTopic, typeof Trophy> = {
   intro: UserRound,

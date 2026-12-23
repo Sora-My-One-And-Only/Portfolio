@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type FC, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FC } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, Music, Settings2, Volume2, X } from 'lucide-react';
+import { Check, ChevronDown, Settings2, X } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
 import { DEFAULT_THEME, THEMES, type ThemeGroup, type ThemeMode, type ThemeOption } from '../../content/themes';
+import { SETTINGS_COPY } from '../../content/settings-copy';
+import { SoundSettings } from './SoundSettings';
+import { usePalette } from '../../hooks/usePalette';
 
 /**
  * 右上の「設定」ボタンと、画面中央に開く設定のウィンドウ。言語と昼夜の切り替え以外はここにまとめる。
@@ -11,98 +14,6 @@ import { DEFAULT_THEME, THEMES, type ThemeGroup, type ThemeMode, type ThemeOptio
  *   - 配色テーマ：昼と夜で別々に選べる。系統ごとに折りたたみ、選んでいるテーマの系統だけ最初に開く
  * 選んだテーマは localStorage に保存し、index.html の小さなスクリプトが描画前に html へ反映する（ちらつき防止）。
  */
-
-// v2：以前は訪問のたびに既定テーマを保存していたため、旧キーの値は「本人が選んだ」とは限らない。
-// キーを変えて旧値を無視し、既定テーマの変更が既存の閲覧者にも届くようにする。
-export const THEME_STORE_KEY = 'sora-theme-v2';
-const LEGACY_THEME_STORE_KEY = 'sora-theme';
-
-type Stored = Record<ThemeMode, string>;
-
-const readStored = (): Stored => {
-  try {
-    localStorage.removeItem(LEGACY_THEME_STORE_KEY);
-    const raw = JSON.parse(localStorage.getItem(THEME_STORE_KEY) || '{}');
-    const valid = (mode: ThemeMode, id: unknown) =>
-      typeof id === 'string' && THEMES.some((t) => t.mode === mode && t.id === id) ? id : DEFAULT_THEME[mode];
-    return { light: valid('light', raw.light), dark: valid('dark', raw.dark) };
-  } catch {
-    return { ...DEFAULT_THEME };
-  }
-};
-
-const COPY: Record<
-  Locale,
-  {
-    settings: string;
-    close: string;
-    done: string;
-    sound: string;
-    bgm: string;
-    bgmNote: string;
-    sfx: string;
-    sfxNote: string;
-    theme: string;
-    themeNote: string;
-    day: string;
-    night: string;
-    current: string;
-    groups: Record<ThemeGroup, string>;
-    reset: string;
-  }
-> = {
-  ja: {
-    settings: '設定',
-    close: '閉じる',
-    done: '完了',
-    sound: 'サウンド',
-    bgm: 'BGM',
-    bgmNote: 'JRPG 風の室内楽',
-    sfx: '効果音',
-    sfxNote: '紙とページめくりの音',
-    theme: '配色テーマ',
-    themeNote: '昼と夜で、それぞれ別のテーマを選べます',
-    day: '昼',
-    night: '夜',
-    current: '使用中',
-    groups: { game: 'ゲーム', classic: '美術・旧世紀', modern: '美術・近現代', living: '暮らしの色' },
-    reset: '初期設定に戻す',
-  },
-  zh: {
-    settings: '设置',
-    close: '关闭',
-    done: '完成',
-    sound: '声音',
-    bgm: '背景音乐',
-    bgmNote: '日式 RPG 风格的室内乐',
-    sfx: '音效',
-    sfxNote: '纸张与翻页的声音',
-    theme: '配色主题',
-    themeNote: '日间与夜间可分别选择',
-    day: '日间',
-    night: '夜间',
-    current: '使用中',
-    groups: { game: '游戏', classic: '美术·旧世纪', modern: '美术·近现代', living: '生活之色' },
-    reset: '恢复默认',
-  },
-  en: {
-    settings: 'Settings',
-    close: 'Close',
-    done: 'Done',
-    sound: 'Sound',
-    bgm: 'Music',
-    bgmNote: 'JRPG-style chamber music',
-    sfx: 'Sound effects',
-    sfxNote: 'Paper and page-turn foley',
-    theme: 'Colour theme',
-    themeNote: 'Day and night are chosen separately',
-    day: 'Day',
-    night: 'Night',
-    current: 'In use',
-    groups: { game: 'Games', classic: 'Classic art', modern: 'Modern art', living: 'Everyday colours' },
-    reset: 'Reset to default',
-  },
-};
 
 const GROUP_ORDER: ThemeGroup[] = ['game', 'classic', 'modern', 'living'];
 
@@ -116,77 +27,20 @@ const Swatch: FC<{ colors: ThemeOption['swatch']; className?: string }> = ({ col
   </span>
 );
 
-const Switch: FC<{ on: boolean; label: string; note: string; icon: ReactNode; onToggle: () => void }> = ({
-  on,
-  label,
-  note,
-  icon,
-  onToggle,
-}) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={on}
-    onClick={onToggle}
-    className="flex items-center gap-3 px-3 py-2.5 text-left border border-[var(--c-rule)] hover:border-[var(--c-ink-3)] transition-colors cursor-pointer"
-  >
-    <span className={on ? 'text-[var(--c-accent)]' : 'text-[var(--c-ink-3)]'}>{icon}</span>
-    <span className="flex-1 min-w-0">
-      <span className="block text-sm text-[var(--c-ink)]">{label}</span>
-      <span className="block text-[11px] text-[var(--c-ink-3)] truncate">{note}</span>
-    </span>
-    <span
-      aria-hidden
-      className={`relative w-9 h-5 shrink-0 border transition-colors ${
-        on ? 'bg-[var(--c-accent)] border-[var(--c-accent)]' : 'bg-[var(--c-inset)] border-[var(--c-rule)]'
-      }`}
-    >
-      <span
-        className={`absolute top-[2px] w-3.5 h-3.5 transition-all ${
-          on ? 'left-[18px] bg-[var(--c-bg)]' : 'left-[2px] bg-[var(--c-ink-3)]'
-        }`}
-      />
-    </span>
-  </button>
-);
-
 export const SettingsMenu: FC<{
   locale: Locale;
   darkMode: boolean;
   onToggleTheme: () => void;
-  bgmEnabled: boolean;
-  sfxEnabled: boolean;
-  onToggleBgm: () => void;
-  onToggleSfx: () => void;
-}> = ({ locale, darkMode, onToggleTheme, bgmEnabled, sfxEnabled, onToggleBgm, onToggleSfx }) => {
-  const t = COPY[locale];
+}> = ({ locale, darkMode, onToggleTheme }) => {
+  const t = SETTINGS_COPY[locale];
   const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState<Stored>(readStored);
+  const { chosen, choose, reset } = usePalette();
   const [tab, setTab] = useState<ThemeMode>(darkMode ? 'dark' : 'light');
   const [openGroups, setOpenGroups] = useState<Set<ThemeGroup>>(new Set());
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const groupOf = (id: string) => THEMES.find((o) => o.id === id)?.group ?? 'classic';
-
-  // 本人がメニューで選んだときだけ保存する（null = 保存しない / 'clear' = 保存を消して既定に従う）
-  const persistRef = useRef<'save' | 'clear' | null>(null);
-
-  // テーマを html に反映し、選択操作があったときだけ保存
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.light = chosen.light;
-    root.dataset.dark = chosen.dark;
-    const action = persistRef.current;
-    persistRef.current = null;
-    if (!action) return;
-    try {
-      if (action === 'clear') localStorage.removeItem(THEME_STORE_KEY);
-      else localStorage.setItem(THEME_STORE_KEY, JSON.stringify(chosen));
-    } catch {
-      /* 保存できなくても表示はそのまま */
-    }
-  }, [chosen]);
 
   // 開いたら：いまの時間帯のタブを出し、選んでいるテーマの系統だけ開く。Esc で閉じ、背面のスクロールを止める
   useEffect(() => {
@@ -225,8 +79,7 @@ export const SettingsMenu: FC<{
     });
 
   const pick = (mode: ThemeMode, id: string) => {
-    persistRef.current = 'save';
-    setChosen((prev) => ({ ...prev, [mode]: id }));
+    choose(mode, id);
     // 選んだテーマがすぐ見えるよう、その時間帯に切り替える
     if ((mode === 'dark') !== darkMode) onToggleTheme();
   };
@@ -276,14 +129,7 @@ export const SettingsMenu: FC<{
             </div>
 
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 space-y-7">
-              {/* サウンド */}
-              <section>
-                <p className="mb-2.5 text-[10px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{t.sound}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Switch on={bgmEnabled} label={t.bgm} note={t.bgmNote} icon={<Music className="w-4 h-4" />} onToggle={onToggleBgm} />
-                  <Switch on={sfxEnabled} label={t.sfx} note={t.sfxNote} icon={<Volume2 className="w-4 h-4" />} onToggle={onToggleSfx} />
-                </div>
-              </section>
+              <SoundSettings locale={locale} />
 
               {/* 配色テーマ */}
               <section>
@@ -404,8 +250,7 @@ export const SettingsMenu: FC<{
               <button
                 type="button"
                 onClick={() => {
-                  persistRef.current = 'clear';
-                  setChosen({ ...DEFAULT_THEME });
+                  reset();
                   setOpenGroups(new Set([groupOf(DEFAULT_THEME[tab])]));
                 }}
                 className="text-[11px] text-[var(--c-ink-3)] hover:text-[var(--c-accent)] underline underline-offset-4 cursor-pointer"

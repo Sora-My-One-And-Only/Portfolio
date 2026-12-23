@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import test from 'node:test';
+import { buildSync } from 'esbuild';
+
+const code = buildSync({
+  stdin: {
+    resolveDir: process.cwd(),
+    contents: "export * from './src/lib/sound'; export * from './src/content/music';",
+  },
+  format: 'cjs', bundle: true, write: false,
+  define: { 'import.meta.env.BASE_URL': '"./"' },
+}).outputFiles[0].text;
+
+// 再生イベントとフェードの時計だけを差し替え、外部に通信せず曲の切り替えを検証する。
+function setup(saved = {}) {
+  const window = new EventTarget();
+  let clock = 0;
+  let unlock;
+  const timers = new Set();
+  const tick = ms => {
+    clock += ms;
+    for (const cb of [...timers]) cb();
+  };
+  window.localStorage = {
+    getItem: key => saved[key] ?? null,
+    setItem: (key, value) => { saved[key] = value; },
+  };
+  window.setTimeout = cb => { unlock = cb; };
+  window.setInterval = cb => { timers.add(cb); return cb; };
+  window.clearInterval = cb => timers.delete(cb);
+
+  class Audio extends EventTarget {
+    paused = true;
+    volume = 1;
+    src = '';
+    async play() {
+      if (this.blocked) throw new Error('autoplay');
+      this.paused = false;
+      this.ended = false;
+      this.dispatchEvent(new Event('playing'));
+    }
+    pause() {
+      this.paused = true;
+      this.dispatchEvent(new Event('pause'));
+    }
+  }
+  const audio = new Audio();
+  const mod = {};
+  new Function('module', 'window', 'Audio', 'performance', code)(
+    mod, window, function () { return audio; }, { now: () => clock },
+  );
+  return { ...mod.exports, audio, tick, unlock, window };
+}
+
+test('プレイリストの曲名・ファイル・音量補正がそろっている', () => {
+  const { TRACKS } = setup();
+  assert.equal(new Set(TRACKS.map(t => t.id)).size, TRACKS.length);
+  for (const track of TRACKS) {
+    assert.ok(statSync('public/audio/' + track.id + '.mp3').size > 0);
+    assert.ok(track.gain > 0 && track.gain <= 1);
+    for (const locale of ['ja', 'zh', 'en']) assert.ok(track.title[locale]);
+  }
+});
+
+test('表版で鳴らす録音は、public/audio/omote/ にすべてあり、使っていないものは置かない', () => {
+  const code = ['audio/ghost-girl', 'audio/oddities', 'lamp'].map(name => readFileSync(`src/lib/${name}.ts`, 'utf8')).join();
+  const used = [...new Set(code.match(/(?<=')(?:ghost-girl|floor-creak|bulb-break|lamp-flicker)-\d\d(?=')/g))].sort();
+  assert.deepEqual(readdirSync('public/audio/omote').sort(), used.map(name => `${name}.mp3`));
+});
+
+test('ミュート中は選曲しても読み込まず、再訪時に設定を復元する', () => {
+  const saved = { kurogane_bgm_enabled: 'false', kurogane_sfx_enabled: 'false' };
+  const { soundFX, unlock, audio, TRACKS } = setup(saved);
+  unlock();
+  soundFX.stepTrack(-1);
+  soundFX.setVolume(0.42);
+  soundFX.setRepeatOne(true);
+  assert.equal(audio.src, '');
+  const after = setup(saved);
+  after.unlock();
+  assert.equal(after.audio.src, '');
+  assert.equal(after.soundFX.getSnapshot().sfxEnabled, false);
+  after.soundFX.setBgmEnabled(true);
+  after.tick(1000);
+  const track = TRACKS.at(-1);
+  assert.equal(after.audio.src, './audio/' + track.id + '.mp3');
+  assert.equal(after.audio.volume, 0.42 ** 2 * track.gain);
+  assert.equal(after.audio.loop, true);
+});
+
+test('途中で曲や音量を変えても古いフェードが再生を再開しない', () => {
+  const { soundFX, audio, unlock, tick, TRACKS } = setup();
+  unlock();
+  tick(500);
+  soundFX.stepTrack(1);
+  tick(60);
+  soundFX.stepTrack(1);
+  tick(200);
+  tick(1000);
+  assert.equal(audio.src, './audio/' + TRACKS[2].id + '.mp3');
+  soundFX.setVolume(0);
+  tick(120);
+  assert.ok(audio.paused);
+  soundFX.setVolume(0.3);
+  tick(240);
+  soundFX.stepTrack(-1);
+  soundFX.setBgmEnabled(false);
+  tick(1000);
+  assert.ok(audio.paused);
+  assert.equal(audio.volume, 0);
+  assert.equal(soundFX.getSnapshot().bgmPlaying, false);
+});
+
+test('自動再生の拒否後は操作で再試行し、最終曲の終了で先頭へ戻る', () => {
+  const { soundFX, audio, unlock, window, tick, TRACKS } = setup({
+    kurogane_bgm_track: 'missing', kurogane_bgm_volume: 'NaN',
+  });
+  audio.blocked = true;
+  unlock();
+  assert.ok(audio.paused);
+  audio.blocked = false;
+  window.dispatchEvent(new Event('click'));
+  tick(1000);
+  assert.ok(audio.volume > 0);
+  assert.equal(soundFX.getSnapshot().track, TRACKS[0]);
+  soundFX.stepTrack(-1);
+  tick(200);
+  tick(1000);
+  audio.duration = 32;
+  audio.currentTime = 31;
+  audio.dispatchEvent(new Event('timeupdate'));
+  tick(980);
+  assert.equal(audio.volume, 0);
+  audio.pause();
+  audio.ended = true;
+  audio.dispatchEvent(new Event('ended'));
+  tick(1000);
+  assert.equal(soundFX.getSnapshot().track, TRACKS[0]);
+  assert.ok(audio.volume > 0);
+});

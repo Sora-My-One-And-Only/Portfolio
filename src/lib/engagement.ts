@@ -1,34 +1,10 @@
 import type { Locale } from '../content/interface-copy';
+import { apiKey, connected, localPreview, url } from './reader-config';
+import { read, write } from './reader-storage';
 
 export type Item = `${'analysis' | 'work' | 'idea' | 'photo' | 'deck'}:${string}`;
 export type Reaction = 'like';
 export type Stats = { item: Item; views: number; finished: number } & Record<Reaction, number>;
-
-const prefix = 'sora-reader-v1:';
-const memory = new Map<string, string>();
-export const localPreview = import.meta.env.MODE === 'offline' ||
-  (import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
-
-// ストレージが制限された環境では、タブを閉じるまでメモリだけで動かす。
-export function read(key: string, session = false) {
-  const name = prefix + key;
-  if (memory.has(name)) return memory.get(name)!;
-  try {
-    return (session ? sessionStorage : localStorage).getItem(name) ?? '';
-  } catch { return ''; }
-}
-
-export function write(key: string, value: string, session = false) {
-  const name = prefix + key;
-  try {
-    (session ? sessionStorage : localStorage).setItem(name, value);
-    memory.delete(name);
-    return true;
-  } catch {
-    memory.set(name, value);
-    return false;
-  }
-}
 
 export function itemLink(item: Item, locale: Locale) {
   const url = location.protocol === 'file:'
@@ -40,9 +16,6 @@ export function itemLink(item: Item, locale: Locale) {
   return url.href;
 }
 
-export const url = import.meta.env.VITE_SUPABASE_URL?.replace(/\/$/, '');
-export const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const connected = import.meta.env.MODE !== 'development' && Boolean(/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) && apiKey?.startsWith('sb_publishable_'));
 const scope = connected ? url + ':' : 'local:';
 
 export function reactionKey(action: Reaction, item: Item) {

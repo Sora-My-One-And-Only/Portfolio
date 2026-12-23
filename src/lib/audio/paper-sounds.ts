@@ -1,0 +1,205 @@
+import { knock, knockInside, openDoor, shutDoor } from './door-sounds';
+import { laugh } from './ghost-girl';
+import { strikeKey } from './key-sounds';
+import { OMOTE_VOLUME } from './levels';
+import { rattleLock } from './lock-sounds';
+import { playSample } from './samples';
+import { angleOf, placeAround } from './space';
+
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'key' | 'lock' | 'laugh' | 'lamp';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, key: 30, lock: 320, laugh: 45_000, lamp: 300 };
+/** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'key', 'lamp'];
+
+interface Rustle {
+  delay: number;
+  attack: number;
+  length: number;
+  frequencies: [number, number, number];
+  level: number;
+  pan?: number;
+}
+
+/** 1 枚の紙がたわんで戻るときの音。短い摩擦音と低い響きを重ねる。 */
+class PaperVoice {
+  private readonly output: GainNode;
+  /** 高い音を丸めずに出す口。表版の音（扉のきしみなど）が使う */
+  readonly bare: GainNode;
+  readonly noise: AudioBuffer;
+
+  constructor(readonly ctx: AudioContext) {
+    this.bare = ctx.createGain();
+    this.bare.gain.value = OMOTE_VOLUME;
+    this.bare.connect(ctx.destination);
+    this.output = ctx.createGain();
+    const soften = ctx.createBiquadFilter();
+    soften.type = 'lowpass';
+    soften.frequency.value = 1280;
+    soften.Q.value = 0.55;
+    this.output.connect(soften).connect(ctx.destination);
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    // 向きの計算は、最初に使うとき準備に少しかかる。その間の音が欠けないよう、先に始めさせておく。
+    placeAround(ctx, this.bare);
+  }
+
+  mute() {
+    for (const node of [this.output, this.bare]) {
+      node.gain.setTargetAtTime(0, this.ctx.currentTime, 0.004);
+      window.setTimeout(() => node.disconnect(), 40);
+    }
+  }
+
+  private envelope(start: number, attack: number, length: number, level: number) {
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(level * 0.003, start + length);
+    gain.gain.linearRampToValueAtTime(0, start + length + 0.008);
+    return gain;
+  }
+
+  rustle({ delay, attack, length, frequencies, level, pan = 0 }: Rustle) {
+    const { ctx } = this;
+    const start = ctx.currentTime + delay;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 0.9;
+    const [low, peak, end] = frequencies;
+    filter.frequency.setValueAtTime(low, start);
+    filter.frequency.exponentialRampToValueAtTime(peak, start + attack);
+    filter.frequency.exponentialRampToValueAtTime(end, start + length);
+    const gain = this.envelope(start, attack, length, level);
+    src.connect(filter).connect(gain);
+    if (pan && ctx.createStereoPanner) {
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = pan;
+      gain.connect(panner).connect(this.output);
+    } else {
+      gain.connect(this.output);
+    }
+    src.start(start, Math.random() * (0.98 - length), length + 0.01);
+  }
+
+  tap(frequency: number, level: number, delay = 0, length = 0.13) {
+    const { ctx } = this;
+    const start = ctx.currentTime + delay;
+    const body = ctx.createOscillator();
+    body.frequency.setValueAtTime(frequency, start);
+    body.frequency.exponentialRampToValueAtTime(frequency * 0.91, start + length);
+    body.connect(this.envelope(start, 0.009, length, level)).connect(this.output);
+    body.start(start);
+    body.stop(start + length + 0.01);
+  }
+}
+
+export class PaperSounds {
+  private ctx?: AudioContext;
+  private voice?: PaperVoice;
+  private readonly last = new Map<Cue, number>();
+
+  /** knocking の間（表版）は、押したり触れたりしたときの紙の音を鳴らさない */
+  constructor(private readonly isEnabled: () => boolean, private readonly knocking: () => boolean) {}
+
+  mute() {
+    this.voice?.mute();
+    this.voice = undefined;
+    this.last.clear();
+  }
+
+  /** 鳴らしたら true */
+  private play(cue: Cue, render: (voice: PaperVoice) => void) {
+    if (!this.isEnabled() || typeof window === 'undefined') return false;
+    if (this.knocking() && (cue === 'hover' || cue === 'select' || cue === 'page')) return false;
+    const now = performance.now();
+    if (now - (this.last.get(cue) ?? -Infinity) < COOLDOWN_MS[cue]) return false;
+    try {
+      const Context = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Context) return false;
+      const unprompted = UNPROMPTED.includes(cue);
+      if (unprompted && !this.ctx && navigator.userActivation?.hasBeenActive === false) return false;
+      const ctx = this.ctx ??= new Context();
+      if (ctx.state === 'suspended') {
+        if (unprompted) return false;
+        void ctx.resume().catch(() => {});
+      }
+      this.last.set(cue, now);
+      render(this.voice ??= new PaperVoice(ctx));
+      return true;
+    } catch {
+      // 音声出力が利用できない場合もページの操作は続ける。
+      return false;
+    }
+  }
+
+  playBlip(pitchHint = 560) {
+    this.play('hover', voice => {
+      const center = Math.max(440, Math.min(700, pitchHint));
+      voice.rustle({ delay: 0, attack: 0.018, length: 0.108, frequencies: [340, center, 280], level: 0.034 });
+    });
+  }
+
+  playSelect() {
+    this.play('select', voice => {
+      voice.tap(235, 0.01);
+      voice.rustle({ delay: 0, attack: 0.016, length: 0.15, frequencies: [400, 710, 320], level: 0.058 });
+    });
+  }
+
+  playPageTurn() {
+    this.play('page', voice => {
+      voice.rustle({ delay: 0, attack: 0.029, length: 0.175, frequencies: [390, 910, 580], level: 0.053, pan: -0.18 });
+      voice.rustle({ delay: 0.048, attack: 0.07, length: 0.31, frequencies: [520, 720, 190], level: 0.073, pan: 0.14 });
+      voice.tap(161, 0.009, 0.164);
+    });
+  }
+
+  /** 表版で押したとき */
+  playKnock() {
+    this.play('knock', ({ ctx, noise, bare }) => knock(ctx, noise, bare));
+  }
+
+  /** 表版のカードが、内側から叩かれたとき */
+  playThump(force: number, pan: number) {
+    this.play('thump', ({ ctx, noise, bare }) => knockInside(ctx, noise, bare, force, pan));
+  }
+
+  /** 表版の表紙で、うさぎの台詞が 1 文字出た（erasing なら 1 文字消えた）とき */
+  playKey(erasing: boolean) {
+    this.play('key', ({ ctx, noise, bare }) => strikeKey(ctx, noise, bare, erasing));
+  }
+
+  /** 表版で、鍵のかかった項目を押したとき。pan は押した所（-1〜1） */
+  playLock(pan: number) {
+    this.play('lock', ({ ctx, noise, bare }) => rattleLock(ctx, noise, placeAround(ctx, bare, angleOf(pan)).input));
+  }
+
+  /** 表版のボタンを押すと、ときどき後ろで笑う声 */
+  playLaugh() {
+    return this.play('laugh', ({ ctx, bare }) => laugh(ctx, bare));
+  }
+
+  /** 表版の明かりが明滅する・割れる。鳴り始めたら完了するので、画面をそれに合わせられる */
+  playLamp(sound: string, level: number) {
+    let started = Promise.resolve();
+    // 電球は、いつも頭の上の同じ所にある。
+    this.play('lamp', ({ ctx, bare }) => { started = playSample(ctx, bare, sound, { level, angle: 12, height: 0.8 }); });
+    return started;
+  }
+
+  /** 表版の 2 階層目へ入る・戻る */
+  playDoor(opening: boolean) {
+    this.play('door', ({ ctx, bare }) => (opening ? openDoor : shutDoor)(ctx, bare));
+  }
+
+  playThemeSwitch(toDark: boolean) {
+    this.play('theme', voice => {
+      voice.rustle({ delay: 0, attack: 0.055, length: 0.32, frequencies: toDark ? [760, 590, 280] : [300, 680, 740], level: 0.064 });
+      voice.tap(toDark ? 330 : 220, 0.009, 0, 0.22);
+      voice.tap(toDark ? 220 : 330, 0.007, 0.094, 0.32);
+    });
+  }
+}

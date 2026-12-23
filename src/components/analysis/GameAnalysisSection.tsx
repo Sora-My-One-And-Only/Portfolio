@@ -22,7 +22,7 @@ export const GameAnalysisSection: FC<{
   return (
     <section
       id="analysis"
-      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)]"
     >
       <div className="max-w-6xl mx-auto px-6 sm:px-12">
         <motion.div
@@ -33,13 +33,13 @@ export const GameAnalysisSection: FC<{
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 pb-8 rule-bottom"
         >
           <div className="min-w-0 max-w-3xl">
-            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] dark:text-[var(--c-accent)] mb-4 editorial-callout-line">
+            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
               {t.chapter}
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">
               {t.title}
             </h2>
-            <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed">
+            <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed">
               {t.lead}
             </p>
           </div>
@@ -47,7 +47,7 @@ export const GameAnalysisSection: FC<{
           <ReadAllButton label={t.readAll} total={GAME_ANALYSES.length} onClick={() => onOpen()} />
         </motion.div>
 
-        <div className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)] border-b border-[var(--c-rule)] dark:border-[var(--c-rule)]">
+        <div className="divide-y divide-[var(--c-rule)] border-b border-[var(--c-rule)]">
           {shown.map((g, idx) => (
             <AnalysisListRow
               key={g.id}

@@ -1,0 +1,75 @@
+/*
+ * 表版の章の見出しと、ヘッダーのリンク。赤と青緑がわずかにずれ、ときどき裂けて、もうひとつの名前（data-alias）に入れ替わる。
+ * 明かりがある間は 36 秒に一度、見間違いかと思うくらい一瞬だけ。割れて暗くなったあと（html.dark）は 14 秒ごとに、半分近くの間、入れ替わったままになる。
+ */
+.omote-glitch {
+  /* 裂けて横へずれる幅の目盛り */
+  --omote-tear: 1px;
+  --omote-fringe: -1px 0 color-mix(in srgb, var(--glitch-red) 60%, transparent), 1px 0 color-mix(in srgb, var(--glitch-cyan) 45%, transparent);
+  position: relative;
+  text-shadow: var(--omote-fringe);
+  animation: var(--omote-under, omote-rename-under-rare) var(--omote-cycle, 36s) steps(1) var(--omote-wave, 0s) infinite;
+}
+.omote-glitch::after {
+  /* 読み上げでは、いつもの題名だけを読ませる */
+  content: attr(data-alias) / '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--c-accent);
+  text-shadow: var(--omote-fringe);
+  opacity: 0;
+  animation: var(--omote-over, omote-rename-rare) var(--omote-cycle, 36s) steps(1) var(--omote-wave, 0s) infinite;
+}
+html.dark .omote-glitch {
+  --omote-over: omote-rename;
+  --omote-under: omote-rename-under;
+  --omote-cycle: 14s;
+}
+/* 2 度裂けてから入れ替わり、長くそのままでいて、また裂けて元に戻る */
+@keyframes omote-rename {
+  0%, 42.6%, 88.2%, 100% { opacity: 0; clip-path: none; transform: none; }
+  41% { opacity: 1; clip-path: inset(22% 0 52% 0); transform: translateX(calc(12 * var(--omote-tear))); }
+  41.8% { opacity: 1; clip-path: inset(58% 0 18% 0); transform: translateX(calc(-9 * var(--omote-tear))); }
+  43.7% { opacity: 1; clip-path: none; transform: translateX(calc(7 * var(--omote-tear))) skewX(-8deg); }
+  44.5% { opacity: 1; clip-path: none; transform: none; }
+  86.6% { opacity: 1; clip-path: inset(0 0 45% 0); transform: translateX(calc(-12 * var(--omote-tear))); }
+  87.4% { opacity: 1; clip-path: inset(40% 0 0 0); transform: translateX(calc(8 * var(--omote-tear))); }
+}
+/* 別名が出ている間は、いつもの題名のほうを透明にする。地の色を敷いて隠すと、絵の上に来たとき四角く見えてしまう */
+@keyframes omote-rename-under {
+  0%, 42.6%, 88.2%, 100% { color: inherit; text-shadow: var(--omote-fringe); }
+  41%, 43.7% { color: transparent; text-shadow: none; }
+}
+/* 明かりがある間：裂けて、別名が 0.3 秒だけのぞき、すぐ元に戻る */
+@keyframes omote-rename-rare {
+  0%, 81.4%, 100% { opacity: 0; clip-path: none; transform: none; }
+  80% { opacity: 1; clip-path: inset(22% 0 52% 0); transform: translateX(calc(12 * var(--omote-tear))); }
+  80.25% { opacity: 1; clip-path: none; transform: none; }
+  81.1% { opacity: 1; clip-path: inset(40% 0 0 0); transform: translateX(calc(8 * var(--omote-tear))); }
+}
+@keyframes omote-rename-under-rare {
+  0%, 81.4%, 100% { color: inherit; text-shadow: var(--omote-fringe); }
+  80% { color: transparent; text-shadow: none; }
+}
+/* 小さな文字なので、ずれを抑える。リンクは 1 つずつ遅らせて、左から右へ伝わるように見せる */
+.omote-glitch-nav {
+  --omote-tear: 0.4px;
+  --omote-fringe: 0 0 transparent;
+}
+.omote button:nth-child(2) > * > .omote-glitch-nav {
+  --omote-wave: 0.09s;
+}
+.omote button:nth-child(3) > * > .omote-glitch-nav {
+  --omote-wave: 0.18s;
+}
+.omote button:nth-child(4) > * > .omote-glitch-nav {
+  --omote-wave: 0.27s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote .omote-glitch,
+  .omote .omote-glitch::after {
+    animation: none;
+  }
+}

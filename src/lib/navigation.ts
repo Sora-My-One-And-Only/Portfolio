@@ -1,0 +1,44 @@
+import type { Locale } from '../content/interface-copy';
+import type { ProjectSpec } from '../content/works';
+import type { InterestIconId } from '../content/profile/interests';
+import type { ProfileTopic } from '../content/profile';
+
+export const SECTIONS = ['about', 'works', 'analysis', 'contact'] as const;
+export type Section = typeof SECTIONS[number];
+export type ScrollTarget = Section | 'top';
+export type WorksOrigin = 'main' | 'works-list';
+export type Page =
+  | { kind: 'main' }
+  | { kind: 'works-list' }
+  | { kind: 'spec-detail'; project: ProjectSpec; play: boolean; from: WorksOrigin }
+  | { kind: 'idea-book'; from: WorksOrigin }
+  | { kind: 'profile-detail'; topic: ProfileTopic }
+  | { kind: 'interest-detail'; id: InterestIconId }
+  | { kind: 'analysis-detail'; id?: string };
+
+// オフライン版は file: のパスを変えずにハッシュで状態を復元する。
+export function parseAddress(url: URL, projects: ProjectSpec[], articles: { id: string }[]): {
+  page: Page; locale: Locale;
+} {
+  const params = url.protocol === 'file:' && url.hash ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
+  const lang = params.get('lang');
+  const locale = lang === 'zh' || lang === 'en' ? lang : 'ja';
+  const project = projects.find(p => p.id === params.get('work'));
+  if (project) return { locale, page: { kind: 'spec-detail', project, play: false, from: 'main' } };
+  const article = articles.find(a => a.id === params.get('analysis'));
+  return { locale, page: article ? { kind: 'analysis-detail', id: article.id } : { kind: 'main' } };
+}
+
+export function pageAddress(url: URL, page: Page, locale: Locale) {
+  const address = new URL(url);
+  const offline = address.protocol === 'file:';
+  const params = offline ? new URLSearchParams() : address.searchParams;
+  params.delete('analysis');
+  params.delete('work');
+  if (page.kind === 'spec-detail') params.set('work', page.project.id);
+  if (page.kind === 'analysis-detail' && page.id) params.set('analysis', page.id);
+  if (locale === 'ja') params.delete('lang');
+  else params.set('lang', locale);
+  if (offline) address.hash = params.toString();
+  return address;
+}

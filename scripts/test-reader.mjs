@@ -21,8 +21,17 @@ function load(env = {}) {
       resolveDir: process.cwd(),
       contents: `
         export * from './src/lib/engagement';
+        export * from './src/lib/reader-config';
+        export * from './src/lib/reader-storage';
         export * from './src/lib/admin';
-        export * from './src/components/ReaderReport';
+        export * from './src/lib/navigation';
+        export * from './src/hooks/useNavigation';
+        export * from './src/lib/sound';
+        export * from './src/content/reader-titles';
+        export * from './src/content/idea-book';
+        export * from './src/components/admin/ReaderReport';
+        export * from './src/components/admin/GuestList';
+        export * from './src/lib/guestbook';
         export * from './src/components/analysis/GameAnalysisPage';
         export * from './src/components/works/WorkDetailSubPage';
         export * from './src/components/works/AllWorksPage';
@@ -31,7 +40,7 @@ function load(env = {}) {
         export * from './src/content/interest-details';
         export * from './src/content/game-analysis';
         export * from './src/content/works';
-        export { default as Insights } from './src/components/Insights';
+        export { default as Insights } from './src/components/admin/Insights';
       `,
     },
     bundle: true, packages: 'external', platform: 'node', format: 'cjs', write: false,
@@ -45,6 +54,8 @@ function load(env = {}) {
 
 const app = load();
 const item = 'analysis:outer-wilds';
+// 記事の題名は書き直すことがあるので、データから読む
+const articleTitle = app.GAME_ANALYSES.find(article => article.id === 'outer-wilds').title.zh;
 test('三言語で全記事・作品・アイデア・写真の操作部を描画できる', () => {
   for (const locale of ['ja', 'zh', 'en']) {
     for (const article of app.GAME_ANALYSES) {
@@ -61,6 +72,51 @@ test('三言語で全記事・作品・アイデア・写真の操作部を描�
     assert.match(render(app.IdeaBookPage, { locale }), /aria-pressed="false"/);
     const entries = app.INTEREST_DETAILS.photo.entries;
     assert.match(render(app.InterestEntryGrid, { locale, entries }), /aria-pressed="false"/);
+  }
+});
+
+test('作品と記事を通常 URL とオフライン版で往復し、無効な ID はトップに戻す', () => {
+  const parse = url => app.parseAddress(url, app.PROJECTS_DATA, app.GAME_ANALYSES);
+  for (const base of ['https://example.org/Portfolio/?src=qr', 'file:///reader/index.html']) {
+    for (const locale of ['ja', 'zh', 'en']) {
+      for (const page of [
+        { kind: 'spec-detail', project: app.PROJECTS_DATA[0], from: 'main', play: false },
+        { kind: 'analysis-detail', id: app.GAME_ANALYSES[0].id },
+      ]) {
+        const url = app.pageAddress(new URL(base), page, locale);
+        assert.deepEqual(parse(url), { page, locale });
+        if (url.protocol === 'file:') assert.ok(url.hash && !url.search);
+        else assert.equal(url.searchParams.get('src'), 'qr');
+        const home = app.pageAddress(url, { kind: 'main' }, locale);
+        assert.equal(parse(home).page.kind, 'main');
+      }
+    }
+  }
+  assert.deepEqual(parse(new URL('https://example.org/?work=missing&lang=xx')), {
+    page: { kind: 'main' }, locale: 'ja',
+  });
+});
+
+test('目次への遷移でナビゲーションが鳴らす音は 1 回だけ', t => {
+  const turn = t.mock.method(app.soundFX, 'playPageTurn', () => {});
+  let navigation;
+  function NavigationProbe() {
+    navigation = app.useNavigation();
+    return null;
+  }
+  render(NavigationProbe, {});
+  navigation.openAnalysisPage();
+  assert.equal(turn.mock.callCount(), 1);
+});
+
+test('管理画面の見出しに重複や欠落がない', () => {
+  const expected = app.PROJECTS_DATA.length + app.PROJECTS_DATA.filter(p => p.proposalPdf).length
+    + app.GAME_ANALYSES.length + app.IDEAS_NEWEST_FIRST.length
+    + Object.values(app.INTEREST_DETAILS).flatMap(d => d.entries).filter(e => e.image).length;
+  assert.equal(app.titles.size, expected);
+  for (const [key, title] of app.titles) {
+    assert.ok(title.trim(), key);
+    assert.ok(Buffer.byteLength(key) <= 140, key);
   }
 });
 
@@ -91,7 +147,7 @@ test('閲覧数の重複防止、評価の取り消し、管理画面への反�
   assert.equal(await app.reactTo(item, 'like', true), 'local');
   assert.equal(await app.reactTo(item, 'like', true), 'local');
   assert.deepEqual(app.localStats([item]), [{ item, views: 1, finished: 1, like: 1 }]);
-  assert.match(render(app.Insights, {}), /太阳每 22 分钟/);
+  assert.ok(render(app.Insights, {}).includes(articleTitle));
   await app.reactTo(item, 'like', false);
   assert.equal(app.localStats([item])[0].like, 0);
   globalThis.sessionStorage = storage();
@@ -115,7 +171,7 @@ test('接続時の投票と取り消しには同じ識別子を使い、失敗�
   assert.equal(await remote.reactTo(item, 'like', true), 'failed');
   assert.equal(remote.read(remote.reactionKey('like', item)), '');
   assert.match(render(remote.Insights, {}), /管理员邮箱/);
-  assert.doesNotMatch(render(remote.Insights, {}), /太阳每 22 分钟/);
+  assert.ok(!render(remote.Insights, {}).includes(articleTitle));
 });
 
 test('訪問元はカテゴリだけを返し、管理画面は未ログイン時に集計を表示しない', () => {
@@ -171,6 +227,32 @@ test('メール認証の検証値は一度だけ使用し、権限不足の応�
   const session = await remote.exchange('sample');
   await assert.rejects(remote.exchange('sample'), /expired/);
   await assert.rejects(remote.getReport(session, 7), /403/);
+});
+
+test('名乗った内容は 1 人 1 件にまとめて送り、別の人になったら分ける。開発中は送らない', async t => {
+  const remote = load({ VITE_SUPABASE_URL: 'https://test.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example' });
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://test.supabase.co/rest/v1/rpc/portfolio_guest');
+    calls.push(JSON.parse(options.body));
+    return { ok: true };
+  });
+  assert.equal(await app.signGuestbook({ name: '田中', from: '' }), false);
+  await remote.signGuestbook({ name: '田中', from: '' });
+  await remote.signGuestbook({ name: '田中', from: '星光' });
+  await remote.signGuestbook({ name: '', from: '' });
+  await remote.signGuestbook({ name: '鈴木', from: '' });
+  assert.deepEqual(calls.map(call => [call.p_name, call.p_origin]), [['田中', ''], ['田中', '星光'], ['鈴木', '']]);
+  assert.equal(calls[0].p_token, calls[1].p_token);
+  assert.notEqual(calls[1].p_token, calls[2].p_token);
+});
+
+test('管理画面の来訪者一覧は、書き込まれた内容を文字として表示する', () => {
+  const guest = { id: '1', name: '<img src=x>', origin: '', country: 'JP', at: '2026-12-11T17:00:00Z' };
+  const html = render(app.GuestList, { guests: [guest] });
+  assert.ok(html.includes('&lt;img') && !html.includes('<img') && html.includes('日本') && html.includes('（没有说）'));
+  assert.match(render(app.GuestList, { guests: [] }), /还没有人/);
+  assert.match(render(app.GuestList, {}), /guests\.sql/);
 });
 
 test('開発サーバーから本番環境にアクセスしない', () => {

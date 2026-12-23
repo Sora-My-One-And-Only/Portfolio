@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
-import { PROFILE_PHOTO_CAPTION } from '../../content/profile';
+import { PROFILE_PHOTO_CAPTION } from '../../content/profile/introduction';
 import photo from '../../assets/photos/profile-fuji.webp';
 import { ImageLightbox } from '../common/ImageLightbox';
 

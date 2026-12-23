@@ -2,18 +2,10 @@ import { useRef, useState, type FC } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Clock, Trophy } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
-import {
-  PROFILE_COPY,
-  TROPHY_RANK_LABEL,
-  formatHours,
-  recordsByPlatform,
-  sortPlayRecords,
-  totalAchievements,
-  totalPlayHours,
-  trophyGradeTotals,
-  type PlatformId,
-  type PlaylogSort,
-} from '../../../content/profile';
+import { PROFILE_COPY } from '../../../content/profile';
+import { TROPHY_RANK_LABEL, type PlatformId } from '../../../content/profile/playlog';
+import { formatHours, platformGroups } from '../../../lib/playlog/statistics';
+import type { PlaylogSort } from '../../../lib/playlog/rules.mjs';
 import { soundFX } from '../../../lib/sound';
 import { assetUrl } from '../../../lib/asset-url';
 import { animateScrollTo } from '../../../lib/smooth-scroll';
@@ -21,8 +13,7 @@ import { Pager } from '../../common/Pager';
 import { GameAchievements } from '../GameAchievements';
 import { PS_SHEEN, PS_SHEEN_DELAY, RANKS, TrophyIcon } from '../TrophyIcon';
 
-/** 一覧に載せる本数と、1 ページの本数 */
-const PLAYLOG_LIMIT = 30;
+/** 1 ページの本数 */
 const PLAYLOG_PAGE_SIZE = 10;
 /** 一覧の上端を、固定ヘッダーの下からこれだけ空けた位置に合わせる */
 const LIST_TOP_OFFSET = 96;
@@ -37,7 +28,7 @@ const SWAP = {
 
 export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
   const t = PROFILE_COPY[locale];
-  const groups = recordsByPlatform();
+  const groups = platformGroups;
   const [active, setActive] = useState<PlatformId>(groups[0]?.platform.id ?? 'steam');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<PlaylogSort>('hours');
@@ -45,9 +36,9 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
   const current = groups.find((g) => g.platform.id === active) ?? groups[0];
 
   if (!current) return null;
-  const { platform, records, listed } = current;
+  const { platform, count, hours, trophies, achievements, ranking } = current;
   // 並び替えた上位 PLAYLOG_LIMIT 本だけを、PLAYLOG_PAGE_SIZE 本ずつ表示する
-  const ranked = sortPlayRecords(listed, sort).slice(0, PLAYLOG_LIMIT);
+  const ranked = ranking[sort];
   const pageCount = Math.max(1, Math.ceil(ranked.length / PLAYLOG_PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const pageStart = (safePage - 1) * PLAYLOG_PAGE_SIZE;
@@ -83,7 +74,7 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
               className={`inline-flex items-center gap-2.5 h-11 px-5 text-sm font-mono border-2 transition-colors cursor-pointer ${
                 selected
                   ? 'text-white'
-                  : 'bg-transparent text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] border-[var(--c-rule)] dark:border-[var(--c-rule)] hover:border-current'
+                  : 'bg-transparent text-[var(--c-ink-2)] border-[var(--c-rule)] hover:border-current'
               }`}
               style={selected ? { backgroundColor: p.color, borderColor: p.color } : undefined}
             >
@@ -101,8 +92,8 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
             style={{ borderBottomColor: platform.color }}
           >
             {[
-              { label: t.gamesCount, value: records.length },
-              { label: t.hoursUnit, value: totalPlayHours(records) },
+              { label: t.gamesCount, value: count },
+              { label: t.hoursUnit, value: hours },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="font-editorial text-3xl sm:text-4xl font-semibold tabular-nums">{stat.value}</div>
@@ -118,11 +109,11 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
                     <TrophyIcon
                       rank={rank}
                       className="w-7 h-7 sm:w-8 sm:h-8"
-                      sheen={trophyGradeTotals(records)[rank] > 0 ? PS_SHEEN[rank] : undefined}
+                      sheen={trophies[rank] > 0 ? PS_SHEEN[rank] : undefined}
                       sheenDelay={PS_SHEEN_DELAY[rank]}
                     />
                     <span className="font-editorial text-3xl sm:text-4xl font-semibold tabular-nums">
-                      {trophyGradeTotals(records)[rank]}
+                      {trophies[rank]}
                     </span>
                   </div>
                   <div className="mt-1 text-xs font-mono text-[var(--c-ink-3)]">{TROPHY_RANK_LABEL[rank][locale]}</div>
@@ -131,7 +122,7 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
             ) : (
               <div>
                 <div className="font-editorial text-3xl sm:text-4xl font-semibold tabular-nums">
-                  {totalAchievements(records)}
+                  {achievements}
                 </div>
                 <div className="mt-1 text-xs font-mono text-[var(--c-ink-3)]">{platform.achievementLabel[locale]}</div>
               </div>
@@ -140,13 +131,13 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] font-mono text-[var(--c-ink-3)]">
-              {t.shownNote(ranked.length, records.length)}
+              {t.shownNote(ranked.length, count)}
             </p>
 
             {/* 並び替え */}
             <div className="flex items-center gap-2 text-xs font-mono">
               <span className="text-[var(--c-ink-3)]">{t.sortLabel}</span>
-              <div role="radiogroup" aria-label={t.sortLabel} className="inline-flex border border-[var(--c-rule)] dark:border-[var(--c-rule)]">
+              <div role="radiogroup" aria-label={t.sortLabel} className="inline-flex border border-[var(--c-rule)]">
                 {(['hours', 'trophies'] as PlaylogSort[]).map((key) => {
                   const selected = key === sort;
                   return (
@@ -163,8 +154,8 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
                       }}
                       className={`inline-flex items-center gap-1.5 h-8 px-3 cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-[var(--c-ink)] dark:bg-[var(--c-ink)] text-[var(--c-bg)] dark:text-[var(--c-bg)]'
-                          : 'text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] hover:text-[var(--c-ink)] dark:hover:text-[var(--c-ink)]'
+                          ? 'bg-[var(--c-ink)] text-[var(--c-bg)]'
+                          : 'text-[var(--c-ink-2)] hover:text-[var(--c-ink)]'
                       }`}
                     >
                       {key === 'hours' ? <Clock className="w-3.5 h-3.5" /> : <Trophy className="w-3.5 h-3.5" />}
@@ -182,7 +173,7 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
           <motion.div
             key={`${sort}-${safePage}`}
             {...SWAP}
-            className="divide-y divide-[var(--c-rule)] dark:divide-[var(--c-rule)]"
+            className="divide-y divide-[var(--c-rule)]"
           >
             {pageRecords.map((r, i) => (
               <article key={r.id} className="py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8">
@@ -200,7 +191,7 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
                         alt=""
                         loading="lazy"
                         referrerPolicy="no-referrer"
-                        className={`block w-full h-full outline outline-1 outline-[var(--c-ink)]/10 dark:outline-[var(--c-ink)]/10 ${
+                        className={`block w-full h-full outline outline-1 outline-[var(--c-ink)]/10 ${
                           platform.id !== 'steam' ? 'object-contain bg-[#131210]' : 'object-cover'
                         }`}
                       />
@@ -215,7 +206,7 @@ export const PlaylogPanel: FC<{ locale: Locale }> = ({ locale }) => {
                       .join(' · ')}
                   </div>
                   {r.note && (
-                    <p className="mt-2 text-sm text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed">
+                    <p className="mt-2 text-sm text-[var(--c-ink-2)] leading-relaxed">
                       {r.note[locale]}
                     </p>
                   )}

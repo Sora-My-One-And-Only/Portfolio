@@ -1,4 +1,4 @@
-import type { InterestDetail } from '../interest-details';
+import type { InterestDetail } from './types';
 
 /*
  * 趣味「写真」の詳細ページの中身。

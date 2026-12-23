@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite --port 3000",
     "preview:local": "vite build --mode offline",
+    "test": "node --test scripts/test-*.mjs",
     "test:reader": "node --test scripts/test-reader.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "start": "vite preview",
-    "lint": "tsc --noEmit --noUnusedLocals",
+    "lint": "tsc --noEmit",
     "sync:play": "node scripts/sync-play-history.mjs",
     "fetch:xbox": "node scripts/fetch-xbox-once.mjs",
     "gen:palettes": "node scripts/gen-palettes.mjs",

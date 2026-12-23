@@ -10,18 +10,13 @@
  *
  * 使い方: npm run fetch:xbox
  */
-import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import { publicId } from './playlog/sync-utils.mjs';
+import { coverTargets } from '../src/lib/playlog/rules.mjs';
 
 const OUT_FILE = new URL('../src/content/generated/play-history.json', import.meta.url);
 const COVER_DIR = new URL('../public/play-covers/', import.meta.url);
-const EXCLUSIONS = JSON.parse(
-  await readFile(new URL('../src/content/play-exclusions.json', import.meta.url), 'utf8')
-);
-const MIN_LIST_HOURS = Number(EXCLUSIONS.minListHours ?? 0);
-/** サイトの一覧に載る本数（src/components/ProfileSection.tsx の PLAYLOG_LIMIT と合わせる） */
-const COVER_LIMIT = 30;
 
 /** Xbox アプリと同じ公開クライアント ID（デバイスコード方式でサインインできる） */
 const CLIENT_ID = '000000004C12AE6F';
@@ -29,24 +24,6 @@ const SCOPE = 'service::user.auth.xboxlive.com::MBI_SSL';
 
 /** ログに出すエラーから、長いトークンらしき文字列を伏せる */
 const safe = (e) => String(e instanceof Error ? e.message : e).replace(/[A-Za-z0-9._\-+/=]{32,}/g, '***');
-
-const normalize = (name) =>
-  String(name ?? '')
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[™®©]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-function isExcluded(title) {
-  const t = normalize(title);
-  return [...(EXCLUSIONS.idle ?? []), ...(EXCLUSIONS.achievementFarming ?? []), ...(EXCLUSIONS.notGames ?? [])].some(
-    (p) => (p.endsWith('*') ? t.startsWith(normalize(p.slice(0, -1))) : t === normalize(p))
-  );
-}
-
-const publicId = (platform, title) =>
-  `${platform}-${createHash('sha256').update(`${platform}:${title}`).digest('hex').slice(0, 10)}`;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -198,24 +175,9 @@ const DEVICE_LABEL = { XboxSeries: 'Xbox Series', XboxOne: 'Xbox One', Xbox360: 
  * カバー画像（一覧に載りうるゲームだけ、縮小してサイト内に保存）
  * ------------------------------------------------------------------ */
 
-const coverScore = (r) =>
-  r.achievements && r.achievements.total > 0 ? r.achievements.unlocked / r.achievements.total : 0;
-
 async function saveCovers(records) {
   await mkdir(COVER_DIR, { recursive: true });
-  const hours = (r) => r.hours ?? 0;
-  const listed = records.filter(
-    (r) =>
-      !isExcluded(r.title) &&
-      (!EXCLUSIONS.excludeNoAchievements || (r.achievements?.total ?? 0) > 0) &&
-      hours(r) >= MIN_LIST_HOURS
-  );
-  const targets = new Set(
-    [
-      ...[...listed].sort((a, b) => hours(b) - hours(a)).slice(0, COVER_LIMIT),
-      ...[...listed].sort((a, b) => coverScore(b) - coverScore(a) || hours(b) - hours(a)).slice(0, COVER_LIMIT),
-    ].map((r) => r.id)
-  );
+  const targets = coverTargets(records);
   const keep = new Set();
   for (const r of records) {
     const src = r.image;

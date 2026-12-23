@@ -21,9 +21,12 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "noEmit": true
   },
-  "exclude": [
-    "dist"
+  "include": [
+    "src", "scripts", "vite.config.ts"
   ]
 }

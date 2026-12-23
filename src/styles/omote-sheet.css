@@ -1,0 +1,29 @@
+/*
+ * 表版の 2 階層目：1 階層目に重ねて開くページの枠（出入りの故障は omote-dread.css）。
+ */
+/* 1 階層目の上に重ねる。走査線（z-45）とうさぎの声（z-55）は、この上にも出す */
+.omote-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--c-bg);
+  /* 真っ暗になってから下で入れ替える。先に見えると、暗転の意味がなくなるため。現れたあとも、しばらく横に乱れる */
+  animation: omote-behind 1.5s steps(1);
+}
+@keyframes omote-behind {
+  0% { opacity: 0; }
+  28%, 97% { opacity: 1; transform: none; }
+  74% { opacity: 1; transform: translateX(26px); }
+  80% { opacity: 1; transform: translateX(-40px); }
+  84% { opacity: 1; transform: translateX(12px); }
+  88% { opacity: 1; transform: none; }
+  93% { opacity: 1; transform: translateX(-7px); }
+}
+/* 開いているあいだは下のページを止め、スクロールバーが 2 本並ばないようにする */
+/* omote.css の指定（クラス 2 つ分）より優先させるため、.omote-sheet を重ねて書く */
+html:has(.omote-sheet.omote-sheet.omote-sheet) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}

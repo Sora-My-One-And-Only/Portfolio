@@ -1,22 +1,8 @@
 import { useState } from 'react';
 import { ArrowUpRight, BookOpenCheck, Eye, Heart, MousePointer2 } from 'lucide-react';
-import { GAME_ANALYSES } from '../content/game-analysis';
-import { PROJECTS_DATA } from '../content/works';
-import { IDEAS_NEWEST_FIRST } from '../content/idea-book';
-import { INTEREST_DETAILS } from '../content/interest-details';
-import type { Item } from '../lib/engagement';
-import type { Report, Row } from '../lib/admin';
+import { titles } from '../../content/reader-titles';
+import type { Report, Row } from '../../lib/admin';
 
-export const titles = new Map<Item, string>();
-for (const p of PROJECTS_DATA) {
-  titles.set(`work:${p.id}`, p.title.zh);
-  if (p.proposalPdf) titles.set(`deck:${p.id}`, p.proposalPdf.title);
-}
-for (const a of GAME_ANALYSES) titles.set(`analysis:${a.id}`, a.title.zh);
-for (const i of IDEAS_NEWEST_FIRST) titles.set(`idea:${i.id}`, i.text.zh);
-for (const group of Object.values(INTEREST_DETAILS)) {
-  for (const e of group.entries) if (e.image) titles.set(`photo:${e.image}`, e.title.zh);
-}
 const groups = { all: '全部', work: '作品', deck: '企划书', analysis: '游戏分析', idea: '灵感', photo: '照片' };
 const sources: Record<string, string> = { direct: '直接访问或来源未知', github: 'GitHub', search: '搜索引擎', social: '社交平台', qr: '二维码', other: '其他网站' };
 const names = new Intl.DisplayNames('zh-CN', { type: 'region' });

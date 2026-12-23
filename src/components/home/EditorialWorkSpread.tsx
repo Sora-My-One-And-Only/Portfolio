@@ -52,7 +52,7 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
         {/* Large Artbook Visual Plate with Inner Parallax */}
         <div
           onClick={() => onOpenSpec(project)}
-          className="relative aspect-[16/10] w-full bg-[var(--c-ink)] overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] cursor-pointer"
+          className="relative aspect-[16/10] w-full bg-[var(--c-ink)] overflow-hidden border border-[var(--c-rule)] cursor-pointer"
         >
           <img
             src={project.image}
@@ -74,23 +74,23 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
         }`}
       >
         <div>
-          <div className="text-xs font-mono tracking-[0.22em] text-[var(--c-accent)] dark:text-[var(--c-accent)] mb-3">
+          <div className="text-xs font-mono tracking-[0.22em] text-[var(--c-accent)] mb-3">
             {annotationHeader} #{plateNumber}
           </div>
 
           <h3
             onClick={() => onOpenSpec(project)}
-            className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.24] group-hover:text-[var(--c-accent)] dark:group-hover:text-[var(--c-accent)] transition-colors cursor-pointer"
+            className="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.24] group-hover:text-[var(--c-accent)] transition-colors cursor-pointer"
           >
             {project.title[locale]}
           </h3>
 
-          <p className="mt-4 text-sm sm:text-base text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-[var(--c-ink-2)] leading-relaxed">
             {project.summary[locale]}
           </p>
 
           {/* Unified Core Game Info Rows */}
-          <div className="mt-6 pt-5 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] divide-y divide-[var(--c-rule)]/70 dark:divide-[var(--c-rule)]/70">
+          <div className="mt-6 pt-5 border-t border-[var(--c-rule)] divide-y divide-[var(--c-rule)]/70">
             {project.metrics.map((m, mIdx) => (
               <div
                 key={mIdx}
@@ -99,7 +99,7 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
                 <span className="text-[var(--c-ink-3)] shrink-0">
                   0{mIdx + 1}. {m.label[locale]}
                 </span>
-                <span className="font-medium text-[var(--c-ink)] dark:text-[var(--c-ink)] text-right">
+                <span className="font-medium text-[var(--c-ink)] text-right">
                   {m.value[locale]}
                 </span>
               </div>
@@ -127,7 +127,7 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
               onMouseEnter={() => soundFX.playBlip(620)}
               className="inline-flex items-center justify-center gap-2 h-10 px-4 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer whitespace-nowrap"
             >
-              <FileText className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)] shrink-0" />
+              <FileText className="w-3.5 h-3.5 text-[var(--c-accent)] shrink-0" />
               <span>{project.proposalPdf.title}</span>
               <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
             </a>
@@ -139,7 +139,7 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
               onClick={() => onOpenSpec(project, true)}
               className="inline-flex items-center justify-center gap-2 h-10 min-w-[156px] px-4 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer whitespace-nowrap"
             >
-              <Play className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)] shrink-0" />
+              <Play className="w-3.5 h-3.5 text-[var(--c-accent)] shrink-0" />
               <span>{playNowLabel}</span>
             </button>
           )}

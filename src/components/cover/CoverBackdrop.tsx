@@ -64,7 +64,8 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
       pal.accent = toTriplet(cs.getPropertyValue('--cover-accent').trim(), pal.accent);
       pal.alpha = parseFloat(cs.getPropertyValue('--cover-alpha')) || 1;
     };
-    let followUntil = 0;
+    // 表版から切り替わった直後は、まだ色が移り変わっている途中なので、最初の 1 秒も追いかける
+    let followUntil = start + 1000;
     const followPalette = (now: number) => {
       if (now > followUntil) return false;
       readPalette();

@@ -1,0 +1,93 @@
+/*
+ * 鍵のかかった項目を押し続けたときの、暗がりと目（きっかけと順番は lib/prodding.ts）。
+ */
+/* 数として登録しておくと、暗さをなめらかに移り変わらせられる */
+@property --prod {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+[data-prodded] {
+  position: relative;
+  transition: --prod 0.45s ease-out;
+}
+/* 静まるときは、ゆっくり引いていく（lib/prodding.ts の SETTLE_MS と合わせる） */
+[data-prodded][style*='--prod: 0;'] {
+  transition-duration: 1.2s;
+}
+/* 選べないタブは薄く描いてあるので、そのままでは暗がりまで透けてしまう */
+button[data-prodded] {
+  opacity: 1;
+}
+/* 絵は、暗くなるほど近づいてくる */
+[data-prodded] img {
+  transform: scale(calc(1 + var(--prod) * 0.4));
+}
+.omote-prod {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 四隅から染みてきて、最後に真ん中まで届く */
+.omote-prod > i {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgb(5 5 6 / calc(var(--prod) * var(--prod) * var(--prod))) 10%, rgb(5 5 6 / calc(1 - (1 - var(--prod)) * (1 - var(--prod)))) 95%);
+}
+.omote-prod-eyes {
+  position: absolute;
+  display: flex;
+  gap: calc(var(--size) * 0.5);
+  margin: calc(var(--size) * -0.5) 0 0 calc(var(--size) * -1.25);
+  /* 閉じているときは、線も残さない */
+  transform: scaleY(0);
+  transition: transform 0.13s ease-in, translate 0.22s ease-out;
+}
+.omote-prod-eyes[data-open] {
+  transform: none;
+  transition-duration: 0.3s, 0.22s;
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.omote-prod-eyes svg {
+  width: var(--size);
+  height: var(--size);
+  fill: none;
+  stroke: var(--glitch-red);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+/* すぐ目の前で開く */
+.omote-prod-eyes.is-near {
+  animation: omote-prod-near 0.75s both;
+}
+@keyframes omote-prod-near {
+  0% { transform: scaleY(0); animation-timing-function: cubic-bezier(0.1, 0.9, 0.2, 1); }
+  16% { transform: scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
+  100% { transform: scale(1.55); }
+}
+.omote-prod b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--glitch-red);
+  animation: omote-prod-word 1.25s steps(1) both;
+}
+button > .omote-prod b {
+  font-size: 0.85rem;
+}
+@keyframes omote-prod-word {
+  0% { transform: translateX(9px) skewX(-22deg); clip-path: inset(0 0 52% 0); }
+  5% { transform: translateX(-6px); clip-path: inset(46% 0 0 0); }
+  10%, 58% { transform: none; clip-path: none; }
+  60% { transform: translateX(-4px) skewX(14deg); }
+  63%, 90% { transform: none; clip-path: none; }
+  94%, 100% { clip-path: inset(0 0 100% 0); }
+}

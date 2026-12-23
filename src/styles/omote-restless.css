@@ -1,0 +1,50 @@
+/*
+ * 明かりが割れたあとの、記事の一覧の「REPORT」（components/omote/RestlessWord.tsx）。
+ * どの行も、同じ文字だけが、ときどき別の姿になっては元に戻る。変わる時刻と順番はばらばらにして、並んだ行がそろって変わらないようにする。
+ */
+.omote-restless-letter {
+  /* 書体が変わっても、後ろの文字がずれないように、幅を決めておく（等幅の 1 文字と字間） */
+  display: inline-block;
+  width: calc(1ch + 0.06em);
+}
+.omote-restless-letter > i {
+  display: inline-block;
+  font-style: normal;
+  letter-spacing: 0;
+  transform-origin: 50% 50%;
+  animation: omote-turn-a var(--turn-cycle) steps(1) var(--turn-from) infinite;
+}
+.omote-restless-letter > [data-look='1'] {
+  animation-name: omote-turn-b;
+}
+.omote-restless-letter > [data-look='2'] {
+  animation-name: omote-turn-c;
+}
+/* 鏡写し → 逆さで太い → 別の書体 */
+@keyframes omote-turn-a {
+  0%, 34%, 68%, 92%, 100% { transform: none; font-family: inherit; font-weight: inherit; color: inherit; }
+  18% { transform: scaleX(-1); }
+  52% { transform: scaleY(-1); font-weight: 800; }
+  80% { transform: rotate(-9deg); font-family: var(--font-display); font-weight: 700; }
+}
+/* 上下が逆 → 色が変わって傾く → 細い別の書体の鏡写し */
+@keyframes omote-turn-b {
+  0%, 26%, 60%, 94%, 100% { transform: none; font-family: inherit; font-weight: inherit; color: inherit; }
+  10% { transform: rotate(180deg); }
+  46% { transform: rotate(14deg); color: var(--c-accent); }
+  78% { transform: scaleX(-1); font-family: var(--font-display); font-weight: 400; }
+}
+/* 太い → 横倒し → 色が変わって鏡写し */
+@keyframes omote-turn-c {
+  0%, 30%, 64%, 90%, 100% { transform: none; font-family: inherit; font-weight: inherit; color: inherit; }
+  16% { font-weight: 800; }
+  48% { transform: rotate(-90deg); }
+  78% { transform: scaleX(-1); font-weight: 800; color: var(--c-accent); }
+}
+/* 動きを減らす設定では、裏返った姿のままにする */
+@media (prefers-reduced-motion: reduce) {
+  .omote-restless-letter > i {
+    animation: none;
+    transform: scaleX(-1);
+  }
+}

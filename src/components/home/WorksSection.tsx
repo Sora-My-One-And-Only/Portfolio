@@ -27,7 +27,7 @@ export const WorksSection: FC<{
   return (
     <section
       id="works"
-      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]"
+      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)]"
     >
       <div className="max-w-6xl mx-auto px-6 sm:px-12">
         {/* 章の見出し */}
@@ -39,13 +39,13 @@ export const WorksSection: FC<{
           className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-24 pb-10 rule-bottom"
         >
           <div className="max-w-3xl min-w-0">
-            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] dark:text-[var(--c-accent)] mb-4 editorial-callout-line">
+            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
               {c.worksChapter}
             </div>
             <h2 className="font-editorial text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight leading-[1.12] min-h-[1.15em]">
               {c.worksTitle}
             </h2>
-            <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed min-h-[3.5rem]">
+            <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed min-h-[3.5rem]">
               {c.worksLead}
             </p>
           </div>
