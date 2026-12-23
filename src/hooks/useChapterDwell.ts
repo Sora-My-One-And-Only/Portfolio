@@ -5,12 +5,13 @@ import { CHAPTERS, type ChapterId } from '../lib/omote';
 export type DwellPlace = ChapterId | 'ending';
 const PLACES: readonly DwellPlace[] = [...CHAPTERS, 'ending'];
 
-/** 表版の章が、ms のあいだ画面の中央にとどまったら知らせる。ヘッダーから飛ぶ途中に通り過ぎた章は数えない。scene が変わると、いまいる所をもう一度知らせる */
-export function useChapterDwell(active: boolean, ms: number, onDwell: (place: DwellPlace) => void, scene = '') {
+/** 表版の章が、wait() ミリ秒のあいだ画面の中央にとどまったら知らせる。ヘッダーから飛ぶ途中に通り過ぎた章は数えない。scene が変わると、いまいる所をもう一度知らせる */
+export function useChapterDwell(active: boolean, wait: () => number, onDwell: (place: DwellPlace) => void, scene = '') {
   const arrive = useEffectEvent(onDwell);
 
   useEffect(() => {
     if (!active) return;
+    const ms = wait();
     const timers = new Map<Element, number>();
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -27,5 +28,5 @@ export function useChapterDwell(active: boolean, ms: number, onDwell: (place: Dw
       observer.disconnect();
       timers.forEach(timer => window.clearTimeout(timer));
     };
-  }, [active, ms, scene]);
+  }, [active, scene]);
 }

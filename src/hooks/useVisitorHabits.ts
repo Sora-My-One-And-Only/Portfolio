@@ -2,13 +2,15 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Locale } from '../content/interface-copy';
 import { HABITS, type Habit } from '../content/omote/habits';
 import { callByName } from '../content/omote/visitor';
-import { PASSWORD_LENGTH, isRabbitName } from '../lib/omote';
+import { PASSWORD_LENGTH, isRabbitName, isTouchOnly } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
 import { watchKeys, watchPointer, watchScroll, watchWindow } from '../lib/visitor-habits';
 import type { useRabbitVoice } from './useRabbitVoice';
 
 /** 本人がわざとした、はっきりした行動。話の途中でも割り込んで、すぐに返事をする */
 const DIRECT = new Set<Habit>(['copy', 'inspect', 'capture', 'find', 'save', 'print', 'poke', 'locked', 'write', 'named', 'blackout', 'mute', 'unmute', 'language']);
+/** マウスなら変わった行動でも、指では、ふつうに読んでいて起きること（長押し・行き来・勢いよく送る）。スマホでは返事をしない */
+const MOUSE_ONLY = new Set<Habit>(['inspect', 'select', 'waver', 'rush', 'leave']);
 /** 返事をしてから、次に返事をするまで空ける時間。なんとなくの行動には、うるさくならないよう長く空ける */
 const DIRECT_GAP_MS = 4_000;
 const VAGUE_GAP_MS = 20_000;
@@ -37,6 +39,7 @@ export function useVisitorHabits({ active, voice, locale, lampOut, sound, search
 
   /** 返事をしたら true */
   const notice = useEffectEvent((habit: Habit) => {
+    if (MOUSE_ONLY.has(habit) && isTouchOnly()) return false;
     const direct = DIRECT.has(habit);
     const lines = HABITS[habit][told.get(habit) ?? 0];
     // 問い詰められて画面が汚れている間（components/omote/Decay.tsx）は、雰囲気を壊さないよう黙っている。

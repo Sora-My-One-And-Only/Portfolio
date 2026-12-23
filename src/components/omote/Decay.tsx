@@ -47,8 +47,9 @@ export const Decay: FC<{
       shown += (target.current - shown) * (calm ? 1 : 1 - Math.exp(-passed * 1.1));
       shock.current = Math.max(0, shock.current - passed / 0.32);
 
-      const width = Math.round(window.innerWidth * SCALE);
-      const height = Math.round(window.innerHeight * SCALE);
+      // 画面より縦に長い（styles/omote-veil.css）ので、箱の大きさから決める。
+      const width = Math.round(canvas.clientWidth * SCALE);
+      const height = Math.round(canvas.clientHeight * SCALE);
       if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
       const box = focusRef.current?.getBoundingClientRect();
       decay.draw({

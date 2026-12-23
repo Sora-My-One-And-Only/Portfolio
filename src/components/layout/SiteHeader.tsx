@@ -10,12 +10,12 @@ import { soundFX } from '../../lib/sound';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import { animateScrollTo } from '../../lib/smooth-scroll';
 import { StudioMark } from '../common/StudioMark';
+import { IconNav } from './IconNav';
+import { LocaleSwitch } from './LocaleSwitch';
 import { SettingsMenu } from './SettingsMenu';
 
 /** 上端の読書ゲージのマス数 */
 const TOTAL_BLOCKS = 36;
-
-const LOCALES: Locale[] = ['ja', 'zh', 'en'];
 
 export interface SiteHeaderProps {
   /** 表紙では隠し、2 画面目から出す（専用ページでは常に出す） */
@@ -137,7 +137,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
 
       {/* ヘッダー本体：左にロゴ、中央に章へのリンク、右に切り替え */}
       <header className="border-b border-[var(--c-rule)] bg-[var(--c-bg)]/94 backdrop-blur-md">
-        <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+        <div className="w-full px-4 sm:px-10 lg:px-14 xl:px-20 h-16 grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
           {/* 左：ロゴ */}
           <div className="justify-self-start flex items-center">
             <button
@@ -149,14 +149,16 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
               className="inline-flex items-center gap-3 text-left cursor-pointer group whitespace-nowrap"
             >
               <StudioMark
-                className="w-12 h-12 shrink-0 text-[var(--c-ink)] transition-transform duration-300 group-hover:rotate-[-6deg]"
+                className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 text-[var(--c-ink)] transition-transform duration-300 group-hover:rotate-[-6deg]"
               />
-              {/* 表版は右側の部品が広いので、スマホでは名前を省いて重なりを防ぐ */}
-              <span className={`font-logo text-xl sm:text-[22px] font-semibold tracking-[0.04em] leading-none text-[var(--c-ink)] ${tools ? 'hidden sm:inline' : ''}`}>
+              {/* スマホでは、章のアイコンを並べるために名前を省く */}
+              <span className="hidden sm:inline font-logo text-[22px] font-semibold tracking-[0.04em] leading-none text-[var(--c-ink)]">
                 {brand}
               </span>
             </button>
           </div>
+
+          <IconNav items={navItems} current={currentSection} onNavigate={onNavigate} />
 
           {/* 中央：章へのリンク（言語が変わっても幅が変わらないよう、最小幅を固定） */}
           <nav className="hidden lg:flex items-center justify-center gap-3 xl:gap-6 justify-self-center text-xs font-mono tracking-wider text-[var(--c-ink-2)]">
@@ -200,49 +202,8 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
           </nav>
 
           {/* 右側：言語・昼夜の切り替えと「設定」（サウンドと配色テーマ） */}
-          <div className="justify-self-end flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* 言語の切り替え。選択中の黒い札は、押した言語へ滑って移る（layoutId で同じ札として動かす）。
-                本文の文字はぼかさずにすぐ入れ替える（ぼかすと切り替えが待たされて重く感じるため） */}
-            <div
-              className="grid grid-cols-3 h-8 border border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]"
-            >
-              {LOCALES.map((loc) => {
-                const active = locale === loc;
-                return (
-                  <motion.button
-                    key={loc}
-                    type="button"
-                    aria-pressed={active}
-                    whileTap={{ scale: 0.86 }}
-                    onClick={() => {
-                      if (active) return;
-                      soundFX.playBlip(600);
-                      onLocaleChange(loc);
-                    }}
-                    className={`relative w-7 sm:w-8 h-full flex items-center justify-center text-[11px] font-mono uppercase transition-colors duration-300 cursor-pointer ${
-                      active
-                        ? 'text-[var(--c-bg)] font-medium'
-                        : 'text-[var(--c-ink-2)] hover:text-[var(--c-ink)]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="locale-pill"
-                        className="absolute inset-0 bg-[var(--c-ink)]"
-                        transition={{ type: 'spring', stiffness: 520, damping: 36 }}
-                      />
-                    )}
-                    <motion.span
-                      className="relative"
-                      animate={active ? { y: [3, 0], opacity: [0.4, 1] } : { y: 0, opacity: 1 }}
-                      transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
-                    >
-                      {loc}
-                    </motion.span>
-                  </motion.button>
-                );
-              })}
-            </div>
+          <div className="justify-self-end flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <LocaleSwitch locale={locale} onChange={onLocaleChange} />
 
             {tools ?? <>
             {/* 昼夜の切り替え */}

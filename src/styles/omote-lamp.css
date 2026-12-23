@@ -3,22 +3,16 @@
  * 割れると真っ暗になり（black）、目を開けて、だんだん暗さに慣れていく（waking）。
  */
 .omote-lamp {
-  position: fixed;
-  inset: 0;
   /* うさぎの声（55）より上、2 階層目へ出入りする故障（60）より下 */
   z-index: 57;
-  pointer-events: none;
   opacity: 0;
   background: #000;
 }
 /* ページの下へ行くほど濃くなる暗がり（components/omote/Dusk.tsx）。真ん中は文字を読めるだけ残し、端から暗くする */
 .omote-dusk {
-  position: fixed;
-  inset: 0;
   z-index: 56;
-  pointer-events: none;
   opacity: 0;
-  background: radial-gradient(ellipse 85% 90% at 50% 46%, rgb(0 0 0 / 0.26) 25%, rgb(0 0 0 / 0.72) 100%);
+  background: radial-gradient(ellipse 85% 90lvh at 50% calc(46lvh + var(--bleed)), rgb(0 0 0 / 0.26) 25%, rgb(0 0 0 / 0.72) 100%);
   /* 章を飛び越えても、ぱっと変わらないように */
   transition: opacity 1.2s ease-out;
 }
@@ -48,7 +42,8 @@
   inset: 0;
 }
 .omote-lamp[data-state='waking']::before {
-  background: radial-gradient(ellipse 160% var(--lid) at 50% 50%, transparent 40%, #000);
+  /* 箱は画面の 1.24 倍（omote-veil.css）なので、その分だけ割り戻す */
+  background: radial-gradient(ellipse 160% calc(var(--lid) / 1.24) at 50% 50%, transparent 40%, #000);
   animation: omote-lids var(--wake) linear both;
 }
 /* 暗さに慣れる。はじめは輪郭もぼやけ、ゆっくり見えてくる */

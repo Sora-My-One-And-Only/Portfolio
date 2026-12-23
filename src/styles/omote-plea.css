@@ -4,13 +4,8 @@
  */
 .omote-decay,
 .omote-drips {
-  position: fixed;
-  inset: 0;
   /* うさぎの声（z-55）とヘッダー（z-50）も覆い、カーソル（z-120）は覆わない */
   z-index: 58;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 
 /* 答えのボタンへのいたずら（components/omote/EndingChoices.tsx）。鍵がかかると、言葉が消えて錠が下りる */

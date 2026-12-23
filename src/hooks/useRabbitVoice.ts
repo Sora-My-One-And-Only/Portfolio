@@ -6,11 +6,11 @@ import { readBroken } from '../lib/broken-line';
 import { isCalm } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
 import { pickWhisper } from '../lib/omote-whispers';
+import { voicePace } from '../lib/voice-pace';
 import type { Whisper } from './useWhisperIn';
 import { useTabWatch } from './useTabWatch';
 import { useTyping } from './useTyping';
 
-const IDLE_MS = 40_000;
 /** 表紙で会話を進めている人の邪魔をしないよう、最後に触ってからこれだけ手が止まるまでは話しかけない */
 const QUIET_MS = 15_000;
 /** 言い終えてから次へ移るまで。長い台詞ほど、読む時間を長く取る */
@@ -20,6 +20,8 @@ interface Speech { id: number; lines: Record<Locale, string[]>; index: number; c
 
 // 一度聞いた話は、ページを読み込み直すまで繰り返さない。謎解きに移ってもそのまま覚えておく。
 const told = new Set<WhisperPlace>();
+/** 間を空けずに話す場所。最後の問いと、そのあとの話は、聞き逃すと先へ進めなくなる */
+const ALWAYS = new Set<WhisperPlace>(['ending', 'riddles']);
 
 /**
  * うさぎのほうから話しかけてくる声。押さなくても順に進み、話し終えると消える。
@@ -46,6 +48,10 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
   /** 行動への返事を話している間に着いた場所。返事が終わってから、そこの話を始める */
   const replying = useRef(false);
   const waiting = useRef<WhisperPlace | null>(null);
+  /** 最後に話し終えた時刻 */
+  const endedAt = useRef(-Infinity);
+  /** 話し終えたばかりで、まだ向こうから話しかけないほうがいいか（lib/voice-pace.ts） */
+  const resting = () => performance.now() - endedAt.current < voicePace().gap;
   /** 表紙の会話に、最後に触った時刻 */
   const touchedAt = useRef(0);
   const hold = () => { touchedAt.current = performance.now(); };
@@ -65,6 +71,7 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
   }
   const say = (line: string) => speak({ ja: [line], zh: [line], en: [line] });
   function hush() {
+    if (talking.current) endedAt.current = performance.now();
     talking.current = false;
     replying.current = false;
     waiting.current = null;
@@ -76,12 +83,14 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
       waiting.current = place;
       return;
     }
+    // 話さずに通った所は、覚えておかない。戻ってきたときに話せるようにする。
+    if (!ALWAYS.has(place) && resting()) return;
     told.add(place);
     speak(pickWhisper(place, readVisitor().name));
   };
   /** 訪問者の行動に返事をする。interrupt でなければ、ほかの話や表紙の会話の途中では黙っている。返事をしたら true */
   function reply(lines: Record<Locale, string[]>, interrupt: boolean) {
-    const busy = talking.current || (onCover && performance.now() - touchedAt.current < QUIET_MS);
+    const busy = talking.current || resting() || (onCover && performance.now() - touchedAt.current < QUIET_MS);
     if (silent() || (busy && !interrupt)) return false;
     speak(lines);
     replying.current = true;
@@ -125,11 +134,11 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
       window.clearTimeout(idle);
       // 何度も話しかけるとわずらわしいので、放置への声かけは 1 回だけ。
       if (!asked) idle = window.setTimeout(() => {
-        if (talking.current || silent()) return;
+        if (talking.current || resting() || silent()) return;
         asked = true;
         say(rabbit.idle);
         idled();
-      }, IDLE_MS);
+      }, voicePace().idle);
     };
     active();
     const events = ['pointermove', 'pointerdown', 'keydown', 'scroll'] as const;

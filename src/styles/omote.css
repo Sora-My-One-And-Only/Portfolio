@@ -58,14 +58,11 @@ html.dark:has(.omote.omote) {
 }
 /* ---- 画面の膜：走査線・四隅の暗がり・ゆっくり流れる帯 ---- */
 .omote-screen {
-  position: fixed;
-  inset: 0;
   /* ヘッダー（z-50）は読みやすさを優先して、膜の上に出す */
   z-index: 45;
-  pointer-events: none;
   background:
     repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / var(--omote-line)) 2px 4px),
-    radial-gradient(ellipse at center, transparent 42%, rgb(0 0 0 / var(--omote-edge)) 100%);
+    radial-gradient(ellipse 70.7% 70.7lvh at center, transparent 42%, rgb(0 0 0 / var(--omote-edge)) 100%);
   /* 本文を見て表紙へ戻ったあと、いつからあったのかわからないくらい、ゆっくり浮かんでくる */
   transition: opacity 7s ease-in;
 }
@@ -76,7 +73,7 @@ html.dark:has(.omote.omote) {
 .omote-screen::after {
   content: '';
   position: absolute;
-  inset: 0 0 auto;
+  inset: var(--bleed) 0 auto;
   height: 22vh;
   background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.035) 70%, rgb(255 255 255 / 0.05) 90%, transparent);
   animation: omote-roll 9s linear infinite;

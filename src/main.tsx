@@ -2,6 +2,8 @@ import {createRoot} from 'react-dom/client';
 import './index.css';
 import { connected, localPreview } from './lib/reader-config';
 import { enableAnalytics } from './lib/engagement';
+import { loadFonts } from './lib/fonts';
+import { localeOf } from './lib/navigation';
 
 const root = createRoot(document.getElementById('root')!);
 const query = new URLSearchParams(location.search);
@@ -9,7 +11,9 @@ const hash = new URLSearchParams(location.hash.slice(1));
 const code = query.get('code');
 const failed = query.has('error') || hash.has('error') || hash.has('access_token');
 const offline = localPreview && !connected;
-if ((localPreview && query.has('insights')) || (connected && (query.has('admin') || code || failed))) {
+const admin = (localPreview && query.has('insights')) || (connected && (query.has('admin') || Boolean(code) || failed));
+loadFonts(admin ? 'zh' : localeOf(new URL(location.href)));
+if (admin) {
   if (connected) history.replaceState(null, '', location.pathname + '?admin');
   document.title = '访问统计 · Sora';
   document.documentElement.lang = 'zh-CN';

@@ -18,6 +18,7 @@
  *   omote-sides.css        表版の 2 階層目で、文章が入れ替わるところ
  *   omote-photo.css        「尋ね人」の写真の入れ替わりと故障
  *   omote-dread.css        表版の 2 階層目へ出入りするときの故障
+ *   omote-veil.css         画面全体にかぶせる暗がりや膜の大きさ
  *   omote-lamp.css         表版の明かりの明滅と、電球が割れたときの暗がり
  *   omote-abyss.css        最後の問いの手前の暗がりと、箱のまわりの明るさ
  *   omote-warning.css      開いて最初に出る、白い注意書き
@@ -52,6 +53,7 @@
 @import "./styles/omote-photo.css";
 @import "./styles/omote-dread.css";
 @import "./styles/omote-plea.css";
+@import "./styles/omote-veil.css";
 @import "./styles/omote-lamp.css";
 @import "./styles/omote-abyss.css";
 @import "./styles/omote-turned.css";

@@ -3,15 +3,12 @@
  * 光に敏感な人の発作を防ぐため、赤は彩度を落とし、点滅させない。動くのは、ゆっくりした濃淡と、うさぎだけ。
  */
 .omote-crimson {
-  position: fixed;
-  inset: 0;
   /* しずく（58）も一緒に染める。故障（60）より下 */
   z-index: 59;
-  pointer-events: none;
   opacity: 0;
   /* 文字の黒はそのまま、紙だけが染まる。真ん中は、うさぎと言葉が見えるだけ薄くする */
   mix-blend-mode: multiply;
-  background: radial-gradient(ellipse 80% 78% at 50% 42%, #eaa694 0%, #d67665 36%, #8f2f27 66%, #2a0b0a 100%);
+  background: radial-gradient(ellipse 80% 78lvh at 50% calc(42lvh + var(--bleed)), #eaa694 0%, #d67665 36%, #8f2f27 66%, #2a0b0a 100%);
   transition: opacity 0.9s ease-out;
 }
 /* 濃いところが、息をするように寄せたり引いたりする */
@@ -19,7 +16,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 85% 80% at 50% 44%, transparent 48%, #3a100e 100%);
+  background: radial-gradient(ellipse 85% 80lvh at 50% calc(44lvh + var(--bleed)), transparent 48%, #3a100e 100%);
   animation: omote-crimson-breath 7s ease-in-out infinite alternate;
 }
 @keyframes omote-crimson-breath {

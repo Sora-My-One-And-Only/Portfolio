@@ -18,6 +18,13 @@ test('本番の管理画面が記事本文やプレイ履歴を読み込まな�
   const chunks = output.filter(chunk => chunk.type === 'chunk');
   const admin = chunks.find(chunk => chunk.facadeModuleId?.endsWith('/admin/Insights.tsx'));
   assert.ok(admin);
+  // 本体は、入口のスクリプトを待たずに読み込み始める。書体の一覧は、画面が出るのを止めない。
+  const html = output.find(file => file.fileName === 'index.html').source;
+  const app = chunks.find(chunk => chunk.facadeModuleId?.endsWith('/src/App.tsx'));
+  for (const name of [app.fileName, ...app.imports.filter(name => !chunks.find(chunk => chunk.fileName === name).isEntry)]) {
+    assert.match(html, new RegExp(`rel="modulepreload"[^>]*${name}`));
+  }
+  assert.doesNotMatch(html, /rel="stylesheet"[^>]*googleapis|googleapis[^>]*rel="stylesheet"/);
   const loaded = new Set([admin.fileName]);
   const modules = [];
   for (const name of loaded) {

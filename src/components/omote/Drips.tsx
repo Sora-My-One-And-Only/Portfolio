@@ -35,7 +35,7 @@ export const Drips: FC<{ pouring: boolean; /** 答え直すまでの間。false 
       // 溶ける速さ（hooks/useMelting.ts）とそろえるため、時刻のほうは、落としたコマの分も進める。
       now += Math.min(1, (at - before) / 1000);
       before = at;
-      const [width, height] = [window.innerWidth, window.innerHeight];
+      const [width, height] = [canvas.clientWidth, canvas.clientHeight];
       const scale = Math.min(MOST_SCALE, window.devicePixelRatio || 1);
       const size = [Math.round(width * scale), Math.round(height * scale)];
       if (canvas.width !== size[0] || canvas.height !== size[1]) [canvas.width, canvas.height] = size;
