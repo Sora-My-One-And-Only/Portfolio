@@ -2,11 +2,13 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Locale } from '../content/interface-copy';
 import { META_TALK } from '../content/omote/meta';
 import { PROFILE_WORDS } from '../content/omote/profile-words';
+import { WEATHER_TALK } from '../content/omote/weather';
 import { PROFILE_COPY } from '../content/profile';
 import { PROJECTS_DATA } from '../content/works';
 import { listedArticle } from '../lib/omote-sealed';
 import { readVisitor } from '../lib/omote-visitor';
 import { batteryLeft, browserName, metersOf } from '../lib/visitor-traces';
+import { visitorWeather } from '../lib/visitor-weather';
 import type { OmoteView } from './useOmoteSheet';
 import type { useRabbitVoice } from './useRabbitVoice';
 
@@ -22,6 +24,9 @@ const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 /** これより長くいたら「待っていた」、短ければ「なにか見た？」と言う */
 const STAYED_MS = 60_000;
 const FLED_MS = 7_000;
+/** 外の気温（度）が、これ以下なら寒い、これ以上なら暑いと言う */
+const COLD = 8;
+const HOT = 30;
 /** 戻るときの故障（styles/omote-dread.css）が終わってから話す */
 const AFTER_MS = 1_100;
 
@@ -34,7 +39,7 @@ const titleOf = (view: OmoteView, locale: Locale, lampOut: boolean) => {
 
 /**
  * うさぎが、画面の向こうにいる人の手元（時計・電池・窓の大きさ・押した回数など）や、寄り道の長さに気づいて話す。
- * 数えたことは、この端末の中だけで使い、どこにも送らない。
+ * 数えたことは、この端末の中だけで使い、どこにも送らない（外の天気だけは、IP アドレスからおおよその場所を調べるサービスに尋ねる。lib/visitor-weather.ts）。
  */
 export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
   active: boolean;
@@ -73,7 +78,7 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
 
     /** いま話せることを集めて、まだ話していないものから 1 つ選ぶ。重なって話せなかったら false */
     const look = async () => {
-      const battery = await batteryLeft();
+      const [battery, weather] = await Promise.all([batteryLeft(), visitorWeather()]);
       const { name } = readVisitor();
       const { clicks, pixels } = counts.current;
       const browser = browserName(navigator.userAgent);
@@ -81,6 +86,9 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
       const time = new Date().toTimeString().slice(0, 5);
       const touch = window.matchMedia('(pointer: coarse)').matches;
       const found: [string, boolean, Lines][] = [
+        ['sky', Boolean(weather), to => WEATHER_TALK[to][weather!.sky]],
+        ['cold', Boolean(weather && weather.degrees <= COLD), to => WEATHER_TALK[to].cold(weather!.degrees)],
+        ['hot', Boolean(weather && weather.degrees >= HOT), to => WEATHER_TALK[to].hot(weather!.degrees)],
         ['clock', true, to => META_TALK[to].sights.clock(time)],
         ['browser', Boolean(browser) && !touch, to => META_TALK[to].sights.browser(browser)],
         ['inHand', touch && width < 768, to => META_TALK[to].sights.inHand],
@@ -91,7 +99,8 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
         ['name', Boolean(name), to => META_TALK[to].sights.name(name)],
       ];
       const left = found.filter(([id, fits]) => fits && !told.current.has(id));
-      const chosen = left[Math.floor(Math.random() * left.length)];
+      // 窓の外のことは、いちばん驚くので、わかったら最初に話す。
+      const chosen = left.find(([id]) => id === 'sky') ?? left[Math.floor(Math.random() * left.length)];
       if (!chosen) return true;
       if (!speak(chosen[2])) return false;
       told.current.add(chosen[0]);

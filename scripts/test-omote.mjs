@@ -52,6 +52,11 @@ function load() {
         export * from './src/lib/stains';
         export { GAME_ANALYSES } from './src/content/game-analysis';
         export * from './src/lib/audio/day-music';
+        export * from './src/lib/audio/day-tracks';
+        export { skyOf } from './src/lib/visitor-weather';
+        export * from './src/content/omote/weather';
+        export * from './src/content/omote/misreadings';
+        export { misreadIn } from './src/lib/illusions';
         export * from './src/hooks/useHeartbeat';
         export * from './src/lib/visitor-habits';
         export * from './src/content/omote/fragments';
@@ -339,7 +344,7 @@ test('こわれた台詞は、いつもの言葉のまま読み上げられ、�
   assert.ok(worn.includes('█') && worn === omote.readBroken(line, omote.MOST_WEAR).say);
   assert.deepEqual([omote.wearOf(0, false, false), omote.wearOf(1, true, true)], [0, omote.MOST_WEAR]);
   // 印の書き間違いが、そのまま画面に出ないようにする。
-  const all = [omote.WHISPERS, omote.CHECKPOINT_TALK, omote.HABITS, omote.META_TALK, omote.DENIALS, omote.OMEN_WORDS];
+  const all = [omote.WHISPERS, omote.CHECKPOINT_TALK, omote.HABITS, omote.META_TALK, omote.WEATHER_TALK, omote.DENIALS, omote.OMEN_WORDS];
   const lines = [];
   const collect = (value) => {
     if (typeof value === 'function') collect(value('X', 7));
@@ -659,6 +664,34 @@ test('明かりがある間は、下へ行くほど暗くなり、曲もおか�
   assert.ok(levels.at(-1).shadow > 0 && levels.at(-1).wow > 0 && levels.at(-1).rest < normal.rest);
   // 揺れと、止まりかける動きが重なっても、逆回転しない。
   assert.ok(levels.at(-1).rate * (1 - 0.72) - levels.at(-1).wow > 0);
+});
+
+test('曲は、訪問者の時計に合わせて 4 つに分かれ、どの時刻にも 1 曲ずつある', () => {
+  const parts = Array.from({ length: 24 }, (_, hour) => omote.dayPartAt(hour));
+  assert.deepEqual([4, 5, 10, 11, 16, 17, 21, 22].map(hour => parts[hour]), ['night', 'morning', 'morning', 'day', 'day', 'evening', 'evening', 'night']);
+  assert.deepEqual([...new Set(parts)].sort(), Object.keys(omote.DAY_TRACKS).sort());
+  for (const { from, to } of Object.values(omote.DAY_TRACKS)) assert.ok(from >= 1 && to - from > 40);
+});
+
+test('窓の外の天気は、気象の番号から選ばれ、どの天気にも言葉がある', () => {
+  const cases = [[0, 5, true, 'clear'], [1, 5, false, 'starry'], [3, 5, true, 'cloud'], [3, 40, true, 'wind'], [45, 0, true, 'fog'],
+    [53, 7, false, 'rain'], [82, 50, true, 'rain'], [75, 0, true, 'snow'], [86, 0, true, 'snow'], [95, 0, false, 'thunder']];
+  for (const [code, wind, day, sky] of cases) {
+    assert.equal(omote.skyOf(code, wind, day), sky);
+    for (const locale of LOCALES) assert.equal(omote.WEATHER_TALK[locale][sky].length, 2);
+  }
+  for (const locale of LOCALES) for (const kind of ['cold', 'hot']) assert.ok(omote.WEATHER_TALK[locale][kind](-3)[0].includes('-3'));
+});
+
+test('読みまちがいは、並びを動かさない別の言葉に替わり、ほかの単語の一部は替えない', () => {
+  for (const locale of LOCALES) for (const [word, wrong] of omote.MISREADINGS[locale]) {
+    assert.notEqual(word, wrong);
+    assert.ok(Math.abs(word.length - wrong.length) <= (locale === 'en' ? 1 : 0), word);
+    assert.ok(!/sora|そら|ソラ|空/i.test(wrong));
+  }
+  assert.equal(omote.misreadIn('这是我的作品。', omote.MISREADINGS.zh), '这是我的祭品。');
+  assert.equal(omote.misreadIn('The gameplay designer.', omote.MISREADINGS.en), undefined);
+  assert.equal(omote.misreadIn('A game for two.', omote.MISREADINGS.en), 'A grave for two.');
 });
 
 test('触れた項目の題名は、並びを変えずに塗られ、訪問者が押した調子は、聞き取れる速さで返ってくる', () => {

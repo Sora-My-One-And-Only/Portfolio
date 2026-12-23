@@ -1,10 +1,7 @@
 import { atCover } from '../omote';
 import { createBag } from '../shuffle';
+import { DAY_TRACKS, dayPartAt, type DayTrack } from './day-tracks';
 import { loadSample } from './samples';
-
-/** 明かりがある間の曲（Gemini の Lyria で作り、静かな所だけを残してつないだもの）と、繰り返す範囲（秒） */
-const TRACK = 'daylight';
-const LOOP = { from: 19.44, to: 105.26 };
 
 const FADE_IN = 1.6;
 /** スクロールに追いつくまでの目安（秒） */
@@ -27,7 +24,7 @@ export function dayLevels(strange: number) {
   return {
     volume: 0.2 - 0.05 * s,
     /** 高い音から失われて、水の中のようにこもる */
-    cutoff: 14_000 * (420 / 14_000) ** s,
+    cutoff: 14_000 * (600 / 14_000) ** s,
     /** 古いテープのように、遅く、低くなる */
     rate: 1 - 0.17 * s ** 1.6,
     /** 回る速さのむら。音の高さが、ゆらゆら定まらなくなる */
@@ -41,7 +38,7 @@ type Slip = 'drop' | 'sag' | 'stutter' | 'backward';
 const nextSlip = createBag<Slip>(['drop', 'sag', 'stutter', 'backward']);
 
 /** 曲と、それをおかしくする仕掛けのつながり。音量は 0 で始める */
-export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer) {
+export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTrack) {
   const gain = (level: number, to: AudioNode | AudioParam) => {
     const node = ctx.createGain();
     node.gain.value = level;
@@ -64,11 +61,11 @@ export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer) {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = LOOP.from;
-    source.loopEnd = LOOP.to;
+    source.loopStart = loop.from;
+    source.loopEnd = loop.to;
     source.playbackRate.value = rate;
     source.connect(to);
-    source.start();
+    source.start(0, loop.from);
     return source.playbackRate;
   };
   const rate = play(duck, 1);
@@ -90,7 +87,7 @@ export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer) {
     osc.connect(gain(level, wow));
     osc.start();
   }
-  return { buffer, master, breath, lowpass, duck, shadow, rate, shadowRate, wow, sag };
+  return { buffer, loop, master, breath, lowpass, duck, shadow, rate, shadowRate, wow, sag };
 }
 /** 重なる曲の高さ。半音より少し狭くして、どの音とも合わないようにする */
 const SHADOW_PITCH = 0.955;
@@ -131,10 +128,12 @@ export class DayMusic {
     if (this.loading) return;
     this.loading = true;
     try {
-      const buffer = await loadSample(ctx, TRACK);
+      // 訪問者の時計で選ぶ。聴いている途中で時間帯が変わっても、曲は替えない。
+      const track = DAY_TRACKS[dayPartAt(new Date().getHours())];
+      const buffer = await loadSample(ctx, track.name);
       if (this.ctx !== ctx) return;
-      this.deck = buildDay(ctx, buffer);
-      this.head = { at: ctx.currentTime, position: 0, rate: 1 };
+      this.deck = buildDay(ctx, buffer, track);
+      this.head = { at: ctx.currentTime, position: track.from, rate: 1 };
       if (this.on) this.settle(FADE_IN);
       this.plan();
     } catch {
@@ -161,7 +160,9 @@ export class DayMusic {
   private position() {
     const { at, position, rate } = this.head;
     const now = position + ((this.ctx?.currentTime ?? at) - at) * rate;
-    return now < LOOP.to ? now : LOOP.from + ((now - LOOP.from) % (LOOP.to - LOOP.from));
+    if (!this.deck) return now;
+    const { from, to } = this.deck.loop;
+    return now < to ? now : from + ((now - from) % (to - from));
   }
 
   private plan() {

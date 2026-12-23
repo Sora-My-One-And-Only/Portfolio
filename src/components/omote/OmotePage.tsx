@@ -9,6 +9,7 @@ import { useDisarray } from '../../hooks/useDisarray';
 import { useExtraWork } from '../../hooks/useExtraWork';
 import { useFollowingSteps } from '../../hooks/useFollowingSteps';
 import { useHaunting } from '../../hooks/useHaunting';
+import { useIllusions } from '../../hooks/useIllusions';
 import { useMelting } from '../../hooks/useMelting';
 import { useOmens } from '../../hooks/useOmens';
 import { useProdding } from '../../hooks/useProdding';
@@ -116,6 +117,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   const eager = searching || lampOut;
   useOmens(pageRef, { active: reading, eager, locale, deny });
   useFollowingSteps(reading, eager, deny);
+  useIllusions(pageRef, { active: reading, eager, dark: lampOut, locale, onMisread: () => deny('misread') });
   const extra = useExtraWork(sheet.view);
   const { name } = readVisitor();
 
