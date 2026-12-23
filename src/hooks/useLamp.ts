@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { preload } from '../lib/audio/samples';
-import { BREAKS_AFTER_MS, BULB_BREAK, FLICKERS, LAMP_SOUNDS, LAST_DEPTH, LAST_FLICKER, OUT_DEPTH, flickerFrames, rhythmOf } from '../lib/lamp';
+import { BLACK_MS, BREAKS_AFTER_MS, BULB_BREAK, FLICKERS, LAMP_SOUNDS, LAST_DEPTH, LAST_FLICKER, WAKE_MS, flickerFrames, rhythmOf } from '../lib/lamp';
 import { atCover, isCalm } from '../lib/omote';
 import { createBag } from '../lib/shuffle';
 import { soundFX } from '../lib/sound';
@@ -8,13 +8,15 @@ import { soundFX } from '../lib/sound';
 /** 音の読み込みを待つ長さ。間に合わなければ、画面だけ先に暗くする */
 const WAIT_SOUND_MS = 400;
 const TICK_MS = 250;
-/** 割れてから、暗い画面が見え始めるまでと、見えきるまで */
-const BLACK_MS = 1300;
-const ADAPT_MS = 2600;
+/** 明滅が終わっても、電球の音の余韻が残っている長さ */
+const TAIL_MS = 1200;
 /** 動きを減らす設定の人には、明滅させずに、ゆっくり暗くする */
 const FADE_MS = 1600;
 
 const delay = (ms: number) => new Promise<void>(done => { window.setTimeout(done, ms); });
+/** 電球の音を鳴らし、耳に届くまでの遅れ（ミリ秒）を返す */
+const ring = async (sound: string, level: number) =>
+  1000 * await Promise.race([soundFX.playLamp(sound, level), delay(WAIT_SOUND_MS).then(() => 0)]);
 /** 明滅の種類。続けて同じにならないように、混ぜて取り出す */
 const nextKind = createBag(Object.keys(FLICKERS) as (keyof typeof FLICKERS)[]);
 const kindFrom = (kinds: readonly (keyof typeof FLICKERS)[]) => {
@@ -38,6 +40,8 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
   /** 自己紹介の 2 階層目にいた時間の合計。いったん離れても、続きから数える */
   const stayed = useRef(0);
   const [breaking, setBreaking] = useState(false);
+  /** 明滅の音が鳴り終わる時刻。それまでは割らない（音が重なると、画面と合わなくなる） */
+  const busyUntil = useRef(0);
   const snap = useEffectEvent(onBreak);
 
   useEffect(() => { if (active) preload(LAMP_SOUNDS); }, [active]);
@@ -49,7 +53,7 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       stayed.current += TICK_MS;
-      if (stayed.current >= BREAKS_AFTER_MS) setBreaking(true);
+      if (stayed.current >= BREAKS_AFTER_MS && performance.now() > busyUntil.current) setBreaking(true);
     }, TICK_MS);
     return () => window.clearInterval(timer);
   }, [waiting]);
@@ -60,15 +64,16 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
     let timer = 0;
     let gone = false;
     let running: Animation | undefined;
-    const rhythm = () => rhythmOf(searching, near ? stayed.current / BREAKS_AFTER_MS : undefined);
+    const rhythm = () => rhythmOf(searching, near ? Math.min(1, stayed.current / BREAKS_AFTER_MS) : undefined);
     const flicker = async () => {
       const { kinds, depth, level } = rhythm();
       const kind = kindFrom(kinds);
-      await Promise.race([soundFX.playLamp(kind.sound, level), delay(WAIT_SOUND_MS)]);
+      busyUntil.current = performance.now() + kind.length * 1000 + TAIL_MS;
+      const late = await ring(kind.sound, level);
       if (gone) return;
       const { frames, ms } = flickerFrames(kind, depth);
-      running = shade.current?.animate(frames, ms);
-      await delay(ms);
+      running = shade.current?.animate(frames, { duration: ms, delay: late });
+      await delay(late + ms);
     };
     const rest = () => {
       const [low, high] = rhythm().rest;
@@ -91,27 +96,29 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
     if (!breaking || !cover) return;
     let gone = false;
     const playing: Animation[] = [];
-    const show = (frames: Keyframe[], ms: number) => {
-      const animation = cover.animate(frames, { duration: ms, fill: 'forwards' });
-      playing.push(animation);
-      return delay(ms);
+    const show = (frames: Keyframe[], ms: number, late = 0) => {
+      playing.push(cover.animate(frames, { duration: ms, delay: late, fill: 'forwards' }));
+      return delay(late + ms);
     };
     const run = async () => {
-      if (isCalm()) await show([{ opacity: 0 }, { opacity: OUT_DEPTH }], FADE_MS);
+      if (isCalm()) await show([{ opacity: 0 }, { opacity: 1 }], FADE_MS);
       else {
-        await Promise.race([soundFX.playLamp(LAST_FLICKER.sound, 0.46), delay(WAIT_SOUND_MS)]);
+        const late = await ring(LAST_FLICKER.sound, 0.46);
         if (gone) return;
-        const { frames, ms } = flickerFrames(LAST_FLICKER, LAST_DEPTH, OUT_DEPTH);
-        await show(frames, ms);
+        const { frames, ms } = flickerFrames(LAST_FLICKER, LAST_DEPTH, true);
+        await show(frames, ms, late);
       }
       if (gone) return;
-      void soundFX.playLamp(BULB_BREAK, 0.6);
-      cover.dataset.state = 'burst';
-      // 明かりが消えているうちに、下のページを夜の色へ変える。
+      await delay(await ring(BULB_BREAK, 0.6));
+      if (gone) return;
+      // 割れた音と同時に、真っ暗にする。明かりが消えているうちに、下のページを夜の色へ変える。
+      cover.dataset.state = 'black';
+      playing.splice(0).forEach(animation => animation.cancel());
       snap();
       await delay(BLACK_MS);
       if (gone) return;
-      await show([{ opacity: OUT_DEPTH }, { opacity: 0 }], ADAPT_MS);
+      cover.dataset.state = 'waking';
+      await delay(WAKE_MS);
       if (!gone) setBreaking(false);
     };
     void run();

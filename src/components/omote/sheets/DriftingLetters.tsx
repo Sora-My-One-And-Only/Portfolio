@@ -1,5 +1,6 @@
-import type { CSSProperties, FC } from 'react';
+import { useContext, useState, type CSSProperties, type FC } from 'react';
 import { useGaze } from '../../../hooks/useGaze';
+import { EMERGE_AFTER, LampContext } from '../../../lib/lamp';
 
 interface Drifter {
   /** 漂う範囲の中心（画面に対する %）と、直径（rem） */
@@ -25,6 +26,12 @@ const DRIFTERS: Drifter[] = [
   { x: 44, y: 32, size: 2.2, dx: -30, dy: 26, tx: 24, ty: 19, blink: 6.8, glow: 0.72, blur: 0 },
 ];
 
+/** 1 つずつ浮かび上がるまで（秒）。割れた直後は目が慣れるのを待って奥のものからゆっくり、暗くなってから開いたときは早めに出す */
+const EMERGING = {
+  slow: { wait: EMERGE_AFTER, step: 0.9, length: 6 },
+  quick: { wait: 0.4, step: 0.3, length: 2.4 },
+};
+
 /**
  * 自己紹介の 2 階層目に隠れた O。明かりが割れて暗くなると、赤い輪が目のように漂い、こちらを見ている。
  * 輪の真ん中の穴を訪問者のほうへ寄せて、瞳が動いたように見せる（hooks/useGaze.ts）。瞳は描かず、文字の O として読めるようにしておく。
@@ -32,6 +39,9 @@ const DRIFTERS: Drifter[] = [
  */
 export const DriftingLetters: FC = () => {
   const room = useGaze<HTMLDivElement>();
+  const dark = useContext(LampContext) === 'out';
+  // 開いたときに明かりがあったかどうか。途中で割れても変えない。
+  const [{ wait, step, length }] = useState(dark ? EMERGING.quick : EMERGING.slow);
   return (
     <div className="omote-drift" aria-hidden="true">
       <div ref={room} className="omote-drift-room">
@@ -40,6 +50,7 @@ export const DriftingLetters: FC = () => {
             left: `${x}%`, top: `${y}%`, '--dx': `${dx}vw`, '--dy': `${dy}vh`, '--tx': `${tx}s`, '--ty': `${ty}s`, '--blink': `${blink}s`,
             // 途中から始めて、開いた瞬間からばらばらに動いているようにする。
             '--start': `${-7 * (i + 1)}s`,
+            '--emerge': `${length}s`, '--wait': `${(wait + i * step).toFixed(1)}s`,
             '--glow': glow, '--rem': size, '--blur': `${blur}px`,
           } as CSSProperties}>
             <span className="omote-drift-y">

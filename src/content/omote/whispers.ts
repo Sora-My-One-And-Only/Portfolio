@@ -157,9 +157,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['...You came.', 'I have been waiting for you to get here.'],
     },
     {
-      ja: ['この下には、もうなにもないよ。', 'わたしと、あなただけ。'],
-      zh: ['这下面，已经什么都没有了。', '只剩下我，和你。'],
-      en: ['There is nothing below this.', 'Only me, and you.'],
+      ja: ['この下には、もうなにもないよ。', '……ここまで来た人の数は、数えてあるの。'],
+      zh: ['这下面，已经什么都没有了。', '……走到这里的人，我都数过。'],
+      en: ['There is nothing below this.', '...I have counted everyone who came this far.'],
     },
     {
       ja: ['ゆっくり考えていいよ。', '……わたし、どこにも行けないから。'],
@@ -189,9 +189,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['When you know, come to the top and call me.', '...Promise you will come.'],
     },
     {
-      ja: ['{name}さんなら、見つけられるよ。', '……だから、置いていかないでね。'],
-      zh: ['{name}，你一定能找到的。', '……所以，别丢下我。'],
-      en: ['You can find them, {name}.', "...So don't leave me behind."],
+      ja: ['{name}さんなら、見つけられるよ。', '……見つけるまで、ここは閉じないから。'],
+      zh: ['{name}，你一定能找到的。', '……没找到之前，这里不会关门。'],
+      en: ['You can find them, {name}.', '...This place will not close until you do.'],
     },
   ],
 };
