@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+import { useEffect, useRef, useState, type FC, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Copy, Check } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
@@ -10,7 +10,13 @@ import { EASE_OUT_EXPO } from '../../lib/motion';
 /**
  * Contact (`#contact`)
  */
-export const ContactSection: FC<{ locale: Locale }> = ({ locale }) => {
+export const ContactSection: FC<{
+  locale: Locale;
+  /** 章番号の行、見出し、前置き（表版で差し替える） */
+  chapter?: ReactNode;
+  title?: ReactNode;
+  lead?: ReactNode;
+}> = ({ locale, chapter, title, lead }) => {
   const t = CONTACT_COPY[locale];
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -46,7 +52,7 @@ export const ContactSection: FC<{ locale: Locale }> = ({ locale }) => {
   };
 
   return (
-    <section id="contact" className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)]">
+    <section id="contact" className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)]">
       <div className="max-w-6xl mx-auto px-6 sm:px-12">
         <motion.div
           initial={{ opacity: 0, y: 36 }}
@@ -56,10 +62,10 @@ export const ContactSection: FC<{ locale: Locale }> = ({ locale }) => {
           className="mb-12 pb-8 rule-bottom max-w-3xl"
         >
           <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
-            {t.chapter}
+            {chapter ?? t.chapter}
           </div>
-          <h2 className="font-editorial text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">{t.title}</h2>
-          <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed">{t.lead}</p>
+          <h2 className="font-editorial text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">{title ?? t.title}</h2>
+          <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed">{lead ?? t.lead}</p>
         </motion.div>
 
         <motion.div

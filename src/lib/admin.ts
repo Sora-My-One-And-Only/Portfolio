@@ -1,4 +1,5 @@
-import { apiKey, url, type Item } from './engagement';
+import { apiKey, url } from './reader-config';
+import type { Item } from './engagement';
 
 export type Day = { day: string; visits: number; views: number; likes: number };
 export type Row = { item: Item; views: number; finished: number; likes: number };
@@ -6,6 +7,8 @@ export type Report = {
   updated: string; first_visit: string | null; traffic: string | null;
   daily: Day[]; items: Row[]; sources: Record<string, number>; regions: Record<string, number>;
 };
+/** うさぎに名乗った訪問者（supabase/guests.sql） */
+export type Guest = { id: string; name: string; origin: string; country: string; at: string };
 export type Session = { token: string; expires: number };
 
 const pending = 'portfolio-pkce:' + url;
@@ -59,6 +62,11 @@ export async function exchange(code: string): Promise<Session> {
 
 export async function getReport(session: Session, days: number): Promise<Report> {
   const response = await post('/rest/v1/rpc/portfolio_dashboard', { p_days: days }, session.token);
+  return response.json();
+}
+
+export async function getGuests(session: Session, days: number): Promise<Guest[]> {
+  const response = await post('/rest/v1/rpc/portfolio_guests', { p_days: days }, session.token);
   return response.json();
 }
 

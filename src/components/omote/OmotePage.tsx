@@ -1,0 +1,162 @@
+import { useEffect, useEffectEvent, useRef, type FC, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { OMOTE_COPY } from '../../content/omote/copy';
+import { RABBIT } from '../../content/omote/rabbit';
+import { useCardKnocks } from '../../hooks/useCardKnocks';
+import { useChapterDwell } from '../../hooks/useChapterDwell';
+import { useDisarray } from '../../hooks/useDisarray';
+import { useHaunting } from '../../hooks/useHaunting';
+import { useMelting } from '../../hooks/useMelting';
+import { useProdding } from '../../hooks/useProdding';
+import { useOmoteSheet, type OmoteView } from '../../hooks/useOmoteSheet';
+import { useRabbitSenses } from '../../hooks/useRabbitSenses';
+import type { useRabbitVoice } from '../../hooks/useRabbitVoice';
+import { useSoundSettings } from '../../hooks/useSiteSettings';
+import { useVisitorHabits } from '../../hooks/useVisitorHabits';
+import { LampContext } from '../../lib/lamp';
+import { LOST_NAME } from '../../lib/omote';
+import { BackToTopButton } from '../layout/BackToTopButton';
+import { SiteHeader } from '../layout/SiteHeader';
+import { GlitchNavLabel } from './GlitchTitle';
+import { Lamp } from './Lamp';
+import { OmoteAbout } from './OmoteAbout';
+import { OmoteAnalysis } from './OmoteAnalysis';
+import { OmoteContact } from './OmoteContact';
+import type { OmoteSiteProps } from './OmoteSite';
+import { OmoteWorks } from './OmoteWorks';
+import { RabbitVoice } from './RabbitVoice';
+import { SecondCursor } from './SecondCursor';
+import { Dread } from './sheets/Dread';
+import { OmoteSheet } from './sheets/OmoteSheet';
+
+/** 章に着いてから、うさぎが話しかけてくるまで */
+const WHISPER_MS = 700;
+
+/**
+ * 表版のページ本体。整った並びの中で、うさぎと見出しだけがときどきずれる。
+ * 謎解きの間も同じ並びと色のまま使い、「さっきと違うところ」だけが見つかるようにする。
+ */
+export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 'scroll'> & {
+  voice: ReturnType<typeof useRabbitVoice>;
+  /** ヘッダーの右側に置く部品 */
+  tools: ReactNode;
+  /** 表紙の中央に置くもの */
+  cover: ReactNode;
+  /** 本文のあと */
+  ending: ReactNode;
+  footer?: ReactNode;
+  /** 2 階層目を開いた（その中で自己紹介のタブを切り替えたときも呼ぶ） */
+  onOpened?: (view: OmoteView) => void;
+  /** 自己紹介のページで「尋ね人」を見た */
+  onNotice?: () => void;
+  /** 電球が割れて、画面が暗くなっているか。ここから、異常が本格的に起き始める */
+  lampOut: boolean;
+  onLampBreak: () => void;
+  /** 表紙だけを見せて、下へ進めないようにする */
+  locked?: boolean;
+  solved?: boolean;
+  /** 表紙のほかを、全部溶かして消す */
+  melted?: boolean;
+  /** 最後の問いかけに答えて、名前を探している間か */
+  searching: boolean;
+}> = ({ locale, onLocaleChange, scroll, voice, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, locked = false, solved = false, melted = false, searching }) => {
+  const t = OMOTE_COPY[locale];
+  const rabbit = RABBIT[locale];
+  const denied = useRef(0);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const gone = useMelting(pageRef, melted);
+  /** 溶けている最中。手前に重なるものは、そこだけ溶けずに浮いて見えるので出さず、うさぎも黙らせる */
+  const melting = melted && !gone;
+
+  const sheet = useOmoteSheet();
+  const reading = !locked && !solved && !melted && !sheet.view;
+  useHaunting(pageRef, reading, locale, lampOut);
+  useDisarray(pageRef, reading && lampOut);
+  useProdding(pageRef, !locked && !solved && !melted, locale);
+  useCardKnocks(pageRef, !solved && !melted && lampOut);
+  const onOpen = (view: OmoteView) => {
+    sheet.open(view);
+    onOpened?.(view);
+  };
+  // 2 階層目に入ったり戻ったり、文字を探しに表紙へ戻ったり、溶け始めたりしたら、前の場所の話は切り上げる。
+  const hush = useEffectEvent(voice.hush);
+  useEffect(() => hush(), [sheet.view, searching, melted]);
+  useChapterDwell(reading, WHISPER_MS,
+    place => voice.whisper(place === 'ending' && searching ? 'riddles' : place), String(searching));
+
+  const { soundState } = useSoundSettings();
+  useVisitorHabits({ active: !locked && !solved && !melting, voice, locale, lampOut, sound: soundState.bgmEnabled, searching });
+
+  const { onCursorGone } = useRabbitSenses({ active: !locked && !solved && !melting, voice, locale, view: sheet.view, lampOut });
+
+  const chapter = {
+    locale, onOpen, puzzle: searching,
+    onSealed() {
+      if (searching) voice.say(rabbit.sealed[Math.min(denied.current++, rabbit.sealed.length - 1)]);
+    },
+  };
+
+  return (
+    <LampContext value={lampOut ? 'out' : searching ? 'uneasy' : 'lit'}>
+      <div ref={pageRef} className="omote min-h-screen relative" data-solved={solved} data-locked={locked} data-searching={searching} data-melting={melted}>
+        <div inert={melted} data-melts>
+          <SiteHeader
+            visible={(scroll.isHeaderVisible) && !sheet.view}
+            currentSection={scroll.activeNavSection}
+            locale={locale}
+            darkMode={lampOut}
+            brand={LOST_NAME}
+            renderNavLabel={(id, label) => <GlitchNavLabel chapter={id} locale={locale}>{label}</GlitchNavLabel>}
+            tools={tools}
+            onLogoClick={scroll.handleLogoClick}
+            onNavigate={scroll.scrollToSection}
+            onLocaleChange={onLocaleChange}
+          />
+        </div>
+
+        {/* 並びが乱れて横へはみ出しても、スマホのページの幅が広がらないように切る */}
+        <main className="relative z-10 overflow-x-clip" inert={Boolean(sheet.view)}>
+          <h1 className="sr-only">{t.siteTitle(LOST_NAME)}</h1>
+          <section id="logo-stage" className="omote-cover relative w-full min-h-[100svh] flex flex-col items-center justify-center px-6 pt-16 pb-24 overflow-hidden">
+            {cover}
+            {/* 話が終わるまで進めなかったので、進めるようになったことを言葉でも知らせる */}
+            {!locked && !solved && !melted && (
+              <button type="button" onClick={() => scroll.scrollToSection('about')}
+                className="omote-down absolute bottom-5 px-4 py-2 flex flex-col items-center gap-1.5 text-sm tracking-wider text-[var(--c-ink)] hover:text-[var(--c-accent)] cursor-pointer">
+                {t.scrollDown}
+                <ChevronDown aria-hidden="true" className="w-5 h-5 text-[var(--c-accent)] motion-safe:animate-bounce" />
+              </button>
+            )}
+          </section>
+          {/* スクロールを止めるのではなく本文ごと隠す。ホイール・タッチ・キー操作のどれでも進めず、
+              画面が低い端末では表紙の中だけをスクロールできる */}
+          <div hidden={locked} inert={melted} data-melts>
+            <OmoteAbout {...chapter} />
+            <OmoteWorks {...chapter} />
+            <OmoteAnalysis {...chapter} />
+            <OmoteContact locale={locale} puzzle={searching} />
+            <section id="ending" className="py-20 lg:py-28 px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
+          </div>
+        </main>
+
+        {sheet.drawn && <OmoteSheet key={JSON.stringify(sheet.drawn)} view={sheet.drawn} locale={locale} onClose={sheet.close} whisper={voice.whisper}
+          onNotice={onNotice} onTopic={topic => onOpened?.({ kind: 'profile', topic })} />}
+        {!sheet.view && sheet.left > 0 && <Dread key={sheet.left} way="out" />}
+
+        <BackToTopButton visible={scroll.showBackToTop && !sheet.view && !melting} locale={locale} onClick={scroll.returnToTop} />
+        <footer hidden={locked} inert={melted} data-melts className="relative z-10 py-12 border-t border-[var(--c-rule)] text-xs font-mono tracking-wider text-[var(--c-ink-3)]">
+          <div className="max-w-6xl mx-auto px-6 sm:px-12 flex flex-wrap justify-between gap-4">
+            <span>© {new Date().getFullYear()} {LOST_NAME}</span>
+            {footer}
+          </div>
+        </footer>
+
+        {/* 表紙では、飛び出させずに会話の枠の中で話す（RabbitTalk） */}
+        {scroll.isHeaderVisible && <RabbitVoice voice={voice} />}
+        <SecondCursor active={!solved && lampOut} onGone={onCursorGone} />
+        <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} onBreak={onLampBreak} />
+        <div className="omote-screen" aria-hidden="true" />
+      </div>
+    </LampContext>
+  );
+};

@@ -1,0 +1,39 @@
+import { GAME_ANALYSES, type GameAnalysis } from '../content/game-analysis';
+import type { Locale } from '../content/interface-copy';
+import { PROJECTS_DATA } from '../content/works';
+import { redact } from './redact';
+
+/**
+ * 表版で何を見せて、何に鍵をかけるか。
+ * 応募先に見てもらう内容（経歴・設計の考え・スキル・企画書のある作品・先頭の記事）は読めるままにし、
+ * それ以外は、何があるかだけを見せて開けないようにする。
+ */
+
+/** 企画書のある作品は、題名も含めてすべて公開する */
+export const OPEN_WORKS = PROJECTS_DATA.filter(work => work.proposalPdf);
+
+/** 残りの作品（制作ツール）は鍵をかけ、題名の後ろも塗る。blocks は塗るマスの数 */
+export const SEALED_WORKS = PROJECTS_DATA
+  .map((work, idx) => ({ work, number: idx + 1 }))
+  .filter(({ work }) => !work.proposalPdf)
+  .map(({ work, number }) => {
+    const title = work.title.en;
+    const head = title.slice(0, Math.ceil(title.length / 3));
+    return { work, number, head, blocks: title.length - head.length };
+  });
+
+/** ゲーム分析は先頭の記事だけを全文公開する。謎解きの R は、残りの記事のほうに隠れている */
+export const OPEN_ARTICLES = 3;
+/** 表版に並べる記事の数 */
+export const LISTED_ARTICLES = 6;
+
+/** 鍵のかかった記事。何の記事かは、題名の残った文字からうかがえるだけにする。中身は渡さない */
+function sealArticle(article: GameAnalysis, seed: number): GameAnalysis {
+  const mask = (text: Record<Locale, string>, salt: number): Record<Locale, string> => ({
+    ja: redact(text.ja, 0.5, seed + salt), zh: redact(text.zh, 0.5, seed + salt), en: redact(text.en, 0.5, seed + salt),
+  });
+  return { ...article, title: mask(article.title, 1), game: mask(article.game, 2), blocks: [] };
+}
+
+export const listedArticle = (index: number) =>
+  (index < OPEN_ARTICLES ? GAME_ANALYSES[index] : sealArticle(GAME_ANALYSES[index], index));

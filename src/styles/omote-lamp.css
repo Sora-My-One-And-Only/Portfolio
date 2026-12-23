@@ -1,0 +1,38 @@
+/*
+ * 表版の明かり（components/omote/Lamp.tsx）。ふだんは透明で、電球が弱った瞬間だけ、画面全体が暗くなる。
+ */
+.omote-lamp {
+  position: fixed;
+  inset: 0;
+  /* うさぎの声（55）より上、2 階層目へ出入りする故障（60）より下 */
+  z-index: 57;
+  pointer-events: none;
+  opacity: 0;
+  background: #050506;
+}
+/* 割れた電球の、残り火。頭の上で、すぐに冷えて消える */
+.omote-lamp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 7rem 2.4rem at 50% -0.6rem, rgb(255 176 92 / 0.85), transparent 70%),
+    radial-gradient(ellipse 42vw 24vh at 50% -4vh, rgb(196 92 38 / 0.32), transparent 72%);
+}
+.omote-lamp[data-state='burst']::before {
+  animation: omote-ember 1.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+@keyframes omote-ember {
+  from { opacity: 0.9; }
+}
+/* 明かりが消えているうちに、色を一度で入れ替える。2 階層目に隠れている間は、色の移り変わりがブラウザに止められ、
+   戻ってきた瞬間に、明るいカードから変わり始めて見えてしまうため */
+.omote:has(.omote-lamp[data-state='burst']) * {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-lamp[data-state='burst']::before {
+    animation: none;
+  }
+}

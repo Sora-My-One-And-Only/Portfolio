@@ -2,7 +2,7 @@ import { useEffect, useState, type FC } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Gamepad2 } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
-import { INTERESTS, type InterestIconId } from '../../../content/profile';
+import { INTERESTS, type InterestIconId } from '../../../content/profile/interests';
 import {
   INTEREST_DETAILS,
   INTEREST_PAGE_COPY,

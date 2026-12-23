@@ -15,6 +15,7 @@ src/
 ├─ content/       文言とデータ。画面の部品は置かない
 │  ├─ analysis/     ゲーム分析は 1 本 1 ファイル
 │  ├─ ideas/        アイデア帳の中身
+│  ├─ omote/        表版の文言（うさぎとの会話・ひとこと・警告・画面の文言）
 │  ├─ interests/    趣味の詳細ページの中身は 1 趣味 1 ファイル
 │  └─ generated/    スクリプトの生成物（手で直さない）
 ├─ assets/        ビルドに含める画像（illustrations/ textures/）
@@ -25,6 +26,7 @@ src/
    ├─ works/      作品一覧・作品詳細・企画書ビューア
    ├─ analysis/   ゲーム分析の章と専用ページ
    ├─ ideas/      アイデア帳の専用ページと入口
+   ├─ omote/      表版（薄暗い画面に伏せ字と故障が混ざるサイト）。最後の問いかけに答えると、同じページのまま文字探しが始まり、表紙で名前を呼ぶと里版が開く
    ├─ cover/      表紙の背景アニメーション（シーンは 1 シーン 1 ファイル、共通処理は kit.ts）
    └─ common/     2 か所以上で使う部品（SubPageFrame・Pager・PersonalInfoList・StudioMark など）
 public/           そのまま公開するファイル（play-covers/ analysis/ proposals/ audio/ など）
@@ -36,6 +38,23 @@ scripts/          データ取得・生成のスクリプト（npm run の各コ
 - **トップページに章を足す** → `components/home/XxxSection.tsx` を作り、App.tsx の `<motion.main>` に並べる。ヘッダーの章リンクは `layout/SiteHeader.tsx` の `navItems`、スクロール中の章の判定は App.tsx の `NAV_SECTION_IDS` に足す
 - **専用ページを足す** → そのページの機能フォルダ（なければ新しく作る）に置き、枠は `common/SubPageFrame` を使う。App.tsx では `ActivePageView` に種類を足し、`<SubPageTransition key="...">` で包む
 - **プロフィールにタブを足す** → `profile/panels/XxxPanel.tsx` を作り、`ProfileDetailPage.tsx` の `PANELS` に登録
+- **表版の異常（隠れた文字）** → 場所と文字の組は `lib/omote.ts` の `SIGNS`、見た目は `omote/` の各章で `Anomaly` を使う（S は表紙のうさぎの左目で `RabbitEye`、O は明かりが割れて暗くなると、自己紹介の 2 階層目の背景を漂っていて `sheets/DriftingLetters`。S は最初の訪問からあり、R と A は最後の問いに答えてから現れる）。表版の画面には答えの名前を出さない（`scripts/test-omote.mjs` が確かめる）
+- **表版の明かり** → 表版に昼夜の切り替えは置かず、明かりが決める。`lit`（ふだん。まれに明滅するだけで、作品を見に来た人が落ち着いて読める）→ `uneasy`（最後の問いに「知りたい」と答えたあと。明滅が増える）→ `out`（自己紹介の 2 階層目に合計 25 秒いると電球が割れ、読み込み直すまで暗いまま）。明滅の時刻と間隔は `lib/lamp.ts`、流れは `hooks/useLamp.ts`、見た目は `omote/Lamp` と `styles/omote-lamp.css`。**新しい異常は、訪問者がきっかけを作るもの以外、`out` になってから起こす**（`omote.lampOut` か `LampContext` を見る）。明滅は、画面をゆっくり薄暗くして戻すだけにする（真っ黒にしない。1.2 秒に 1 回まで。光に敏感な人の発作を防ぐため）
+- **表版の 1 階層目の文言** → `hooks/useSurfaceWords.ts` から取る。明かりがある間は里版と同じふつうの文言、割れたあとは `content/omote/` の「いなくなった人を捜す側」の文言になる。新しい文言を足すときも、両方をそろえる
+- **表版の 2 階層目** → `omote/sheets/` に置き、種類を `hooks/useOmoteSheet.ts` の `OmoteView` に足す。何を公開し何を黒塗りにするかは `lib/omote-sealed.ts`
+- **割れたあとの、表版の章の前置き** → `content/omote/leads.ts`（最後の一文は、離れて戻るたびに `omote/ShiftingLead` が次へ書き換える）
+- **鍵のかかった項目に、ときどき起きる変化** → 種類は `lib/haunts.ts` の `HAUNTS`、間隔は `hooks/useHaunting.ts`、見える言葉は `content/omote/haunts.ts`。項目には `data-shut`、黒塗りには `omote-ink`、鍵の札には `omote-lock` を付ける
+- **鍵のかかった項目を押し続けたとき** → 順番と見た目は `lib/prodding.ts` と `styles/omote-prod.css`、きっかけは `hooks/useProdding.ts`、言葉は `content/omote/haunts.ts` の `awake`
+- **カードが内側から叩かれる** → 調子と跳ね方は `lib/knocks.ts`、選び方と間隔は `hooks/useCardKnocks.ts`（いま見ている章か 2 階層目の、画面に見えているカードだけ）、音は `lib/audio/door-sounds.ts` の `knockInside`。`card-3d-console` と `data-shut` は自動で対象になり、それ以外の行などには `data-knocks` を付ける
+- **見ていない所の並びの乱れ** → 乱れ方は `lib/disarray.ts`、起こす所と戻すきっかけは `hooks/useDisarray.ts`。各章の「前置き」と「本文の並び」（`#章 > div > *`）が対象
+- **最後の問いを断りきったあと** → 表紙のほかが、ヘッダーも含めていっせいに溶けて消える。読み込み直しても戻らない（`hooks/useMelting.ts`、動きは `lib/melt.ts`）。溶かす範囲には `data-melts` を付ける。溶けている間は、うさぎの飛び出す声と「トップへ戻る」も出さない。「もう一度答える」は表紙のうさぎの所に出し、押すと元に戻る
+- **表版のもう 1 本のマウス** → `omote/SecondCursor`、見た目は `styles/omote-cursor.css`。タブの題名とアイコンの変化は `hooks/useTabWatch.ts`
+- **2 階層目の文章の入れ替わり** → いつもの文章（里版と同じ）と「もうひとつの文章」が、ときどき入れ替わる。明かりがある間は、自己紹介で「尋ね人」が一瞬のぞくだけにする（`sheets/TwoSides` の `Stays`）。言葉は `content/omote/otherside/`、間隔は `hooks/useOtherSide.ts`、見た目は `styles/omote-sides.css`。画面の部品では文章を `common/Say` で出し、同じ id の言葉を otherside に足す（氏名・学校・担当・連絡先などの値は入れ替えない）。公開する作品や記事を増やしたら、その分も書く
+- **尋ね人の写真** → `omote/sheets/NoticePhoto` と `styles/omote-photo.css`（2 枚を重ね、文章と一緒に入れ替わる）
+- **表版の録音の音** → `public/audio/omote/` にモノラルの mp3 で置き、`lib/audio/samples.ts` の `playSample` で向きを付けて鳴らす。向きの計算は `lib/audio/space.ts`。ボタンを押したときの笑い声と遠くの声は `lib/audio/ghost-girl.ts`、床・よその部屋の電球などの物音は `lib/audio/oddities.ts`、起きる間隔は `hooks/useOmoteEvents.ts`（1 本の順番から 1 つずつ。重ねない）。効果音全体の大きさは `lib/audio/levels.ts`。**表紙では、低い音・台詞を打つ音・ボタンを押した音のほかは鳴らさない**（`lib/omote.ts` の `atCover`）
+- **表紙の会話の打つ音** → 音は `lib/audio/key-sounds.ts`、鳴らすきっかけは `hooks/useTypingSound.ts`（1 文字に 1 音。打つ速さは `lib/typing.ts`）
+- **表版の自己紹介の呼び名** → 項目名・カードの題名は `content/omote/profile-words.ts`、「尋ね人」の本文は `content/omote/missing.ts`。氏名・学校・志望職種・連絡先の値は里版と同じものを出す
+- **表版のうさぎの話** → 最初の会話は `content/omote/talk.ts`、章や 2 階層目で飛び出してくる話は `content/omote/whispers.ts`（場所ごとに何組でも足せる）、どこまで見たかで変わる話は `content/omote/checkpoints.ts`、変わった行動（コピー・右クリック・連打など）への返事は `content/omote/habits.ts`（見分け方は `lib/visitor-habits.ts`）、訪問者の時計・電池・滞在時間などに気づく話は `content/omote/meta.ts`。向こうから話しかける声（`hooks/useRabbitVoice.ts`）は、本文では下に飛び出し、表紙では会話の枠の言葉と一時的に入れ替わる。記録する所は `lib/omote.ts` の `CHECKPOINTS`
 - **文言・データ** → `content/` に置く。日本語・中国語・英語の 3 言語（`Record<Locale, string>`）をそろえる。コンポーネントに直接書くのは、ボタン 1 つ分程度の短い文言だけ
 - **CSS** → Tailwind のクラスで書けるものはクラスで書く。キーフレームや疑似要素など、クラスで書けないものだけ `styles/` に用途ごとのファイルを作り、`index.css` に `@import` を足す
 - **配色テーマ** → `scripts/gen-palettes.mjs` を直して `npm run gen:palettes`。`styles/palettes.css` と `content/themes.ts` は生成物なので手で直さない

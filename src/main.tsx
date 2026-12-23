@@ -1,6 +1,7 @@
 import {createRoot} from 'react-dom/client';
 import './index.css';
-import { connected, enableAnalytics, localPreview } from './lib/engagement';
+import { connected, localPreview } from './lib/reader-config';
+import { enableAnalytics } from './lib/engagement';
 
 const root = createRoot(document.getElementById('root')!);
 const query = new URLSearchParams(location.search);
@@ -15,7 +16,7 @@ if ((localPreview && query.has('insights')) || (connected && (query.has('admin')
   document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex,nofollow' }));
   if (window.top !== window.self) {
     root.render(<p>请在独立窗口打开管理后台。</p>);
-  } else void import('./components/Insights').then(({ default: Insights }) =>
+  } else void import('./components/admin/Insights').then(({ default: Insights }) =>
     root.render(<Insights code={code} failed={failed} offline={offline} />));
 } else {
   enableAnalytics();

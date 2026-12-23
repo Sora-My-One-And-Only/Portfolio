@@ -13,7 +13,7 @@ export const Pager: FC<{
   const btn =
     'inline-flex items-center justify-center min-w-9 h-9 px-2 text-xs font-mono tabular-nums border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-default';
   return (
-    <nav className="mt-8 pt-6 border-t border-[var(--c-rule)] dark:border-[var(--c-rule)] flex flex-wrap items-center justify-between gap-4">
+    <nav className="mt-8 pt-6 border-t border-[var(--c-rule)] flex flex-wrap items-center justify-between gap-4">
       <span className="text-xs font-mono tabular-nums text-[var(--c-ink-3)]">
         {start + 1}–{start + size} / {total}
       </span>
@@ -23,7 +23,7 @@ export const Pager: FC<{
           aria-label="Previous page"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className={`${btn} border-[var(--c-rule)] dark:border-[var(--c-rule)] hover:border-current`}
+          className={`${btn} border-[var(--c-rule)] hover:border-current`}
         >
           <ArrowLeft className="w-3.5 h-3.5" />
         </button>
@@ -35,8 +35,8 @@ export const Pager: FC<{
             onClick={() => onChange(n)}
             className={`${btn} ${
               n === page
-                ? 'bg-[var(--c-ink)] dark:bg-[var(--c-ink)] text-[var(--c-bg)] dark:text-[var(--c-bg)] border-[var(--c-ink)] dark:border-[var(--c-ink)]'
-                : 'border-[var(--c-rule)] dark:border-[var(--c-rule)] hover:border-current'
+                ? 'bg-[var(--c-ink)] text-[var(--c-bg)] border-[var(--c-ink)]'
+                : 'border-[var(--c-rule)] hover:border-current'
             }`}
           >
             {n}
@@ -47,7 +47,7 @@ export const Pager: FC<{
           aria-label="Next page"
           disabled={page >= pageCount}
           onClick={() => onChange(page + 1)}
-          className={`${btn} border-[var(--c-rule)] dark:border-[var(--c-rule)] hover:border-current`}
+          className={`${btn} border-[var(--c-rule)] hover:border-current`}
         >
           <ArrowRight className="w-3.5 h-3.5" />
         </button>

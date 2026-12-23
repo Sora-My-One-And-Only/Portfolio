@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { SECTIONS, type Section } from '../../lib/navigation';
+import { useState, type FC, type ReactNode } from 'react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sun, Moon } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
@@ -23,14 +24,16 @@ export interface SiteHeaderProps {
   currentSection: string | null;
   locale: Locale;
   darkMode: boolean;
-  bgmEnabled: boolean;
-  sfxEnabled: boolean;
   onLogoClick: () => void;
-  onNavigate: (sectionId: string) => void;
+  onNavigate: (sectionId: Section) => void;
   onLocaleChange: (locale: Locale) => void;
-  onToggleTheme: () => void;
-  onToggleBgm: () => void;
-  onToggleSfx: () => void;
+  onToggleTheme?: () => void;
+  /** ロゴの横の名前（表版では伏せ字にする） */
+  brand?: string;
+  /** 章へのリンクの文字を包む（表版で、故障して別の名前に変わる） */
+  renderNavLabel?: (id: Section, label: string) => ReactNode;
+  /** 昼夜の切り替えと設定の代わりに置く部品（表版用） */
+  tools?: ReactNode;
 }
 
 /**
@@ -41,14 +44,13 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
   currentSection,
   locale,
   darkMode,
-  bgmEnabled,
-  sfxEnabled,
   onLogoClick,
   onNavigate,
   onLocaleChange,
-  onToggleTheme,
-  onToggleBgm,
-  onToggleSfx,
+  onToggleTheme = () => {},
+  brand = 'Sora',
+  renderNavLabel,
+  tools,
 }) => {
   const c = EDITORIAL_COPY[locale];
 
@@ -61,14 +63,13 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
   });
   const filledBlocks = Math.round((scrollPct / 100) * TOTAL_BLOCKS);
 
-  const navItems = [
-    { id: 'about', label: c.nav.about, num: '01' },
-    { id: 'works', label: c.nav.works, num: '02' },
-    { id: 'analysis', label: c.nav.analysis, num: '03' },
-    ...(hasContact || SHOW_PLACEHOLDERS
-      ? [{ id: 'contact', label: CONTACT_COPY[locale].title, num: '04' }]
-      : []),
-  ];
+  const navItems = SECTIONS
+    .filter(id => id !== 'contact' || hasContact || SHOW_PLACEHOLDERS)
+    .map((id, index) => ({
+      id,
+      label: id === 'contact' ? CONTACT_COPY[locale].title : c.nav[id],
+      num: String(index + 1).padStart(2, '0'),
+    }));
 
   // ゲージのマスをクリックすると、その割合の位置まで流れるように移動する
   const handleGaugeSeek = (blockIndex: number) => {
@@ -104,7 +105,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Archive Reading Progress"
-        className="h-2.5 bg-[var(--c-inset)]/95 dark:bg-[var(--c-inset)]/95 border-b border-[var(--c-rule)] dark:border-[var(--c-rule)] px-4 flex items-center gap-3 select-none"
+        className="h-2.5 bg-[var(--c-inset)]/95 border-b border-[var(--c-rule)] px-4 flex items-center gap-3 select-none"
       >
         <span className="hidden sm:inline-block text-[9px] font-mono tracking-[0.2em] text-[var(--c-ink-3)] shrink-0">
           {scrollPct >= 99 ? 'END OF VOLUME' : 'ARCHIVE FOLIO'}
@@ -121,7 +122,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                 title={`Page ${Math.round((idx / (TOTAL_BLOCKS - 1)) * 100)}%`}
                 className={`flex-1 h-full transition-colors duration-75 cursor-pointer ${
                   isFilled
-                    ? 'bg-[var(--c-accent)] dark:bg-[var(--c-accent)]'
+                    ? 'bg-[var(--c-accent)]'
                     : 'bg-[#D8D5CC] dark:bg-[var(--c-rule)] hover:bg-[var(--c-accent)]/50'
                 }`}
               />
@@ -129,13 +130,13 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
           })}
         </div>
 
-        <span className="text-[9px] font-mono tabular-nums tracking-wider text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] shrink-0">
+        <span className="text-[9px] font-mono tabular-nums tracking-wider text-[var(--c-ink-2)] shrink-0">
           P.{String(scrollPct).padStart(3, '0')}
         </span>
       </div>
 
       {/* ヘッダー本体：左にロゴ、中央に章へのリンク、右に切り替え */}
-      <header className="border-b border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-[var(--c-bg)]/94 dark:bg-[var(--c-bg)]/94 backdrop-blur-md">
+      <header className="border-b border-[var(--c-rule)] bg-[var(--c-bg)]/94 backdrop-blur-md">
         <div className="w-full px-6 sm:px-10 lg:px-14 xl:px-20 h-16 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           {/* 左：ロゴ */}
           <div className="justify-self-start flex items-center">
@@ -148,16 +149,17 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
               className="inline-flex items-center gap-3 text-left cursor-pointer group whitespace-nowrap"
             >
               <StudioMark
-                className="w-12 h-12 shrink-0 text-[var(--c-ink)] dark:text-[var(--c-ink)] transition-transform duration-300 group-hover:rotate-[-6deg]"
+                className="w-12 h-12 shrink-0 text-[var(--c-ink)] transition-transform duration-300 group-hover:rotate-[-6deg]"
               />
-              <span className="font-logo text-xl sm:text-[22px] font-semibold tracking-[0.04em] leading-none text-[var(--c-ink)] dark:text-[var(--c-ink)]">
-                Sora
+              {/* 表版は右側の部品が広いので、スマホでは名前を省いて重なりを防ぐ */}
+              <span className={`font-logo text-xl sm:text-[22px] font-semibold tracking-[0.04em] leading-none text-[var(--c-ink)] ${tools ? 'hidden sm:inline' : ''}`}>
+                {brand}
               </span>
             </button>
           </div>
 
           {/* 中央：章へのリンク（言語が変わっても幅が変わらないよう、最小幅を固定） */}
-          <nav className="hidden lg:flex items-center justify-center gap-3 xl:gap-6 justify-self-center text-xs font-mono tracking-wider text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)]">
+          <nav className="hidden lg:flex items-center justify-center gap-3 xl:gap-6 justify-self-center text-xs font-mono tracking-wider text-[var(--c-ink-2)]">
             {navItems.map((item) => {
               const isCurrent = currentSection === item.id;
               return (
@@ -167,18 +169,18 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                   onClick={() => onNavigate(item.id)}
                   className={`group relative h-10 min-w-[82px] xl:min-w-[94px] px-1.5 inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                     isCurrent
-                      ? 'text-[var(--c-ink)] dark:text-[var(--c-ink)] font-medium'
-                      : 'hover:text-[var(--c-ink)] dark:hover:text-[var(--c-ink)]'
+                      ? 'text-[var(--c-ink)] font-medium'
+                      : 'hover:text-[var(--c-ink)]'
                   }`}
                 >
                   <span
-                    className={`text-[10px] text-[var(--c-accent)] dark:text-[var(--c-accent)] transition-opacity shrink-0 ${
+                    className={`text-[10px] text-[var(--c-accent)] transition-opacity shrink-0 ${
                       isCurrent ? 'opacity-100' : 'opacity-75 group-hover:opacity-100'
                     }`}
                   >
                     {item.num}.
                   </span>
-                  <span>{item.label}</span>
+                  <span>{renderNavLabel?.(item.id, item.label) ?? item.label}</span>
 
                   {isCurrent && (
                     <motion.span
@@ -189,7 +191,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                         damping: 30,
                         mass: 0.6,
                       }}
-                      className="absolute left-2 right-2 bottom-1 h-[1.5px] bg-[var(--c-accent)] dark:bg-[var(--c-accent)]"
+                      className="absolute left-2 right-2 bottom-1 h-[1.5px] bg-[var(--c-accent)]"
                     />
                   )}
                 </button>
@@ -202,7 +204,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
             {/* 言語の切り替え。選択中の黒い札は、押した言語へ滑って移る（layoutId で同じ札として動かす）。
                 本文の文字はぼかさずにすぐ入れ替える（ぼかすと切り替えが待たされて重く感じるため） */}
             <div
-              className="grid grid-cols-3 h-8 border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]"
+              className="grid grid-cols-3 h-8 border border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]"
             >
               {LOCALES.map((loc) => {
                 const active = locale === loc;
@@ -219,14 +221,14 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                     }}
                     className={`relative w-7 sm:w-8 h-full flex items-center justify-center text-[11px] font-mono uppercase transition-colors duration-300 cursor-pointer ${
                       active
-                        ? 'text-[var(--c-bg)] dark:text-[var(--c-bg)] font-medium'
-                        : 'text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] hover:text-[var(--c-ink)] dark:hover:text-[var(--c-ink)]'
+                        ? 'text-[var(--c-bg)] font-medium'
+                        : 'text-[var(--c-ink-2)] hover:text-[var(--c-ink)]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="locale-pill"
-                        className="absolute inset-0 bg-[var(--c-ink)] dark:bg-[var(--c-ink)]"
+                        className="absolute inset-0 bg-[var(--c-ink)]"
                         transition={{ type: 'spring', stiffness: 520, damping: 36 }}
                       />
                     )}
@@ -242,13 +244,14 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
               })}
             </div>
 
+            {tools ?? <>
             {/* 昼夜の切り替え */}
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle Light/Dark Theme"
               title="Switch Day Print / Night Archive Edition"
-              className="w-8 h-8 flex items-center justify-center border border-[var(--c-rule)] dark:border-[var(--c-rule)] hover:border-[var(--c-ink)] dark:hover:border-[var(--c-ink)] text-[var(--c-ink)] dark:text-[var(--c-ink)] transition-colors cursor-pointer overflow-hidden shrink-0"
+              className="w-8 h-8 flex items-center justify-center border border-[var(--c-rule)] hover:border-[var(--c-ink)] text-[var(--c-ink)] transition-colors cursor-pointer overflow-hidden shrink-0"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
@@ -267,11 +270,8 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
               locale={locale}
               darkMode={darkMode}
               onToggleTheme={onToggleTheme}
-              bgmEnabled={bgmEnabled}
-              sfxEnabled={sfxEnabled}
-              onToggleBgm={onToggleBgm}
-              onToggleSfx={onToggleSfx}
             />
+            </>}
           </div>
         </div>
       </header>

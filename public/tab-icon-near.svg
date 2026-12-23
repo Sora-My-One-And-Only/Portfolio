@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 40 44 44">
+  <!-- 別のタブを見ている間のアイコン。うさぎが、のぞき込むほど近づいている（hooks/useTabWatch.ts） -->
+  <style>.b{fill:#26231f}.e{stroke:#d2281e}@media(prefers-color-scheme:dark){.b{fill:#e9e4da}}</style>
+  <path class="b" d="M52 43 C48 29 34 27 28 37 C22 47 22 70 26 88 C28 95 35.5 96 37 89 C38 78 38.5 64 45 54 C48 50 50 46.5 52 43 Z"/>
+  <path class="b" d="M52 43 C48 29 34 27 28 37 C22 47 22 70 26 88 C28 95 35.5 96 37 89 C38 78 38.5 64 45 54 C48 50 50 46.5 52 43 Z" transform="translate(120 0) scale(-1 1)"/>
+  <ellipse class="b" cx="60" cy="64" rx="24" ry="22"/>
+  <g class="e" fill="none" stroke-width="4.4" stroke-linecap="round"><path d="M46 57 L54 65 M54 57 L46 65"/><path d="M66 57 L74 65 M74 57 L66 65"/></g>
+</svg>

@@ -1,0 +1,12 @@
+/*
+ * 表版の最後の問いかけで、断るたびに画面の端から広がる暗がりと汚れ（描くのは components/omote/Decay.tsx）。
+ */
+.omote-decay {
+  position: fixed;
+  inset: 0;
+  /* うさぎの声（z-55）とヘッダー（z-50）も覆い、カーソル（z-120）は覆わない */
+  z-index: 58;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

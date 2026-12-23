@@ -11,6 +11,7 @@ export interface PersonalRow {
   href?: string;
   missing: boolean;
   wide?: boolean;
+  className?: string;
 }
 
 /**

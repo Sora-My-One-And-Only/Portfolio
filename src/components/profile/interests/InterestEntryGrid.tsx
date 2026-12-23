@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type FC } from 'react';
 import type { Locale } from '../../../content/interface-copy';
-import type { InterestEntry } from '../../../content/interest-details';
+import type { InterestEntry } from '../../../content/interests/types';
 import { assetUrl } from '../../../lib/asset-url';
 import { ImageLightbox } from '../../common/ImageLightbox';
 import { ReaderTools } from '../../common/ReaderTools';

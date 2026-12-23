@@ -5,11 +5,23 @@
  *   base.css               要素の既定の見た目
  *   scrollbar.css          細いスクロールバー
  *   canvas.css             画面と表紙の紙の質感
- *   character-margins.css  余白の立ち絵
  *   editorial.css          引き線・ボタン・カード・区切り線
  *   trophy.css             トロフィーの特効
  *   glow-frame.css         Steam 実績アイコンの光る枠
  *   cursor.css             独自のマウスカーソル
+ *   admin.css              管理画面
+ *   omote.css              表版の配色と、伏せ字・故障の動き
+ *   omote-rabbit.css       表紙のうさぎの故障と、左目に隠れた文字
+ *   omote-voice.css        本文を読んでいるあいだに飛び出す、うさぎの台詞
+ *   omote-title.css        表版の章の見出し（もうひとつの名前への入れ替わり）
+ *   omote-sheet.css        表版の 2 階層目の枠
+ *   omote-sides.css        表版の 2 階層目で、文章が入れ替わるところ
+ *   omote-photo.css        「尋ね人」の写真の入れ替わりと故障
+ *   omote-dread.css        表版の 2 階層目へ出入りするときの故障
+ *   omote-lamp.css         表版の明かりの明滅と、電球が割れたときの暗がり
+ *   omote-haunt.css        鍵のかかった項目で、ときどき言葉がすり替わるところ
+ *   omote-prod.css         鍵のかかった項目を押し続けたときの、暗がりと目
+ *   omote-plea.css         最後の問いかけを断ったときに広がる、画面の汚れ
  */
 @import "tailwindcss";
 
@@ -18,11 +30,24 @@
 @import "./styles/base.css";
 @import "./styles/scrollbar.css";
 @import "./styles/canvas.css";
-@import "./styles/character-margins.css";
 @import "./styles/editorial.css";
 @import "./styles/trophy.css";
 @import "./styles/glow-frame.css";
 @import "./styles/cursor.css";
 @import "./styles/admin.css";
+@import "./styles/omote.css";
+@import "./styles/omote-rabbit.css";
+@import "./styles/omote-voice.css";
+@import "./styles/omote-cursor.css";
+@import "./styles/omote-drift.css";
+@import "./styles/omote-title.css";
+@import "./styles/omote-sheet.css";
+@import "./styles/omote-sides.css";
+@import "./styles/omote-photo.css";
+@import "./styles/omote-dread.css";
+@import "./styles/omote-plea.css";
+@import "./styles/omote-lamp.css";
+@import "./styles/omote-haunt.css";
+@import "./styles/omote-prod.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,5 +1,5 @@
 import { useId, type FC } from 'react';
-import type { TrophyRank } from '../../content/profile';
+import type { TrophyRank } from '../../content/profile/playlog';
 
 /** トロフィーの線の色（グレードごとに 1 色・フラット） */
 const TROPHY_COLOR: Record<TrophyRank, string> = {

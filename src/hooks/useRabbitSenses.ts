@@ -1,0 +1,146 @@
+import { useEffect, useEffectEvent, useRef } from 'react';
+import type { Locale } from '../content/interface-copy';
+import { META_TALK } from '../content/omote/meta';
+import { PROFILE_WORDS } from '../content/omote/profile-words';
+import { PROFILE_COPY } from '../content/profile';
+import { PROJECTS_DATA } from '../content/works';
+import { listedArticle } from '../lib/omote-sealed';
+import { readVisitor } from '../lib/omote-visitor';
+import { batteryLeft, browserName, metersOf } from '../lib/visitor-traces';
+import type { OmoteView } from './useOmoteSheet';
+import type { useRabbitVoice } from './useRabbitVoice';
+
+type Lines = (locale: Locale) => string[];
+
+/** 手元のことを話す間隔（ミリ秒）。続くとうるさいので、忘れたころに話す */
+const FIRST_MS = [35_000, 55_000];
+const NEXT_MS = [75_000, 130_000];
+/** ほかの話と重なって話せなかったときは、少し待って話し直す */
+const RETRY_MS = [8_000, 14_000];
+const between = ([low, high]: number[]) => low + Math.random() * (high - low);
+
+/** これより長くいたら「待っていた」、短ければ「なにか見た？」と言う */
+const STAYED_MS = 60_000;
+const FLED_MS = 7_000;
+/** 戻るときの故障（styles/omote-dread.css）が終わってから話す */
+const AFTER_MS = 1_100;
+
+/** 訪問者が見ていたのと同じ題名で呼ぶ（自己紹介のカードは、明かりが割れると題名が替わる） */
+const titleOf = (view: OmoteView, locale: Locale, lampOut: boolean) => {
+  if (view.kind === 'profile') return (lampOut ? PROFILE_WORDS : PROFILE_COPY)[locale].cards[view.topic].title;
+  if (view.kind === 'article') return listedArticle(view.index).title[locale];
+  return PROJECTS_DATA.find(work => work.id === view.id)?.title[locale] ?? '';
+};
+
+/**
+ * うさぎが、画面の向こうにいる人の手元（時計・電池・窓の大きさ・押した回数など）や、寄り道の長さに気づいて話す。
+ * 数えたことは、この端末の中だけで使い、どこにも送らない。
+ */
+export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
+  active: boolean;
+  voice: ReturnType<typeof useRabbitVoice>;
+  locale: Locale;
+  /** いま開いている 2 階層目 */
+  view: OmoteView | null;
+  lampOut: boolean;
+}) {
+  const counts = useRef({ clicks: 0, pixels: 0 });
+  const told = useRef(new Set<string>());
+
+  /** ほかの話の途中や、問い詰められて画面が汚れている間（Decay.tsx）は話さない */
+  const speak = useEffectEvent((lines: Lines) =>
+    active && !document.hidden && !document.querySelector('.omote-decay')
+    && voice.reply({ ja: lines('ja'), zh: lines('zh'), en: lines('en') }, false));
+
+  // ---- コンソールを開いた人へ ----
+  useEffect(() => {
+    META_TALK[locale].console.forEach((line, i) => console.log(`%c${line}`, `font: ${i ? 14 : 20}px serif; color: #a81f18; padding: 4px 0`));
+    // 言葉を切り替えるたびに書き足さず、最初の 1 回だけにする。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---- 手元のこと ----
+  useEffect(() => {
+    if (!active) return;
+    let latest = window.scrollY;
+    const onClick = () => { counts.current.clicks += 1; };
+    const onScroll = () => {
+      counts.current.pixels += Math.abs(window.scrollY - latest);
+      latest = window.scrollY;
+    };
+    window.addEventListener('click', onClick, true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    /** いま話せることを集めて、まだ話していないものから 1 つ選ぶ。重なって話せなかったら false */
+    const look = async () => {
+      const battery = await batteryLeft();
+      const { name } = readVisitor();
+      const { clicks, pixels } = counts.current;
+      const browser = browserName(navigator.userAgent);
+      const { innerWidth: width, innerHeight: height } = window;
+      const time = new Date().toTimeString().slice(0, 5);
+      const touch = window.matchMedia('(pointer: coarse)').matches;
+      const found: [string, boolean, Lines][] = [
+        ['clock', true, to => META_TALK[to].sights.clock(time)],
+        ['browser', Boolean(browser) && !touch, to => META_TALK[to].sights.browser(browser)],
+        ['inHand', touch && width < 768, to => META_TALK[to].sights.inHand],
+        ['battery', battery !== null, to => META_TALK[to].sights.battery(battery ?? 0)],
+        ['clicks', clicks >= 20, to => META_TALK[to].sights.clicks(clicks)],
+        ['distance', metersOf(pixels) >= 3, to => META_TALK[to].sights.distance(metersOf(pixels))],
+        ['size', !touch, to => META_TALK[to].sights.size(width, height)],
+        ['name', Boolean(name), to => META_TALK[to].sights.name(name)],
+      ];
+      const left = found.filter(([id, fits]) => fits && !told.current.has(id));
+      const chosen = left[Math.floor(Math.random() * left.length)];
+      if (!chosen) return true;
+      if (!speak(chosen[2])) return false;
+      told.current.add(chosen[0]);
+      return true;
+    };
+    let timer = 0;
+    let stopped = false;
+    const later = (range: number[]) => {
+      timer = window.setTimeout(async () => {
+        const spoken = await look();
+        if (!stopped) later(spoken ? NEXT_MS : RETRY_MS);
+      }, between(range));
+    };
+    later(FIRST_MS);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+      window.removeEventListener('click', onClick, true);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [active]);
+
+  // ---- 2 階層目にいた長さ。長い・短いのそれぞれについて、1 回だけ話す ----
+  const entered = useRef<{ view: OmoteView; at: number } | null>(null);
+  useEffect(() => {
+    if (view) {
+      entered.current = { view, at: performance.now() };
+      return;
+    }
+    const last = entered.current;
+    entered.current = null;
+    if (!last) return;
+    const spent = performance.now() - last.at;
+    const kind = spent >= STAYED_MS ? 'stayed' : spent < FLED_MS ? 'fled' : '';
+    if (!kind || told.current.has(kind)) return;
+    const amount = Math.max(1, Math.floor(spent / (kind === 'stayed' ? 60_000 : 1000)));
+    const dark = lampOut;
+    const timer = window.setTimeout(() => {
+      if (speak(to => META_TALK[to][kind](titleOf(last.view, to, dark), amount))) told.current.add(kind);
+    }, AFTER_MS);
+    return () => window.clearTimeout(timer);
+    // 開く・閉じるときだけ見る。割れた瞬間には数え直さない。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  /** もう 1 本のマウス（SecondCursor）が消えたあと。初めてのときだけ話す */
+  return {
+    onCursorGone() {
+      if (!told.current.has('cursor') && speak(to => META_TALK[to].secondCursor)) told.current.add('cursor');
+    },
+  };
+}

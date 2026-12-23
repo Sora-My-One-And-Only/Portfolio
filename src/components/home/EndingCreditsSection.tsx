@@ -10,8 +10,8 @@ import { EASE_OUT_EXPO } from '../../lib/motion';
  */
 export const EndingCreditsSection: FC<{
   locale: Locale;
-  onScrollToSection: (sectionId: string) => void;
-}> = ({ locale, onScrollToSection }) => {
+  onReplay: () => void;
+}> = ({ locale, onReplay }) => {
   const t = EXTENDED_COPY[locale];
   return (
     <section
@@ -24,10 +24,10 @@ export const EndingCreditsSection: FC<{
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-          className="p-8 sm:p-14 card-3d-console border-2 border-[var(--c-ink)] dark:border-[var(--c-ink)] space-y-8"
+          className="p-8 sm:p-14 card-3d-console border-2 border-[var(--c-ink)] space-y-8"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[var(--c-ink)] dark:bg-[var(--c-ink)] text-[var(--c-bg)] dark:text-[var(--c-bg)] text-xs font-mono tracking-[0.22em]">
-            <Trophy className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)]" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[var(--c-ink)] text-[var(--c-bg)] text-xs font-mono tracking-[0.22em]">
+            <Trophy className="w-3.5 h-3.5 text-[var(--c-accent)]" />
             <span>{t.endingBanner}</span>
           </div>
 
@@ -38,10 +38,10 @@ export const EndingCreditsSection: FC<{
           <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => onScrollToSection('top')}
+              onClick={onReplay}
               className="inline-flex items-center gap-2 h-11 px-5 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer"
             >
-              <ArrowUp className="w-3.5 h-3.5 text-[var(--c-accent)] dark:text-[var(--c-accent)]" />
+              <ArrowUp className="w-3.5 h-3.5 text-[var(--c-accent)]" />
               <span>{t.replayBtn}</span>
             </button>
           </div>

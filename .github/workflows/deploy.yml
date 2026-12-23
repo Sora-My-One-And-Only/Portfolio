@@ -42,8 +42,11 @@ jobs:
           STEAM_ID: ${{ secrets.STEAM_ID }}
           PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
 
-      - name: Check reader and admin functionality
-        run: npm run test:reader
+      - name: Type-check portfolio
+        run: npm run lint
+
+      - name: Run regression tests
+        run: npm test
 
       - name: Build static site for .github.io
         run: npm run build

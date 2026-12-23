@@ -50,7 +50,7 @@ export const CONTACT_COPY = {
   ja: {
     chapter: 'CHAPTER 04 // CONTACT',
     title: '連絡先',
-    lead: '作品や採用についてのご連絡は、下記のメールアドレスまでお気軽にどうぞ。',
+    lead: '作品のことでも採用のことでも、下のメールアドレスに気軽にご連絡ください。',
     emailLabel: 'MAIL',
     copy: 'コピー',
     copied: 'コピーしました',
@@ -60,7 +60,7 @@ export const CONTACT_COPY = {
   zh: {
     chapter: 'CHAPTER 04 // CONTACT',
     title: '联系方式',
-    lead: '如对作品或招聘有任何问题，欢迎通过以下邮箱联系我。',
+    lead: '想聊作品，或者招聘的事，直接给我发邮件就好。',
     emailLabel: 'MAIL',
     copy: '复制',
     copied: '已复制',
@@ -70,7 +70,7 @@ export const CONTACT_COPY = {
   en: {
     chapter: 'CHAPTER 04 // CONTACT',
     title: 'Contact',
-    lead: 'For questions about my work or hiring, feel free to reach me at the address below.',
+    lead: 'If you want to talk about my work or a job, just send me an email.',
     emailLabel: 'MAIL',
     copy: 'Copy',
     copied: 'Copied',

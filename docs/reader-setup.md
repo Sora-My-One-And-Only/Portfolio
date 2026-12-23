@@ -30,6 +30,19 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_替换为实际值
 
 6. 执行下方的安全加固步骤。部署后打开[管理员页面](https://sora-my-one-and-only.github.io/Portfolio/?admin)，输入管理员邮箱。在同一浏览器打开最新登录邮件中的链接。会话只保留在当前页面内，使用后台的「刷新」更新数据。访问凭证到期、刷新网页或关闭页面后需要再次登录。
 
+## 查看来访者留下的名字和公司
+
+表站开头，兔子会询问访客的名字和公司。访客自愿填写的内容会写入私有表 `portfolio_private.guests`，只有登录后台的管理员能查看。
+
+1. 确认已执行过 portfolio.sql、admin.sql、hardening.sql 和 maintenance.sql。
+2. 打开 SQL Editor → New query，复制 [guests.sql](../supabase/guests.sql) 的全部内容，执行 Run。重复执行不会清除已有记录。
+3. 部署网站后，打开[管理员页面](https://sora-my-one-and-only.github.io/Portfolio/?admin)登录，在「来访者」中查看。
+
+- 先执行 SQL，再部署网站。顺序相反时，这段时间内填写的内容不会被记录。
+- 输入框下方会告知访客：内容会发送给网站作者、用途以及一年后删除。修改用途或保存时间时，请同时修改 `src/content/omote/visitor.ts` 的 `note.sent` 和 guests.sql 里的定时任务。
+- 名字和公司由访客自己填写，无法核实真假。开发服务器和离线预览不会上传。
+- 有人要求删除自己的记录时，在 SQL Editor 执行 `delete from portfolio_private.guests where name = '对方的名字';`。
+
 ## Cloudflare Web Analytics 统计访问量
 
 1. 在 [Cloudflare 控制台](https://dash.cloudflare.com/) 找到 Web Analytics → Add a site。选择手动添加 JavaScript，保留 GitHub Pages 托管和现有 DNS。

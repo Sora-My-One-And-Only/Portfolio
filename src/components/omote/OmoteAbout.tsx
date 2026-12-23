@@ -1,0 +1,50 @@
+import type { FC } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { getSummaryRows } from '../../content/personal-rows';
+import { PROFILE_COPY, PROFILE_TOPICS, type ProfileTopic } from '../../content/profile';
+import { EDITORIAL_COPY } from '../../content/site-copy';
+import { useSurfaceWords } from '../../hooks/useSurfaceWords';
+import { PersonalInfoList } from '../common/PersonalInfoList';
+import { TextMosaic } from './Mosaic';
+import { OmoteChapter, SealedFooter } from './OmoteChapter';
+import type { ChapterProps } from './types';
+
+/** カードの記録番号 */
+const FILE_NO: Record<ProfileTopic, string> = { intro: '500', qa: '505', playlog: '525', skills: '555' };
+
+/** 第 1 章：ふつうの自己紹介。1 枚目を開くと文章が「尋ね人」に変わる。応募に関わらないプレイ履歴だけは、鍵がかかっていて開かない */
+export const OmoteAbout: FC<ChapterProps> = ({ locale, onOpen, onSealed }) => {
+  const c = EDITORIAL_COPY[locale];
+  // 番号札（ABOUT・SKILLS など）は里版のまま残し、何のカードか分かるようにする。
+  const { cards } = PROFILE_COPY[locale];
+  const words = useSurfaceWords(locale);
+
+  return (
+    <OmoteChapter id="about" locale={locale} chapter={c.aboutChapter} title={c.aboutTitle}
+      side={<PersonalInfoList rows={words.rows(getSummaryRows(locale))} />}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {PROFILE_TOPICS.map((topic, idx) => {
+          const sealed = topic === 'playlog';
+          return (
+            <article key={topic} data-shut={sealed || undefined}
+              onClick={sealed ? onSealed : () => onOpen({ kind: 'profile', topic })}
+              className={`group p-5 flex flex-col gap-4 min-h-64 cursor-pointer ${sealed ? 'omote-sealed' : 'card-3d-console'}`}>
+              <span className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-accent)]">0{idx + 1} // {cards[topic].code}</span>
+              <h3 className="font-editorial text-xl font-semibold tracking-tight">{words.cards[topic].title}</h3>
+              <div className="font-mono text-3xl leading-tight tracking-[0.08em] text-[var(--c-ink-3)]">
+                {FILE_NO[topic]}
+              </div>
+              {sealed ? <TextMosaic cols={22} seed={idx} />
+                : <p className="text-xs sm:text-sm text-[var(--c-ink-2)] leading-relaxed">{words.cards[topic].lead}</p>}
+              {sealed ? <SealedFooter locale={locale} /> : (
+                <button type="button" className="w-full mt-auto pt-3 border-t border-[var(--c-rule)] flex items-center justify-between text-xs cursor-pointer group-hover:text-[var(--c-accent)]">
+                  {words.openCard}<ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </OmoteChapter>
+  );
+};

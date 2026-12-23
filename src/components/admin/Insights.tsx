@@ -1,10 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, LockKeyhole, Mail, LogOut, RefreshCw } from 'lucide-react';
-import { connected, localStats } from '../lib/engagement';
-import { sendLink, exchange, getReport, logout, type Report, type Session } from '../lib/admin';
-import { Ranking, Overview, titles } from './ReaderReport';
+import { connected } from '../../lib/reader-config';
+import { localStats } from '../../lib/engagement';
+import { sendLink, exchange, getGuests, getReport, logout, type Guest, type Report, type Session } from '../../lib/admin';
+import { titles } from '../../content/reader-titles';
+import { Ranking, Overview } from './ReaderReport';
+import { GuestList } from './GuestList';
 import { LoginChallenge } from './LoginChallenge';
-import { StudioMark } from './common/StudioMark';
+import { StudioMark } from '../common/StudioMark';
 
 const home = location.protocol === 'file:' ? './index.html#lang=zh' : '?lang=zh';
 const invalid = '链接已过期或无法验证。请用申请登录的浏览器打开最新邮件中的链接。';
@@ -75,6 +78,7 @@ type Props = { code?: string | null; failed?: boolean; offline?: boolean };
 export default function Insights({ code, failed, offline = !connected }: Props) {
   const [session, setSession] = useState<Session>();
   const [report, setReport] = useState<Report>();
+  const [guests, setGuests] = useState<Guest[]>();
   const [days, setDays] = useState(30);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState(failed ? invalid : '');
@@ -89,6 +93,7 @@ export default function Insights({ code, failed, offline = !connected }: Props) 
   function lock(message: string) {
     setSession(undefined);
     setReport(undefined);
+    setGuests(undefined);
     setError(message);
     setBusy(false);
   }
@@ -109,8 +114,11 @@ export default function Insights({ code, failed, offline = !connected }: Props) 
     let current = true;
     setBusy(true);
     setError('');
-    void getReport(session, days).then(result => {
-      if (current) setReport(result);
+    // 来訪者の表をまだ用意していなくても、ほかの集計は見られるようにする。
+    void Promise.all([getReport(session, days), getGuests(session, days).catch(() => undefined)]).then(([result, list]) => {
+      if (!current) return;
+      setReport(result);
+      setGuests(list);
     }).catch(e => {
       if (!current) return;
       if (e.message === '401' || e.message === '403') {
@@ -138,7 +146,7 @@ export default function Insights({ code, failed, offline = !connected }: Props) 
       {error && <p role="alert">{error}</p>}
       {offline && <><p>仅显示当前浏览器的数据。</p>
         <Ranking rows={localStats([...titles.keys()]).map(r => ({ ...r, likes: r.like }))} /></>}
-      {report && <><Overview report={report} /><Ranking rows={report.items} /></>}
+      {report && <><GuestList guests={guests} /><Overview report={report} /><Ranking rows={report.items} /></>}
     </div>
   </main>;
 }

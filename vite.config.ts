@@ -1,3 +1,4 @@
+import { readerIndex } from './scripts/reader-index.ts';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
@@ -38,28 +39,58 @@ function securityPolicy(mode: string): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  base: './',
-  plugins: [react(), tailwindcss(), mode === 'production' && securityPolicy(mode), mode === 'offline' && {
+function offlinePreview(): Plugin {
+  return {
     name: 'offline-preview',
     // file:// でも読み込めるように JS をインライン化する。画像の基準パスは元の JS の位置に保つ。
-    transformIndexHtml: {
+    // preload の置換が終わった最終成果物を使う。
+    generateBundle: {
       order: 'post',
-      handler(html, ctx) {
-        const entry = Object.values(ctx.bundle ?? {}).find(chunk => chunk.type === 'chunk' && chunk.isEntry);
+      handler(_, bundle) {
+        const html = bundle['index.html'];
+        if (html?.type !== 'asset' || typeof html.source !== 'string') throw new Error('Preview HTML missing');
+        const entry = Object.values(bundle).find(chunk => chunk.type === 'chunk' && chunk.isEntry);
         if (!entry || entry.type !== 'chunk') throw new Error('Preview script missing');
         const code = entry.code.replaceAll('import.meta.url', `new URL('./${entry.fileName}', document.baseURI).href`)
           .replace(/<\/script/gi, '<\\/script');
-        return html.replace(/<script type="module"[^>]*src="[^"]+"><\/script>/, () => `<script type="module">${code}</script>`)
+        html.source = html.source.replace(/<script type="module"[^>]*src="[^"]+"><\/script>/, () => `<script type="module">${code}</script>`)
           .replace('<link rel="stylesheet" crossorigin href=', '<link rel="stylesheet" href=')
           .replace(/<link [^>]*href="https:\/\/fonts\.[^>]*>/g, '');
+        if (!html.source.includes('<script type="module">') || html.source.includes('__VITE_PRELOAD__')) {
+          throw new Error('Incomplete offline bundle');
+        }
+        // インライン化した JS は別ファイルとして配布しない。
+        delete bundle[entry.fileName];
       },
     },
-  }],
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  base: './',
+  plugins: [
+    react(),
+    tailwindcss(),
+    mode === 'production' && readerIndex(),
+    mode === 'production' && securityPolicy(mode),
+    mode === 'offline' && offlinePreview(),
+  ],
   build: mode === 'offline' ? {
     outDir: 'build/reader',
     rolldownOptions: { output: { codeSplitting: false } },
-  } : {},
+  } : {
+    // 毎日同期する履歴と、変更頻度の低い記事・作品を別々にキャッシュする。
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'play-history', test: /\/content\/generated\/play-history\.json$/ },
+            { name: 'editorial', test: /\/content\/(analysis|ideas|works|interests)\// },
+          ],
+        },
+      },
+    },
+  },
   define: mode === 'offline' ? {
     'import.meta.env.VITE_TURNSTILE_SITE_KEY': '""',
     'import.meta.env.VITE_SUPABASE_URL': '""',

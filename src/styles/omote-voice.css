@@ -1,0 +1,55 @@
+/*
+ * 本文を読んでいるあいだに飛び出してくる、うさぎの台詞（RabbitVoice）。2 階層目（z-42）の上にも出す。
+ */
+.omote-voice {
+  position: fixed;
+  left: 50%;
+  bottom: 5.5rem;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  max-width: min(36rem, calc(100vw - 2.5rem));
+  padding: 1rem 1.4rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--c-ink);
+  background: var(--c-surface);
+  border: 1px solid var(--c-rule);
+  border-left: 3px solid var(--c-accent);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.22);
+  transform: translateX(-50%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.omote-voice[data-open='true'] {
+  visibility: visible;
+  animation: omote-voice-in 0.42s steps(1);
+}
+.omote-voice[data-open='false'] {
+  animation: omote-voice-out 0.38s steps(1);
+}
+/* 細い裂け目から、左右にずれながら現れる */
+@keyframes omote-voice-in {
+  0% { clip-path: inset(48% 0 48% 0); transform: translateX(calc(-50% - 46px)); }
+  18% { clip-path: inset(30% 0 44% 0); transform: translateX(calc(-50% + 30px)); }
+  36% { clip-path: inset(0 0 58% 0); transform: translateX(calc(-50% - 16px)); filter: invert(1); }
+  50% { clip-path: inset(-60px); transform: translateX(calc(-50% + 9px)); filter: none; }
+  70% { clip-path: inset(-60px); transform: translateX(calc(-50% - 4px)); }
+  86%, 100% { clip-path: inset(-60px); transform: translateX(-50%); }
+}
+/* 信号が切れるように、途切れて消える */
+@keyframes omote-voice-out {
+  0% { visibility: visible; transform: translateX(calc(-50% + 7px)); }
+  22% { visibility: visible; clip-path: inset(0 0 40% 0); transform: translateX(calc(-50% - 22px)); }
+  44% { visibility: hidden; }
+  56% { visibility: visible; clip-path: inset(42% 0 34% 0); transform: translateX(calc(-50% + 38px)); filter: invert(1); }
+  76% { visibility: visible; clip-path: inset(49% 0 49% 0); transform: translateX(-50%); }
+  90%, 100% { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-voice.omote-voice {
+    animation: none;
+  }
+}

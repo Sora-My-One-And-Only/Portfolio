@@ -1,0 +1,103 @@
+/*
+ * 表版の 2 階層目：いつもの文章と、もうひとつの文章の入れ替わり（きっかけは hooks/useOtherSide.ts）。
+ * 2 つの文章を同じ場所に重ね、data-side で片方だけを見せる。
+ */
+.omote-say {
+  display: inline-grid;
+  max-width: 100%;
+}
+.omote-say > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.omote-say > [aria-hidden],
+[data-side='other'] .omote-say > :not([aria-hidden]) {
+  /* visibility で隠すと、いつもの文章が読み上げからも消えるため、透明にするだけにする */
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+[data-side='other'] .omote-say > [aria-hidden] {
+  opacity: 1;
+  text-shadow: -1px 0 color-mix(in srgb, var(--glitch-red) 55%, transparent), 1px 0 color-mix(in srgb, var(--glitch-cyan) 40%, transparent);
+}
+/* 「A.」などの印と並ぶところは、長い文章が次の行へ落ちないように横に並べる */
+.omote-sides :is(p, dt, div):has(> .omote-say) {
+  display: flex;
+  align-items: baseline;
+}
+/* 「── 」と見出しの間の空きは、横に並べると消えるので補う */
+.omote-sides div:has(> .omote-say) {
+  gap: 0.6em;
+}
+/* もうひとつの文章のときだけ見える行（尋ね人の「いなくなった日」など）。場所は空けておく */
+[data-side='own'] .omote-only-other {
+  visibility: hidden;
+}
+/* 図版は、もうひとつの文章の間だけ、色が抜けて暗く沈む。企画書のページは読めるように残す */
+[data-side='other'] :is(.omote-fades, [data-body] img) {
+  filter: grayscale(1) contrast(1.35) brightness(0.7);
+}
+
+/* ---- 入れ替わる瞬間：文字が上下で裂けて、左右へずれる ---- */
+[data-tearing] .omote-say > * {
+  animation: omote-say-tear 0.76s steps(1);
+}
+[data-tearing] .omote-say > [aria-hidden] {
+  animation-name: omote-say-tear-back;
+}
+@keyframes omote-say-tear {
+  0% { clip-path: inset(0 0 58% 0); transform: translateX(-9px); }
+  12% { clip-path: inset(34% 0 0 0); transform: translateX(14px); }
+  24% { clip-path: inset(0 0 26% 0); transform: translateX(-5px) skewX(-9deg); }
+  36% { clip-path: inset(62% 0 0 0); transform: translateX(22px); }
+  45% { clip-path: inset(0 0 40% 0); transform: translateX(-12px); }
+  60% { clip-path: inset(18% 0 0 0); transform: translateX(6px) skewX(6deg); }
+  78% { clip-path: none; transform: translateX(-3px); }
+  88%, 100% { clip-path: none; transform: none; }
+}
+@keyframes omote-say-tear-back {
+  0% { clip-path: inset(60% 0 0 0); transform: translateX(16px); }
+  12% { clip-path: inset(0 0 70% 0); transform: translateX(-20px); }
+  24% { clip-path: inset(74% 0 0 0); transform: translateX(11px); }
+  36% { clip-path: inset(0 0 38% 0); transform: translateX(-8px) skewX(8deg); }
+  45% { clip-path: inset(40% 0 0 0); transform: translateX(18px); }
+  60% { clip-path: inset(0 0 14% 0); transform: translateX(-7px); }
+  78% { clip-path: none; transform: translateX(4px); }
+  88%, 100% { clip-path: none; transform: none; }
+}
+
+/* 画面を横切る、色のずれた帯。ふだんは描かない */
+.omote-sides-tear {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+[data-tearing] > .omote-sides-tear {
+  display: block;
+}
+.omote-sides-tear > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  backdrop-filter: invert(1) hue-rotate(160deg);
+  animation: omote-sides-band 0.76s steps(1);
+}
+.omote-sides-tear > i:nth-child(1) { top: 14%; height: 5px; }
+.omote-sides-tear > i:nth-child(2) { top: 37%; height: 34px; animation-delay: 0.09s; }
+.omote-sides-tear > i:nth-child(3) { top: 61%; height: 12px; animation-delay: 0.2s; }
+.omote-sides-tear > i:nth-child(4) { top: 83%; height: 3px; animation-delay: 0.05s; }
+@keyframes omote-sides-band {
+  0% { opacity: 1; transform: translateY(0); }
+  14% { opacity: 0; }
+  28% { opacity: 1; transform: translateY(-46px) scaleY(0.5); }
+  40% { opacity: 1; transform: translateY(70px) scaleY(1.6); }
+  52%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tearing] .omote-say > *,
+  .omote-sides-tear > i { animation: none; }
+}

@@ -1,7 +1,8 @@
 import type { FC } from 'react';
 import { Trophy } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
-import { PROFILE_COPY, TROPHY_RANK_LABEL, type PlatformInfo, type PlayRecord } from '../../content/profile';
+import { PROFILE_COPY } from '../../content/profile';
+import { TROPHY_RANK_LABEL, type PlatformInfo, type PlayRecord } from '../../content/profile/playlog';
 import { assetUrl } from '../../lib/asset-url';
 import { GLOW, GlowFrame } from './GlowFrame';
 import { PS_SHEEN, PS_SHEEN_DELAY, RANKS, TrophyIcon } from './TrophyIcon';
@@ -13,9 +14,9 @@ const isCompleted = (r: PlayRecord) =>
   !!r.achievements && r.achievements.total > 0 && r.achievements.unlocked >= r.achievements.total;
 
 export const HoursBar: FC<{ hours: number; max: number }> = ({ hours, max }) => (
-  <div className="w-full h-[3px] bg-[var(--c-rule)] dark:bg-[var(--c-rule)] overflow-hidden">
+  <div className="w-full h-[3px] bg-[var(--c-rule)] overflow-hidden">
     <div
-      className="h-full bg-[var(--c-accent)] dark:bg-[var(--c-accent)]"
+      className="h-full bg-[var(--c-accent)]"
       style={{ width: `${max > 0 ? Math.round((hours / max) * 100) : 0}%` }}
     />
   </div>
@@ -36,11 +37,11 @@ export const GameAchievements: FC<{ record: PlayRecord; platform: PlatformInfo; 
       {a && (
         <div className="space-y-1">
           <div className="flex items-baseline justify-between gap-3 text-xs font-mono">
-            <span className="inline-flex items-center gap-1.5 text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)]">
+            <span className="inline-flex items-center gap-1.5 text-[var(--c-ink-2)]">
               <Trophy className="w-3.5 h-3.5" />
               {platform.achievementLabel[locale]}
               {isCompleted(record) && (
-                <span className="ml-1 px-1.5 py-px text-[10px] bg-[var(--c-accent)] dark:bg-[var(--c-accent)] text-white">
+                <span className="ml-1 px-1.5 py-px text-[10px] bg-[var(--c-accent)] text-white">
                   {t.completed}
                 </span>
               )}
@@ -64,7 +65,7 @@ export const GameAchievements: FC<{ record: PlayRecord; platform: PlatformInfo; 
                   src={assetUrl(a.icon)}
                   alt={a.name}
                   loading="lazy"
-                  className="block w-full h-full object-cover outline outline-1 outline-[var(--c-ink)]/10 dark:outline-[var(--c-ink)]/10"
+                  className="block w-full h-full object-cover outline outline-1 outline-[var(--c-ink)]/10"
                 />
               </GlowFrame>
             </li>

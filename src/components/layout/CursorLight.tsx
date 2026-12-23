@@ -1,4 +1,5 @@
 import { useEffect, type FC } from 'react';
+import { ARROW_PATH } from '../../lib/cursor-shape';
 
 /** 指したときに光らせる対象 */
 const INTERACTIVE = 'a, button, [role="button"], [role="tab"], [role="radio"], [role="switch"], summary, label, select';
@@ -10,9 +11,6 @@ const LEAVE_MS = 220;
 const SPARK_MS = 600;
 /** 配色が切り替わる時間（tokens.css の色の移り変わり）。移り終わった色でカーソルを描き直す */
 const THEME_SETTLE_MS = 900;
-
-/** 先端が (1,1) に来る、角を落とした矢印 */
-const ARROW_PATH = 'M1 1 L1 17 L5.5 13 L8.5 20 L11.5 18.6 L8.6 12 L15 12 Z';
 
 /** 配色の色で塗った矢印を、CSS の cursor に渡せる url(...) にする */
 function arrowCursor(fill: string, stroke: string): string {

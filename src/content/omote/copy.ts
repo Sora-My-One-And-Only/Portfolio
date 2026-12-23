@@ -1,0 +1,100 @@
+import type { Locale } from '../interface-copy';
+
+/** 表版の画面の文言（うさぎの台詞は rabbit.ts） */
+export interface OmoteCopy {
+  siteTitle: (name: string) => string;
+  sound: string;
+  giveUp: string;
+  inputLabel: string;
+  submit: string;
+  skip: string;
+  /** 作品のカードを開くボタン */
+  openWork: string;
+  /** 企画書を読める作品の目印 */
+  proposal: string;
+  /** 話が終わって、本文へ進めるようになったとき */
+  scrollDown: string;
+  goInput: string;
+  /** 明かりがある間の、鍵のかかった項目の札 */
+  locked: string;
+  /** 最後の問いかけ */
+  askReal: string;
+  real: string;
+  notReal: string;
+  askKnow: string;
+  answerAgain: string;
+  wantToKnow: string;
+  noThanks: string;
+  /** 割れて暗くなったあとの、鍵のかかった項目の札 */
+  sealed: string;
+  sealedNote: string;
+}
+
+export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
+  ja: {
+    siteTitle: (name) => `${name}のホームページ`,
+    sound: '音',
+    giveUp: '探すのをやめて、最初からにする',
+    inputLabel: 'うさぎの名前（4 文字）',
+    submit: '名前を呼ぶ',
+    skip: '話をとばす',
+    openWork: '中を見てみる',
+    proposal: '企画書は残っています',
+    scrollDown: '下へスクロールできます',
+    goInput: 'うさぎのところへ戻る',
+    locked: '非公開',
+    askReal: 'あなたが見たものは、ほんとうに真実ですか？',
+    real: '真実',
+    notReal: '真実ではない',
+    askKnow: 'ほんとうのわたしを、知りたいですか？',
+    answerAgain: 'もう一度答える',
+    wantToKnow: '知りたい',
+    noThanks: '知りたくない',
+    sealed: '閲覧禁止',
+    sealedNote: '名前が戻るまで開示できません。',
+  },
+  zh: {
+    siteTitle: (name) => `${name}的个人主页`,
+    sound: '声音',
+    giveUp: '不找了，从头再来',
+    inputLabel: '兔子的名字（4 个字母）',
+    submit: '呼唤名字',
+    skip: '跳过对话',
+    openWork: '进去看看',
+    proposal: '企划书还在',
+    scrollDown: '可以向下翻了',
+    goInput: '回到兔子那里',
+    locked: '未公开',
+    askReal: '你看到的，真的是真实的吗？',
+    real: '真实',
+    notReal: '不真实',
+    askKnow: '你想了解真实的我吗？',
+    answerAgain: '重新回答',
+    wantToKnow: '想',
+    noThanks: '不想',
+    sealed: '禁止查阅',
+    sealedNote: '名字恢复之前不予公开。',
+  },
+  en: {
+    siteTitle: (name) => `${name}'s Home Page`,
+    sound: 'Sound',
+    giveUp: 'Stop looking and start over',
+    inputLabel: "The rabbit's name (4 letters)",
+    submit: 'Say the name',
+    skip: 'Skip',
+    openWork: 'Look inside',
+    proposal: 'Proposal remains',
+    scrollDown: 'You can scroll down now',
+    goInput: 'Go back to the rabbit',
+    locked: 'Not public',
+    askReal: 'Is what you saw really the truth?',
+    real: 'It is',
+    notReal: 'It is not',
+    askKnow: 'Do you want to know the real me?',
+    answerAgain: 'Answer again',
+    wantToKnow: 'I do',
+    noThanks: "I don't",
+    sealed: 'FORBIDDEN',
+    sealedNote: 'Withheld until the name returns.',
+  },
+};

@@ -38,11 +38,11 @@ export const AnalysisListRow: FC<{
       onClick={() => onSelect(g.id)}
       className="group w-full text-left py-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6 hover:bg-white/60 dark:hover:bg-[var(--c-surface)] px-4 -mx-4 transition-colors cursor-pointer"
     >
-      <div className="hidden md:block w-7 shrink-0 text-xs font-mono text-[var(--c-accent)] dark:text-[var(--c-accent)]">
+      <div className="hidden md:block w-7 shrink-0 text-xs font-mono text-[var(--c-accent)]">
         {num}
       </div>
 
-      <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 overflow-hidden border border-[var(--c-rule)] dark:border-[var(--c-rule)] bg-black/15">
+      <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 overflow-hidden border border-[var(--c-rule)] bg-black/15">
         <img
           src={assetUrl(g.cover)}
           alt={g.game[locale]}
@@ -56,10 +56,10 @@ export const AnalysisListRow: FC<{
           <span className="md:hidden text-[var(--c-accent)]">{num}</span>
           <span className="truncate">{g.game[locale]}</span>
         </div>
-        <Heading className="mt-1.5 font-editorial text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] dark:group-hover:text-[var(--c-accent)] transition-colors">
+        <Heading className="mt-1.5 font-editorial text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] transition-colors">
           {g.title[locale]}
         </Heading>
-        <p className="mt-2 text-sm text-[var(--c-ink-2)] dark:text-[var(--c-ink-2)] leading-relaxed line-clamp-2">
+        <p className="mt-2 text-sm text-[var(--c-ink-2)] leading-relaxed line-clamp-3">
           {g.summary[locale]}
         </p>
       </div>

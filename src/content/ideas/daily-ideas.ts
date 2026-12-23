@@ -1,4 +1,4 @@
-import type { DailyIdea } from '../idea-book';
+import type { DailyIdea } from './types';
 
 /*
  * 学校のアイデア bot（Slack）に毎日投稿したゲームのアイデア。

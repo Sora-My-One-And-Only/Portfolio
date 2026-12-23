@@ -1,6 +1,5 @@
-import type { Locale } from '../interface-copy';
-
-export type LocalizedText = Record<Locale, string>;
+import type { LocalizedText } from '../interface-copy';
+export type { LocalizedText } from '../interface-copy';
 
 export type AnalysisBlock =
   | { type: 'heading'; text: LocalizedText }

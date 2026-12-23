@@ -1,0 +1,87 @@
+/*
+ * 自己紹介の 2 階層目の背景を漂う、目のような赤い輪（components/omote/sheets/DriftingLetters.tsx）。明かりが割れて暗くなると現れる。
+ */
+.omote-drift {
+  display: none;
+}
+/* 高さ 0 のまま上に張り付かせ、ページをどこまで送っても、画面いっぱいに漂っているようにする */
+html.dark .omote-drift {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.omote-drift-room {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+/* 横の動きは外側、縦の動きは内側に分けて、周期をずらす */
+.omote-drift-x {
+  /* スマホの幅では、画面をふさがないように縮める */
+  --size: calc(var(--rem) * min(1rem, 2.6vw));
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  opacity: var(--glow);
+  animation: omote-drift-x var(--tx) ease-in-out var(--start) infinite alternate;
+}
+.omote-drift-y,
+.omote-drift-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.omote-drift-y {
+  animation: omote-drift-y var(--ty) ease-in-out var(--start) infinite alternate;
+}
+.omote-drift-ring {
+  position: relative;
+  animation: omote-drift-blink var(--blink) linear var(--start) infinite;
+}
+/* 赤い円に、背景と同じ色の穴を重ねて輪にする。
+   ぼかしは円と穴のそれぞれに掛ける。まとめて掛けると、穴が動くたびにぼかし直して重くなる */
+.omote-drift-ring::before,
+.omote-drift-ring i {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--blur));
+}
+.omote-drift-ring::before {
+  inset: 0;
+  background: var(--glitch-red);
+  box-shadow: 0 0 calc(var(--size) * 0.12) color-mix(in srgb, var(--glitch-red) 45%, transparent);
+}
+/* 穴を、見ているほうへ寄せる。輪が切れない所までにとどめる */
+.omote-drift-ring i {
+  inset: 15%;
+  background: var(--c-bg);
+  transform: translate(calc(var(--gaze-x, 0) * var(--size) * 0.08), calc(var(--gaze-y, 0) * var(--size) * 0.08));
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes omote-drift-x {
+  to { transform: translateX(var(--dx)); }
+}
+@keyframes omote-drift-y {
+  to { transform: translateY(var(--dy)); }
+}
+/* まばたき。閉じるほうを速く、開くほうをわずかに遅くする */
+@keyframes omote-drift-blink {
+  0%, 96% { transform: none; }
+  97.2%, 97.6% { transform: scaleY(0.04); }
+  100% { transform: none; }
+}
+/* 動きを減らす設定では、その場に浮かべておく */
+@media (prefers-reduced-motion: reduce) {
+  .omote-drift-x,
+  .omote-drift-y,
+  .omote-drift-ring {
+    animation: none;
+  }
+}

@@ -1,0 +1,219 @@
+/*
+ * 表版の 2 階層目へ出入りするときの故障。
+ * 入るとき（1.5 秒）：画面が裂ける → 真っ暗 → うさぎが寄ってくる → まぶたが開き、次のページもしばらく乱れている。
+ * 戻るとき（0.8 秒）：画面が裂けて一瞬暗くなり、黒い帯がはがれるように元のページが現れる。
+ * 点滅で気分が悪くならないよう、色が反転するのは細い帯だけにし、画面全体は光らせない。
+ */
+.omote-dread {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  /* 終わったあとは描かない */
+  animation: omote-gone 1.5s steps(1) forwards, omote-censor 0.42s steps(1);
+}
+.omote-dread[data-way='out'] {
+  animation: omote-gone 0.8s steps(1) forwards, omote-uncensor 0.8s steps(1);
+}
+@keyframes omote-gone {
+  to { visibility: hidden; }
+}
+/* ページそのものが、黒塗りの帯に端から覆われていく */
+@keyframes omote-censor {
+  0%, 30% { background: none; }
+  20% { background: linear-gradient(transparent 22%, #050506 22% 31%, transparent 31%); }
+  44% { background: linear-gradient(transparent 22%, #050506 22% 31%, transparent 31% 58%, #050506 58% 74%, transparent 74%); }
+  62% { background: linear-gradient(#050506 7%, transparent 7% 18%, #050506 18% 36%, transparent 36% 52%, #050506 52% 77%, transparent 77% 90%, #050506 90%); }
+  82% { background: linear-gradient(#050506 15%, transparent 15% 17%, #050506 17% 42%, transparent 42% 47%, #050506 47% 83%, transparent 83% 86%, #050506 86%); }
+}
+/* 34〜58% の真っ暗なあいだに、下で 2 階層目を外す（useOmoteSheet の LEAVE_MS と合わせる） */
+@keyframes omote-uncensor {
+  0%, 94% { background: none; }
+  12% { background: linear-gradient(transparent 41%, #050506 41% 52%, transparent 52%); }
+  23% { background: linear-gradient(#050506 12%, transparent 12% 33%, #050506 33% 61%, transparent 61% 79%, #050506 79%); }
+  34% { background: #050506; }
+  58% { background: linear-gradient(#050506 24%, transparent 24% 31%, #050506 31% 68%, transparent 68% 73%, #050506 73%); }
+  68% { background: linear-gradient(transparent 9%, #050506 9% 27%, transparent 27% 56%, #050506 56% 71%, transparent 71%); }
+  78% { background: linear-gradient(transparent 63%, #050506 63% 70%, transparent 70%); }
+  86% { background: linear-gradient(transparent 30%, #050506 30% 33%, transparent 33%); }
+}
+
+/* ---- まぶた（入るときだけ） ---- */
+.omote-dread[data-way='in']::before,
+.omote-dread[data-way='in']::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 49.5%;
+  background: #050506;
+  transform-origin: top;
+  animation: omote-lid 1.5s both;
+}
+.omote-dread[data-way='in']::after {
+  inset: 49.5% 0 0;
+  transform-origin: bottom;
+}
+@keyframes omote-lid {
+  0%, 27% { opacity: 0; animation-timing-function: steps(1); }
+  28%, 70% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+  /* 細く開いて、少しためらってから開ききる */
+  77% { transform: scaleY(0.94); animation-timing-function: ease-in; }
+  90%, 100% { transform: scaleY(0); }
+}
+
+/* ---- 裂け目：下に見えている画面の色を、細い帯の中だけ壊す ---- */
+.omote-dread-tear {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  backdrop-filter: invert(1) hue-rotate(150deg) saturate(2.5);
+  animation: omote-tear-a 0.4s steps(1) infinite, omote-burst 1.5s steps(1) both;
+}
+.omote-dread-tear:nth-child(2) {
+  backdrop-filter: hue-rotate(110deg) saturate(7) contrast(1.8);
+  animation: omote-tear-b 0.33s steps(1) infinite, omote-burst 1.5s steps(1) both;
+}
+.omote-dread-tear:nth-child(3) {
+  backdrop-filter: blur(9px) brightness(0.55) saturate(4);
+  animation: omote-tear-c 0.46s steps(1) infinite, omote-burst 1.5s steps(1) both;
+}
+.omote-dread[data-way='out'] :is(.omote-dread-tear, .omote-dread-bits, .omote-dread-noise) {
+  animation-duration: 0.37s, 0.8s;
+  animation-name: omote-tear-a, omote-burst-out;
+}
+.omote-dread[data-way='out'] .omote-dread-tear:nth-child(2) { animation-name: omote-tear-b, omote-burst-out; }
+.omote-dread[data-way='out'] .omote-dread-tear:nth-child(3) { animation-name: omote-tear-c, omote-burst-out; }
+.omote-dread[data-way='out'] .omote-dread-bits { animation-name: omote-bits, omote-burst-out; }
+.omote-dread[data-way='out'] .omote-dread-noise { animation-name: omote-static, omote-burst-out; }
+@keyframes omote-tear-a {
+  0% { top: 14%; height: 6%; left: 0; }
+  20% { top: 63%; height: 3%; left: 22%; }
+  40% { top: 37%; height: 8%; left: 0; }
+  60% { top: 81%; height: 5%; left: -10%; }
+  80% { top: 6%; height: 2%; left: 45%; }
+}
+@keyframes omote-tear-b {
+  0% { top: 48%; height: 9%; }
+  25% { top: 22%; height: 4%; }
+  50% { top: 71%; height: 7%; }
+  75% { top: 90%; height: 5%; }
+}
+@keyframes omote-tear-c {
+  0% { top: 29%; height: 7%; }
+  33% { top: 86%; height: 9%; }
+  66% { top: 55%; height: 4%; }
+}
+/* 裂け目が見える時間：覆われるまで、うさぎが近づく一瞬、次のページが現れてから */
+@keyframes omote-burst {
+  0%, 74%, 87%, 95% { opacity: 1; }
+  28%, 46%, 84%, 92%, 100% { opacity: 0; }
+  41% { opacity: 0.55; }
+}
+@keyframes omote-burst-out {
+  0%, 58%, 88% { opacity: 1; }
+  36%, 82%, 96%, 100% { opacity: 0; }
+}
+
+/* ---- 赤と青緑の、送りそこねた断片 ---- */
+.omote-dread-bits {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  mix-blend-mode: difference;
+  background:
+    linear-gradient(#FF2B3D 0 0) no-repeat,
+    linear-gradient(#29D3E0 0 0) no-repeat,
+    linear-gradient(#FF2B3D 0 0) no-repeat,
+    linear-gradient(#29D3E0 0 0) no-repeat;
+  background-size: 34% 1.4%, 21% 2.6%, 9% 5%, 52% 0.5%;
+  animation: omote-bits 0.36s steps(1) infinite, omote-burst 1.5s steps(1) both;
+}
+@keyframes omote-bits {
+  0% { background-position: 8% 17%, 72% 44%, 91% 66%, 30% 83%; }
+  17% { background-position: 64% 71%, 11% 29%, 38% 12%, 88% 52%; }
+  34% { background-position: 27% 39%, 95% 88%, 4% 57%, 52% 6%; }
+  51% { background-position: 83% 24%, 33% 61%, 69% 90%, 0% 47%; }
+  68% { background-position: 45% 93%, 58% 8%, 18% 34%, 76% 73%; }
+  85% { background-position: 0% 55%, 86% 19%, 49% 78%, 14% 32%; }
+}
+.omote-dread-noise {
+  position: absolute;
+  inset: -20%;
+  z-index: 3;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .8 0 0 0 2.4 -1.25'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: omote-static 0.24s steps(1) infinite, omote-burst 1.5s steps(1) both;
+}
+
+/* ---- 裂けるあいだ、ページそのものも横へずれる ---- */
+.omote:has(.omote-dread[data-way='in']) > main {
+  animation: omote-jolt 0.42s steps(1);
+}
+.omote:has(.omote-dread[data-way='out']) > main {
+  animation: omote-settle 0.8s steps(1);
+}
+.omote:has(.omote-dread[data-way='out']) .omote-sheet {
+  animation: omote-jolt 0.42s steps(1);
+}
+@keyframes omote-jolt {
+  0% { transform: translateX(-10px); }
+  16% { transform: translateX(24px); }
+  32% { transform: translateX(-6px); }
+  48% { transform: translateX(-34px); }
+  64% { transform: translateX(14px); }
+  82% { transform: translateX(-52px); }
+}
+@keyframes omote-settle {
+  0%, 95% { transform: none; }
+  58% { transform: translateX(38px); }
+  68% { transform: translateX(-22px); }
+  78% { transform: translateX(9px); }
+  87% { transform: translateX(-4px); }
+}
+
+/* ---- 暗闇のうさぎ ---- */
+.omote-dread-face {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 15rem;
+  height: 15rem;
+  margin: -7.5rem;
+  color: #CFCDC6;
+  animation: omote-near 1.5s both, omote-split 0.31s steps(1) infinite;
+}
+/* 目の縫い目だけが、奥から赤く透ける */
+.omote-dread-face i {
+  position: absolute;
+  inset: 43% 35% 42%;
+  /* 角が頭の外へはみ出さないように丸める */
+  border-radius: 999px;
+  background: #FF2B3D;
+}
+@keyframes omote-near {
+  0%, 31% { opacity: 0; transform: scale(0.42); animation-timing-function: steps(1); }
+  32% { opacity: 0.3; transform: scale(0.42); animation-timing-function: linear; }
+  43% { opacity: 0.55; transform: scale(0.47); animation-timing-function: steps(1); }
+  45% { opacity: 0.9; transform: translateX(-14px) scale(1) skewX(-6deg); animation-timing-function: steps(1); }
+  48% { opacity: 0.2; transform: translateX(60px) scale(1.3) skewX(18deg); animation-timing-function: steps(1); }
+  51% { opacity: 1; transform: translateY(6%) scale(2.6); animation-timing-function: linear; }
+  69% { opacity: 1; transform: translateY(6%) scale(3.3); animation-timing-function: steps(1); }
+  70%, 100% { opacity: 0; transform: scale(3.3); }
+}
+/* 顔も、ときどき横に裂けて色がずれる */
+@keyframes omote-split {
+  0%, 60% { clip-path: none; filter: drop-shadow(-3px 0 0 rgb(255 43 61 / 0.7)) drop-shadow(3px 0 0 rgb(41 211 224 / 0.45)); }
+  30% { clip-path: polygon(-20% -20%, 120% -20%, 120% 38%, -20% 38%, -20% 47%, 120% 47%, 120% 120%, -20% 120%); filter: drop-shadow(-11px 0 0 rgb(255 43 61 / 0.8)) drop-shadow(9px 0 0 rgb(41 211 224 / 0.6)); }
+  80% { clip-path: polygon(-20% -20%, 120% -20%, 120% 58%, -20% 58%, -20% 71%, 120% 71%, 120% 120%, -20% 120%); filter: drop-shadow(8px 0 0 rgb(255 43 61 / 0.8)) drop-shadow(-12px 0 0 rgb(41 211 224 / 0.6)); }
+}
+
+/* 動きを減らす設定では、故障させずにふつうに切り替える */
+@media (prefers-reduced-motion: reduce) {
+  .omote-dread {
+    display: none;
+  }
+  .omote:has(.omote-dread) :is(main, .omote-sheet) {
+    animation: none;
+  }
+}

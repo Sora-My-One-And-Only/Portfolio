@@ -1,0 +1,29 @@
+import { createBag } from '../shuffle';
+import { playSample } from './samples';
+import { somewhere } from './space';
+
+/** ボタンを押したときに、ときどき混ざる笑い声 */
+export const LAUGHS = ['ghost-girl-01', 'ghost-girl-02', 'ghost-girl-03'] as const;
+/** 低い音の奥で、くり返し聞こえる声 */
+export const DISTANT_VOICE = 'ghost-girl-06';
+
+const nextLaugh = createBag(LAUGHS);
+
+/** 斜め後ろで笑う。振り向きたくなるように、正面には置かない */
+export function laugh(ctx: BaseAudioContext, out: AudioNode) {
+  const angle = somewhere(80, 160);
+  void playSample(ctx, out, nextLaugh(), {
+    level: 0.36, angle,
+    // 笑いながら、耳の後ろへ回り込む。
+    move: (place, _, end) => place.moveTo(angle * 1.15, end),
+  });
+}
+
+/** 離れた所を、ゆっくり歩きながら声を出している。depth（0〜1）はページのどこまで下りたか */
+export function callFromAfar(ctx: BaseAudioContext, out: AudioNode, depth: number) {
+  const from = somewhere(40, 170);
+  void playSample(ctx, out, DISTANT_VOICE, {
+    level: 0.1 + 0.18 * depth, angle: from,
+    move: (place, _, end) => place.moveTo(from + somewhere(50, 90), end),
+  });
+}

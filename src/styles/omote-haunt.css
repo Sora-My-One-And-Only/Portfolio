@@ -1,0 +1,64 @@
+/*
+ * 表版の鍵のかかった項目に、ときどき起きる変化のうち、言葉がすり替わるもの（きっかけは lib/haunts.ts）。
+ * data-said が付いている間だけ、元の文字を隠して、その言葉を重ねる。
+ */
+.omote-ink,
+.omote-lock {
+  position: relative;
+  display: inline-block;
+}
+.omote-ink[data-said]::after,
+.omote-lock[data-said]::after {
+  content: attr(data-said);
+  position: absolute;
+  white-space: nowrap;
+  color: var(--c-accent);
+}
+
+/* 黒塗りは、まぶたのように開いて閉じる */
+.omote-ink[data-said]::after {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: omote-under 2.2s linear both;
+}
+.omote-ink[data-said] > * {
+  animation: omote-haunt-lid 2.2s linear both;
+}
+@keyframes omote-haunt-lid {
+  0%, 5% { clip-path: inset(0); }
+  11%, 15% { clip-path: inset(0 0 38% 0); }
+  17%, 24% { clip-path: inset(0 0 4% 0); }
+  36%, 86% { clip-path: inset(0 0 100% 0); }
+  92%, 100% { clip-path: inset(0); }
+}
+@keyframes omote-under {
+  0%, 24% { clip-path: inset(100% 0 0 0); }
+  36%, 58% { clip-path: inset(0); transform: none; }
+  60% { transform: translateX(-3px) skewX(-14deg); }
+  63%, 86% { clip-path: inset(0); transform: none; }
+  92%, 100% { clip-path: inset(100% 0 0 0); }
+}
+
+/* 札は、信号が乱れたように入れ替わる */
+.omote-lock[data-said] > * {
+  visibility: hidden;
+}
+.omote-lock[data-said]::after {
+  left: 0;
+  top: 0;
+  animation: omote-relabel 2.8s steps(1) both;
+}
+/* 行の右端の札は、長くなった分を左へ伸ばす */
+.omote-row .omote-lock[data-said]::after {
+  left: auto;
+  right: 0;
+}
+@keyframes omote-relabel {
+  0% { transform: translateX(5px) skewX(-24deg); text-shadow: -3px 0 var(--glitch-red), 3px 0 var(--glitch-cyan); }
+  3% { transform: translateX(-4px); clip-path: inset(0 0 45% 0); }
+  6%, 48% { transform: none; clip-path: none; text-shadow: none; }
+  50% { transform: translateX(-3px) skewX(18deg); text-shadow: 2px 0 var(--glitch-red), -2px 0 var(--glitch-cyan); }
+  53%, 94% { transform: none; text-shadow: none; }
+  96%, 100% { transform: translateX(6px) skewX(-20deg); clip-path: inset(40% 0 0 0); }
+}

@@ -1,0 +1,197 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Locale } from '../content/interface-copy';
+import { RABBIT } from '../content/omote/rabbit';
+import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
+import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
+import { ANSWERS, clearMark, isCalm, readAnswer, saveAnswer, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
+import { NOBODY, cleanField, type Visitor, type VisitorField } from '../lib/omote-visitor';
+import type { Absence } from '../lib/visitor-traces';
+import { soundFX } from '../lib/sound';
+import { useTyping } from './useTyping';
+
+/** 台詞が出てからこの時間より早く押したら「読んでいない」と数え、続けて RUSH_LIMIT 回で怒られる */
+const RUSH_MS = 700;
+const RUSH_LIMIT = 4;
+/** 押されないまま、うさぎが催促するまで */
+const WAIT_MS = 12_000;
+
+/** 台本の途中に割り込む、その場の反応 */
+type Interrupt =
+  | { kind: 'reply'; answer: Reply }
+  | { kind: 'pointer'; place: PointerPlace }
+  | { kind: 'told'; field: VisitorField }
+  | { kind: 'wrong'; miss: number }
+  | { kind: 'hasty' | 'waiting' | 'skipped' };
+
+interface TalkOptions {
+  locale: Locale;
+  /** home：ページの上での世間話 / puzzle：最後の問いのあと、名前を探してもらう話 */
+  stage: TalkStage;
+  visits: number;
+  absence?: Absence | null;
+  /** 本文から上へ戻ってきた回数と、そのときの記録（TalkContext を参照） */
+  returned: number;
+  seen?: readonly SeenPoint[];
+  fresh?: Checkpoint | '';
+  freshPoster?: boolean;
+  mark?: Checkpoint | '';
+  /** 最後の問いに答えたか */
+  finished: boolean;
+  solved: boolean;
+  visitor: Visitor;
+  /** 枠の中で別の話をしている間。その間は、催促もマウスへの反応もしない */
+  paused?: boolean;
+  /** 名乗ってもらった（または、別の人だと言われた） */
+  onMeet?: (visitor: Visitor) => void;
+}
+
+const hasMouse = () =>
+  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)').matches);
+
+/** マウスのある場所。台詞の枠の上（画面の中央）では反応しない */
+function placeOf(event: PointerEvent, rabbit: Element | null): PointerPlace | null {
+  const box = rabbit?.getBoundingClientRect();
+  const { clientX: x, clientY: y } = event;
+  if (box && x > box.left && x < box.right && y > box.top && y < box.bottom) return 'rabbit';
+  if (x < window.innerWidth * 0.22) return 'left';
+  if (x > window.innerWidth * 0.78) return 'right';
+  if (y < window.innerHeight * 0.12) return 'top';
+  if (y > window.innerHeight * 0.85) return 'bottom';
+  return null;
+}
+
+/** うさぎとの会話。台本を進めながら、答え・急ぎすぎ・放置・マウスの動きにその場で反応する */
+export function useRabbitTalk(
+  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, solved, visitor, paused = false, onMeet }: TalkOptions,
+  rabbitRef: React.RefObject<HTMLElement | null>,
+) {
+  const lines = TALK[locale];
+  const [hour] = useState(() => new Date().getHours());
+  const [mouse] = useState(hasMouse);
+  const [calm] = useState(() => typeof window !== 'undefined' && isCalm());
+  const [answer, setAnswer] = useState<VisitorAnswer | ''>(readAnswer);
+  // 最後の問いに答えたときや上へ戻ってきたときは、新しい話を最初から始める。
+  const scene = `${stage}:${returned}:${finished}`;
+  const [at, setAt] = useState<{ scene: string; index: number; interrupt: Interrupt | null; introducing: boolean }>(
+    { scene, index: 0, interrupt: null, introducing: !visitor.name });
+  if (at.scene !== scene) setAt({ scene, index: 0, interrupt: null, introducing: !visitor.name });
+  // 「別の人」と答えた人には、前の人の記録を持ち出さずに、初めて会ったときの話をする。
+  const [stranger, setStranger] = useState(false);
+
+  const beats = coverTalk(locale, {
+    stage, hour, visits: stranger ? 1 : visits, absence, returned, seen, fresh, freshPoster,
+    mark: stranger ? '' : mark, finished, answer, visitor, introducing: at.introducing,
+  });
+  const index = Math.min(at.index, beats.length - 1);
+  const beat = beats[index];
+  const last = index === beats.length - 1;
+  const { interrupt } = at;
+
+  function textNow() {
+    if (solved) return visitor.name ? VISITOR_TALK[locale].remembered(visitor.name) : RABBIT[locale].remembered;
+    if (!interrupt) return beat.pointer && !mouse ? beat.pointer.touch : beat.say;
+    switch (interrupt.kind) {
+      case 'reply': return lines.replies[interrupt.answer];
+      case 'told': return toldReply(locale, interrupt.field, visitor);
+      case 'pointer': return lines.pointer[interrupt.place];
+      case 'wrong': return RABBIT[locale].wrong[interrupt.miss % RABBIT[locale].wrong.length];
+      case 'skipped': return lines.skipped[stage];
+      default: return lines[interrupt.kind];
+    }
+  }
+  const text = textNow();
+  const scripted = !solved && !interrupt;
+  const lineKey = `${scene}:${index}:${solved}:${JSON.stringify(interrupt)}`;
+  const typing = useTyping(lineKey, text, scripted ? beat.draft : undefined, calm);
+
+  const asking = scripted && Boolean(beat.ask || beat.field) && typing.done;
+  // 話し終えた（最後の台詞か、最後の問いへの返事か、話をとばしたあと）。
+  const ended = typing.done && !asking && last && (!interrupt || interrupt.kind === 'reply' || interrupt.kind === 'skipped');
+  const inputVisible = stage === 'puzzle' && (solved || ended || interrupt?.kind === 'wrong');
+  const waitsForPress = typing.done && !asking && !ended && !inputVisible;
+
+  const interruptWith = (next: Interrupt | null) => setAt(prev => ({ ...prev, index, interrupt: next }));
+
+  // ---- 急ぎすぎ ----
+  const startedAt = useRef(0);
+  const rush = useRef(0);
+  const scolded = useRef(false);
+  useEffect(() => { startedAt.current = performance.now(); }, [lineKey]);
+
+  function advance() {
+    if (inputVisible || asking || ended) return;
+    rush.current = performance.now() - startedAt.current < RUSH_MS ? rush.current + 1 : 0;
+    if (scripted && !scolded.current && rush.current >= RUSH_LIMIT) {
+      scolded.current = true;
+      interruptWith({ kind: 'hasty' });
+    } else if (!typing.done) typing.finish();
+    // 怒ったあとは、聞いていなかった台詞をもう一度話す。
+    else if (interrupt?.kind === 'hasty') interruptWith(null);
+    else {
+      soundFX.playBlip(480);
+      setAt(prev => ({ ...prev, index: index + 1, interrupt: null }));
+    }
+  }
+
+  // ---- 放置 ----
+  const nudged = useRef(false);
+  useEffect(() => {
+    if (!waitsForPress || paused || nudged.current) return;
+    const timer = window.setTimeout(() => {
+      // ほかの章を読んでいるあいだは催促しない。
+      const box = rabbitRef.current?.getBoundingClientRect();
+      if (!box || box.bottom < 0 || box.top > window.innerHeight) return;
+      nudged.current = true;
+      setAt(prev => ({ ...prev, interrupt: { kind: 'waiting' } }));
+    }, WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [waitsForPress, paused, lineKey, rabbitRef]);
+
+  // ---- マウスの動き ----
+  const watching = mouse && Boolean(beat.pointer) && !solved && !paused && typing.done
+    && (!interrupt || interrupt.kind === 'pointer');
+  const place = interrupt?.kind === 'pointer' ? interrupt.place : null;
+  useEffect(() => {
+    if (!watching) return;
+    const onMove = (event: PointerEvent) => {
+      const next = placeOf(event, rabbitRef.current);
+      if (next && next !== place) setAt(prev => ({ ...prev, interrupt: { kind: 'pointer', place: next } }));
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [watching, place, rabbitRef]);
+
+  return {
+    text, shown: typing.shown, inputVisible, waitsForPress, advance,
+    choices: asking && beat.ask ? beat.ask.map(id => ({ id, label: lines.choices[id] })) : null,
+    field: asking ? beat.field ?? null : null,
+    tell(field: VisitorField, value: string) {
+      soundFX.playSelect();
+      onMeet?.({ ...visitor, [field]: cleanField(field, value) });
+      interruptWith({ kind: 'told', field });
+    },
+    choose(next: Reply) {
+      soundFX.playSelect();
+      if (next === 'notMe') {
+        onMeet?.(NOBODY);
+        saveAnswer('');
+        setAnswer('');
+        clearMark();
+        setStranger(true);
+        setAt({ scene, index: 0, interrupt: { kind: 'reply', answer: next }, introducing: true });
+        return;
+      }
+      const purpose = ANSWERS.find(id => id === next);
+      if (purpose) {
+        saveAnswer(purpose);
+        setAnswer(purpose);
+      }
+      interruptWith({ kind: 'reply', answer: next });
+    },
+    /** 話が終わったか（とばしたときは、返事を書き終えるのを待たない） */
+    over: ended || interrupt?.kind === 'skipped',
+    canSkip: !inputVisible && !last,
+    skip: () => setAt(prev => ({ ...prev, index: beats.length - 1, interrupt: { kind: 'skipped' } })),
+    reject: () => interruptWith({ kind: 'wrong', miss: interrupt?.kind === 'wrong' ? interrupt.miss + 1 : 0 }),
+  };
+}
