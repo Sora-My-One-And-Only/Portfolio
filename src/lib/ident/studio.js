@@ -15,14 +15,18 @@ export function projector(canvas) {
   buffer.width = buffer.height = canvas.width
   const screen = canvas.getContext('2d')
   let project
-  try {
-    project = makeRenderer(buffer)
-  } catch (error) {
+  let drawn = false
+  function flatten(error) {
     console.warn('Sora WebGL unavailable', error)
     buffer = document.createElement('canvas')
     buffer.width = buffer.height = canvas.width
     buffer.getContext('2d')
     project = makeRenderer(buffer)
+  }
+  try {
+    project = makeRenderer(buffer)
+  } catch (error) {
+    flatten(error)
   }
   // Endings can register details to the studio emblem itself. Store both
   // exposures for the duration of this cut only, in either rendering mode.
@@ -51,7 +55,21 @@ export function projector(canvas) {
     ends=undefined
     project(i,time,prev,day)
     screen.drawImage(buffer,0,0)
-  }, { dispose:project.dispose })
+    drawn = true
+  }, {
+    // Whether edition `i` can be drawn at once, without stopping the page to build it.
+    ready: i => project.ready(i),
+    // Keep building the editions on this tape in the background. Call it again and again.
+    prepare(tape) {
+      try {
+        project.prepare(tape)
+      } catch (error) {
+        if (drawn) throw error
+        flatten(error)
+      }
+    },
+    dispose: () => project.dispose(),
+  })
 }
 // Every edition on the cover runs for this long (ms). Each is played evenly slower or
 // faster as a whole: no added hold, no added motion.
@@ -80,7 +98,9 @@ export function playCover(canvas, onChange, fail, night = false) {
   let palette = selected()
   // It opens on the studio logo; everything after that is dealt.
   let reel = [0, ...deal(palette)]
-  let pos = motion.matches ? 1 : 0
+  // With reduced motion the reel never moves on, so it stays on the studio logo:
+  // a dealt one may have no page yet, which would leave the visitor stuck here.
+  let pos = 0
   let previous = 0
   let time = motion.matches ? .7 : 0
   let paused = motion.matches
@@ -88,10 +108,12 @@ export function playCover(canvas, onChange, fail, night = false) {
   let visible = true
   let raf = 0
   let last = 0
+  let opening = 0
+  let opened = false
   let disposed = false
 
   function draw(changed = false) {
-    if (disposed) return
+    if (disposed || !opened) return
     const index = reel[pos]
     try {
       project(index, time, previous, day)
@@ -106,13 +128,39 @@ export function playCover(canvas, onChange, fail, night = false) {
   }
   function advance() {
     previous = reel[pos]
-    if (++pos < reel.length) return
-    reel = deal(palette,previous)
-    pos = 0
+    if (++pos >= reel.length) {
+      reel = deal(palette,previous)
+      pos = 0
+    }
+    // One that is still being built would stop the page: another of this round goes first.
+    if (project.ready(reel[pos])) return
+    const other = reel.findIndex((i,n) => n > pos && project.ready(i) && !same(i,previous))
+    if (other > 0) [reel[pos],reel[other]] = [reel[other],reel[pos]]
+  }
+  function prepare() {
+    try {
+      project.prepare(opened ? reel.slice(pos+1) : reel)
+    } catch (error) {
+      dispose()
+      fail(error)
+    }
+  }
+  // The first exposure waits for its build, with the page free to run meanwhile.
+  function open() {
+    prepare()
+    if (disposed) return
+    if (!project.ready(reel[pos])) {
+      opening = setTimeout(open,60)
+      return
+    }
+    opened = true
+    draw(true)
+    resume()
   }
   function frame(now) {
     if (disposed || !visible || document.hidden || paused || held) return
     raf = requestAnimationFrame(frame)
+    prepare()
     if (last && now-last < 1000/30-1) return
     const delta = last ? Math.min(82, now-last) : 0
     last = now
@@ -124,7 +172,7 @@ export function playCover(canvas, onChange, fail, night = false) {
   function resume() {
     cancelAnimationFrame(raf)
     last = 0
-    if (!disposed && visible && !document.hidden && !paused && !held) raf = requestAnimationFrame(frame)
+    if (opened && !disposed && visible && !document.hidden && !paused && !held) raf = requestAnimationFrame(frame)
   }
   function setMotion() {
     paused = motion.matches
@@ -159,14 +207,14 @@ export function playCover(canvas, onChange, fail, night = false) {
     if (disposed) return
     disposed = true
     cancelAnimationFrame(raf)
+    clearTimeout(opening)
     view.disconnect()
     watcher.disconnect()
     motion.removeEventListener('change',setMotion)
     document.removeEventListener('visibilitychange',resume)
     project.dispose()
   }
-  draw(true)
-  resume()
+  open()
   return {
     dispose,
     // Behind the finale's curtain the reel waits on its first frame.

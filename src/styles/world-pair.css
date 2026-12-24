@@ -1,0 +1,82 @@
+/* It Takes Two の世界：色・書体・部品の形・ファスナーのヘッダーと、専用ページの版面。トップページの章は world-pair-sections.css */
+
+html[data-world="pair"] {
+  --c-bg: #fbf1dc;
+  --c-surface: #fff8ea;
+  --c-inset: #f5e6c8;
+  --c-ink: #3b2219;
+  --c-ink-2: #5c3d2f;
+  --c-ink-3: #765543;
+  --c-rule: #dcbf96;
+  --c-accent: #b02a20;
+  --c-accent-2: #1d6076;
+  --pr-red: #c4352a;
+  --pr-blue: #1f6d88;
+  --pr-gold: #f3b233;
+  /* 縁から少し内側を走る、手縫いの糸 */
+  --pr-stitch: 2px dashed rgb(255 248 230 / 0.9);
+  --font-display: 'Baloo 2', 'Mochiy Pop One', 'M PLUS Rounded 1c', sans-serif;
+  --font-sans: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Baloo 2', 'M PLUS Rounded 1c', sans-serif;
+}
+html[data-world="pair"]:lang(zh) {
+  --font-display: 'Baloo 2', 'ZCOOL KuaiLe', sans-serif;
+  --font-sans: 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Baloo 2', 'Noto Sans SC', sans-serif;
+}
+
+.world-pair { background: var(--c-bg); }
+.world-pair ::selection { background: var(--pr-gold); color: #3b2219; }
+
+/* ---- ボタン：縫い付けたフェルト。指すと、ふくらんで少し傾く ---- */
+.world-pair :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  border-radius: 18px 22px 17px 24px;
+  background: var(--pr-red);
+  outline: var(--pr-stitch);
+  outline-offset: -7px;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -3px 5px rgb(60 10 5 / 0.25), 0 5px 0 #8d2018, 0 10px 16px rgb(70 35 15 / 0.32);
+  transition: transform 360ms cubic-bezier(0.34, 1.7, 0.5, 1), box-shadow 200ms;
+}
+.world-pair .btn-3d-secondary { background: var(--pr-blue); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -3px 5px rgb(5 25 35 / 0.25), 0 5px 0 #144a5d, 0 10px 16px rgb(70 35 15 / 0.32); }
+.world-pair :is(.btn-3d-primary, .btn-3d-secondary):hover { transform: translateY(-3px) rotate(-2deg) scale(1.04); color: #fff; }
+.world-pair :is(.btn-3d-primary, .btn-3d-secondary):active { transform: translateY(4px); box-shadow: inset 0 3px 8px rgb(60 10 5 / 0.35), 0 1px 0 #6d1a13; }
+.world-pair .btn-3d-secondary:hover svg { color: inherit; }
+.world-pair .card-3d-console { border: 0; border-radius: 20px 26px 19px 28px; background: var(--c-surface); outline: 2px dashed #d6a86f; outline-offset: -9px; box-shadow: 0 8px 0 #e6cfa5, 0 14px 22px rgb(90 50 20 / 0.24); }
+.world-pair .card-3d-console:hover { transform: rotate(-0.6deg) scale(1.01); }
+
+/* ---- ヘッダー：布の帯の下を、画面いっぱいのファスナーが走る。読み進めた所までが閉じている ---- */
+.pr-header { height: 62px; padding: 0 22px 8px; background: linear-gradient(180deg, #fff6e2, #f8e6c4); }
+.pr-header .wh-home { color: var(--pr-red); }
+.pr-header > nav { gap: clamp(18px, 3vw, 54px); }
+.pr-header > nav button { height: 44px; font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--c-ink-2); transition: color 200ms, transform 320ms cubic-bezier(0.34, 1.8, 0.5, 1); }
+.pr-header > nav button:hover { color: var(--pr-red); transform: translateY(-2px) rotate(-2deg); }
+.pr-header > nav button[data-state='here'] { color: var(--pr-red); }
+.pr-header > nav i { display: none; }
+.pr-header .world-tool, .pr-header .world-tools > :is(button, div) { border: 0; border-radius: 12px; background: var(--c-surface); color: var(--c-ink); box-shadow: 0 2px 0 #dcbf96; }
+.pr-zip { position: absolute; left: 0; right: 0; bottom: -9px; height: 18px; pointer-events: none; --teeth: linear-gradient(90deg, #a77b27, #ffe39a 40%, #c8963a 75%, transparent 76%); filter: drop-shadow(0 3px 3px rgb(80 40 10 / 0.35)); }
+/* 閉じた所は歯がかみ合い、まだの所は、上下に離れている */
+.pr-zip::before { content: ''; position: absolute; inset: 0 calc(100% - var(--walked) * 100%) 0 0; background: var(--teeth) 0 3px / 12px 7px repeat-x, var(--teeth) 6px 8px / 12px 7px repeat-x; transition: right 900ms cubic-bezier(0.3, 1.1, 0.4, 1); }
+.pr-zip::after { content: ''; position: absolute; inset: 0 0 0 calc(var(--walked) * 100%); background: var(--teeth) 0 0 / 12px 6px repeat-x, var(--teeth) 6px 12px / 12px 6px repeat-x, linear-gradient(#7a3b22, #5a2817) 0 6px / 100% 6px no-repeat; transition: left 900ms cubic-bezier(0.3, 1.1, 0.4, 1); }
+.pr-zip i { position: absolute; z-index: 1; top: -3px; left: clamp(6px, calc(var(--walked) * 100% - 14px), calc(100% - 34px)); width: 28px; height: 24px; border-radius: 6px 12px 12px 6px; background: linear-gradient(180deg, #ffe9ac, #d29a34 55%, #9b6a1c); transition: left 900ms cubic-bezier(0.3, 1.1, 0.4, 1); }
+.pr-zip i::after { content: ''; position: absolute; left: 9px; top: 15px; width: 11px; height: 28px; border: 3px solid #c08a2c; border-radius: 5px 5px 9px 9px; background: linear-gradient(90deg, #ffe39a, #cf9834); transform-origin: 50% 2px; animation: pr-dangle 2.6s ease-in-out infinite alternate; }
+@keyframes pr-dangle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+@media (max-width: 1023px) {
+  .pr-header { height: 58px; padding: 0 14px 8px; }
+  .pr-header > nav { position: fixed; gap: 0; height: calc(56px + env(safe-area-inset-bottom)); background: #fff2d8; border-top: 2px dashed #d6a86f; }
+  .pr-header > nav button { height: 56px; font-size: 14px; }
+  .world-pair { padding-bottom: 56px; }
+}
+
+/* ---- 専用ページ：クリーム色の紙の上 ---- */
+.world-pair > .relative.z-10:not(main) { background: linear-gradient(180deg, rgb(251 241 220 / 0.86), rgb(251 241 220 / 0.97) 320px); padding-top: 34px; }
+.world-pair .sub-page-bar { border-bottom: 2px dashed #d6a86f; }
+.world-pair .sub-page-head { padding: 36px 40px; border-radius: 30px 38px 28px 40px; background: linear-gradient(97deg, var(--pr-red) 50%, var(--pr-blue) 50.1%); outline: var(--pr-stitch); outline-offset: -12px; box-shadow: 0 9px 0 #7d2a24; color: #fff; }
+.world-pair .sub-page-head * { color: #fff; }
+.world-pair .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; }
+.world-pair .sub-page-head h1 { font-family: var(--font-display); font-size: clamp(32px, 5vw, 76px); font-weight: 800; line-height: 1.2; letter-spacing: 0; text-shadow: 0 4px 0 rgb(50 15 10 / 0.35); }
+.world-pair .relative.z-10:not(main) .max-w-6xl { max-width: 1220px; }
+@media (prefers-reduced-motion: reduce) { .pr-zip i::after { animation: none; } }

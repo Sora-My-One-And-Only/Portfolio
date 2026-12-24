@@ -17,6 +17,9 @@ html[data-world="strand"] {
   --font-sans: 'Jost', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
   --font-mono: 'Barlow Condensed', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
   --strand-rail: 0px;
+  /* 文字の大きさ：本文と、項目名などの小さな文字。大きな画面では、画面に合わせて大きくする */
+  --st-text: clamp(17px, 10.6px + 0.45vw, 24px);
+  --st-small: clamp(15px, 9.9px + 0.36vw, 20px);
 }
 html[data-world="strand"]:lang(zh) {
   --font-display: 'Jost', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
@@ -123,6 +126,10 @@ html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--stra
 .st-route-left small { display: block; font-size: 12px; }
 .st-route-left small:last-child { display: inline; margin-left: 2px; }
 
+/* 大きな画面では、右上の道具と残りの道のりも、読める大きさにする */
+@media (min-width: 1800px) {
+  .world-strand > .world-tools, .st-route-left { zoom: 1.25; }
+}
 @media (max-width: 1023px) {
   .world-strand > .world-tools { top: 12px; right: 14px; }
   .st-route {

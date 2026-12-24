@@ -32,7 +32,9 @@ html.dark {
   --cursor-halo: color-mix(in srgb, var(--c-accent) 45%, transparent);
   --cursor-lift: 1.12;
 }
-[data-cursor-target] {
+/* ゲームの世界のページでは光らせない。指したときの見た目は、世界ごとの CSS が、そのゲームに合わせて決める
+   （:where を使うのは、強さを変えずに、ほかの指定で打ち消せるままにするため） */
+:where(html:not([data-world])) [data-cursor-target] {
   animation: cursor-target-in 0.22s ease-out forwards;
 }
 /* 押しているあいだは光を強める。アニメーションを差し替えると光り始めからやり直して
@@ -42,7 +44,7 @@ html.cursor-down {
   --cursor-press-glow: 14px;
   --cursor-halo: var(--cursor-rim);
 }
-[data-cursor-leave] {
+:where(html:not([data-world])) [data-cursor-leave] {
   animation: cursor-target-out 0.22s ease-out forwards;
 }
 @keyframes cursor-target-in {

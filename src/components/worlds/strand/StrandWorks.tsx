@@ -29,7 +29,7 @@ export const StrandWorks: FC<{
         <article key={project.id} className="st-order">
           <StrandPlate image={project.image} onOpen={() => onOpen(project)} />
           <motion.div
-            className="st-order-text"
+            className="st-order-text st-fog"
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -47,7 +47,7 @@ export const StrandWorks: FC<{
           </motion.div>
         </article>
       ))}
-      <div className="st-more">
+      <div className="st-more st-fog">
         <button type="button" onClick={onOpenList}>{c.viewAllWorks}<ArrowRight className="h-5 w-5" strokeWidth={1.3} /></button>
         <button type="button" onClick={onOpenIdeas}>{IDEA_BOOK_COPY[locale].entry}<ArrowRight className="h-5 w-5" strokeWidth={1.3} /></button>
       </div>

@@ -62,7 +62,7 @@ function flatPlayer(canvas, mask, drawMask) {
    ctx.resetTransform()
    ctx.clearRect(0,0,w,w)
    paint(index,u);ctx.restore()
- },{dispose(){}})
+ },{ready:()=>true,prepare(){},dispose(){}})
 }
 
 export function makeRenderer(canvas) {
@@ -339,7 +339,9 @@ export function makeRenderer(canvas) {
    result=vec4(min(vec3(col.a),max(col.rgb,vec3(0.))),sat(col.a));
  }`
  function source(key,i) {
-   if(!key) return classics
+   // One program per logo: with the scene known in advance the compiler drops the
+   // others, and the first logo is ready in a fraction of the time.
+   if(i<=6) return classics.replace('uniform int scene;',`const int scene=${i};`)
    return shared+`
     vec4 layer(sampler2D tex,vec2 st,int m,float t) {
       return textureLod(tex,st,0.);
@@ -357,14 +359,18 @@ export function makeRenderer(canvas) {
     }`
  }
  const cache=new Map()
- function pipeline(i) {
-   const key=i<=6?'':worlds[i].key
-   if(cache.has(key))return cache.get(key)
-   const prog=gl.createProgram()
+ const keyOf=i=>worlds[i].key
+ // Asking for the result of a build that is still running stops the whole page until
+ // it is done. With this extension the driver builds aside and says when it is ready.
+ const quick=gl.getExtension('KHR_parallel_shader_compile')
+ const building=new Map()
+ function build(i) {
+   const key=keyOf(i)
+   if(building.has(key))return building.get(key)
+   const prog=gl.createProgram(),shaders=[]
    function shader(type,src){
      const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh)
-     if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh))
-     gl.attachShader(prog,sh);gl.deleteShader(sh)
+     gl.attachShader(prog,sh);shaders.push(sh)
    }
    shader(gl.VERTEX_SHADER,`#version 300 es
    void main(){
@@ -373,7 +379,17 @@ export function makeRenderer(canvas) {
    }`)
    shader(gl.FRAGMENT_SHADER,source(key,i))
    gl.linkProgram(prog)
-   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog))
+   const made={i,prog,shaders}
+   building.set(key,made)
+   return made
+ }
+ function pipeline(i) {
+   const key=keyOf(i)
+   if(cache.has(key))return cache.get(key)
+   const {prog,shaders}=build(i)
+   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error([gl.getProgramInfoLog(prog),...shaders.map(sh=>gl.getShaderInfoLog(sh))].join('\n'))
+   shaders.forEach(sh=>gl.deleteShader(sh))
+   building.delete(key)
    gl.useProgram(prog)
    const uniform=name=>gl.getUniformLocation(prog,name)
    gl.uniform1f(uniform('res'),canvas.width)
@@ -382,7 +398,21 @@ export function makeRenderer(canvas) {
    cache.set(key,pipe)
    return pipe
  }
- pipeline(0)
+ let asked=0
+ // Builds what the tape needs next, one program at a time, so that the page and its
+ // background keep the graphics process to themselves. Call it on every frame.
+ function prepare(tape) {
+   if(!quick||performance.now()-asked<50)return
+   asked=performance.now()
+   const [now]=building.values()
+   if(now){
+     if(gl.getProgramParameter(now.prog,quick.COMPLETION_STATUS_KHR))pipeline(now.i)
+     return
+   }
+   const next=tape.find(i=>!cache.has(keyOf(i)))
+   if(next!==undefined)build(next)
+ }
+ if(!quick)pipeline(0)
  const maps=[]
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
  for(let j=0;j<2;j++){
@@ -425,10 +455,13 @@ export function makeRenderer(canvas) {
    }
    expose(i,u,light)
  }
- return Object.assign(draw,{dispose(){
+ // Whether drawing this one would go through without waiting for a build.
+ return Object.assign(draw,{prepare,ready:i=>!quick||cache.has(keyOf(i)),dispose(){
    maps.forEach(texture=>gl.deleteTexture(texture))
    gl.useProgram(null)
-   cache.forEach(({prog})=>gl.deleteProgram(prog))
-   cache.clear()
+   for(const all of [cache,building]){
+     all.forEach(({prog})=>gl.deleteProgram(prog))
+     all.clear()
+   }
  }})
 }

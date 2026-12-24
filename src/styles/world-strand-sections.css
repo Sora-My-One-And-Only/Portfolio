@@ -1,51 +1,60 @@
 /* DEATH STRANDING の世界：トップページの章ごとの版面 */
 
+/* 景色の上に直に置く文字は、専用ページの紙の上より、濃く、大きくする */
+:is(.st-section, .st-shore, .st-ending) { --c-ink-2: #2a353b; }
+:is(.st-section, .st-shore, .st-ending) :is(.world-actions > *, .world-colophon) { font-size: var(--st-small); }
+:is(.st-section, .st-shore, .st-ending) .world-actions > * { min-height: calc(var(--st-small) * 2.6 + 8px); }
+
 /* ---- 表紙 ---- */
 .st-cover {
   position: relative;
-  /* 霧がはみ出して、ページが横に広がらないようにする */
-  overflow: clip;
   min-height: 100svh;
   padding: 40px 5vw 44px calc(var(--strand-rail) + 3vw);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
-/* 標志のうしろだけ霧を濃くして、山や走査の印に紛れないようにする */
-.st-cover::before {
+/* 霧が流れてきても、下の白い文字が読めるように、足もとだけ暗くする */
+.st-cover::after {
   content: '';
   position: absolute;
-  inset: -12% auto auto -14%;
-  width: 92%;
-  height: 112%;
-  background: radial-gradient(closest-side, rgb(212 221 225 / 0.97), rgb(212 221 225 / 0.93) 38%, rgb(212 221 225 / 0.6) 62%, rgb(212 221 225 / 0.2) 82%, rgb(212 221 225 / 0.05) 93%, transparent);
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(transparent, rgb(8 14 18 / 0.42) 45%, rgb(8 14 18 / 0.78));
   pointer-events: none;
 }
-.st-cover > * { position: relative; }
+.st-cover > * { position: relative; z-index: 1; }
 .st-cover-mark { width: min(560px, 66svh, 100%); margin: auto 0; }
 .st-cover-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; color: #fff; text-shadow: 0 1px 14px rgb(8 14 18 / 0.65); }
-.st-cover-role { font-size: clamp(20px, 2.1vw, 32px); font-weight: 300; letter-spacing: 0.14em; }
+.st-cover-role { font-size: clamp(20px, 2.1vw, 44px); font-weight: 400; letter-spacing: 0.14em; }
 .st-scan {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
-  padding: 0 20px;
+  min-height: 48px;
+  padding: 0 22px;
   border: 1px solid rgb(255 255 255 / 0.75);
   border-radius: 999px;
-  background: rgb(10 16 20 / 0.45);
-  font-size: 14px;
+  background: rgb(10 16 20 / 0.6);
+  font-size: var(--st-small);
   letter-spacing: 0.06em;
   white-space: nowrap;
   cursor: pointer;
 }
-.st-scan:hover { background: #fff; color: #10161a; text-shadow: none; }
+.st-scan:not([aria-disabled='true']):hover { background: #fff; color: #10161a; text-shadow: none; }
+/* 前の走査が済むまでは押せない。左から満ちて、いつ押せるかが分かる */
+.st-scan[aria-disabled='true'] { cursor: default; color: rgb(255 255 255 / 0.72); }
+.st-scan[aria-disabled='true']::before { content: ''; position: absolute; inset: 0; background: rgb(120 190 235 / 0.34); transform-origin: left; animation: st-rest var(--rest) linear both; }
+.st-scan > * { position: relative; }
+@keyframes st-rest { from { transform: scaleX(0); } }
 
 /* ---- 章の枠と見出し ---- */
 .st-section { position: relative; padding: 18vh 5vw 12vh calc(var(--strand-rail) + 3vw); }
 .st-head { position: relative; max-width: 780px; margin-bottom: 64px; }
-.st-head h2 { font-size: clamp(42px, 6.4vw, 104px); letter-spacing: 0.05em; line-height: 1.12; }
-.st-head p { margin-top: 20px; max-width: 36em; font-size: 17px; line-height: 1.9; color: var(--c-ink); }
+.st-head h2 { font-size: clamp(42px, 6.4vw, 104px); font-weight: 400; letter-spacing: 0.05em; line-height: 1.12; }
+.st-head p { margin-top: 20px; max-width: 36em; font-size: var(--st-text); line-height: 1.85; color: var(--c-ink); }
 .st-head-num { display: none; }
 @media (min-width: 1024px) {
   /* 道のりの線から、見出しまで枝が届く */
@@ -63,38 +72,40 @@
 
 /* ---- プロフィール：事実の一覧と、谷に立つ立体映像 ---- */
 .st-about { display: grid; gap: 40px 4vw; }
-.st-facts { max-width: 560px; }
-.st-facts > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 13px 0; border-top: 1px solid rgb(16 22 26 / 0.4); }
-.st-facts dt { font-size: 14px; color: var(--c-ink-2); }
-.st-facts dd { font-size: 17px; }
-.st-facts small { margin-left: 12px; font-size: 13px; color: var(--c-ink-2); }
+.st-facts { max-width: 34em; font-size: var(--st-text); }
+.st-facts > div { display: grid; grid-template-columns: 6.6em 1fr; align-items: baseline; gap: 16px; padding: 13px 0; border-top: 1px solid rgb(16 22 26 / 0.4); }
+.st-facts dt { font-size: var(--st-small); color: var(--c-ink-2); }
+.st-facts small { margin-left: 12px; font-size: var(--st-small); color: var(--c-ink-2); }
 .st-cast { position: relative; min-width: 0; }
 .st-figure { display: block; width: 100%; height: min(66vh, 640px); cursor: grab; touch-action: pan-y; }
 .st-figure:active { cursor: grabbing; }
 .st-cast ul { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; }
-.st-cast ul::before { content: ''; position: absolute; inset: -26px -5vw -40px -40px; background: linear-gradient(transparent, rgb(12 18 22 / 0.66) 40%, rgb(12 18 22 / 0.5) 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%); pointer-events: none; }
+.st-cast ul::before { content: ''; position: absolute; inset: -26px -5vw -40px -40px; background: linear-gradient(transparent, rgb(12 18 22 / 0.8) 36%, rgb(12 18 22 / 0.7) 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%); pointer-events: none; }
 /* 説明の行数が違っても、題名の高さをそろえる */
 .st-cast button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; position: relative; width: 100%; height: 100%; padding: 16px 6px 14px 0; text-align: left; color: #fff; text-shadow: 0 1px 10px rgb(8 14 18 / 0.7); cursor: pointer; }
 .st-cast button::before, .st-cast button::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(255 255 255 / 0.6); }
-.st-cast button::after { top: -1px; height: 3px; background: var(--strand-cargo); transform: scaleX(0); transform-origin: left; transition: transform 600ms cubic-bezier(0.19, 1, 0.22, 1); }
+.st-cast button::after { top: -1px; height: 3px; background: var(--strand-cargo); transform: scaleX(0); transform-origin: left; transition: transform 320ms cubic-bezier(0.19, 1, 0.22, 1); }
 .st-cast li[data-on] button::after { transform: none; }
-.st-cast strong { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: clamp(17px, 1.4vw, 22px); font-weight: 500; }
+.st-cast strong { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: clamp(18px, 1.25vw, 30px); font-weight: 500; }
 .st-cast strong svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform 400ms ease; }
 .st-cast button:hover svg { transform: translateX(4px); }
-.st-cast span { display: block; margin-top: 5px; font-size: 13px; line-height: 1.55; }
+.st-cast span { display: block; margin-top: 6px; font-size: var(--st-small); line-height: 1.6; }
 @media (min-width: 1024px) {
   .st-about { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 100vh; align-items: center; padding-top: 12vh; padding-bottom: 8vh; }
   .st-about .st-head { margin-bottom: 40px; }
   .st-about .st-head h2 { font-size: clamp(42px, 5vw, 84px); }
 }
 
-/* ---- 作品：走査で現れる図版と、霧の上の文章 ---- */
+/* ---- 作品：走査で現れる図版と、霧の上の文章 ----
+   図版の高さは、画面の高さではなく幅から決める（縦に長い窓で、絵の左右が大きく切れないように） */
 .st-order { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; margin-bottom: 20vh; }
-.st-plate { grid-area: 1 / 5 / 2 / -1; position: relative; height: min(80vh, 780px); margin-right: -5vw; overflow: hidden; cursor: pointer; }
+.st-plate { grid-area: 1 / 5 / 2 / -1; position: relative; aspect-ratio: 1 / 0.56; max-height: 84vh; width: calc(100% + 5vw); margin-right: -5vw; overflow: hidden; cursor: pointer; }
 /* 文章のある側だけ、霧に溶かす */
-.st-plate { --fade: linear-gradient(90deg, transparent, #000 26%); mask-image: var(--fade); }
-.st-order:nth-of-type(even) .st-plate { --fade: linear-gradient(270deg, transparent, #000 26%); grid-column: 1 / 9; margin: 0 0 0 calc(-3vw - var(--strand-rail)); }
-.st-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st-plate { --fade: linear-gradient(90deg, transparent 11%, rgb(0 0 0 / 0.14) 15%, #000 29%); mask-image: var(--fade); }
+.st-order:nth-of-type(even) .st-plate { --fade: linear-gradient(270deg, transparent 11%, rgb(0 0 0 / 0.14) 15%, #000 29%); grid-column: 1 / 9; width: calc(100% + 3vw + var(--strand-rail)); margin: 0 0 0 calc(-3vw - var(--strand-rail)); }
+/* 文章と重なる幅だけ絵をずらして、絵の主役が、霧に溶ける所に来ないようにする */
+.st-plate img { position: absolute; inset: 0 0 0 auto; width: 89%; height: 100%; object-fit: cover; }
+.st-order:nth-of-type(even) .st-plate img { inset: 0 auto 0 0; }
 .st-plate-holo {
   filter: grayscale(1) contrast(1.5) brightness(1.15) sepia(1) hue-rotate(165deg) saturate(2.6);
   mask-image: repeating-linear-gradient(#000 0 1.5px, transparent 1.5px 4px);
@@ -104,44 +115,50 @@
 .st-plate:hover .st-plate-real { scale: 1.03; }
 .st-plate > i { position: absolute; left: 0; right: 0; top: var(--left); height: 90px; margin-top: -88px; background: linear-gradient(transparent, rgb(92 200 255 / 0.4) 94%, #e8faff); pointer-events: none; }
 .st-order-text { grid-area: 1 / 1 / 2 / 6; position: relative; z-index: 1; padding: 6vh 0; }
-.st-order-text::before { content: ''; position: absolute; inset: -4% -18% -4% -14%; background: radial-gradient(closest-side, rgb(206 215 219 / 0.92), rgb(206 215 219 / 0.78) 55%, transparent); pointer-events: none; }
-.st-order-text > * { position: relative; }
-/* 右に置く文章では、霧を画面の右端で止める（はみ出すと、ページが横に動く） */
-.st-order:nth-of-type(even) .st-order-text::before { right: -5vw; }
 .st-order:nth-of-type(even) .st-order-text { grid-column: 8 / -1; }
-.st-order-kind { font-size: 14px; color: var(--c-ink-2); }
+.st-order-kind { font-size: var(--st-small); color: var(--c-ink-2); }
 .st-order h3 { margin-top: 12px; font-size: clamp(30px, 3.5vw, 58px); font-weight: 400; line-height: 1.14; }
 .st-order h3 small { display: block; margin-top: 10px; font-size: 0.46em; line-height: 1.35; }
-.st-order-lead { margin-top: 18px; font-size: 16px; line-height: 1.85; }
+.st-order-lead { margin-top: 18px; text-wrap: pretty; font-size: var(--st-text); line-height: 1.8; }
 .st-order dl { margin: 24px 0 28px; }
-.st-order dl > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 16px; padding: 10px 0; border-top: 1px solid rgb(16 22 26 / 0.34); font-size: 15px; }
-.st-order dt { color: var(--c-ink-2); }
+.st-order dl > div { display: grid; grid-template-columns: 7.5em 1fr; align-items: baseline; gap: 16px; padding: 10px 0; border-top: 1px solid rgb(16 22 26 / 0.34); font-size: var(--st-text); }
+.st-order dt { font-size: var(--st-small); color: var(--c-ink-2); }
 
 .st-more { display: flex; flex-wrap: wrap; gap: 14px 52px; }
-.st-more button { display: inline-flex; align-items: center; gap: 18px; padding: 10px 0; font-size: clamp(19px, 1.7vw, 26px); font-weight: 300; border-bottom: 1px solid var(--c-ink); cursor: pointer; }
+.st-more button { display: inline-flex; align-items: center; gap: 18px; padding: 10px 0; font-size: clamp(19px, 1.4vw, 34px); font-weight: 400; border-bottom: 1px solid var(--c-ink); cursor: pointer; }
 .st-more svg { transition: transform 400ms ease; }
 .st-more button:hover svg { transform: translateX(8px); }
 
-/* ---- ゲーム分析：題名の一覧と、留まる絵 ---- */
+/* ---- ゲーム分析：題名の一覧と、留まる絵。記事の絵は横長（1920×620）なので、どの窓の大きさでも、切らずに同じ比で見せる ---- */
 .st-log { display: grid; gap: 40px 5vw; margin-bottom: 48px; }
 .st-log li { border-top: 1px solid rgb(16 22 26 / 0.34); }
 .st-log li:last-child { border-bottom: 1px solid rgb(16 22 26 / 0.34); }
-.st-log li button { position: relative; display: flex; align-items: center; gap: 18px; width: 100%; padding: 21px 0; text-align: left; font-size: clamp(18px, 1.55vw, 24px); font-weight: 400; line-height: 1.45; cursor: pointer; transition: padding 450ms cubic-bezier(0.19, 1, 0.22, 1); }
-.st-log li small { display: block; font-size: 14px; color: var(--c-ink-2); }
-.st-log-thumb { width: 112px; aspect-ratio: 4 / 3; object-fit: cover; }
+.st-log li button { position: relative; display: flex; align-items: center; gap: 18px; width: 100%; padding: 21px 0; text-align: left; font-size: clamp(18px, 1.35vw, 32px); font-weight: 400; line-height: 1.45; cursor: pointer; transition: padding 450ms cubic-bezier(0.19, 1, 0.22, 1); }
+.st-log li small { display: block; font-size: var(--st-small); color: var(--c-ink-2); }
+.st-log-thumb { flex: 0 0 auto; width: 40%; max-width: 420px; aspect-ratio: 1920 / 620; object-fit: cover; }
 .st-log-view { display: none; }
-@media (min-width: 1024px) {
-  .st-log { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+@media (max-width: 639px) {
+  .st-log li button { flex-direction: column; align-items: stretch; gap: 14px; }
+  .st-log-thumb { width: 100%; }
+}
+@media (max-width: 1359px) {
+  .st-log li { position: relative; }
+  .st-log li::before { content: ''; position: absolute; inset: -2px 0 auto; height: 3px; background: var(--strand-cargo); transform: scaleX(0); transform-origin: left; transition: transform 600ms cubic-bezier(0.19, 1, 0.22, 1); }
+  .st-log li:is(:hover, :focus-within)::before { transform: none; }
+}
+/* 狭い窓では、留まる絵が小さくなりすぎるので、題名ごとに絵を並べる */
+@media (min-width: 1360px) {
+  .st-log { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .st-log-thumb { display: none; }
   .st-log li button::before { content: ''; position: absolute; left: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--strand-cargo); scale: 0; transition: scale 300ms ease; }
   .st-log li[data-on] button { padding-left: 34px; }
   .st-log li[data-on] button::before { scale: 1; }
   .st-log-view { display: block; position: sticky; top: 16vh; align-self: start; margin-right: -5vw; }
-  .st-log-frame { position: relative; height: 52vh; overflow: hidden; background: var(--strand-tar); }
+  .st-log-frame { position: relative; aspect-ratio: 1920 / 620; overflow: hidden; background: var(--strand-tar); }
   .st-log-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s 720ms; }
   .st-log-frame img[data-on] { z-index: 1; opacity: 1; transition: none; animation: st-reveal 720ms cubic-bezier(0.5, 0, 0.1, 1); }
   .st-log-frame i { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 90px; margin-top: -88px; background: linear-gradient(transparent, rgb(92 200 255 / 0.4) 94%, #e8faff); animation: st-line 720ms cubic-bezier(0.5, 0, 0.1, 1) both; }
-  .st-log-view p { margin: 20px 5vw 0 0; font-size: 16px; line-height: 1.85; color: var(--c-ink); }
+  .st-log-view p { margin: 20px 5vw 0 0; font-size: var(--st-text); line-height: 1.85; color: var(--c-ink); }
 }
 
 @keyframes st-reveal { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
@@ -155,17 +172,17 @@
 /* ---- 連絡先：水平線は、景色（strand-terrain.ts の tilt）が描く高さに合わせる ---- */
 .st-shore { height: 100svh; min-height: 620px; display: grid; grid-template-rows: 47% 53%; padding: 0 5vw 0 calc(var(--strand-rail) + 3vw); margin-top: 26vh; }
 .st-shore-sky { align-self: end; padding-bottom: 34px; }
-.st-shore h2 { font-size: clamp(48px, 7.6vw, 124px); letter-spacing: 0.07em; line-height: 1.1; }
-.st-shore-sky p { margin-top: 14px; font-size: 17px; line-height: 1.8; }
-.st-shore-sea { display: flex; flex-direction: column; gap: 30px; padding: 56px 0 30px; color: #eef3f5; }
-.st-shore-mail { font-size: clamp(22px, 5vw, 78px); font-weight: 300; letter-spacing: 0.03em; line-height: 1.2; }
+.st-shore h2 { font-size: clamp(48px, 7.6vw, 124px); font-weight: 400; letter-spacing: 0.07em; line-height: 1.1; }
+.st-shore-sky p { margin-top: 14px; font-size: var(--st-text); line-height: 1.8; }
+.st-shore-sea { display: flex; flex-direction: column; gap: 30px; padding: max(56px, 10svh) 0 30px; color: #eef3f5; }
+.st-shore-mail { font-size: clamp(22px, 5vw, 96px); font-weight: 400; letter-spacing: 0.03em; line-height: 1.2; }
 .st-shore-mail:hover { color: #ffb26b; }
 .st-shore .btn-3d-secondary { color: #eef3f5; border-color: #91a0a8; }
 
 /* ---- お礼：映像の足もとが、水平線の少し手前の水面に来るようにする ---- */
 .st-ending { height: 100svh; min-height: 620px; display: flex; flex-direction: column; align-items: center; padding: 3vh 5vw 30px calc(var(--strand-rail) + 3vw); color: #eef3f5; text-align: center; }
 .st-ending .st-figure { flex: 0 1 58vh; min-height: 0; }
-.st-ending h2 { margin-top: 1vh; font-size: clamp(32px, 5.4vw, 92px); letter-spacing: 0.08em; line-height: 1.25; }
+.st-ending h2 { margin-top: 1vh; font-size: clamp(32px, 5.4vw, 92px); font-weight: 400; letter-spacing: 0.08em; line-height: 1.25; }
 .st-ending h2 span { display: inline-block; }
 .st-ending .world-actions { justify-content: center; margin: 30px 0; }
 .st-ending .btn-3d-secondary { color: #eef3f5; border-color: #91a0a8; }
@@ -174,7 +191,6 @@
 @media (max-width: 1023px) {
   /* 下の道のりの帯（62px）に隠れないようにする */
   .st-cover { padding: 76px 22px 84px; }
-  .st-cover::before { inset: -6% -45% auto; width: auto; height: 74%; }
   .st-cover-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
   .st-cover-mark { margin: 0 auto auto; width: min(100%, 52svh); }
   .st-section { padding: 96px 22px 64px; }
@@ -182,15 +198,11 @@
   .st-figure { height: 52vh; }
   .st-cast ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
   .st-order { display: block; margin-bottom: 72px; }
-  .st-plate, .st-order:nth-of-type(even) .st-plate { --fade: linear-gradient(0deg, transparent, #000 22%); display: block; width: calc(100% + 44px); height: 66vw; margin: 0 -22px; }
+  .st-plate, .st-order:nth-of-type(even) .st-plate { --fade: linear-gradient(0deg, transparent, #000 22%); display: block; width: calc(100% + 44px); aspect-ratio: auto; height: 66vw; margin: 0 -22px; }
+  .st-plate img, .st-order:nth-of-type(even) .st-plate img { inset: 0; width: 100%; }
   .st-order-text { padding: 0; }
-  /* 奥の海が暗くなっても、記事の題名が読めるようにする */
-  .st-log { position: relative; }
-  .st-log::before { content: ''; position: absolute; inset: -30px -22px; background: linear-gradient(transparent, rgb(206 215 219 / 0.8) 40px calc(100% - 40px), transparent); pointer-events: none; }
-  .st-log > * { position: relative; }
-  .st-order-text::before, .st-order:nth-of-type(even) .st-order-text::before { inset: -20px -22px; background: linear-gradient(transparent, rgb(206 215 219 / 0.8) 30px calc(100% - 30px), transparent); }
-  .st-shore { padding: 0 22px; grid-template-rows: calc(49% + 62px) minmax(0, 1fr); }
-  .st-shore-sea { padding-top: 38px; gap: 22px; }
+  .st-shore { padding: 0 22px; grid-template-rows: 48% minmax(0, 1fr); }
+  .st-shore-sea { padding-top: 64px; gap: 22px; }
   .st-ending { padding: 40px 22px 92px; }
   .st-ending h2 { font-size: 8.2vw; letter-spacing: 0.04em; }
 }

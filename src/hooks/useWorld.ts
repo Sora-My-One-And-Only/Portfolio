@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadWorldFonts } from '../lib/fonts';
 import type { Locale } from '../content/interface-copy';
+import { loadBackdrop } from '../components/home/CoverSection';
 import { WORLD_SITES } from '../components/worlds/sites';
 import type { Emblem } from '../lib/passage/run';
 import { isWorld, worldAddress, worldOf, type Place } from '../lib/worlds';
@@ -14,21 +15,25 @@ function ready(place: Place | null) {
   if (place === 'sora') return !!document.getElementById('about');
   if (place) return document.documentElement.dataset.scene === 'off' || document.querySelector<HTMLElement>('.world-scene')?.style.opacity === '1';
   const dark = document.querySelector('.cover-dark');
-  return !!dark && getComputedStyle(dark).visibility === 'hidden';
+  // 飛んできたうさぎは、標志のうさぎに重なって降りるので、標志が描けるまで待つ
+  return !!dark && getComputedStyle(dark).visibility === 'hidden' && !!document.querySelector('canvas[data-edition]');
 }
 
 /**
- * 表紙の標志から、その世界へ入る・出る。原版の標志（sora）は、いつものサイトへ、ほかは、そのゲームの世界のページへ。
- * アドレスの ?world= に残すので、読み込み直しても同じ世界が開き、ブラウザの「戻る」で表紙へ戻れる。
+ * 宇宙の入口（cover/UniverseGate）の標志から、その世界へ入る・出る。原版の標志（sora）は、いつものサイトの表紙へ、ほかは、そのゲームの世界のページへ。
+ * アドレスの ?world= に残すので、読み込み直しても同じ世界が開き、ブラウザの「戻る」で入口へ戻れる。
  * 入るときの絵は lib/passage/ に、世界ごとに 1 つずつある。
  */
-export function useWorld(locale: Locale, { sealed, showMain, land }: {
+export function useWorld(locale: Locale, { sealed, direct, showMain }: {
   sealed: boolean;
+  /** 作品や記事への直接リンクで来たか。その人には、入口を通さずに、いつものサイトを開く */
+  direct: boolean;
   showMain: () => void;
-  /** いつものサイトへ入ったとき、表紙の次の章に立たせる */
-  land: () => void;
 }) {
-  const [world, setWorld] = useState(() => worldOf(location.href));
+  // 表版から始まる人は、名前を呼んだあと、幕切れがそのままつながる入口に着く
+  const [world, setWorld] = useState(() => (sealed ? null : worldOf(location.href)));
+  /** 入口を通らずに、いつものサイトにいるか。一度入口へ出たら、ふつうの人と同じになる */
+  const [skipped, setSkipped] = useState(direct);
   const busy = useRef(false);
 
   // 世界のページのリンクで来ても、名前を呼ぶまでは表版なので、書体や色を世界のものに替えない
@@ -43,7 +48,10 @@ export function useWorld(locale: Locale, { sealed, showMain, land }: {
 
   useEffect(() => {
     if (sealed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(() => void passages().then(({ warm }) => warm()), WARM_MS);
+    const timer = window.setTimeout(() => {
+      void passages().then(({ warm }) => warm());
+      void loadBackdrop().catch(() => {});
+    }, WARM_MS);
     return () => window.clearTimeout(timer);
   }, [sealed]);
 
@@ -61,9 +69,10 @@ export function useWorld(locale: Locale, { sealed, showMain, land }: {
     if (busy.current) return;
     busy.current = true;
     if (isWorld(next)) loadWorldFonts(next, locale);
-    let site: 'loading' | 'loaded' | 'failed' = isWorld(next) ? 'loading' : 'loaded';
-    if (isWorld(next)) {
-      WORLD_SITES[next]().then(() => { site = 'loaded'; }, error => {
+    const load: (() => Promise<unknown>) | null = isWorld(next) ? WORLD_SITES[next] : next && loadBackdrop;
+    let site: 'loading' | 'loaded' | 'failed' = load ? 'loading' : 'loaded';
+    if (load) {
+      load().then(() => { site = 'loaded'; }, error => {
         site = 'failed';
         console.error('World unavailable', error);
       });
@@ -79,8 +88,8 @@ export function useWorld(locale: Locale, { sealed, showMain, land }: {
           if (next !== worldOf(location.href)) history.pushState(null, '', worldAddress(location.href, next));
           showMain();
           setWorld(next);
+          setSkipped(false);
           window.scrollTo(0, 0);
-          if (next === 'sora') land();
           return true;
         },
         ready: () => site === 'failed' || ready(next),
@@ -92,14 +101,17 @@ export function useWorld(locale: Locale, { sealed, showMain, land }: {
     }
   }
 
+  const place: Place | null = world ?? (skipped ? 'sora' : null);
   return {
-    world,
+    /** いまいる所。入口にいるときは null */
+    place,
     enter: (id: Place, emblem: Emblem) => void pass(id, id, emblem),
-    leave: () => { if (world) void pass(world, null, null); },
-    /** 表版へ戻す。次に里版が開いたとき、また表紙から始まるようにする */
+    leave: () => { if (place) void pass(place, null, null); },
+    /** 表版へ戻す。次に里版が開いたとき、また入口から始まるようにする */
     forget() {
       history.replaceState(null, '', worldAddress(location.href, null));
       setWorld(null);
+      setSkipped(false);
     },
   };
 }

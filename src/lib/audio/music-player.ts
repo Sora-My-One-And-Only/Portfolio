@@ -1,5 +1,6 @@
 import type { MusicTrack } from '../../content/music';
 import { assetUrl } from '../asset-url';
+import type { WorldId } from '../worlds';
 
 interface Playback {
   track: MusicTrack;
@@ -8,6 +9,8 @@ interface Playback {
   volume: number;
   /** 表版にいるあいだは、設定を変えずに曲だけ止める */
   hushed: boolean;
+  /** ゲームの世界のページにいるあいだは、世界の曲に譲る */
+  world: WorldId | null;
 }
 
 /** 1 つの再生要素を使い回し、連続操作でも最後に選んだ曲だけを鳴らす。 */
@@ -58,7 +61,7 @@ export class MusicPlayer {
   }
 
   private get enabled() {
-    return !this.state.hushed && this.state.bgmEnabled && this.state.volume > 0;
+    return !this.state.hushed && !this.state.world && this.state.bgmEnabled && this.state.volume > 0;
   }
 
   private get level() {

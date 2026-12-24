@@ -1,5 +1,7 @@
 import rock from '../../assets/textures/strand-rock.webp';
 import { ramp, tile, type SceneSpec } from './runner';
+import { gatherFog } from './strand-fog';
+import { SCAN_SECONDS } from './strand-scan';
 import { STRAND_FINISH, STRAND_SCENE, STRIDE } from './strand-shader';
 
 const SIZE = 512;
@@ -66,8 +68,9 @@ function relief(gl: WebGL2RenderingContext) {
 export const STRAND_TERRAIN: SceneSpec = {
   scene: STRAND_SCENE,
   finish: STRAND_FINISH,
+  rest: SCAN_SECONDS,
   load: async gl => ({ relief: relief(gl), ground: await tile(gl, rock) }),
-  uniforms(put, gl, { chapter, pulse, aspect }) {
+  uniforms(put, gl, { chapter, pulse, aspect, aside }) {
     const beach = ramp(chapter, 3.35, 4);
     gl.uniform1f(put('travel'), 6 + chapter * STRIDE);
     gl.uniform1f(put('pulse'), pulse);
@@ -76,7 +79,9 @@ export const STRAND_TERRAIN: SceneSpec = {
     gl.uniform1f(put('tilt'), 0.1 * (1 - ramp(chapter, 0, 1)) + 0.06 * beach);
     gl.uniform1f(put('open'), aspect > 1.1 ? 0.92 * ramp(chapter, 0.35, 0.9) * (1 - ramp(chapter, 1.35, 1.8)) : 0.5);
     gl.uniform1f(put('dusk'), ramp(chapter, 4.5, 4.95));
-    // 文章を読む章では、霧を濃くする
-    gl.uniform1f(put('veil'), (0.6 * ramp(chapter, 0.35, 0.95) + 0.06 * ramp(chapter, 2.2, 2.9)) * (1 - beach));
+    // 文章を読む章では、全体をうすくかすませ、文章のうしろにだけ、濃い霧を集める。専用ページでは、紙のまわりが騒がしくならないよう、全体をかすませる
+    gl.uniform1f(put('veil'), (0.22 + 0.38 * aside) * ramp(chapter, 0.35, 0.95) * (1 - beach));
+    const banks = put('banks');
+    if (banks) gl.uniform4fv(banks, gatherFog(gl.canvas as HTMLCanvasElement));
   },
 };

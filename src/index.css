@@ -5,7 +5,7 @@
  *   base.css               要素の既定の見た目
  *   scrollbar.css          細いスクロールバー
  *   canvas.css             画面と表紙の紙の質感
- *   cover-stage.css        里版の表紙が 1 画面だけのときの枠と、開いた直後の暗転
+ *   cover-stage.css        里版の入口（宇宙）の 1 画面だけの枠と、開いた直後の暗転
  *   world.css              ゲームの世界のページに共通の土台と、出入りの覆い
  *   world-strand.css       DEATH STRANDING の世界（章の版面は world-strand-sections.css、作品と記事は world-strand-pages.css）
  *   world-cyber.css        Cyberpunk 2077 の世界（章の版面は world-cyber-sections.css、作品と記事は world-cyber-pages.css）

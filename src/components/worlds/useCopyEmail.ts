@@ -8,12 +8,12 @@ export function useCopyEmail() {
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const copy = async () => {
-    soundFX.playSelect();
     try {
       await navigator.clipboard.writeText(PERSONAL.email);
     } catch {
       return;
     }
+    soundFX.playDone();
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 1800);

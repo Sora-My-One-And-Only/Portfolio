@@ -36,6 +36,8 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   strand: (locale) => `Jost:wght@300;400;500&family=Barlow+Condensed:wght@400;500;600&family=Noto+Sans+${locale === 'zh' ? 'SC' : 'JP'}:wght@300`,
   // 角ばった書体。漢字は、日本語と中国語で、それぞれ太く角ばったものにする
   cyber: (locale) => `Chakra+Petch:wght@500;600;700&family=${locale === 'zh' ? 'ZCOOL+QingKe+HuangYou' : 'Dela+Gothic+One'}`,
+  // 手で切り抜いたフェルトのような、丸くて太い書体
+  pair: (locale) => `Baloo+2:wght@700;800&family=${locale === 'zh' ? 'ZCOOL+KuaiLe' : 'Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700'}`,
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {

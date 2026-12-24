@@ -63,7 +63,7 @@ export function useProposalReader(
       setDirection(clamped > safeIdx ? 1 : -1);
       setPageIdx(clamped);
       write('page:' + projectId, String(clamped));
-      soundFX.playPageTurn();
+      soundFX.playPageTurn('turn');
     },
     [projectId, safeIdx, total]
   );

@@ -28,6 +28,8 @@ const MOST_PASSED = 0.3;
 const WAKES = 0.9;
 /** 標志の画布の中で、うさぎの顔がある所（上から、高さを 1 とする） */
 const FACE = 0.375;
+/** 標志の組み立てを待つ、いちばん長い時間（ミリ秒） */
+const WARM_MS = 2500;
 /** 飛び散るものの動きは、1 コマに大きく進めると乱れる */
 const MOST_STEP = 0.05;
 
@@ -50,7 +52,14 @@ async function warmEmblem() {
   const { projector } = await import('../ident/studio.js');
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
-  projector(canvas).dispose();
+  const project = projector(canvas);
+  // 組み立ては、待つのをやめても裏で進む。遅い端末で、笑い声のあとの、何も起きない間を長くしすぎない
+  const until = performance.now() + WARM_MS;
+  while (!project.ready(0) && performance.now() < until) {
+    project.prepare([0]);
+    await new Promise(done => { window.setTimeout(done, 60); });
+  }
+  project.dispose();
 }
 
 interface Finale {
@@ -98,6 +107,12 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     stage?.dispose();
   };
 
+  /** これ以上描けない。入れ替える前なら、明るくなって開くだけにしてもらう */
+  const giveUp = () => {
+    finish();
+    if (!swapped) onGiveUp();
+  };
+
   /** 宇宙の真ん中を、下で待っている標志のうさぎに合わせる */
   const aim = () => {
     const box = document.querySelector('canvas[data-edition]')?.getBoundingClientRect();
@@ -136,6 +151,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
   try {
     stage = await createStage(canvas, await prepareFinale());
     await warmEmblem().catch(() => {});
+    // 用意している間に GPU が切れていると、下の見張りには届かない
+    if (canvas.getContext('webgl2')?.isContextLost()) throw Error('finale lost');
   } catch (error) {
     finish();
     throw error;
@@ -144,6 +161,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     stage.dispose();
     return finish;
   }
+  // 途中で GPU が切れると、そこで絵が止まったまま、里版が開かなくなる
+  canvas.addEventListener('webglcontextlost', giveUp, { signal });
 
   const { hands, aspect, draw, setChapters } = stage;
   // 笑い声のあとの、画面が止まっている間に写し取る。写せなくても、表紙だけは吸い込まれる。
@@ -172,8 +191,7 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
       if (usual > SLOW_MS && coarse < COARSER.length - 1) coarse++;
       else if (usual > HOPELESS_MS) {
         if (!swapped || clock >= REVEAL) {
-          finish();
-          if (!swapped) onGiveUp();
+          giveUp();
           return;
         }
         jump(REVEAL);

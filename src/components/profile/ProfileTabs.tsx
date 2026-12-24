@@ -37,7 +37,7 @@ export const ProfileTabs: FC<{
             data-stained={(locked && stains.has(`tab-${key}`)) || undefined}
             onClick={() => {
               if (locked) return;
-              soundFX.playSelect();
+              soundFX.playTurn();
               onSelect(key);
             }}
             className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs font-mono tracking-wider ${locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${

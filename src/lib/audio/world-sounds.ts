@@ -1,0 +1,186 @@
+import { assetUrl } from '../asset-url';
+import type { Place, WorldId } from '../worlds';
+
+/**
+ * ゲームの世界のページで鳴る音の役目。どの世界も同じ役目をそろえ、音は世界ごとに別のものを使う（public/audio/worlds/<世界>/）。
+ * hover 指した・select 押した・open 専用ページを開いた・back 戻った・turn 作品や項目を切り替えた・done アドレスを写せた・
+ * special その世界だけの仕掛け・chapter 次の章に着いた・ending 最後のお礼・enter 標志から入る・arrive 着いた
+ */
+export type WorldCue = 'hover' | 'select' | 'open' | 'back' | 'turn' | 'done' | 'special' | 'chapter' | 'ending' | 'enter' | 'arrive';
+
+/** 音どうしの大きさの比は、ファイルに含めてある（scripts/make-world-sounds.py）。ここは、曲とのつり合い */
+const LEVEL = 0.55;
+/** 背景の音の大きさ。曲が鳴っている間は、うしろへ下げる */
+const AIR = { alone: 0.62, under: 0.34 };
+/** 背景の音の前後に付けてある余り（秒）。繰り返しの継ぎ目を、この内側に置く */
+const AIR_EDGE = 0.25;
+/** 続けて鳴らさない長さ（ミリ秒） */
+const REST_MS: Record<WorldCue, number> = { hover: 130, select: 80, open: 220, back: 220, turn: 110, done: 500, special: 220, chapter: 1600, ending: 6000, enter: 900, arrive: 900 };
+/** 押さなくても鳴る音。まだ一度も操作していない人には鳴らさない */
+const UNPROMPTED: readonly WorldCue[] = ['hover', 'chapter', 'ending'];
+/** 1 回の操作で、ほかの音が鳴ったばかりなら、「押した」の音は重ねない（ミリ秒） */
+const SAME_PRESS_MS = 160;
+/** すぐ鳴らしたいので、着いたら先に読みこむ音。残りは、手が空いてから読む */
+const FIRST: readonly WorldCue[] = ['hover', 'select', 'open', 'turn'];
+const LATER: readonly WorldCue[] = ['back', 'done', 'special', 'chapter', 'ending'];
+
+type File = WorldCue | 'air';
+
+export class WorldSounds {
+  private ctx?: AudioContext;
+  private out?: GainNode;
+  private world: WorldId | null = null;
+  private readonly buffers = new Map<string, Promise<AudioBuffer>>();
+  private readonly last = new Map<WorldCue, number>();
+  private air?: { source: AudioBufferSourceNode; gain: GainNode };
+  /** 背景の音を頼んだ回数。読みこみ終わる前に世界が替わったら、鳴らさない */
+  private asked = 0;
+
+  constructor(private readonly isEnabled: () => boolean, private readonly musicPlays: () => boolean) {
+    if (typeof document === 'undefined') return;
+    document.addEventListener('visibilitychange', () => this.breathe());
+    // 自動再生が許されない端末では、最初の操作を待つ
+    for (const kind of ['pointerdown', 'keydown'] as const) window.addEventListener(kind, () => { if (this.world && !this.air) this.breathe(); }, { passive: true });
+  }
+
+  /** いまいる世界。null なら、いつものサイトなので、紙の音に任せる */
+  setWorld(world: WorldId | null) {
+    if (this.world === world) return;
+    this.world = world;
+    this.stopAir();
+    // 前の世界の音を、持ち続けない
+    for (const key of this.buffers.keys()) if (!key.startsWith(`${world}/`)) this.buffers.delete(key);
+    this.breathe();
+    if (!world || !this.isEnabled()) return;
+    if (this.ready()) for (const cue of FIRST) void this.load(world, cue);
+    window.setTimeout(() => { if (this.world === world && this.ready()) for (const cue of LATER) void this.load(world, cue); }, 2500);
+  }
+
+  /** 世界の中なら、その世界の音に置き換えて true を返す */
+  play(cue: WorldCue) {
+    if (!this.world) return false;
+    const now = performance.now();
+    const pressed = [...this.last].some(([other, at]) => other !== 'hover' && other !== 'chapter' && now - at < SAME_PRESS_MS);
+    if (!(cue === 'select' && pressed)) this.sound(this.world, cue);
+    return true;
+  }
+
+  /** 出入りの音。どの世界にいるかに関わらず鳴らす。signal で、途中から静かに消せる */
+  pass(place: Place, cue: 'enter' | 'arrive', level = 1, signal?: AbortSignal) {
+    this.sound(place, cue, level, signal);
+  }
+
+  /** 出入りの音は、押す前に読んでおかないと、絵に遅れる */
+  prepare(place: Place) {
+    if (this.isEnabled() && this.ready()) for (const cue of ['enter', 'arrive'] as const) void this.load(place, cue);
+  }
+
+  /** 音の入・切や、曲の入・切が変わった */
+  refresh() {
+    if (!this.isEnabled() && this.out) {
+      this.out.gain.setTargetAtTime(0, this.ctx!.currentTime, 0.02);
+      this.out = undefined;
+    }
+    this.breathe();
+  }
+
+  /** 曲（WorldMusic）と分け合う。まだ操作していない人の画面では null */
+  context() { return this.ready()?.ctx ?? null; }
+
+  /** 音を出せる状態か。まだ操作していない人の画面では、作らない */
+  private ready() {
+    if (typeof window === 'undefined' || (!this.ctx && navigator.userActivation?.hasBeenActive === false)) return null;
+    const Context = window.AudioContext;
+    if (!Context) return null;
+    const ctx = this.ctx ??= new Context();
+    if (!this.out) {
+      this.out = ctx.createGain();
+      this.out.gain.value = LEVEL;
+      this.out.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    return { ctx, out: this.out };
+  }
+
+  private load(place: Place, file: File) {
+    const key = `${place}/${file}`;
+    let made = this.buffers.get(key);
+    if (!made) {
+      const { ctx } = this.ready()!;
+      made = fetch(assetUrl(`audio/worlds/${key}.mp3`)).then(answer => {
+        if (!answer.ok) throw Error(`${key}: ${answer.status}`);
+        return answer.arrayBuffer();
+      }).then(data => ctx.decodeAudioData(data));
+      // 通信が切れていただけなら、次に鳴らすときに読み直す
+      made.catch(() => this.buffers.delete(key));
+      this.buffers.set(key, made);
+    }
+    return made;
+  }
+
+  private sound(place: Place, cue: WorldCue, level = 1, signal?: AbortSignal) {
+    if (!this.isEnabled() || document.hidden) return;
+    const now = performance.now();
+    if (now - (this.last.get(cue) ?? -Infinity) < REST_MS[cue]) return;
+    if (UNPROMPTED.includes(cue) && this.ctx?.state !== 'running') return;
+    const made = this.ready();
+    if (!made) return;
+    this.last.set(cue, now);
+    const { ctx, out } = made;
+    this.load(place, cue).then(buffer => {
+      // 読みこみに手間取ったら、押してからずっとあとに鳴らさない
+      if (signal?.aborted || (performance.now() - now > 600 && cue !== 'enter' && cue !== 'arrive')) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      // 同じ音が続いても機械的に聞こえないよう、よく鳴る音だけ、高さと大きさをわずかに散らす
+      const often = cue === 'hover' || cue === 'select' || cue === 'turn';
+      source.playbackRate.value = often ? 0.97 + Math.random() * 0.06 : 1;
+      gain.gain.value = level * (often ? 0.88 + Math.random() * 0.12 : 1);
+      source.connect(gain).connect(out);
+      source.start();
+      signal?.addEventListener('abort', () => {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.28);
+        source.stop(ctx.currentTime + 1.8);
+      }, { once: true });
+    }).catch(() => { /* 音が出せない環境でも、ページの操作は続ける */ });
+  }
+
+  /** 背景の音を、いまの状態（世界・音の入切・曲・タブ）に合わせる */
+  private breathe() {
+    const { world } = this;
+    const asked = ++this.asked;
+    if (!world || !this.isEnabled() || document.hidden) return this.stopAir();
+    const level = this.musicPlays() ? AIR.under : AIR.alone;
+    if (this.air) {
+      this.air.gain.gain.setTargetAtTime(level, this.ctx!.currentTime, 0.8);
+      return;
+    }
+    const made = this.ready();
+    if (!made) return;
+    const { ctx, out } = made;
+    this.load(world, 'air').then(buffer => {
+      if (asked !== this.asked || this.air) return;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      source.loopStart = AIR_EDGE;
+      source.loopEnd = buffer.duration - AIR_EDGE;
+      gain.gain.value = 0;
+      gain.gain.setTargetAtTime(level, ctx.currentTime, 1.6);
+      source.connect(gain).connect(out);
+      source.start(0, AIR_EDGE);
+      this.air = { source, gain };
+    }).catch(() => {});
+  }
+
+  private stopAir() {
+    if (!this.air) return;
+    const { source, gain } = this.air;
+    this.air = undefined;
+    const now = this.ctx!.currentTime;
+    gain.gain.setTargetAtTime(0, now, 0.35);
+    source.stop(now + 2.4);
+  }
+}

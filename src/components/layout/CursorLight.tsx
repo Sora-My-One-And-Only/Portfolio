@@ -24,7 +24,7 @@ function arrowCursor(fill: string, stroke: string): string {
  * サイト独自のマウスカーソル。
  * - 配色テーマのアクセント色の矢印。ページの中に要素を置いて動かす方式だと、マウスより
  *   1 コマ以上遅れて引きずるように見えるため、OS のカーソルとして画像を渡して遅れなく動かす
- * - ボタンやリンクを指すと、その要素がアクセント色で少し色づいて光る。押すと光が一瞬強まる
+ * - ボタンやリンクを指すと、その要素がアクセント色で少し色づいて光る。押すと光が一瞬強まる（ゲームの世界のページでは光らせない）
  * - クリックすると、押した場所から小さな四角い火花が散る
  *   （要素に data-cursor-target を付け、見た目は styles/cursor.css で付ける）
  * マウスを使う端末でだけ動かし、スマホやタブレットではふつうの表示のままにする。
@@ -47,13 +47,13 @@ export const CursorLight: FC = () => {
     };
     paintCursor();
 
-    // 昼夜（class の dark）や配色テーマ（data-light / data-dark）を変えたら、色が移り終わってから描き直す
+    // 昼夜（class の dark）・配色テーマ（data-light / data-dark）・世界（data-world）を変えたら、色が移り終わってから描き直す
     let settleTimer = 0;
     const themeObserver = new MutationObserver(() => {
       window.clearTimeout(settleTimer);
       settleTimer = window.setTimeout(paintCursor, THEME_SETTLE_MS);
     });
-    themeObserver.observe(root, { attributes: true, attributeFilter: ['class', 'data-light', 'data-dark'] });
+    themeObserver.observe(root, { attributes: true, attributeFilter: ['class', 'data-light', 'data-dark', 'data-world'] });
 
     // ---- 指している要素を光らせる ----
     let locked: Element | null = null;

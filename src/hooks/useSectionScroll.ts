@@ -107,16 +107,10 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
       goTo(id);
     },
     backToMainAt(id: ScrollTarget) {
-      soundFX.playPageTurn();
+      soundFX.playPageTurn('back');
       goTo(id);
     },
     handleLogoClick: () => goTo('top'),
-    /** 動きを付けずに、章の頭に立たせる。まだその章がなければ、ページができたときに立たせる */
-    landAt(id: ScrollTarget) {
-      const top = sectionTop(id);
-      if (top === null) pendingScrollIdRef.current = id;
-      else window.scrollTo(0, top);
-    },
     returnToTop() {
       setActiveNavSection('');
       animateSpringScrollTo(0);

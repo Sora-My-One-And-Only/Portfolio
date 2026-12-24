@@ -1,7 +1,7 @@
 import type { FC, ReactNode } from 'react';
 import { ChevronDown, Music, Repeat1, SkipBack, SkipForward, Volume2 } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
-import { TRACKS } from '../../content/music';
+import { TRACKS, WORLD_TRACKS } from '../../content/music';
 import { SETTINGS_COPY } from '../../content/settings-copy';
 import { useSoundSettings } from '../../hooks/useSiteSettings';
 
@@ -44,17 +44,18 @@ const control = 'flex h-9 w-9 shrink-0 items-center justify-center cursor-pointe
 export const SoundSettings: FC<{ locale: Locale }> = ({ locale }) => {
   const t = SETTINGS_COPY[locale];
   const { soundState, toggleBgm, toggleSfx, stepTrack, selectTrack, setVolume, toggleRepeat } = useSoundSettings();
-  const { bgmEnabled, sfxEnabled, track, repeatOne, volume } = soundState;
+  const { bgmEnabled, sfxEnabled, track, repeatOne, volume, world } = soundState;
 
   return (
     <section aria-label={t.sound}>
       <p className="mb-2.5 text-[10px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{t.sound}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <Switch on={bgmEnabled} label={t.bgm} note={repeatOne ? t.repeatOne : t.playlist} icon={<Music size={16} />} onToggle={toggleBgm} />
+        <Switch on={bgmEnabled} label={t.bgm} note={world ? WORLD_TRACKS[world][locale] : repeatOne ? t.repeatOne : t.playlist} icon={<Music size={16} />} onToggle={toggleBgm} />
         <Switch on={sfxEnabled} label={t.sfx} note={t.sfxNote} icon={<Volume2 size={16} />} onToggle={toggleSfx} />
       </div>
       <div className="mt-2 border border-[var(--c-rule)] px-2 py-1.5">
-        <div className="flex items-center gap-1 text-[var(--c-ink-2)]">
+        {/* ゲームの世界の曲は、世界ごとに決まっているので、選ばせない */}
+        {!world && <div className="flex items-center gap-1 text-[var(--c-ink-2)]">
           <button type="button" className={control} onClick={() => stepTrack(-1)} aria-label={t.previous} title={t.previous}>
             <SkipBack size={15} />
           </button>
@@ -79,7 +80,7 @@ export const SoundSettings: FC<{ locale: Locale }> = ({ locale }) => {
           >
             <Repeat1 size={16} />
           </button>
-        </div>
+        </div>}
         <label className="flex items-center gap-3 px-2 text-[11px] text-[var(--c-ink-2)]">
           {t.volume}
           <input
