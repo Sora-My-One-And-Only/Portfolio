@@ -3,9 +3,10 @@ import type { Locale } from '../content/interface-copy';
 import { NIGHTMARE } from '../content/omote/nightmare';
 import { RABBIT } from '../content/omote/rabbit';
 import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
+import { REGULARS, inTurn } from '../content/omote/regulars';
 import { callByName, rememberedLine, toldReply } from '../content/omote/visitor';
 import { ANSWERS, clearMark, currentReloads, isCalm, readAnswer, readMissed, saveAnswer, saveMissed, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
-import { NOBODY, cleanField, forgetAsked, noteDeclined, noteNamed, noteShown, noteSure, noteUnsure, planAsking, readAsked, readNamed, type AskPlan, type Visitor, type VisitorField } from '../lib/omote-visitor';
+import { NOBODY, cleanField, forgetAsked, noteDeclined, noteMet, noteNamed, noteShown, noteSkipped, noteSure, noteUnsure, planAsking, readAsked, readMet, readNamed, type AskPlan, type Visitor, type VisitorField } from '../lib/omote-visitor';
 import { readBroken } from '../lib/broken-line';
 import { SPILL_AFTER } from '../lib/spill';
 import { chooseRecollections, forgetVisitor, past, remember, type Recollection } from '../lib/rabbit-memory';
@@ -100,11 +101,21 @@ export function useRabbitTalk(
   const [mouse] = useState(hasMouse);
   const [calm] = useState(() => typeof window !== 'undefined' && isCalm());
   const [answer, setAnswer] = useState<VisitorAnswer | ''>(readAnswer);
+  /** 一度でも話したことのある人が、読み込み直した回数 */
+  const [reloaded] = useState(() => {
+    const times = currentReloads();
+    // 読み込み直して悪夢が終わった人にも、「また見えなくなった」とは言わない。
+    if (reborn || restarted) return 0;
+    return visits > 1 || visitor.name || readAnswer() || readAsked().shown.name || readMet() ? times : 0;
+  });
+  /** 名前を探している途中で、読み込み直したか */
+  const [resumed] = useState(stage === 'puzzle');
+  const planNow = () => planAsking(visitor, readAsked(), visits, { reloaded, pretend: restarted });
   // 最後の問いに答えたときや上へ戻ってきたときは、新しい話を最初から始める。
   const scene = `${stage}:${returned}:${finished}:${tries}`;
   const [at, setAt] = useState<{ scene: string; index: number; interrupt: Interrupt | null; asking: AskPlan; /** 繰り返す話の、何周目か */ round: number; /** 名前を一度でも呼び間違えたか */ missed: boolean }>(
-    () => ({ scene, index: 0, interrupt: null, asking: planAsking(visitor, readAsked(), visits), round: 0, missed: readMissed() }));
-  if (at.scene !== scene) setAt({ scene, index: 0, interrupt: null, asking: planAsking(visitor, readAsked(), visits), round: 0, missed: false });
+    () => ({ scene, index: 0, interrupt: null, asking: planNow(), round: 0, missed: readMissed() }));
+  if (at.scene !== scene) setAt({ scene, index: 0, interrupt: null, asking: planNow(), round: 0, missed: false });
   // 「別の人」と答えた人には、前の人の記録を持ち出さずに、初めて会ったときの話をする。
   const [stranger, setStranger] = useState(false);
   /** 開いたときに、本人だと分かっていたか。長く来なかった人には、もう一度だけ確かめる（同じ端末を、別の人が使っているかもしれない） */
@@ -116,13 +127,6 @@ export function useRabbitTalk(
   const [confirmed, setConfirmed] = useState(false);
   /** 覚えている名前の人が、本人かどうか、まだ分からない。確かめる話をとばされても、その名前では呼ばない */
   const doubtful = visits > 1 && Boolean(visitor.name) && !sure && !confirmed && !readNamed();
-  /** 一度でも話したことのある人が、読み込み直した回数 */
-  const [reloaded] = useState(() => {
-    const times = currentReloads();
-    // 読み込み直して悪夢が終わった人にも、「また見えなくなった」とは言わない。
-    if (reborn || restarted) return 0;
-    return visits > 1 || visitor.name || readAnswer() || readAsked().shown.name ? times : 0;
-  });
   /** 前に来たときのことから、今日話すもの */
   const [recalled] = useState(() => chooseRecollections(past(), hour, { locale, days: absence?.unit === 'days' ? absence.count : 0 }));
   // 次に来たときに、同じことばかり言わないようにする。
@@ -133,6 +137,7 @@ export function useRabbitTalk(
     recalled: stranger || restarted ? [] : recalled.map(item => recall(locale, item, 'last')), aside: aside ? recall(locale, aside, 'now') : '',
     mark: stranger ? '' : mark, finished, tries, missed: at.missed, answer, asking: at.asking, sure,
     visitor: doubtful && (stage === 'puzzle' || returned > 0) ? { ...visitor, name: '' } : visitor, reloaded: stranger ? 0 : reloaded,
+    resumed, called: !stranger && !restarted && past().calls.length > 0,
   });
   const index = Math.min(at.index, beats.length - 1);
   const beat = beats[index];
@@ -151,7 +156,10 @@ export function useRabbitTalk(
       case 'wrong': return interrupt.first ? RABBIT[locale].firstWrong : RABBIT[locale].wrong[interrupt.level - 1];
       case 'yours': return callByName(RABBIT[locale].yours, visitor.name);
       case 'forgot': return RABBIT[locale].forgot;
-      case 'skipped': return finished && stage === 'home' ? NIGHTMARE[locale].skipped[Math.min(tries, NIGHTMARE[locale].skipped.length - 1)] : lines.skipped[stage];
+      case 'skipped': return finished && stage === 'home' ? NIGHTMARE[locale].skipped[Math.min(tries, NIGHTMARE[locale].skipped.length - 1)]
+        : stage === 'puzzle' || !(visits > 1 || reloaded > 0 || returned > 0) ? lines.skipped[stage]
+          // 何度もとばす人に、毎回同じことを言わない。
+          : inTurn(REGULARS[locale].skipped, Math.max(0, visits - 2) + Math.max(0, reloaded - 1) + returned);
       default: return lines[interrupt.kind];
     }
   }
@@ -167,6 +175,9 @@ export function useRabbitTalk(
   const asked = asking ? beat.field : undefined;
   const plan = asked && at.asking[asked];
   useEffect(() => { if (asked && plan) noteShown(asked, plan); }, [asked, plan]);
+  // 3 つめの台詞が「はじめまして」。とばした人も、ここを過ぎたことにする。
+  const greeted = stage === 'home' && index >= 2;
+  useEffect(() => { if (greeted) noteMet(); }, [greeted]);
   // 答えた瞬間に話し出せるよう、尋ねている間に読み込んでおく。
   useEffect(() => { if (asked === 'name') preload(welcomeFiles(locale)); }, [asked, locale]);
   // 話し終えた（最後の台詞か、最後の問いへの返事か、話をとばしたあと）。
@@ -327,6 +338,7 @@ export function useRabbitTalk(
     over: ended || (looping && stage === 'home') || interrupt?.kind === 'skipped',
     canSkip: !looping && !solved && !last,
     skip() {
+      if (asked) noteSkipped(asked);
       const loop = beats.findIndex(({ loops }) => loops);
       setAt(prev => ({ ...prev, index: loop < 0 ? beats.length - 1 : loop, interrupt: { kind: 'skipped' } }));
     },

@@ -72,6 +72,10 @@ export interface TalkContext {
   sure?: boolean;
   /** 一度でも話したあと、同じタブで読み込み直した回数 */
   reloaded?: number;
+  /** 名前を探している途中で、読み込み直したか */
+  resumed?: boolean;
+  /** 前に来たとき、違う名前で呼んでくれたか */
+  called?: boolean;
 }
 
 interface TalkLines {
@@ -254,15 +258,19 @@ const say = (text: string): Beat => ({ say: text });
 
 /** うさぎの台本。場面・訪問回数・時刻・見た所・前に選んだ答えで変わる */
 export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
-  const { stage, hour, visits, absence, reborn, restarted, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0 } = context;
+  const { stage, hour, visits, absence, reborn, restarted, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0, resumed, called } = context;
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
   /** うさぎと同じ名前（答え）を名乗った人 */
   const same = name === LOST_NAME;
+  const regular = REGULARS[locale];
   if (stage === 'puzzle') {
+    const opening = resumed ? inTurn(regular.searchOn, reloaded - 1)
+      : called ? regular.searchAgain.map(line => callByName(line, same ? '' : name))
+        : [name && !same ? meta.search(name) : lines.search[0], ...lines.search.slice(1)];
     return [
-      ...[name && !same ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say),
+      ...opening.map(say),
       ...fragmentsOf(locale, Boolean(missed)).map((line, i, all) => ({ ...readMarks(line), loops: true, spills: !missed && i === all.length - 1 ? spillsOf(locale) : undefined })),
     ];
   }
@@ -280,14 +288,13 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
     return (name && returned === 1 ? [same ? meta.same.back : meta.welcomeBack(name), ...back] : back).map(say);
   }
   const time = hour < 5 ? lines.time.midnight : hour < 11 ? lines.time.morning : hour < 17 ? lines.time.day : lines.time.night;
-  const question: Beat = { say: lines.question, ask: ANSWERS };
   const introduce: Beat[] = VISITOR_FIELDS.flatMap((field) => {
     const plan = asking[field];
     return plan ? [{ say: askLine(locale, field, plan), field }] : [];
   });
-  const regular = REGULARS[locale];
   // 2 回目の訪問・1 回目の読み込み直しを 0 として、来るたびに次の台詞を使う。
   const turn = Math.max(0, visits - 2) + Math.max(0, reloaded - 1);
+  const question: Beat = { say: visits > 1 || reloaded > 0 ? inTurn(regular.purpose, turn) : lines.question, ask: ANSWERS };
   const resume = mark ? resumeLine(locale, mark, CHECKPOINT_TALK[locale].names, turn) : '';
   const purpose = answer ? say(inTurn(regular.recall[answer], turn)) : question;
   // 同じタブで読み込み直した人。「はじめまして」や「また来てくれた」からやり直さない。

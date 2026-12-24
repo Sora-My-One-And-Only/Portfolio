@@ -86,6 +86,10 @@ function load() {
         export { storm } from './src/lib/rabbit-fx/signal';
         export { yaw } from './src/lib/rabbit-fx/layers';
         export { withRare } from './src/lib/shuffle';
+        export { TEMPERS, createDeal, orderOf } from './src/lib/tempers/deal';
+        export { scrawl, tally } from './src/lib/pencil';
+        export { cuts } from './src/lib/tear';
+        export { TURN_WAYS, turnOf } from './src/lib/turned';
         export * as universe from './src/lib/finale/universe';
         export { WARNING } from './src/content/omote/warning';
         export * from './src/components/omote/OmoteEntrance';
@@ -184,9 +188,14 @@ test('教えてもらったことは二度と尋ねず、断った人には「�
   const { planAsking, NOBODY } = omote;
   assert.deepEqual(planAsking(NOBODY, asked(), 1), BOTH);
   assert.deepEqual(planAsking({ name: 'Tanaka', from: 'ACME' }, asked(), 5), {});
-  // 尋ねる前に帰った人・話をとばした人に、断ったことがあるとは言わない。
-  assert.deepEqual(planAsking(NOBODY, asked(), 3), BOTH);
-  assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 1, from: 0 }, declined: { name: 1, from: 0 } }), 3).from, BOTH.from);
+  // 尋ねる前に帰った人・話をとばした人に、断ったことがあるとは言わない。ただ、初めて会ったようにも聞かない。
+  const late = turn => ({ way: 'late', turn });
+  assert.deepEqual(planAsking(NOBODY, asked(), 2), { name: late(0), from: late(0) });
+  assert.deepEqual(planAsking(NOBODY, asked(), 3), { name: late(1), from: late(1) });
+  assert.deepEqual(planAsking(NOBODY, asked(), 1, { reloaded: 1 }), { name: late(0), from: late(0) });
+  assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 1, from: 0 }, declined: { name: 1, from: 0 } }), 3).from, late(1));
+  // 「はじめから」にした人には、覚えていないふりをする。
+  assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 2, from: 0 } }), 3, { pretend: true }), BOTH);
   // 同じ訪問の中では、断った人に重ねて尋ねない。次に来たら、1 つだけ聞く。
   const refused = { shown: { name: 1, from: 1 }, declined: { name: 1, from: 1 } };
   assert.deepEqual(planAsking(NOBODY, asked({ ...refused, today: ['name', 'from'] }), 1), {});
@@ -198,7 +207,7 @@ test('教えてもらったことは二度と尋ねず、断った人には「�
   assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 2, from: 0 } }), 1), { name: { way: 'unheard', turn: 1 }, from: { way: 'first', turn: 0 } });
   for (const locale of LOCALES) {
     for (const field of ['name', 'from']) {
-      const lines = [omote.askLine(locale, field, BOTH.name), ...[0, 1, 2, 3].map(turn => omote.askLine(locale, field, { way: 'today', turn })), ...[0, 1, 2].map(turn => omote.askLine(locale, field, { way: 'unheard', turn }))];
+      const lines = [omote.askLine(locale, field, BOTH.name), ...[0, 1, 2, 3].map(turn => omote.askLine(locale, field, { way: 'today', turn })), ...['unheard', 'late'].flatMap(way => [0, 1, 2].map(turn => omote.askLine(locale, field, { way, turn })))];
       assert.equal(new Set(lines).size, lines.length);
     }
     const visitor = { name: 'Tanaka', from: 'ACME' };
@@ -1357,4 +1366,96 @@ test('CSS の動きの名前は、ファイルをまたいで重ならない（�
   const files = await Promise.all((await readdir(folder)).map(name => readFile(new URL(name, folder), 'utf8')));
   const names = files.flatMap(css => [...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(match => match[1]));
   assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);
+});
+
+test('鍵のかかった項目の性子は、ひととおり出るまで重ならず、次に来たときは、前に見たものを後に回す', () => {
+  let seen = [];
+  const deal = omote.createDeal(() => seen, next => { seen = next; });
+  const first = omote.TEMPERS.map((_, i) => deal.deal(`item-${i}`));
+  assert.equal(first[0], 'scribble');
+  assert.equal(new Set(first).size, omote.TEMPERS.length);
+  assert.equal(deal.deal('item-2'), first[2]);
+  assert.deepEqual(seen, first);
+  // 途中で帰った人には、まだ見ていないものから見せる。
+  const partly = omote.orderOf(['scribble', 'ink']);
+  assert.deepEqual(partly.slice(-2), ['scribble', 'ink']);
+  assert.equal(new Set(partly).size, omote.TEMPERS.length);
+  // 小さな項目には、鉛筆も裏返しも配らない。残した分は、ほかの項目へ回る。
+  const small = omote.createDeal(() => [], () => {});
+  assert.ok(['torn', 'ink'].includes(small.deal('tab', true)));
+  const rest = Array.from({ length: omote.TEMPERS.length - 1 }, (_, i) => small.deal(`item-${i}`));
+  assert.equal(new Set([small.of('tab'), ...rest]).size, omote.TEMPERS.length);
+  small.forget();
+  assert.equal(small.of('tab'), undefined);
+});
+
+test('最後まで行った性子には、どれも、うさぎの知らんぷりが 3 言語そろっている', () => {
+  for (const id of omote.TEMPERS) {
+    const denial = omote.DENIALS[id === 'ink' ? 'vanished' : id];
+    for (const locale of LOCALES) assert.ok(denial[locale].length >= 2 && denial[locale].every(line => line.trim()), `${id} ${locale}`);
+  }
+});
+
+test('裏に書かれた印は、押した数だけある。塗りつぶしは、箱の端から端まで届き、はみ出しすぎない', () => {
+  for (const kanji of [true, false]) for (const count of [1, 5, 7, 40]) assert.equal(omote.tally(count, 30, kanji).length, count);
+  const box = { x: 10, y: 20, width: 218, height: 502 };
+  const line = omote.scrawl(box, 9, 130);
+  const [xs, ys] = [line.map(([x]) => x), line.map(([, y]) => y)];
+  assert.ok(Math.min(...xs) < box.x + 6 && Math.max(...xs) > box.x + box.width - 6);
+  assert.ok(Math.min(...xs) > box.x - 12 && Math.max(...xs) < box.x + box.width + 12);
+  assert.ok(Math.min(...ys) > box.y - 12 && Math.max(...ys) < box.y + box.height + 12);
+  assert.ok(ys.filter(y => y < box.y + 6).length > 10 && ys.filter(y => y > box.y + box.height - 6).length > 10);
+});
+
+test('裂けた帯は、すき間も重なりもなく、項目の上から下までを分ける', () => {
+  for (const count of [4, 7]) {
+    const bands = omote.cuts(count);
+    assert.equal(bands.length, count);
+    assert.equal(bands[0][0], 0);
+    assert.ok(Math.abs(bands.at(-1)[1] - 1) < 1e-9);
+    bands.slice(1).forEach(([from], i) => assert.equal(from, bands[i][1]));
+  }
+});
+
+test('中を見たあとの変わり方は、もの 1 つに 1 つで、ひととおり出るまで重ならない', () => {
+  omote.freshStart();
+  const ways = omote.TURN_WAYS.map((_, i) => omote.turnOf(`turned-${i}`));
+  assert.equal(new Set(ways).size, omote.TURN_WAYS.length);
+  assert.equal(omote.turnOf('turned-1'), ways[1]);
+});
+
+test('また来た人・読み込み直した人には、初めて会ったときの台詞を、もう一度言わない', () => {
+  const asking = { name: { way: 'late', turn: 0 }, from: { way: 'late', turn: 0 } };
+  for (const locale of LOCALES) {
+    const { question, search } = omote.TALK[locale];
+    const says = change => beatsOf(locale, { asking, ...change }).map(beat => beat.say);
+    const purposes = [2, 3, 4].map(visits => beatsOf(locale, { asking, visits }).find(beat => beat.ask).say);
+    assert.equal(new Set([question, ...purposes]).size, 4);
+    for (const change of [{ visits: 2 }, { visits: 5 }, { visits: 1, reloaded: 1 }]) {
+      const lines = says(change);
+      assert.ok(!lines.includes(question) && !lines.includes(omote.askLine(locale, 'name', BOTH.name)) && !lines.includes(omote.askLine(locale, 'from', BOTH.from)));
+    }
+    // 名前を探している途中の読み込み直しと、前に違う名前で呼んでくれた人。
+    for (const change of [{ resumed: true, reloaded: 1 }, { resumed: true, reloaded: 3 }, { called: true }, { called: true, visitor: { name: 'Tanaka', from: '' } }]) {
+      const beats = beatsOf(locale, { stage: 'puzzle', ...change });
+      const lines = beats.filter(beat => !beat.loops).map(beat => beat.say);
+      assert.ok(lines.length >= 2 && lines.every(line => !search.includes(line) && !line.includes('{')));
+      assert.deepEqual(beats.filter(beat => beat.loops), beatsOf(locale, { stage: 'puzzle' }).filter(beat => beat.loops));
+    }
+    assert.ok(says({ stage: 'puzzle', called: true, visitor: { name: 'Tanaka', from: '' } })[0].includes('Tanaka'));
+  }
+});
+
+test('最後の問いに答えた人が表紙へ戻っても、まだ答えていないとは言わない', () => {
+  for (const locale of LOCALES) {
+    const seen = ['about', 'works', 'analysis', 'contact', 'ending', 'answered'];
+    const said = [1, 2, 3, 4].map(stale => talkOf(locale, { returned: stale, stale, seen, fresh: stale === 1 ? 'answered' : '' }));
+    assert.equal(new Set(said).size, 4);
+    const { pending, didYouFinish } = omote.CHECKPOINT_TALK[locale];
+    assert.ok(said.every(line => !pending.includes(line) && line !== didYouFinish));
+    // 前に来たとき答えてくれた人には、もう一度だと言って尋ねる。
+    const { askReal, askRealAgain } = omote.VISITOR_TALK[locale];
+    assert.notEqual(askRealAgain('Tanaka'), askReal('Tanaka'));
+    assert.ok(askRealAgain('Tanaka').startsWith('Tanaka') && !/undefined|^[,，、]/.test(askRealAgain('')));
+  }
 });

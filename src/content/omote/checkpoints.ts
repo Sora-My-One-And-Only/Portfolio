@@ -24,6 +24,8 @@ interface CheckpointLines {
   none: string[];
   /** 最後の問いを見たのに、答えずに戻ってきたとき。尋ねるのは 1 回だけで、あとは pending */
   didYouFinish: string;
+  /** 最後の問いに答えたあと、戻ってきた人へ（続けて戻るたびに順に使う）。もう一度見に行っても、問いかけは出ない */
+  answered: string[];
   /** そのあと、何度も戻ってくる人へ。同じ話を聞かされていると思わせないよう、ひと回りするまで繰り返さない */
   pending: string[];
 }
@@ -41,13 +43,13 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
     sawPoster: ['あのページ、ふつうの自己紹介だよ。', '……尋ね人？　なんのこと？'],
     onward: [
       name => `次は「${name}」。ここで待ってるね。`,
-      name => `「${name}」は、まだでしょ。……行ってきて。わたしは、動かないから。`,
+      name => `「${name}」も、あるからね。……行ってきて。わたしは、動かないから。`,
       name => `下に「${name}」があるよ。……途中で、振り返らなくていいからね。`,
     ],
     almost: [
       'あとは、いちばん下だけ。……着いたら、聞きたいことがあるの。',
       'のこりは、いちばん下。……途中が長いけど、[なにもないよ|だれもいないはず]。',
-      'いちばん下、まだだよね。……先に着いた人は、まだ戻ってきてない。',
+      'いちばん下まで、あとすこし。……先に着いた人は、まだ戻ってきてない。',
     ],
     again: [
       name => `おかえり。……「${name}」まで見たこと、ちゃんと覚えてるよ。`,
@@ -60,6 +62,12 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
     none: ['早かったね。……下、まだあんまり見てないでしょ。', '……また、すぐ戻ってきた。こわいものは、ないよ。たぶん。',
       '見るところ、ちゃんとあるよ。……[ほんとうだよ|前の人にも、そう言った]。', 'またここ？　……下に行かない人は、はじめてじゃないよ。その人、まだここにいるもの。'],
     didYouFinish: '……ほんとうに、最後まで見た？',
+    answered: [
+      '答えてくれて、ありがとう。……あとは、好きなだけ見ていって。',
+      'あなたの答え、ちゃんとしまってあるよ。……[だれにも見せない|下の子には、もう見せた]。',
+      'もう、聞きたいことはないよ。……[ほんとうに|ひとつだけ、残ってるけど]。',
+      '見るものも、答えることも、もうないのに。……まだ、ここにいてくれるんだね。',
+    ],
     pending: [
       'いちばん下の質問、まだ待ってるよ。……わたしも、待ってる。',
       'いそがなくていいよ。……あの質問は、[なくならないから|あなたを、覚えたから]。',
@@ -84,13 +92,13 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
     sawPoster: ['那一页是自我介绍啊。', '……寻人启事？你在说什么？'],
     onward: [
       name => `接下来是「${name}」。我在这里等你。`,
-      name => `「${name}」还没看吧。……去吧，我不会动的。`,
+      name => `还有「${name}」呢。……去吧，我不会动的。`,
       name => `下面还有「${name}」。……路上不用回头。`,
     ],
     almost: [
       '只剩最下面了。……到了那里，我有件事想问你。',
       '还剩最下面。……中间那段路有点长，[什么都没有|应该没有人才对]。',
-      '最下面你还没去吧。……先到的那个人，到现在还没回来。',
+      '离最下面，只差一点了。……先到的那个人，到现在还没回来。',
     ],
     again: [
       name => `欢迎回来。……你看到「${name}」了，我都记着呢。`,
@@ -103,6 +111,12 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
     none: ['这么快就回来了。……下面，还没怎么看吧。', '……又马上回来了。下面没有可怕的东西。大概。',
       '下面真的有东西可以看。……[不骗你|我对上一个人也是这么说的]。', '又是这里啊。……不肯下去的人，你不是第一个。那个人现在还在这里。'],
     didYouFinish: '……你真的看完了吗？',
+    answered: [
+      '谢谢你回答我。……剩下的，你想看多久都可以。',
+      '你的回答，我好好收着呢。……[不会给别人看的|下面那个，已经看过了]。',
+      '我没有别的要问你了。……[真的|其实还剩一个]。',
+      '该看的、该答的，都没有了。……可你还是在这里啊。',
+    ],
     pending: [
       '最下面的问题，还在等你。……我也在等。',
       '不用急。……那个问题[不会不见的|已经记住你了]。',
@@ -127,13 +141,13 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
     sawPoster: ['That page is just a profile.', '...A missing person? What are you talking about?'],
     onward: [
       name => `Next is "${name}". I will wait here.`,
-      name => `You haven't seen "${name}" yet. ...Go on. I won't move.`,
+      name => `There is "${name}", too. ...Go on. I won't move.`,
       name => `"${name}" is still down there. ...No need to look back on the way.`,
     ],
     almost: [
       'Only the very bottom is left. ...When you get there, I have something to ask.',
       'Just the very bottom now. ...It is a long way down, but [nothing is there|no one should be there].',
-      "You haven't been to the very bottom. ...The one who got there first still isn't back.",
+      "It's not far to the very bottom now. ...The one who got there first still isn't back.",
     ],
     again: [
       name => `Welcome back. ...You got as far as "${name}". I remember.`,
@@ -146,6 +160,12 @@ export const CHECKPOINT_TALK: Record<Locale, CheckpointLines> = {
     none: ["That was quick. ...You haven't seen much down there yet, have you?", '...Back again already. There is nothing scary down there. Probably.',
       'There really are things to see. ...[I promise|I told the last person that, too].', "Here again? ...You aren't the first who wouldn't go down. That one is still here."],
     didYouFinish: '...Did you really see everything?',
+    answered: [
+      'Thank you for answering me. ...Look around for as long as you like.',
+      'I put your answer away safely. ...[No one will see it|The one below has already seen it].',
+      "There is nothing else I want to ask you. ...[Really|There is one left].",
+      'Nothing left to see, nothing left to answer. ...And you are still here.',
+    ],
     pending: [
       'The question at the very bottom is still waiting. ...So am I.',
       "No hurry. ...That question [isn't going anywhere|remembers you now].",
@@ -173,6 +193,7 @@ export function returnLines(
   const unseen = CHAPTERS.filter(chapter => !seen.includes(chapter));
   const next = unseen.find(chapter => !furthest || CHAPTERS.indexOf(chapter) > CHAPTERS.indexOf(furthest)) ?? unseen[0];
   const onward = next ? inTurn(lines.onward, returned - 1)(lines.names[next]) : inTurn(lines.almost, returned - 1);
+  if (seen.includes('answered')) return [inTurn(lines.answered, stale - 1)];
   if (seen.includes('ending')) return [inTurn(lines.pending, stale - 1)];
   if (freshPoster) return [...lines.sawPoster, onward];
   if (fresh && fresh !== 'ending' && fresh !== 'answered') {

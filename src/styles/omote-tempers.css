@@ -1,0 +1,48 @@
+/*
+ * 鍵のかかった項目の、性子ごとの反応（きっかけは hooks/useTempers.ts、中身は lib/tempers/）。
+ * 鉛筆の線（lib/pencil-board.ts）・信号の裂け目（lib/tear.ts）・裏返った紙。
+ */
+:has(> :is(.omote-pencil, .omote-torn, .omote-back)) {
+  position: relative;
+}
+.omote-pencil {
+  position: absolute;
+  z-index: 4;
+  max-width: none;
+  pointer-events: none;
+}
+.omote-torn {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  text-align: left;
+  pointer-events: none;
+}
+.omote-torn > span,
+.omote-torn > span > span {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* もとの中身は、押せるまま・読み上げられるまま、写しに見せ場を譲る */
+[data-torn] > :not(.omote-torn),
+[data-turned] > :not(.omote-back, .omote-pencil) {
+  opacity: 0 !important;
+}
+.omote-sealed[data-torn] {
+  border-color: transparent;
+  background: none;
+}
+/* 裂けた帯が横へはみ出しても、隣の項目の下に隠れないようにする */
+[data-torn] {
+  z-index: 1;
+}
+/* 何も書かれていないはずの、紙の裏 */
+.omote-back {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(transparent 0 1.55rem, color-mix(in srgb, var(--c-ink) 7%, transparent) 1.55rem calc(1.55rem + 1px)),
+    var(--c-surface);
+}

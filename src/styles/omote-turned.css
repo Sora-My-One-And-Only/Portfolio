@@ -1,6 +1,9 @@
-/* 中を見たり、押したりしたあとに、別の言葉へ変わる瞬間（components/omote/TurnedText.tsx）。一度だけ裂けて、そのまま残る */
+/* 中を見たり、押したりしたあとに、別の言葉へ変わる瞬間（components/omote/TurnedText.tsx）。変わり方は lib/turned.ts の TURN_WAYS。どれも一度だけで、そのまま残る */
 .omote-turned {
+  position: relative;
   display: inline-block;
+}
+.omote-turned[data-way='rip'] {
   animation: omote-turned 0.62s steps(1);
 }
 @keyframes omote-turned {
@@ -11,8 +14,101 @@
   64% { transform: translateX(3px); clip-path: none; }
   82%, 100% { transform: none; text-shadow: none; }
 }
+/* 前の言葉。新しい言葉と同じ場所に重ね、消え終わったら場所も取らない */
+.omote-turned-old {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: max-content;
+  /* 新しい言葉より長いときも、折り返さない */
+  max-width: max(100%, 55vw);
+  visibility: hidden;
+}
+
+/* 鉛筆で消されて、上から別の言葉が書かれる */
+.omote-turned-pencil {
+  position: absolute;
+  left: -2%;
+  top: 8%;
+  width: 104%;
+  height: 84%;
+  overflow: visible;
+  opacity: 0.2;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  animation: omote-turned-strike 2.4s linear, omote-turned-draw 0.7s ease-in-out;
+}
+.omote-turned-pencil path {
+  vector-effect: non-scaling-stroke;
+}
+.omote-turned[data-way='pencil'] {
+  color: color-mix(in srgb, currentColor 88%, var(--glitch-red));
+  rotate: -0.6deg;
+  animation: omote-turned-written 2.4s linear;
+}
+.omote-turned[data-way='pencil'] .omote-turned-old {
+  animation: omote-turned-old 1.3s steps(1);
+}
+/* 線の太さを保ったまま引き伸ばすので、点線の長さでは描けない。左から見せていく */
+@keyframes omote-turned-draw { from { clip-path: inset(-20% 104% -20% -4%); } to { clip-path: inset(-20% -4% -20% -4%); } }
+@keyframes omote-turned-strike { 0%, 55% { opacity: 0.95; } }
+@keyframes omote-turned-old { 0%, 99% { visibility: visible; } }
+/* 新しい言葉は、消し終わってから、左から書かれていく。前の言葉は隠さないよう、文字の色だけを動かす */
+@keyframes omote-turned-written {
+  0%, 54% { color: transparent; }
+  72% { color: color-mix(in srgb, var(--c-ink) 40%, transparent); }
+}
+.omote-turned[data-way='pencil'] :is(.omote-turned-old, .omote-turned-pencil) {
+  color: var(--c-ink);
+}
+
+/* 信号の帯が横へずれ、いくつかの帯だけ、先に新しい言葉になっている */
+.omote-turned[data-way='bands'] {
+  animation: omote-turned-bands 1.5s steps(1);
+}
+.omote-turned[data-way='bands'] .omote-turned-old {
+  animation: omote-turned-rest 1.5s steps(1);
+}
+@keyframes omote-turned-bands {
+  0% { clip-path: inset(0 -20px 0 -20px); color: transparent; }
+  18% { color: inherit; clip-path: inset(38% -20px 40% -20px); translate: 9px 0; text-shadow: -3px 0 var(--glitch-red), 3px 0 var(--glitch-cyan); }
+  32% { clip-path: inset(0 -20px 0 -20px); color: transparent; translate: 0; text-shadow: none; }
+  52% { color: inherit; clip-path: inset(12% -20px 34% -20px); translate: -7px 0; text-shadow: 3px 0 var(--glitch-red), -3px 0 var(--glitch-cyan); }
+  70% { clip-path: inset(0 -20px 8% -20px); translate: 4px 0; text-shadow: -1px 0 var(--glitch-red), 1px 0 var(--glitch-cyan); }
+  84%, 100% { clip-path: inset(0 -20px 0 -20px); translate: 0; text-shadow: none; }
+}
+@keyframes omote-turned-rest {
+  0%, 32% { visibility: visible; color: var(--c-ink); translate: 0; }
+  18%, 52%, 100% { visibility: hidden; }
+}
+
+/* 前の言葉がにじんで沈み、別の言葉が浮いてくる。気づかないほどゆっくり */
+.omote-turned[data-way='seep'] {
+  animation: omote-turned-rise 5.5s ease-in-out;
+}
+.omote-turned[data-way='seep'] .omote-turned-old {
+  color: var(--c-ink);
+  animation: omote-turned-sink 5.5s ease-in-out;
+}
+@keyframes omote-turned-rise { 0%, 45% { color: transparent; } }
+@keyframes omote-turned-sink {
+  0% { visibility: visible; opacity: 1; filter: none; }
+  55% { visibility: visible; opacity: 0; filter: blur(5px); }
+  100% { visibility: hidden; opacity: 0; }
+}
+
+.omote-turned-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
+}
 @media (prefers-reduced-motion: reduce) {
-  .omote-turned {
-    animation: none;
+  .omote-turned,
+  .omote-turned :is(.omote-turned-old, .omote-turned-pencil) {
+    animation: none !important;
   }
 }

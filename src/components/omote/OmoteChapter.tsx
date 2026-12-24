@@ -45,7 +45,7 @@ const LockedNote: FC<{ locale: Locale }> = ({ locale }) => {
 
 /** 封鎖されたカードの下の行。キーボードでも確かめられるようボタンにし、押したときの動きはカード全体と同じにする（親に伝わる） */
 export const SealedFooter: FC<{ locale: Locale }> = ({ locale }) => (
-  <div className="mt-auto pt-2 xl:pt-3 border-t border-[var(--c-rule)] text-xs">
+  <div className="mt-auto pt-2 border-t border-[var(--c-rule)] text-xs">
     <button type="button" className="block w-full text-left cursor-[inherit]"><LockedNote locale={locale} /></button>
   </div>
 );

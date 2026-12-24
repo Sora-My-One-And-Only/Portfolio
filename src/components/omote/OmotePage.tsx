@@ -12,6 +12,7 @@ import { useDisarray } from '../../hooks/useDisarray';
 import { useExtraWork } from '../../hooks/useExtraWork';
 import { useForewarning } from '../../hooks/useForewarning';
 import { useFollowingSteps } from '../../hooks/useFollowingSteps';
+import { useHeadingPokes } from '../../hooks/useHeadingPokes';
 import { useHaunting } from '../../hooks/useHaunting';
 import { useSelectionGhost } from '../../hooks/useSelectionGhost';
 import { useMemoryKeeper } from '../../hooks/useMemoryKeeper';
@@ -20,6 +21,7 @@ import { useMelting } from '../../hooks/useMelting';
 import { useOmens } from '../../hooks/useOmens';
 import { useProdding } from '../../hooks/useProdding';
 import { useStains } from '../../hooks/useStains';
+import { useTempers } from '../../hooks/useTempers';
 import { useTurned } from '../../hooks/useTurned';
 import { useSendPresses } from '../../hooks/useOtherHand';
 import { useOmoteSheet, type OmoteView } from '../../hooks/useOmoteSheet';
@@ -28,6 +30,7 @@ import type { useGirlVoice } from '../../hooks/useGirlVoice';
 import type { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import { useSoundSettings } from '../../hooks/useSiteSettings';
 import { useVisitorHabits } from '../../hooks/useVisitorHabits';
+import { dreadNow } from '../../lib/dread';
 import { LampContext } from '../../lib/lamp';
 import { StainContext } from '../../lib/stains';
 import { BUTTON_TURN_MS, TurnedContext } from '../../lib/turned';
@@ -114,7 +117,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   const reading = !locked && !solved && !melted && !sheet.view;
   useHaunting(pageRef, reading, locale, lampOut);
   useDisarray(pageRef, reading, lampOut);
-  const stained = useStains(pageRef, !locked && !solved && !melted && !lampOut);
+  const tempers = useTempers(pageRef, !locked && !solved && !melted, { locale, dark: lampOut, covered: Boolean(sheet.view), onDone: id => deny(id) });
+  const stained = useStains(pageRef, !locked && !solved && !melted && !lampOut, item => tempers.current(item));
   useCardKnocks(pageRef, !solved && !melted && lampOut);
   /** 中を見たものを控える。作品は、見に来た人のために変えない */
   const visit = (view: OmoteView) => {
@@ -140,6 +144,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   const deny = useDenials(chatty, voice, stained.size);
   const eager = searching || lampOut;
   useProdding(pageRef, !locked && !solved && !melted, locale, lampOut, { onVanish: () => deny('vanished'), speak: girl });
+  useHeadingPokes(pageRef, !locked && !solved && !melted, () => eager || dreadNow() > 0);
   const changes = useTurned(sheet.left, () => deny('turned'));
   useOmens(pageRef, { active: reading, copying: !locked && !solved && !melted, eager, locale, deny });
   useFollowingSteps(reading, eager, lampOut, deny);

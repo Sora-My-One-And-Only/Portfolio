@@ -159,6 +159,9 @@ class SoundEngine {
   playPageTurn() { this.effects.playPageTurn(); }
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
+  playPencil(ms: number, force: number, pan: number) { this.effects.playPencil(ms, force, pan); }
+  playCrackle(force: number, pan: number) { this.effects.playCrackle(force, pan); }
+  playFlip(pan: number) { this.effects.playFlip(pan); }
   playPounds({ beats, force }: KnockRound) { return this.effects.playPounds(beats, force); }
   playStep(near: number) { this.effects.playStep(near); }
   playHeart() { this.effects.playHeart(); }

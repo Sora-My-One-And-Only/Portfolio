@@ -77,8 +77,8 @@ export function useOmote(startsAtTop: boolean) {
       setVisitor(next);
       void signGuestbook(next);
     },
-    /** 最後の問いかけに答えて、そのまま帰る */
-    leave: () => saveMark('answered'),
+    /** 最後の問いかけに答えて、お礼を言われた */
+    leave: () => pass('answered'),
     /** 最後の問いを断りきった。ここから悪夢が始まる */
     fallAsleep() {
       saveMark('answered');
