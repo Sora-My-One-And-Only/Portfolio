@@ -1,0 +1,103 @@
+import { test } from 'node:test'
+import { programme } from '../src/lib/ident/studio.js'
+import { editions } from '../src/lib/ident/editions.js'
+import assert from 'node:assert/strict'
+import history from '../src/content/generated/play-history.json' with {type:'json'}
+import { rankedRecords } from '../src/lib/playlog/rules.mjs'
+import { variants, worlds } from '../src/lib/ident/catalog.js'
+import { playlist, duration } from '../src/lib/ident/sequence.js'
+import { readFileSync } from 'node:fs'
+import { transformSync } from 'esbuild'
+
+const load = path => readFileSync(new URL('../src/content/' + path, import.meta.url), 'utf8')
+const choice = new Set(variants.map(w => w.key))
+const ranks = {
+  steam: 'siege ring wildlands hunt dive factory obelisk city strand tether arc rain forza scarlet knights tales finals huntworld pair hell anno nomans farm origins ryza cyber souls pubg split king',
+  playstation: 'sky crimson ring rebirth horizon ghost xvi xv strand rebirth ghost kratos oni last chaos strand wolong wukong last dance walk blade astro sifu magic horizon kratos ratchet last rice',
+}
+const explicit = {
+  siege: /Rainbow Six Siege/, ring: /ELDEN RING/, wildlands: /Wildlands/, hunt: /Hunt: Showdown/,
+  dive: /HELLDIVERS/, factory: /Satisfactory/, obelisk: /Across the Obelisk/, city: /Grand Theft Auto V/,
+  strand: /DEATH STRANDING/, tether: /ASTRONEER/, arc: /ARC Raiders/, rain: /Risk of Rain 2/,
+  forza: /Forza Horizon 4/, scarlet: /SCARLET NEXUS/, knights: /Portal Knights/, tales: /Tales of ARISE/,
+  finals: /THE FINALS/, huntworld: /Monster Hunter: World/, pair: /It Takes Two/, hell: /Green Hell/,
+  anno: /Anno 1800/, nomans: /No Man.s Sky/, farm: /The Farmer Was Replaced/, origins: /Creed Origins/,
+  ryza: /Atelier Ryza/, cyber: /Cyberpunk 2077/, souls: /DARK SOULS/, pubg: /PUBG/, split: /Split Fiction/,
+  king: /For The King/, sky: /Granblue Fantasy/, crimson: /Crimson Desert/, rebirth: /VII (REBIRTH|REMAKE)/,
+  horizon: /Horizon (Forbidden West|Zero Dawn)/, ghost: /Ghost of (Tsushima|Yōtei)/, xvi: /XVI$/, xv: /XV$/,
+  kratos: /God of War/, oni: /Onimusha/, last: /The Last of Us/, chaos: /STRANGER OF PARADISE/,
+  wolong: /Wo Long/, wukong: /Black Myth: Wukong/, dance: /Just\sDance/, walk: /Big Walk/, blade: /Phantom Blade/,
+  astro: /ASTRO BOT/, sifu: /Sifu/, magic: /Hogwarts Legacy/, ratchet: /Ratchet & Clank/, rice: /Sakuna/,
+}
+test('Time-ranked platform picks, series collapse and VII grouped into one entry', () => {
+  const covered = new Set()
+  for (const platform of Object.keys(ranks)) {
+    const eligible = history.platforms[platform].records.filter(r => !/ヘブンバーンズレッド|Heaven Burns Red|炽焰天穹/i.test(r.title))
+    const top = rankedRecords(eligible,'hours')
+    const keys = ranks[platform].split(' ')
+    assert.equal(top.length,30)
+    // A daily play-time refresh can reorder the same titles without changing coverage.
+    for (const game of top) {
+      const key = keys.find(k => explicit[k].test(game.title))
+      assert.ok(key && choice.has(key), 'Review new top-30 game ' + game.title)
+      covered.add(key)
+    }
+    for (const key of keys) assert.ok(covered.has(key),key)
+  }
+  assert.ok(history.platforms.playstation.records.some(r => /CRISIS CORE.*REUNION/.test(r.title)))
+  assert.deepEqual(variants.filter(w => w.palette === 'g14').map(w=>w.key).sort(),
+    ['chaos','rebirth','xv','xvi'])
+})
+
+test('The catalogue includes each palette and the ten personal picks are playable', async () => {
+  const js = transformSync(load('themes.ts'),{loader:'ts',format:'esm'}).code
+  const { THEMES } = await import('data:text/javascript,'+encodeURIComponent(js))
+  const ids = new Set(variants.map(w=>w.palette).filter(Boolean))
+  assert.deepEqual(ids, new Set(THEMES.filter(t=>t.id!=='g02').map(t=>t.id)))
+  const favorites = load('profile/interests.ts').split('const FAVORITE_GAMES:')[1].split('];')[0]
+  const games = [...favorites.matchAll(/en: '([^']+)'/g)].map(m=>m[1].toLowerCase())
+  assert.equal(games.length,10)
+  for (const game of games) assert.ok(programme().some(i=>worlds[i].name.toLowerCase()===game),game)
+  assert.equal(variants.filter(w=>/^[cmt]/.test(w.palette)).length,24)
+  assert.equal(choice.size,85)
+  assert.equal(choice.size,variants.length)
+})
+
+test('Planned reels index each title once and start at the active palette', () => {
+  for(const palette of new Set(['g02', ...variants.map(w=>w.palette)])){
+    const ids = playlist(palette)
+    assert.equal(ids[0],0)
+    assert.equal(ids.at(-1),6)
+    if(palette && palette!=='g02')assert.equal(worlds[ids[1]].palette,palette)
+    const picks = ids.filter(i=>i!==0&&i!==6)
+    assert.equal(picks.length,variants.length)
+    assert.deepEqual(new Set(picks),new Set(variants.map(w=>w.index)))
+    for(const i of ids)assert.ok(duration(i,i)>500)
+  }
+})
+test('The live player only programmes complete editions and plays each exactly once', () => {
+  const ready = [...worlds.slice(1,6).map(w=>w.key), ...Object.keys(editions)]
+  for (const [key,edition] of Object.entries(editions)) {
+    assert.equal(typeof edition.paint,'function',key)
+    for (const suffix of ['Layer','Cut']) assert.ok(edition.shader.includes(key+suffix+'('),key)
+    assert.ok(edition.notes.idea && edition.notes.research, key)
+  }
+  for (const id of new Set(variants.map(w=>w.palette))){
+    const tape = programme(id)
+    const playing = tape.filter(i=>i!==0 && i!==6).map(i=>worlds[i].key)
+    assert.deepEqual(playing.sort(),ready.slice().sort())
+    if (id && id !== 'g02' && variants.some(w=>w.palette===id && ready.includes(w.key))) assert.equal(worlds[tape[1]].palette,id)
+    assert.ok(tape.every((i,n)=>i!==6 || tape[n-1]!==6))
+  }
+})
+
+test('The three new treatments stage the transfer and supply their own canvas entry', () => {
+  const cuts=['rescue','last','rift'].map(key=>editions[key])
+  assert.equal(new Set(cuts.map(c=>c.enter2d)).size,3)
+  for(const cut of cuts){
+    assert.equal(typeof cut.enter2d,'function')
+    assert.ok(cut.overlap>0 && cut.overlap<cut.legibleAt)
+    assert.ok(cut.legibleAt<=.67)
+  }
+  assert.equal(typeof editions.rift.returnToStudio,'function')
+})

@@ -1,0 +1,44 @@
+import { useState, type FC } from 'react';
+import { ArrowRight } from 'lucide-react';
+import type { Locale } from '../../../content/interface-copy';
+import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { assetUrl } from '../../../lib/asset-url';
+import { StrandHead } from './StrandHead';
+
+/** トップページに載せる記事の数 */
+const SHOWN = 8;
+
+/** ゲーム分析：左に題名の一覧、右に、いま指している記事の絵と要約が留まる */
+export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void }> = ({ locale, onOpen }) => {
+  const t = ANALYSIS_COPY[locale];
+  const shown = GAME_ANALYSES.slice(0, SHOWN);
+  const [active, setActive] = useState(0);
+
+  return (
+    <section id="analysis" className="st-section st-analysis">
+      <StrandHead num="03" title={t.title} lead={t.lead} />
+      <div className="st-log">
+        <ol>
+          {shown.map((article, i) => (
+            <li key={article.id} data-on={i === active || undefined}>
+              <button type="button" onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onOpen(article.id)}>
+                <img src={assetUrl(article.cover)} alt="" loading="lazy" className="st-log-thumb" />
+                <span><small>{article.game[locale]}</small>{article.title[locale]}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className="st-log-view" aria-hidden="true">
+          <div className="st-log-frame">
+            {shown.map((article, i) => <img key={article.id} src={assetUrl(article.cover)} alt="" loading="lazy" data-on={i === active || undefined} />)}
+            <i key={active} />
+          </div>
+          <p>{shown[active].summary[locale]}</p>
+        </div>
+      </div>
+      <div className="st-more">
+        <button type="button" onClick={() => onOpen()}>{t.readAll}<ArrowRight className="h-5 w-5" strokeWidth={1.3} /></button>
+      </div>
+    </section>
+  );
+};

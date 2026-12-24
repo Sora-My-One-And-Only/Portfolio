@@ -17,7 +17,7 @@ import { RANKS, TrophyIcon } from './TrophyIcon';
  * トップページのカード（プレビュー）
  * ------------------------------------------------------------------ */
 
-const CardPreview: FC<{ topic: ProfileTopic; locale: Locale }> = ({
+export const CardPreview: FC<{ topic: ProfileTopic; locale: Locale }> = ({
   topic,
   locale,
 }) => {

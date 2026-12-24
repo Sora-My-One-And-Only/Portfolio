@@ -1,4 +1,5 @@
 import type { Locale } from '../content/interface-copy';
+import type { WorldId } from './worlds';
 
 /**
  * Google Fonts の一覧。日本語と中国語の一覧は大きいので、分けて読み込む。
@@ -9,7 +10,10 @@ const LATIN = 'Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family
 const cjk = (region: 'JP' | 'SC') => `Noto+Sans+${region}:wght@400..500;700&family=Noto+Serif+${region}:wght@400;600..700`;
 
 /** スクリプトから足した一覧は、読み終わるのを待たずに画面が出る。届くまでは、端末の書体で読める */
+const added = new Set<string>();
 function addSheet(families: string) {
+  if (added.has(families)) return;
+  added.add(families);
   const href = `https://fonts.googleapis.com/css2?family=${families}&display=swap`;
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
 }
@@ -24,4 +28,16 @@ export function loadFonts(locale: Locale) {
   const later = () => window.setTimeout(() => addSheet(second), 1500);
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
+}
+
+/** ゲームの世界ごとの書体。その世界に入るときだけ読み込む */
+const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
+  // 標志の細い SORA に合わせた、細い幾何学の書体
+  strand: (locale) => `Jost:wght@300;400;500&family=Barlow+Condensed:wght@400;500;600&family=Noto+Sans+${locale === 'zh' ? 'SC' : 'JP'}:wght@300`,
+  // 角ばった書体。漢字は、日本語と中国語で、それぞれ太く角ばったものにする
+  cyber: (locale) => `Chakra+Petch:wght@500;600;700&family=${locale === 'zh' ? 'ZCOOL+QingKe+HuangYou' : 'Dela+Gothic+One'}`,
+};
+
+export function loadWorldFonts(world: WorldId, locale: Locale) {
+  if (import.meta.env.MODE !== 'offline') addSheet(WORLD_FONTS[world](locale));
 }

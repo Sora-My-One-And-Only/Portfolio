@@ -1,0 +1,168 @@
+/* DEATH STRANDING の世界：色・書体・部品の形と、専用ページの版面。トップページの章は world-strand-sections.css */
+
+html[data-world="strand"] {
+  --c-bg: #d3dbdf;
+  --c-surface: #eaeef0;
+  --c-inset: #c3cdd2;
+  --c-ink: #10161a;
+  --c-ink-2: #344047;
+  --c-ink-3: #4e5b63;
+  --c-rule: #a3b0b7;
+  --c-accent: #8f3f00;
+  --c-accent-2: #1c6285;
+  /* 荷物の札と、道のりの橙。地の上の文字には使わない（明るすぎて読めない） */
+  --strand-cargo: #f27f16;
+  --strand-tar: #0a0d10;
+  --font-display: 'Jost', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Jost', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --font-mono: 'Barlow Condensed', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --strand-rail: 0px;
+}
+html[data-world="strand"]:lang(zh) {
+  --font-display: 'Jost', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-sans: 'Jost', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Barlow Condensed', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+}
+@media (min-width: 1024px) {
+  html[data-world="strand"] { --strand-rail: 132px; }
+}
+
+.world-strand { background: linear-gradient(#aebbc2, #d6dee1 46%, #87949a); }
+/* 景色が描けない端末でも、最後の海だけは黒くする */
+[data-scene="off"] .st-shore { background: linear-gradient(transparent 47%, var(--strand-tar) 47%); }
+[data-scene="off"] .st-ending { background: var(--strand-tar); }
+
+.world-strand :is(h1, h2) { font-weight: 300; }
+.world-strand > .world-tools { position: fixed; top: 22px; right: 26px; z-index: 60; }
+.world-strand .world-tools > * { background: rgb(234 238 240 / 0.9); }
+html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--strand-cargo); }
+
+/* ---- ボタン：角の丸い札。押すほうだけ、荷札の橙 ---- */
+.world-strand :is(.btn-3d-primary, .btn-3d-secondary) {
+  border-radius: 3px;
+  font-family: var(--font-sans);
+  letter-spacing: 0.04em;
+}
+.world-strand .btn-3d-primary { background: var(--strand-cargo); border-color: var(--strand-cargo); color: #160b02; font-weight: 500; }
+.world-strand .btn-3d-primary:hover { background: var(--strand-tar); border-color: var(--strand-tar); color: #fff; transform: none; }
+.world-strand .btn-3d-secondary { border-color: var(--c-ink-3); }
+.world-strand .btn-3d-secondary:hover { background: var(--strand-tar); border-color: var(--strand-tar); color: #fff; transform: none; }
+.world-strand .card-3d-console { border-radius: 4px; background: rgb(238 241 243 / 0.94); }
+.world-strand .card-3d-console:hover { transform: none; border-color: var(--c-ink-3); }
+
+/* ---- 道のり ---- */
+.st-route {
+  position: fixed;
+  z-index: 50;
+  inset: 0 auto 0 0;
+  width: var(--strand-rail);
+  padding: 26px 0 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* 日の暮れた海の上でも見えるように、右上のボタンと同じ明るい札に載せる */
+.st-route-home { cursor: pointer; }
+@media (min-width: 1024px) { .st-route-home { padding: 4px; border-radius: 3px; background: rgb(234 238 240 / 0.9); } }
+.st-route ol {
+  position: relative;
+  flex: 1;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.st-route ol::before, .st-route ol::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  bottom: 0;
+  width: 1px;
+  background: var(--c-ink);
+  box-shadow: 0 0 0 1px rgb(234 238 240 / 0.4);
+}
+.st-route ol::after {
+  width: 3px;
+  margin-left: -1px;
+  background: var(--strand-cargo);
+  transform-origin: top;
+  transform: scaleY(var(--walked));
+  transition: transform 900ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+/* 出発点も 1 区間に数えるので、章の印は、区間の終わりに置く */
+.st-route li { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+.st-route li button { position: relative; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer; }
+.st-route li i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--c-ink);
+  background: var(--c-surface);
+  transition: 300ms ease;
+}
+.st-route li[data-state="passed"] i { background: var(--strand-cargo); border-color: var(--strand-cargo); }
+.st-route li[data-state="here"] i { width: 21px; height: 21px; background: var(--strand-cargo); box-shadow: inset 0 0 0 4px var(--c-surface); }
+.st-route li span {
+  position: absolute;
+  left: 34px;
+  padding: 5px 12px;
+  background: var(--strand-tar);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: 220ms ease;
+}
+.st-route li b { margin-right: 8px; font-weight: 400; color: #ffb26b; }
+.st-route li button:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
+/* 明るい霧にも、暗い山や黒い海にも重なるので、札に載せる */
+.st-route-left { min-width: 76px; padding: 5px 8px 7px; border-radius: 3px; background: rgb(234 238 240 / 0.9); font-family: var(--font-mono); font-size: 19px; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: center; }
+.st-route-left small { display: block; font-size: 12px; }
+.st-route-left small:last-child { display: inline; margin-left: 2px; }
+
+@media (max-width: 1023px) {
+  .world-strand > .world-tools { top: 12px; right: 14px; }
+  .st-route {
+    inset: auto 0 0;
+    width: auto;
+    flex-direction: row;
+    gap: 14px;
+    padding: 7px 18px calc(7px + env(safe-area-inset-bottom));
+    background: rgb(226 232 235 / 0.95);
+    border-top: 1px solid var(--c-rule);
+  }
+  .st-route ol { flex-direction: row; margin: 0; }
+  .st-route ol::before, .st-route ol::after { left: 0; right: 14px; top: 14px; bottom: auto; width: auto; height: 1px; margin: 0; }
+  .st-route ol::after { height: 3px; top: 13px; transform-origin: left; transform: scaleX(var(--walked)); }
+  .st-route li { justify-content: flex-end; }
+  .st-route li button { width: 74px; height: auto; margin-right: -23px; padding-top: 0; }
+  .st-route li i { margin: 7px 0; }
+  .st-route li[data-state="here"] i { margin: 3px 0; }
+  .st-route li span { position: static; opacity: 1; transform: none; background: none; color: var(--c-ink); padding: 0; font-size: 11px; }
+  .st-route li b { display: none; }
+  .st-route li:last-child button { margin-right: -14px; }
+  .st-route-left { display: none; }
+}
+
+/* ---- 専用ページ：霧の中に立てた、白い 1 枚の記録用紙 ---- */
+.world-strand > .relative.z-10:not(main) { padding-left: var(--strand-rail); }
+.world-strand .sub-page > div, .world-strand > .relative.z-10:not(main) > div > .max-w-6xl {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: 34px;
+  padding-bottom: 72px;
+  background: rgb(231 236 238 / 0.95);
+  border-top: 5px solid var(--strand-cargo);
+}
+.world-strand .sub-page-head { display: grid; gap: 4px 48px; margin-bottom: 52px; }
+.world-strand .sub-page-head h1 { font-size: clamp(38px, 5.4vw, 78px); letter-spacing: 0.04em; line-height: 1.12; }
+@media (min-width: 1024px) {
+  .world-strand .sub-page-head { grid-template-columns: 1fr 22rem; align-items: end; }
+  .world-strand .sub-page-head > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1023px) {
+  .world-strand { padding-bottom: 62px; }
+}

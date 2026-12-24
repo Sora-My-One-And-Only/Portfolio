@@ -4,8 +4,8 @@ import { animateScrollTo, animateSpringScrollTo, cancelActiveSmoothScroll } from
 import { soundFX } from '../lib/sound';
 import { SECTIONS, type ScrollTarget } from '../lib/navigation';
 
-/** 章の頭を、画面の上の端からどれだけ下げて止めるか。表版は、章の上の余白を通り越して中身を画面に収めるので、余白とヘッダーの高さから決めた値（styles/omote-fit.css の scroll-margin-top。ふつうは負になる）を読む */
-const headerOffset = (section: HTMLElement) => (section.closest('.omote') ? parseFloat(getComputedStyle(section).scrollMarginTop) : 56);
+/** 章の頭を、画面の上の端からどれだけ下げて止めるか。表版は、章の上の余白を通り越して中身を画面に収めるので、余白とヘッダーの高さから決めた値（styles/omote-fit.css の scroll-margin-top。ふつうは負になる）を読む。ゲームの世界のページ（.world）も、枠の形が違うので同じように読む */
+const headerOffset = (section: HTMLElement) => (section.closest('.omote, .world') ? parseFloat(getComputedStyle(section).scrollMarginTop) : 56);
 const bottomFirst = [...SECTIONS].reverse();
 
 function sectionTop(id: ScrollTarget | 'ending') {
@@ -111,9 +111,17 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
       goTo(id);
     },
     handleLogoClick: () => goTo('top'),
+    /** 動きを付けずに、章の頭に立たせる。まだその章がなければ、ページができたときに立たせる */
+    landAt(id: ScrollTarget) {
+      const top = sectionTop(id);
+      if (top === null) pendingScrollIdRef.current = id;
+      else window.scrollTo(0, top);
+    },
     returnToTop() {
       setActiveNavSection('');
       animateSpringScrollTo(0);
     },
   };
 }
+
+export type SectionScroll = ReturnType<typeof useSectionScroll>;

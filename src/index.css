@@ -5,6 +5,10 @@
  *   base.css               要素の既定の見た目
  *   scrollbar.css          細いスクロールバー
  *   canvas.css             画面と表紙の紙の質感
+ *   cover-stage.css        里版の表紙が 1 画面だけのときの枠と、開いた直後の暗転
+ *   world.css              ゲームの世界のページに共通の土台と、出入りの覆い
+ *   world-strand.css       DEATH STRANDING の世界（章の版面は world-strand-sections.css、作品と記事は world-strand-pages.css）
+ *   world-cyber.css        Cyberpunk 2077 の世界（章の版面は world-cyber-sections.css、作品と記事は world-cyber-pages.css）
  *   editorial.css          引き線・ボタン・カード・区切り線
  *   trophy.css             トロフィーの特効
  *   glow-frame.css         Steam 実績アイコンの光る枠
@@ -44,11 +48,18 @@
 @import "./styles/base.css";
 @import "./styles/scrollbar.css";
 @import "./styles/canvas.css";
+@import "./styles/cover-stage.css";
 @import "./styles/editorial.css";
 @import "./styles/trophy.css";
 @import "./styles/glow-frame.css";
 @import "./styles/cursor.css";
 @import "./styles/admin.css";
+@import "./styles/world.css";
+@import "./styles/world-strand.css";
+@import "./styles/world-strand-sections.css";
+@import "./styles/world-strand-pages.css";
+@import "./styles/world-cyber.css";
+@import "./styles/world-cyber-sections.css";
 @import "./styles/omote.css";
 @import "./styles/omote-fit.css";
 @import "./styles/omote-rabbit.css";

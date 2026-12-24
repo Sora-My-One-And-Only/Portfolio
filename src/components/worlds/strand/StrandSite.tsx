@@ -1,0 +1,55 @@
+import { useRef, type FC } from 'react';
+import { STRAND_TERRAIN } from '../../../lib/scene/strand-terrain';
+import type { Runner } from '../../../lib/scene/runner';
+import { PageStage, type StageViews } from '../../layout/PageStage';
+import { SceneBackdrop } from '../SceneBackdrop';
+import type { WorldSiteProps } from '../sites';
+import { WorldTools } from '../WorldTools';
+import { StrandAbout } from './StrandAbout';
+import { StrandAnalysis } from './StrandAnalysis';
+import { StrandArticlePage } from './StrandArticlePage';
+import { StrandContact } from './StrandContact';
+import { StrandCover } from './StrandCover';
+import { StrandEnding } from './StrandEnding';
+import { StrandRoute } from './StrandRoute';
+import { StrandWorkPage } from './StrandWorkPage';
+import { StrandWorks } from './StrandWorks';
+
+const VIEWS: StageViews = { Work: StrandWorkPage, Article: StrandArticlePage };
+
+/**
+ * DEATH STRANDING の世界。ページ全体が 1 本の配達の道のりで、スクロールすると、曇った谷を奥へ歩いていく。
+ * 左の縦の線が道のり（章は中継地点）、プロフィールは谷に立つ立体映像、作品は走査で現れる図版、連絡先で黒いタールの海に着き、日が暮れて、お礼で終わる。
+ */
+const StrandSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
+  const { page, locale } = nav;
+  const runner = useRef<Runner | null>(null);
+
+  return (
+    <div className="world world-strand">
+      <SceneBackdrop spec={STRAND_TERRAIN} still={page.kind === 'main' ? null : 1.6} runner={runner} />
+      <StrandRoute
+        locale={locale}
+        current={page.kind === 'main' ? scroll.activeNavSection : ''}
+        onTop={scroll.handleLogoClick}
+        onNavigate={id => { runner.current?.pulse(); scroll.scrollToSection(id); }}
+      />
+      <WorldTools locale={locale} onLocaleChange={nav.setLocale} onLeave={onLeave} />
+      <PageStage nav={nav} scroll={scroll} views={VIEWS}>
+        <StrandCover locale={locale} onScan={() => runner.current?.pulse()} />
+        <StrandAbout locale={locale} onOpenProfile={nav.openProfilePage} onScan={() => runner.current?.pulse()} />
+        <StrandWorks
+          locale={locale}
+          onOpen={nav.openSpecPage}
+          onOpenList={nav.openWorksListPage}
+          onOpenIdeas={() => nav.openIdeaBookPage('main')}
+        />
+        <StrandAnalysis locale={locale} onOpen={nav.openAnalysisPage} />
+        <StrandContact locale={locale} />
+        <StrandEnding locale={locale} onTop={scroll.returnToTop} onLeave={onLeave} />
+      </PageStage>
+    </div>
+  );
+};
+
+export default StrandSite;

@@ -23,7 +23,7 @@ export const WorkPlayStage: React.FC<{
   }, [project.id, startPlaying, project.playUrl]);
 
   return (
-    <div className="mb-12">
+    <div className="work-stage mb-12">
       <div className="relative aspect-video w-full bg-[var(--c-ink)] overflow-hidden border border-[var(--c-rule)]">
         {playing && project.playUrl ? (
           <iframe

@@ -1,0 +1,46 @@
+/* 里版の表紙：1 画面だけで始まるときの枠と、開いた直後の暗転 */
+
+/* うしろは宇宙なので、昼の配色でも、地は暗く、標志は明るくする。標志には縁取りを付けない（自分の淡い光が、にじんだ塊になるため） */
+.cover-space {
+  --cover-bg: #05060d;
+  --cover-ink: #eef2ff;
+}
+
+/* 標志が切り替わるとき、動きが画布の端まで届くと、四角く切れて枠に見える。端へ向かって、宇宙に溶かす。
+   止まっている標志は、耳の先まで欠けないよう、溶かす幅を狭くし、切り替わる間だけ広げる（MultiverseBackdrop の MELT） */
+@property --edge { syntax: '<percentage>'; inherits: false; initial-value: 8%; }
+@property --round { syntax: '<percentage>'; inherits: false; initial-value: 104%; }
+.cover-logo canvas {
+  --melt: transparent, rgb(0 0 0 / 0.2) calc(var(--edge) * 0.25), rgb(0 0 0 / 0.55) calc(var(--edge) * 0.5), rgb(0 0 0 / 0.87) calc(var(--edge) * 0.75), #000 var(--edge),
+    #000 calc(100% - var(--edge)), rgb(0 0 0 / 0.87) calc(100% - var(--edge) * 0.75), rgb(0 0 0 / 0.55) calc(100% - var(--edge) * 0.5), rgb(0 0 0 / 0.2) calc(100% - var(--edge) * 0.25), transparent;
+  mask-image: linear-gradient(to right, var(--melt)), linear-gradient(to bottom, var(--melt)), radial-gradient(circle closest-side, #000 var(--round), rgb(0 0 0 / 0.5) calc(var(--round) + 12%), transparent calc(var(--round) + 26%));
+  mask-composite: intersect;
+}
+/* 標志を読みやすくする暗がり。画布と同じ大きさだと、端がそろって枠に見えるので、ずっと広く、薄くする */
+.cover-logo::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  background: radial-gradient(circle closest-side, rgb(3 7 19 / 0.46), rgb(3 7 19 / 0.38) 25%, rgb(3 7 19 / 0.22) 50%, rgb(3 7 19 / 0.08) 76%, transparent);
+}
+
+.cover-dark {
+  position: absolute;
+  inset: 0;
+  background: #07080b;
+  pointer-events: none;
+  animation: cover-wake 900ms 350ms cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes cover-wake {
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-dark { animation-duration: 1ms; animation-delay: 0ms; }
+}
+
+/* 1 画面だけのときは、出ることのないスクロールバーの場所を空けない */
+html:has(.cover-locked) {
+  scrollbar-gutter: auto;
+  overflow: hidden;
+}

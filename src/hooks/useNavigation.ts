@@ -49,3 +49,5 @@ export function useNavigation() {
     openAnalysisPage: (id?: string) => navigate({ kind: 'analysis-detail', id }),
   };
 }
+
+export type Navigation = ReturnType<typeof useNavigation>;
