@@ -6,12 +6,14 @@ import { preload } from '../lib/audio/samples';
 import { atCover } from '../lib/omote';
 import { soundFX } from '../lib/sound';
 import { useSoundSettings } from './useSiteSettings';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** 消していた音を戻してから、聞こえているか尋ねるまで */
 const ASK_MS = 900;
 
 /** 言葉ごとに、最後に言った時刻。ページを読み込み直すまで覚えておく */
 const said = new Map<Line, number>();
+onFreshStart(() => { said.clear(); });
 
 /**
  * 女の子に、短い言葉を言わせる（声は lib/audio/girl-voice.ts）。戻り値を呼ぶと話す。表紙では話さない。

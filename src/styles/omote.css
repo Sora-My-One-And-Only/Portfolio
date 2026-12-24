@@ -285,11 +285,30 @@ html .omote[data-fresh='true'] .omote-cover::before {
   from { color: var(--c-ink); }
 }
 
-/* ---- 名前を呼んだあと：画面が裂けて、明るくなって開く（OmoteSite の OPEN_MS と合わせる） ---- */
-.omote[data-solved='true'] .omote-screen {
+/* ---- 名前を呼んだあとの幕切れ（lib/finale/run.ts）。里版に入れ替わるときも、いちばん上に重なり続ける ---- */
+.omote-finale {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: 100%;
+  height: 100%;
+  /* 終わるまで、下の画面を押せないようにする */
+  touch-action: none;
+}
+/* スクロールバーの場所だけ、明るい帯が残らないようにする。空いた分は余白で埋め、下の画面を動かさない（--finale-bar は run.ts） */
+html:has(> body > .omote-finale.omote-finale.omote-finale) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+body:has(> .omote-finale):not(:has(.cover-locked)) {
+  padding-right: var(--finale-bar, 0);
+}
+
+/* ---- 幕切れを見せないとき：画面が裂けて、明るくなって開く（hooks/useFinale.ts の PLAIN_MS と合わせる） ---- */
+.omote[data-opening='true'] .omote-screen {
   animation: omote-open 2.6s ease-in forwards;
 }
-.omote[data-solved='true'] .omote-rabbit {
+.omote[data-opening='true'] .omote-rabbit {
   animation: omote-wake 0.5s steps(1) 3;
 }
 @keyframes omote-open {

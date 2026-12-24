@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState, type FC, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { GAME_ANALYSES } from '../../content/game-analysis';
-import { WRITING_OFFER } from '../../content/omote/contact-words';
+import { WRITING_FLED, WRITING_OFFER } from '../../content/omote/contact-words';
 import { OMOTE_COPY } from '../../content/omote/copy';
 import type { Shutter } from '../../hooks/useGlimpse';
 import { RABBIT } from '../../content/omote/rabbit';
@@ -84,6 +84,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   /** 表紙だけを見せて、下へ進めないようにする */
   locked?: boolean;
   solved?: boolean;
+  /** 名前を呼んだあと、幕切れの代わりに、明るくなって開く（hooks/useFinale.ts） */
+  opening?: boolean;
   /** 表紙のほかを、全部溶かして消す */
   melted?: boolean;
   /** 連絡先と最後の問いの間に、長い余白を置くか。1 回通ったら、もう置かない */
@@ -98,7 +100,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   searching: boolean;
   /** 表紙からいなくなったうさぎが、本文の側にいるか */
   wandering: boolean;
-}> = ({ locale, onLocaleChange, scroll, voice, girl, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, fresh, locked = false, solved = false, melted = false, blank, asked, fellAt, snaps, searching, wandering }) => {
+}> = ({ locale, onLocaleChange, scroll, voice, girl, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, fresh, locked = false, solved = false, opening = false, melted = false, blank, asked, fellAt, snaps, searching, wandering }) => {
   const t = OMOTE_COPY[locale];
   const rabbit = RABBIT[locale];
   const denied = useRef(0);
@@ -139,7 +141,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   const eager = searching || lampOut;
   useProdding(pageRef, !locked && !solved && !melted, locale, lampOut, { onVanish: () => deny('vanished'), speak: girl });
   const changes = useTurned(sheet.left, () => deny('turned'));
-  useOmens(pageRef, { active: reading, eager, locale, deny });
+  useOmens(pageRef, { active: reading, copying: !locked && !solved && !melted, eager, locale, deny });
   useFollowingSteps(reading, eager, lampOut, deny);
   useIllusions(pageRef, { active: reading, eager, dark: lampOut, locale, onMisread: () => deny('misread') });
   useForewarning(reading && eager, voice);
@@ -162,7 +164,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
     <LampContext value={lampOut ? 'out' : searching ? 'uneasy' : 'lit'}>
     <StainContext value={stained}>
     <TurnedContext value={changes.turned}>
-      <div ref={pageRef} className="omote min-h-screen relative" data-fresh={fresh} data-solved={solved} data-locked={locked} data-searching={searching} data-melting={melted}>
+      <div ref={pageRef} className="omote min-h-screen relative" data-fresh={fresh} data-opening={opening} data-locked={locked} data-searching={searching} data-melting={melted}>
         {/* 溶けきるまでは押せるままにする。急に効かなくなると、溶ける前に気づかれる */}
         <div inert={gone} data-melts>
           <SiteHeader
@@ -179,8 +181,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
           />
         </div>
 
-        {/* 表紙と 2 階層目にはヘッダーが出ない。どこにいても、音量をすぐ下げられるようにする */}
-        {(!scroll.isHeaderVisible || sheet.view) && !solved && <div className="fixed top-3 right-3 z-[60]">{tools}</div>}
+        {/* 2 階層目にはヘッダーが出ないので、音量のボタンだけを、ヘッダーの中と同じ場所に置く。表紙には何も置かない（音量は、はじめの注意書きと、下へ進んだあとのヘッダーで変えられる） */}
+        {sheet.view && !solved && <div className="fixed top-2.5 right-4 sm:right-10 lg:right-14 xl:right-20 z-[60] h-16 flex items-center">{tools}</div>}
 
         {/* 並びが乱れて横へはみ出しても、スマホのページの幅が広がらないように切る */}
         <main className="relative z-10 overflow-x-clip" inert={Boolean(sheet.view)}>
@@ -231,14 +233,11 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         {/* 表紙では、飛び出させずに会話の枠の中で話す（RabbitTalk） */}
         <RabbitVoice voice={voice} onCover={!scroll.isHeaderVisible} />
         <PeekingRabbit active={wandering && reading} onGone={() => deny('peek')} />
-        <SecondCursor active={!solved && lampOut} onCome={() => girl('ready')} onGone={() => {
-          girl('found');
-          onCursorGone();
-        }} />
+        <SecondCursor active={!solved && lampOut} onCome={() => girl('ready')} onGone={onCursorGone} />
         <OtherHand active={reading && searching && lampOut} offers={sends.offers} onOffer={() => {
           voice.reply(WRITING_OFFER, true);
           girl('write');
-        }} />
+        }} onFled={() => !voice.open && voice.reply(WRITING_FLED, true, true)} />
         {/* 長い余白がなくなったあとは、もう、奥の暗がりへ下りていく話ではない。下へ行っても明るいままにする */}
         <Dusk active={!lampOut && !solved} gloom={melted || (!blank && !searching) ? 'calm' : searching ? 'searching' : 'plain'} />
         <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} sinking={sinking && !asked} onBreak={onLampBreak} />

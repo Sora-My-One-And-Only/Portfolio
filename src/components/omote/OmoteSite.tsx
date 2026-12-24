@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
+import { CHECKPOINT_TALK } from '../../content/omote/checkpoints';
 import { OMOTE_COPY } from '../../content/omote/copy';
 import { useAwayKnocks } from '../../hooks/useAwayKnocks';
 import { useCoverHold } from '../../hooks/useCoverHold';
@@ -7,6 +8,7 @@ import { useChapterDwell } from '../../hooks/useChapterDwell';
 import type { Omote } from '../../hooks/useOmote';
 import { closenessOf } from '../../hooks/useHeartbeat';
 import { useDarkMusic, useDayMusic } from '../../hooks/useDayMusic';
+import { useFinale } from '../../hooks/useFinale';
 import { useNightmareMusic } from '../../hooks/useNightmareMusic';
 import { useGlimpse, type Shutter } from '../../hooks/useGlimpse';
 import { useMiscalls } from '../../hooks/useMiscalls';
@@ -44,10 +46,11 @@ export interface OmoteSiteProps {
 
 /** 章がこの時間だけ画面の中央にあったら「見た」と数える */
 const SEEN_MS = 1000;
+/** 表紙に着いてから、「尋ね人」のことを話し出すまで */
+const DENY_MS = 1000;
+const SAW_POSTER = { ja: CHECKPOINT_TALK.ja.sawPoster, zh: CHECKPOINT_TALK.zh.sawPoster, en: CHECKPOINT_TALK.en.sawPoster };
 /** うさぎを押したときの、綿の詰まった音の強さ */
 const POKE_FORCE = 0.35;
-/** 名前を呼んでから里版に切り替わるまで（styles/omote.css の omote-open と合わせる） */
-const OPEN_MS = 2600;
 
 /**
  * 表版：ところどころ伏せられているだけの、ふつうに見えるサイト。
@@ -79,8 +82,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   /** うさぎがいなかった回も含めた、戻ってきた回数 */
   const [trips, setTrips] = useState(0);
   const [vacancy, setVacancy] = useState(newVacancy);
-  /** 連絡先と最後の問いの間の、長い余白を通り終えたか。前に来たときに通った人も含める */
-  const [passed, setPassed] = useState(() => omote.mark === 'ending' || omote.mark === 'answered');
+  /** 連絡先と最後の問いの間の、長い余白を通り終えたか。前に来たときに通った人と、はじめからにした人も含める */
+  const [passed, setPassed] = useState(() => omote.restarted || omote.mark === 'ending' || omote.mark === 'answered');
   /** 表紙に、うさぎがいない */
   const gone = isVacant(vacancy, searching, melted) && !solved;
   /** 開いてから、まだ一度も本文を見て表紙へ戻っていない。画面の乱れや故障を出さず、ふつうのサイトに見せる */
@@ -164,7 +167,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     onIdle: () => { if (searching || omote.lampOut) girl('hear'); },
   });
   const talk = useRabbitTalk({
-    locale, stage: searching ? 'puzzle' : 'home', visits: omote.visits, absence: omote.reborn ? null : omote.absence, reborn: omote.reborn > 0,
+    locale, stage: searching ? 'puzzle' : 'home', visits: omote.visits, absence: omote.reborn ? null : omote.absence, reborn: omote.reborn, restarted: omote.restarted,
     // 探している間は、上へ戻ってきても同じ話を頭からやり直さない。
     ...(searching ? { returned: 0 } : back),
     // 手がかりと、答え直し方の話は、いつでも読めるようにしておく。
@@ -172,6 +175,19 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     mark: omote.mark, finished: melted, tries, solved, visitor: omote.visitor,
     paused: Boolean(voice.open) || gone, held: glimpse.on, onMeet: omote.meet,
   }, rabbitRef);
+
+  // 名前を探している間に「尋ね人」を見た人が、表紙へ戻ったとき。手がかりの話に、1 回だけ割り込んで、そんなものは無かったと言う。
+  const denied = useRef(false);
+  const denyPoster = useEffectEvent(() => {
+    if (denied.current || !searching || solved || glimpse.on || !omote.seen.includes('poster')) return;
+    denied.current = true;
+    voice.reply(SAW_POSTER, true, true);
+  });
+  useEffect(() => {
+    if (place !== 'top') return;
+    const timer = window.setTimeout(denyPoster, DENY_MS);
+    return () => window.clearTimeout(timer);
+  }, [place]);
 
   /** ページを開いてから、うさぎを押した回数 */
   const pokes = useRef(0);
@@ -210,21 +226,16 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   // 最後の問いかけは、質問そのものが見えたときに数える（下の onAsk）。
   useChapterDwell(heard, () => SEEN_MS, place => { if (place !== 'about' && place !== 'ending') omote.pass(place); });
 
-  useEffect(() => {
-    if (!solved) return;
-    const timer = window.setTimeout(omote.unseal, OPEN_MS);
-    return () => window.clearTimeout(timer);
-    // unseal は毎回作り直されるので、名前を呼んだ瞬間に一度だけ予約する。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [solved]);
+  const opening = useFinale(searching, solved, locale, omote.unseal);
 
   return (
     <OmotePage {...props}
       voice={voice}
       girl={girl}
       fresh={fresh}
-      locked={!heard || caught}
+      locked={!heard || caught || solved}
       solved={solved}
+      opening={opening}
       melted={melted}
       blank={!passed && dream !== 'over'}
       asked={cutAt !== undefined}
@@ -250,13 +261,13 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
             shut('blink');
             setStruggling(true);
           } : undefined}>
-          <NameInput t={t} solved={solved} sewn={miscall.sewn} onWrong={onWrong}
-            onSolve={() => { glimpse.cancel(); soundFX.playThemeSwitch(false); setSolved(true); }} />
+          <NameInput t={t} solved={solved} own={omote.visitor.name} sewn={miscall.sewn} onWrong={onWrong}
+            onSolve={() => { glimpse.cancel(); voice.hush(); setSolved(true); }} />
         </RabbitTalk>
       }
       ending={searching ? <OmoteAwaiting locale={locale} onReturn={scroll.handleLogoClick} /> : (
         // 上へ戻った人がもう一度下まで来たら、あらためて尋ねる。
-        <OmoteEnding key={trips} locale={locale} name={omote.visitor.name}
+        <OmoteEnding key={trips} locale={locale} name={talk.doubtful ? '' : omote.visitor.name}
           onAsk={() => { setCut({ returned: trips, y: window.scrollY }); omote.pass('ending'); }}
           onPressed={setRage}
           finished={melted}
@@ -265,14 +276,14 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
           onFinish={omote.fallAsleep}
           onLeave={omote.leave}
           onAwake={() => {
-            // 言葉は言わない。「みつけた」は、名前を教えてもらったときに言う（lib/audio/welcome.ts）。
+            // 言葉は言わない。「みつけた」は、名前を呼んだあとの幕切れで言う（lib/audio/finale-sounds.ts）。
             soundFX.playLaugh(true);
             omote.search();
             // 手がかりは、表紙のうさぎが話す。
             scroll.handleLogoClick();
           }} />
       )}
-      footer={searching && <button type="button" className="hover:text-[var(--c-accent)] transition-colors cursor-pointer" onClick={omote.reseal}>{t.giveUp}</button>}
+      footer={searching && <button type="button" className="hover:text-[var(--c-accent)] transition-colors cursor-pointer" onClick={omote.startOver}>{t.giveUp}</button>}
       searching={searching}
     />
   );

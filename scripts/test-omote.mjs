@@ -36,6 +36,7 @@ function load() {
         export * from './src/lib/forewarning';
         export * from './src/lib/pokes';
         export * from './src/lib/rabbit-memory';
+        export { freshStart } from './src/lib/fresh-start';
         export { POKES, MILESTONES } from './src/content/omote/pokes';
         export { FOREWARNING } from './src/content/omote/forewarning';
         export { SELECTED } from './src/content/omote/selected';
@@ -77,6 +78,15 @@ function load() {
         export * from './src/lib/audio/day-tracks';
         export { humLevels } from './src/lib/audio/omote-hum';
         export { welcomeFiles, welcomeTimes } from './src/lib/audio/welcome';
+        export { finaleFiles } from './src/lib/audio/finale-sounds';
+        export * as finale from './src/lib/finale/score';
+        export * as shards from './src/lib/finale/shatter';
+        export * as gazes from './src/lib/rabbit-gaze';
+        export { rise } from './src/lib/rabbit-fx/ridges';
+        export { storm } from './src/lib/rabbit-fx/signal';
+        export { yaw } from './src/lib/rabbit-fx/layers';
+        export { withRare } from './src/lib/shuffle';
+        export * as universe from './src/lib/finale/universe';
         export { WARNING } from './src/content/omote/warning';
         export * from './src/components/omote/OmoteEntrance';
         export * from './src/lib/ghostwriter';
@@ -174,6 +184,9 @@ test('教えてもらったことは二度と尋ねず、断った人には「�
   const { planAsking, NOBODY } = omote;
   assert.deepEqual(planAsking(NOBODY, asked(), 1), BOTH);
   assert.deepEqual(planAsking({ name: 'Tanaka', from: 'ACME' }, asked(), 5), {});
+  // 尋ねる前に帰った人・話をとばした人に、断ったことがあるとは言わない。
+  assert.deepEqual(planAsking(NOBODY, asked(), 3), BOTH);
+  assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 1, from: 0 }, declined: { name: 1, from: 0 } }), 3).from, BOTH.from);
   // 同じ訪問の中では、断った人に重ねて尋ねない。次に来たら、1 つだけ聞く。
   const refused = { shown: { name: 1, from: 1 }, declined: { name: 1, from: 1 } };
   assert.deepEqual(planAsking(NOBODY, asked({ ...refused, today: ['name', 'from'] }), 1), {});
@@ -202,15 +215,148 @@ test('教えてもらったことは二度と尋ねず、断った人には「�
   }
 });
 
-test('名前を教えると、お礼・笑い声・「みつけた」が、重ならずにこの順で鳴る', () => {
+test('名前を教えると、お礼と笑い声が、重ならずにこの順で鳴る', () => {
   for (const locale of LOCALES) {
     const files = omote.welcomeFiles(locale);
-    assert.deepEqual([files[0], files[2]], [`girl-voice-thanks-${locale}`, `girl-voice-found-${locale}`]);
+    assert.equal(files[0], `girl-voice-thanks-${locale}`);
     for (const file of files) assert.ok(existsSync(new URL(`../public/audio/omote/${file}.mp3`, import.meta.url)), file);
   }
-  const lengths = [1.2, 2.5, 1.2];
-  const [thanks, laugh, found] = omote.welcomeTimes(lengths);
-  assert.ok(thanks > 0 && laugh > thanks + lengths[0] && found > laugh + lengths[1]);
+  const lengths = [1.2, 2.5];
+  const [thanks, laugh] = omote.welcomeTimes(lengths);
+  assert.ok(thanks > 0 && laugh > thanks + lengths[0]);
+});
+
+test('名前を呼んだあとの幕切れ：笑い声・手形・ひび・穴・飛び出し・「みつけた」・吸い込み・大爆発が、この順に起きる', () => {
+  const { finale } = omote;
+  const order = [finale.LAUGH_AT, finale.FIRST_HAND, finale.CRACKS[0].at, finale.BREAK, finale.STARE, finale.RUSH, finale.GONE, finale.VOICE, finale.SUCK, finale.CLOSING, finale.BLACK, finale.OPEN, finale.BANG, finale.REVEAL, finale.END];
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  for (const locale of LOCALES) {
+    const files = omote.finaleFiles(locale);
+    assert.ok(files.includes(`girl-voice-found-${locale}`) && !omote.welcomeFiles(locale).includes(`girl-voice-found-${locale}`));
+    for (const file of files) assert.ok(existsSync(new URL(`../public/audio/omote/${file}.mp3`, import.meta.url)), file);
+  }
+});
+
+test('幕切れの手形は、だんだん速くなり、最後には画面を埋める', () => {
+  const { finale } = omote;
+  for (const aspect of [0.46, 1, 16 / 9, 21 / 9]) {
+    const hands = finale.layHands(aspect, finale.seeded(3));
+    const gaps = hands.slice(1).map((hand, i) => hand.at - hands[i].at);
+    assert.ok(gaps.every((gap, i) => i === 0 || gap <= gaps[i - 1] + 1e-9) && gaps[0] > 1 && gaps.at(-1) < 0.05);
+    assert.ok(hands.at(-1).at < finale.BREAK);
+    // はじめの数個は、手の形が分かるように、画面の中に置く。
+    for (const { x, y } of hands.slice(1, 8)) assert.ok(x > 0 && x < aspect && y > 0.1 && y < 0.9);
+    assert.ok(hands.every((hand, i) => i === 0 || hand.print !== hands[i - 1].print));
+    // 指先は、あらゆる向きを向く。はじめの 8 つだけでも、同じ向きにかたよらない。
+    const facing = list => new Set(list.map(({ turn }) => Math.floor(((turn + Math.PI) / (2 * Math.PI)) * 4) % 4)).size;
+    assert.ok(facing(hands) === 4 && facing(hands.slice(0, 8)) >= 3);
+    for (let x = 0; x < 20; x++) for (let y = 0; y < 20; y++) {
+      const [px, py] = [((x + 0.5) / 20) * aspect, (y + 0.5) / 20];
+      assert.ok(hands.some(hand => Math.hypot(hand.x - px, hand.y - py) < hand.size * 0.5), `${aspect} ${px} ${py}`);
+    }
+  }
+});
+
+test('うさぎの目は、マウスのほうを向き、頭からはみ出さず、続けて回せば目も回り続ける', () => {
+  const { gazes } = omote;
+  const box = { left: 100, top: 50, width: 240 };
+  let now = [{ ...gazes.STRAIGHT }, { ...gazes.STRAIGHT }];
+  const [right] = gazes.lookAt(box, 2000, 170, now);
+  const [left] = gazes.lookAt(box, -2000, 170, now);
+  assert.ok(right.x > 3 && left.x < -3);
+  for (let turn = 0; turn <= 720; turn += 5) {
+    const angle = (turn * Math.PI) / 180;
+    const next = gazes.lookAt(box, 220 + Math.cos(angle) * 400, 170 + Math.sin(angle) * 400, now);
+    next.forEach((eye, i) => {
+      assert.ok(Math.abs(eye.turn - now[i].turn) <= 45, '近いほうへ回る');
+      assert.ok(Math.hypot(eye.x, eye.y) < 4 && eye.focus > 0.6 && eye.focus <= 1);
+    });
+    now = next;
+  }
+  assert.ok(now[0].turn > 600, `2 周したら、目も 2 周する（${now[0].turn}）`);
+  assert.equal(gazes.straighten(now[0]).turn % 90, 0);
+  // 目の真上では、向きを変えない
+  const above = gazes.lookAt(box, 100 + 50.5 * 2, 50 + 60 * 2, now);
+  assert.equal(above[0].turn, now[0].turn);
+});
+
+test('画布に描く故障は、はじめと終わりで、ふつうの姿に近い所から始まり、近い所へ戻る', () => {
+  for (let i = 0; i <= 100; i++) {
+    assert.ok(omote.storm(i / 100) >= 0 && omote.storm(i / 100) <= 1);
+    assert.ok(omote.rise(i / 100) > -0.2 && omote.rise(i / 100) < 2.4);
+  }
+  assert.equal(omote.rise(0), 0);
+  assert.ok(Math.abs(omote.rise(1)) < 0.2 && omote.storm(1) === 0);
+});
+
+test('立体になる故障は、ひと回りして正面へ戻り、まれにしか選ばれない', () => {
+  assert.equal(omote.yaw(0), 0);
+  assert.ok(Math.abs(omote.yaw(1) - Math.PI * 2) < 1e-6);
+  const next = omote.withRare(() => 'usual', 'rare', [5, 9]);
+  const picked = Array.from({ length: 2000 }, next);
+  const at = picked.flatMap((kind, i) => (kind === 'rare' ? [i] : []));
+  assert.ok(at[0] >= 5, 'はじめのうちは出てこない');
+  at.slice(1).forEach((i, n) => assert.ok(i - at[n] >= 6 && i - at[n] <= 10, `間に 5〜9 回はさむ（${i - at[n] - 1}）`));
+});
+
+test('割れたかけらは、真ん中に穴を残して、画面をすき間なく覆う', () => {
+  for (const aspect of [0.46, 16 / 9, 21 / 9]) {
+    const pieces = omote.shards.shatter(aspect);
+    const inside = ([a, b, c], [x, y]) => {
+      const side = ([ax, ay], [bx, by]) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+      const sides = [side(a, b), side(b, c), side(c, a)];
+      return sides.every(value => value >= -1e-9) || sides.every(value => value <= 1e-9);
+    };
+    const holes = pieces.filter(piece => piece.mark === 1);
+    assert.ok(holes.length > 8 && holes.length < pieces.length / 3);
+    for (let x = 0; x < 24; x++) for (let y = 0; y < 24; y++) {
+      const point = [((x + 0.5) / 24) * aspect, (y + 0.5) / 24];
+      assert.ok(pieces.some(piece => inside(piece.corners, point)), `${aspect} ${point}`);
+    }
+  }
+});
+
+test('ひびは、くもの巣のようにそろわない：間隔も長さもばらばらで、どれも芯の 1 点には集まらない', () => {
+  const [cx, cy] = omote.shards.middleOf(16 / 9);
+  const pieces = omote.shards.shatter(16 / 9);
+  const core = pieces.filter(({ corners: [a] }) => a[0] === cx && a[1] === cy);
+  const angles = core.map(({ corners: [, a] }) => Math.atan2(a[1] - cy, a[0] - cx)).sort((a, b) => a - b);
+  const gaps = angles.map((angle, i) => (i ? angle - angles[i - 1] : angle + Math.PI * 2 - angles.at(-1)));
+  assert.ok(Math.max(...gaps) > Math.min(...gaps) * 4);
+  const bare = pieces.filter(({ seams }) => seams.every(seam => seam === 0)).length;
+  assert.ok(bare > pieces.length * 0.05 && bare < pieces.length * 0.7, `${bare}/${pieces.length}`);
+  // 曲げても、折り重ならない（向きが変わらない）
+  const turn = ([a, b, c]) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+  for (let x = 0; x < 60; x++) for (let y = 0; y < 40; y++) {
+    const [px, py] = [(x / 60) * (16 / 9), y / 40];
+    const small = [[px, py], [px + 0.004, py], [px, py + 0.004]];
+    assert.equal(turn(small.map(omote.shards.bend)), turn(small));
+  }
+});
+
+test('飛び散る宇宙の窓には、どの世界も映り、突き破るたびに新しいかけらが飛ぶ', () => {
+  const SIZE = 18;
+  for (const aspect of [0.46, 16 / 9]) {
+    const mesh = omote.universe.windowMesh(aspect, 4, [0, 3, 6]);
+    assert.ok(mesh.length % SIZE === 0 && mesh.every(Number.isFinite));
+    const seen = at => new Set(Array.from({ length: mesh.length / SIZE }, (_, i) => mesh[i * SIZE + at]));
+    assert.ok(seen(16).size >= omote.universe.WORLDS);
+    assert.equal(seen(17).size, omote.finale.GATES.length + 1);
+  }
+  for (let i = 1; i < omote.finale.GATES.length; i++) assert.ok(omote.finale.GATES[i] - omote.finale.GATES[i - 1] >= 0.5);
+});
+
+test('ほかの章のかけらは、中身のある所だけを割り、章の順に吸い込まれる', () => {
+  const page = { aspect: 16 / 9, tall: 1, from: 0.2, to: 0.5 };
+  const marks = [{ x: 0.1, y: 0.1, width: 0.7, height: 0.8 }];
+  const pieces = omote.shards.breakChapter({ ...page, marks });
+  const whole = omote.shards.breakChapter({ ...page, marks: [{ x: 0, y: 0, width: 16 / 9, height: 1 }] });
+  assert.ok(pieces.length > 0 && pieces.length < whole.length);
+  assert.equal(omote.shards.breakChapter({ ...page, marks: [] }).length, 0);
+  assert.ok(whole.every(({ mark }, i) => mark >= 0.2 && mark <= 0.5 && (i === 0 || mark >= whole[i - 1].mark)));
+  // 四角い板に見えないよう、かけらの中で、水平・垂直な辺が続かない。
+  const straight = whole.filter(({ corners: [, a, b] }) => Math.min(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) < 0.004);
+  assert.ok(straight.length < whole.length / 4);
 });
 
 test('本文から戻ったときの話は、見た所で変わり、最後の問いを見た人にだけ「最後まで見た？」と尋ねる', () => {
@@ -625,11 +771,20 @@ test('うさぎを押すと、はじめはぬいぐるみらしく動き、押�
 
 test('うさぎは、前に来たときのことを覚えていて、少しずつ話し、答えに近い名前は覚えない', () => {
   const past = {
-    pokes: 12, minutes: 30, leaves: 4, touched: 3, calls: ['Alice'], hour: 3, spot: 'works', muted: true,
+    pokes: 12, minutes: 30, leaves: 4, touched: 3, calls: ['Alice'], came: 22, hour: 3, spot: 'works', muted: true, cut: null,
     longest: { view: { kind: 'article', index: 0 }, seconds: 130 }, said: ['longest'],
   };
+  const cut = { locale: 'ja', line: 'わたしの名前は、████' };
+  const again = omote.recollectionsOf({ ...past, cut, came: 3 }, 3, { locale: 'ja', days: 2 });
+  assert.ok(['cut', 'sameHour'].every(id => again.some(item => item.id === id)));
+  // 言語を変えた人には引用せず、すぐ開き直した人には、同じ時刻だとは言わない。
+  assert.ok(omote.recollectionsOf({ ...past, cut, came: 3 }, 3, { locale: 'zh' }).every(({ id }) => !['cut', 'sameHour'].includes(id)));
+  assert.equal(omote.chooseRecollections({ ...past, cut }, 14, { locale: 'ja' })[0].id, 'cut');
   const all = omote.recollectionsOf(past, 14);
-  assert.equal(all.length, 9);
+  // 来た時刻（22 時）と、帰った時刻（3 時）は、別々に覚えて、取り違えない。
+  assert.deepEqual(all.filter(({ id }) => ['hour', 'late'].includes(id)), [{ id: 'hour', before: 22, now: 14 }, { id: 'late', hour: 3 }]);
+  assert.equal(all.length, 10);
+  all.push(...again);
   for (const locale of LOCALES) for (const item of all) {
     const line = omote.recall(locale, item, 'last');
     assert.ok(line.trim());
@@ -651,11 +806,66 @@ test('うさぎは、前に来たときのことを覚えていて、少しず�
   assert.deepEqual(omote.readMemory().calls, []);
 });
 
+test('話の途中で帰った人には、そこまでの台詞を短く引用し、引用できない台詞は使わない', () => {
+  assert.equal(omote.quoteOf('わたしの名前は、████。'), 'わたしの名前は、████');
+  assert.equal(omote.quoteOf('……你看。每次想说出来，都会被涂掉。'), '你看');
+  assert.equal(omote.quoteOf('「X」は、ちゃんと書けるのにね。'), '');
+  assert.equal(omote.quoteOf(''), '');
+  for (const locale of LOCALES) for (const { say } of beatsOf(locale)) {
+    const heard = omote.quoteOf(omote.readBroken(say).say);
+    assert.ok(heard.length <= 40 && !/undefined|…$/.test(heard.replace(/……$/, '')), heard);
+  }
+});
+
+test('名前の欄は、長い名前を打ち終えるまで待ってから判定する', () => {
+  assert.equal(omote.judgeAfter('ALI', 'Alice'), null);
+  assert.ok(omote.judgeAfter('ALIC', 'Alice') > omote.judgeAfter('ALICE', 'Alice'));
+  assert.ok(omote.isOwnName('ALICE', 'Alice') && omote.isOwnName('ALIC', 'Alice'));
+  assert.equal(omote.judgeAfter('RABBIT', 'Alice'), omote.judgeAfter('ALICE', ''));
+});
+
+test('本人か分からないまま読み込み直しても、先に確かめる', () => {
+  for (const locale of LOCALES) {
+    const visit = change => beatsOf(locale, { visits: 3, reloaded: 1, visitor: { name: 'Demo', from: '' }, ...change });
+    assert.deepEqual(visit()[0].ask, ['me', 'notMe']);
+    assert.ok(!visit({ sure: true })[0].ask && !visit({ visits: 1 })[0].ask);
+  }
+});
+
+test('はじめからにした人には、やめたことに触れてから、初めて会ったふりをする', () => {
+  for (const locale of LOCALES) {
+    const talk = beatsOf(locale, { restarted: true }).map(({ say }) => say);
+    const { restart } = omote.REGULARS[locale];
+    assert.deepEqual(talk.slice(0, restart.length), restart);
+    assert.deepEqual(talk.slice(restart.length), beatsOf(locale).map(({ say }) => say));
+  }
+});
+
+test('うさぎと同じ名前を名乗った人には、「ちゃんと書ける」と言わない', () => {
+  for (const locale of LOCALES) {
+    const visitor = { name: omote.LOST_NAME, from: '' };
+    const talk = talkOf(locale, { visitor });
+    assert.ok(!talk.includes(omote.VISITOR_TALK[locale].written(omote.LOST_NAME)));
+    for (const line of omote.VISITOR_TALK[locale].same.naming) assert.ok(talk.includes(line));
+    assert.equal(omote.rememberedLine(locale, omote.LOST_NAME), omote.VISITOR_TALK[locale].same.remembered);
+  }
+});
+
+test('はじめからにすると、1 回だけの異変が、また起きるようになる', () => {
+  omote.freshStart();
+  assert.ok(omote.claimOmen('nav', true));
+  assert.ok(!omote.claimOmen('nav', true));
+  omote.freshStart();
+  assert.ok(omote.claimOmen('nav', true));
+  omote.freshStart();
+});
+
 test('うさぎは、前に来てからの時間と、手元のことを言い当てる', () => {
   const hour = 3_600_000;
   const now = 1_000 * hour;
   omote.saveLastVisit(now - hour / 2);
-  assert.equal(omote.readAbsence(now), null);
+  assert.deepEqual(omote.readAbsence(now), { unit: 'minutes', count: 30 });
+  assert.equal(omote.readAbsence(now - 2 * hour), null);
   omote.saveLastVisit(now - 5 * hour);
   assert.deepEqual(omote.readAbsence(now), { unit: 'hours', count: 5 });
   omote.saveLastVisit(now - 50 * hour);
@@ -664,9 +874,12 @@ test('うさぎは、前に来てからの時間と、手元のことを言い�
   for (const locale of LOCALES) {
     assert.ok(talkOf(locale, { visits: 2, absence }).includes(omote.META_TALK[locale].days(2)));
     assert.ok(!talkOf(locale, { visits: 1, absence }).includes(omote.META_TALK[locale].days(2)));
-    const { sights, titles, console: lines } = omote.META_TALK[locale];
+    // 経った時間が長いほど、よそよそしくなる。
+    const gaps = [['minutes', 0], ['minutes', 30], ['hours', 5], ['days', 3], ['days', 10], ['days', 60]];
+    assert.equal(new Set(gaps.map(([unit, count]) => omote.META_TALK[locale][unit](count).replace(/\d+/g, ''))).size, gaps.length);
+    const { sights, live, titles, console: lines } = omote.META_TALK[locale];
     const all = Object.values(sights).flatMap(line => (Array.isArray(line) ? line : line('7', 7)));
-    assert.doesNotMatch([...all, ...titles, ...lines].join(), /sora|そら|ソラ|四文字|四个字母|four letters|手がかり|线索|clue|undefined/i);
+    assert.doesNotMatch([...all, ...Object.values(live).flat(), ...titles, ...lines].join(), /sora|そら|ソラ|四文字|四个字母|four letters|手がかり|线索|clue|undefined/i);
   }
   const chrome = 'Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36';
   assert.deepEqual([chrome, `${chrome} Edg/140.0`, 'x Version/18 Safari/605', ''].map(omote.browserName), ['Chrome', 'Edge', 'Safari', '']);
@@ -745,6 +958,8 @@ test('断るたびのボタンのいたずらは、必ず元の見た目に戻�
   for (const refusal of [true, false]) {
     assert.equal(omote.isAnswer(refusal, 5000, 1000, 4000), true);
     assert.equal(omote.isAnswer(refusal, 3999, 1000, 4000), false);
+    // まだ断っていない人の答えは、続けて早く押しても受け取る。
+    assert.equal(omote.isAnswer(refusal, 5000, 4900, 0, true), true);
     assert.equal(omote.isAnswer(refusal, 5000, quick, 4000), refusal);
   }
 });
@@ -956,10 +1171,11 @@ test('音がおかしくなるのは、画面が暗くなるのよりずっと�
   const before = { document: globalThis.document, window: globalThis.window };
   // 1 章がちょうど 1 画面（1000px）。表紙・自己紹介・作品・分析・連絡先・余白 3 画面・最後の問い。
   const tops = { about: 1000, works: 2000, analysis: 3000, contact: 4000 };
+  let hidden = false;
   globalThis.window = { scrollY: 0, innerHeight: 1000 };
   globalThis.document = {
     documentElement: { scrollHeight: 9000 },
-    getElementById: id => ({ getBoundingClientRect: () => ({ top: tops[id] - globalThis.window.scrollY }) }),
+    getElementById: id => ({ getClientRects: () => (hidden ? [] : [{}]), getBoundingClientRect: () => ({ top: hidden ? 0 : tops[id] - globalThis.window.scrollY }) }),
   };
   const at = (gloom, scrollY) => {
     globalThis.window.scrollY = scrollY;
@@ -971,6 +1187,10 @@ test('音がおかしくなるのは、画面が暗くなるのよりずっと�
     assert.ok(at('plain', 8000) > 0.8 && at('plain', 6000) < at('plain', 8000));
     assert.equal(at('searching', tops.about), 0);
     assert.ok(at('searching', tops.works) > 0);
+    // はじめの会話の間は、本文が隠れていて、ページは表紙の 1 画面だけ。
+    hidden = true;
+    globalThis.document.documentElement.scrollHeight = 1010;
+    for (const gloom of ['plain', 'searching']) assert.equal(at(gloom, 0), 0);
   } finally {
     Object.assign(globalThis, before);
   }

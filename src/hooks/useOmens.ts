@@ -13,15 +13,17 @@ const NAV_MS = { wait: 700, each: 260, stay: 3400 };
 const STILL_MS = 17_000;
 const CREEP_PX = 110;
 const CREEP_MS = 90;
-/** これより短いコピーは、用があって写したものかもしれないので、手を加えない */
+/** これより短いコピーには、手を加えない */
 const LONG_COPY = 12;
+/** 手を加えてよいのは、うさぎの台詞と、入れ替わった「もうひとつの文章」だけ。作品や自己紹介のふつうの文章は、仕事で使うために写したものかもしれない */
+const HAUNTED = '.omote-talk, .omote-voice, [data-side="other"] :is(.omote-say > [aria-hidden], .omote-only-other)';
 
 /**
  * 訪問者がきっかけを作ると、1 回だけ起きる異変（種類は lib/omens.ts）。
  * eager は、名前を探しているか、明かりが割れたあと。作品を見に来ただけの人には、文章や操作に触れるものを起こさない。
  */
-export function useOmens(rootRef: RefObject<HTMLElement | null>, { active, eager, locale, deny }: {
-  active: boolean; eager: boolean; locale: Locale; deny: (denial: Denial) => void;
+export function useOmens(rootRef: RefObject<HTMLElement | null>, { active, copying, eager, locale, deny }: {
+  active: boolean; /** コピーに手を加えてよい間。2 階層目を開いている間も含む */ copying: boolean; eager: boolean; locale: Locale; deny: (denial: Denial) => void;
 }) {
   const words = OMEN_WORDS[locale];
   const denied = useEffectEvent(deny);
@@ -91,18 +93,18 @@ export function useOmens(rootRef: RefObject<HTMLElement | null>, { active, eager
 
   // ---- コピーした文に、一行足す ----
   useEffect(() => {
-    if (!active || !eager) return;
+    if (!copying || !eager) return;
     const onCopy = (event: ClipboardEvent) => {
       const picked = window.getSelection();
       const text = picked?.toString() ?? '';
-      const from = picked?.anchorNode?.parentElement;
+      const haunted = [picked?.anchorNode, picked?.focusNode].every(node => (node instanceof Element ? node : node?.parentElement)?.closest(HAUNTED));
       // 連絡先やアドレスには、ぜったいに手を加えない。
-      if (!event.clipboardData || text.trim().length < LONG_COPY || /@|:\/\//.test(text) || from?.closest('#contact, input, textarea')) return;
-      if (!claimOmen('clipboard')) return;
+      if (!event.clipboardData || text.trim().length < LONG_COPY || /@|:\/\//.test(text) || !haunted) return;
+      if (!claimOmen('clipboard', true)) return;
       event.clipboardData.setData('text/plain', `${text}\n\n${words.clipboard}`);
       event.preventDefault();
     };
     document.addEventListener('copy', onCopy);
     return () => document.removeEventListener('copy', onCopy);
-  }, [active, eager, words]);
+  }, [copying, eager, words]);
 }

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { CHAPTERS, atCover } from '../lib/omote';
-import { remember } from '../lib/rabbit-memory';
+import { past, remember } from '../lib/rabbit-memory';
+import { visibleNow } from '../lib/visible-clock';
+import { saveLastVisit } from '../lib/visitor-traces';
 import { useSoundSettings } from './useSiteSettings';
 import type { OmoteView } from './useOmoteSheet';
 
@@ -16,13 +18,24 @@ const chapterHere = () => (atCover() ? undefined : CHAPTERS.find((chapter) => {
 export function useMemoryKeeper(view: OmoteView | null) {
   // ---- 一緒にいた長さ・時刻・帰るときに見ていた所 ----
   useEffect(() => {
+    // 来た時刻を書き込む前に、前に来たときのことを読んでおく。
+    past();
+    remember(() => ({ came: new Date().getHours() }));
     const clock = window.setInterval(() => {
       if (!document.hidden) remember(now => ({ minutes: now.minutes + TICK_S / 60 }));
     }, TICK_S * 1000);
     // 閉じる前には、かならず一度隠れる（beforeunload は、スマホでは届かない）。
+    let away = false;
     const onVisibility = () => {
-      if (!document.hidden) return;
-      remember(now => ({ leaves: now.leaves + 1, hour: new Date().getHours(), spot: chapterHere() ?? now.spot }));
+      // ページを閉じたのを「よそへ行った」と数えないよう、戻ってきたときに数える。
+      if (!document.hidden) {
+        if (away) remember(now => ({ leaves: now.leaves + 1 }));
+        away = false;
+        return;
+      }
+      away = true;
+      saveLastVisit();
+      remember(now => ({ hour: new Date().getHours(), spot: chapterHere() ?? now.spot }));
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
@@ -39,9 +52,9 @@ export function useMemoryKeeper(view: OmoteView | null) {
   const opened = useRef(0);
   useEffect(() => {
     if (!view) return;
-    opened.current = performance.now();
+    opened.current = visibleNow();
     return () => {
-      const seconds = Math.round((performance.now() - opened.current) / 1000);
+      const seconds = Math.round((visibleNow() - opened.current) / 1000);
       remember(now => (seconds > (now.longest?.seconds ?? 0) ? { longest: { view, seconds } } : {}));
     };
   }, [view]);

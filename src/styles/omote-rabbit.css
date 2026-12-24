@@ -157,6 +157,23 @@
   62%, 100% { opacity: 0; }
 }
 
+/* ---- 画布に描く故障（lib/rabbit-fx/）：広さは hooks/useRabbitDrawing.ts の SPREAD とそろえる。描いている間は、いつもの姿を隠す ---- */
+.omote-rabbit-canvas {
+  position: absolute;
+  left: -50%;
+  top: -25%;
+  width: 200%;
+  height: 150%;
+  max-width: none;
+  pointer-events: none;
+}
+.omote-rabbit[data-drawn] {
+  filter: none;
+}
+.omote-rabbit[data-drawn] .omote-rabbit-body {
+  opacity: 0;
+}
+
 /* 画面の端まで走る帯 */
 @keyframes rabbit-band {
   0% { opacity: 0.5; clip-path: inset(38% 0 57% 0); }

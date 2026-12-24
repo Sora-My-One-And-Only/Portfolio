@@ -22,10 +22,21 @@ export function cleanField(field: VisitorField, input: string) {
   return isRabbitName(text) ? LOST_NAME : text;
 }
 
-/** うさぎの名前の欄に、名乗った自分の名前を入れたか。欄は 4 文字で判定が始まるので、長い名前は頭の部分だけでも同じとみなす */
+/** うさぎの名前の欄に、名乗った自分の名前を入れたか。4 マスの欄なので、長い名前は、頭の部分だけを入れた人も同じとみなす */
 export function isOwnName(text: string, name: string) {
   const [typed, own] = [text, name].map(part => part.normalize('NFKC').replace(/\s+/g, '').toLowerCase());
   return Boolean(own) && (typed === own || ([...typed].length >= PASSWORD_LENGTH && own.startsWith(typed)));
+}
+
+/** 打ち終えたとみなすまで（ミリ秒）。長い名前の途中で判定すると、残りの文字が次の答えに混ざり、正しい名前まで間違いになってしまう */
+const TYPED_MS = 900;
+/** 自分の名前を途中まで打った人は、もう少し待つ */
+const OWN_NAME_MS = 2500;
+/** うさぎの名前の欄に打った文字を、押されなくても判定するまでの時間。まだ短ければ null */
+export function judgeAfter(text: string, name: string) {
+  if ([...text.trim()].length < PASSWORD_LENGTH) return null;
+  const [typed, own] = [text, name].map(part => part.normalize('NFKC').replace(/\s+/g, '').toLowerCase());
+  return typed !== own && own.startsWith(typed) ? OWN_NAME_MS : TYPED_MS;
 }
 
 export function readVisitor(): Visitor {
@@ -84,8 +95,14 @@ export function noteDeclined(field: VisitorField) {
   saveAsked({ ...asked, declined: { ...asked.declined, [field]: asked.declined[field] + 1 }, today: [...asked.today, field] });
 }
 export const noteSure = () => saveAsked({ ...readAsked(), sure: true });
+/** 長く来なかった人が来た。同じ端末を別の人が使っているかもしれないので、もう一度確かめる。答える前に読み込み直されても忘れないよう、控えのほうを消す */
+export const noteUnsure = () => saveAsked({ ...readAsked(), sure: false });
+/** 名乗ってくれた訪問の間か。その間に読み込み直しただけの人に、本人かどうかは尋ねない */
+const NAMED = 'omote-named';
+export const noteNamed = () => write(NAMED, '1', true);
+export const readNamed = () => read(NAMED, true) === '1';
 /** 「別の人」だと言われた。前の人に尋ねたことは忘れる */
-export const forgetAsked = () => { write(ASKED, ''); write(TODAY, '', true); };
+export const forgetAsked = () => { write(ASKED, ''); write(TODAY, '', true); write(NAMED, '', true); };
 
 /**
  * この話の中で、何をどう尋ねるか。教えてもらったことは、二度と尋ねない。
@@ -96,9 +113,10 @@ export function planAsking(visitor: Visitor, { shown, declined, today }: Asked, 
   for (const field of VISITOR_FIELDS) {
     if (visitor[field] || today.includes(field)) continue;
     if (shown[field] > 0 && !declined[field]) plan[field] = { way: 'unheard', turn: shown[field] - 1 };
-    else if (visits <= 1 && !declined[field]) plan[field] = { way: 'first', turn: 0 };
-    // 控えを取り始める前に断った人にも、同じように聞く。
-    else if (!today.length && !Object.values(plan).some(({ way }) => way === 'today')) plan[field] = { way: 'today', turn: Math.max(0, visits - 2) };
+    // 話をとばしたり、尋ねる前に帰ったりして、まだ一度も尋ねていない人には、何度目の訪問でも、初めてとして聞く（「この前は言いたくないって言ってた」と言うと、嘘になる）。
+    else if (!declined[field]) {
+      if (visits <= 1 || !today.length) plan[field] = { way: 'first', turn: 0 };
+    } else if (!today.length && !Object.values(plan).some(({ way }) => way === 'today')) plan[field] = { way: 'today', turn: Math.max(0, visits - 2) };
   }
   return plan;
 }

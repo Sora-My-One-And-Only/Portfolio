@@ -6,6 +6,7 @@ import { PASSWORD_LENGTH, isRabbitName, isTouchOnly } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
 import { watchKeys, watchPointer, watchScroll, watchWindow } from '../lib/visitor-habits';
 import type { useRabbitVoice } from './useRabbitVoice';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** 本人がわざとした、はっきりした行動。話の途中でも割り込んで、すぐに返事をする */
 const DIRECT = new Set<Habit>(['copy', 'inspect', 'capture', 'find', 'save', 'print', 'locked', 'write', 'named', 'blackout', 'mute', 'unmute', 'language']);
@@ -21,6 +22,7 @@ const BLACKOUT_MS = 3_200;
 
 /** 行動ごとの、もう話した組の数。ページを読み込み直すまで覚えておく */
 const told = new Map<Habit, number>();
+onFreshStart(() => { told.clear(); });
 
 /**
  * 訪問者の変わった行動に気づいて、うさぎに話しかけさせる。

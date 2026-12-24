@@ -11,11 +11,12 @@ import { Decay } from './Decay';
 import { EndingChoices, type Choice } from './EndingChoices';
 import { TornText } from './TornText';
 
-/** level は問い詰められた回数。pressed は、いまの質問が問い詰める台詞か（すなおに答えて次の質問へ進むと false） */
-interface Stage { step: 'real' | 'know'; level: number; pressed: boolean }
+/** level は、2 つの問いを合わせて問い詰められた回数。暗さ・ボタンのいたずら・叩く音を決める。refusals は、問いごとに断った回数。問い詰める台詞は、これで 1 つめから順に進む。
+ * pressed は、いまの質問が問い詰める台詞か（すなおに答えて次の質問へ進むと false） */
+interface Stage { step: 'real' | 'know'; level: number; refusals: Record<'real' | 'know', number>; pressed: boolean }
 /** 悪夢が済んだあとの、お礼の乱れ具合。言うつもりのなかった言葉までは混ざらない強さにする */
 const TORN_LEVEL = 2;
-const START: Stage = { step: 'real', level: 0, pressed: false };
+const START: Stage = { step: 'real', level: 0, refusals: { real: 0, know: 0 }, pressed: false };
 
 /**
  * 表版の終わり。表紙のうさぎが「最後に聞きたいことがある」と言っていた、その問いかけ。
@@ -46,7 +47,7 @@ export const OmoteEnding: FC<{
   const plea = PLEA[locale];
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
-  const [{ step, level, pressed }, setStage] = useState(START);
+  const [{ step, level, refusals, pressed }, setStage] = useState(START);
   const [snapped, setSnapped] = useState(false);
   /** 悪夢が済んだあとに、断った回数 */
   const [refused, setRefused] = useState(0);
@@ -108,7 +109,7 @@ export const OmoteEnding: FC<{
       return;
     }
     if (level < PLEA_LIMIT) {
-      setStage({ step, level: level + 1, pressed: true });
+      setStage({ step, level: level + 1, refusals: { ...refusals, [step]: refusals[step] + 1 }, pressed: true });
       return;
     }
     setSnapped(true);
@@ -119,10 +120,10 @@ export const OmoteEnding: FC<{
 
   const { title, choices }: { title: string; choices: Choice[] } = finished ? { title: EXTENDED_COPY[locale].endingTitle, choices: [] } : {
     real: {
-      title: pressed ? plea.real[level - 1] : name ? VISITOR_TALK[locale].askReal(name) : t.askReal,
-      choices: [{ label: t.real, onChoose: refuse, refusal: true }, { label: t.notReal, onChoose: unlessSnapped(() => setStage({ step: 'know', level, pressed: false })) }],
+      title: pressed ? plea.real[refusals.real - 1] : name ? VISITOR_TALK[locale].askReal(name) : t.askReal,
+      choices: [{ label: t.real, onChoose: refuse, refusal: true }, { label: t.notReal, onChoose: unlessSnapped(() => setStage({ step: 'know', level, refusals, pressed: false })) }],
     },
-    know: { title: pressed ? plea.know[level - 1] : t.askKnow, choices: [{ label: t.wantToKnow, onChoose: unlessSnapped(onAwake) }, { label: t.noThanks, onChoose: refuse, refusal: true }] },
+    know: { title: pressed ? plea.know[refusals.know - 1] : t.askKnow, choices: [{ label: t.wantToKnow, onChoose: unlessSnapped(onAwake) }, { label: t.noThanks, onChoose: refuse, refusal: true }] },
   }[step];
   const spoken = pressed ? callByName(title, name) : title;
   const shown = torn && !asking ? EXTENDED_COPY[locale].endingTitle : spoken;

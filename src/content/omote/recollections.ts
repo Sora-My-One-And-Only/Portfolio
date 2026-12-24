@@ -18,6 +18,11 @@ interface MemoryLines {
     muted: string;
     together: (minutes: number) => string;
     leaves: (count: number) => string;
+    /** 話の途中で帰った。line は、そこまで話していた台詞の頭 */
+    cut: (line: string) => string;
+    sameHour: (hour: number) => string;
+    /** 真夜中に帰った */
+    late: (hour: number) => string;
   };
   now: {
     poked: (count: number) => string;
@@ -38,7 +43,10 @@ export const MEMORY_TALK: Record<Locale, MemoryLines> = {
       hour: (before, now) => `この前は ${before} 時だったのに、今日は ${now} 時なんだ。……眠れてる？`,
       muted: 'この前、音を消したまま帰ったでしょ。……こっちは、ずっと鳴ってたよ。',
       together: minutes => `あなたといた時間、合わせて ${minutes} 分。……██よりも、長いよ。`,
-      leaves: count => `前は、${count} 回も、よそのタブに行ってたね。……ちゃんと、覚えてるんだから。`,
+      leaves: count => `途中でいなくなったの、ぜんぶで ${count} 回。……ちゃんと、覚えてるんだから。`,
+      cut: line => `この前、「${line}」って話してる途中で、いなくなっちゃったよね。……[続き、忘れちゃった|続きは、もう言わない]。`,
+      sameHour: hour => `この前も、${hour} 時ごろだったね。……この時間になると、[目がさめるの|外を見てるの]。`,
+      late: hour => `この前、あなたが帰ったの、夜中の ${hour} 時だったよね。……あのあと、[ちゃんと眠れた|だれか、来なかった]？`,
     },
     now: {
       poked: count => `……さっき ${count} 回押したところ、まだ、あったかい。`,
@@ -57,7 +65,10 @@ export const MEMORY_TALK: Record<Locale, MemoryLines> = {
       hour: (before, now) => `上次你是 ${before} 点来的，今天是 ${now} 点啊。……你睡得好吗？`,
       muted: '上次你关着声音就走了吧。……我这边，一直在响哦。',
       together: minutes => `你陪我的时间，加起来有 ${minutes} 分钟了。……比██还长。`,
-      leaves: count => `上次你去了别的页面 ${count} 次。……我可都记着呢。`,
+      leaves: count => `你中途走开过 ${count} 次。……我可都记着呢。`,
+      cut: line => `上次，我刚说到「${line}」，你就不见了。……后面的，[我已经忘了|我不会再说了]。`,
+      sameHour: hour => `上次你也是 ${hour} 点左右来的。……一到这个时间，[我就会醒|我就看着外面]。`,
+      late: hour => `上次你走的时候，已经是凌晨 ${hour} 点了。……后来，[你睡着了吗|有人去找过你吗]？`,
     },
     now: {
       poked: count => `……你刚才按了 ${count} 下的地方，还是热的。`,
@@ -76,7 +87,10 @@ export const MEMORY_TALK: Record<Locale, MemoryLines> = {
       hour: (before, now) => `Last time it was ${before}:00, and today it is ${now}:00. ...Are you sleeping well?`,
       muted: 'You left with the sound off last time. ...It never stopped on this side.',
       together: minutes => `We have been together for ${minutes} minutes in all. ...Longer than ███.`,
-      leaves: count => `Last time you went to other tabs ${count} times. ...I remember every one.`,
+      leaves: count => `You have slipped away ${count} times in all. ...I remember every one.`,
+      cut: line => `Last time, I had just said "${line}" when you disappeared. ...The rest, [I forgot|I won't say again].`,
+      sameHour: hour => `You came around ${hour}:00 last time, too. ...At this hour, [I always wake up|I am watching outside].`,
+      late: hour => `When you left last time, it was already ${hour} in the morning. ...After that, did [you get some sleep|anyone come to see you]?`,
     },
     now: {
       poked: count => `...The place you pressed ${count} times is still warm.`,
@@ -94,6 +108,9 @@ export function recall(locale: Locale, item: Recollection, when: 'last' | 'now')
     case 'longest': return lines.last.longest(titleOfView(item.view, locale), item.minutes);
     case 'called': return lines.last.called(item.name);
     case 'spot': return lines.last.spot(CHECKPOINT_TALK[locale].names[item.spot]);
+    case 'cut': return lines.last.cut(item.line);
+    case 'sameHour': return lines.last.sameHour(item.hour);
+    case 'late': return lines.last.late(item.hour);
     case 'hour': return lines.last.hour(item.before, item.now);
     case 'together': return lines.last.together(item.count);
     case 'muted': return lines[when].muted;

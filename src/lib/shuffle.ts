@@ -8,3 +8,14 @@ export function createBag<T>(list: readonly T[]) {
     return latest as T;
   };
 }
+
+/** ふだんは next から取り出し、every 回に 1 度（毎回選び直す）だけ、まれなもの（rare）を返す。はじめの何回かには、出てこない */
+export function withRare<T>(next: () => T, rare: T, [low, high]: readonly [number, number], random = Math.random) {
+  const wait = () => Math.round(low + random() * (high - low));
+  let left = wait();
+  return () => {
+    if (left-- > 0) return next();
+    left = wait();
+    return rare;
+  };
+}

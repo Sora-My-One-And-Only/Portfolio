@@ -6,9 +6,11 @@ import { readVisitor } from '../lib/omote-visitor';
 import { batteryLeft, browserName, metersOf } from '../lib/visitor-traces';
 import { visitorWeather } from '../lib/visitor-weather';
 import { titleOfView } from '../lib/view-title';
+import { visibleNow } from '../lib/visible-clock';
 import { voicePace } from '../lib/voice-pace';
 import type { OmoteView } from './useOmoteSheet';
 import type { useRabbitVoice } from './useRabbitVoice';
+import { useLiveTraces } from './useLiveTraces';
 import { useWindowTraces } from './useWindowTraces';
 
 type Lines = (locale: Locale) => string[];
@@ -21,7 +23,7 @@ const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 const STAYED_MS = 60_000;
 const FLED_MS = 7_000;
 /** いま、目の前で起きていること。ほかの話より先に話す */
-const NOW = ['resting', 'moved', 'shrunk', 'twin'];
+const NOW = ['resting', 'moved', 'twin'];
 /** 外の気温（度）が、これ以下なら寒い、これ以上なら暑いと言う */
 const COLD = 8;
 const HOT = 30;
@@ -42,12 +44,13 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
 }) {
   const counts = useRef({ clicks: 0, pixels: 0 });
   const told = useRef(new Set<string>());
-  const traces = useWindowTraces(active);
 
   /** ほかの話の途中や、問い詰められて画面が汚れている間（Decay.tsx）は話さない */
   const speak = useEffectEvent((lines: Lines) =>
     active && !document.hidden && !document.querySelector('.omote-decay')
     && voice.reply({ ja: lines('ja'), zh: lines('zh'), en: lines('en') }, false));
+  const notice = useLiveTraces(active, trace => Boolean(speak(to => META_TALK[to].live[trace])));
+  const traces = useWindowTraces(active, () => notice('twinGone'));
 
   // ---- コンソールを開いた人へ ----
   useEffect(() => {
@@ -56,9 +59,8 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ---- 手元のこと ----
+  // ---- 押した回数と、送った長さ。「来てから」と言うので、話せない間も数える ----
   useEffect(() => {
-    if (!active) return;
     let latest = window.scrollY;
     const onClick = () => { counts.current.clicks += 1; };
     const onScroll = () => {
@@ -67,6 +69,15 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
     };
     window.addEventListener('click', onClick, true);
     window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('click', onClick, true);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  // ---- 手元のこと ----
+  useEffect(() => {
+    if (!active) return;
 
     /** いま話せることを集めて、まだ話していないものから 1 つ選ぶ。重なって話せなかったら false */
     const look = async () => {
@@ -77,7 +88,7 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
       const { innerWidth: width, innerHeight: height } = window;
       const time = new Date().toTimeString().slice(0, 5);
       const touch = window.matchMedia('(pointer: coarse)').matches;
-      const { moved, shrunk, twin, resting } = traces.current;
+      const { moved, twin, resting } = traces.current;
       const hour = new Date().getHours();
       const found: [string, boolean, Lines][] = [
         ['sky', Boolean(weather), to => WEATHER_TALK[to][weather!.sky]],
@@ -92,7 +103,6 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
         ['size', !touch, to => META_TALK[to].sights.size(width, height)],
         ['name', Boolean(name), to => META_TALK[to].sights.name(name)],
         ['moved', moved, to => META_TALK[to].sights.moved],
-        ['shrunk', shrunk && !touch, to => META_TALK[to].sights.shrunk],
         ['twin', twin, to => META_TALK[to].sights.twin],
         ['resting', Boolean(resting), to => META_TALK[to].sights.resting(resting)],
         ['night', window.matchMedia('(prefers-color-scheme: dark)').matches, to => META_TALK[to].sights.night],
@@ -121,8 +131,6 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
     return () => {
       stopped = true;
       window.clearTimeout(timer);
-      window.removeEventListener('click', onClick, true);
-      window.removeEventListener('scroll', onScroll);
     };
   }, [active, traces]);
 
@@ -130,13 +138,13 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
   const entered = useRef<{ view: OmoteView; at: number } | null>(null);
   useEffect(() => {
     if (view) {
-      entered.current = { view, at: performance.now() };
+      entered.current = { view, at: visibleNow() };
       return;
     }
     const last = entered.current;
     entered.current = null;
     if (!last) return;
-    const spent = performance.now() - last.at;
+    const spent = visibleNow() - last.at;
     const kind = spent >= STAYED_MS ? 'stayed' : spent < FLED_MS ? 'fled' : '';
     if (!kind || told.current.has(kind)) return;
     const amount = Math.max(1, Math.floor(spent / (kind === 'stayed' ? 60_000 : 1000)));

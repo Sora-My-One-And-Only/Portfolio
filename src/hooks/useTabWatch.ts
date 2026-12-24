@@ -6,6 +6,7 @@ import { VISITOR_TALK } from '../content/omote/visitor';
 import { AWAY_MS } from '../lib/away-knocks';
 import { isTouchOnly } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
+import { soundFX } from '../lib/sound';
 import { setTabIcon } from '../lib/tab-icon';
 
 /** 離れてから、タブの題名が次の言葉に変わるまで（ミリ秒） */
@@ -28,8 +29,9 @@ export function useTabWatch(locale: Locale, speak: (lines: (locale: Locale) => s
       if (!told.current.has(kind) && speak(lines)) told.current.add(kind);
     };
     const minutes = Math.floor(gone / 60_000);
-    // 離れている間に、扉を叩く音を聞いたはずの人（hooks/useAwayKnocks.ts）。
-    if (gone >= AWAY_MS + 3000 && !isTouchOnly() && !told.current.has('knocked')) once('knocked', language => META_TALK[language].knocked);
+    const { bgmEnabled, omoteVolume } = soundFX.getSnapshot();
+    // 離れている間に、扉を叩く音がしていた人。音を切っていた人には、聞こえていない（hooks/useAwayKnocks.ts）。
+    if (gone >= AWAY_MS + 3000 && !isTouchOnly() && !told.current.has('knocked')) once('knocked', language => META_TALK[language][bgmEnabled && omoteVolume > 0 ? 'knocked' : 'knockedUnheard']);
     else if (gone >= LONG_MS) once('away', language => META_TALK[language].away(minutes));
     else if (times.current >= OFTEN) once('often', language => META_TALK[language].awayAgain(times.current));
     else once('back', language => [RABBIT[language].welcomeBack]);
@@ -68,7 +70,8 @@ export function useTabWatch(locale: Locale, speak: (lines: (locale: Locale) => s
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       clear();
-      document.title = title;
+      // 替えたままのときだけ戻す。里版へ移ったときに戻すと、新しい題名を消してしまう。
+      if (leftAt) document.title = title;
       showIcon(false);
       document.removeEventListener('visibilitychange', onVisibility);
     };

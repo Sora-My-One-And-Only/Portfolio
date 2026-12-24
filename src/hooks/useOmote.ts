@@ -4,6 +4,7 @@ import {
   saveMark, saveSearching, saveUnsealed, saveVisit,
   type SeenPoint,
 } from '../lib/omote';
+import { freshStart } from '../lib/fresh-start';
 import { signGuestbook } from '../lib/guestbook';
 import { endedByReload, readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
 import { readVisitor, saveVisitor, type Visitor } from '../lib/omote-visitor';
@@ -32,6 +33,8 @@ export function useOmote(startsAtTop: boolean) {
     clearMark();
     return 1;
   });
+  /** 「はじめから」を選んだ回数と、いまの話がそこから始まったものか */
+  const [restarts, setRestarts] = useState({ count: 0, fresh: false });
   // うさぎにとっては、また新しく来た人になる。
   const [visits, setVisits] = useState(() => currentVisit() + reborn);
   const dream = (next: Nightmare) => {
@@ -63,7 +66,12 @@ export function useOmote(startsAtTop: boolean) {
   }, [sealed, visits]);
 
   return {
-    sealed, searching: sealed && searching, nightmare, reborn, lampOut, visits, absence, mark, seen, pass, visitor,
+    sealed, searching: sealed && searching, nightmare, reborn: reborn > 0, lampOut,
+    /** 表版をまるごと作り直した回数 */
+    begun: reborn + restarts.count,
+    /** 探すのをやめて、はじめから見直しているか */
+    restarted: restarts.fresh,
+    visits, absence, mark, seen, pass, visitor,
     meet(next: Visitor) {
       saveVisitor(next);
       setVisitor(next);
@@ -102,8 +110,22 @@ export function useOmote(startsAtTop: boolean) {
       setSealed(false);
       window.scrollTo(0, 0);
     },
-    /** 表版の最初の姿に戻す。済んだ悪夢だけは、済んだままにする */
+    /** 探すのをやめて、はじめからにする。異変も、見た所も、話した台詞も残さない。ただ、うさぎは、やめたことを覚えている（content/omote/regulars.ts の restart） */
+    startOver() {
+      saveSearching(false);
+      clearMark();
+      freshStart();
+      setMark('');
+      setSeen([]);
+      setSearching(false);
+      setLampOut(false);
+      setRestarts(({ count }) => ({ count: count + 1, fresh: true }));
+      window.scrollTo(0, 0);
+    },
+    /** 里版から、表版の最初の姿に戻す。済んだ悪夢だけは、済んだままにする */
     reseal() {
+      freshStart();
+      setRestarts(({ count }) => ({ count, fresh: false }));
       saveUnsealed(false);
       saveSearching(false);
       clearMark();

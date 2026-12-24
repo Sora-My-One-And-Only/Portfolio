@@ -1,11 +1,14 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { KEEP_MS, LAUGH_MS, OFFERS_AT, OFFER_MS, WRITE_MS } from '../lib/ghostwriter';
-import { isCalm } from '../lib/omote';
+import { atCover, isCalm } from '../lib/omote';
 import { PEN_BOX, penAt } from '../lib/pen';
 import { soundFX } from '../lib/sound';
 
 /** 線が散って消えるまで（styles/omote-cursor.css の other-hand-gone と合わせる） */
 const GONE_MS = 520;
+/** 逃げた人が表紙に着いたかを見に行く間隔（ミリ秒）と、その回数 */
+const FLED_MS = 1200;
+const FLED_TRIES = 9;
 
 /**
  * 「メールを送る」が押された回数を数える。press は、代わりに書き始める回のときだけ true を返す
@@ -27,9 +30,12 @@ export function useSendPresses(active: boolean) {
 /**
  * offers が増えるたびに、うさぎが「書いてあげる」と言い（onOffer）、笑い声のあと、だれかのマウスが出てきて、画面に文字を書く。
  * 書いている間は、訪問者が動いてもやめない。書き終えてしばらくするか、連絡先の章から上へ離れると、散って消える。
+ * 書き始める前に離れたら、書かない。「書いてあげる」と聞いてから表紙まで逃げた人には、うさぎがひとこと言う（onFled。1 回だけ）。
  */
-export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: boolean, offers: number, onOffer: () => void) {
+export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: boolean, offers: number, onOffer: () => void, onFled: () => boolean) {
   const offer = useEffectEvent(onOffer);
+  const flee = useEffectEvent(onFled);
+  const scolded = useRef(false);
   /** もう応えた回。2 階層目から戻ったときに、また書き始めないため */
   const answered = useRef(0);
   useEffect(() => {
@@ -41,6 +47,7 @@ export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: bo
     const timers = new Set<number>();
     const later = (ms: number, act: () => void) => { timers.add(window.setTimeout(act, ms)); };
     let frame = 0;
+    let writing = false;
 
     const draw = (elapsed: number) => {
       const { place: [x, y], drawn, done } = penAt(elapsed);
@@ -70,12 +77,27 @@ export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: bo
       cursor.dataset.state = 'caught';
       later(GONE_MS, wipe);
     };
-    // ほかの章を読んでいる人の前には、残さない。
-    const leave = () => { if (chapter.getBoundingClientRect().top > window.innerHeight) scatter(); };
+    /** 表紙に着いたら話す。本文へ戻ったら、もう何も言わない */
+    const scold = (tries: number) => {
+      if (scolded.current || !tries) return;
+      later(FLED_MS, () => {
+        // ほかの話の途中なら、終わるのを待つ。
+        if (!atCover() || !flee()) return scold(tries - 1);
+        scolded.current = true;
+      });
+    };
+    // ほかの章を読んでいる人の前には、書かない。残しもしない。
+    const leave = () => {
+      if (chapter.getBoundingClientRect().top <= window.innerHeight) return;
+      if (writing) return scatter();
+      stop();
+      if (answered.current === offers) scold(FLED_TRIES);
+      answered.current = offers;
+    };
     const write = () => {
+      writing = true;
       board.dataset.state = 'writing';
       cursor.dataset.state = 'following';
-      window.addEventListener('scroll', leave, { passive: true });
       const started = performance.now();
       const step = () => {
         // 動きを減らす設定の人には、書いていく様子を省いて、書き終えたものだけを見せる。
@@ -85,6 +107,7 @@ export function useOtherHand(boardRef: RefObject<HTMLElement | null>, active: bo
       step();
     };
 
+    window.addEventListener('scroll', leave, { passive: true });
     later(OFFER_MS, () => {
       answered.current = offers;
       offer();

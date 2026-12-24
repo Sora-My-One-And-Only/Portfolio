@@ -6,7 +6,7 @@ import type { ChapterId } from '../../lib/omote';
 import { GlitchTitle } from './GlitchTitle';
 import { ShiftingLead } from './ShiftingLead';
 
-/** 表版の章の枠。1 つの章で、ちょうど 1 画面になる（styles/omote-fit.css）。里版の章と同じ並び（章番号・見出し・前置き） */
+/** 表版の章の枠。中身がちょうど 1 画面に収まり、上下に余白が付く（styles/omote-fit.css）。里版の章と同じ並び（章番号・見出し・前置き） */
 export const OmoteChapter: FC<{
   id: ChapterId;
   locale: Locale;

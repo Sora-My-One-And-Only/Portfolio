@@ -18,6 +18,7 @@ import { ProfileTabs } from '../../profile/ProfileTabs';
 import { DriftingLetters } from './DriftingLetters';
 import { NoticePhoto } from './NoticePhoto';
 import { TwoSides, type Stays } from './TwoSides';
+import { onFreshStart } from '../../../lib/fresh-start';
 
 /** 趣味から制作への影響を聞く問い。設計の考えを答えるほかの問いとは違い、ところどころ塗る */
 const HOBBY_QUESTIONS = 8;
@@ -29,6 +30,7 @@ const STAYS: Stays = { lit: null, uneasy: null, out: { own: [10, 16], other: [18
 const READ_MS = 5000;
 /** この紙を、前に一度読んでいるか。ページを読み込み直すまで覚えておく */
 let noticeRead = false;
+onFreshStart(() => { noticeRead = false; });
 
 /** 今日の日付。探されているのが、読んでいる本人になる */
 const today = (locale: Locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date());

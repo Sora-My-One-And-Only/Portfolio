@@ -170,6 +170,7 @@ class SoundEngine {
   playLaugh(sure = false) { return this.effects.playLaugh(sure); }
   playVoice(line: Line, locale: Locale) { return this.effects.playVoice(line, locale); }
   playWelcome(locale: Locale) { this.effects.playWelcome(locale); }
+  finaleSounds(locale: Locale, signal: AbortSignal) { return this.effects.finaleSounds(locale, signal); }
   playLamp(sound: string, level: number) { return this.effects.playLamp(sound, level); }
   playDoor(opening: boolean) { this.effects.playDoor(opening); }
   playThemeSwitch(toDark: boolean) { this.effects.playThemeSwitch(toDark); }
