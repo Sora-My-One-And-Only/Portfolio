@@ -17,10 +17,13 @@ interface Fragment {
  */
 const FRAGMENTS: Record<Locale, {
   pieces: Fragment[];
-  /** 話した順にまわること、思い出したらここで呼ぶこと */
+  /** 話した順に、ひとつも抜かさないこと、名前がわかったらここで呼ぶこと。うさぎは表紙から離れられないので、自分で見に行くとは言わせない */
   outro: string[];
-  /** 最後の一言。間違える前は、間違えてもよいと言いかけて、途中で切れる（このあと起きることは hooks/useGlimpse.ts） */
-  close: { before: string; after: string };
+  /**
+   * 最後の一言。間違える前は、間違えてもよいと言いかけて、途中で切れる。
+   * spills は、その続きの黒塗りの下に見える、うさぎではないものの言葉（before のすぐ後ろにつながる、ごく短い言葉。出し方は lib/spill.ts）。1 周ごとに次へ替わる
+   */
+  close: { before: string; after: string; spills: string[] };
 }> = {
   ja: {
     pieces: [
@@ -47,7 +50,7 @@ const FRAGMENTS: Record<Locale, {
         ],
       },
       {
-        place: 'わたしだって、たまには、【外の人とおしゃべりしたくなる】よ。そういうときに行くところがあるの。……その先は、もう、道がないんだけど。',
+        place: 'わたしだって、たまには、【外の人とおしゃべりしたくなる】よ。道のいちばん先に、それができる所があるの。……わたしは、行けないんだけど。',
         how: [
           '前にね、そこで【なんども、なんども、言葉を送ろうとしてた】人がいたの。返事、来なかったみたい。',
           'もう、まっ暗だったのに。……かわいそうだったから、【わたしが、代わりに書いてあげた】。',
@@ -55,12 +58,13 @@ const FRAGMENTS: Record<Locale, {
       },
     ],
     outro: [
-      '毎日ね、いま話した順に、ひとまわりするの。ひとつでも飛ばすと、【自分の名前が、わからなくなっちゃう】から。',
-      'あなたも、散歩してきたら？　……思い出したら、ここで呼んでね。待ってるから。',
+      'わたし、どこにも行けないから。いま話したことを、毎日、順番に数えてるの。ひとつでも抜けると、【自分の名前が、わからなくなっちゃう】。',
+      'あなたは、歩けるでしょ。かわりに、見てきてくれる？　……わたしの名前がわかったら、ここで呼んでね。待ってるから。',
     ],
     close: {
       before: 'まちがえても、いいよ。……こわがらないで。………わた',
       after: 'よくわからなかった？　いいの、いいの。ただの、おしゃべりだから。……何回でも、話すから。',
+      spills: ['しじゃないよ。', 'しから、見えるよ。', 'しは、出られない。'],
     },
   },
   zh: {
@@ -88,7 +92,7 @@ const FRAGMENTS: Record<Locale, {
         ],
       },
       {
-        place: '我偶尔也会【想跟外面的人聊聊天】。想聊的时候，就走到一个地方去。……再往前，就没有路了。',
+        place: '我偶尔也会【想跟外面的人聊聊天】。路的尽头，有个地方可以聊。……可惜，我去不了。',
         how: [
           '以前有个人，在那里【一遍一遍地想把话寄出去】。好像一直没有等到回信。',
           '那时候天都黑了。……我看他可怜，就【替他写了】。',
@@ -96,12 +100,13 @@ const FRAGMENTS: Record<Locale, {
       },
     ],
     outro: [
-      '我每天都照刚才说的顺序走一圈。少走一个地方，就会【想不起自己叫什么】。',
-      '你也去散散步吧。……想起来了，就回这里叫我。我等你。',
+      '我哪里也去不了，就每天在心里，把刚才说的按顺序数一遍。少数一个，就会【想不起自己叫什么】。',
+      '你能到处走，替我去看看吧。……知道我叫什么了，就回来叫我。我等你。',
     ],
     close: {
       before: '叫错了也没关系。……别害怕。………我',
       after: '没听明白？没关系，只是随便聊聊。……我可以再说一遍，说多少遍都行。',
+      spills: ['不是兔子。', '看得见你。', '出不去了。'],
     },
   },
   en: {
@@ -129,7 +134,7 @@ const FRAGMENTS: Record<Locale, {
         ],
       },
       {
-        place: 'Sometimes I 【want to chat with someone outside】, too. There’s a place I go when I do. ...The path ends there.',
+        place: 'Sometimes I 【want to chat with someone outside】, too. There’s a place for that, where the path ends. ...I can’t go there, though.',
         how: [
           'There was someone there once who 【kept trying to send their words, again and again】. I don’t think anyone ever wrote back.',
           'It was dark by then. ...I felt sorry for them, so 【I wrote it for them】.',
@@ -137,12 +142,13 @@ const FRAGMENTS: Record<Locale, {
       },
     ],
     outro: [
-      'Every day I take a walk, in the order I just told you. If I skip a place, 【I forget what I’m called】.',
-      'You should take a walk, too. ...When you remember, come back and call me. I’ll wait.',
+      'I can’t go anywhere. So every day I count the things I just told you, in order. If I miss one, 【I forget what I’m called】.',
+      'You can walk around, can’t you? Go and see them for me. ...When you know my name, come back and call me. I’ll wait.',
     ],
     close: {
       before: 'It’s fine to get it wrong. ...Don’t be afraid. ......I',
       after: 'Didn’t follow? That’s all right. We’re only chatting. ...I can tell you again, as many times as you like.',
+      spills: [' am not the rabbit.', ' can see you.', ' can’t get out.'],
     },
   },
 };
@@ -152,3 +158,6 @@ export function fragmentsOf(locale: Locale, missed: boolean): string[] {
   const { pieces, outro, close } = FRAGMENTS[locale];
   return [...pieces.flatMap(({ place, how }) => (missed ? [place, ...how] : [place])), ...outro, missed ? close.after : close.before];
 }
+
+/** 最後の一言が切れたあとに、別のものが書く続き */
+export const spillsOf = (locale: Locale) => FRAGMENTS[locale].close.spills;

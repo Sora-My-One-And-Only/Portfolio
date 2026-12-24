@@ -12,6 +12,10 @@ export const STAIN_DREAD = 0.16;
 /** 触れたあと、見ていない所の別の項目へうつるまで（ミリ秒） */
 export const SPREAD_MS = [14_000, 26_000] as const;
 
+/** 墨が広がりきるまでと、次の所が塗られ始めるまで（ミリ秒） */
+export const INK_MS = 1500;
+export const INK_STEP_MS = 160;
+
 /** 塗られる前の文を、塗られた文（█ 入り。文字数は同じ）と同じ所で区切る */
 export function splitByInk(text: string, masked: string) {
   const letters = [...text];

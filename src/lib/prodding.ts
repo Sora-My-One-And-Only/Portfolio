@@ -5,6 +5,16 @@ import { thump } from './knocks';
 
 type Words = (typeof HAUNT_WORDS)[Locale];
 interface Point { x: number; y: number }
+interface Reactions {
+  /** 中から 1 回叩いた */
+  onKnock: () => void;
+  /** もうすぐ、すぐ目の前で目が開く。続く長さ（秒）だけ、まわりを静かにさせる */
+  onHush: (seconds: number) => void;
+  /** 目が合った */
+  onStare: () => void;
+  /** 静まったか（woke が false）、項目ごと消えた */
+  onSettled: (presses: readonly number[], woke: boolean) => void;
+}
 
 /** この回数だけ続けて押すと、中のものが起きる */
 export const WAKES_AT = 8;
@@ -65,7 +75,7 @@ function jolt(item: HTMLElement, force: number) {
  * 鍵のかかった項目を、続けて押したときの反応。押すほど暗くなり、暗がりに目が開いていき、最後に中のものが起きて、項目ごと消える。
  * start は、はじめから何回か押したことにする数（積み重なるほど、早く起きる）。起きる前に手を止めると静まって、元に戻る。項目の上に 1 枚重ねるだけで、項目の中身には触れない。
  */
-export function createProd(item: HTMLElement, words: Words, start: number, onKnock: () => void, onSettled: (presses: readonly number[], woke: boolean) => void) {
+export function createProd(item: HTMLElement, words: Words, start: number, { onKnock, onHush, onStare, onSettled }: Reactions) {
   const layer = document.createElement('div');
   layer.className = 'omote-prod';
   layer.setAttribute('aria-hidden', 'true');
@@ -130,10 +140,12 @@ export function createProd(item: HTMLElement, words: Words, start: number, onKno
       layer.append(word);
       later(1250, () => word.remove());
     });
+    later(3400, () => onHush(2.1));
     later(4100, () => {
       const near = makeEyes(Math.min(height * 0.5, width * 0.27), { x: width / 2, y: height / 2 });
       near.classList.add('is-near');
       layer.append(near);
+      onStare();
     });
     // 目を合わせた次の瞬間、項目ごといなくなる。場所だけが空いたまま残り、読み込み直すまで戻らない。
     later(4850, () => {

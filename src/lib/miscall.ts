@@ -31,9 +31,3 @@ export const MISCALL_STAGES: readonly Stage[] = [
 /** 最後まで呼び間違えてから、後ろで声がするまでと、いつもの表紙に戻るまで（ミリ秒） */
 export const BEHIND_AT = 2700;
 export const BEHIND_MS = 5600;
-
-/** 「まちがえてもいい」と言いかけて止まったあと、何かが起きるまでと、その長さ（ミリ秒） */
-export const BREAK_AFTER = 750;
-export const BREAK_MS = 2400;
-/** 話が何周するごとに起こすか。毎周だと、怖くなくなる */
-export const BREAK_EVERY = 3;

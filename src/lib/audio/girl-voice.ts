@@ -3,7 +3,7 @@ import { playSample } from './samples';
 import { somewhere } from './space';
 
 /**
- * 小さな女の子の、短い言葉（public/audio/omote/girl-voice-*.mp3。Google の TTS で、3 言語ぶん作った）。画面の言語で話す。
+ * 小さな女の子の、短い言葉（public/audio/omote/girl-voice-*.mp3。3 言語とも、ElevenLabs の同じ声 Sumomo）。画面の言語で話す。
  * ready：もういいかい / found：みつけた / behind：うしろにいるよ / look：こっちを見て / stay：行かないで /
  * out：ここから出して / hear：聞こえてる？ / write：わたしが書いてあげる
  */

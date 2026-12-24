@@ -5,11 +5,12 @@ import { RABBIT } from '../content/omote/rabbit';
 import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
 import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
 import { ANSWERS, clearMark, isCalm, readAnswer, readMissed, saveAnswer, saveMissed, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
-import { BREAK_AFTER, BREAK_EVERY } from '../lib/miscall';
 import { NOBODY, cleanField, type Visitor, type VisitorField } from '../lib/omote-visitor';
 import { readBroken } from '../lib/broken-line';
+import { SPILL_AFTER } from '../lib/spill';
 import type { Absence } from '../lib/visitor-traces';
 import { soundFX } from '../lib/sound';
+import { useSpill } from './useSpill';
 import { useTyping } from './useTyping';
 
 /** 台詞が出てからこの時間より早く押したら「読んでいない」と数え、続けて RUSH_LIMIT 回で怒られる */
@@ -54,8 +55,6 @@ interface TalkOptions {
   paused?: boolean;
   /** 表紙に異変が起きている間。押されても、話を進めない */
   held?: boolean;
-  /** 話が、言いかけたまま切れた。resume を呼ぶと、はじめの手がかりから話し直す */
-  onBreak?: (resume: () => void) => void;
   /** 名乗ってもらった（または、別の人だと言われた） */
   onMeet?: (visitor: Visitor) => void;
 }
@@ -77,7 +76,7 @@ function placeOf(event: PointerEvent, rabbit: Element | null): PointerPlace | nu
 
 /** うさぎとの会話。台本を進めながら、答え・急ぎすぎ・放置・マウスの動きにその場で反応する */
 export function useRabbitTalk(
-  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, held = false, onBreak, onMeet }: TalkOptions,
+  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, held = false, onMeet }: TalkOptions,
   rabbitRef: React.RefObject<HTMLElement | null>,
 ) {
   const lines = TALK[locale];
@@ -128,6 +127,14 @@ export function useRabbitTalk(
   const inputVisible = stage === 'puzzle' && (solved || looping);
   const waitsForPress = typing.done && !asking && !ended && !looping && !solved;
 
+  /** 言いかけたまま切れる台詞の、続きの言葉 */
+  const spills = interrupt ? undefined : beat.spills;
+  /** 続きを書き始めた周。声が割り込んだときは、話し終えてから書き直す */
+  const [spilled, setSpilled] = useState('');
+  const spillKey = `${lineKey}:${at.round}`;
+  const spilling = Boolean(spills) && looping && typing.done && !paused && !held && spilled === spillKey;
+  const spill = useSpill(spilling && spills ? spills[at.round % spills.length] : null, next);
+
   const interruptWith = (next: Interrupt | null) => setAt(prev => ({ ...prev, index, interrupt: next }));
 
   // ---- 急ぎすぎ ----
@@ -146,7 +153,8 @@ export function useRabbitTalk(
   }
 
   function advance() {
-    if (solved || asking || ended || held) return;
+    // 言いかけて止まってからは、押しても止められない。
+    if (solved || asking || ended || held || (spills && typing.done)) return;
     if (looping) {
       if (typing.done) next();
       else typing.finish();
@@ -166,9 +174,8 @@ export function useRabbitTalk(
   }
 
   // ---- 話の繰り返し ----
-  const breaking = Boolean(beat.breaks) && !interrupt;
   const move = useEffectEvent(() => {
-    if (breaking && onBreak && at.round % BREAK_EVERY === 0) onBreak(next);
+    if (spills) setSpilled(spillKey);
     else next();
   });
   useEffect(() => {
@@ -181,9 +188,9 @@ export function useRabbitTalk(
         else move();
       }, ms);
     };
-    later(breaking ? BREAK_AFTER : HOLD_MS + text.length * READ_MS);
+    later(spills ? SPILL_AFTER : HOLD_MS + text.length * READ_MS);
     return () => window.clearTimeout(timer);
-  }, [looping, typing.done, paused, held, breaking, lineKey, text, rabbitRef]);
+  }, [looping, typing.done, paused, held, spills, lineKey, text, rabbitRef]);
 
   // ---- 放置 ----
   const nudged = useRef(false);
@@ -214,10 +221,10 @@ export function useRabbitTalk(
   }, [watching, place, rabbitRef]);
 
   return {
-    text, slips, shown: typing.shown, inputVisible, waitsForPress, advance,
+    text, slips, shown: typing.shown, spill, inputVisible, waitsForPress, advance,
     /** 色を変える範囲。割り込みの台詞には付けない */
     marks: scripted ? beat.marks : undefined,
-    pressable: waitsForPress || looping,
+    pressable: waitsForPress || (looping && !(spills && typing.done)),
     /** 2 周目からは、打つ音を鳴らさない（ずっと鳴り続けるとうるさいため） */
     repeating: looping && at.round > 0,
     choices: asking && beat.ask ? beat.ask.map(id => ({ id, label: lines.choices[id] })) : null,
