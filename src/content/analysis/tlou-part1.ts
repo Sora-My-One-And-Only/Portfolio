@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const TLOU_PART1: GameAnalysis = {
   id: 'tlou-part1',
   title: {
-    zh: '乔尔托她上墙，艾莉放下梯子',
-    ja: 'ジョエルが持ち上げ、エリーがはしごを下ろす',
-    en: 'Joel Boosts Her Up, Ellie Drops the Ladder',
+    zh: '乔尔说“我发誓”的时候，艾莉信了吗',
+    ja: 'ジョエルが「誓う」と言ったとき、エリーは信じたのか',
+    en: 'Did Ellie Believe Joel When He Swore?',
   },
   game: {
     zh: '最后生还者 第一部',

@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const ELDEN_RING_DUNGEONS: GameAnalysis = {
   id: 'elden-ring-dungeons',
   title: {
-    zh: '我更喜欢不能骑马的《艾尔登法环》',
-    ja: '馬に乗れない『エルデンリング』のほうが好きだ',
-    en: 'I Like Elden Ring Better Without the Horse',
+    zh: '《艾尔登法环》最好逛的地方，偏偏不能骑马',
+    ja: '『エルデンリング』でいちばん歩きたい場所は、馬に乗れない',
+    en: 'The Best Places in Elden Ring Won’t Let You Ride',
   },
   game: {
     zh: '艾尔登法环 / 黄金树幽影',

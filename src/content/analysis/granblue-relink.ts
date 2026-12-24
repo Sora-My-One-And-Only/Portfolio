@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const GRANBLUE_RELINK: GameAnalysis = {
   id: 'granblue-relink',
   title: {
-    zh: 'Relink 一千七百小时后记',
-    ja: '『リリンク』1700時間のあとがき',
-    en: 'Notes After 1,700 Hours of Relink',
+    zh: '以为十几个小时就能放下，结果玩了一千七百小时',
+    ja: '十数時間でやめるつもりが、1700時間',
+    en: 'I Planned on a Dozen Hours and Played 1,700',
   },
   game: {
     zh: '碧蓝幻想：Relink',

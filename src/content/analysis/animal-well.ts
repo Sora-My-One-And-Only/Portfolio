@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const ANIMAL_WELL: GameAnalysis = {
   id: 'animal-well',
   title: {
-    zh: '33MB，还没挖到底',
-    ja: '33MB、まだ底が見えない',
-    en: '33MB and I Still Haven’t Hit Bottom',
+    zh: '只有 33MB 的游戏，通关以后才刚开始',
+    ja: 'たった33MBのゲームは、クリアしてからが本番',
+    en: 'A 33MB Game That Really Starts After the Credits',
   },
   game: {
     zh: '动物井',

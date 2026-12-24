@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const ZELDA_OPENWORLD: GameAnalysis = {
   id: 'zelda-openworld',
   title: {
-    zh: '翻过这座山再说',
-    ja: 'とりあえず、あの山を越えてから',
-    en: 'Just Over That Hill',
+    zh: '地图上一个问号都没有，反而更想到处跑',
+    ja: '地図に「？」がないから、寄り道が止まらない',
+    en: 'No Question Marks on the Map, So I Went Everywhere',
   },
   game: {
     zh: '塞尔达传说：旷野之息',

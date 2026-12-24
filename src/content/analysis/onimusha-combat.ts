@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const ONIMUSHA_COMBAT: GameAnalysis = {
   id: 'onimusha-combat',
   title: {
-    zh: '化劲、弹开、看破，再加两种一闪',
-    ja: '受け流し、弾き、見切り、そして二つの一閃',
-    en: 'Parry, Deflect, Dodge and Two Kinds of Issen',
+    zh: '光会弹反，打不过源义经',
+    ja: '弾くだけでは、源義経に勝てない',
+    en: 'You Can’t Beat Yoshitsune by Deflecting Alone',
   },
   game: {
     zh: '鬼武者：剑之道',

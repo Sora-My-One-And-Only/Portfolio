@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const RESIDENT_EVIL_DDA: GameAnalysis = {
   id: 'resident-evil-dda',
   title: {
-    zh: '藏在标准难度里的另一套难度',
-    ja: 'スタンダードの中に隠れた、もうひとつの難易度',
-    en: 'The Difficulty Hidden Inside Standard',
+    zh: '为什么玩《生化危机》，总是刚好剩两发子弹',
+    ja: '『バイオハザード』は、なぜいつも弾が2発だけ残るのか',
+    en: 'Why Resident Evil Always Leaves You with Two Bullets',
   },
   game: {
     zh: '生化危机 7 / 重制三部曲 / 村庄 / 安魂曲',

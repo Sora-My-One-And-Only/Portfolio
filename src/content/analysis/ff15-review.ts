@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const FF15_REVIEW: GameAnalysis = {
   id: 'ff15-review',
   title: {
-    zh: '四个人的车开到水都就停了',
-    ja: '四人を乗せた車は、水都で止まった',
-    en: 'The Road Trip Ends at Altissia',
+    zh: '我最忘不掉的，是没做完的那部《最终幻想》',
+    ja: 'いちばん忘れられないのは、未完成の『FF』だった',
+    en: 'The Final Fantasy I Can’t Forget Is the Unfinished One',
   },
   game: {
     zh: '最终幻想 15',

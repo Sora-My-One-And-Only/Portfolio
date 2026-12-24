@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const OUTER_WILDS: GameAnalysis = {
   id: 'outer-wilds',
   title: {
-    zh: '太阳爆炸前的 22 分钟',
-    ja: '太陽が爆発するまでの22分',
-    en: 'Twenty-Two Minutes Before the Sun Explodes',
+    zh: '太阳每 22 分钟炸一次，整个宇宙都不等你',
+    ja: '22分ごとに太陽が爆発する宇宙は、だれも待ってくれない',
+    en: 'The Sun Explodes Every 22 Minutes, and Nothing Waits for You',
   },
   game: {
     zh: '星际拓荒',

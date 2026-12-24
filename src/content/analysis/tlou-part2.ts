@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const TLOU_PART2: GameAnalysis = {
   id: 'tlou-part2',
   title: {
-    zh: '剧情我有意见，关卡没有',
-    ja: '物語には言いたいことがある。レベルにはない',
-    en: 'I Have Complaints About the Story, Not the Levels',
+    zh: '关卡好得没话说，剧情吵到现在',
+    ja: 'レベルは文句なし、物語はいまも賛否が割れる',
+    en: 'Superb Levels, and a Story People Still Argue About',
   },
   game: {
     zh: '最后生还者 第二部',

@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const DEATH_STRANDING: GameAnalysis = {
   id: 'death-stranding',
   title: {
-    zh: '摔过跤的坡，后来被我修成了公路',
-    ja: '転んだ坂に、あとで道路を通した',
-    en: 'I Fell on That Slope, Then Paved It',
+    zh: '在游戏里送快递、修公路，居然会上瘾',
+    ja: '荷物を運んで道路をつくるゲームが、やめられない',
+    en: 'Delivering Packages and Paving Roads Is Weirdly Addictive',
   },
   game: {
     zh: '死亡搁浅 / 导演剪辑版',
