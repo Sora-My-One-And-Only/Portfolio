@@ -20,7 +20,7 @@ export const OmoteEntrance: FC<OmoteSiteProps> = (props) => {
   }, [warned]);
 
   if (!warned) {
-    return <OmoteWarning locale={props.locale} onEnter={() => { saveWarned(); setWarned(true); }} />;
+    return <OmoteWarning locale={props.locale} onLocaleChange={props.onLocaleChange} onEnter={() => { saveWarned(); setWarned(true); }} />;
   }
   return (
     <>

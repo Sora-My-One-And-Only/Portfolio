@@ -762,6 +762,9 @@ test('はじめは注意書きだけを出し、名前（答え）もうさぎ�
     const html = renderToStaticMarkup(createElement(omote.OmoteEntrance, { locale }));
     assert.ok(html.includes(`>${enter}</button>`) && lines.every(line => html.includes(line)));
     assert.doesNotMatch(html, /omote-rabbit|sora|そら|ソラ/i);
+    // ヘッダーは本文まで下りないと出ないので、ここで言語を選べないと、読めないまま進むことになる。
+    for (const name of ['日本語', '中文', 'English']) assert.ok(html.includes(`>${name}</button>`));
+    assert.equal(html.match(/aria-pressed="true"/g).length, 1);
   }
 });
 

@@ -27,6 +27,19 @@
 .omote-warning-enter:hover {
   background: #3a3f43;
 }
+/* 言語の選択。「入る」より目立たせず、いま選んでいるものだけ枠を濃くする */
+.omote-warning-locale {
+  color: #5a6166;
+  border: 1px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.omote-warning-locale:hover {
+  color: #16181a;
+}
+.omote-warning-locale[aria-pressed='true'] {
+  color: #16181a;
+  border-color: #16181a;
+}
 /* 「入る」を押すと、目を閉じるように暗くなる */
 .omote-warning::after {
   content: '';

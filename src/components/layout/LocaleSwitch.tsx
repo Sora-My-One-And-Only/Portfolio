@@ -1,12 +1,8 @@
 import type { FC } from 'react';
 import { motion } from 'motion/react';
-import type { Locale } from '../../content/interface-copy';
+import { LOCALES, LOCALE_NAMES, type Locale } from '../../content/interface-copy';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import { soundFX } from '../../lib/sound';
-
-const LOCALES: Locale[] = ['ja', 'zh', 'en'];
-/** 次に替わる言語の読み上げ用。その言葉がわかる人に伝わるよう、それぞれの言語で書く */
-const NAMES: Record<Locale, string> = { ja: '日本語', zh: '中文', en: 'English' };
 
 /** 言語の切り替え。スマホでは、章のアイコンに場所を譲るため、いまの言語だけを出して、押すたびに次の言語へ替える */
 export const LocaleSwitch: FC<{ locale: Locale; onChange: (locale: Locale) => void }> = ({ locale, onChange }) => {
@@ -22,7 +18,7 @@ export const LocaleSwitch: FC<{ locale: Locale; onChange: (locale: Locale) => vo
         type="button"
         whileTap={{ scale: 0.86 }}
         onClick={() => change(next)}
-        aria-label={`${locale.toUpperCase()} → ${NAMES[next]}`}
+        aria-label={`${locale.toUpperCase()} → ${LOCALE_NAMES[next]}`}
         className="sm:hidden w-8 h-8 shrink-0 flex items-center justify-center overflow-hidden border border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)] text-[11px] font-mono uppercase text-[var(--c-ink)] cursor-pointer"
       >
         {/* 押すたびに、次の言語が下から入れ替わる */}
