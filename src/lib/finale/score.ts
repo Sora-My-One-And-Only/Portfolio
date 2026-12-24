@@ -1,6 +1,6 @@
 /**
  * 名前を呼んだあとの幕切れの、進み方（秒）。画面（stage.ts）も音（lib/audio/finale-sounds.ts）も、この時刻に合わせる。
- * 笑い声 → 手形が 1 つずつ、だんだん速く → ひびが伸びる → 真ん中が抜ける → のぞいていたものが飛び出す → 「みつけた」 → 穴が全部を吸い込む → 1 点につぶれて、しんとする → 大爆発で、いくつもの世界が飛び散る → 里版。
+ * 笑い声 → 手形が 1 つずつ、だんだん速く → ひびが伸びる → 真ん中が抜ける → のぞいていたものが飛び出す → 「みつけた」 → 穴が全部を吸い込む → 1 点につぶれて、しんとする → 大爆発で、宇宙の真ん中から、いくつもの世界のかけらが噴き出し続ける → 勢いが尽きて冷え、里版の表紙の宇宙になる。
  */
 export const LAUGH_AT = 0.4;
 /** 笑い声（4.6 秒）が消えて、1 秒しんとしてから、1 つ目の手 */
@@ -106,14 +106,27 @@ export const BLACK = SUCK + 6.5;
 /** 音も止まった暗がりの中で、里版へ入れ替える。爆発している間に入れ替えると、絵がつかえるため */
 export const OPEN = BLACK + 0.08;
 export const BANG = BLACK + 0.6;
-/** 飛び散った世界のすき間から、里版が見え始める時刻 */
-export const REVEAL = BANG + 2.7;
-/** 画面を突き破って、次の宇宙へ抜ける時刻。最後の 1 つは、里版が見え始める所。割れる音は finale-bang.mp3 に重ねてあるので、変えたら scripts/make-finale-sounds.py の GATES も直す */
-export const GATES = [BANG + 0.62, BANG + 1.28, BANG + 1.96, REVEAL] as const;
-export const END = REVEAL + 1.7;
+/** 爆発の勢いが尽きて、宇宙の中の時間がゆっくりになり、色が冷め始める時刻 */
+export const COOLING = BANG + 4.2;
+/** 冷めた宇宙が、うしろで待っていた里版の表紙の宇宙へ、溶け合い始める時刻 */
+export const REVEAL = BANG + 5.1;
+/** 真ん中に残った光が、標志になる時刻。標志は、ここから流れ始める。音（finale-arrive）は REVEAL から鳴り始め、ここで低く落ち着く */
+export const LOGO = REVEAL + 1.3;
+export const END = REVEAL + 2.6;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const easeIn = (value: number, power = 2) => clamp(value) ** power;
+
+/** 勢いが尽きたあとの、時間の進む速さと、そこまでゆるむのにかかる秒数 */
+const SLOWEST = 0.2;
+const SLOWS = 1.7;
+/** 爆発してから、宇宙の中で過ぎた秒数。冷め始めると、かけらも星雲も一緒にゆっくりになり、里版の表紙の、静かな流れにつながる */
+export function universeAge(now: number) {
+  const past = now - COOLING;
+  if (past <= 0) return now - BANG;
+  const x = Math.min(1, past / SLOWS);
+  return COOLING - BANG + past - (1 - SLOWEST) * ((x ** 3 - x ** 4 / 2) * SLOWS + Math.max(0, past - SLOWS));
+}
 
 /** ひびの先が、いま、真ん中からどこまで届いているか */
 export function crackReach(now: number) {
@@ -137,6 +150,5 @@ export function glitchAt(now: number) {
   if (now >= RUSH && now < GONE + 0.35) glitch = Math.max(glitch, now < GONE ? 0.35 + 0.65 * clamp((now - RUSH) / RUSH_SECONDS) : 1 - (now - GONE) / 0.35);
   if (now > SUCK) for (let i = 0; i < 5; i++) hit(SUCK + 0.4 + i * 1.1, 0.35 + 0.08 * i, 0.38);
   hit(BANG + 0.04, 0.4, 0.4);
-  for (const [i, at] of GATES.entries()) hit(at, 0.3 + 0.05 * i, 0.3);
   return glitch;
 }

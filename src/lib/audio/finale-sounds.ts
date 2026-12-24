@@ -12,8 +12,8 @@ const LAUGH = 'ghost-girl-02';
 const HANDS = ['finale-hand-01', 'finale-hand-02', 'finale-hand-03'] as const;
 const SLAPS = ['finale-slap-01', 'finale-slap-02'] as const;
 const CRACKS = ['finale-crack-01', 'finale-crack-02', 'finale-crack-03', 'finale-crack-04'] as const;
-const [PRESS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG] = ['finale-press', 'finale-strain', 'finale-break', 'finale-rush', 'finale-hole', 'finale-debris', 'finale-bang'];
-export const finaleFiles = (locale: Locale) => [LAUGH, ...HANDS, ...SLAPS, PRESS, ...CRACKS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG, voiceFile('found', locale)];
+const [PRESS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG, ARRIVE] = ['finale-press', 'finale-strain', 'finale-break', 'finale-rush', 'finale-hole', 'finale-debris', 'finale-bang', 'finale-arrive'];
+export const finaleFiles = (locale: Locale) => [LAUGH, ...HANDS, ...SLAPS, PRESS, ...CRACKS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG, ARRIVE, voiceFile('found', locale)];
 
 /** 手形 1 つの大きさ。ほかの音は、これに対する比で決めてある */
 const LEVEL = 0.62;
@@ -99,5 +99,7 @@ export function createFinaleSounds(ctx: BaseAudioContext, out: AudioNode, locale
     },
     /** しんとしたあとの、大爆発と、飛び散っていく世界 */
     bang() { play(BANG, LEVEL, 0); },
+    /** 残った光が、標志になって落ち着く。幕切れの絵が片づいたあとも、余韻は最後まで鳴らす */
+    arrive() { void playSample(ctx, out, ARRIVE, { level: LEVEL, angle: 0 }); },
   };
 }
