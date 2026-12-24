@@ -36,8 +36,8 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
   inspect: [
     {
       ja: ['裏側が、気になるの？', '……見ないで。裏には、わたししかいないから。'],
-      zh: ['你想看后面有什么？', '……别看。后面只有我。'],
-      en: ['You want to see what is behind this?', "...Don't look. There is only me back there."],
+      zh: ['你是想看看，后面有什么吗？', '……别看。后面只有我。'],
+      en: ['Were you trying to see what is behind this?', "...Don't look. There is only me back there."],
     },
     {
       ja: ['見ないでって、言ったのに。', '……ねえ。わたしと、目が合った？'],
@@ -70,9 +70,9 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
     en: ['Are you taking me home?', '...I would like that. Leave a light on for me at night.'],
   }],
   print: [{
-    ja: ['紙に、印刷したの？', '……紙の中からでも、わたしは見てるよ。'],
-    zh: ['你打印出来了？', '……在纸上，我也会一直看着你的。'],
-    en: ['Did you print it out?', '...I can still see you from the paper.'],
+    ja: ['いま、わたしのこと、紙に写そうとした？', '……紙の中からでも、わたしは見てるよ。'],
+    zh: ['你刚才，是想把我印到纸上吗？', '……就算在纸上，我也会一直看着你的。'],
+    en: ['Were you trying to put me on paper just now?', '...I can still see you from the paper.'],
   }],
   // ほとんど読まずに、いちばん下まで来た
   rush: [
@@ -179,6 +179,10 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
     ja: ['聞こえるようになった？', '……さっきから、何回も呼んでたの。'],
     zh: ['现在听得见了吗？', '……刚才，我叫了你好几次。'],
     en: ['Can you hear now?', '...I called you so many times.'],
+  }, {
+    ja: ['また、つけたり消したりしてる。', '……声が、ほんとうに[そこから|うしろから]出てるのか、たしかめてるんでしょ。'],
+    zh: ['又关掉，又打开。', '……你是在确认，声音是不是真的[从那里|从你身后]传出来的吧。'],
+    en: ['Off, and on again.', '...You are checking whether the sound really comes from [there|behind you], right?'],
   }],
   language: [
     {

@@ -6,6 +6,7 @@ import { FLICKERS } from '../lib/lamp';
 import { atCover, isCalm } from '../lib/omote';
 import { soundFX } from '../lib/sound';
 import type { useRabbitVoice } from './useRabbitVoice';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** 割れたあとの、もう無いはずの明かりの音の大きさ */
 const DEAD_LEVEL = 0.2;
@@ -14,6 +15,7 @@ const RETRY_MS = 7000;
 
 /** どこまで進んだか。2 階層目に入ったり出たりしても、続きから始める。ページを開いている間に 1 回だけ */
 let state: 'before' | 'warned' | 'over' = 'before';
+onFreshStart(() => { state = 'before'; });
 
 /** 名前を探している人（active）に、うさぎが「明かりが三回鳴ったら」と言っておき、あとで二回だけ鳴らす（中身は lib/forewarning.ts） */
 export function useForewarning(active: boolean, voice: ReturnType<typeof useRabbitVoice>) {

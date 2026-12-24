@@ -13,3 +13,10 @@ export const WRITING_OFFER: Record<Locale, string[]> = {
   zh: ['……我来帮你写吧。'],
   en: ['...Let me write it for you.'],
 };
+
+/** そう言ったのに、書く前に表紙まで逃げた人へ */
+export const WRITING_FLED: Record<Locale, string[]> = {
+  ja: ['……書いてあげるって、言ったのに。', '……[いいよ|手、もう動いてたのに]。また、あとでね。'],
+  zh: ['……不是说了，我来帮你写吗。', '……[算了|手都已经动起来了]。下次再写吧。'],
+  en: ['...I said I would write it for you.', '...[Never mind|My hand had already started moving]. Another time, then.'],
+};

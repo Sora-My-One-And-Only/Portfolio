@@ -5,6 +5,7 @@ import { director } from '../lib/director';
 import { dreadNow } from '../lib/dread';
 import { isCalm } from '../lib/omote';
 import { createBag } from '../lib/shuffle';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** これだけなぞったら、続きが現れてよい（文字数） */
 const LONG_ENOUGH = 8;
@@ -14,6 +15,7 @@ const MOST = 4;
 const PLAIN = '#contact, #logo-stage, #ending, input, textarea, [data-shut], .omote-voice';
 
 let shown = 0;
+onFreshStart(() => { shown = 0; });
 
 /** なぞっている所の終わりの位置。後ろから前へなぞっているときと、出せない所では null */
 function endOf(selection: Selection) {

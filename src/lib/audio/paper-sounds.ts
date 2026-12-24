@@ -10,16 +10,17 @@ import { outlet } from './master';
 import { rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
 import { playSample } from './samples';
+import { createFinaleSounds, type FinaleSounds } from './finale-sounds';
 import { welcome } from './welcome';
 import { angleOf, placeAround, somewhere } from './space';
 
 type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 2500, cry: 1000, drip: 650, lamp: 300, body: 2000 };
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
 const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body'];
 
 /** 女の子の言葉が、余韻まで消える長さ */
-const VOICE_TAIL_MS = 3000;
+const VOICE_TAIL_MS = 5000;
 
 interface Rustle {
   delay: number;
@@ -236,9 +237,16 @@ export class PaperSounds {
     return this.play('voice', ({ ctx, bare }) => speakLine(ctx, bare, line, locale));
   }
 
-  /** 名前を教えてもらった女の子が、お礼を言って、笑って、「みつけた」と言う */
+  /** 名前を教えてもらった女の子が、お礼を言って、笑う */
   playWelcome(locale: Locale) {
     this.play('voice', ({ ctx, bare }) => { void welcome(ctx, bare, locale); });
+  }
+
+  /** 名前を呼んだあとの幕切れで鳴らす音のひとそろい。音を消している人には、null を返す */
+  finaleSounds(locale: Locale, signal: AbortSignal) {
+    let sounds: FinaleSounds | null = null;
+    this.play('theme', ({ ctx, bare }) => { sounds = createFinaleSounds(ctx, bare, locale, signal); });
+    return sounds as FinaleSounds | null;
   }
 
   /** 表版の明かりが明滅する・割れる。鳴り始めたら完了するので、画面をそれに合わせられる */

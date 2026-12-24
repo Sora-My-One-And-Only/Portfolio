@@ -5,12 +5,15 @@ import { read, write } from './reader-storage';
  */
 const LAST = 'omote-last';
 
-/** 前に来てから経った時間。1 時間より短いか、初めてなら null */
-export interface Absence { unit: 'hours' | 'days'; count: number }
+/** 前にいなくなってから経った時間。初めてなら null */
+export interface Absence { unit: 'minutes' | 'hours' | 'days'; count: number }
 export function readAbsence(now = Date.now()): Absence | null {
   const last = Number(read(LAST));
-  const hours = last ? Math.floor((now - last) / 3_600_000) : 0;
-  if (hours < 1) return null;
+  // 時計が戻された端末では、分からないものとする。
+  if (!last || now < last) return null;
+  const minutes = Math.floor((now - last) / 60_000);
+  const hours = Math.floor(minutes / 60);
+  if (hours < 1) return { unit: 'minutes', count: minutes };
   return hours < 24 ? { unit: 'hours', count: hours } : { unit: 'days', count: Math.floor(hours / 24) };
 }
 export const saveLastVisit = (now = Date.now()) => write(LAST, String(now));

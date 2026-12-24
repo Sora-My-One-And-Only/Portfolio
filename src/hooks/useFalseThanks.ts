@@ -49,7 +49,8 @@ export function useFalseThanks(active: boolean, refused: number, cardRef: RefObj
       setAsking(false);
       timer = window.setTimeout(() => play(STUTTER_IN, true, ask), between(range));
     };
-    if (isCalm()) timer = window.setTimeout(() => setAsking(!refused));
+    // 断られたあとも、お礼のまま終わらせず、同じだけ待ってから、また尋ねる。
+    if (isCalm()) timer = window.setTimeout(() => setAsking(true), refused ? between(REFUSED_MS) : 0);
     else thank(refused ? REFUSED_MS : THANKS_MS);
     return () => {
       window.clearTimeout(timer);

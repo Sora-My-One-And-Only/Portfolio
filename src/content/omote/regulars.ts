@@ -17,6 +17,8 @@ interface RegularLines {
   finally: Record<VisitorField, (value: string) => string>;
   /** 悪夢が終わって、元どおりになった人への、最初のひとこと。何も覚えていない */
   again: (name: string) => string;
+  /** 名前を探すのをやめて、はじめからにした人へ。このあと、初めて会ったときと同じ話をする */
+  restart: string[];
   /** 名乗っていない人への、最初のひとこと */
   hello: string[];
   /** 本人だと確かめたことのある人へ。もう「〜だよね？」とは尋ねない */
@@ -59,6 +61,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     declined: ['そっか。……また、今度聞くね。', 'うん。……聞くのは、わたしの勝手だから。', '……わかった。じゃあ、今日も「あなた」って呼ぶね。', '言わなくていいよ。……[急がないから|もう、聞こえちゃったから]。'],
     finally: { name: name => `${name}さん。……やっと、教えてくれた。`, from: from => `${from}。……そっか、そこから来てたんだ。` },
     again: name => (name ? `……${name}さん。また、来てくれたんだ。` : '……また、来てくれたんだ。'),
+    restart: ['……もう、探さないの？', 'いいよ。じゃあ、はじめから、やり直そう。', '今度は、[あなたのこと、知らないふりをするね|もっと、うまくやるね]。'],
     hello: ['……また来てくれた。', 'あ、あなただ。……足音で、わかったよ。', '……██が、今日あなたが来るって言ってた。', 'ちょうどよかった。……[静かだったの|いま、だれかがそこに座ってた]。'],
     greet: [
       name => `${name}さん、来てくれたんだ。`,
@@ -74,7 +77,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     count: [
       (visits, time) => `${visits} 回目だね。ちゃんと数えてるよ。${time}`,
       (visits, time) => `これで ${visits} 回目。……こんなに来る人、あんまりいないの。${time}`,
-      (visits, time) => `${time}……${visits} 回目。前に帰ってから、[すぐだったね|ずっと、明かりをつけてた]。`,
+      (visits, time) => `${time}……${visits} 回目。前に帰ってから、[ずっと、静かだったよ|ずっと、明かりをつけてた]。`,
       (visits, time) => `${visits} 回目。……数えるの、くせになっちゃった。${time}`,
     ],
     recall: {
@@ -120,6 +123,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     declined: ['这样啊。……那我下次再问。', '嗯。……反正是我自己想问的。', '……知道了。那今天，我还是叫你「你」吧。', '不说也没关系。……[不着急|我已经听见了]。'],
     finally: { name: name => `${name}。……你终于肯告诉我了。`, from: from => `${from}。……原来你是从那里来的啊。` },
     again: name => (name ? `……${name}，你又来了。` : '……你又来了。'),
+    restart: ['……不找了吗？', '好吧。那我们重新认识一次。', '这一次，我会[假装不记得你|装得更像一点]。'],
     hello: ['……你又来了。', '啊，是你。……听脚步声就知道了。', '……██说过，你今天会来。', '你来得正好。……[刚才这里很安静|刚才有人坐在你的位置上]。'],
     greet: [
       name => `${name}，你来了啊。`,
@@ -135,7 +139,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     count: [
       (visits, time) => `这是第 ${visits} 次。我都有好好数着。${time}`,
       (visits, time) => `已经是第 ${visits} 次了。……来过这么多次的人，不多。${time}`,
-      (visits, time) => `${time}……第 ${visits} 次了。你上次走了以后，[没过多久呢|灯一直给你开着]。`,
+      (visits, time) => `${time}……第 ${visits} 次了。你上次走了以后，[这里一直很安静|灯一直给你开着]。`,
       (visits, time) => `第 ${visits} 次。……数你来了几次，已经成习惯了。${time}`,
     ],
     recall: {
@@ -181,6 +185,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     declined: ["I see. ...I'll ask again next time.", "All right. ...I only ask because I want to.", "...Okay. Then I'll just call you \"you\" today, too.", "You don't have to say it. ...[There's no hurry|I already heard it]."],
     finally: { name: name => `${name}. ...You finally told me.`, from: from => `${from}. ...So that is where you come from.` },
     again: name => (name ? `...${name}. You came again.` : '...You came again.'),
+    restart: ['...You are not looking anymore?', 'All right. Then let us meet again from the start.', 'This time, I will [pretend not to remember you|pretend a little better].'],
     hello: ['...You came back.', "Oh, it's you. ...I knew by the footsteps.", '...███ said you would come today.', 'Good timing. ...[It was quiet here|Someone was just sitting in your place].'],
     greet: [
       name => `${name}, you came.`,
@@ -196,7 +201,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     count: [
       (visits, time) => `Visit number ${visits}. I have been counting. ${time}`,
       (visits, time) => `This makes ${visits} visits. ...Not many people come this often. ${time}`,
-      (visits, time) => `${time} ...Visit ${visits}. Since you left, [it hasn't been long|I kept the light on].`,
+      (visits, time) => `${time} ...Visit ${visits}. Since you left, [it has been quiet|I kept the light on].`,
       (visits, time) => `Visit ${visits}. ...Counting you has become a habit. ${time}`,
     ],
     recall: {

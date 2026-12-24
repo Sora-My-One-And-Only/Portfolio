@@ -1,7 +1,7 @@
 /*
- * 表版の 1 つの章を、ちょうど 1 画面に収める（隣の章が一緒に見えないように）。
+ * 表版の 1 つの章の中身を、1 画面に収める（隣の章が一緒に見えないように）。
  *   1. 大きな画面では、基準の文字の大きさ（1rem）を画面に合わせて大きくし、4K でも、ノートパソコンと同じ割り付けに見せる
- *   2. 章の高さを、ヘッダーを除いた 1 画面分にする。中身が多ければ、その分だけ伸びる
+ *   2. 章の中身に、ヘッダーを除いた 1 画面分を渡し、その上下に、さらに余白（--gap）を足す。中身を画面の真ん中に置いたとき、章の境目の線は、上も下も画面の外にある
  *   3. 作品のカードは、広い画面では 1 列に並べて縦に伸ばし、狭い画面では、絵を横に置いた低いカードにする
  */
 
@@ -11,8 +11,12 @@ html:has(.omote, .omote-warning) {
 }
 /* px で書いた小さな文字だけが、大きな画面で取り残されないようにする */
 .omote {
-  /* ヘッダーの高さ（layout/SiteHeader）。hooks/useSectionScroll.ts の止まる位置とそろえる */
+  /* ヘッダーの高さ（layout/SiteHeader） */
   --head: 4.75rem;
+  /* 章の中身の上と下に足す余白。スクロールが少し行きすぎても、境目の線が見えないだけの長さにする */
+  --gap: 20svh;
+  /* 最後の問いの下にだけ使う、短い余白 */
+  --tail: 8svh;
   .text-\[9px\] { font-size: 0.5625rem; }
   .text-\[10px\] { font-size: 0.625rem; }
   .text-\[11px\] { font-size: 0.6875rem; }
@@ -23,8 +27,11 @@ html:has(.omote, .omote-warning) {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100svh - var(--head));
-  padding-block: clamp(0.8rem, 2.8svh, 2rem);
+  --inner: clamp(0.8rem, 2.8svh, 2rem);
+  min-height: calc(100svh - var(--head) + 2 * var(--gap));
+  padding-block: calc(var(--gap) + var(--inner));
+  /* 章へ飛んだとき、余白を通り越して、中身がヘッダーの下にちょうど収まる所で止める（hooks/useSectionScroll.ts が読む） */
+  scroll-margin-top: calc(var(--head) - var(--gap));
   > div { width: 100%; }
 }
 /* 見出しの下の余白と、記事の行の高さは、画面の高さに合わせて詰める */
@@ -39,9 +46,10 @@ html:has(.omote, .omote-warning) {
 .omote main #contact {
   content-visibility: visible;
 }
-/* 最後まで下りたとき、フッターと合わせて 1 画面になる */
+/* 下はページの終わりなので、余白は、フッターの線が隠れる分だけにする。長くすると、最後まで下りた人の画面から、箱がはみ出す */
 .omote main #ending {
-  min-height: calc(100svh - var(--head) - 7rem);
+  min-height: calc(100svh - var(--head) + var(--gap) + var(--tail));
+  padding-bottom: calc(var(--tail) + var(--inner));
 }
 .omote footer {
   display: grid;
@@ -139,6 +147,8 @@ html:has(.omote, .omote-warning) {
 
 /* ---- スマホ ---- */
 @media (max-width: 639px) {
+  .omote { --gap: 14svh; --tail: 2svh; }
+  .omote footer { min-height: 5rem; }
   .omote .omote-chapter-head { gap: 0.6rem; }
   .omote .omote-chapter-head h2 { font-size: 1.6rem; }
   .omote .omote-chapter-head p { margin-top: 0.4rem; font-size: 0.8125rem; line-height: 1.6; }
@@ -169,7 +179,5 @@ html:has(.omote, .omote-warning) {
   }
 }
 
-/* 「トップへ戻る」が、カードの上にかぶらないよう、余白の広い画面でだけ文字まで出す */
-@media (max-width: 1799px) {
-  .omote .back-to-top-label { display: none; }
-}
+/* 「トップへ戻る」は、カードの上にかぶらないよう、矢印だけにする */
+.omote .back-to-top-label { display: none; }

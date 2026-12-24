@@ -1,0 +1,26 @@
+/*
+ * 表紙のうさぎの目が、マウスを追う（向きは hooks/useRabbitGaze.ts が --left-*・--right-* に書く。長さは StudioMark の 120 を基準にした値）。
+ * 輪ごとずらし、中の縫い目は、さらに同じほうへ寄せて回す。ほかの場所の StudioMark は動かさない。
+ */
+.omote-rabbit .studio-eye {
+  --x: var(--left-x, 0);
+  --y: var(--left-y, 0);
+  --turn: var(--left-turn, 0deg);
+  --focus: var(--left-focus, 1);
+  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
+}
+.omote-rabbit .studio-eye:last-child {
+  --x: var(--right-x, 0);
+  --y: var(--right-y, 0);
+  --turn: var(--right-turn, 0deg);
+  --focus: var(--right-focus, 1);
+}
+.omote-rabbit .studio-stitch {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(calc(var(--x) * 0.38px), calc(var(--y) * 0.38px)) rotate(var(--turn)) scale(var(--focus));
+}
+/* 左目の S は、輪と一緒にずらすだけにする。回すと、S と読めなくなる（幅 11.67% が、マークの 14 にあたる） */
+.omote-eye {
+  transform: translate(calc(var(--left-x, 0) * 7.143%), calc(var(--left-y, 0) * 7.143%));
+}

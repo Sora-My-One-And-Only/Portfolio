@@ -3,6 +3,7 @@ import { director } from '../lib/director';
 import { LATE_MS, SHORT, SHORT_ON, knockFrom, panOf } from '../lib/knocks';
 import { isCalm } from '../lib/omote';
 import { soundFX } from '../lib/sound';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** 静かになってから、次に叩かれるまで（ミリ秒） */
 const REST_MS = [22_000, 45_000] as const;
@@ -16,6 +17,7 @@ const CARDS = ':is(.card-3d-console, [data-shut], [data-knocks]):not([data-prodd
 
 /** 叩いた回数。ページを開いている間、2 階層目を行き来しても数え続ける */
 let rounds = 0;
+onFreshStart(() => { rounds = 0; });
 
 /**
  * active の間、いま見ているページのカードのどれかが、ときどき内側から叩かれて跳ねる（調子と動きは lib/knocks.ts）。

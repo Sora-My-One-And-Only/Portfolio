@@ -4,10 +4,12 @@ import { DARK_TRACK } from '../lib/audio/day-tracks';
 import { watchStrange } from '../lib/dread';
 import { DARK_MUSIC_AFTER_MS, type Gloom } from '../lib/lamp';
 import { useSoundSettings } from './useSiteSettings';
+import { onFreshStart } from '../lib/fresh-start';
 
 const TICK_MS = 500;
 /** おかしい曲を聴いた長さの合計。サイトを開き直すまで覚えておきたいので、部品の外に置く */
 let endured = 0;
+onFreshStart(() => { endured = 0; });
 /** 暗くなってからの曲の、鳴り始めの速さの目安（秒） */
 const DARK_FADE = 2.6;
 /** 暗い間の曲を、画面の暗さのどれだけの割合で崩すか */

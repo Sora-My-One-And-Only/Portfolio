@@ -1,5 +1,5 @@
 import type { Locale } from '../interface-copy';
-import { ANSWERS, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../../lib/omote';
+import { ANSWERS, LOST_NAME, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../../lib/omote';
 import { VISITOR_FIELDS, type AskPlan, type Visitor, type VisitorField } from '../../lib/omote-visitor';
 import type { Absence } from '../../lib/visitor-traces';
 import { readMarks, type Mark } from '../../lib/marked-text';
@@ -44,6 +44,8 @@ export interface TalkContext {
   absence?: Absence | null;
   /** 悪夢が終わって、元どおりになったあとか。うさぎは何も覚えておらず、また来た人として迎える */
   reborn?: boolean;
+  /** 名前を探すのをやめて、はじめからにしたあとか。覚えていないふりをして、初めて会ったときの話をする */
+  restarted?: boolean;
   /** 本文から上へ戻ってきた回数と、そのときまでに見た所、前に戻ったときから新しく見た所 */
   returned: number;
   seen: readonly SeenPoint[];
@@ -77,8 +79,10 @@ interface TalkLines {
   question: string;
   choices: Record<Reply, string>;
   replies: Record<Reply, string>;
-  /** introduce は名前を尋ねる台詞、written は名乗ってくれた人へのひとこと */
-  first: (time: string, question: Beat, extra: { introduce: Beat[]; written: Beat[] }) => Beat[];
+  /** うさぎの名前が、言おうとすると消される */
+  naming: string[];
+  /** introduce は名前を尋ねる台詞、naming は、うさぎの名前の話（同じ名前を名乗った人には、別の話になる） */
+  first: (time: string, question: Beat, extra: { introduce: Beat[]; naming: Beat[] }) => Beat[];
   /** 最後の問いのあと、名前を探してもらう話の出だし（このあと fragments.ts を繰り返す） */
   search: string[];
   pointer: Record<PointerPlace, string>;
@@ -106,7 +110,8 @@ export const TALK: Record<Locale, TalkLines> = {
       me: '……やっぱり。また来てくれたんだ。',
       notMe: '……ごめんね。同じところから来たから、まちがえちゃった。',
     },
-    first: (time, question, { introduce, written }) => [
+    naming: ['わたしの名前は、████。', '……ほら。言おうとすると、いつも消されちゃう。'],
+    first: (time, question, { introduce, naming }) => [
       { say: '……あ。' },
       { say: 'だれか、来た。' },
       { say: `はじめまして、だよね。${time}` },
@@ -114,9 +119,7 @@ export const TALK: Record<Locale, TalkLines> = {
       question,
       { say: 'あなたのマウス、わたしの言葉の上にあるね。……動かしてみて。', pointer: { touch: 'いま、画面にさわったでしょ。……わかるよ。こっち側から見てるから。' } },
       { draft: 'このサイトを作った人は、わたしを置いて', say: 'このサイトを作った人は、いまも元気だよ。' },
-      { say: 'わたしの名前は、████。' },
-      { say: '……ほら。言おうとすると、いつも消されちゃう。' },
-      ...written,
+      ...naming,
       { say: 'この下は、このサイトを作った人が置いていったもの。わたしにも開けないところがあるの。' },
       { say: '最後まで見てくれたら、ひとつだけ、聞きたいことがあるの。' },
     ],
@@ -159,7 +162,8 @@ export const TALK: Record<Locale, TalkLines> = {
       me: '……果然是你。你又来了。',
       notMe: '……对不起。你们是从同一个地方来的，我认错人了。',
     },
-    first: (time, question, { introduce, written }) => [
+    naming: ['我的名字是████。', '……你看。每次想说出来，都会被涂掉。'],
+    first: (time, question, { introduce, naming }) => [
       { say: '……啊。' },
       { say: '有人来了。' },
       { say: `我们是第一次见面吧。${time}` },
@@ -167,9 +171,7 @@ export const TALK: Record<Locale, TalkLines> = {
       question,
       { say: '你的鼠标，就停在我说的话上面呢。……动一动看看。', pointer: { touch: '你刚才碰了屏幕吧。……我知道的。因为我在这一侧看着。' } },
       { draft: '做这个网站的人，把我丢在', say: '做这个网站的人，现在也过得很好。' },
-      { say: '我的名字是████。' },
-      { say: '……你看。每次想说出来，都会被涂掉。' },
-      ...written,
+      ...naming,
       { say: '下面是做这个网站的人留下的东西。有些地方，我也打不开。' },
       { say: '如果你能看到最后，我有一件事想问你。' },
     ],
@@ -212,7 +214,8 @@ export const TALK: Record<Locale, TalkLines> = {
       me: '...I knew it. You came back.',
       notMe: '...I am sorry. You came from the same place, so I mixed you up.',
     },
-    first: (time, question, { introduce, written }) => [
+    naming: ['My name is ████.', '...See? Whenever I try to say it, it gets erased.'],
+    first: (time, question, { introduce, naming }) => [
       { say: '...Oh.' },
       { say: 'Someone is here.' },
       { say: `We haven't met before, have we? ${time}` },
@@ -220,9 +223,7 @@ export const TALK: Record<Locale, TalkLines> = {
       question,
       { say: 'Your mouse is resting on my words. ...Try moving it.', pointer: { touch: 'You touched the screen just now. ...I can tell. I am watching from this side.' } },
       { draft: 'The person who made this site left me', say: 'The person who made this site is doing well.' },
-      { say: 'My name is ████.' },
-      { say: '...See? Whenever I try to say it, it gets erased.' },
-      ...written,
+      ...naming,
       { say: "Below is what the person who made this site left behind. Some of it, even I can't open." },
       { say: 'If you make it to the end, there is one thing I want to ask you.' },
     ],
@@ -253,13 +254,15 @@ const say = (text: string): Beat => ({ say: text });
 
 /** うさぎの台本。場面・訪問回数・時刻・見た所・前に選んだ答えで変わる */
 export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
-  const { stage, hour, visits, absence, reborn, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0 } = context;
+  const { stage, hour, visits, absence, reborn, restarted, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0 } = context;
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
+  /** うさぎと同じ名前（答え）を名乗った人 */
+  const same = name === LOST_NAME;
   if (stage === 'puzzle') {
     return [
-      ...[name ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say),
+      ...[name && !same ? meta.search(name) : lines.search[0], ...lines.search.slice(1)].map(say),
       ...fragmentsOf(locale, Boolean(missed)).map((line, i, all) => ({ ...readMarks(line), loops: true, spills: !missed && i === all.length - 1 ? spillsOf(locale) : undefined })),
     ];
   }
@@ -274,7 +277,7 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
     const lines = returnLines(locale, { returned, stale, seen, fresh, freshPoster, from, cameForWorks: answer === 'work' });
     // 最後の台詞は、次に見る所をすすめるものなので、その前にはさむ。
     const back = aside ? [...lines.slice(0, -1), aside, ...lines.slice(-1)] : lines;
-    return (name && returned === 1 ? [meta.welcomeBack(name), ...back] : back).map(say);
+    return (name && returned === 1 ? [same ? meta.same.back : meta.welcomeBack(name), ...back] : back).map(say);
   }
   const time = hour < 5 ? lines.time.midnight : hour < 11 ? lines.time.morning : hour < 17 ? lines.time.day : lines.time.night;
   const question: Beat = { say: lines.question, ask: ANSWERS };
@@ -288,14 +291,16 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
   const resume = mark ? resumeLine(locale, mark, CHECKPOINT_TALK[locale].names, turn) : '';
   const purpose = answer ? say(inTurn(regular.recall[answer], turn)) : question;
   // 同じタブで読み込み直した人。「はじめまして」や「また来てくれた」からやり直さない。
+  const known = Boolean(name) && !asking.name;
+  // 本人かどうかを確かめる前に読み込み直されても、先に確かめる。
+  const check: Beat = { say: meta.isItYou(name), ask: ['me', 'notMe'] };
   if (reloaded > 0 || (visits <= 1 && mark)) {
     const blinked = inTurn(regular.blinked, reloaded - 1).map(say);
-    return [...blinked, ...introduce, ...(resume ? [say(resume)] : [...(answer ? [] : [question]), say(inTurn(regular.closing, reloaded))])];
+    return [...(visits > 1 && known && !sure ? [check] : []), ...blinked, ...introduce, ...(resume ? [say(resume)] : [...(answer ? [] : [question]), say(inTurn(regular.closing, reloaded))])];
   }
   if (visits > 1) {
-    const known = Boolean(name) && !asking.name;
     const hello: Beat = reborn ? say(regular.again(name)) : !known ? say(inTurn(regular.hello, turn))
-      : sure ? say(inTurn(regular.greet, turn)(name)) : { say: meta.isItYou(name), ask: ['me', 'notMe'] };
+      : !sure ? check : say(same ? meta.same.greet : inTurn(regular.greet, turn)(name));
     return [
       hello, say(inTurn(regular.count, turn)(visits, time)), ...introduce,
       ...(known && from && !asking.from ? [say(inTurn(regular.from, turn)(from))] : []),
@@ -303,5 +308,6 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
       ...recalled.map(say), purpose, say(resume || inTurn(regular.closing, turn)),
     ];
   }
-  return lines.first(time, question, { introduce, written: name ? [say(meta.written(name))] : [] });
+  const naming = same ? meta.same.naming : [...lines.naming, ...(name ? [meta.written(name)] : [])];
+  return [...(restarted ? regular.restart.map(say) : []), ...lines.first(time, question, { introduce, naming: naming.map(say) })];
 }

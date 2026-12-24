@@ -11,6 +11,7 @@ import { voicePace } from '../lib/voice-pace';
 import type { Whisper } from './useWhisperIn';
 import { useTabWatch } from './useTabWatch';
 import { useTyping } from './useTyping';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** 表紙で会話を進めている人の邪魔をしないよう、最後に触ってからこれだけ手が止まるまでは話しかけない */
 const QUIET_MS = 15_000;
@@ -26,6 +27,7 @@ interface Speech { id: number; lines: Record<Locale, string[]>; index: number; c
 
 // 一度聞いた話は、ページを読み込み直すまで繰り返さない。謎解きに移ってもそのまま覚えておく。
 const told = new Set<WhisperPlace>();
+onFreshStart(() => { told.clear(); });
 /** 間を空けずに話す場所。最後の問いと、そのあとの話は、聞き逃すと先へ進めなくなる */
 const ALWAYS = new Set<WhisperPlace>(['ending', 'riddles']);
 

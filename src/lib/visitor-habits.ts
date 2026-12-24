@@ -63,7 +63,11 @@ export function watchPointer(report: Report) {
   const trace = streak(3, 40_000);
   return listen([
     [document, 'copy', (event: ClipboardEvent) => { if (!isEditable(event.target)) report('copy'); }],
-    [document, 'contextmenu', () => report('inspect')],
+    // 文字を選んでいる人や、リンク・画像の上で開いた人は、写したいだけかもしれない。
+    [document, 'contextmenu', ({ target }: MouseEvent) => {
+      const useful = target instanceof Element && target.closest('a, button, img, input, textarea');
+      if (!useful && !window.getSelection()?.toString().trim()) report('inspect');
+    }],
     [document, 'pointerup', () => {
       // なぞった範囲は、指やボタンを離した直後に決まる。
       window.setTimeout(() => { if ((window.getSelection()?.toString().trim().length ?? 0) > 5 && trace()) report('select'); });

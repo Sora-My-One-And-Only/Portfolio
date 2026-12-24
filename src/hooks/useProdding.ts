@@ -8,6 +8,7 @@ import { echoOf, knockFrom, panOf } from '../lib/knocks';
 import { isCalm } from '../lib/omote';
 import { createProd } from '../lib/prodding';
 import { soundFX } from '../lib/sound';
+import { onFreshStart } from '../lib/fresh-start';
 
 /** 押すのをやめて、忘れたころに叩き返されるまで（ミリ秒） */
 const ECHO_MS = [2600, 6000] as const;
@@ -19,6 +20,7 @@ const BEHIND_MS = 6500;
 const WAKE_DREAD = 0.12;
 /** 目が合ったときの心臓は、ページを開いている間に 1 回だけ打つ。くり返すと、合図に聞こえてしまう */
 let beaten = false;
+onFreshStart(() => { beaten = false; });
 
 /**
  * 鍵のかかった項目を押し続けた人への反応（中身は lib/prodding.ts）。別の項目を押したら、前の項目は自然に静まる。

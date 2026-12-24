@@ -58,8 +58,8 @@ export function useButtonTricks(level: number) {
     const now = performance.now();
     const { last, before } = presses.current;
     // 読み上げソフトなどは、押す操作を挟まずにクリックだけを送ってくる。
-    return now - last < PRESS_MS ? isAnswer(refusal, last, before, openAt.current) : isAnswer(refusal, now, last, openAt.current);
-  }, []);
+    return now - last < PRESS_MS ? isAnswer(refusal, last, before, openAt.current, !level) : isAnswer(refusal, now, last, openAt.current, !level);
+  }, [level]);
 
   return { ...move, swapped, busy, accepts };
 }

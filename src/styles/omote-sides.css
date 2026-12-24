@@ -19,6 +19,8 @@
 }
 [data-side='other'] .omote-say > [aria-hidden] {
   opacity: 1;
+  pointer-events: auto;
+  user-select: text;
   text-shadow: -1px 0 color-mix(in srgb, var(--glitch-red) 55%, transparent), 1px 0 color-mix(in srgb, var(--glitch-cyan) 40%, transparent);
 }
 /* 「A.」などの印と並ぶところは、長い文章が次の行へ落ちないように横に並べる */

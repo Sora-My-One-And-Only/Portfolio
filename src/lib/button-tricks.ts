@@ -28,7 +28,8 @@ export const CALM_MS = 450;
 /**
  * 押したことを、答えとして受け取ってよいか。pressed は押した時刻、before はその前に押した時刻、openAt は押せるようになる時刻。
  * 断るほう（refusal）は、連打している人が次のいたずらへ進めるように、押せるようになっていれば受け取る。
+ * まだ一度も断っていない間（calm）は、いたずらが起きていないので、どんなに早く押しても受け取る。
  * もう片方は、入れ替わってきた所をうっかり押しただけかもしれないので、連打の途中では受け取らない。
  */
-export const isAnswer = (refusal: boolean, pressed: number, before: number, openAt: number) =>
-  pressed >= openAt && (refusal || pressed - before >= CALM_MS);
+export const isAnswer = (refusal: boolean, pressed: number, before: number, openAt: number, calm = false) =>
+  calm || pressed >= openAt && (refusal || pressed - before >= CALM_MS);

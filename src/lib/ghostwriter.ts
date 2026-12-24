@@ -7,7 +7,7 @@
 export const OFFERS_AT = 3;
 /** 「書いてあげる」と言う → 笑う → 書き始める */
 export const OFFER_MS = 700;
-export const LAUGH_MS = 3400;
-export const WRITE_MS = 4400;
+export const LAUGH_MS = 4900;
+export const WRITE_MS = 5800;
 /** 書き終えたものを、見せておく長さ */
 export const KEEP_MS = 7000;

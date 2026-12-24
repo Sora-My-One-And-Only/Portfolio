@@ -30,4 +30,4 @@ export const MISCALL_STAGES: readonly Stage[] = [
 
 /** 最後まで呼び間違えてから、後ろで声がするまでと、いつもの表紙に戻るまで（ミリ秒） */
 export const BEHIND_AT = 2700;
-export const BEHIND_MS = 5600;
+export const BEHIND_MS = 6700;
