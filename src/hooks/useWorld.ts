@@ -31,13 +31,15 @@ export function useWorld(locale: Locale, { sealed, showMain, land }: {
   const [world, setWorld] = useState(() => worldOf(location.href));
   const busy = useRef(false);
 
+  // 世界のページのリンクで来ても、名前を呼ぶまでは表版なので、書体や色を世界のものに替えない
+  const shown = !sealed && isWorld(world) ? world : null;
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (isWorld(world)) root.dataset.world = world;
+    if (shown) root.dataset.world = shown;
     else delete root.dataset.world;
-  }, [world]);
+  }, [shown]);
 
-  useEffect(() => { if (isWorld(world)) loadWorldFonts(world, locale); }, [world, locale]);
+  useEffect(() => { if (shown) loadWorldFonts(shown, locale); }, [shown, locale]);
 
   useEffect(() => {
     if (sealed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
