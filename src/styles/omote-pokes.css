@@ -1,0 +1,29 @@
+/* 表紙のうさぎを押したときの形（動きは lib/pokes.ts と hooks/useRabbitPoke.ts）。ここには、指が触れている間に沈むところだけを書く */
+.omote-rabbit-pose {
+  position: absolute;
+  inset: 0;
+  color: inherit;
+  cursor: pointer;
+  /* 続けて押したときに、うさぎの代わりに絵が選ばれたり、拡大されたりしないようにする */
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.omote-rabbit-pose.is-twin {
+  pointer-events: none;
+}
+.omote-rabbit-pose:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* 形を変える動きは transform を使うので、ぶつからないよう、scale と rotate に書く */
+  .omote-rabbit-pose {
+    transition: scale 0.28s cubic-bezier(0.3, 1.9, 0.5, 1), rotate 0.28s ease-out;
+  }
+  .omote-rabbit-pose:active {
+    scale: 0.93;
+    rotate: y var(--press-turn, 0deg);
+    transition-duration: 0.05s;
+  }
+}

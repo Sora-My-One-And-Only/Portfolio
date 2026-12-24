@@ -5,6 +5,7 @@ import { OTHER_ARTICLES } from '../../content/omote/otherside/articles';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import { LampContext } from '../../lib/lamp';
 import { LISTED_ARTICLES, OPEN_ARTICLES, listedArticle } from '../../lib/omote-sealed';
+import { scarred } from '../../lib/scars';
 import { StainContext } from '../../lib/stains';
 import { TurnedContext } from '../../lib/turned';
 import { InkedText, SpilledText } from './Mosaic';
@@ -44,7 +45,7 @@ export const OmoteAnalysis: FC<ChapterProps> = ({ locale, onOpen, onSealed }) =>
               <span className="flex-1 min-w-0">
                 <h3 className="font-editorial text-base sm:text-lg font-semibold leading-snug group-hover:text-[var(--c-accent)] transition-colors">{open
                   ? <TurnedText id={article.id} now={OTHER_ARTICLES[article.id]?.title[locale] ?? title[locale]}>{title[locale]}</TurnedText>
-                  : veil(title[locale], article.title[locale])}</h3>
+                  : veil(scarred(title[locale], article.id), article.title[locale])}</h3>
                 <span className="hidden sm:block mt-1 text-xs text-[var(--c-ink-3)]">{veil(game[locale], article.game[locale])}</span>
               </span>
               {/* 行全体のクリックと同じ動き（親に伝わる）。キーボードで選べるように、ボタンにしておく */}

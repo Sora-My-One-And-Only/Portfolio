@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type FC } from 'react';
 import { ARROW_PATH } from '../../lib/cursor-shape';
+import { director } from '../../lib/director';
 import { isCalm } from '../../lib/omote';
 
 /** もう 1 本が現れる間隔（ミリ秒）。慣れさせないよう、忘れたころに出す */
@@ -14,7 +15,28 @@ const CLOSE_MS = 1300;
 /** 追いついて、乱れて消えるまで（styles/omote-cursor.css の second-cursor-caught と合わせる） */
 const CAUGHT_MS = 420;
 
+/**
+ * ときどき、だれかが手で動かしているように、つまずいて止まる。STUMBLE_AT は止まり始めるまで、FREEZE は止まっている長さ、
+ * そのあと CATCH_UP_MS かけて、遅れた分を急いで取り戻す。なめらかなままの回も残して、見まちがいかと思わせる。
+ */
+const STUMBLE_CHANCE = 0.55;
+const STUMBLE_AT = [1000, 2600];
+const FREEZE_MS = [360, 760];
+const CATCH_UP_MS = 520;
+/** 止まっている間の、かすかな震え（px） */
+const TREMBLE = 0.9;
+
 const between = ([low, high]: number[]) => low + Math.random() * (high - low);
+interface Stumble { at: number; freeze: number }
+/** 現れてから age ミリ秒での、つまずいた分の遅れ */
+function stumbleAt(stumble: Stumble | null, age: number) {
+  if (!stumble || age < stumble.at) return { late: 0, frozen: false };
+  const since = age - stumble.at;
+  if (since < stumble.freeze) return { late: since, frozen: true };
+  const left = Math.max(0, 1 - (since - stumble.freeze) / CATCH_UP_MS);
+  return { late: stumble.freeze * left ** 2, frozen: false };
+}
+
 interface Step { x: number; y: number; at: number }
 
 /** その時刻に、マウスがどこにあったか */
@@ -42,6 +64,7 @@ export const SecondCursor: FC<{ active: boolean; /** ついてき始めた */ on
     let trail: Step[] = [];
     let timer = 0;
     let frame = 0;
+    let times = 0;
     const show = (state: '' | 'following' | 'caught') => { cursor.dataset.state = state; };
 
     const onMove = ({ clientX: x, clientY: y, pointerType }: PointerEvent) => {
@@ -49,17 +72,19 @@ export const SecondCursor: FC<{ active: boolean; /** ついてき始めた */ on
       const at = performance.now();
       trail.push({ x, y, at });
       // 遅れの分より古い道はもう使わない。1 つだけ残して、止まっていた場所を忘れないようにする。
-      const old = trail.findIndex(step => step.at > at - LAG_MS * 2);
+      const old = trail.findIndex(step => step.at > at - LAG_MS * 2.5);
       if (old > 1) trail = trail.slice(old - 1);
     };
 
-    const follow = (started: number) => {
+    const follow = (started: number, stumble: Stumble | null) => {
       const now = performance.now();
       const closing = Math.min(1, Math.max(0, (now - started - FOLLOW_MS) / CLOSE_MS));
-      const { x, y } = placeAt(trail, now - LAG_MS * (1 - closing) ** 2);
-      cursor.style.translate = `${x - 1}px ${y - 1}px`;
+      const { late, frozen } = stumbleAt(stumble, now - started);
+      const { x, y } = placeAt(trail, now - LAG_MS * (1 - closing) ** 2 - late);
+      const tremble = frozen ? (Math.random() - 0.5) * 2 * TREMBLE : 0;
+      cursor.style.translate = `${x - 1 + tremble}px ${y - 1 - tremble}px`;
       if (closing < 1) {
-        frame = requestAnimationFrame(() => follow(started));
+        frame = requestAnimationFrame(() => follow(started, stumble));
         return;
       }
       show('caught');
@@ -74,10 +99,11 @@ export const SecondCursor: FC<{ active: boolean; /** ついてき始めた */ on
       timer = window.setTimeout(() => {
         const recent = trail.filter(step => step.at > performance.now() - LAG_MS);
         // 止まっているときに出すと重なって見えないので、動かしている最中を待つ。
-        if (document.hidden || recent.length < 8) return later(RETRY_MS);
+        if (document.hidden || recent.length < 8 || !director.claim('strong')) return later(RETRY_MS);
         show('following');
         come();
-        follow(performance.now());
+        // 1 回目は、なめらかについてくるだけにして、それがふつうだと思わせておく。
+        follow(performance.now(), times++ && Math.random() < STUMBLE_CHANCE ? { at: between(STUMBLE_AT), freeze: between(FREEZE_MS) } : null);
       }, between(range));
     };
 

@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import type { ChapterId } from '../../lib/omote';
+import { FarFigure } from './FarFigure';
 import { GlitchTitle } from './GlitchTitle';
 import { ShiftingLead } from './ShiftingLead';
 
@@ -15,7 +16,7 @@ export const OmoteChapter: FC<{
   children: ReactNode;
   side?: ReactNode;
 }> = ({ id, locale, chapter, title, children, side }) => (
-  <section id={id} className="py-24 lg:py-32 border-t border-[var(--c-rule)]">
+  <section id={id} className="relative isolate py-24 lg:py-32 border-t border-[var(--c-rule)]">
     <div className="max-w-6xl mx-auto px-6 sm:px-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start mb-14 pb-10 rule-bottom">
         <div className={side ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl'}>
@@ -29,6 +30,7 @@ export const OmoteChapter: FC<{
       </div>
       {children}
     </div>
+    {id === 'works' && <FarFigure />}
   </section>
 );
 

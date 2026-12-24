@@ -6,6 +6,7 @@ import { EDITORIAL_COPY } from '../../content/site-copy';
 import { PROFILE_WORDS } from '../../content/omote/profile-words';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import { LampContext } from '../../lib/lamp';
+import { scarred } from '../../lib/scars';
 import { StainContext } from '../../lib/stains';
 import { PersonalInfoList } from '../common/PersonalInfoList';
 import { TextMosaic } from './Mosaic';
@@ -38,7 +39,7 @@ export const OmoteAbout: FC<ChapterProps> = ({ locale, onOpen, onSealed }) => {
               onClick={sealed ? onSealed : () => onOpen({ kind: 'profile', topic })}
               className={`group p-5 flex flex-col gap-4 min-h-64 cursor-pointer ${sealed ? 'omote-sealed' : 'card-3d-console'}`}>
               <span className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-accent)]">0{idx + 1} // {cards[topic].code}</span>
-              <h3 className="font-editorial text-xl font-semibold tracking-tight"><TurnedText id={topic} now={after.cards[topic].title}>{words.cards[topic].title}</TurnedText></h3>
+              <h3 className="font-editorial text-xl font-semibold tracking-tight"><TurnedText id={topic} now={after.cards[topic].title}>{sealed && !dark ? scarred(words.cards[topic].title, topic) : words.cards[topic].title}</TurnedText></h3>
               <div className="font-mono text-3xl leading-tight tracking-[0.08em] text-[var(--c-ink-3)]">
                 {FILE_NO[topic]}
               </div>

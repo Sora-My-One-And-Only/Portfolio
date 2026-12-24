@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react';
 import type { Locale } from '../content/interface-copy';
 import { MISREADINGS } from '../content/omote/misreadings';
+import { director } from '../lib/director';
 import { dreadNow } from '../lib/dread';
 import { leanCard, nextIllusion, passBy, plantMisread } from '../lib/illusions';
 import { atCover, isCalm } from '../lib/omote';
@@ -40,10 +41,12 @@ export function useIllusions(rootRef: RefObject<HTMLElement | null>, { active, e
     const begin = () => {
       undo();
       undo = () => {};
+      if (!director.ready('slight')) return;
       const kind = nextIllusion();
       if (kind === 'pass') {
         const shade = passBy(root, pointer);
         undo = () => shade.remove();
+        director.note('slight');
       } else if (kind === 'lean') {
         const lean = leanCard(root, pointer);
         if (!lean) return;
@@ -57,6 +60,7 @@ export function useIllusions(rootRef: RefObject<HTMLElement | null>, { active, e
         for (const name of ['pointerenter', 'focusin'] as const) lean.card.addEventListener(name, stop, { signal: watch.signal });
         window.addEventListener('scroll', () => { if (Math.abs(window.scrollY - from) > MOVED_PX) stop(); }, { passive: true, signal: watch.signal });
         undo = stop;
+        director.note('slight');
       } else {
         const planted = plantMisread(root, MISREADINGS[locale]);
         if (!planted) return;
@@ -74,6 +78,7 @@ export function useIllusions(rootRef: RefObject<HTMLElement | null>, { active, e
           window.clearInterval(check);
           planted.restore();
         };
+        director.note('slight');
       }
     };
     const wait = () => {

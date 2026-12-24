@@ -8,12 +8,12 @@ import { watchKeys, watchPointer, watchScroll, watchWindow } from '../lib/visito
 import type { useRabbitVoice } from './useRabbitVoice';
 
 /** 本人がわざとした、はっきりした行動。話の途中でも割り込んで、すぐに返事をする */
-const DIRECT = new Set<Habit>(['copy', 'inspect', 'capture', 'find', 'save', 'print', 'poke', 'locked', 'write', 'named', 'blackout', 'mute', 'unmute', 'language']);
+const DIRECT = new Set<Habit>(['copy', 'inspect', 'capture', 'find', 'save', 'print', 'locked', 'write', 'named', 'blackout', 'mute', 'unmute', 'language']);
 /** マウスなら変わった行動でも、指では、ふつうに読んでいて起きること（長押し・行き来・勢いよく送る）。スマホでは返事をしない */
 const MOUSE_ONLY = new Set<Habit>(['inspect', 'select', 'waver', 'rush', 'leave']);
 /** 返事をしてから、次に返事をするまで空ける時間。なんとなくの行動には、うるさくならないよう長く空ける */
-const DIRECT_GAP_MS = 4_000;
-const VAGUE_GAP_MS = 20_000;
+const DIRECT_GAP_MS = 8_000;
+const VAGUE_GAP_MS = 60_000;
 
 const LINGER_MS = [10 * 60_000, 25 * 60_000];
 /** 電球が割れてから、暗い画面が見えてくるまで（hooks/useLamp.ts）。それまでは黙っている */

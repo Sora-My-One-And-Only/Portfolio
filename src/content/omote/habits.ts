@@ -4,7 +4,7 @@ import type { Locale } from '../interface-copy';
 export type Habit =
   | 'copy' | 'select' | 'inspect' | 'capture' | 'find' | 'save' | 'print'
   | 'rush' | 'waver' | 'leave' | 'linger'
-  | 'poke' | 'locked' | 'write' | 'typing' | 'named'
+  | 'locked' | 'write' | 'typing' | 'named'
   | 'blackout' | 'mute' | 'unmute' | 'language'
   | 'squeeze' | 'zoom';
 
@@ -124,24 +124,6 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
       ja: ['{name}さん。まだ、いてくれたんだ。', '……じゃあ、もう帰らなくてもいいよね。'],
       zh: ['{name}。你还在啊。', '……那，就别回去了吧。'],
       en: ['{name}. You are still here.', '...Then you do not have to go home anymore.'],
-    },
-  ],
-  // 表紙のうさぎを、何度もつついた
-  poke: [
-    {
-      ja: ['……つつかないで。', '痛いから。'],
-      zh: ['……别戳了。', '会痛的。'],
-      en: ['...Stop poking me.', 'It hurts.'],
-    },
-    {
-      ja: ['痛いって、言ったのに。', '……ほら。中の綿が、出てきちゃった。'],
-      zh: ['我说了会痛的。', '……你看。里面的棉花都出来了。'],
-      en: ['I told you it hurts.', '...Look. The stuffing is coming out.'],
-    },
-    {
-      ja: ['……わかった。', 'あなたが寝たら、こんどは、わたしがつつくね。'],
-      zh: ['……好吧。', '等你睡着了，就换我来戳你。'],
-      en: ['...All right.', 'When you are asleep, it will be my turn.'],
     },
   ],
   // 鍵のかかった項目を、何度も押した

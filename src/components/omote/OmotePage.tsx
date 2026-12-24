@@ -10,8 +10,11 @@ import { useChapterDwell } from '../../hooks/useChapterDwell';
 import { useDenials } from '../../hooks/useDenials';
 import { useDisarray } from '../../hooks/useDisarray';
 import { useExtraWork } from '../../hooks/useExtraWork';
+import { useForewarning } from '../../hooks/useForewarning';
 import { useFollowingSteps } from '../../hooks/useFollowingSteps';
 import { useHaunting } from '../../hooks/useHaunting';
+import { useSelectionGhost } from '../../hooks/useSelectionGhost';
+import { useMemoryKeeper } from '../../hooks/useMemoryKeeper';
 import { useIllusions } from '../../hooks/useIllusions';
 import { useMelting } from '../../hooks/useMelting';
 import { useOmens } from '../../hooks/useOmens';
@@ -138,6 +141,9 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   useOmens(pageRef, { active: reading, eager, locale, deny });
   useFollowingSteps(reading, eager, lampOut, deny);
   useIllusions(pageRef, { active: reading, eager, dark: lampOut, locale, onMisread: () => deny('misread') });
+  useForewarning(reading && eager, voice);
+  useSelectionGhost(pageRef, { active: !locked && !solved && !melted, eager, locale });
+  useMemoryKeeper(sheet.view);
   const sends = useSendPresses(reading && searching && lampOut);
   const extra = useExtraWork(sheet.view);
   const { name } = readVisitor();
@@ -219,7 +225,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         </footer>
 
         {/* 表紙では、飛び出させずに会話の枠の中で話す（RabbitTalk） */}
-        {scroll.isHeaderVisible && <RabbitVoice voice={voice} />}
+        <RabbitVoice voice={voice} onCover={!scroll.isHeaderVisible} />
         <PeekingRabbit active={wandering && reading} onGone={() => deny('peek')} />
         <SecondCursor active={!solved && lampOut} onCome={() => girl('ready')} onGone={() => {
           girl('found');

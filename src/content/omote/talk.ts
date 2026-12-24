@@ -1,13 +1,14 @@
 import type { Locale } from '../interface-copy';
 import { ANSWERS, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../../lib/omote';
-import type { Visitor, VisitorField } from '../../lib/omote-visitor';
+import { VISITOR_FIELDS, type AskPlan, type Visitor, type VisitorField } from '../../lib/omote-visitor';
 import type { Absence } from '../../lib/visitor-traces';
 import { readMarks, type Mark } from '../../lib/marked-text';
-import { CHECKPOINT_TALK, resumeLine, returnLines } from './checkpoints';
+import { CHECKPOINT_TALK, returnLines } from './checkpoints';
+import { REGULARS, inTurn, resumeLine } from './regulars';
 import { fragmentsOf, spillsOf } from './fragments';
 import { NIGHTMARE } from './nightmare';
 import { META_TALK } from './meta';
-import { VISITOR_TALK, callByName } from './visitor';
+import { VISITOR_TALK, askLine, callByName } from './visitor';
 
 /** うさぎの台詞 1 つ分。クリックで次へ進む */
 export interface Beat {
@@ -46,6 +47,12 @@ export interface TalkContext {
   seen: readonly SeenPoint[];
   fresh: Checkpoint | '';
   freshPoster: boolean;
+  /** 新しく見た所がないまま、続けて何回戻ってきたか */
+  stale?: number;
+  /** 前に来たときのことで、覚えていた台詞（content/omote/recollections.ts） */
+  recalled?: readonly string[];
+  /** 戻ってきた人への、この訪問の中で覚えたこと */
+  aside?: string;
   /** ページを開いたときに残っていた、前に見た所の記録 */
   mark: Checkpoint | '';
   /** 最後の問いを断りきって、悪夢の中にいるか。tries は、抜け出そうとした回数（lib/nightmare.ts） */
@@ -55,11 +62,14 @@ export interface TalkContext {
   missed?: boolean;
   answer: VisitorAnswer | '';
   visitor: Visitor;
-  /** この話の中で名前を尋ねるか。答えた瞬間に台詞の数が変わらないよう、話の始めに決めておく */
-  introducing: boolean;
+  /** この話の中で尋ねること（lib/omote-visitor.ts の planAsking）。答えた瞬間に台詞の数が変わらないよう、話の始めに決めておく */
+  asking: AskPlan;
+  /** 前に、本人だと答えてくれたか。何度も「〜だよね？」とは尋ねない */
+  sure?: boolean;
+  /** 一度でも話したあと、同じタブで読み込み直した回数 */
+  reloaded?: number;
 }
 
-type ByAnswer = Record<VisitorAnswer, string>;
 interface TalkLines {
   time: { midnight: string; morning: string; day: string; night: string };
   question: string;
@@ -67,9 +77,6 @@ interface TalkLines {
   replies: Record<Reply, string>;
   /** introduce は名前を尋ねる台詞、written は名乗ってくれた人へのひとこと */
   first: (time: string, question: Beat, extra: { introduce: Beat[]; written: Beat[] }) => Beat[];
-  again: (visits: number, time: string, remembered: Beat) => Beat[];
-  /** 前に選んだ答えを覚えていて、次の訪問で持ち出す */
-  recall: ByAnswer;
   /** 最後の問いのあと、名前を探してもらう話の出だし（このあと fragments.ts を繰り返す） */
   search: string[];
   pointer: Record<PointerPlace, string>;
@@ -111,17 +118,6 @@ export const TALK: Record<Locale, TalkLines> = {
       { say: 'この下は、このサイトを作った人が置いていったもの。わたしにも開けないところがあるの。' },
       { say: '最後まで見てくれたら、ひとつだけ、聞きたいことがあるの。' },
     ],
-    again: (visits, time, remembered) => [
-      { say: '……また来てくれた。' },
-      { say: `${visits} 回目だね。ちゃんと数えてるよ。${time}` },
-      remembered,
-      { say: '今日は、いちばん下まで見ていってね。' },
-    ],
-    recall: {
-      work: 'この前は、作品を見に来たって言ってたね。……見られた？',
-      lost: 'この前は、迷子だって言ってたね。……今日も？',
-      who: 'この前、わたしがだれか聞いてくれたね。……答え、まだ見つからないの。',
-    },
     search: [
       '……ありがとう。わたしのこと、知りたいって思ってくれて。',
       'でも、なにから話そうかな。……だれかとおしゃべりするの、ひさしぶりなの。',
@@ -174,17 +170,6 @@ export const TALK: Record<Locale, TalkLines> = {
       { say: '下面是做这个网站的人留下的东西。有些地方，我也打不开。' },
       { say: '如果你能看到最后，我有一件事想问你。' },
     ],
-    again: (visits, time, remembered) => [
-      { say: '……你又来了。' },
-      { say: `这是第 ${visits} 次。我都有好好数着。${time}` },
-      remembered,
-      { say: '今天，请一直看到最下面吧。' },
-    ],
-    recall: {
-      work: '上次你说，是来看作品的。……看到了吗？',
-      lost: '上次你说迷路了。……今天也是吗？',
-      who: '上次你问过我是谁。……答案，还没有找到。',
-    },
     search: [
       '……谢谢你，想要了解我。',
       '可是，从哪里说起呢。……我好久没跟人聊天了。',
@@ -237,17 +222,6 @@ export const TALK: Record<Locale, TalkLines> = {
       { say: "Below is what the person who made this site left behind. Some of it, even I can't open." },
       { say: 'If you make it to the end, there is one thing I want to ask you.' },
     ],
-    again: (visits, time, remembered) => [
-      { say: '...You came back.' },
-      { say: `Visit number ${visits}. I have been counting. ${time}` },
-      remembered,
-      { say: 'Please go all the way to the bottom today.' },
-    ],
-    recall: {
-      work: 'Last time you said you came to see the works. ...Did you?',
-      lost: 'Last time you said you were lost. ...Today as well?',
-      who: 'Last time you asked who I am. ...I still have no answer.',
-    },
     search: [
       '...Thank you for wanting to know me.',
       'Where should I start, though? ...It’s been so long since I talked with anyone.',
@@ -274,7 +248,7 @@ const say = (text: string): Beat => ({ say: text });
 
 /** うさぎの台本。場面・訪問回数・時刻・見た所・前に選んだ答えで変わる */
 export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
-  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, mark, finished, tries = 0, missed, answer, visitor, introducing } = context;
+  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0 } = context;
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
@@ -286,25 +260,43 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
   }
   if (finished) {
     const { openings, idle } = NIGHTMARE[locale];
-    return [...openings[Math.min(tries, openings.length - 1)].map(line => say(callByName(line, name))), ...idle.map(line => ({ say: line, loops: true }))];
+    const night = Math.min(tries, openings.length - 1);
+    return [...openings[night].map(line => say(callByName(line, name))), ...idle[night].map(line => ({ say: line, loops: true }))];
   }
   if (returned > 0) {
     // 「最後まで見た？」と尋ねるのは、最後の問いを見たのに答えなかった人が、戻ってきたときの 1 回だけ。
     if (fresh === 'ending') return [{ say: CHECKPOINT_TALK[locale].didYouFinish, ask: ['seen', 'notYet'] }];
-    const back = returnLines(locale, { returned, seen, fresh, freshPoster, from, cameForWorks: answer === 'work' });
+    const lines = returnLines(locale, { returned, stale, seen, fresh, freshPoster, from, cameForWorks: answer === 'work' });
+    // 最後の台詞は、次に見る所をすすめるものなので、その前にはさむ。
+    const back = aside ? [...lines.slice(0, -1), aside, ...lines.slice(-1)] : lines;
     return (name && returned === 1 ? [meta.welcomeBack(name), ...back] : back).map(say);
   }
   const time = hour < 5 ? lines.time.midnight : hour < 11 ? lines.time.morning : hour < 17 ? lines.time.day : lines.time.night;
   const question: Beat = { say: lines.question, ask: ANSWERS };
-  const introduce: Beat[] = introducing ? [{ say: meta.ask.name, field: 'name' }, { say: meta.ask.from, field: 'from' }] : [];
-  if (visits > 1) {
-    const [hello, count, ...others] = lines.again(visits, time, answer ? say(lines.recall[answer]) : question);
-    const rest = absence ? [say(META_TALK[locale][absence.unit](absence.count)), ...others] : others;
-    const beats = introducing || !name ? [hello, count, ...introduce, ...rest]
-      : [{ say: meta.isItYou(name), ask: ['me', 'notMe'] as const }, count, ...(from ? [say(meta.recallFrom(from))] : []), ...rest];
-    return mark ? [...beats.slice(0, -1), say(resumeLine(locale, mark))] : beats;
+  const introduce: Beat[] = VISITOR_FIELDS.flatMap((field) => {
+    const plan = asking[field];
+    return plan ? [{ say: askLine(locale, field, plan), field }] : [];
+  });
+  const regular = REGULARS[locale];
+  // 2 回目の訪問・1 回目の読み込み直しを 0 として、来るたびに次の台詞を使う。
+  const turn = Math.max(0, visits - 2) + Math.max(0, reloaded - 1);
+  const resume = mark ? resumeLine(locale, mark, CHECKPOINT_TALK[locale].names, turn) : '';
+  const purpose = answer ? say(inTurn(regular.recall[answer], turn)) : question;
+  // 同じタブで読み込み直した人。「はじめまして」や「また来てくれた」からやり直さない。
+  if (reloaded > 0 || (visits <= 1 && mark)) {
+    const blinked = inTurn(regular.blinked, reloaded - 1).map(say);
+    return [...blinked, ...introduce, ...(resume ? [say(resume)] : [...(answer ? [] : [question]), say(inTurn(regular.closing, reloaded))])];
   }
-  // 記録があるのに初めての訪問なら、同じタブで読み込み直した人。「はじめまして」からやり直さない。
-  if (mark) return [...CHECKPOINT_TALK[locale].blinked, resumeLine(locale, mark)].map(say);
+  if (visits > 1) {
+    const known = Boolean(name) && !asking.name;
+    const hello: Beat = !known ? say(inTurn(regular.hello, turn))
+      : sure ? say(inTurn(regular.greet, turn)(name)) : { say: meta.isItYou(name), ask: ['me', 'notMe'] };
+    return [
+      hello, say(inTurn(regular.count, turn)(visits, time)), ...introduce,
+      ...(known && from && !asking.from ? [say(inTurn(regular.from, turn)(from))] : []),
+      ...(absence ? [say(META_TALK[locale][absence.unit](absence.count))] : []),
+      ...recalled.map(say), purpose, say(resume || inTurn(regular.closing, turn)),
+    ];
+  }
   return lines.first(time, question, { introduce, written: name ? [say(meta.written(name))] : [] });
 }

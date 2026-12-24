@@ -1,0 +1,30 @@
+/* 会話の枠の中の言葉（components/omote/TalkLines.tsx）。重ねておき、薄れながら入れ替わる */
+.omote-lines {
+  display: grid;
+}
+.omote-lines > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.omote-line {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.14s ease-out, visibility 0s 0.14s;
+}
+.omote-lines[data-voice='false'] > .is-talk,
+.omote-lines[data-voice='true'] > .is-voice {
+  opacity: 1;
+  visibility: visible;
+  /* 前の言葉が消えてから出す */
+  transition: opacity 0.2s ease-out 0.16s, visibility 0s 0.16s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .omote:not([data-fresh='true']) .omote-talk[data-voice='true'] {
+    animation: omote-talk-nudge 0.24s steps(1);
+  }
+}
+/* 声が割り込んだ瞬間だけ、枠がかすかにずれる */
+@keyframes omote-talk-nudge {
+  0% { transform: translateX(-3px); }
+  50% { transform: translateX(2px); }
+}

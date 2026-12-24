@@ -1,6 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 import type { Locale } from '../content/interface-copy';
 import { HAUNT_WORDS } from '../content/omote/haunts';
+import { director } from '../lib/director';
 import { haunt, type HauntId } from '../lib/haunts';
 import { isCalm } from '../lib/omote';
 
@@ -27,7 +28,7 @@ export function useHaunting(rootRef: RefObject<HTMLElement | null>, active: bool
           // 半分以上見えている項目だけ。端で起きても気づかれない。
           return height > 0 && Math.min(bottom, window.innerHeight) - Math.max(top, 0) > height / 2;
         });
-        if (items.length) {
+        if (items.length && director.claim('slight')) {
           stop();
           ({ id: last, stop } = haunt(items[Math.floor(Math.random() * items.length)], HAUNT_WORDS[locale], !often, last));
         }

@@ -13,8 +13,9 @@ interface VoicePace {
   next: [number, number];
 }
 
-const DESK: VoicePace = { gap: 0, dwell: 700, idle: 40_000, first: [35_000, 55_000], next: [75_000, 130_000] };
+/** 続けて話しかけられると、読みに来た人はうるさく感じ、言葉も軽くなる */
+const DESK: VoicePace = { gap: 40_000, dwell: 1500, idle: 75_000, first: [60_000, 90_000], next: [150_000, 240_000] };
 /** スマホでは、枠が画面を大きくふさぎ、指で送るだけで章を次々に通るので、ずっと間を空ける */
-const HAND: VoicePace = { gap: 50_000, dwell: 2_000, idle: 90_000, first: [70_000, 110_000], next: [180_000, 300_000] };
+const HAND: VoicePace = { gap: 60_000, dwell: 2_000, idle: 100_000, first: [80_000, 120_000], next: [180_000, 300_000] };
 
 export const voicePace = (touch = isTouchOnly()) => (touch ? HAND : DESK);

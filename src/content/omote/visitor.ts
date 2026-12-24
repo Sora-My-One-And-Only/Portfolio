@@ -1,6 +1,7 @@
 import type { Locale } from '../interface-copy';
 import { LOST_NAME } from '../../lib/omote';
-import type { Visitor, VisitorField } from '../../lib/omote-visitor';
+import type { Asking, Visitor, VisitorField } from '../../lib/omote-visitor';
+import { REGULARS, inTurn } from './regulars';
 
 /**
  * うさぎが訪問者に名前と、どこから来たかを尋ねる台詞と、そのあと覚えていることを示す台詞。
@@ -18,9 +19,8 @@ interface VisitorLines {
   sameName: string;
   /** うさぎの名前が消されたあと。訪問者の名前は、消されずに書ける */
   written: (name: string) => string;
-  /** 次の訪問 */
+  /** 次の訪問。本人だと答えてくれたら、もう尋ねない（regulars.ts の greet） */
   isItYou: (name: string) => string;
-  recallFrom: (from: string) => string;
   /** 本文から初めて戻ってきたとき */
   welcomeBack: (name: string) => string;
   /** 連絡先を見て戻ってきたとき */
@@ -49,7 +49,6 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
     sameName: '……あれ。その名前、書こうとすると消えちゃう。わたしのと、おんなじ。',
     written: name => `「${name}」は、ちゃんと書けるのにね。`,
     isItYou: name => `……${name}さん、だよね？`,
-    recallFrom: from => `${from}の人だよね。……忘れてないよ。`,
     welcomeBack: name => `${name}さん、おかえり。`,
     contact: from => `${from}の人が来たこと、わたしからは伝えられないの。……よかったら、あなたから書いてあげて。`,
     askReal: name => `${name}さん、あなたが見たものは、ほんとうに真実ですか？`,
@@ -72,7 +71,6 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
     sameName: '……咦。这个名字，一写就会被涂掉。和我的一样。',
     written: name => `「${name}」明明就能好好写出来。`,
     isItYou: name => `……是${name}，对吧？`,
-    recallFrom: from => `你是${from}的人，对吧。……我没有忘记。`,
     welcomeBack: name => `${name}，欢迎回来。`,
     contact: from => `${from}的人来过这件事，我没办法转告。……方便的话，请你写信告诉那个人吧。`,
     askReal: name => `${name}，你看到的，真的是真实的吗？`,
@@ -95,7 +93,6 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
     sameName: '...Oh. That name disappears when I try to write it. Just like mine.',
     written: name => `But I can write "${name}" just fine.`,
     isItYou: name => `...${name}, is that you?`,
-    recallFrom: from => `You are from ${from}, right? ...I did not forget.`,
     welcomeBack: name => `Welcome back, ${name}.`,
     contact: from => `I have no way to pass on that someone from ${from} was here. ...If you like, please write and say so yourself.`,
     askReal: name => `${name}, is what you saw really the truth?`,
@@ -106,12 +103,19 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
   },
 };
 
-/** 名乗ってもらった直後の返事 */
-export function toldReply(locale: Locale, field: VisitorField, visitor: Visitor) {
+/** 名前や、どこから来たかを尋ねる台詞。前に尋ねたことがある人には、言い方を変える */
+export function askLine(locale: Locale, field: VisitorField, { way, turn }: Asking) {
+  return way === 'first' ? VISITOR_TALK[locale].ask[field] : inTurn(REGULARS[locale][way][field], turn);
+}
+
+/** 名乗ってもらった（または、断られた）直後の返事 */
+export function toldReply(locale: Locale, field: VisitorField, visitor: Visitor, asking?: Asking) {
   const lines = VISITOR_TALK[locale];
   const value = visitor[field];
-  if (!value) return lines.declined[field];
-  return value === LOST_NAME ? lines.sameName : lines.told[field](value);
+  const again = asking?.way === 'today';
+  if (!value) return again ? inTurn(REGULARS[locale].declined, asking.turn) : lines.declined[field];
+  if (value === LOST_NAME) return lines.sameName;
+  return (again ? REGULARS[locale].finally : lines.told)[field](value);
 }
 
 /** 名前を呼ぶ。名乗っていない人には、名前を呼ぶ一文を省く */

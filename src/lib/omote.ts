@@ -70,6 +70,17 @@ export const saveVisit = (count: number) => {
   write(VISITING, '1', true);
 };
 
+let reloads: number | undefined;
+/** 同じタブで、表版を読み込み直した回数（はじめて開いたときは 0） */
+export function currentReloads() {
+  if (reloads === undefined) {
+    reloads = Number(read(RELOADS, true)) || 0;
+    write(RELOADS, String(reloads + 1), true);
+  }
+  return reloads;
+}
+const RELOADS = 'omote-loads';
+
 /** どこまで見たか。章の順のあとに、最後の問いを見た・答えた、と続く */
 export const CHECKPOINTS = [...CHAPTERS, 'ending', 'answered'] as const;
 export type Checkpoint = typeof CHECKPOINTS[number];

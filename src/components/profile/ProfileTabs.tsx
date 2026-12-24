@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import type { Locale } from '../../content/interface-copy';
 import { PROFILE_COPY, PROFILE_TOPICS, type ProfileTopic } from '../../content/profile';
 import { soundFX } from '../../lib/sound';
+import { scarred } from '../../lib/scars';
 import { StainContext } from '../../lib/stains';
 import { Say } from '../common/Say';
 import { TOPIC_ICONS } from './icons';
@@ -44,7 +45,7 @@ export const ProfileTabs: FC<{
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
-            <span><Say id={`tab-${key}`}>{PROFILE_COPY[locale].cards[key].title}</Say></span>
+            <span><Say id={`tab-${key}`}>{locked ? scarred(PROFILE_COPY[locale].cards[key].title, `tab-${key}`) : PROFILE_COPY[locale].cards[key].title}</Say></span>
           </button>
         );
       })}

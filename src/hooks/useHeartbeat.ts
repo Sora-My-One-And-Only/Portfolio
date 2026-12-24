@@ -19,7 +19,7 @@ export function useHeartbeat({ hum, on, closeness, rage, haunted }: { hum: Omote
   const beat = useEffectEvent(() => {
     const { period, level } = heartLevels(closeness, rage);
     Object.assign(heart, { at: performance.now(), period });
-    if (on && !document.hidden && ((haunted && hum.playing && !atCover()) || rage > 0)) hum.beat(level, period);
+    if (on && ((haunted && hum.playing && !atCover()) || rage > 0)) hum.beat(level, period);
     return period;
   });
 

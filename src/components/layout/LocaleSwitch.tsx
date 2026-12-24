@@ -27,9 +27,17 @@ export const LocaleSwitch: FC<{ locale: Locale; onChange: (locale: Locale) => vo
         </motion.span>
       </motion.button>
 
-      {/* 選択中の黒い札は、押した言語へ滑って移る（layoutId で同じ札として動かす）。
+      {/* 選択中の黒い札は、押した言語へ滑って移る。1 枚の札を、並びの何番目かで動かす
+          （layoutId だと、ページを切り替えて先頭へ戻ったときに、札がスクロールした分だけ下から飛んでくる）。
           本文の文字はぼかさずにすぐ入れ替える（ぼかすと切り替えが待たされて重く感じるため） */}
-      <div className="hidden sm:grid grid-cols-3 h-8 border border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]">
+      <div className="relative hidden sm:grid grid-cols-3 h-8 border border-[var(--c-rule)] bg-white/60 dark:bg-[var(--c-surface)]">
+        <motion.span
+          aria-hidden="true"
+          className="absolute left-0 top-0 w-8 h-full bg-[var(--c-ink)]"
+          initial={false}
+          animate={{ x: `${LOCALES.indexOf(locale) * 100}%` }}
+          transition={{ type: 'spring', stiffness: 520, damping: 36 }}
+        />
         {LOCALES.map((loc) => {
           const active = locale === loc;
           return (
@@ -43,13 +51,6 @@ export const LocaleSwitch: FC<{ locale: Locale; onChange: (locale: Locale) => vo
                 active ? 'text-[var(--c-bg)] font-medium' : 'text-[var(--c-ink-2)] hover:text-[var(--c-ink)]'
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="locale-pill"
-                  className="absolute inset-0 bg-[var(--c-ink)]"
-                  transition={{ type: 'spring', stiffness: 520, damping: 36 }}
-                />
-              )}
               <motion.span
                 className="relative"
                 animate={active ? { y: [3, 0], opacity: [0.4, 1] } : { y: 0, opacity: 1 }}

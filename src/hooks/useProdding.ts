@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, type RefObject } from 'react';
 import type { Locale } from '../content/interface-copy';
 import { HAUNT_WORDS } from '../content/omote/haunts';
 import type { Line } from '../lib/audio/girl-voice';
+import { director } from '../lib/director';
 import { addDread, dreadNow, holdBreath } from '../lib/dread';
 import { echoOf, knockFrom, panOf } from '../lib/knocks';
 import { isCalm } from '../lib/omote';
@@ -65,6 +66,7 @@ export function useProdding(rootRef: RefObject<HTMLElement | null>, active: bool
         onSettled: (presses, woke) => {
           prods.delete(item);
           if (woke) {
+            director.note('strong');
             addDread(WAKE_DREAD);
             vanish();
             behind = window.setTimeout(() => say('behind'), BEHIND_MS);

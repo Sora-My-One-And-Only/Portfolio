@@ -111,6 +111,19 @@ export function knockInside(ctx: BaseAudioContext, noise: AudioBuffer, out: Audi
   rap(ctx, noise, wall, ctx.currentTime + 0.005, force * random(0.17, 0.2), random(0.84, 0.9));
 }
 
+/** 離れている人を呼ぶ叩き方。beats は叩く時刻（秒）。強くなるほど、板を隔てたこもりが取れて、近くなる。戻り値を呼ぶと、残りも止まる */
+export function pound(ctx: BaseAudioContext, noise: AudioBuffer, out: AudioNode, beats: readonly number[], force: number) {
+  const door = quieter(ctx, out, 1);
+  const wall = ctx.createBiquadFilter();
+  wall.type = 'lowpass';
+  wall.frequency.value = 380 + 520 * force;
+  wall.connect(placeAround(ctx, door, random(150, 210)).input);
+  const start = ctx.currentTime + 0.03;
+  // 機械のように聞こえないよう、間と強さを少し揺らす。
+  beats.forEach(at => rap(ctx, noise, wall, start + at * random(0.97, 1.03), force * random(0.17, 0.21), random(0.8, 0.9)));
+  return () => { door.gain.setTargetAtTime(0, ctx.currentTime, 0.02); };
+}
+
 /**
  * 入るとき：画面が裂けるあいだに一度きしみ、まぶたが開くのに合わせて扉が開ききる
  * （故障は画面の動きだけで見せ、音は扉だけにする。styles/omote-dread.css の動きと時間を合わせる）。

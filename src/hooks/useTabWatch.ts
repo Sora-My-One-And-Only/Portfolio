@@ -3,6 +3,7 @@ import type { Locale } from '../content/interface-copy';
 import { META_TALK } from '../content/omote/meta';
 import { RABBIT } from '../content/omote/rabbit';
 import { VISITOR_TALK } from '../content/omote/visitor';
+import { AWAY_MS } from '../lib/away-knocks';
 import { isTouchOnly } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
 import { setTabIcon } from '../lib/tab-icon';
@@ -11,17 +12,27 @@ import { setTabIcon } from '../lib/tab-icon';
 const TITLE_AT = [8_000, 25_000, 60_000];
 /** これより長く離れていたら、何分いなかったかを言う */
 const LONG_MS = 60_000;
+/** ちょっと見てきただけの人には、何も言わない。離れるたびに話すと、うるさくなる */
+const SHORT_MS = 8_000;
+const MOST_GREETINGS = 2;
 /** この回数より多く離れる人には、そのことを言う */
 const OFTEN = 3;
 
-/** 別のタブへ行った人を、タブの題名で呼び続け、戻ってきたら話しかける。speak は、ほかの話の途中なら何もしない */
-export function useTabWatch(locale: Locale, speak: (lines: (locale: Locale) => string[]) => void) {
+/** 別のタブへ行った人を、タブの題名で呼び続け、戻ってきたら話しかける。speak は、ほかの話の途中なら何もせず false を返す */
+export function useTabWatch(locale: Locale, speak: (lines: (locale: Locale) => string[]) => boolean) {
   const times = useRef(0);
+  const told = useRef(new Set<string>());
   const greet = useEffectEvent((gone: number) => {
+    if (gone < SHORT_MS || told.current.size >= MOST_GREETINGS) return;
+    const once = (kind: string, lines: (locale: Locale) => string[]) => {
+      if (!told.current.has(kind) && speak(lines)) told.current.add(kind);
+    };
     const minutes = Math.floor(gone / 60_000);
-    if (gone >= LONG_MS) speak(language => META_TALK[language].away(minutes));
-    else if (times.current >= OFTEN) speak(language => META_TALK[language].awayAgain(times.current));
-    else speak(language => [RABBIT[language].welcomeBack]);
+    // 離れている間に、扉を叩く音を聞いたはずの人（hooks/useAwayKnocks.ts）。
+    if (gone >= AWAY_MS + 3000 && !isTouchOnly() && !told.current.has('knocked')) once('knocked', language => META_TALK[language].knocked);
+    else if (gone >= LONG_MS) once('away', language => META_TALK[language].away(minutes));
+    else if (times.current >= OFTEN) once('often', language => META_TALK[language].awayAgain(times.current));
+    else once('back', language => [RABBIT[language].welcomeBack]);
   });
 
   useEffect(() => {

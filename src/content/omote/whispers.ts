@@ -17,9 +17,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['This is about the person who made this site.', 'Take your time. [You are alone here|Someone is behind you].'],
     },
     {
-      ja: ['このページ、書いてる途中で、あの人が——', '……なんでもない。よく書けてるでしょ。'],
-      zh: ['这一页写到一半的时候，那个人——', '……没什么。写得很好吧。'],
-      en: ['Halfway through writing this page, that person...', '...Never mind. It is well written, right?'],
+      ja: ['このページ、書いてる途中で、██が——', '……なんでもない。よく書けてるでしょ。'],
+      zh: ['这一页写到一半的时候，██——', '……没什么。写得很好吧。'],
+      en: ['Halfway through writing this page, ███...', '...Never mind. It is well written, right?'],
     },
     {
       ja: ['名前と、学校と、卒業の時期。……まだ、ぜんぶある。', 'ほかのところも、[なんともない|もう、ない]よ。'],
@@ -49,9 +49,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['The works with proposals are all still here.', "...The others just aren't public yet. [They are empty|Someone is inside]."],
     },
     {
-      ja: ['ここのゲーム、こっそり遊んだことがあるの。', '……一回も、勝てなかった。'],
-      zh: ['这里的游戏，我偷偷玩过。', '……一次都没赢。'],
-      en: ['I played these games in secret.', "...I didn't win once."],
+      ja: ['ここのゲーム、こっそり遊んだことがあるの。', '……██には、一回も勝てなかった。'],
+      zh: ['这里的游戏，我偷偷玩过。', '……一次都没赢过██。'],
+      en: ['I played these games in secret.', "...I never once beat ███."],
     },
     {
       ja: ['カードを開くと、企画書が読めるよ。', 'めくるときは、そっとね。……起きちゃうから。'],
@@ -118,9 +118,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['You are almost at the bottom.', '...Can I ask you something when you get there?'],
     },
     {
-      ja: ['わたしも、手紙を出したことがあるの。', '……まだ、[返事|あの人]を待ってる。'],
-      zh: ['我也寄过信。', '……现在还在等[回信|那个人回来]。'],
-      en: ['I sent a letter once, too.', '...I am still waiting for [the reply|that person].'],
+      ja: ['わたしも、██に手紙を出したことがあるの。', '……まだ、[返事|あの人]を待ってる。'],
+      zh: ['我也给██寄过信。', '……现在还在等[回信|那个人回来]。'],
+      en: ['I sent a letter to ███ once, too.', '...I am still waiting for [the reply|that person].'],
     },
     {
       ja: ['{name}さんは、手紙、書いてくれる？', '……むこうの人、きっと喜ぶよ。'],
@@ -135,9 +135,9 @@ export const WHISPERS: Record<WhisperPlace, Record<Locale, string[]>[]> = {
       en: ['This is just a normal profile page.', '...Why are you making that face?'],
     },
     {
-      ja: ['写真、よく撮れてるでしょ。', '……ずっと、[笑ってる|あなたを見てる]よね。'],
-      zh: ['照片拍得不错吧。', '……那个人一直[在笑|在看你]。'],
-      en: ['It is a good photo, right?', '...That person keeps [smiling|staring at you].'],
+      ja: ['この写真、██が撮ってくれたの。', '……ずっと、[笑ってる|あなたを見てる]よね。'],
+      zh: ['这张照片，是██拍的。', '……那个人一直[在笑|在看你]。'],
+      en: ['This photo was taken by ███.', '...That person keeps [smiling|staring at you].'],
     },
     {
       ja: ['尋ね人？', '……そんなの、どこにもないよ。ここにあるのは、学校と、好きなもののこと。'],

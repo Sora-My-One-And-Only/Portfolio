@@ -27,8 +27,9 @@ export function useOmoteHum({ silent = false, cutAt, closeness, rage, haunted, q
     if (!on) return;
     const update = () => {
       const depth = cutAt === undefined ? pageDepth() : 1 - (cutAt > 0 ? window.scrollY / cutAt : 0);
-      // 別のタブを見ている間も鳴らさない。
-      if (document.hidden || (cutAt !== undefined && depth < STILL)) hum.stop();
+      if (cutAt !== undefined && depth < STILL) hum.stop();
+      // 別のタブを見ている間は、曲と一緒に低い音も引っこめる。奥の物音と心臓は、そのまま鳴らしておく。
+      else if (document.hidden) hum.play(depth, 0);
       else hum.play(depth, haunted || cutAt !== undefined ? 1 : Math.min(1, depth / UNDER_MUSIC));
     };
     const stopWatching = watchDepth(update);

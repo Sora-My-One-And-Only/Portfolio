@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { OmoteHum } from '../lib/audio/omote-hum';
+import { director } from '../lib/director';
 import { atCover } from '../lib/omote';
 import { createBag } from '../lib/shuffle';
 
@@ -11,7 +12,7 @@ import { createBag } from '../lib/shuffle';
  */
 const LIT = { kinds: ['stir', 'laugh', 'stir', 'call', 'run'], first: [45, 80], next: [100, 190] } as const;
 const DARK = { kinds: ['stir', 'call', 'stir', 'run'], first: [20, 40], next: [55, 120] } as const;
-/** 表紙では、うさぎとの話を邪魔しないよう何も鳴らさず、本文へ進むのを待つ */
+/** 表紙では、うさぎとの話を邪魔しないよう何も鳴らさず、本文へ進むのを待つ。ほかの異変のすぐあとも待つ（lib/director.ts） */
 const RETRY = [10, 20] as const;
 
 const wait = ([low, high]: readonly [number, number]) => (low + Math.random() * (high - low)) * 1000;
@@ -24,7 +25,7 @@ export function useOmoteEvents(hum: OmoteHum, on: boolean, haunted: boolean) {
     let timer = 0;
     const later = (range: readonly [number, number]) => {
       timer = window.setTimeout(() => {
-        if (atCover()) return later(RETRY);
+        if (atCover() || !director.claim('plain')) return later(RETRY);
         hum[next()]();
         later(gap);
       }, wait(range));

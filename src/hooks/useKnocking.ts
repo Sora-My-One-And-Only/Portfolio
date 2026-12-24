@@ -4,8 +4,8 @@ import { preload } from '../lib/audio/samples';
 import { atCover } from '../lib/omote';
 import { soundFX } from '../lib/sound';
 
-/** 笑い声が混ざるボタン。会話を進める枠は、読むたびに押すので除く。「戻る」は扉の音がするので除く */
-const BUTTON = 'button:not(.omote-talk, [data-back])';
+/** 笑い声が混ざるボタン。会話を進める枠は、読むたびに押すので除く。うさぎは、押すと別の音がするので除く。「戻る」は扉の音がするので除く */
+const BUTTON = 'button:not(.omote-talk, .omote-rabbit-pose, [data-back])';
 /** 2 階層目の中の小さなボタン（タブ・企画書のページ送りなど）。最初の 1 回で必ず笑う */
 const SMALL_BUTTON = '.omote-sheet button';
 /** 鍵のかかった項目 */

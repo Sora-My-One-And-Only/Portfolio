@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, type FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
 import { OMOTE_COPY } from '../../content/omote/copy';
+import { useAwayKnocks } from '../../hooks/useAwayKnocks';
+import { useCoverHold } from '../../hooks/useCoverHold';
 import { useChapterDwell } from '../../hooks/useChapterDwell';
 import type { Omote } from '../../hooks/useOmote';
 import { closenessOf } from '../../hooks/useHeartbeat';
@@ -14,11 +16,14 @@ import { useRabbitTalk } from '../../hooks/useRabbitTalk';
 import { useRabbitVoice } from '../../hooks/useRabbitVoice';
 import type { useSectionScroll } from '../../hooks/useSectionScroll';
 import { wearOf } from '../../lib/broken-line';
+import { director } from '../../lib/director';
 import { dreadNow } from '../../lib/dread';
 import { BEHIND_AT, BEHIND_MS, MISCALLS, MISCALL_STAGES } from '../../lib/miscall';
 import { EMERGE_AFTER } from '../../lib/lamp';
 import { DARK_MS } from '../../lib/nightmare';
 import { CHECKPOINTS, type Checkpoint, type SeenPoint } from '../../lib/omote';
+import { answerPoke } from '../../lib/pokes';
+import { chooseAside, past, readMemory, remember, worthRemembering, type Recollection } from '../../lib/rabbit-memory';
 import { soundFX } from '../../lib/sound';
 import { setTabIcon } from '../../lib/tab-icon';
 import { isVacant, leaveCover, newVacancy } from '../../lib/vacancy';
@@ -38,6 +43,8 @@ export interface OmoteSiteProps {
 
 /** 章がこの時間だけ画面の中央にあったら「見た」と数える */
 const SEEN_MS = 1000;
+/** うさぎを押したときの、綿の詰まった音の強さ */
+const POKE_FORCE = 0.35;
 /** 名前を呼んでから里版に切り替わるまで（styles/omote.css の omote-open と合わせる） */
 const OPEN_MS = 2600;
 
@@ -54,6 +61,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   /** 最後の問いを断りきって、本文が溶け、表紙のうさぎが別のものになっている（lib/nightmare.ts） */
   const melted = dream === 'during' && !searching;
   const t = OMOTE_COPY[locale];
+  /** 悪夢の間は、表紙へ戻ったら、もう下へ行けない */
+  const caught = useCoverHold(melted);
   const rabbitRef = useRef<HTMLDivElement>(null);
   const [solved, setSolved] = useState(false);
   /** 電球が割れた時刻 */
@@ -63,8 +72,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   // 表紙を通り過ぎてから、表紙が半分より多く見える所まで戻ったときを 1 回とする（境目での揺れを数えない）。
   // 里版の下のほうから切り替わった直後（arriving）は、上へ移る途中なので数えない。
   const [place, setPlace] = useState<'arriving' | 'top' | 'below'>(scroll.isHeaderVisible ? 'arriving' : 'top');
-  const [back, setBack] = useState<{ returned: number; seen: SeenPoint[]; fresh: Checkpoint | ''; freshPoster: boolean; wear: number }>({
-    returned: 0, seen: [], fresh: '', freshPoster: false, wear: 0,
+  const [back, setBack] = useState<{ returned: number; seen: SeenPoint[]; fresh: Checkpoint | ''; freshPoster: boolean; wear: number; aside: Recollection | null; told: string[]; stale: number }>({
+    stale: 0, returned: 0, seen: [], fresh: '', freshPoster: false, wear: 0, aside: null, told: [],
   });
   /** うさぎがいなかった回も含めた、戻ってきた回数 */
   const [trips, setTrips] = useState(0);
@@ -89,10 +98,14 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       // いなかった回は、うさぎにとっては無かったことにする。次に戻ると、いつもの話の続きをする。
       setVacancy({ ...vacancy, state: 'met' });
     } else if (place === 'below') {
+      const aside = chooseAside(past(), readMemory(), back.told);
+      const news = CHECKPOINTS.filter(point => omote.seen.includes(point) && !back.seen.includes(point)).at(-1) ?? '';
       setBack({
+        aside, told: aside ? [...back.told, aside.id] : back.told,
         returned: back.returned + 1,
         seen: omote.seen,
-        fresh: CHECKPOINTS.filter(point => omote.seen.includes(point) && !back.seen.includes(point)).at(-1) ?? '',
+        // 最後の問いを見たあとは、章を見直していても「まだ待ってる」と話すので、数え直さない。
+        fresh: news, stale: news && (news === 'ending' || !omote.seen.includes('ending')) ? 0 : back.stale + 1,
         freshPoster: omote.seen.includes('poster') && !back.seen.includes('poster'),
         wear: wear(),
       });
@@ -143,6 +156,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     closeness: closenessOf(omote.seen, searching), rage: searching ? 0 : rage, haunted: omote.lampOut, quiet: melted,
   });
 
+  useAwayKnocks(!solved);
+
   const voice = useRabbitVoice(locale, !scroll.isHeaderVisible, {
     gone: empty || melted, wear,
     onIdle: () => { if (searching || omote.lampOut) girl('hear'); },
@@ -157,10 +172,25 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     paused: Boolean(voice.open) || gone, held: glimpse.on, onMeet: omote.meet,
   }, rabbitRef);
 
-  function onWrong() {
+  /** ページを開いてから、うさぎを押した回数 */
+  const pokes = useRef(0);
+  function onPoke() {
+    const { pokes: ever } = remember(now => ({ pokes: now.pokes + 1 }));
+    pokes.current += 1;
+    soundFX.playThump(POKE_FORCE, 0);
+    const { shape, lines } = answerPoke(pokes.current, ever, fresh, Boolean(voice.open));
+    // 手がかりを話している間と、名前を呼ばれたあとは、形だけを変える。
+    if (lines && !searching && !solved) voice.reply(lines, true);
+    return shape;
+  }
+
+  function onWrong(name: string) {
     // 別のものがいる間は、何と呼んでも返事をしない。
     if (glimpse.on) return;
     voice.hush();
+    director.note('plain');
+    const called = worthRemembering(name);
+    if (called) remember(({ calls }) => ({ calls: [called, ...calls.filter(call => call !== called)].slice(0, 3) }));
     const level = miscalls.add();
     talk.reject(level);
     if (level < MISCALLS) return;
@@ -188,7 +218,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       voice={voice}
       girl={girl}
       fresh={fresh}
-      locked={!heard}
+      locked={!heard || caught}
       solved={solved}
       melted={melted}
       blank={!passed && dream !== 'over'}
@@ -208,7 +238,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       onLampBreak={() => { brokeAt.current = performance.now(); omote.breakLamp(); }}
       tools={<SoundToggle label={t.sound} />}
       cover={
-        <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef} fresh={fresh} gone={gone} tries={tries}
+        <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef} fresh={fresh} gone={gone} tries={tries} onPoke={onPoke}
           changed={glimpse.here && !solved} decay={miscall.decay}
           onCloseEyes={melted ? () => {
             if (struggling) return;

@@ -10,7 +10,8 @@ export const NameInput: FC<{
   t: OmoteCopy;
   solved: boolean;
   onSolve: () => void;
-  onWrong: () => void;
+  /** 呼ばれた、別の名前 */
+  onWrong: (name: string) => void;
   /** 空いているマスを × で縫う（続けて呼び間違えたとき。lib/miscall.ts） */
   sewn?: boolean;
 }> = ({ t, solved, onSolve, onWrong, sewn }) => {
@@ -24,7 +25,7 @@ export const NameInput: FC<{
     else {
       setMisses(count => count + 1);
       setValue('');
-      onWrong();
+      onWrong(text);
     }
   }
 

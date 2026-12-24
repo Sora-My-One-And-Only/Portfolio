@@ -103,10 +103,6 @@ html .omote[data-fresh='true'] .omote-cover::before {
   animation: none;
   transition: none;
 }
-/* 開いたばかりのうちは、話しかけてきても、枠をずらさない */
-.omote[data-fresh='true'] .omote-talk {
-  animation: none;
-}
 @keyframes omote-static {
   0% { transform: translate(0, 0); }
   25% { transform: translate(-5%, 3%); }
@@ -126,6 +122,7 @@ html .omote[data-fresh='true'] .omote-cover::before {
   margin: 0 auto;
 }
 .omote-talk {
+  position: relative;
   width: 100%;
   min-height: 7.5rem;
   margin-top: 2rem;
@@ -139,23 +136,6 @@ html .omote[data-fresh='true'] .omote-cover::before {
 }
 .omote-talk[aria-disabled='true'] {
   cursor: default;
-}
-/* 会話の途中で話しかけてきた言葉。元の言葉と入れ替わる瞬間に、枠ごと一度ずれる */
-.omote-talk[data-voice='true'] {
-  cursor: pointer;
-  animation: omote-cut-in 0.3s steps(1);
-}
-.omote-talk[data-voice='false'] {
-  animation: omote-cut-out 0.3s steps(1);
-}
-@keyframes omote-cut-in {
-  0% { transform: translateX(-9px); clip-path: inset(0 0 55% 0); }
-  35% { transform: translateX(7px); clip-path: inset(38% 0 0 0); }
-  70% { transform: translateX(-3px); clip-path: none; }
-}
-@keyframes omote-cut-out {
-  0% { transform: translateX(6px); clip-path: inset(46% 0 0 0); }
-  50% { transform: translateX(-4px); clip-path: none; }
 }
 .omote-talk-below {
   display: flex;
@@ -173,8 +153,11 @@ html .omote[data-fresh='true'] .omote-cover::before {
 @keyframes omote-appear {
   from { opacity: 0; }
 }
+/* 出ても台詞の行が動かないよう、枠の隅に浮かせる */
 .omote-next {
-  margin-left: 0.6em;
+  position: absolute;
+  right: 1.1rem;
+  bottom: 0.55rem;
   font-size: 0.7em;
   color: var(--c-accent);
   animation: omote-blink 1.2s steps(1) infinite;

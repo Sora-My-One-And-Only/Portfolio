@@ -8,6 +8,7 @@ export interface Visitor {
   from: string;
 }
 export type VisitorField = keyof Visitor;
+export const VISITOR_FIELDS = ['name', 'from'] as const satisfies readonly VisitorField[];
 
 export const NOBODY: Visitor = { name: '', from: '' };
 export const VISITOR_LIMIT: Record<VisitorField, number> = { name: 20, from: 30 };
@@ -30,3 +31,68 @@ export function readVisitor(): Visitor {
   }
 }
 export const saveVisitor = (visitor: Visitor) => write(KEY, visitor.name || visitor.from ? JSON.stringify(visitor) : '');
+
+/** 尋ね方。first：初めて / unheard：前は、答えを聞く前にいなくなった / today：前に断られたので、今日はどうか聞く。turn は、その言い方で何度目か（0〜） */
+export interface Asking { way: 'first' | 'unheard' | 'today'; turn: number }
+export type AskPlan = Partial<Record<VisitorField, Asking>>;
+
+/** 尋ねたことの控え。この端末の中だけに残す */
+export interface Asked {
+  /** 尋ねたのに、まだ答えてもらっていない回数 */
+  shown: Record<VisitorField, number>;
+  /** 断られた回数 */
+  declined: Record<VisitorField, number>;
+  /** 前に、本人だと答えてくれたか */
+  sure: boolean;
+  /** この訪問の中で、もう断られた項目。読み込み直しても、重ねて尋ねない */
+  today: VisitorField[];
+}
+
+const ASKED = 'omote-asked';
+const TODAY = 'omote-declined';
+const times = (value: Partial<Record<VisitorField, number>> | undefined) => ({ name: Number(value?.name) || 0, from: Number(value?.from) || 0 });
+
+export function readAsked(): Asked {
+  const refused = read(TODAY, true).split(',');
+  const today = VISITOR_FIELDS.filter(field => refused.includes(field));
+  try {
+    const stored = JSON.parse(read(ASKED) || '{}') as Partial<Asked>;
+    return { shown: times(stored.shown), declined: times(stored.declined), sure: stored.sure === true, today };
+  } catch {
+    return { shown: times(undefined), declined: times(undefined), sure: false, today };
+  }
+}
+function saveAsked({ today, ...asked }: Asked) {
+  write(ASKED, JSON.stringify(asked));
+  write(TODAY, today.join(','), true);
+}
+
+/** 尋ねる台詞を見せた。turn は、尋ねた時点の回数（同じ台詞で二度呼ばれても、1 回と数える） */
+export function noteShown(field: VisitorField, { way, turn }: Asking) {
+  if (way === 'today') return;
+  const asked = readAsked();
+  saveAsked({ ...asked, shown: { ...asked.shown, [field]: way === 'first' ? 1 : turn + 2 } });
+}
+export function noteDeclined(field: VisitorField) {
+  const asked = readAsked();
+  saveAsked({ ...asked, declined: { ...asked.declined, [field]: asked.declined[field] + 1 }, today: [...asked.today, field] });
+}
+export const noteSure = () => saveAsked({ ...readAsked(), sure: true });
+/** 「別の人」だと言われた。前の人に尋ねたことは忘れる */
+export const forgetAsked = () => { write(ASKED, ''); write(TODAY, '', true); };
+
+/**
+ * この話の中で、何をどう尋ねるか。教えてもらったことは、二度と尋ねない。
+ * 断られたことは、次に来たときに「今日なら」と、来るたびに言い方を変えて聞く。続けて断らせないよう、1 回の訪問で 1 つまでにする。
+ */
+export function planAsking(visitor: Visitor, { shown, declined, today }: Asked, visits: number): AskPlan {
+  const plan: AskPlan = {};
+  for (const field of VISITOR_FIELDS) {
+    if (visitor[field] || today.includes(field)) continue;
+    if (shown[field] > 0 && !declined[field]) plan[field] = { way: 'unheard', turn: shown[field] - 1 };
+    else if (visits <= 1 && !declined[field]) plan[field] = { way: 'first', turn: 0 };
+    // 控えを取り始める前に断った人にも、同じように聞く。
+    else if (!Object.values(plan).some(({ way }) => way === 'today')) plan[field] = { way: 'today', turn: Math.max(0, visits - 2) };
+  }
+  return plan;
+}

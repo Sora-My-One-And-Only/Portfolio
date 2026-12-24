@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DayMusic, HEALS_AFTER_MS } from '../lib/audio/day-music';
 import { DARK_TRACK } from '../lib/audio/day-tracks';
-import { onBreath, watchGloom } from '../lib/dread';
+import { watchGloom } from '../lib/dread';
 import { DARK_MUSIC_AFTER_MS, type Gloom } from '../lib/lamp';
 import { useSoundSettings } from './useSiteSettings';
 
@@ -13,7 +13,7 @@ const DARK_FADE = 2.6;
 const healed = () => endured >= HEALS_AFTER_MS;
 
 /**
- * active の間だけ、静かな曲を流す。画面の暗さ（Dusk）と同じ深さに合わせて、下へ行くほどおかしくする。
+ * active の間だけ、静かな曲を流す。ほかのタブへ行くと止める。押して起きた異変では止めない（止まるのは低い音だけ。lib/dread.ts の holdBreath）。画面の暗さ（Dusk）と同じ深さに合わせて、下へ行くほどおかしくする。
  * おかしい曲が実際に聞こえていた時間だけを数え、HEALS_AFTER_MS に達したら、ふつうの曲に戻す。
  * そのあとは、明かりがある間は、読み込み直すまで、どこへ行ってもふつうのまま。電球が割れたあと（dark）の曲は、戻さない。
  */
@@ -34,11 +34,9 @@ export function useDayMusic(active: boolean, gloom: Gloom) {
       endured += TICK_MS;
       if (healed()) music.heal();
     }, TICK_MS);
-    const stopHolding = onBreath(seconds => music.hold(seconds));
     return () => {
       window.clearInterval(clock);
       stopWatching();
-      stopHolding();
       music.stop();
     };
   }, [music, on, gloom, lasting]);
