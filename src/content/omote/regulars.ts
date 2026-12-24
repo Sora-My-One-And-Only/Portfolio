@@ -15,6 +15,8 @@ interface RegularLines {
   declined: string[];
   /** 前は言ってくれなかった人が、教えてくれた */
   finally: Record<VisitorField, (value: string) => string>;
+  /** 悪夢が終わって、元どおりになった人への、最初のひとこと。何も覚えていない */
+  again: (name: string) => string;
   /** 名乗っていない人への、最初のひとこと */
   hello: string[];
   /** 本人だと確かめたことのある人へ。もう「〜だよね？」とは尋ねない */
@@ -56,6 +58,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     },
     declined: ['そっか。……また、今度聞くね。', 'うん。……聞くのは、わたしの勝手だから。', '……わかった。じゃあ、今日も「あなた」って呼ぶね。', '言わなくていいよ。……[急がないから|もう、聞こえちゃったから]。'],
     finally: { name: name => `${name}さん。……やっと、教えてくれた。`, from: from => `${from}。……そっか、そこから来てたんだ。` },
+    again: name => (name ? `……${name}さん。また、来てくれたんだ。` : '……また、来てくれたんだ。'),
     hello: ['……また来てくれた。', 'あ、あなただ。……足音で、わかったよ。', '……██が、今日あなたが来るって言ってた。', 'ちょうどよかった。……[静かだったの|いま、だれかがそこに座ってた]。'],
     greet: [
       name => `${name}さん、来てくれたんだ。`,
@@ -116,6 +119,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     },
     declined: ['这样啊。……那我下次再问。', '嗯。……反正是我自己想问的。', '……知道了。那今天，我还是叫你「你」吧。', '不说也没关系。……[不着急|我已经听见了]。'],
     finally: { name: name => `${name}。……你终于肯告诉我了。`, from: from => `${from}。……原来你是从那里来的啊。` },
+    again: name => (name ? `……${name}，你又来了。` : '……你又来了。'),
     hello: ['……你又来了。', '啊，是你。……听脚步声就知道了。', '……██说过，你今天会来。', '你来得正好。……[刚才这里很安静|刚才有人坐在你的位置上]。'],
     greet: [
       name => `${name}，你来了啊。`,
@@ -176,6 +180,7 @@ export const REGULARS: Record<Locale, RegularLines> = {
     },
     declined: ["I see. ...I'll ask again next time.", "All right. ...I only ask because I want to.", "...Okay. Then I'll just call you \"you\" today, too.", "You don't have to say it. ...[There's no hurry|I already heard it]."],
     finally: { name: name => `${name}. ...You finally told me.`, from: from => `${from}. ...So that is where you come from.` },
+    again: name => (name ? `...${name}. You came again.` : '...You came again.'),
     hello: ['...You came back.', "Oh, it's you. ...I knew by the footsteps.", '...███ said you would come today.', 'Good timing. ...[It was quiet here|Someone was just sitting in your place].'],
     greet: [
       name => `${name}, you came.`,

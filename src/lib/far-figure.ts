@@ -1,26 +1,24 @@
 /**
- * 名前を探し始めると、作品の章の終わりの暗がりに、だれかが立っている。見ている間は動かず、音もしない。
+ * 名前を探し始めると、作品の章の、カードの列の向こうに、表紙のうさぎと同じ形の影がいる。見ている間は動かず、音もしない。
  * 章を離れて戻るたびに、少しだけ近い。いちばん近くまで来た次には、もういない（components/omote/FarFigure.tsx）。
  * うさぎは、このことを決して話さない。
  */
 export interface Stand {
-  /** 背の高さ（画面の高さに対する割合） */
+  /** 大きさ（画面の高さに対する割合） */
   height: number;
   /** 右の端からの距離（%） */
   right: number;
-  /** 足もとの高さ（画面の高さに対する割合）。遠いほど、床の奥に立っているように見せる */
-  floor: number;
   /** 濃さ。明かりがある間と、割れたあと */
   lit: number;
   dark: number;
 }
 
 export const STANDS: readonly Stand[] = [
-  { height: 0.08, right: 26, floor: 0.27, lit: 0.13, dark: 0.5 },
-  { height: 0.13, right: 23, floor: 0.23, lit: 0.14, dark: 0.55 },
-  { height: 0.23, right: 18, floor: 0.16, lit: 0.15, dark: 0.6 },
-  { height: 0.42, right: 11, floor: 0.07, lit: 0.17, dark: 0.68 },
-  { height: 0.8, right: 1, floor: 0, lit: 0.2, dark: 0.78 },
+  { height: 0.09, right: 26, lit: 0.13, dark: 0.5 },
+  { height: 0.13, right: 23, lit: 0.14, dark: 0.55 },
+  { height: 0.18, right: 18, lit: 0.15, dark: 0.6 },
+  { height: 0.24, right: 11, lit: 0.17, dark: 0.68 },
+  { height: 0.31, right: 2, lit: 0.2, dark: 0.78 },
 ];
 /** これだけ画面に入っていたら、見たと数える（ミリ秒）。通り過ぎただけでは近づかない */
 export const NOTICED_MS = 700;

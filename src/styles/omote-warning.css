@@ -27,6 +27,16 @@
 .omote-warning-enter:hover {
   background: #3a3f43;
 }
+/* 試し聴きと音量 */
+.omote-warning-listen {
+  border: 1px solid #16181a;
+}
+.omote-warning-listen:hover {
+  background: #eef0f1;
+}
+.omote-warning-volume {
+  accent-color: #16181a;
+}
 /* 言語の選択。「入る」より目立たせず、いま選んでいるものだけ枠を濃くする */
 .omote-warning-locale {
   color: #5a6166;

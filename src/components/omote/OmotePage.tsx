@@ -38,6 +38,7 @@ import { SiteHeader } from '../layout/SiteHeader';
 import { Abyss } from './Abyss';
 import { GlitchNavLabel } from './GlitchTitle';
 import { Crimson } from './Crimson';
+import { Debris } from './Debris';
 import { Drips } from './Drips';
 import { Dusk } from './Dusk';
 import { voicePace } from '../../lib/voice-pace';
@@ -178,6 +179,9 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
           />
         </div>
 
+        {/* 表紙と 2 階層目にはヘッダーが出ない。どこにいても、音量をすぐ下げられるようにする */}
+        {(!scroll.isHeaderVisible || sheet.view) && !solved && <div className="fixed top-3 right-3 z-[60]">{tools}</div>}
+
         {/* 並びが乱れて横へはみ出しても、スマホのページの幅が広がらないように切る */}
         <main className="relative z-10 overflow-x-clip" inert={Boolean(sheet.view)}>
           <h1 className="sr-only">{t.siteTitle(LOST_NAME)}</h1>
@@ -204,7 +208,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
             }} />
             {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる。2 回目からは、ただ長いだけになるので置かない */}
             {blank && <div className="h-[300svh]" />}
-            <section id="ending" className="py-20 lg:py-28 px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
+            <section id="ending" className="px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
           </div>
         </main>
 
@@ -217,8 +221,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         {!sheet.view && sheet.left > 0 && <Dread key={sheet.left} way="out" />}
 
         <BackToTopButton visible={scroll.showBackToTop && !sheet.view && !melting} locale={locale} onClick={scroll.returnToTop} />
-        <footer hidden={locked} inert={melted} data-melts className="relative z-10 py-12 border-t border-[var(--c-rule)] text-xs font-mono tracking-wider text-[var(--c-ink-3)]">
-          <div className="max-w-6xl mx-auto px-6 sm:px-12 flex flex-wrap justify-between gap-4">
+        <footer hidden={locked} inert={melted} data-melts className="relative z-10 border-t border-[var(--c-rule)] text-xs font-mono tracking-wider text-[var(--c-ink-3)]">
+          <div className="w-full max-w-6xl mx-auto px-6 sm:px-12 flex flex-wrap justify-between gap-4">
             <span>© {new Date().getFullYear()} <FooterOwner locale={locale} name={name} /></span>
             {footer}
           </div>
@@ -235,10 +239,12 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
           voice.reply(WRITING_OFFER, true);
           girl('write');
         }} />
-        <Dusk active={!lampOut && !solved} gloom={melted ? 'calm' : searching ? 'searching' : 'plain'} />
+        {/* 長い余白がなくなったあとは、もう、奥の暗がりへ下りていく話ではない。下へ行っても明るいままにする */}
+        <Dusk active={!lampOut && !solved} gloom={melted || (!blank && !searching) ? 'calm' : searching ? 'searching' : 'plain'} />
         <Lamp active={!lampOut && !solved && !melted} searching={searching} near={sheet.view?.kind === 'profile'} sinking={sinking && !asked} onBreak={onLampBreak} />
         <Abyss active={!locked && !lampOut && !searching && !solved && !melted && blank} lit={asked} onSink={setSinking} />
         <Crimson active={melted} from={fellAt} />
+        <Debris pouring={melting} wet={melted} />
         <Drips pouring={melting} wet={melted} />
         <div className="omote-screen" aria-hidden="true" />
       </div>

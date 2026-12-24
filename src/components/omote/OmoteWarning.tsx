@@ -1,15 +1,16 @@
 import { useEffect, useEffectEvent, useState, type FC } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { LOCALES, LOCALE_NAMES, type Locale } from '../../content/interface-copy';
+import { SoundCheck } from './SoundCheck';
 import { WARNING } from '../../content/omote/warning';
 
 /** 目を閉じるように暗くなるまで（styles/omote-warning.css と合わせる） */
 const SHUT_MS = 700;
 
 /** 開いて最初に出る、白い注意書き。地下通路の壁のように、何もない中に札だけがある。「入る」を押すと暗くなり、onEnter を呼ぶ。
-    注意は読めなければ意味がなく、ヘッダーの言語の切り替えは本文まで下りないと出ないので、ここでも言語を選べるようにする */
+    注意は読めなければ意味がなく、ヘッダーの言語の切り替えは本文まで下りないと出ないので、ここでも言語を選べるようにする。音の大きさも、驚かされる前に、ここで決めてもらう */
 export const OmoteWarning: FC<{ locale: Locale; onLocaleChange: (locale: Locale) => void; onEnter: () => void }> = ({ locale, onLocaleChange, onEnter }) => {
-  const { title, lines, enter } = WARNING[locale];
+  const { title, lines, enter, ...check } = WARNING[locale];
   const [shutting, setShutting] = useState(false);
   const leave = useEffectEvent(onEnter);
   useEffect(() => {
@@ -32,8 +33,9 @@ export const OmoteWarning: FC<{ locale: Locale; onLocaleChange: (locale: Locale)
         <div className="mt-7 space-y-2.5 text-sm sm:text-base leading-relaxed">
           {lines.map(line => <p key={line} className="text-balance">{line}</p>)}
         </div>
+        <SoundCheck {...check} />
         <button type="button" autoFocus onClick={() => setShutting(true)}
-          className="omote-warning-enter mt-10 h-11 px-12 text-sm tracking-[0.2em] cursor-pointer">{enter}</button>
+          className="omote-warning-enter mt-8 h-11 px-12 text-sm tracking-[0.2em] cursor-pointer">{enter}</button>
       </div>
     </main>
   );

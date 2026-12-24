@@ -2,6 +2,7 @@ import type { Locale } from '../content/interface-copy';
 import type { Line } from './audio/girl-voice';
 import type { KnockRound } from './away-knocks';
 import { TRACKS, type MusicTrack } from '../content/music';
+import { DEFAULT_VOLUME, setMasterVolume } from './audio/master';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
 
@@ -11,6 +12,7 @@ const keys = {
   track: 'kurogane_bgm_track',
   repeatOne: 'kurogane_bgm_repeat',
   volume: 'kurogane_bgm_volume',
+  omoteVolume: 'kurogane_omote_volume',
 };
 
 function read(key: keyof typeof keys) {
@@ -36,19 +38,25 @@ export interface SoundEngineSnapshot {
   track: MusicTrack;
   repeatOne: boolean;
   volume: number;
+  /** 表版の音ぜんたいの音量（0〜1）。里版の曲の音量とは別 */
+  omoteVolume: number;
   hushed: boolean;
 }
 
 function loadSettings(): SoundEngineSnapshot {
   const id = read('track');
-  const volume = Number(read('volume') || NaN);
+  const level = (key: 'volume' | 'omoteVolume', usual: number) => {
+    const value = Number(read(key) || NaN);
+    return value >= 0 && value <= 1 ? value : usual;
+  };
   return {
     bgmEnabled: read('bgmEnabled') !== 'false',
     sfxEnabled: read('sfxEnabled') !== 'false',
     bgmPlaying: false,
     track: TRACKS.find(track => track.id === id) ?? TRACKS[0],
     repeatOne: read('repeatOne') === 'true',
-    volume: volume >= 0 && volume <= 1 ? volume : 0.27,
+    volume: level('volume', 0.27),
+    omoteVolume: level('omoteVolume', DEFAULT_VOLUME),
     hushed: false,
   };
 }
@@ -66,6 +74,7 @@ class SoundEngine {
   private readonly music?: MusicPlayer;
 
   constructor() {
+    setMasterVolume(this.state.omoteVolume);
     if (typeof window !== 'undefined') {
       this.music = new MusicPlayer(this.state, () => this.stepTrack(1), playing => {
         this.state.bgmPlaying = playing;
@@ -136,6 +145,13 @@ class SoundEngine {
     if (!Number.isFinite(value)) return;
     this.state.volume = Math.min(1, Math.max(0, value));
     this.updateMusic('volume');
+  }
+
+  setOmoteVolume(value: number) {
+    this.state.omoteVolume = value;
+    save('omoteVolume', value);
+    setMasterVolume(value);
+    this.notify();
   }
 
   playBlip(pitchHint?: number) { this.effects.playBlip(pitchHint); }

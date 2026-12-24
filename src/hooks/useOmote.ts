@@ -5,7 +5,7 @@ import {
   type SeenPoint,
 } from '../lib/omote';
 import { signGuestbook } from '../lib/guestbook';
-import { readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
+import { endedByReload, readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
 import { readVisitor, saveVisitor, type Visitor } from '../lib/omote-visitor';
 import { readAbsence, saveLastVisit } from '../lib/visitor-traces';
 import { soundFX } from '../lib/sound';
@@ -22,11 +22,18 @@ export function useOmote(startsAtTop: boolean) {
   const [sealed, setSealed] = useState(() => startsAtTop && !readUnsealed());
   /** 最後の問いかけに「知りたい」と答えて、名前を探しているか */
   const [searching, setSearching] = useState(readSearching);
-  const [visits] = useState(currentVisit);
   /** 前に来てから、どれだけ経ったか */
   const [absence] = useState(() => readAbsence());
   /** 最後の問いを断りきった人の悪夢。作品や記事への直接リンクで来ただけなら、抜け出そうとした回数に数えない */
   const [nightmare, setNightmare] = useState(() => (sealed ? wakeUp() : readNightmare()));
+  /** 悪夢が終わって、何もかも元どおりになった回数。見た所も話も、はじめて開いたときからやり直す（omote/OmoteEntrance が作り直す） */
+  const [reborn, setReborn] = useState(() => {
+    if (!sealed || !endedByReload()) return 0;
+    clearMark();
+    return 1;
+  });
+  // うさぎにとっては、また新しく来た人になる。
+  const [visits, setVisits] = useState(() => currentVisit() + reborn);
   const dream = (next: Nightmare) => {
     saveNightmare(next);
     setNightmare(next);
@@ -56,7 +63,7 @@ export function useOmote(startsAtTop: boolean) {
   }, [sealed, visits]);
 
   return {
-    sealed, searching: sealed && searching, nightmare, lampOut, visits, absence, mark, seen, pass, visitor,
+    sealed, searching: sealed && searching, nightmare, reborn, lampOut, visits, absence, mark, seen, pass, visitor,
     meet(next: Visitor) {
       saveVisitor(next);
       setVisitor(next);
@@ -69,8 +76,19 @@ export function useOmote(startsAtTop: boolean) {
       saveMark('answered');
       dream({ state: 'during', tries: 0 });
     },
-    /** 悪夢の中で、答え直そうとする */
-    struggle: () => dream(struggle(nightmare)),
+    /** 悪夢の中で、目を閉じる。最後の 1 回なら、開けたときには、何もかも元どおりになっている */
+    struggle() {
+      const next = struggle(nightmare);
+      dream(next);
+      if (next.state !== 'over') return;
+      clearMark();
+      setMark('');
+      setSeen([]);
+      setLampOut(false);
+      setVisits(visits + 1);
+      setReborn(reborn + 1);
+      window.scrollTo(0, 0);
+    },
     /** 最後の問いかけに「知りたい」と答えた。同じページのまま、名前を探し始める */
     search() {
       saveMark('answered');

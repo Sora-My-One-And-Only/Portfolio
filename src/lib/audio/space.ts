@@ -35,6 +35,11 @@ export function placeAround(ctx: BaseAudioContext, out: AudioNode, angle = 0, he
   return {
     input: place,
     set,
+    /** いまの向きから、seconds を目安に、ゆっくり向きを変える。スクロールのように、行き先が何度も変わるとき */
+    drift(to: number, seconds: number) {
+      pointAt(to, height).forEach((value, axis) => axes[axis].setTargetAtTime(value, ctx.currentTime, seconds));
+      lean.pan.setTargetAtTime(leanAt(to), ctx.currentTime, seconds);
+    },
     /** at（音の時計の秒）に、その向きへ着くように動かす。続けて呼ぶと、順にたどる */
     moveTo(to: number, at: number) {
       const steps = Math.max(1, Math.ceil(Math.abs(to - last.angle) / STEP));

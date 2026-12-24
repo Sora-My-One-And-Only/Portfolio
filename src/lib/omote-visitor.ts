@@ -1,4 +1,4 @@
-import { LOST_NAME, isRabbitName } from './omote';
+import { LOST_NAME, PASSWORD_LENGTH, isRabbitName } from './omote';
 import { read, write } from './reader-storage';
 
 /** うさぎに名乗った訪問者。名乗らなかったところは空のまま */
@@ -20,6 +20,12 @@ const KEY = 'omote-visitor';
 export function cleanField(field: VisitorField, input: string) {
   const text = [...input.replace(/\s+/g, ' ').trim()].slice(0, VISITOR_LIMIT[field]).join('').trim();
   return isRabbitName(text) ? LOST_NAME : text;
+}
+
+/** うさぎの名前の欄に、名乗った自分の名前を入れたか。欄は 4 文字で判定が始まるので、長い名前は頭の部分だけでも同じとみなす */
+export function isOwnName(text: string, name: string) {
+  const [typed, own] = [text, name].map(part => part.normalize('NFKC').replace(/\s+/g, '').toLowerCase());
+  return Boolean(own) && (typed === own || ([...typed].length >= PASSWORD_LENGTH && own.startsWith(typed)));
 }
 
 export function readVisitor(): Visitor {

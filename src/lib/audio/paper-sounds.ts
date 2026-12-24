@@ -6,6 +6,7 @@ import { cry, laugh } from './ghost-girl';
 import { speakLine, type Line } from './girl-voice';
 import { strikeKey } from './key-sounds';
 import { OMOTE_VOLUME } from './levels';
+import { outlet } from './master';
 import { rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
 import { playSample } from './samples';
@@ -39,7 +40,7 @@ class PaperVoice {
   constructor(readonly ctx: AudioContext) {
     this.bare = ctx.createGain();
     this.bare.gain.value = OMOTE_VOLUME;
-    this.bare.connect(ctx.destination);
+    this.bare.connect(outlet(ctx));
     this.output = ctx.createGain();
     const soften = ctx.createBiquadFilter();
     soften.type = 'lowpass';

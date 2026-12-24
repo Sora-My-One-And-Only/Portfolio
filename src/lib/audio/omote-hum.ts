@@ -1,7 +1,9 @@
+import { takeBreath, type Breath } from './breathing';
 import { runPast } from './footsteps';
 import { callFromAfar, laugh } from './ghost-girl';
 import { heartbeat } from './heartbeat';
 import { OMOTE_VOLUME } from './levels';
+import { outlet } from './master';
 import { stir } from './oddities';
 import { placeAround } from './space';
 
@@ -64,7 +66,7 @@ export function buildHum(ctx: BaseAudioContext): Dials {
   lowpass.type = 'lowpass';
   lowpass.frequency.value = humLevels(0).cutoff;
   const breath = ctx.createGain();
-  lowpass.connect(breath).connect(output).connect(limiter).connect(ctx.destination);
+  lowpass.connect(breath).connect(output).connect(limiter).connect(outlet(ctx));
   // 向きの計算の準備を、先に始めさせておく（最初の物音が欠けないように）。
   placeAround(ctx, output);
 
@@ -115,6 +117,8 @@ export class OmoteHum {
   /** 足音・物音・声の出口。低い音を断ち切ったら、これも一緒に切る */
   private events?: GainNode;
   private noise?: AudioBuffer;
+  /** いま鳴っている、訪問者自身の息を止める */
+  private hush?: AbortController;
   /** 息をひそめ終わる時刻（音の時計の秒）。それまでは、心臓も物音も鳴らさない */
   private heldUntil = 0;
   /** 心臓の音の出口。断ち切ったあとも、問い詰められている間は鳴らせるように、低い音とは分けておく */
@@ -162,7 +166,7 @@ export class OmoteHum {
     if (!this.events) {
       this.events = ctx.createGain();
       this.events.gain.value = OMOTE_VOLUME;
-      this.events.connect(ctx.destination);
+      this.events.connect(outlet(ctx));
     }
     sound(ctx, this.noise, this.events);
   }
@@ -176,6 +180,14 @@ export class OmoteHum {
   /** 遠くで、女の子の声がする */
   call() { this.happen((ctx, _, out) => callFromAfar(ctx, out, this.depth)); }
 
+  /** 訪問者自身が、1 回息をする */
+  breathe(breath: Breath) {
+    this.happen((ctx, _, out) => {
+      this.hush = new AbortController();
+      void takeBreath(ctx, out, breath, this.hush.signal);
+    });
+  }
+
   /** 心臓を 1 拍打つ */
   beat(level: number, period: number) {
     try {
@@ -183,7 +195,7 @@ export class OmoteHum {
       if (ctx?.state !== 'running' || ctx.currentTime < this.heldUntil) return;
       if (!this.heart) {
         this.heart = ctx.createGain();
-        this.heart.connect(ctx.destination);
+        this.heart.connect(outlet(ctx));
       }
       // 前に断ち切ったときの絞りを戻す。
       this.heart.gain.cancelScheduledValues(ctx.currentTime);
@@ -199,6 +211,7 @@ export class OmoteHum {
     const { ctx, dials } = this;
     if (!this.on || !ctx || !dials) return;
     this.heldUntil = ctx.currentTime + seconds;
+    this.hush?.abort();
     dials.breath.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
     dials.breath.gain.setTargetAtTime(1, ctx.currentTime + seconds, 1.1);
   }

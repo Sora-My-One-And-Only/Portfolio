@@ -11,9 +11,11 @@ const QUIET = [3_500, 8_000] as const;
 /**
  * 「尋ね人」の写真。いなくなる前の 1 枚と、最後に残っていた 1 枚を同じ場所に重ねてある。
  * どちらを見せるかは文章と一緒に入れ替わり（TwoSides の data-side）、明かりが割れたあとは、その合間にも故障して、隠れているほうが一瞬のぞく。
+ * 明かりがある間は、横線も付けず、ふつうの写真として見せる。
  */
 export const NoticePhoto: FC<{ alt: string }> = ({ alt }) => {
-  const glitch = useGlitchBursts(GLITCHES, useContext(LampContext) === 'out' ? QUIET : null);
+  const dark = useContext(LampContext) === 'out';
+  const glitch = useGlitchBursts(GLITCHES, dark ? QUIET : null);
   return (
     <div className="omote-photo" data-glitch={glitch || undefined}
       style={{ '--photo-own': `url("${before}")`, '--photo-other': `url("${notice}")` } as CSSProperties}>
@@ -23,7 +25,7 @@ export const NoticePhoto: FC<{ alt: string }> = ({ alt }) => {
       </div>
       <i className="omote-photo-ghost is-red" />
       <i className="omote-photo-ghost is-cyan" />
-      <i className="omote-photo-lines" />
+      {dark && <i className="omote-photo-lines" />}
     </div>
   );
 };

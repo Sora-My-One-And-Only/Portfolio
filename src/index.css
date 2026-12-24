@@ -11,6 +11,7 @@
  *   cursor.css             独自のマウスカーソル
  *   admin.css              管理画面
  *   omote.css              表版の配色と、伏せ字・故障の動き
+ *   omote-fit.css          表版の章を、どの大きさの画面でも 1 画面に収める割り付け
  *   omote-rabbit.css       表紙のうさぎの故障と、左目に隠れた文字
  *   omote-voice.css        本文を読んでいるあいだに飛び出す、うさぎの台詞
  *   omote-title.css        表版の章の見出し（もうひとつの名前への入れ替わり）
@@ -47,6 +48,7 @@
 @import "./styles/cursor.css";
 @import "./styles/admin.css";
 @import "./styles/omote.css";
+@import "./styles/omote-fit.css";
 @import "./styles/omote-rabbit.css";
 @import "./styles/omote-voice.css";
 @import "./styles/omote-cursor.css";

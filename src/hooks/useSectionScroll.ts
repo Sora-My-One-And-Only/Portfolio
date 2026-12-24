@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useScroll, useSpring, useMotionValueEvent } from 'motion/react';
 import { animateScrollTo, animateSpringScrollTo, cancelActiveSmoothScroll } from '../lib/smooth-scroll';
+import { remPx } from '../lib/rem';
 import { soundFX } from '../lib/sound';
 import { SECTIONS, type ScrollTarget } from '../lib/navigation';
 
-const HEADER_OFFSET = 56;
+/** 章の頭を、画面の上の端からどれだけ下げて止めるか。表版は 1 章がちょうど 1 画面なので、ヘッダーの高さ（styles/omote-fit.css の --head）とぴったりそろえる */
+const headerOffset = () => (document.querySelector('.omote') ? 4.75 * remPx() : 56);
 const bottomFirst = [...SECTIONS].reverse();
 
 function sectionTop(id: ScrollTarget | 'ending') {
   if (id === 'top') return 0;
   const el = document.getElementById(id);
-  return el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET) : null;
+  return el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset()) : null;
 }
 
 export function useSectionScroll(isMain: boolean, showMain: () => void) {

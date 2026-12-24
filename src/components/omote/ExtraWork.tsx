@@ -43,13 +43,13 @@ export const ExtraWork: FC<{ locale: Locale; name: string; onGone: () => void }>
   }, [touched]);
 
   return (
-    <article ref={card} aria-hidden="true" data-touched={touched} onClick={() => setTouched(true)} className="omote-extra omote-sealed flex flex-col">
-      <div className="omote-extra-photo aspect-[16/10]" />
-      <div className="p-5 flex-1 flex flex-col">
+    <article ref={card} aria-hidden="true" data-touched={touched} onClick={() => setTouched(true)} className="omote-extra omote-work omote-sealed">
+      <div className="omote-extra-photo omote-work-photo" />
+      <div className="omote-work-text">
         <div className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{EDITORIAL_COPY[locale].platePrefix} #0{PROJECTS_DATA.length + 1}</div>
-        <div className="mt-3 font-editorial text-xl font-semibold tracking-tight leading-snug">{name || words.you}</div>
-        <p className="mt-3 mb-5 text-sm text-[var(--c-ink-2)] leading-relaxed">{words.extra(arrivedAt())}</p>
-        <div className="mt-auto pt-3 border-t border-[var(--c-rule)] text-xs text-[var(--c-accent)]">
+        <div className="omote-work-title mt-1.5 xl:mt-3 font-editorial text-base sm:text-lg xl:text-xl font-semibold tracking-tight leading-snug">{name || words.you}</div>
+        <p className="omote-work-summary mt-2 mb-3 text-xs xl:text-sm text-[var(--c-ink-2)] leading-relaxed">{words.extra(arrivedAt())}</p>
+        <div className="mt-auto pt-2 xl:pt-3 border-t border-[var(--c-rule)] text-xs text-[var(--c-accent)]">
           <Lock className="inline w-3.5 h-3.5 mr-1.5 align-[-0.15em]" />{locked}
         </div>
       </div>

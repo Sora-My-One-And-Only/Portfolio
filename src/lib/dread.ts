@@ -1,4 +1,5 @@
 import { gloomAt, type Gloom } from './lamp';
+import { oddDepth, strangeAt } from './odd-depth';
 import { pageDepth, watchDepth } from './page-depth';
 
 /**
@@ -22,9 +23,13 @@ export function clearDread() {
   watchers.forEach(watch => watch());
 }
 
-/** ページの深さと積み重ねを合わせた、いまの暗さ・おかしさを知らせる */
-export function watchGloom(gloom: Gloom, onChange: (value: number) => void) {
-  const update = () => onChange(Math.min(1, gloomAt(gloom, pageDepth()) + DREAD_REACH * level));
+/** ページの深さと積み重ねを合わせた、いまの暗さを知らせる */
+export const watchGloom = (gloom: Gloom, onChange: (value: number) => void) => watchLevel(() => gloomAt(gloom, pageDepth()), onChange);
+/** 同じように、いまの曲のおかしさを知らせる。暗さより、ずっと遅れて始まる（lib/odd-depth.ts） */
+export const watchStrange = (gloom: Gloom, onChange: (value: number) => void) => watchLevel(() => strangeAt(gloom, oddDepth(gloom), pageDepth()), onChange);
+
+function watchLevel(measure: () => number, onChange: (value: number) => void) {
+  const update = () => onChange(Math.min(1, measure() + DREAD_REACH * level));
   const stopWatching = watchDepth(update);
   watchers.add(update);
   return () => {

@@ -6,10 +6,10 @@ import { atCover, isCalm } from '../../lib/omote';
 import { soundFX } from '../../lib/sound';
 
 /** これより細かく描いても、違いが分からない */
-const MOST_SCALE = 1.5;
+const MOST_SCALE = 2;
 
 /**
- * 本文が溶けている間、画面そのものに落ちてきて張り付く、しずく（動きは lib/drips.ts、描き方は lib/drip-shader.ts）。
+ * 本文が溶けている間、画面そのものに張り付いて流れる、しずく（動きは lib/drips.ts、描き方は lib/drip-shader.ts）。
  * はじめは水のように透け、溶けた文字が混ざって、だんだん黒くなる。溶け終わるか、表紙に着くと、増えるのをやめて流れ落ちる。
  */
 export const Drips: FC<{ pouring: boolean; /** 答え直すまでの間。false になったら、すぐ消す */ wet: boolean }> = ({ pouring, wet }) => {

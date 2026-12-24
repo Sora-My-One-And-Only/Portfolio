@@ -6,6 +6,8 @@ import type { Locale } from '../interface-copy';
 interface RabbitLines {
   /** 謎解きの間に、封鎖された項目を押されたとき */
   sealed: string[];
+  /** 訪問者が、名乗った自分の名前を入れた。探しているのは、うさぎの名前だと気づいてもらう */
+  yours: string;
   /** 名前を、はじめて呼び間違えられた。このあと、手がかりが増える（fragments.ts） */
   firstWrong: string;
   /** 続けて呼び間違えた回数ごとの返事（lib/miscall.ts）。間違った名前に、別のものが返事をして、近づいてくる */
@@ -25,6 +27,7 @@ export const RABBIT: Record<Locale, RabbitLines> = {
       '……何回押しても、同じだよ。',
       'わたしも、中を見たことがないの。',
     ],
+    yours: '……それは、{name}さんの名前でしょ。ちゃんと、覚えてるよ。……思い出せないのは、わたしのほう。',
     firstWrong: '……それ、わたしの名前じゃない。……でも、呼ばれたら、すこし思い出した。',
     wrong: [
       '……それ、わたしの名前じゃない。',
@@ -46,6 +49,7 @@ export const RABBIT: Record<Locale, RabbitLines> = {
       '……按多少次都一样哦。',
       '里面是什么，我也没见过。',
     ],
+    yours: '……{name}，那是你的名字呀。我记得很清楚。……想不起来的，是我自己的。',
     firstWrong: '……那不是我的名字。……不过，被你这么一叫，我又想起来一点。',
     wrong: [
       '……那不是我的名字。',
@@ -67,6 +71,7 @@ export const RABBIT: Record<Locale, RabbitLines> = {
       '...It is the same no matter how often you press it.',
       'I have never seen inside, either.',
     ],
+    yours: '...{name} is your name. I remember it well. ...Mine is the one I can’t remember.',
     firstWrong: "...That isn't my name. ...But hearing you call, I remember a little more.",
     wrong: [
       "...That isn't my name.",

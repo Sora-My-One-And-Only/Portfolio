@@ -3,7 +3,7 @@ import type { Locale } from '../content/interface-copy';
 import { NIGHTMARE } from '../content/omote/nightmare';
 import { RABBIT } from '../content/omote/rabbit';
 import { TALK, coverTalk, type PointerPlace, type Reply, type TalkStage } from '../content/omote/talk';
-import { VISITOR_TALK, toldReply } from '../content/omote/visitor';
+import { VISITOR_TALK, callByName, toldReply } from '../content/omote/visitor';
 import { ANSWERS, clearMark, currentReloads, isCalm, readAnswer, readMissed, saveAnswer, saveMissed, type Checkpoint, type SeenPoint, type VisitorAnswer } from '../lib/omote';
 import { NOBODY, cleanField, forgetAsked, noteDeclined, noteShown, noteSure, planAsking, readAsked, type AskPlan, type Visitor, type VisitorField } from '../lib/omote-visitor';
 import { readBroken } from '../lib/broken-line';
@@ -38,7 +38,7 @@ type Interrupt =
   | { kind: 'pointer'; place: PointerPlace }
   | { kind: 'told'; field: VisitorField }
   | { kind: 'wrong'; /** 続けて何回目か（1〜） */ level: number; first: boolean }
-  | { kind: 'hasty' | 'waiting' | 'skipped' | 'forgot' };
+  | { kind: 'hasty' | 'yours' | 'waiting' | 'skipped' | 'forgot' };
 
 interface TalkOptions {
   locale: Locale;
@@ -46,6 +46,8 @@ interface TalkOptions {
   stage: TalkStage;
   visits: number;
   absence?: Absence | null;
+  /** 悪夢が終わって、何もかも元どおりになったあとか */
+  reborn?: boolean;
   /** 本文から上へ戻ってきた回数と、そのときの記録（TalkContext を参照） */
   returned: number;
   seen?: readonly SeenPoint[];
@@ -87,7 +89,7 @@ function placeOf(event: PointerEvent, rabbit: Element | null): PointerPlace | nu
 
 /** うさぎとの会話。台本を進めながら、答え・急ぎすぎ・放置・マウスの動きにその場で反応する */
 export function useRabbitTalk(
-  { locale, stage, visits, absence, returned, seen = [], fresh = '', freshPoster = false, stale = 0, aside = null, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, held = false, onMeet }: TalkOptions,
+  { locale, stage, visits, absence, reborn = false, returned, seen = [], fresh = '', freshPoster = false, stale = 0, aside = null, mark = '', finished, tries = 0, solved, visitor, wear = 0, paused = false, held = false, onMeet }: TalkOptions,
   rabbitRef: React.RefObject<HTMLElement | null>,
 ) {
   const lines = TALK[locale];
@@ -103,10 +105,12 @@ export function useRabbitTalk(
   // 「別の人」と答えた人には、前の人の記録を持ち出さずに、初めて会ったときの話をする。
   const [stranger, setStranger] = useState(false);
   /** 開いたときに、本人だと分かっていたか。長く来なかった人には、もう一度だけ確かめる（同じ端末を、別の人が使っているかもしれない） */
-  const [sure] = useState(() => readAsked().sure && !(absence?.unit === 'days' && absence.count >= SURE_DAYS));
+  const [sure] = useState(() => reborn || readAsked().sure && !(absence?.unit === 'days' && absence.count >= SURE_DAYS));
   /** 一度でも話したことのある人が、読み込み直した回数 */
   const [reloaded] = useState(() => {
     const times = currentReloads();
+    // 読み込み直して悪夢が終わった人にも、「また見えなくなった」とは言わない。
+    if (reborn) return 0;
     return visits > 1 || visitor.name || readAnswer() || readAsked().shown.name ? times : 0;
   });
   /** 前に来たときのことから、今日話すもの */
@@ -115,7 +119,7 @@ export function useRabbitTalk(
   useEffect(() => { if (visits > 1) remember(() => ({ said: recalled.map(({ id }) => id) })); }, [recalled, visits]);
 
   const beats = coverTalk(locale, {
-    stage, hour, visits: stranger ? 1 : visits, absence, returned, seen, fresh, freshPoster, stale,
+    stage, hour, visits: stranger ? 1 : visits, reborn: reborn && !stranger, absence, returned, seen, fresh, freshPoster, stale,
     recalled: stranger ? [] : recalled.map(item => recall(locale, item, 'last')), aside: aside ? recall(locale, aside, 'now') : '',
     mark: stranger ? '' : mark, finished, tries, missed: at.missed, answer, visitor, asking: at.asking, sure, reloaded: stranger ? 0 : reloaded,
   });
@@ -134,6 +138,7 @@ export function useRabbitTalk(
       case 'told': return toldReply(locale, interrupt.field, visitor, at.asking[interrupt.field]);
       case 'pointer': return lines.pointer[interrupt.place];
       case 'wrong': return interrupt.first ? RABBIT[locale].firstWrong : RABBIT[locale].wrong[interrupt.level - 1];
+      case 'yours': return callByName(RABBIT[locale].yours, visitor.name);
       case 'forgot': return RABBIT[locale].forgot;
       case 'skipped': return finished && stage === 'home' ? NIGHTMARE[locale].skipped[Math.min(tries, NIGHTMARE[locale].skipped.length - 1)] : lines.skipped[stage];
       default: return lines[interrupt.kind];
@@ -314,6 +319,8 @@ export function useRabbitTalk(
       saveMissed();
       setAt(prev => ({ ...prev, index: beats.findIndex(({ loops }) => loops), interrupt: { kind: 'wrong', level, first: true }, round: 0, missed: true }));
     },
+    /** 訪問者が、自分の名前を入れた。呼び間違いには数えない */
+    refuse: () => interruptWith({ kind: 'yours' }),
     /** 異変のあと、何も覚えていないように話し出す */
     forget: () => interruptWith({ kind: 'forgot' }),
   };
