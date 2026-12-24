@@ -16,6 +16,7 @@ import { BackToTopButton } from './components/layout/BackToTopButton';
 import { PageStage } from './components/layout/PageStage';
 import { CursorLight } from './components/layout/CursorLight';
 import { OmoteEntrance } from './components/omote/OmoteEntrance';
+import { UniverseGate } from './components/cover/UniverseGate';
 import { CoverSection } from './components/home/CoverSection';
 import { AboutSection } from './components/home/AboutSection';
 import { WorksSection } from './components/home/WorksSection';
@@ -32,21 +33,16 @@ export default function App() {
   } = nav;
   const omote = useOmote(page.kind === 'main');
   const scroll = useSectionScroll(page.kind === 'main', showMain);
-  const worlds = useWorld(locale, { sealed: omote.sealed, showMain, land: () => scroll.landAt('about') });
-  /** 表紙の標志から入った、ゲームの世界。表版の間は開かない */
-  const world = !omote.sealed && isWorld(worlds.world) ? worlds.world : null;
+  // 作品や記事への直接リンクで来た人には、入口を通さずに、いつものサイトを開く。開発中は、アドレスに #open を付けても、中を確かめられる
+  const [direct] = useState(() => page.kind !== 'main' || (import.meta.env.DEV && location.hash.includes('open')));
+  const worlds = useWorld(locale, { sealed: omote.sealed, direct, showMain });
+  /** 入口の標志から入った、ゲームの世界。表版の間は開かない */
+  const world = !omote.sealed && isWorld(worlds.place) ? worlds.place : null;
   const { darkMode, handleToggleTheme } = useTheme(omote.sealed ? omote.lampOut : world ? WORLD_DARK[world] : undefined);
   const {
     smoothScrollY, vh, isHeaderVisible, activeNavSection, showBackToTop,
     handleLogoClick, scrollToSection, returnToTop,
   } = scroll;
-  /**
-   * 里版は、表紙の 1 画面だけで始まり、どこへも行けない。作品や記事への直接リンクで来た人には、はじめから開けておく。
-   * 流れている標志を押すと、その世界へ入る。原版の標志は、このいつものサイトへ、ほかは、そのゲームの世界のページへつながる
-   * （まだページのない標志は、押しても何も起きない）。開発中は、アドレスに #open を付けても、中を確かめられる。
-   */
-  const [direct] = useState(() => page.kind !== 'main' || (import.meta.env.DEV && location.hash.includes('open')));
-  const open = direct || worlds.world === 'sora';
 
   // 表版：うさぎの名前を呼ぶまでは、こちらだけを見せる
   if (omote.sealed) {
@@ -67,11 +63,13 @@ export default function App() {
     );
   }
 
-  if (!open) {
+  // 里版は、宇宙の入口の 1 画面だけで始まる。流れている標志を押すと、その世界へ入る。
+  // 原版の標志は、下の、いつものサイトの表紙へ、ほかは、そのゲームの世界のページへつながる（まだページのない標志は、押しても何も起きない）
+  if (!worlds.place) {
     return (
       <>
         <CursorLight />
-        <main><CoverSection locked smoothScrollY={smoothScrollY} vh={vh} locale={locale} onEnter={worlds.enter} /></main>
+        <UniverseGate locale={locale} onEnter={worlds.enter} />
       </>
     );
   }
@@ -91,10 +89,11 @@ export default function App() {
         onNavigate={scrollToSection}
         onLocaleChange={setLocale}
         onToggleTheme={handleToggleTheme}
+        onLeave={worlds.leave}
       />
 
       <PageStage nav={nav} scroll={scroll}>
-        <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} onEnter={worlds.enter} />
+        <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} onLeave={worlds.leave} />
         <AboutSection locale={locale} onOpenProfile={openProfilePage} />
         <WorksSection locale={locale} onOpenWorksList={openWorksListPage}
           onOpenIdeaBook={() => openIdeaBookPage('main')}

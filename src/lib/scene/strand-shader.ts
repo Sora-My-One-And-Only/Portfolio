@@ -1,10 +1,13 @@
+import { BANKS } from './strand-fog';
+import { SCAN } from './strand-scan';
+
 /** 1 つの章で進む距離と、陸が終わって黒い海になる所 */
 export const STRIDE = 95;
 const SHORE = 356;
 
 /**
  * DEATH STRANDING の景色：曇り空の下の、苔と岩の谷。章を進むほど谷を奥へ歩き、最後は、黒いタールの海に出る。
- * 走査（オドラデク）が地面を走ると、傾きに合わせて、歩ける所は青、危ない所は黄、登れない所は赤の印が残る。
+ * 走査（オドラデク。strand-scan.ts）が地面を走ると、傾きに合わせて、歩ける所は青、足もとの悪い所は黄、登れない所は赤の印が立つ。
  * relief は、まえもって作った起伏のむら（strand-terrain.ts）、ground は GPT が描いた岩肌（苔は、ここで生やす）
  */
 export const STRAND_SCENE = `#version 300 es
@@ -12,6 +15,7 @@ precision highp float;
 in vec2 uv; out vec4 color;
 uniform sampler2D ground, relief;
 uniform float clock, aspect, pixel, travel, pulse, tilt, veil, side, open, dusk;
+uniform vec4 banks[${BANKS}];
 const float SHORE = ${SHORE}.0;
 const float WATER = -1.25;
 
@@ -40,20 +44,24 @@ vec3 sky(vec3 rd) {
   return c;
 }
 
-/** 傾きに合わせた印：丸（歩ける）・横棒（足もとに注意）・ばつ（登れない） */
-vec4 mark(vec2 p, float dist) {
-  vec2 cell = floor(p / 1.5) , f = fract(p / 1.5) - 0.5;
-  vec2 c = (cell + 0.5) * 1.5;
-  float slope = length(vec2(height(c + vec2(0.7, 0), 0.0) - height(c - vec2(0.7, 0), 0.0), height(c + vec2(0, 0.7), 0.0) - height(c - vec2(0, 0.7), 0.0))) / 1.4;
-  float soft = 0.02 + dist * pixel * 1.1;
-  float ring = abs(length(f) - 0.17) - 0.035;
-  float dash = max(abs(f.y) - 0.045, abs(f.x) - 0.24);
-  float cross = max(min(abs(f.x - f.y), abs(f.x + f.y)) - 0.06, max(abs(f.x), abs(f.y)) - 0.23);
-  vec3 tint = vec3(0.30, 0.78, 1.0);
-  float shape = ring;
-  if (slope > 0.42) { tint = vec3(1.0, 0.78, 0.22); shape = dash; }
-  if (slope > 0.95) { tint = vec3(1.0, 0.24, 0.16); shape = cross; }
-  return vec4(tint, smoothstep(soft, -soft * 0.4, shape));
+${SCAN}
+
+/** 文章のうしろに集まる霧の濃さ。縁はむらに合わせて崩し、ゆっくり流す（まっすぐな縁だと、板に見える） */
+float bank(vec2 p) {
+  float drift = bump(p * 0.13 + clock * vec2(0.0035, 0.001), 1.0) * 0.6 + bump(p * 0.34 - clock * vec2(0.005, 0.0), 1.0) * 0.4 - 0.45;
+  float thick = 0.0;
+  for (int i = 0; i < ${BANKS}; i++) {
+    if (banks[i].z <= 0.0) break;
+    // 角を大きく丸める
+    float round_ = min(0.2, min(banks[i].z, banks[i].w));
+    vec2 d = abs(p - banks[i].xy) - banks[i].zw + round_;
+    float away = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - round_;
+    // 文章のすぐうしろは濃く、その外は、流れるむらに沿って、うすく長く引く
+    float near = smoothstep(0.17, -0.01, away + max(drift, 0.0) * 0.12);
+    float wisp = smoothstep(0.46, 0.04, away + drift * 0.75);
+    thick = max(thick, near + (1.0 - near) * wisp * 0.72);
+  }
+  return thick;
 }
 
 void main() {
@@ -84,6 +92,7 @@ void main() {
   bool wet = pool < (land ? t : 1e4);
   if (wet) t = pool;
 
+  vec3 facing = vec3(0.0, 1.0, 0.0);
   vec3 air = sky(rd);
   vec3 c = air;
   float sea = smoothstep(SHORE - 60.0, SHORE + 20.0, eye.z + rd.z * t);
@@ -110,6 +119,7 @@ void main() {
     float lod = clamp(log2(t * 0.03), 0.0, 4.0);
     float h = height(p.xz, lod);
     vec3 n = normalize(vec3(h - height(p.xz + vec2(e, 0), lod), e, h - height(p.xz + vec2(0, e), lod)));
+    facing = n;
     // くぼみほど暗い（まわりをならした高さとの差から）
     float hollow = clamp(0.62 + (h - height(p.xz, 4.6)) * 0.17, 0.34, 1.12);
     float grain = clamp(log2(t * pixel * 1024.0 / 5.0) - 0.4, 0.0, 9.0);
@@ -122,18 +132,8 @@ void main() {
     float day = 0.52 + 0.48 * n.y + 0.55 * max(0.0, dot(n, normalize(vec3(-0.55, 0.5, 0.35))));
     c = rock * day * hollow * 2.25;
     c *= mix(0.5, 1.0, smoothstep(WATER, WATER + 0.9, p.y));
-
-    float r = length(p.xz - eye.xz);
-    float front = 95.0 * pulse / (0.75 + pulse * 0.35);
-    float behind = smoothstep(front - 85.0, front, r) * step(r, front) * exp(-pulse * 0.42);
-    if (behind > 0.004) {
-      vec4 m = mark(p.xz, t);
-      float line = smoothstep(1.4, 0.4, abs(fract(h * 0.55) - 0.5) / max(fwidth(h * 0.55), 1e-4)) * 0.32 * smoothstep(120.0, 20.0, t);
-      c = mix(c, m.rgb * 1.25, m.a * behind * smoothstep(95.0, 30.0, t));
-      c = mix(c, vec3(0.62, 0.90, 1.0), line * behind);
-    }
-    c += vec3(0.35, 0.80, 1.0) * exp(-abs(r - front) * 0.55) * 1.1 * exp(-pulse * 0.5);
   }
+  if (land || wet) c = scan(c, eye + rd * t, facing, eye, rd, t);
   float reach = (land || wet) ? t : 1e4;
   float fog = 1.0 - exp(-pow(reach / mix(150.0, 260.0, sea), 1.6));
   // 海の果ては、空の下の端と同じ色にして、水平線を霧に溶かす
@@ -166,6 +166,7 @@ void main() {
   c = mix(c, c * mix(vec3(0.05, 0.075, 0.11), vec3(0.20, 0.27, 0.34), exp(-abs(rd.y) * 7.0)), dusk);
   // open の分だけ、右の半分の霧を晴らす（立体映像を映す所）
   c = mix(c, vec3(0.79, 0.83, 0.85), veil * (1.0 - open * smoothstep(0.34, 0.66, uv.x)));
+  c = mix(c, vec3(0.845, 0.88, 0.895), 0.94 * bank(vec2(uv.x * aspect, uv.y)));
   color = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 1.12)), 1.0);
 }`;
 

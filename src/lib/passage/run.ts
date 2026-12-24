@@ -1,13 +1,25 @@
 import { link, SCREEN_VERTEX, type Program } from '../finale/gl';
+import { soundFX } from '../sound';
 import type { Place } from '../worlds';
 import { CYBER } from './cyber';
 import { HOME } from './home';
+import { landing, seatOn } from './landing';
+import { OUTER } from './outer';
+import { PAIR } from './pair';
+import { PORTAL } from './portal';
 import { sky } from './sky';
 import { STRAND } from './strand';
 import type { Passage } from './types';
 
 /** 入る世界ごとの道のり。世界のページを足したら、ここにも、その世界らしい入り方を足す */
-const PASSAGES: Record<Place, Passage> = { sora: HOME, strand: STRAND, cyber: CYBER };
+const PASSAGES: Record<Place, Passage> = {
+  sora: HOME,
+  strand: STRAND,
+  cyber: CYBER,
+  portal: PORTAL,
+  outer: OUTER,
+  pair: PAIR,
+};
 
 /** 押した標志：いま動いている画布・動き終わった形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため） */
 export interface Emblem { live: HTMLCanvasElement; portrait: HTMLCanvasElement; hold: (still: boolean) => void }
@@ -31,6 +43,10 @@ const SETTLE = 0.28;
 const CLOSES = 1;
 /** 用意ができなくても、これだけ待ったら開く（秒） */
 const PATIENCE = 4;
+/** 入れ替えた直後は、新しいページの下ごしらえで画面がつかえる。着く動きの途中で止まらないよう、なめらかなコマが続くまで待つ（コマ数と、待つ上限の秒数） */
+const CALM = { frames: 8, length: 40, patience: 1.2 };
+/** 世界から戻るときは、着くときと同じ音を、これだけ小さく鳴らす */
+const LEAVES = 0.7;
 /** 待ちきれない人が押すと、この速さで進む */
 const HURRY = 5;
 
@@ -70,12 +86,28 @@ type Rig = ReturnType<typeof build>;
 let rig: Rig | null = null;
 let broken = false;
 
-/** 押してから組み立てると引っかかるので、表紙を見ている間に、先に組み立てておく */
+/** 1 つ組み立て終わるのを待って、次を頼むまで（ミリ秒） */
+const NEXT_MS = 80;
+
+/** 道のりを、上から 1 つずつ組み立てる。まとめて頼むと、同じころに組み立てている標志や、流れている宇宙が引っかかる */
+function assemble(made: Rig, places: Place[]) {
+  const [place, ...rest] = places;
+  if (!place || rig !== made) return;
+  const { program } = made.program(place);
+  const wait = () => {
+    if (rig !== made) return;
+    if (program.ready()) assemble(made, rest);
+    else window.setTimeout(wait, NEXT_MS);
+  };
+  window.setTimeout(wait, NEXT_MS);
+}
+
+/** 押してから組み立てると引っかかるので、表紙を見ている間に、先に組み立てておく。押された道のりは、順番を待たずに組み立てる */
 export function warm() {
   if (rig || broken) return rig;
   try {
     rig = build();
-    for (const place of Object.keys(PASSAGES) as Place[]) rig.program(place);
+    assemble(rig, Object.keys(PASSAGES) as Place[]);
     rig.canvas.addEventListener('webglcontextlost', () => { rig = null; }, { once: true });
   } catch (error) {
     broken = true;
@@ -87,7 +119,8 @@ export function warm() {
 const frame = () => new Promise<number>(done => requestAnimationFrame(done));
 
 /** 描けない端末と、動きを減らす設定の人には、暗くして、入れ替えて、明るくするだけにする */
-async function plain({ swap: change, ready }: Trip) {
+async function plain({ place, swap: change, ready }: Trip) {
+  soundFX.playPassage(place, 'arrive', LEAVES);
   let swapped = false;
   const swap = () => (swapped ||= change());
   const veil = Object.assign(document.createElement('div'), { className: 'world-passage world-passage-plain' });
@@ -104,6 +137,7 @@ async function plain({ swap: change, ready }: Trip) {
 
 /** 世界へ入る・世界から戻る。終わるまで待てる。画面は React の外に置く（途中で、うしろのページがまるごと入れ替わるため） */
 export async function travel(trip: Trip) {
+  soundFX.preparePassage(trip.place);
   const made = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : warm();
   if (!made) return plain(trip);
   const { canvas, gl } = made;
@@ -112,7 +146,12 @@ export async function travel(trip: Trip) {
   let shown = false;
   let swapped = false;
   let rate = 1;
-  const change = () => { swapped ||= swap(); };
+  const entering = new AbortController();
+  const lands = passage.touches !== undefined;
+  const change = () => {
+    if (lands && !swapped) landing.expect();
+    swapped ||= swap();
+  };
   const hurry = (event: Event) => {
     if (event instanceof KeyboardEvent && event.key !== 'Escape') return;
     rate = HURRY;
@@ -167,15 +206,18 @@ export async function travel(trip: Trip) {
     document.body.append(canvas);
     emblem?.hold(true);
     shown = true;
+    soundFX.playPassage(place, emblem ? 'enter' : 'arrive', emblem ? 1 : LEAVES, entering.signal);
     let time = emblem ? 0 : passage.inside;
     let closing = emblem ? 1 : 0;
     let since: number | null = null;
     let settled = -1;
     let waited = 0;
+    let calm = 0;
     let arrive = emblem ? 0 : 1;
 
     while (arrive < 1 || since === null) {
       const now = await frame();
+      calm = swapped && now - last < CALM.length ? calm + 1 : 0;
       const step = Math.min(STRIDE, Math.max(0, now - last) / 1000) * rate;
       last = now;
       time += step;
@@ -192,9 +234,16 @@ export async function travel(trip: Trip) {
           change();
           waited += Math.min(step, STRIDE);
         }
-        if (time >= (emblem ? passage.soonest : passage.inside + CLOSES + 0.4) && (waited > PATIENCE || (swapped && ready()))) since = time;
+        if (time >= (emblem ? passage.soonest : passage.inside + CLOSES + 0.4) && (waited > PATIENCE || (swapped && ready() && (calm >= CALM.frames || waited > CALM.patience)))) {
+          since = time;
+          if (emblem) {
+            entering.abort();
+            soundFX.playPassage(place, 'arrive');
+          }
+        }
       }
       if (since !== null) arrive = Math.min(1, (time - since) / passage.opens);
+      if (since !== null && lands && arrive >= passage.touches!) landing.touch();
       if (!swapped && emblem) {
         const share = Math.min(1, time / SETTLE);
         if (share !== settled) blend(settled = share);
@@ -217,8 +266,10 @@ export async function travel(trip: Trip) {
       gl.uniform1f(at('pixel'), 2 / size[1]);
       gl.uniform1f(at('time'), time);
       gl.uniform1f(at('arrive'), arrive);
-      passage.uniforms?.(at, gl, { time, arrive, since: since ?? (closing < 1 ? time : null) });
+      passage.uniforms?.(at, gl, { time, arrive, since: since ?? (closing < 1 ? time : null), leaving: closing < 1, seat: lands ? seatOn(canvas) : null });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // 標志から飛び立つときは、重ねて描き終えてから、ページの標志を隠す
+      if (lands && closing < 1) landing.expect();
       if (gl.isContextLost()) throw Error('passage lost');
     }
   } catch (error) {
@@ -227,6 +278,7 @@ export async function travel(trip: Trip) {
     else await plain(trip);
   } finally {
     sky.tap = null;
+    landing.touch();
     emblem?.hold(false);
     canvas.removeEventListener('pointerdown', hurry);
     removeEventListener('keydown', hurry);

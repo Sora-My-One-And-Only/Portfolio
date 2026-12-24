@@ -1,0 +1,27 @@
+{
+  "plants": {
+    "meadow": {"from": "own/meadow.glb", "merge": false, "quality": 95},
+    "frond": {"from": "own/frond.glb", "merge": false, "quality": 95},
+    "sprig": {"from": "own/sprig.glb", "merge": false, "quality": 95},
+    "bush": {"from": "own/bush.glb", "merge": false, "quality": 95},
+    "rosette": {"from": "own/rosette.glb", "merge": false, "quality": 95},
+    "wheat": {"from": "own/wheat.glb", "merge": false, "quality": 95},
+    "wheat_far": {"from": "own/wheat_far.glb", "merge": false, "quality": 95}
+  },
+  "portal": {
+    "crate": {"from": "own/crate.glb"},
+    "opener": {"from": "own/opener.glb"},
+    "radio": {"from": "own/radio.glb", "size": 512},
+    "manipulator": {"from": "own/manipulator.glb"},
+    "cake": {"from": "own/cake.glb"},
+    "ducts": {"from": "own/ducts.glb"}
+  },
+  "outer": {
+    "home": {"from": "own/home.glb", "size": 2048},
+    "terrace": {"from": "own/terrace.glb", "size": 2048},
+    "geode": {"from": "own/geode.glb", "size": 1024},
+    "reef": {"from": "own/reef.glb", "size": 1024},
+    "cabin": {"from": "own/cabin.glb", "size": 512},
+    "hearth": {"from": "own/hearth.glb", "size": 512}
+  }
+}

@@ -3,7 +3,6 @@ import { curtain } from '../../lib/curtain';
 import { sky } from '../../lib/passage/sky';
 import { createMultiverse, type Multiverse } from './multiverse/engine';
 import { SPACE, WORLDS } from './multiverse/worlds';
-import { useSeen } from './useSeen';
 
 /** 標志が動いていないとき（描けない端末など）に、自分で切り替える間隔 */
 const ALONE_MS = 2500;
@@ -16,12 +15,12 @@ const MELT = { '--edge': ['8%', '17%', '17%', '8%'], '--round': ['104%', '84%', 
 const MELT_MS = 1300;
 
 /**
- * 里版の表紙の背景：宇宙の中で、標志からいくつもの世界のかけらが生まれ、まわりを回りながら、外へ流れていく。
+ * 宇宙の入口の背景：宇宙の中で、標志からいくつもの世界のかけらが生まれ、まわりを回りながら、外へ流れていく。
  * 標志が切り替わると（StudioIdent の画布に付く data-edition が変わったとき）、そこからは、その世界のかけらが出てくる。
  * 世界の一覧は multiverse/worlds.ts、動きは pieces.ts、描き方は piece-shader.ts、うしろの宇宙は space.ts、標志の光と勢いを宇宙へ伝えるのは echo.ts、進め方は engine.ts。
  * 画面外・別タブでは止まり、「視差効果を減らす」設定では、止まった 1 枚だけ見せる。
  * 途中で描けなくなっても（端末が描く機能を取り上げたときなど）、作り直して動き続ける。止まった絵のままにしない。
- * 描けない間と、WebGL2 が使えない端末でだけ、宇宙の絵を見せる（以前の設計図の背景 CoverBackdrop は、ファイルだけ残し、画面には出さない）。
+ * 描けない間と、WebGL2 が使えない端末でだけ、宇宙の絵を見せる。
  */
 export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = ({ stage }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -29,11 +28,10 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
   /** 描けなくなったら、キャンバスごと作り直す（取り上げられたキャンバスには、二度と描けない） */
   const [life, setLife] = useState(0);
   const failures = useRef(0);
-  const seen = useSeen(stage);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!seen || !canvas || !stage.current) return;
+    if (!canvas || !stage.current) return;
     const root = document.documentElement;
     const look = { day: !root.classList.contains('dark'), calm: window.matchMedia('(prefers-reduced-motion: reduce)').matches };
 
@@ -149,7 +147,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
       canvas.removeEventListener('webglcontextlost', lost);
       engine.dispose();
     };
-  }, [life, stage, seen]);
+  }, [life, stage]);
 
   return (
     <>

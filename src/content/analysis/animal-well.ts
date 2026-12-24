@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const ANIMAL_WELL: GameAnalysis = {
   id: 'animal-well',
   title: {
-    zh: '33MB，还没挖到底',
-    ja: '33MB、まだ底が見えない',
-    en: '33MB and I Still Haven’t Hit Bottom',
+    zh: '只有 33MB 的游戏，通关以后才刚开始',
+    ja: 'たった33MBのゲームは、クリアしてからが本番',
+    en: 'A 33MB Game That Really Starts After the Credits',
   },
   game: {
     zh: '动物井',
@@ -18,6 +18,7 @@ export const ANIMAL_WELL: GameAnalysis = {
     en: 'Exploration & Secrets',
   },
   cover: 'analysis/hero-animalwell.webp',
+  credit: '© 2024 Shared Memory LLC',
   summary: {
     zh: '一个人做了七年，连引擎都是自己写的。没有武器，背包里全是泡泡棒、悠悠球这类玩具。看完制作人员名单，还有 64 颗彩蛋，和一幅要五十个人才能拼起来的壁画在等着。',
     ja: '一人で7年、エンジンまで自作。武器はなく、持ち物は泡の棒やヨーヨーのような玩具ばかりだ。スタッフロールのあとには、64個の卵と、大勢で力を合わせないと解けない壁画が残っている。',

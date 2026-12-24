@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const ELDEN_RING_DUNGEONS: GameAnalysis = {
   id: 'elden-ring-dungeons',
   title: {
-    zh: '我更喜欢不能骑马的《艾尔登法环》',
-    ja: '馬に乗れない『エルデンリング』のほうが好きだ',
-    en: 'I Like Elden Ring Better Without the Horse',
+    zh: '《艾尔登法环》最好逛的地方，偏偏不能骑马',
+    ja: '『エルデンリング』でいちばん歩きたい場所は、馬に乗れない',
+    en: 'The Best Places in Elden Ring Won’t Let You Ride',
   },
   game: {
     zh: '艾尔登法环 / 黄金树幽影',
@@ -18,6 +18,7 @@ export const ELDEN_RING_DUNGEONS: GameAnalysis = {
     en: 'Legacy Dungeon Design',
   },
   cover: 'analysis/hero-er.webp',
+  credit: '© Bandai Namco Entertainment Inc. / © 2022, 2024 FromSoftware, Inc.',
   summary: {
     zh: '史东薇尔城的屋顶可以走，王城里巨龙的尸体既是地标也是路，在幽影城抬头看一眼标本，就知道自己大概在几楼。比起野外，我更愿意在这三座城里绕。',
     ja: 'ストームヴィル城は屋根の上を歩ける。王都では、巨竜の亡骸が目印にも道にもなる。影の城では、吊るされた標本を見れば今いる階が分かる。フィールドよりも、この三つの城を歩き回るほうが楽しい。',

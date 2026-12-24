@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const GRANBLUE_RELINK: GameAnalysis = {
   id: 'granblue-relink',
   title: {
-    zh: 'Relink 一千七百小时后记',
-    ja: '『リリンク』1700時間のあとがき',
-    en: 'Notes After 1,700 Hours of Relink',
+    zh: '以为十几个小时就能放下，结果玩了一千七百小时',
+    ja: '十数時間でやめるつもりが、1700時間',
+    en: 'I Planned on a Dozen Hours and Played 1,700',
   },
   game: {
     zh: '碧蓝幻想：Relink',
@@ -18,6 +18,7 @@ export const GRANBLUE_RELINK: GameAnalysis = {
     en: 'Action Systems & IP Entry',
   },
   cover: 'analysis/hero-gbfr.webp',
+  credit: '© Cygames, Inc.',
   summary: {
     zh: '原作一次都没玩过，买来只是想试试动作。每换一个角色，要学的东西就全变了，一局又只要五到十分钟。等拿完白金，我还在继续打。',
     ja: '原作は遊んだことがなく、アクションを試すつもりで買った。キャラクターを替えるたびに覚えることが変わり、一戦は5分から10分。気づけばプラチナを取り、それでもまだ続けていた。',

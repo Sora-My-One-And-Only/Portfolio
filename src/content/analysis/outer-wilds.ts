@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const OUTER_WILDS: GameAnalysis = {
   id: 'outer-wilds',
   title: {
-    zh: '太阳爆炸前的 22 分钟',
-    ja: '太陽が爆発するまでの22分',
-    en: 'Twenty-Two Minutes Before the Sun Explodes',
+    zh: '太阳每 22 分钟炸一次，整个宇宙都不等你',
+    ja: '22分ごとに太陽が爆発する宇宙は、だれも待ってくれない',
+    en: 'The Sun Explodes Every 22 Minutes, and Nothing Waits for You',
   },
   game: {
     zh: '星际拓荒',
@@ -18,6 +18,7 @@ export const OUTER_WILDS: GameAnalysis = {
     en: 'Level Design & Low Guidance',
   },
   cover: 'analysis/hero-ow.webp',
+  credit: '© 2020 Mobius Digital, LLC. Published by Annapurna Interactive.',
   summary: {
     zh: '没有任务清单，装备也不会升级，能带进下一次循环的只有你已经知道的事。与此同时，沙子在流，地面在塌，十分钟前能去的地方，现在可能已经进不去了。',
     ja: '任務の一覧も装備の強化もない。次のループへ持っていけるのは、自分が知ったことだけ。そのあいだも砂は流れ、地面は崩れ、行ける場所が変わっていく。',

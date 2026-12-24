@@ -5,6 +5,8 @@ html[data-world] { transition: none; }
 
 .world {
   position: relative;
+  /* 傾けた部品や流れる帯が、画面の横へはみ出しても、横には動かないようにする */
+  overflow-x: clip;
   min-height: 100vh;
   color: var(--c-ink);
 }
@@ -66,14 +68,35 @@ html[data-world] { transition: none; }
   cursor: pointer;
 }
 
-.world-colophon { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 13px; }
+/* 並べずに文章として流し、真ん中に寄せる。左寄せの世界は、その世界の CSS で戻す */
+.world-colophon { max-width: min(92vw, 760px); font-size: 13px; line-height: 1.6; text-align: center; }
+.world-colophon > * { display: inline-block; }
+.world-colophon > * + * { margin-left: 28px; }
+/* 非公式だという断り書き。名前とリンクの下に、行を分けて出す */
+.world-colophon > .world-notice { display: block; margin: 4px 0 0; text-wrap: balance; }
 .world-colophon :is(a, button) { cursor: pointer; text-underline-offset: 5px; }
 .world-colophon :is(a, button):hover { text-decoration: underline; }
 
-/* 表紙の標志の上の、見えない押す所。標志に光をにじませない */
+/* 入口の標志の上の、見えない押す所。標志に光をにじませない */
 .cover-enter[data-cursor-target], .cover-enter[data-cursor-leave] { animation: none; }
 .cover-enter:focus-visible { outline: 1px solid var(--cover-ink); outline-offset: 8px; }
 
 /* ---- 世界への入口（描くのは lib/passage/run.ts。React の外の body に置く） ---- */
 .world-passage { position: fixed; inset: 0; z-index: 500; display: block; width: 100%; height: 100%; }
 .world-passage-plain { background: #05060d; }
+
+/* ---- 世界のページのヘッダー（WorldHeader）の土台。形は世界ごとの CSS が決める ---- */
+.wh { position: fixed; z-index: 60; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.wh button { cursor: pointer; }
+.wh-home { display: grid; place-items: center; flex: none; }
+.wh > nav { display: flex; }
+.wh > nav button { display: flex; align-items: center; gap: 8px; }
+.wh > nav i { font-style: normal; }
+@media (max-width: 1023px) {
+  /* 狭い画面では、章の一覧を、指の届く下の端へ移す */
+  .wh > nav { position: fixed; inset: auto 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .wh > nav button { flex: 1; min-width: 0; justify-content: center; }
+}
+
+.world-more { display: flex; flex-wrap: wrap; gap: 12px; }
+.world-more button { display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; }

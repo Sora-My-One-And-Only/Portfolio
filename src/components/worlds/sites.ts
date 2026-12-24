@@ -14,4 +14,7 @@ export interface WorldSiteProps {
 export const WORLD_SITES: Record<WorldId, () => Promise<{ default: ComponentType<WorldSiteProps> }>> = {
   strand: () => import('./strand/StrandSite'),
   cyber: () => import('./cyber/CyberSite'),
+  portal: () => import('./portal/PortalSite'),
+  outer: () => import('./outer/OuterSite'),
+  pair: () => import('./pair/PairSite'),
 };

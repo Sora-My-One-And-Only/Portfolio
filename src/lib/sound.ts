@@ -5,6 +5,9 @@ import { TRACKS, type MusicTrack } from '../content/music';
 import { DEFAULT_VOLUME, setMasterVolume } from './audio/master';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
+import { WorldMusic } from './audio/world-music';
+import { WorldSounds } from './audio/world-sounds';
+import type { Place, WorldId } from './worlds';
 
 const keys = {
   bgmEnabled: 'kurogane_bgm_enabled',
@@ -41,6 +44,8 @@ export interface SoundEngineSnapshot {
   /** 表版の音ぜんたいの音量（0〜1）。里版の曲の音量とは別 */
   omoteVolume: number;
   hushed: boolean;
+  /** いまいるゲームの世界。その間は、選んだ曲の代わりに、世界の曲を流す */
+  world: WorldId | null;
 }
 
 function loadSettings(): SoundEngineSnapshot {
@@ -58,8 +63,12 @@ function loadSettings(): SoundEngineSnapshot {
     volume: level('volume', 0.27),
     omoteVolume: level('omoteVolume', DEFAULT_VOLUME),
     hushed: false,
+    world: null,
   };
 }
+
+/** 世界の曲を、いつもの曲と同じくらいの大きさに聞こえるようにする */
+const WORLD_GAIN = 1.6;
 
 type SoundListener = (snapshot: SoundEngineSnapshot) => void;
 
@@ -70,17 +79,22 @@ class SoundEngine {
     () => this.state.sfxEnabled && (this.state.bgmEnabled || !this.state.hushed),
     () => this.state.hushed,
   );
+  private readonly worlds = new WorldSounds(() => this.state.sfxEnabled && !this.state.hushed, () => this.state.bgmPlaying);
+  private readonly worldMusic = new WorldMusic(() => this.worlds.context(), () => (this.state.bgmEnabled && !this.state.hushed ? this.state.volume ** 2 * WORLD_GAIN : 0), playing => this.setPlaying(playing));
   private readonly listeners = new Set<SoundListener>();
   private readonly music?: MusicPlayer;
 
   constructor() {
     setMasterVolume(this.state.omoteVolume);
     if (typeof window !== 'undefined') {
-      this.music = new MusicPlayer(this.state, () => this.stepTrack(1), playing => {
-        this.state.bgmPlaying = playing;
-        this.notify();
-      });
+      this.music = new MusicPlayer(this.state, () => this.stepTrack(1), playing => { if (!this.state.world) this.setPlaying(playing); });
     }
+  }
+
+  private setPlaying(playing: boolean) {
+    this.state.bgmPlaying = playing;
+    this.worlds.refresh();
+    this.notify();
   }
 
   getSnapshot(): SoundEngineSnapshot {
@@ -101,6 +115,7 @@ class SoundEngine {
   private updateMusic(key: 'track' | 'bgmEnabled' | 'volume' | 'repeatOne') {
     save(key, key === 'track' ? this.state.track.id : this.state[key]);
     this.music?.sync();
+    this.worldMusic.sync();
     this.notify();
   }
 
@@ -114,6 +129,8 @@ class SoundEngine {
     if (this.state.hushed === hushed) return;
     this.state.hushed = hushed;
     this.music?.sync();
+    this.worldMusic.sync();
+    this.worlds.refresh();
     this.notify();
   }
 
@@ -121,6 +138,7 @@ class SoundEngine {
     this.state.sfxEnabled = enabled;
     save('sfxEnabled', enabled);
     if (!enabled) this.effects.mute();
+    this.worlds.refresh();
     this.notify();
   }
 
@@ -154,9 +172,27 @@ class SoundEngine {
     this.notify();
   }
 
-  playBlip(pitchHint?: number) { this.effects.playBlip(pitchHint); }
-  playSelect() { this.effects.playSelect(); }
-  playPageTurn() { this.effects.playPageTurn(); }
+  // ゲームの世界のページにいる間は、紙の音の代わりに、その世界の音を鳴らす。共通のページの部品は、どちらかを気にせず同じ名前で呼べる。
+  playBlip(pitchHint?: number) { if (!this.worlds.play('hover')) this.effects.playBlip(pitchHint); }
+  playSelect() { if (!this.worlds.play('select')) this.effects.playSelect(); }
+  playPageTurn(way: 'open' | 'back' | 'turn' = 'open') { if (!this.worlds.play(way)) this.effects.playPageTurn(); }
+  /** 作品や項目を、その場で切り替えた */
+  playTurn() { if (!this.worlds.play('turn')) this.effects.playSelect(); }
+  /** アドレスを写せた */
+  playDone() { if (!this.worlds.play('done')) this.effects.playSelect(); }
+  /** その世界だけの音。いつものサイトでは鳴らない */
+  playWorld(cue: 'special' | 'chapter' | 'ending') { this.worlds.play(cue); }
+  setWorld(world: WorldId | null) {
+    this.state.world = world;
+    this.state.bgmPlaying = false;
+    this.worlds.setWorld(world);
+    this.music?.sync();
+    this.worldMusic.setWorld(world);
+    this.notify();
+  }
+  /** 標志から世界へ入る・世界から戻るときの音 */
+  playPassage(place: Place, cue: 'enter' | 'arrive', level?: number, signal?: AbortSignal) { this.worlds.pass(place, cue, level, signal); }
+  preparePassage(place: Place) { this.worlds.prepare(place); }
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
   playPencil(ms: number, force: number, pan: number) { this.effects.playPencil(ms, force, pan); }

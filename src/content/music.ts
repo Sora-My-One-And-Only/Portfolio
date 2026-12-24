@@ -1,3 +1,4 @@
+import type { WorldId } from '../lib/worlds';
 import type { Locale } from './interface-copy';
 
 export interface MusicTrack {
@@ -13,3 +14,12 @@ export const TRACKS: readonly MusicTrack[] = [
   { id: 'glass-tide', title: { ja: '硝子の潮騒', zh: '琉璃潮汐', en: 'Glass Tide' }, gain: 1 },
   { id: 'jrpg-sanctuary-bgm', title: { ja: '聖域', zh: '静谧圣所', en: 'Sanctuary' }, gain: 0.75 },
 ];
+
+/** ゲームの世界のページで流す曲の名前。曲は世界ごとに決まっていて、選べない（public/audio/worlds/<世界>/bgm.mp3） */
+export const WORLD_TRACKS: Record<WorldId, Record<Locale, string>> = {
+  strand: { ja: '荒野の足あと', zh: '荒原足迹', en: 'Footprints' },
+  cyber: { ja: '夜の回線', zh: '深夜线路', en: 'Night Circuit' },
+  portal: { ja: '試験室', zh: '测试室', en: 'Test Chamber' },
+  outer: { ja: '焚き火のそばで', zh: '篝火旁', en: 'By the Campfire' },
+  pair: { ja: 'ふたりの言い分', zh: '各说各的', en: 'Two Sides' },
+};

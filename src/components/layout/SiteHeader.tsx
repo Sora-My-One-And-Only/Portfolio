@@ -10,6 +10,7 @@ import { soundFX } from '../../lib/sound';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import { animateScrollTo } from '../../lib/smooth-scroll';
 import { StudioMark } from '../common/StudioMark';
+import { GateButton } from './GateButton';
 import { IconNav } from './IconNav';
 import { LocaleSwitch } from './LocaleSwitch';
 import { SettingsMenu } from './SettingsMenu';
@@ -28,6 +29,8 @@ export interface SiteHeaderProps {
   onNavigate: (sectionId: Section) => void;
   onLocaleChange: (locale: Locale) => void;
   onToggleTheme?: () => void;
+  /** 宇宙の入口へ戻る。渡すと、ボタンを出す */
+  onLeave?: () => void;
   /** ロゴの横の名前（表版では伏せ字にする） */
   brand?: string;
   /** 章へのリンクの文字を包む（表版で、故障して別の名前に変わる） */
@@ -48,6 +51,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
   onNavigate,
   onLocaleChange,
   onToggleTheme = () => {},
+  onLeave,
   brand = 'Sora',
   renderNavLabel,
   tools,
@@ -204,7 +208,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
           </nav>
 
           {/* 右側：言語・昼夜の切り替えと「設定」（サウンドと配色テーマ） */}
-          <div className="justify-self-end flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="justify-self-end flex items-center gap-1.5 sm:gap-2.5 lg:gap-1.5 xl:gap-2.5 shrink-0">
             <LocaleSwitch locale={locale} onChange={onLocaleChange} />
 
             {tools ?? <>
@@ -234,6 +238,8 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
               darkMode={darkMode}
               onToggleTheme={onToggleTheme}
             />
+            {/* 狭い画面では入りきらない。ロゴから表紙へ戻れば、そこにもある */}
+            {onLeave && <span className="max-md:hidden"><GateButton locale={locale} onClick={onLeave} /></span>}
             </>}
           </div>
         </div>

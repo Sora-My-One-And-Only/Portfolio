@@ -1,3 +1,7 @@
+import { picture } from '../finale/gl';
+import { MARK } from '../mark-shape';
+import { paintMark, sheetOf } from '../rabbit-fx/paint';
+import { STRAIGHT } from '../rabbit-gaze';
 import { smooth, HEAD, PLACE } from './shared';
 import type { Passage } from './types';
 
@@ -9,6 +13,12 @@ const walk = (time: number) => {
   const s = Math.max(0, time - STARTS);
   return (1.75 * s * s) / (s + 0.8);
 };
+/** 飛んでいるうさぎが、ページの標志に重なる所（arrive） */
+const TOUCHES = 0.82;
+/** うさぎの形を写しておく画布の大きさ */
+const TOY = 1024;
+/** 入口の標志の色 */
+const WHITE = [0.957, 0.969, 0.984];
 /** 着き始めたときに、まだ前に残しておく紙の枚数 */
 const LEFT = 6;
 
@@ -17,6 +27,14 @@ uniform float cam, last;
 uniform vec3 paper, accent;
 /** うさぎ：目からの遠さ・傾き・横と縦のずれ */
 uniform vec4 hare;
+/** うさぎの形（lib/mark-shape.ts。枠はなし） */
+uniform sampler2D toy;
+/** 降りる所：ページの標志の六角形の真ん中・大きさ・そこへ寄った割合 */
+uniform vec4 seat;
+/** ページの標志の色と、染みた割合 */
+uniform vec4 ink;
+/** 六角形の枠を引いた割合と、うさぎの濃さ */
+uniform vec2 drawn;
 
 const float GAP = ${GAP.toFixed(2)};
 /** 標志の画布の中での、六角形の真ん中と大きさ（lib/ident の 120 の升目に合わせる） */
@@ -140,33 +158,60 @@ vec4 front(vec2 q, float z) {
   return result;
 }
 
-vec4 rabbit(vec2 d, float hollow) {
-  vec2 q = d * hare.x + bend(1.0 + cam) - bend(cam + hare.x) - hare.zw;
-  q = turn(hare.y) * q;
-  float s = hex(q * SQUARE, ring()) / (ring() * 0.8660254);
+/** うさぎまでの遠さ。降りるときは、ページの標志と同じ大きさに見える遠さへ寄る */
+float reach() { return mix(hare.x, ring() / max(seat.z, 0.01), seat.w); }
+
+/** 形の升目は 120、六角形の真ん中から頂点までは 53。細かさを自分で決めて読む（任せると、シェーダーの組み立てに何秒もかかる） */
+float plush(vec2 q, float detail) {
+  vec2 at = clamp(q / (ring() * 2.26415) * vec2(1.0, -1.0) + 0.5, 0.0, 1.0);
+  return textureLod(toy, at, detail).a;
+}
+
+/**
+ * 飛んでいるうさぎ。着くと、そのままページの標志になる：まっすぐ向き直り、標志の場所へ寄り、
+ * 影が縮んで紙に触れ、標志の色が染みて、まわりに六角形の枠が引かれる。
+ */
+vec4 rabbit(vec2 p, vec2 middle) {
+  float far = reach();
+  vec2 free = middle + (bend(cam + hare.x) - bend(1.0 + cam) + hare.zw) / hare.x;
+  vec2 q = turn(hare.y) * ((p - mix(free, seat.xy, seat.w)) * far);
+  float edge = hex(q * SQUARE, ring());
+  float s = edge / (ring() * 0.8660254);
   if (s > 0.5) return vec4(0.0);
-  vec4 body = s > -0.05 ? vec4(0.0) : emblem(q + heart()) * smoothstep(-0.05, -0.058, s);
+  // 飛び出すまでは、押した標志をそのまま写す
+  vec4 printed = s > -0.05 ? vec4(0.0) : emblem(q + heart()) * smoothstep(-0.05, -0.058, s);
+  // 色は、足もとから上へ染み上がる（真ん中から広げると、顔に穴があいたように見える）
+  float soaked = smoothstep(0.0, 0.16, ink.a * 1.45 - 0.12 - (q.y / ring() + 0.66) / 1.3 - 0.18 * (fbm(q / ring() * 4.0) - 0.5));
+  vec3 dyed = mix(vec3(0.957, 0.969, 0.984), ink.rgb, soaked);
+  float detail = log2(max(1.0, ${TOY.toFixed(1)} * pixel * far / (ring() * 2.26415)));
+  vec4 body = mix(printed, vec4(dyed, 1.0) * plush(q, detail), ease(0.3, 0.9, time));
+  float line = 1.0 - smoothstep(-0.7, 0.7, (abs(edge) - ring() * 0.0302) / (pixel * far));
+  line *= smoothstep(0.0, 0.03, drawn.x * 1.04 - abs(atan(q.x, -q.y)) / 3.14159265);
+  body = max(body, vec4(ink.rgb, 1.0) * line);
   // 明るい紙の上でも白いうさぎが見分けられるよう、まわりに藍の影を添える
   float halo = 0.0;
   for (float i = 0.0; i < 10.0; i++) {
-    vec2 o = q + vec2(cos(i * 2.4), sin(i * 2.4)) * ring() * (0.05 + 0.022 * i) + vec2(-0.02, 0.05) * ring();
-    if (hex(o * SQUARE, ring()) < -0.05 * ring() * 0.8660254) halo += emblem(o + heart()).a;
+    vec2 o = q + (vec2(cos(i * 2.4), sin(i * 2.4)) * (0.05 + 0.022 * i) + vec2(-0.02, 0.05)) * ring() * (1.0 - 0.75 * seat.w);
+    halo += plush(o, detail + 1.0);
   }
   halo *= 0.1 * smoothstep(1.0, 0.86, hare.x) * 0.55 + 0.1 * smoothstep(1.1, 1.7, hare.x) * 0.8;
-  return (body + vec4(vec3(0.1, 0.07, 0.26) * halo, halo) * (1.0 - body.a)) * hollow;
+  halo *= 1.0 - smoothstep(0.75, 1.0, seat.w);
+  return (body + vec4(vec3(0.1, 0.07, 0.26) * halo, halo) * (1.0 - body.a)) * drawn.y;
 }
 
 void main() {
   ${PLACE}
-  vec2 middle = mix(heart(), vec2(0.0), smoothstep(0.0, 1.1, cam));
+  // トンネルの突き当たりは、ページの標志の所にある
+  vec2 middle = mix(mix(heart(), vec2(0.0), smoothstep(0.0, 1.1, cam)), seat.xy, seat.z > 0.0 ? ease(0.0, 0.7, arrive) : 0.0);
   vec2 d = p - middle;
   vec2 here = bend(1.0 + cam);
   vec4 sum = vec4(0.0);
-  float hollow = 1.0 - ease(0.05, 0.4, arrive);
+  float far = reach();
+  vec4 toyed = rabbit(p, middle);
   bool hopped = false;
 
   float z = 1.0 - cam;
-  if (hare.x <= z + 0.001) { sum = rabbit(d, hollow); hopped = true; }
+  if (far <= z + 0.001) { sum = toyed; hopped = true; }
   if (z > 0.03) sum += front(d * z, z) * (1.0 - sum.a);
 
   float first = max(1.0, ceil((cam - 0.96) / GAP));
@@ -174,7 +219,7 @@ void main() {
     float k = first + float(i);
     if (k > last || sum.a > 0.996) break;
     z = 1.0 + k * GAP - cam;
-    if (!hopped && hare.x < z) { sum += rabbit(d, hollow) * (1.0 - sum.a); hopped = true; }
+    if (!hopped && far < z) { sum += toyed * (1.0 - sum.a); hopped = true; }
     vec2 at = d * z + here;
     vec2 q = at - bend(1.0 + k * GAP);
     vec2 cut = opening(q, k);
@@ -188,7 +233,7 @@ void main() {
     float shadow = smoothstep(-0.13, 0.14, near) * smoothstep(0.0, 0.45, z - GAP) * 0.85;
     sum += vec4(sheet(q, k, s, cut.y, shadow, z), 1.0) * solid * (1.0 - sum.a);
   }
-  if (!hopped) sum += rabbit(d, hollow) * (1.0 - sum.a);
+  if (!hopped) sum += toyed * (1.0 - sum.a);
   // 突き当たりは、ページの紙と同じ色。着くと、そのままページになる
   vec3 end = paper * (1.0 + 0.02 * exp(-dot(d, d) * 3.0));
   sum += vec4(end, 1.0) * (1.0 - ease(0.0, 0.45, arrive)) * (1.0 - sum.a);
@@ -204,25 +249,46 @@ function themed(name: string) {
 
 /**
  * 原版：標志の六角形が切り開かれ、中のうさぎが、紙の穴へ飛びこむ。
- * あとを追って、切り紙の重なったトンネルを進むと、紙の色がだんだん明るくなり、画集のような、いつものサイトの紙に着く。
+ * あとを追って、切り紙の重なったトンネルを進むと、紙の色がだんだん明るくなり、画集のような、いつものサイトの表紙に着く。
+ * 飛んでいたうさぎは、途中で消えずに、表紙の標志の所へ降りて、そのまま標志になる。戻るときは、標志から飛び立って、入口の標志に降りる。
  */
 export const HOME: Passage = {
   fragment: FRAGMENT,
   inside: 2.15,
   soonest: 2.8,
-  opens: 1.25,
-  uniforms(put, gl, { time, arrive, since }) {
+  opens: 1.7,
+  touches: TOUCHES,
+  load(gl) {
+    const pen = sheetOf(TOY, TOY);
+    pen.scale(TOY / MARK, TOY / MARK);
+    paintMark(pen, '#fff', [STRAIGHT, STRAIGHT], false, false);
+    return { toy: picture(gl, pen.canvas, true) };
+  },
+  uniforms(put, gl, { time, arrive, since, leaving, seat }) {
     const start = since ?? time;
     const last = Math.floor((walk(start) - 1) / GAP) + LEFT;
     const cam = since === null ? walk(time) : walk(since) + (1.1 + last * GAP - walk(since)) * (0.55 * arrive + 0.45 * arrive ** 2.4);
     gl.uniform1f(put('cam'), cam);
     gl.uniform1f(put('last'), since === null ? 1e4 : last);
-    gl.uniform3fv(put('paper'), themed('--c-bg'));
+    // 着く先は、いつものサイトの表紙。その地の色へ出る
+    gl.uniform3fv(put('paper'), themed('--cover-bg'));
     gl.uniform3fv(put('accent'), themed('--c-accent'));
     // しゃがんで、跳ねて、穴へ落ちる。そのあとは、少し先を、ゆっくり回りながら落ち続ける
     const hop = Math.sin(Math.PI * smooth(0.16, 1.24, time));
     const dive = smooth(0.84, 1.8, time);
     const far = 1 - 0.2 * hop + 1.25 * dive + 0.7 * smooth(1.6, 4, time);
-    gl.uniform4f(put('hare'), far, 5.4 * smooth(0.75, 3.4, time) + 0.25 * Math.max(0, time - 3.4), 0.05 * Math.sin(time * 2.1) * dive, 0.17 * hop - 0.03 * smooth(0, 0.14, time) * (1 - smooth(0.14, 0.32, time)));
+    // 着くまでに、いちばん近い向きで、まっすぐに直る
+    const spin = 5.4 * smooth(0.75, 3.4, time) + 0.25 * Math.max(0, time - 3.4);
+    const upright = Math.round(spin / (Math.PI * 2)) * Math.PI * 2;
+    const near = since === null || !seat ? 0 : Math.min(1, arrive / TOUCHES);
+    const settle = smooth(0, 0.86, near);
+    // 紙に触れる手前で、少しだけ目に近づいてから、押しつけるように降りる
+    const press = 1 - 0.07 * Math.sin(Math.PI * smooth(0.6, 1, near));
+    gl.uniform4f(put('seat'), seat?.x ?? 0, seat?.y ?? 0, (seat?.ring ?? 0) / press, settle);
+    gl.uniform4f(put('ink'), ...(seat?.gate === false ? themed('--cover-ink') : WHITE) as [number, number, number], smooth(0.34, 0.9, near));
+    // 触れたあと、ページの標志が出そろってから、描いたほうを消す。標志が見えていないページへは、トンネルの中で消える
+    const fade = !seat ? 1 - smooth(0.05, 0.4, arrive) : leaving ? 1 : 1 - smooth(TOUCHES + 0.1, 1, arrive);
+    gl.uniform2f(put('drawn'), smooth(0.66, 0.98, near), fade);
+    gl.uniform4f(put('hare'), far, spin + (upright - spin) * settle, 0.05 * Math.sin(time * 2.1) * dive, 0.17 * hop - 0.03 * smooth(0, 0.14, time) * (1 - smooth(0.14, 0.32, time)));
   },
 };

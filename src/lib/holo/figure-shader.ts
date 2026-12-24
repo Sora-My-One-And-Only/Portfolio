@@ -23,7 +23,8 @@ void main() {
   // 組み替わる間だけ、線ごとに横へほどける
   float drift = rand(float(at.y)) - 0.5;
   p.x += drift * loose * 0.7;
-  float light = mix(a.w, b.w, e) * (1.0 - loose * 0.35);
+  // 途中は、線が狭い所へ集まるので、暗めにする
+  float light = mix(a.w, b.w, e) * (1.0 - loose * 0.62);
   // 下から上へ、読み取りの帯がゆっくり通る
   float band = (v - 1.15 + fract(clock * 0.11) * 1.3) * 15.0;
   light *= 0.9 + 0.7 * exp(-band * band);
@@ -91,5 +92,7 @@ void main() {
   float shade = 0.62 * (1.0 - exp(-max(halo.r, max(halo.g, halo.b)) * 3.2));
   vec2 edge = smoothstep(vec2(0.0), vec2(0.16), uv) * smoothstep(vec2(1.0), vec2(0.84), uv);
   shade *= edge.x * edge.y;
-  color = vec4(pow(c / (1.0 + most * 0.3), vec3(1.0 / 1.7)) * edge.x, shade);
+  // 明るい所が重なっても、色を残したまま頭を抑える（そのまま足すと、真っ白に飛ぶ）
+  float held = most < 1.0 ? most / (1.0 + most * 0.3) : 0.77 + 0.2 * (1.0 - exp((1.0 - most) * 0.9));
+  color = vec4(pow(c * held / max(most, 1e-4), vec3(1.0 / 1.7)) * edge.x, shade);
 }`;

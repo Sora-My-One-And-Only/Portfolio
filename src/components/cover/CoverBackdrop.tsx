@@ -6,6 +6,9 @@ import { legacy } from './scene-legacy';
 import { metroArea } from './scene-metro-area';
 import { metroWorld } from './scene-metro-world';
 
+/** 描く画素数の上限（2560×1440 ほど）。4K の画面で画素をそのまま描くと、絵を送るだけで 1 秒に数コマまで落ちることがある */
+const PIXELS = 3_700_000;
+
 /**
  * 表紙の背景（すべてコードで描くオリジナルのアニメーション）。5 枚のレベルデザインの設計図を順に見せる。
  *
@@ -72,9 +75,15 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
       drawPaper();
       return true;
     };
+    /** いまの方眼紙を描いたときの、大きさと色 */
+    let drawnFor = '';
 
     /* ---------- 方眼紙・定規 ---------- */
     const drawPaper = () => {
+      // 画面いっぱいの紙を作り直すのは重いので、大きさか色が変わったときだけにする
+      const wanted = [width, height, dpr, pal.bg, pal.ink, pal.alpha].join('|');
+      if (wanted === drawnFor) return;
+      drawnFor = wanted;
       paper.width = Math.round(width * dpr);
       paper.height = Math.round(height * dpr);
       const p = paper.getContext('2d');
@@ -126,10 +135,10 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
     let frozenAt: number | null = null;
 
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(PIXELS / (width * height)));
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

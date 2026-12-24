@@ -28,7 +28,7 @@ export const CyberWorks: FC<{
               key={project.id}
               type="button"
               aria-pressed={project === active}
-              onClick={() => { soundFX.playSelect(); setActive(project); }}
+              onClick={() => { soundFX.playTurn(); setActive(project); }}
             >
               <strong>{project.title[locale]}</strong>
               <small>{project.roleTag[locale]}</small>

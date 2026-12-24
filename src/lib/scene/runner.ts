@@ -12,6 +12,10 @@ export interface Moment {
   pixel: number;
   /** 最後に合図（走査）を出してからの秒数 */
   pulse: number;
+  /** 作品や記事の専用ページを開いているか。0（トップページ）から 1 へ、なめらかに変わる */
+  aside: number;
+  /** マウスの場所。画面の真ん中が 0、右と上が 1。まだ動かしていない間と、指で触る端末では (0, 0) のまま */
+  pointer: [number, number];
 }
 
 export interface SceneSpec {
@@ -22,6 +26,8 @@ export interface SceneSpec {
   /** 使う絵。読めるまでは描き始めない */
   load: (gl: WebGL2RenderingContext) => Promise<Record<string, WebGLTexture>>;
   uniforms: (put: Uniforms, gl: WebGL2RenderingContext, now: Moment) => void;
+  /** 合図を出してから、次を出せるまで（秒）。書かなければ、いつでも出せる */
+  rest?: number;
 }
 
 /** from から to までを、なめらかに 0 から 1 へ */
@@ -41,9 +47,10 @@ const REST_MS = 30;
 
 /** 景色が変わる章。お礼の章は、ヘッダーの一覧には出さないので、ここで足す */
 const STOPS = [...SECTIONS, 'ending'];
+export const SEAMS: readonly string[] = STOPS;
 
 /** 章の並びから、いまの場所を数字にする。章の長さがばらばらでも、同じ章では同じ景色になる */
-function whereAmI() {
+export function whereAmI() {
   const probe = innerHeight * 0.55;
   // 表紙の頭は、はじめから目印の所にあることにする（開いた瞬間を 0 にするため）
   let from = probe - scrollY;
@@ -56,15 +63,24 @@ function whereAmI() {
   return STOPS.length;
 }
 
-export interface Runner { pulse: () => void; stop: () => void }
+export interface Runner {
+  /** 合図（走査）を出す。前の合図が済むまでは、何もせずに false を返す */
+  pulse: () => boolean;
+  stop: () => void;
+}
+
+/** Three.js で組んだ世界（lib/stage/stage.ts の staged）。描き方を自分で持っている */
+export interface Staged {
+  run: (canvas: HTMLCanvasElement, still: () => number | null, onFail: (error: unknown) => void, onReady: () => void) => Runner;
+}
 
 /** 画面のうしろに、ずっと動く景色を描く。別のタブを見ている間は止まる。描けない端末では onFail を呼ぶ */
-export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () => number | null, onFail: (error: unknown) => void, onReady: () => void): Runner {
+export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () => number | null, onFail: (error: unknown) => void, onReady: () => void, onPulse: () => void = () => {}): Runner {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!context) {
     queueMicrotask(() => onFail(Error('webgl2')));
-    return { pulse() {}, stop() {} };
+    return { pulse: () => false, stop() {} };
   }
   const gl = context;
   const scene = link(gl, SCREEN_VERTEX, spec.scene);
@@ -81,12 +97,20 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
   let drawnAt = 0;
   let clock = 0;
   let pulsedAt = 0;
+  /** この時刻までは、次の合図を出さない。描き始めの合図も、1 回に数える */
+  let restsUntil = Infinity;
   let chapter = -1;
   let scrolled = -1;
   let goal = 0;
+  let aside = -1;
   let slow = 0;
   let stopped = false;
   let shown = false;
+  const pointer: [number, number] = [0, 0];
+  let aimed = [0, 0];
+  const aim = (event: PointerEvent) => {
+    if (event.pointerType === 'mouse') aimed = [event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2];
+  };
 
   function fit() {
     const ratio = Math.min(1.5, devicePixelRatio || 1);
@@ -108,9 +132,17 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, view, 0);
   }
 
+  function pulse() {
+    if (calm || performance.now() < restsUntil) return false;
+    pulsedAt = clock;
+    restsUntil = performance.now() + (spec.rest ?? 0) * 1000;
+    onPulse();
+    return true;
+  }
+
   function draw() {
     fit();
-    const now: Moment = { clock, chapter, aspect: size[0] / size[1], pixel: 1 / size[1], pulse: clock - pulsedAt };
+    const now: Moment = { clock, chapter, aspect: size[0] / size[1], pixel: 1 / size[1], pulse: clock - pulsedAt, aside, pointer };
     const common = (put: Uniforms) => {
       gl.uniform1f(put('clock'), now.clock);
       gl.uniform1f(put('aspect'), now.aspect);
@@ -146,7 +178,8 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     raf = requestAnimationFrame(loop);
     try {
       if (!textures || !scene.ready() || !finish.ready()) return;
-      if (scrollY !== scrolled) {
+      const turned = scrollY !== scrolled;
+      if (turned) {
         scrolled = scrollY;
         goal = still() ?? whereAmI() ?? goal;
         if (chapter < 0 || calm) chapter = goal;
@@ -154,11 +187,18 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
         goal = still() ?? goal;
       }
       const moving = Math.abs(goal - chapter) > 0.0005;
-      if (shown && !moving && (calm || time - drawnAt < REST_MS)) return;
+      if (restsUntil === Infinity) { restsUntil = 0; pulse(); }
+      // 文章のうしろの霧は画面と一緒に動くので、少しでもスクロールしたら描く。動きを減らす設定でも、景色はいまの章に合わせる
+      if (shown && !moving && !turned && (calm || time - drawnAt < REST_MS)) return;
       const delta = last ? Math.min(100, time - last) : 16;
       last = drawnAt = time;
       if (!calm) clock += delta / 1000;
-      chapter += (goal - chapter) * (1 - Math.exp(-delta / 190));
+      const ease = 1 - Math.exp(-delta / 190);
+      chapter += (goal - chapter) * ease;
+      const chase = calm ? 1 : 1 - Math.exp(-delta / 90);
+      pointer.forEach((at, i) => { pointer[i] = at + (aimed[i] - at) * chase; });
+      const away = still() === null ? 0 : 1;
+      aside = aside < 0 || calm ? away : aside + (away - aside) * ease;
       draw();
       if (!shown) { shown = true; onReady(); }
       // 続けて遅いときだけ下げる（一度だけの引っかかりでは下げない）
@@ -178,6 +218,7 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
   const lost = (event: Event) => { event.preventDefault(); stop(); onFail(event); };
   canvas.addEventListener('webglcontextlost', lost);
   document.addEventListener('visibilitychange', wake);
+  addEventListener('pointermove', aim, { passive: true });
 
   function stop() {
     if (stopped) return;
@@ -187,11 +228,12 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     grow.disconnect();
     canvas.removeEventListener('webglcontextlost', lost);
     document.removeEventListener('visibilitychange', wake);
+    removeEventListener('pointermove', aim);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   spec.load(gl).then(made => { textures = made; wake(); }, error => { stop(); onFail(error); });
-  return { pulse: () => { pulsedAt = clock; }, stop };
+  return { pulse, stop };
 }
 
 /** 絵を読んで、くり返し貼れる材料にする */

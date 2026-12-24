@@ -9,6 +9,6 @@ export const CyberEnding: FC<{ locale: Locale; onTop: () => void; onLeave: () =>
   <section id="ending" className="cy-ending">
     <ThanksTitle locale={locale} />
     <WorldEndingActions locale={locale} onTop={onTop} onLeave={onLeave} />
-    <WorldColophon />
+    <WorldColophon world="cyber" locale={locale} />
   </section>
 );

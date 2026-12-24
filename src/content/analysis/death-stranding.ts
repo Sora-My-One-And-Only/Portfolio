@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const DEATH_STRANDING: GameAnalysis = {
   id: 'death-stranding',
   title: {
-    zh: '摔过跤的坡，后来被我修成了公路',
-    ja: '転んだ坂に、あとで道路を通した',
-    en: 'I Fell on That Slope, Then Paved It',
+    zh: '在游戏里送快递、修公路，居然会上瘾',
+    ja: '荷物を運んで道路をつくるゲームが、やめられない',
+    en: 'Delivering Packages and Paving Roads Is Weirdly Addictive',
   },
   game: {
     zh: '死亡搁浅 / 导演剪辑版',
@@ -18,6 +18,7 @@ export const DEATH_STRANDING: GameAnalysis = {
     en: 'Traversal & Strand Design',
   },
   cover: 'analysis/hero-ds.webp',
+  credit: '© 2022 Sony Interactive Entertainment Inc. / KOJIMA PRODUCTIONS Co., Ltd. / HIDEO KOJIMA',
   summary: {
     zh: '背箱子、过河、修公路，说出来像在上班，我却玩了三百多个小时。每走几步都要做个小判断，前期吃过的苦，等公路修通的那天会一起还给你。',
     ja: '荷物を背負い、川を渡り、道路を直す。説明すると仕事のようだが、300時間以上遊んだ。一歩ごとに小さな判断があり、序盤の苦労は道がつながったときに返ってくる。',

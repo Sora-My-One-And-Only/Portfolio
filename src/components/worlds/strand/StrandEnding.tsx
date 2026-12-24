@@ -11,6 +11,6 @@ export const StrandEnding: FC<{ locale: Locale; onTop: () => void; onLeave: () =
     <StrandFigure topic="intro" />
     <ThanksTitle locale={locale} />
     <WorldEndingActions locale={locale} onTop={onTop} onLeave={onLeave} />
-    <WorldColophon />
+    <WorldColophon world="strand" locale={locale} />
   </section>
 );

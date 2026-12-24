@@ -3,9 +3,9 @@ import type { GameAnalysis } from './types';
 export const FF16_REVIEW: GameAnalysis = {
   id: 'ff16-review',
   title: {
-    zh: '召唤兽战打完以后',
-    ja: '召喚獣戦が終わったあと',
-    en: 'After the Eikon Battles',
+    zh: '又要上太空打巴哈姆特，又要回基地给人端汤',
+    ja: '宇宙でバハムートと戦い、拠点ではスープを運ぶ',
+    en: 'Fighting Bahamut in Space, Serving Soup Back at Base',
   },
   game: {
     zh: '最终幻想 16',
@@ -18,10 +18,11 @@ export const FF16_REVIEW: GameAnalysis = {
     en: 'Action & Full Review',
   },
   cover: 'analysis/hero-ff16.webp',
+  credit: '© SQUARE ENIX',
   summary: {
-    zh: '白金、二周目、DLC，加起来一百七十多个小时。召唤兽战里，演出、操作和音乐配合得严丝合缝；回到藏身处，等着我的却是找零件和端汤。',
-    ja: 'プラチナ、二周目、DLCまで170時間以上。召喚獣戦では、演出と操作と音楽がぴたりとかみ合う。ところが隠れ家に戻ると、待っているのは部品探しと配膳だ。',
-    en: 'Platinum, a second run and the DLC: over 170 hours. In the Eikon battles, spectacle, controls and music lock together perfectly. Then you go back to the hideaway and get asked to find parts and serve soup.',
+    zh: '白金、二周目、DLC，加起来一百七十多个小时。召唤兽战里，演出、操作和音乐配合得严丝合缝。两场大战之间的跑腿和探索，就差了一大截。',
+    ja: 'プラチナ、二周目、DLCまで170時間以上。召喚獣戦では、演出と操作と音楽がぴたりとかみ合う。けれど、大きな戦いのあいだのおつかいと探索は、そこまで届いていない。',
+    en: 'Platinum, a second run and the DLC: over 170 hours. In the Eikon battles, spectacle, controls and music lock together perfectly. The errands and exploration between those fights fall well short of that.',
   },
   blocks: [
     {

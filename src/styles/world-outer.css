@@ -1,0 +1,73 @@
+/* Outer Wilds の世界：色・書体・部品の形・上端の帯と、専用ページの版面。トップページの章は world-outer-sections.css */
+
+html[data-world="outer"] {
+  --c-bg: #0a0e18;
+  --c-surface: #172033;
+  --c-inset: #0e1523;
+  --c-ink: #fbf1dc;
+  --c-ink-2: #ddd3c0;
+  --c-ink-3: #b3aea4;
+  --c-rule: #3d4a62;
+  --c-accent: #ffa24d;
+  --c-accent-2: #7fd6d2;
+  --font-display: 'Federo', 'Kaisei Tokumin', 'Noto Serif JP', serif;
+  --font-sans: 'Zen Maru Gothic', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --font-mono: 'Space Mono', 'Zen Maru Gothic', 'Noto Sans JP', 'Noto Sans SC', monospace;
+}
+html[data-world="outer"]:lang(zh) {
+  --font-display: 'Federo', 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Space Mono', 'Noto Sans SC', 'Noto Sans JP', monospace;
+}
+.world-outer { background: var(--c-bg); font-synthesis: none; }
+.world-outer ::selection { background: var(--c-accent); color: #1b1108; }
+.world-outer :is(h1, h2, h3) { font-family: var(--font-display); }
+
+/* ---- ボタン：木の札。焚き火に照らされた橙と、夜空の輪郭 ---- */
+.world-outer :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 2px solid var(--c-accent);
+  border-radius: 10px 14px 9px 15px / 14px 9px 15px 10px;
+  background: var(--c-accent);
+  color: #221305;
+  font-weight: 700;
+  box-shadow: none;
+  transition: background 200ms, color 200ms, rotate 260ms;
+}
+.world-outer .btn-3d-secondary { background: rgb(10 14 24 / 0.55); border-color: #8c98ae; color: var(--c-ink); }
+.world-outer .btn-3d-primary:hover { background: #ffc07f; border-color: #ffc07f; color: #221305; transform: none; rotate: -1.2deg; }
+.world-outer .btn-3d-secondary:hover { background: var(--c-ink); border-color: var(--c-ink); color: #131a29; transform: none; rotate: 1.2deg; }
+.world-outer .btn-3d-secondary:hover svg { color: inherit; }
+.world-outer .card-3d-console { border: 1px solid var(--c-rule); border-radius: 14px; background: rgb(23 32 51 / 0.94); box-shadow: none; }
+.world-outer .card-3d-console:hover { transform: none; border-color: var(--c-accent); }
+
+/* ---- 上端：章が、星の並びになる。通りすぎた星は、明るいまま残る ---- */
+.ow-header { height: 64px; padding: 0 28px; background: linear-gradient(rgb(10 14 24 / 0.92), rgb(10 14 24 / 0.55) 70%, transparent); }
+.ow-header .wh-home { color: var(--c-ink); }
+.ow-header > nav { position: relative; gap: 40px; }
+/* 星をつなぐ、軌道の線 */
+.ow-header > nav::before { content: ''; position: absolute; left: 8px; right: 60px; top: 50%; border-top: 1px dashed rgb(251 241 220 / 0.28); }
+.ow-header > nav button { position: relative; gap: 10px; padding: 6px 10px 6px 0; font-size: 14px; color: var(--c-ink-2); background: #0b101b; border-radius: 99px; }
+.ow-header > nav i { width: 24px; height: 24px; border-radius: 50%; filter: saturate(0.35) brightness(0.62); transition: filter 300ms, scale 300ms; }
+.ow-header > nav img { width: 100%; }
+.ow-header > nav button:is([data-state='passed'], [data-state='here'], :hover) i { filter: none; }
+.ow-header > nav button[data-state='here'] { color: var(--c-ink); }
+.ow-header > nav button[data-state='here'] i { scale: 1.45; box-shadow: 0 0 0 2px #0b101b, 0 0 0 3px var(--c-accent); }
+.ow-clock { display: flex; align-items: center; gap: 10px; margin-left: auto; font-family: 'Space Mono', monospace; font-size: 15px; color: var(--c-accent); }
+.ow-clock i { width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #ffe9b0, #ff8a33 58%, #d6481c); box-shadow: 0 0 14px #ff8a33; }
+.ow-header .world-tool, .ow-header .world-tools > :is(button, div) { border-radius: 9px; overflow: hidden; }
+@media (max-width: 1023px) {
+  .ow-header { height: 54px; padding: 0 14px; }
+  .ow-header > nav { position: fixed; gap: 0; background: #0b101b; border-top: 1px solid var(--c-rule); }
+  .ow-header > nav::before { left: 12%; right: 12%; top: 17px; }
+  .ow-header > nav button { height: 58px; flex-direction: column; justify-content: center; gap: 5px; padding: 0; font-size: 11px; background: none; }
+  .world-outer { padding-bottom: 58px; }
+}
+
+/* ---- 専用ページ：航行記録の画面。題名の下に、その星の色の帯が走る ---- */
+.world-outer > .relative.z-10:not(main) { background: rgb(10 14 24 / 0.86); }
+.world-outer .sub-page-bar { border-color: var(--c-rule); }
+.world-outer .sub-page-head { position: relative; padding-bottom: 38px; }
+.world-outer .sub-page-head::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 10px; border-radius: 10px; background: linear-gradient(90deg, #6fc28b 0 25%, #48b8a5 25% 50%, #b18fe0 50% 75%, #e2a44a 75%); }
+.world-outer .sub-page-head > :first-child { font-size: 13px; letter-spacing: 0.04em; }
+.world-outer .sub-page-head h1 { font-size: clamp(36px, 5.6vw, 84px); font-weight: 400; line-height: 1.18; letter-spacing: 0; color: var(--c-accent); }
+.world-outer .relative.z-10:not(main) .max-w-6xl { max-width: 1240px; }

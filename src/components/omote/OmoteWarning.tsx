@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useState, type FC } from 'react';
 import { TriangleAlert } from 'lucide-react';
+import { SITE_NOTICE } from '../../content/disclaimer';
 import { LOCALES, LOCALE_NAMES, type Locale } from '../../content/interface-copy';
 import { SoundCheck } from './SoundCheck';
 import { WARNING } from '../../content/omote/warning';
@@ -36,6 +37,8 @@ export const OmoteWarning: FC<{ locale: Locale; onLocaleChange: (locale: Locale)
         <SoundCheck {...check} />
         <button type="button" autoFocus onClick={() => setShutting(true)}
           className="omote-warning-enter mt-8 h-11 px-12 text-sm tracking-[0.2em] cursor-pointer">{enter}</button>
+        {/* フッターは、下へ行くほど暗くなって読めないので、だれもが先に見るここに出す */}
+        <p className="mt-8 text-xs leading-relaxed text-balance">{SITE_NOTICE[locale]}</p>
       </div>
     </main>
   );

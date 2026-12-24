@@ -18,7 +18,7 @@ export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void 
     <section id="analysis" className="st-section st-analysis">
       <StrandHead num="03" title={t.title} lead={t.lead} />
       <div className="st-log">
-        <ol>
+        <ol className="st-fog">
           {shown.map((article, i) => (
             <li key={article.id} data-on={i === active || undefined}>
               <button type="button" onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onOpen(article.id)}>
@@ -33,10 +33,10 @@ export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void 
             {shown.map((article, i) => <img key={article.id} src={assetUrl(article.cover)} alt="" loading="lazy" data-on={i === active || undefined} />)}
             <i key={active} />
           </div>
-          <p>{shown[active].summary[locale]}</p>
+          <p className="st-fog">{shown[active].summary[locale]}</p>
         </div>
       </div>
-      <div className="st-more">
+      <div className="st-more st-fog">
         <button type="button" onClick={() => onOpen()}>{t.readAll}<ArrowRight className="h-5 w-5" strokeWidth={1.3} /></button>
       </div>
     </section>

@@ -1,6 +1,9 @@
-import { useRef, type FC } from 'react';
+import { useEffect, useRef, useState, type FC } from 'react';
+import { useScanCues } from '../../../hooks/useScanCues';
+import { SCAN_SECONDS } from '../../../lib/scene/strand-scan';
 import { STRAND_TERRAIN } from '../../../lib/scene/strand-terrain';
 import type { Runner } from '../../../lib/scene/runner';
+import { soundFX } from '../../../lib/sound';
 import { PageStage, type StageViews } from '../../layout/PageStage';
 import { SceneBackdrop } from '../SceneBackdrop';
 import type { WorldSiteProps } from '../sites';
@@ -24,20 +27,29 @@ const VIEWS: StageViews = { Work: StrandWorkPage, Article: StrandArticlePage };
 const StrandSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
   const { page, locale } = nav;
   const runner = useRef<Runner | null>(null);
+  // 走査は、前の印が消えきるまで出せない。その間だけ数が 0 でなくなり、出るたびに増える
+  const [scans, setScans] = useState(0);
+  const scan = () => { runner.current?.pulse(); };
+  const noted = useScanCues(page, scan);
+  useEffect(() => {
+    if (!scans) return;
+    const timer = window.setTimeout(() => setScans(0), SCAN_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [scans]);
 
   return (
     <div className="world world-strand">
-      <SceneBackdrop spec={STRAND_TERRAIN} still={page.kind === 'main' ? null : 1.6} runner={runner} />
+      <SceneBackdrop spec={STRAND_TERRAIN} still={page.kind === 'main' ? null : 1.6} runner={runner} onPulse={() => { noted(); setScans(count => count + 1); }} />
       <StrandRoute
         locale={locale}
         current={page.kind === 'main' ? scroll.activeNavSection : ''}
         onTop={scroll.handleLogoClick}
-        onNavigate={id => { runner.current?.pulse(); scroll.scrollToSection(id); }}
+        onNavigate={scroll.scrollToSection}
       />
       <WorldTools locale={locale} onLocaleChange={nav.setLocale} onLeave={onLeave} />
       <PageStage nav={nav} scroll={scroll} views={VIEWS}>
-        <StrandCover locale={locale} onScan={() => runner.current?.pulse()} />
-        <StrandAbout locale={locale} onOpenProfile={nav.openProfilePage} onScan={() => runner.current?.pulse()} />
+        <StrandCover locale={locale} resting={scans > 0} onScan={() => { soundFX.playWorld('special'); scan(); }} />
+        <StrandAbout locale={locale} onOpenProfile={nav.openProfilePage} onTurn={() => soundFX.playTurn()} />
         <StrandWorks
           locale={locale}
           onOpen={nav.openSpecPage}

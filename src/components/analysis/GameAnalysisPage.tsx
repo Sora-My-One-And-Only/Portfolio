@@ -10,6 +10,7 @@ import { ImageLightbox } from '../common/ImageLightbox';
 import { AnalysisListRow } from './AnalysisListRow';
 import { ArticleBody } from './ArticleBody';
 import { ArticleInfo } from './ArticleInfo';
+import { ImageCredit } from './ImageCredit';
 
 /**
  * 「ゲーム分析・研究」の専用ブログページ
@@ -74,6 +75,8 @@ export const GameAnalysisPage: FC<{
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" />
           </button>
+
+          <ImageCredit game={article.coverGame ?? article.game} credit={article.credit} locale={locale} className="px-6 pt-3 sm:px-10 lg:px-14" />
 
           <div className="p-6 sm:p-10 lg:p-14">
             <div className="max-w-3xl mx-auto">

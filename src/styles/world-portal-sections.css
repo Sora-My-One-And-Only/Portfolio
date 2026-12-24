@@ -1,0 +1,140 @@
+/* Portal 2 の世界：トップページの章の版面。
+ * 広い画面（@media の中）では、どの章も画面に留め、文字を、うしろの 3D のパネルにぴったり貼る（--sheet は背景が毎コマ渡す）。
+ * それ以外の画面では、パネルを上から順に並べて、ふつうに流す。
+ */
+
+/* ---- 白いパネル（狭い画面では、これがそのまま札になる） ---- */
+.pt-room-section { position: relative; }
+.pt-stage { display: grid; gap: 18px; width: min(720px, 100% - 32px); margin-inline: auto; padding: 86px 0 70px; }
+.pt-plate { padding: 26px 24px 28px; background: linear-gradient(170deg, #fbfcfd, #e9edef); border-radius: 4px; box-shadow: 0 0 0 1px var(--pt-gap), 0 22px 40px -22px rgb(0 0 0 / 0.6); }
+
+/* ---- 札 ---- */
+.pt-sign { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: end; }
+.pt-sign-num { font-size: 124px; font-weight: 200; font-stretch: 70%; line-height: 0.78; letter-spacing: -0.05em; margin-left: -0.04em; }
+.pt-sign-bar { flex: 1; align-self: start; display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.pt-sign-bar div { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; }
+.pt-sign-bar i { height: 11px; background: #c4ccd1; }
+.pt-sign-bar i[data-on] { background: var(--c-ink); }
+.pt-sign-icons { display: flex; gap: 5px; width: 100%; margin-top: 8px; }
+.pt-sign-icons span { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid #b9c2c7; color: #a9b2b8; }
+.pt-sign-icons span[data-on] { border-color: var(--c-ink); color: var(--c-ink); }
+.pt-sign-icons svg { width: 20px; height: 20px; }
+.pt-sign-text { width: 100%; margin-top: 16px; }
+.pt-sign-text h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.pt-sign-text p { margin-top: 8px; font-size: 16px; line-height: 1.75; color: var(--c-ink-2); }
+
+/* ---- 表紙 ---- */
+.pt-cover .pt-stage { position: relative; align-content: space-between; height: 100svh; min-height: 560px; }
+.pt-cover-mark { width: min(78vw, 42svh); margin-inline: auto; }
+.pt-cover-mark .world-mark { width: 100%; }
+.pt-cover-role { justify-self: start; margin-bottom: 8px; padding: 13px 18px; background: linear-gradient(#fcfdfe, #eef1f3); border-left: 6px solid var(--pt-orange); font-size: 18px; font-weight: 600; box-shadow: 0 12px 26px -12px rgb(0 0 0 / 0.6); }
+
+/* ---- 01 プロフィール ---- */
+.pt-facts { margin-top: 18px; border-top: 3px solid var(--c-ink); }
+.pt-facts > div { display: grid; grid-template-columns: 7em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--pt-gap); font-size: 16px; }
+.pt-facts dt { color: var(--c-ink-3); }
+.pt-facts dd { font-weight: 600; }
+.pt-facts small { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--c-ink-2); }
+.pt-arm { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-content: center; align-items: center; text-align: left; cursor: pointer; transition: box-shadow 200ms; }
+.pt-arm svg { grid-row: 1 / 3; width: 58px; height: 58px; padding: 8px; border: 2.5px solid var(--c-ink); transition: background 200ms, color 200ms; }
+.pt-arm strong { align-self: end; font-size: 25px; letter-spacing: -0.01em; line-height: 1.2; }
+.pt-arm span { align-self: start; font-size: 15px; line-height: 1.6; color: var(--c-ink-2); }
+.pt-arm:is(:hover, :focus-visible) svg { background: var(--c-ink); color: #fff; }
+
+/* ---- 02 作品 ---- */
+.pt-screen { cursor: pointer; }
+.pt-screen img { width: 100%; }
+.pt-tests { display: flex; gap: 6px; margin-top: 16px; }
+.pt-tests button { flex: 1; height: 44px; font-size: 26px; font-weight: 300; font-stretch: 70%; background: #fdfefe; box-shadow: inset 0 0 0 1px var(--pt-gap); cursor: pointer; transition: background 160ms, color 160ms; }
+.pt-tests button:hover { box-shadow: inset 0 0 0 2px var(--c-ink); }
+.pt-tests button[aria-pressed="true"] { background: var(--c-ink); color: #fff; }
+.pt-work { margin-top: 18px; animation: pt-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pt-work > p:first-child { font-size: 15px; font-weight: 600; color: var(--c-accent-2); }
+.pt-work h3 { margin: 4px 0 8px; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.pt-work h3 small { display: block; margin-top: 3px; font-size: 17px; font-weight: 500; letter-spacing: 0; color: var(--c-ink-2); }
+.pt-work > p { font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
+.pt-work dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 14px 0 18px; font-size: 15px; }
+.pt-work dt { font-size: 14px; color: var(--c-ink-3); }
+.pt-work dd { font-weight: 600; }
+.pt-works .world-more { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--pt-gap); gap: 24px; }
+.pt-works .world-more button { font-size: 15px; font-weight: 600; }
+.pt-works .world-more button:hover { color: var(--c-accent); }
+@keyframes pt-arrive { from { opacity: 0; transform: translateX(18px); } }
+
+/* ---- 03 分析：琥珀色の文字の端末 ---- */
+.pt-terminal { --amber: #ffb547; --amber-2: #e39a35; padding: 24px 18px 30px; background: #0d0702; border-radius: 10px; color: var(--amber); font-family: 'IBM Plex Mono', 'Noto Sans JP', 'Noto Sans SC', monospace; text-shadow: 0 0 9px rgb(255 160 40 / 0.45); }
+.pt-list h2 { font-size: 27px; font-weight: 500; }
+.pt-list > p { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--amber-2); }
+.pt-list ol { margin-top: 16px; border-top: 1px dashed currentColor; border-bottom: 1px dashed currentColor; padding: 8px 0; }
+.pt-list li button { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); width: 100%; padding: 9px 8px; font-size: 16px; line-height: 1.5; text-align: left; cursor: pointer; }
+.pt-list li i { font-style: normal; color: var(--amber-2); }
+.pt-list li button[data-on] { background: var(--amber); color: #1a0c00; text-shadow: none; }
+.pt-list li button[data-on] i { color: inherit; }
+.pt-all { align-self: start; margin-top: 14px; min-height: 44px; font-size: 17px; cursor: pointer; }
+.pt-all:hover { text-decoration: underline; text-underline-offset: 5px; }
+.pt-all b { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.4em; vertical-align: -0.2em; background: currentColor; animation: pt-cursor 1.3s steps(2, jump-none) infinite; }
+@keyframes pt-cursor { to { opacity: 0; } }
+.pt-record, .pt-ascii { display: none; }
+
+/* ---- 04 連絡先 ---- */
+.pt-address { display: block; margin: 20px 0; padding: 14px 0; border-block: 3px solid var(--c-ink); font-size: clamp(21px, 5.6vw, 40px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pt-address:hover { color: var(--c-accent); }
+
+/* ---- お礼：外の麦畑 ---- */
+.pt-ending { --c-ink: #10233a; color: #10233a; }
+.pt-ending .pt-stage { width: auto; min-height: 100svh; padding: 15vh 5vw 74px; justify-items: center; align-content: start; text-align: center; gap: 30px; }
+.pt-ending h2 { font-size: clamp(30px, 8.2vw, 128px); font-weight: 300; font-stretch: 84%; line-height: 1.14; letter-spacing: -0.03em; text-shadow: 0 0 40px rgb(255 255 255 / 0.7); }
+.pt-ending h2 span { display: inline-block; }
+.pt-ending .world-colophon { position: absolute; left: 50%; bottom: 84px; translate: -50% 0; width: max-content; max-width: 92vw; padding: 9px 20px; background: rgb(255 247 226 / 0.9); }
+
+/* ---- 広い画面：部屋の中に貼る。背景が描けない端末（data-room がない）では、上の並びのまま ---- */
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5) {
+  html[data-room] {
+    .pt-room-section { height: 300vh; scroll-margin-top: -42vh; }
+    .pt-cover { height: 190vh; }
+    .pt-ending { height: 170vh; scroll-margin-top: -60vh; }
+    .pt-stage, .pt-cover .pt-stage, .pt-ending .pt-stage { position: fixed; inset: 0; display: block; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; visibility: hidden; pointer-events: none; }
+    [data-sheet] { position: absolute; left: 0; top: 0; margin: 0; background: none; box-shadow: none; border-radius: 0; transform: var(--sheet, translateX(-300vw)); transform-origin: 0 0; opacity: var(--near, 0); pointer-events: auto; }
+    .pt-cover-mark { width: 500px; height: 500px; }
+    .pt-cover-role { position: absolute; left: 3.4vw; bottom: 20px; margin: 0; height: 54px; line-height: 28px; }
+    .pt-plate-about { width: 600px; height: 569px; padding: 26px 32px; }
+    .pt-plate-about .pt-sign-num { font-size: 96px; }
+    .pt-plate-about .pt-sign-icons { display: none; }
+    .pt-plate-about .pt-sign-text { margin-top: 12px; }
+    .pt-arm { width: 330px; height: 220px; padding: 16px 18px; gap: 4px 14px; }
+    .pt-arm svg { width: 54px; height: 54px; }
+    .pt-screen { width: 960px; height: 540px; }
+    .pt-screen img { display: none; }
+    .pt-screen:is(:hover, :focus-visible) { box-shadow: 0 0 0 5px var(--pt-orange); }
+    .pt-plate-works { width: 560px; height: 740px; padding: 30px 34px; }
+    .pt-plate-works .pt-sign-num { font-size: 84px; }
+    .pt-plate-works .pt-sign-icons { display: none; }
+    .pt-plate-works .pt-sign-text { margin-top: 12px; }
+    .pt-plate-works .pt-sign-text h2 { font-size: 28px; }
+    .pt-plate-contact { width: 700px; height: 529px; padding: 28px 38px; }
+    .pt-plate-contact .pt-sign-num { font-size: 120px; }
+    .pt-plate-contact .pt-sign-text h2 { font-size: 40px; }
+    .pt-plate-contact .pt-sign-text p { font-size: 18px; }
+    .pt-address { margin: 16px 0 24px; font-size: 36px; }
+    .pt-terminal { display: grid; grid-template: 1fr auto / 780px minmax(0, 1fr); gap: 26px 40px; width: 1520px; height: 855px; padding: 40px 46px; }
+    .pt-list { grid-row: 1 / 3; display: flex; flex-direction: column; }
+    .pt-list h2 { font-size: 34px; }
+    .pt-list > p { font-size: 18px; }
+    .pt-list ol { flex: 1; display: grid; }
+    .pt-list li button { height: 100%; align-items: center; padding: 0 12px; font-size: 20px; }
+    .pt-list li button:not([data-on]):hover { background: rgb(255 181 71 / 0.16); }
+    .pt-record { grid-area: 2 / 2; display: grid; align-content: start; gap: 12px; min-height: 330px; padding: 24px 0 0; border-top: 1px dashed currentColor; animation: pt-type 700ms steps(14); }
+    .pt-record strong { font-size: 25px; font-weight: 500; line-height: 1.4; }
+    .pt-record p { font-size: 18px; line-height: 1.7; color: var(--amber-2); }
+    .pt-ascii { grid-area: 1 / 2; display: block; overflow: hidden; align-self: end; font: 8.55px/10.4px 'IBM Plex Mono', monospace; letter-spacing: 0; white-space: pre; color: var(--amber); }
+    .pt-ending .pt-stage { display: grid; justify-items: center; align-content: start; gap: 30px; padding-top: 13vh; }
+    .pt-ending .pt-stage > * { pointer-events: auto; }
+    .pt-cover-role { pointer-events: auto; }
+  }
+  html[data-room='0'] #top .pt-stage, html[data-room='1'] #about .pt-stage, html[data-room='2'] #works .pt-stage, html[data-room='3'] #analysis .pt-stage, html[data-room='4'] #contact .pt-stage, html[data-room='5'] #ending .pt-stage { visibility: visible; }
+}
+@keyframes pt-type { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-work, .pt-record, .pt-all b { animation: none; }
+}

@@ -46,6 +46,8 @@ export const ANALYSIS_COPY: Record<
     prevPost: string;
     nextPost: string;
     closeZoom: string;
+    /** 画像の出どころ。うしろに権利者の表示が続く */
+    imageSource: (game: string) => string;
     back: string;
   }
 > = {
@@ -62,6 +64,7 @@ export const ANALYSIS_COPY: Record<
     prevPost: '前の記事',
     nextPost: '次の記事',
     closeZoom: '閉じる',
+    imageSource: (game) => `画像の出典：『${game}』`,
     back: 'トップへ戻る',
   },
   zh: {
@@ -77,6 +80,7 @@ export const ANALYSIS_COPY: Record<
     prevPost: '上一篇',
     nextPost: '下一篇',
     closeZoom: '关闭',
+    imageSource: (game) => `图片出处：《${game}》`,
     back: '返回首页',
   },
   en: {
@@ -92,6 +96,7 @@ export const ANALYSIS_COPY: Record<
     prevPost: 'Previous',
     nextPost: 'Next',
     closeZoom: 'Close',
+    imageSource: (game) => `Image: ${game}.`,
     back: 'Back to portfolio',
   },
 };

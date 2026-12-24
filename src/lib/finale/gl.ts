@@ -29,11 +29,14 @@ export function link(gl: WebGL2RenderingContext, vertex: string, fragment: strin
   // 終わる前に結果を尋ねると、組み立てが済むまで画面が固まる。
   const quick = gl.getExtension('KHR_parallel_shader_compile');
   const places = new Map<string, WebGLUniformLocation | null>();
+  let done = false;
   return {
     id,
     ready() {
+      // 尋ねるたびに、GPU の返事を待って手が止まる。毎コマ尋ねる所があるので、一度できあがったら、もう尋ねない
+      if (done) return true;
       if (quick && !gl.getProgramParameter(id, quick.COMPLETION_STATUS_KHR)) return false;
-      if (gl.getProgramParameter(id, gl.LINK_STATUS)) return true;
+      if (gl.getProgramParameter(id, gl.LINK_STATUS)) return done = true;
       const why = gl.getAttachedShaders(id)?.map(shader => gl.getShaderInfoLog(shader)).join('\n');
       throw Error(`finale shader: ${gl.getProgramInfoLog(id)} ${why}`);
     },
