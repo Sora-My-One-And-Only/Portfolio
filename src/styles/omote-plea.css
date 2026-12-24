@@ -8,6 +8,38 @@
   z-index: 58;
 }
 
+/* 悪夢が済んだあとの、答えのボタン。お礼が故障して問いかけが出たときだけ、一緒に乱れながら出てくる（hooks/useFalseThanks.ts） */
+.omote-flicker {
+  animation: omote-flicker 0.34s steps(1);
+}
+.omote-flicker[data-hidden] {
+  visibility: hidden;
+  animation: none;
+}
+@keyframes omote-flicker {
+  0% { clip-path: inset(42% -5% 26% -5%); transform: translateX(16px); }
+  28% { clip-path: inset(10% -5% 58% -5%); transform: translateX(-10px); }
+  58% { clip-path: inset(24% -5% 0 -5%); transform: translateX(5px); }
+  82%, 100% { clip-path: none; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-flicker { animation: none; }
+}
+
+/* 溶けてはがれ、上から流れ落ちてくる本文のかけら（components/omote/Debris.tsx）。ページに重ねて置き、下へはみ出してもページを伸ばさない */
+.omote-debris-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: clip;
+  pointer-events: none;
+}
+.omote-debris {
+  position: absolute;
+  top: 0;
+  will-change: transform;
+}
+
 /* 答えのボタンへのいたずら（components/omote/EndingChoices.tsx）。鍵がかかると、言葉が消えて錠が下りる */
 /* すれ違うときに言葉が重ならないよう、地の色を敷いて、断るほうを後ろに通す */
 .omote-choice {

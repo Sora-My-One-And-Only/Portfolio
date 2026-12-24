@@ -1,3 +1,4 @@
+import { outlet } from './master';
 import { loadSample } from './samples';
 
 /** 悪夢の曲（Gemini の Lyria で作った、壊れたオルゴールと、壁の向こうの鼻歌）と、繰り返す範囲（秒）。64 秒ごとに同じ所へ戻る */
@@ -54,7 +55,7 @@ export class NightmareMusic {
       source.loop = true;
       source.loopStart = LOOP.from;
       source.loopEnd = LOOP.to;
-      source.connect(lowpass).connect(master).connect(ctx.destination);
+      source.connect(lowpass).connect(master).connect(outlet(ctx));
       source.start(0, LOOP.from);
       this.deck = { master, lowpass };
       if (this.on) this.settle();

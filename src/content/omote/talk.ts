@@ -42,6 +42,8 @@ export interface TalkContext {
   visits: number;
   /** 前に来てから経った時間。短いときと、分からないときは無し */
   absence?: Absence | null;
+  /** 悪夢が終わって、元どおりになったあとか。うさぎは何も覚えておらず、また来た人として迎える */
+  reborn?: boolean;
   /** 本文から上へ戻ってきた回数と、そのときまでに見た所、前に戻ったときから新しく見た所 */
   returned: number;
   seen: readonly SeenPoint[];
@@ -121,7 +123,8 @@ export const TALK: Record<Locale, TalkLines> = {
     search: [
       '……ありがとう。わたしのこと、知りたいって思ってくれて。',
       'でも、なにから話そうかな。……だれかとおしゃべりするの、ひさしぶりなの。',
-      'わたしの名前？　……あれ。さっきまで、覚えてたのに。',
+      'そういえば、まだ一度も、わたしのことを呼んでくれてないよね。……そっか。なんて呼ぶのか、知らないんだ。',
+      'うさぎ、じゃないよ。ちゃんと、つけてもらったのがあるの。……あれ。さっきまで、覚えてたのに。',
       '話してるうちに、思い出すかも。……ちょっとだけ、つきあってね。',
     ],
     pointer: {
@@ -135,7 +138,7 @@ export const TALK: Record<Locale, TalkLines> = {
     waiting: '……押してくれないと、続きが話せないの。',
     skipped: {
       home: '聞きたくないなら、いいよ。……最後まで見てくれたら、それで。',
-      puzzle: '聞きたくないなら、いいよ。……名前だけ、見つけてくれたら。',
+      puzzle: '聞きたくないなら、いいよ。……わたしがだれなのか、思い出させてくれたら。',
     },
   },
   zh: {
@@ -173,7 +176,8 @@ export const TALK: Record<Locale, TalkLines> = {
     search: [
       '……谢谢你，想要了解我。',
       '可是，从哪里说起呢。……我好久没跟人聊天了。',
-      '我的名字？……咦。刚才还记得的。',
+      '说起来，你一次都没有叫过我呢。……也对，你还不知道该怎么叫我。',
+      '我不叫“兔子”哦。有人好好给我起过一个。……咦。刚才还记得的。',
       '说着说着，也许就想起来了。……你陪我聊一会儿吧。',
     ],
     pointer: {
@@ -187,7 +191,7 @@ export const TALK: Record<Locale, TalkLines> = {
     waiting: '……你不点一下，我就没法继续说。',
     skipped: {
       home: '不想听也没关系。……你能看到最后就好。',
-      puzzle: '不想听也没关系。……只要帮我找到名字就好。',
+      puzzle: '不想听也没关系。……只要能帮我想起来，我是谁就好。',
     },
   },
   en: {
@@ -225,7 +229,8 @@ export const TALK: Record<Locale, TalkLines> = {
     search: [
       '...Thank you for wanting to know me.',
       'Where should I start, though? ...It’s been so long since I talked with anyone.',
-      'My name? ...Huh. I knew it a moment ago.',
+      'Come to think of it, you haven’t called me anything yet. ...Right. You don’t know what I’m called.',
+      'It isn’t "Rabbit", you know. Someone gave me a real one. ...Huh. I knew it a moment ago.',
       'Maybe it will come back while we talk. ...Stay and chat with me for a bit.',
     ],
     pointer: {
@@ -239,7 +244,7 @@ export const TALK: Record<Locale, TalkLines> = {
     waiting: "...I can't go on unless you press.",
     skipped: {
       home: "It's fine if you don't want to listen. ...Just stay until the end.",
-      puzzle: "It's fine if you don't want to listen. ...Just find my name.",
+      puzzle: "It's fine if you don't want to listen. ...Just help me remember who I am.",
     },
   },
 };
@@ -248,7 +253,7 @@ const say = (text: string): Beat => ({ say: text });
 
 /** うさぎの台本。場面・訪問回数・時刻・見た所・前に選んだ答えで変わる */
 export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
-  const { stage, hour, visits, absence, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0 } = context;
+  const { stage, hour, visits, absence, reborn, returned, seen, fresh, freshPoster, stale = 0, recalled = [], aside, mark, finished, tries = 0, missed, answer, visitor, asking, sure, reloaded = 0 } = context;
   const lines = TALK[locale];
   const meta = VISITOR_TALK[locale];
   const { name, from } = visitor;
@@ -289,7 +294,7 @@ export function coverTalk(locale: Locale, context: TalkContext): Beat[] {
   }
   if (visits > 1) {
     const known = Boolean(name) && !asking.name;
-    const hello: Beat = !known ? say(inTurn(regular.hello, turn))
+    const hello: Beat = reborn ? say(regular.again(name)) : !known ? say(inTurn(regular.hello, turn))
       : sure ? say(inTurn(regular.greet, turn)(name)) : { say: meta.isItYou(name), ask: ['me', 'notMe'] };
     return [
       hello, say(inTurn(regular.count, turn)(visits, time)), ...introduce,

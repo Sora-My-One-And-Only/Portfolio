@@ -1,6 +1,8 @@
 import { atCover } from '../omote';
 import { createBag } from '../shuffle';
 import { DAY_TRACKS, dayPartAt, type DayTrack } from './day-tracks';
+import { outlet } from './master';
+import { boxOffset, buildBox } from './music-box';
 import { loadSample } from './samples';
 
 const FADE_IN = 1.6;
@@ -45,7 +47,7 @@ type Slip = 'drop' | 'sag' | 'stutter' | 'backward';
 const nextSlip = createBag<Slip>(['drop', 'sag', 'stutter', 'backward']);
 
 /** 曲と、それをおかしくする仕掛けのつながり。音量は 0 で始める */
-export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTrack) {
+export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTrack, out: AudioNode = outlet(ctx)) {
   const gain = (level: number, to: AudioNode | AudioParam) => {
     const node = ctx.createGain();
     node.gain.value = level;
@@ -53,7 +55,7 @@ export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTr
     else node.connect(to);
     return node;
   };
-  const master = gain(0, ctx.destination);
+  const master = gain(0, out);
   const lowpass = ctx.createBiquadFilter();
   lowpass.type = 'lowpass';
   lowpass.frequency.value = dayLevels(0).cutoff;
@@ -102,11 +104,12 @@ const SHADOW_PITCH = 0.955;
  * 表紙では、音の高さや響きは変えても、つまずかせはしない（うさぎの話の邪魔になるため）。
  */
 export class DayMusic {
-  /** track を渡すと、時計に関係なくその曲にする。fadeIn は、鳴り始めの速さの目安（秒） */
-  constructor(private readonly track?: DayTrack, private readonly fadeIn = FADE_IN) {}
+  /** track を渡すと、時計に関係なくその曲にする。fadeIn は、鳴り始めの速さの目安（秒）。placed なら、ページの中の決まった場所から鳴らす（lib/audio/music-box.ts） */
+  constructor(private readonly track?: DayTrack, private readonly fadeIn = FADE_IN, private readonly placed = false) {}
 
   private ctx?: AudioContext;
   private deck?: ReturnType<typeof buildDay>;
+  private box?: ReturnType<typeof buildBox>;
   private loading = false;
   private on = false;
   private strange = 0;
@@ -119,6 +122,9 @@ export class DayMusic {
   get strayed() {
     return this.on && Boolean(this.deck) && this.ctx?.state === 'running' && this.strange >= STRANGE_FROM;
   }
+
+  /** 見ている所が変わったので、曲までの距離と向きを合わせ直す */
+  follow() { if (this.on) this.box?.move(boxOffset(), 0.5); }
 
   /** 気づかないくらいゆっくり、ふつうの曲へ戻す */
   heal() {
@@ -153,7 +159,9 @@ export class DayMusic {
       const track = this.track ?? DAY_TRACKS[dayPartAt(new Date().getHours())];
       const buffer = await loadSample(ctx, track.name);
       if (this.ctx !== ctx) return;
-      this.deck = buildDay(ctx, buffer, track);
+      this.box = this.placed ? buildBox(ctx, outlet(ctx)) : undefined;
+      this.box?.move(boxOffset(), 0.01);
+      this.deck = buildDay(ctx, buffer, track, this.box?.input);
       this.head = { at: ctx.currentTime, position: track.from, rate: 1 };
       if (this.on) this.settle(this.fadeIn);
       this.plan();
@@ -244,6 +252,7 @@ export class DayMusic {
     const { ctx } = this;
     this.ctx = undefined;
     this.deck = undefined;
+    this.box = undefined;
     if (ctx) window.setTimeout(() => void ctx.close().catch(() => {}), 200);
   }
 }

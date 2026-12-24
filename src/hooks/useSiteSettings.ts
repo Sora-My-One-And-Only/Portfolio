@@ -24,6 +24,7 @@ export function useSoundSettings() {
     stepTrack: (direction: 1 | -1) => soundFX.stepTrack(direction),
     selectTrack: (id: string) => soundFX.selectTrack(id),
     setVolume: (value: number) => soundFX.setVolume(value),
+    setOmoteVolume: (value: number) => soundFX.setOmoteVolume(value),
     toggleRepeat: () => soundFX.setRepeatOne(!soundState.repeatOne),
   };
 }

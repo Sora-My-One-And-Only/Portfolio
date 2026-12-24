@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Locale } from '../content/interface-copy';
+import { LAUGHS } from '../lib/audio/ghost-girl';
 import { LINES, RESTS, voiceFile, type Line } from '../lib/audio/girl-voice';
 import { preload } from '../lib/audio/samples';
 import { atCover } from '../lib/omote';
@@ -15,7 +16,7 @@ const said = new Map<Line, number>();
 /**
  * 女の子に、短い言葉を言わせる（声は lib/audio/girl-voice.ts）。戻り値を呼ぶと話す。表紙では話さない。
  * sure を付けると、表紙でも、前に言ったばかりでも話す（訪問者が起こしたことへの返事だけに使う）。
- * asked（最後の問いが目に入った）になったら、「知りたい」と答えた瞬間の声を読み込んでおく。
+ * asked（最後の問いが目に入った）になったら、「知りたい」と答えた瞬間の笑い声を読み込んでおく。
  * eager（名前を探している間と、明かりが割れたあと）は、先に読み込んでおき、ほかのタブへ行く人と、消していた音を戻した人にも、声をかける。
  * ひとりでに話すことはない。どの言葉も、訪問者が何かしたとき（押した・離れた・手が止まった・見た）に話す。
  */
@@ -25,7 +26,7 @@ export function useGirlVoice(locale: Locale, eager: boolean, asked: boolean) {
     if (!sure && (atCover() || now - (said.get(line) ?? -Infinity) < RESTS[line])) return;
     if (soundFX.playVoice(line, locale)) said.set(line, now);
   }
-  useEffect(() => { if (asked) preload([voiceFile('found', locale)]); }, [asked, locale]);
+  useEffect(() => { if (asked) preload(LAUGHS); }, [asked]);
   const leave = useEffectEvent(() => { if (document.hidden) say('stay'); });
   useEffect(() => {
     if (!eager) return;

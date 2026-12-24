@@ -1,24 +1,26 @@
-/* 章の終わりの暗がりに立っている、だれか（components/omote/FarFigure.tsx）。カードや文字の後ろに立たせ、見ている間は動かさない */
+/* 作品のカードの列の向こうから、上へのぞいている、表紙のうさぎと同じ形の影（components/omote/FarFigure.tsx）。カードや文字の後ろに立たせ、見ている間は動かさない */
 .omote-far {
   position: absolute;
-  bottom: 0;
+  /* 絵の下の余白の分だけ沈めて、カードの上の端にもたれているように見せる */
+  bottom: 100%;
+  translate: 0 20%;
   z-index: -1;
   min-width: 1px;
   min-height: 1px;
   pointer-events: none;
   opacity: var(--there, 0);
-  fill: var(--c-ink);
+  color: var(--c-ink);
   filter: blur(0.8px);
-  /* 足もとは、床の暗がりに溶けている */
-  mask: linear-gradient(#000 62%, transparent);
+  /* 首から下は、暗がりに溶けている */
+  mask: linear-gradient(#000 55%, transparent 82%);
 }
-/* スマホでは、カードが横いっぱいに並ぶので、奥に立たせると隠れてしまう */
-@media (min-width: 640px) {
+/* スマホでは、見出しと重なって読みにくくならない大きさにとどめる */
+@media (max-width: 639px) {
   .omote-far {
-    bottom: var(--floor, 0);
+    max-height: 5.5rem;
   }
 }
 /* 割れたあとは、まわりの闇より、もう少しだけ黒い */
 .dark .omote-far {
-  fill: color-mix(in srgb, var(--c-bg) 12%, black);
+  color: color-mix(in srgb, var(--c-bg) 12%, black);
 }

@@ -22,6 +22,7 @@ import { BEHIND_AT, BEHIND_MS, MISCALLS, MISCALL_STAGES } from '../../lib/miscal
 import { EMERGE_AFTER } from '../../lib/lamp';
 import { DARK_MS } from '../../lib/nightmare';
 import { CHECKPOINTS, type Checkpoint, type SeenPoint } from '../../lib/omote';
+import { isOwnName } from '../../lib/omote-visitor';
 import { answerPoke } from '../../lib/pokes';
 import { chooseAside, past, readMemory, remember, worthRemembering, type Recollection } from '../../lib/rabbit-memory';
 import { soundFX } from '../../lib/sound';
@@ -32,7 +33,7 @@ import { OmoteAwaiting } from './OmoteAwaiting';
 import { OmoteEnding } from './OmoteEnding';
 import { OmotePage } from './OmotePage';
 import { RabbitTalk } from './RabbitTalk';
-import { SoundToggle } from './SoundToggle';
+import { SoundControl } from './SoundControl';
 
 export interface OmoteSiteProps {
   locale: Locale;
@@ -153,7 +154,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   const girl = useGirlVoice(locale, (searching || omote.lampOut) && !melted && !solved, cutAt !== undefined);
   useOmoteHum({
     silent: solved || empty, cutAt: melted ? fellAt : cutAt,
-    closeness: closenessOf(omote.seen, searching), rage: searching ? 0 : rage, haunted: omote.lampOut, quiet: melted,
+    closeness: closenessOf(omote.seen, searching), rage: searching ? 0 : rage, haunted: omote.lampOut, quiet: melted, searching,
   });
 
   useAwayKnocks(!solved);
@@ -163,7 +164,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     onIdle: () => { if (searching || omote.lampOut) girl('hear'); },
   });
   const talk = useRabbitTalk({
-    locale, stage: searching ? 'puzzle' : 'home', visits: omote.visits, absence: omote.absence,
+    locale, stage: searching ? 'puzzle' : 'home', visits: omote.visits, absence: omote.reborn ? null : omote.absence, reborn: omote.reborn > 0,
     // 探している間は、上へ戻ってきても同じ話を頭からやり直さない。
     ...(searching ? { returned: 0 } : back),
     // 手がかりと、答え直し方の話は、いつでも読めるようにしておく。
@@ -188,6 +189,10 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     // 別のものがいる間は、何と呼んでも返事をしない。
     if (glimpse.on) return;
     voice.hush();
+    if (isOwnName(name, omote.visitor.name)) {
+      talk.refuse();
+      return;
+    }
     director.note('plain');
     const called = worthRemembering(name);
     if (called) remember(({ calls }) => ({ calls: [called, ...calls.filter(call => call !== called)].slice(0, 3) }));
@@ -236,7 +241,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       }}
       lampOut={omote.lampOut}
       onLampBreak={() => { brokeAt.current = performance.now(); omote.breakLamp(); }}
-      tools={<SoundToggle label={t.sound} />}
+      tools={<SoundControl t={t} />}
       cover={
         <RabbitTalk locale={locale} talk={talk} voice={voice} rabbitRef={rabbitRef} fresh={fresh} gone={gone} tries={tries} onPoke={onPoke}
           changed={glimpse.here && !solved} decay={miscall.decay}
@@ -260,7 +265,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
           onFinish={omote.fallAsleep}
           onLeave={omote.leave}
           onAwake={() => {
-            girl('found', true);
+            // 言葉は言わない。「みつけた」は、名前を教えてもらったときに言う（lib/audio/welcome.ts）。
+            soundFX.playLaugh(true);
             omote.search();
             // 手がかりは、表紙のうさぎが話す。
             scroll.handleLogoClick();

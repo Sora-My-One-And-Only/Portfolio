@@ -37,13 +37,13 @@ export const OmoteAnalysis: FC<ChapterProps> = ({ locale, onOpen, onSealed }) =>
           return (
             <li key={article.id} data-knocks data-shut={open ? undefined : article.id} data-stained={(!open && (dark || stained)) || undefined}
               onClick={open ? () => onOpen({ kind: 'article', index: idx }) : onSealed}
-              className={`group py-5 flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-2 sm:gap-8 ${open ? 'cursor-pointer' : 'omote-row'}`}>
-              <span className="font-mono text-xl sm:text-3xl tracking-[0.06em] flex shrink-0 w-full sm:w-auto">
+              className={`group flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-0.5 sm:gap-8 ${open ? 'cursor-pointer' : 'omote-row'}`}>
+              <span className="font-mono text-lg sm:text-3xl lg:text-4xl tracking-[0.06em] flex shrink-0 w-full sm:w-auto">
                 <RestlessWord key={String(dark)} restless="R" row={idx} rare={!dark}>REPORT</RestlessWord>
                 <span className="ml-3 text-[var(--c-ink-3)]">0{idx + 1}</span>
               </span>
-              <span className="flex-1 min-w-0">
-                <h3 className="font-editorial text-base sm:text-lg font-semibold leading-snug group-hover:text-[var(--c-accent)] transition-colors">{open
+              <span className="omote-article flex-1 min-w-0">
+                <h3 className="font-editorial text-base sm:text-lg lg:text-xl font-semibold leading-snug group-hover:text-[var(--c-accent)] transition-colors">{open
                   ? <TurnedText id={article.id} now={OTHER_ARTICLES[article.id]?.title[locale] ?? title[locale]}>{title[locale]}</TurnedText>
                   : veil(scarred(title[locale], article.id), article.title[locale])}</h3>
                 <span className="hidden sm:block mt-1 text-xs text-[var(--c-ink-3)]">{veil(game[locale], article.game[locale])}</span>

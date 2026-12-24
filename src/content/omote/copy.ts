@@ -4,6 +4,9 @@ import type { Locale } from '../interface-copy';
 export interface OmoteCopy {
   siteTitle: (name: string) => string;
   sound: string;
+  volume: string;
+  mute: string;
+  unmute: string;
   giveUp: string;
   inputLabel: string;
   submit: string;
@@ -37,9 +40,12 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
   ja: {
     siteTitle: (name) => `${name}のホームページ`,
     sound: '音',
+    volume: '音量',
+    mute: '消す',
+    unmute: '出す',
     giveUp: '探すのをやめて、最初からにする',
     inputLabel: 'うさぎの名前（4 文字）',
-    submit: '名前を呼ぶ',
+    submit: 'うさぎを呼ぶ',
     skip: '話をとばす',
     openWork: '中を見てみる',
     proposal: '企画書は残っています',
@@ -60,9 +66,12 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
   zh: {
     siteTitle: (name) => `${name}的个人主页`,
     sound: '声音',
+    volume: '音量',
+    mute: '关闭',
+    unmute: '打开',
     giveUp: '不找了，从头再来',
     inputLabel: '兔子的名字（4 个字母）',
-    submit: '呼唤名字',
+    submit: '叫兔子一声',
     skip: '跳过对话',
     openWork: '进去看看',
     proposal: '企划书还在',
@@ -83,9 +92,12 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
   en: {
     siteTitle: (name) => `${name}'s Home Page`,
     sound: 'Sound',
+    volume: 'Volume',
+    mute: 'Mute',
+    unmute: 'Unmute',
     giveUp: 'Stop looking and start over',
     inputLabel: "The rabbit's name (4 letters)",
-    submit: 'Say the name',
+    submit: 'Call the rabbit',
     skip: 'Skip',
     openWork: 'Look inside',
     proposal: 'Proposal remains',

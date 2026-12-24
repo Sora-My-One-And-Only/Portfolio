@@ -53,17 +53,23 @@ function load() {
         export * from './src/content/omote/leads';
         export * from './src/lib/visitor-traces';
         export * from './src/lib/audio/heartbeat';
+        export * from './src/lib/audio/breathing';
         export * from './src/lib/melt';
         export * from './src/lib/drips';
+        export * from './src/lib/debris';
         export * from './src/lib/pounding';
         export * from './src/lib/broken-line';
         export * from './src/lib/vacancy';
         export * from './src/lib/nightmare';
         export * from './src/content/omote/nightmare';
+        export { createBlob } from './src/lib/blob';
+        export { boxLevels } from './src/lib/audio/music-box';
+        export { DEFAULT_VOLUME, masterGain } from './src/lib/audio/master';
         export { nightmareLevels } from './src/lib/audio/nightmare-music';
         export * from './src/lib/omens';
         export * from './src/content/omote/omens';
         export * from './src/lib/lamp';
+        export * from './src/lib/odd-depth';
         export * from './src/lib/dread';
         export * from './src/lib/stains';
         export { GAME_ANALYSES } from './src/content/game-analysis';
@@ -258,6 +264,20 @@ test('悪夢のうさぎは、出だしを話してから、元に戻す方法�
   }
 });
 
+test('悪夢が終わると、何も覚えていないうさぎが、また来た人として、はじめから話し直す', () => {
+  for (const locale of LOCALES) {
+    for (const name of ['', '田中']) {
+      const talk = omote.coverTalk(locale, {
+        stage: 'home', hour: 12, visits: 2, reborn: true, returned: 0, seen: [], fresh: '', freshPoster: false,
+        mark: '', finished: false, answer: '', visitor: { name, from: '' }, asking: {}, sure: true,
+      });
+      assert.equal(talk[0].say, omote.REGULARS[locale].again(name));
+      assert.ok(talk[1].say.includes('2') && talk.length >= 4);
+      assert.ok(!talk.some(({ ask }) => ask?.includes('seen')));
+    }
+  }
+});
+
 test('悪夢は、読み込み直しても答え直しても続き、決まった回数で終わって、二度と始まらない', () => {
   assert.deepEqual(omote.struggle({ state: 'before', tries: 0 }), { state: 'before', tries: 0 });
   let now = { state: 'during', tries: 0 };
@@ -404,23 +424,49 @@ test('カードを叩く調子は、いつも 3 回で、音どうしが重な�
   assert.equal(omote.SHORT.length, 2);
 });
 
-test('溶けた本文は、戻ることなくなめらかに流れて、時間内に全部消える', () => {
+test('溶けた本文は、戻ることなくなめらかに流れ、垂れた筋が最後まで残ってから、時間内に全部消える', () => {
   assert.deepEqual(omote.meltAt(0), { drop: 0, faded: 0 });
   for (let t = 1; t <= omote.MELT_SECONDS; t += 1) {
     const [before, now] = [omote.meltAt(t - 1), omote.meltAt(t)];
-    assert.ok(now.drop > before.drop && now.drop - before.drop < 70 && now.faded >= before.faded);
+    assert.ok(now.drop >= before.drop && now.drop - before.drop < 70 && now.faded >= before.faded);
   }
-  assert.equal(omote.meltAt(omote.MELT_SECONDS).faded, 1);
+  // 上へ戻ってみた人にも、溶けて垂れている所が見える。
+  const left = omote.meltAt(omote.MELT_SECONDS, omote.NEAR_SECONDS).faded;
+  assert.ok(left > 0.5 && left < 0.8, String(left));
+  assert.equal(omote.meltAt(omote.MELT_SECONDS, omote.MELT_END).faded, 1);
 });
 
 test('溶けるのは、いちばん上から始まり、訪問者が見ている画面が最後になる', () => {
   const starts = [0, 0.3, 0.6, 0.99, 1, 1.4].map(omote.meltFrom);
   assert.deepEqual(starts, [...starts].sort((a, b) => a - b));
   assert.equal(starts[0], omote.READ_SECONDS);
-  // 見ている画面が溶け始めるころには、すぐ上も、ほとんど溶けている。
-  assert.ok(omote.meltAt(omote.NEAR_SECONDS - omote.meltFrom(0.99)).faded > 0.9);
+  // 見ている画面が溶け始めるころには、すぐ上も、大きく流れ落ちている。
+  assert.ok(omote.meltAt(omote.NEAR_SECONDS - omote.meltFrom(0.99)).drop > omote.MELT_DROP * 0.6);
   assert.equal(starts.at(-1), omote.NEAR_SECONDS);
   assert.ok(omote.MELT_END >= omote.NEAR_SECONDS + omote.MELT_SECONDS);
+});
+
+test('はがれたかけらは、見ている画面が溶けるより先に落ち始め、だんだん増えて、止まらずに画面を通りぬける', () => {
+  assert.equal(omote.fallGap(omote.READ_SECONDS), Infinity);
+  assert.ok(omote.FIRST_FALL < omote.NEAR_SECONDS / 2);
+  assert.ok(omote.fallGap(omote.FIRST_FALL) > omote.fallGap(20) && omote.fallGap(20) > omote.fallGap(omote.NEAR_SECONDS));
+  for (let t = 0.1; t < 12; t += 0.1) assert.ok(omote.fallAt(t, 75).y > omote.fallAt(t - 0.1, 75).y);
+  // 気づいて目で追える速さで落ちる。
+  assert.ok(omote.fallAt(4, 125).y < 720 && omote.fallAt(14, 75).y > 720);
+});
+
+test('しずくは、通った筋を揺らさない。横の位置も、道すじのくせも、流れている間は変わらない', () => {
+  const rain = new omote.Drips();
+  const known = new Map();
+  for (let t = 0; t < 20; t += 1 / 60) {
+    rain.step(1 / 60, 1280, 720, 0.4);
+    for (const drop of rain.drops) {
+      const now = [drop.x, drop.phase, drop.bend].join();
+      assert.equal(known.get(drop) ?? now, now);
+      known.set(drop, now);
+    }
+  }
+  assert.ok(rain.drops.some(({ run }) => run > 200));
 });
 
 test('しずくは 1 滴から始まって増え続け、数に上限があり、止めると全部流れ落ちる', () => {
@@ -885,7 +931,7 @@ test('順番に取り出す仕組みは、ひととおり出るまで繰り返�
   assert.equal(omote.createBag(['only'])(), 'only');
 });
 
-test('明かりがある間は、下へ行くほど暗くなり、曲もおかしくなる。いちばん上では、どちらもふつうのまま', () => {
+test('明かりがある間は、下へ行くほど暗くなり、おかしさが増すほど曲も崩れる。いちばん上では、どちらもふつうのまま', () => {
   const depths = [0, 0.25, 0.5, 0.75, 1];
   for (const gloom of ['plain', 'searching']) {
     const values = depths.map(depth => omote.gloomAt(gloom, depth));
@@ -904,6 +950,80 @@ test('明かりがある間は、下へ行くほど暗くなり、曲もおか�
   assert.ok(levels.at(-1).shadow > 0 && levels.at(-1).wow > 0 && levels.at(-1).rest < normal.rest);
   // 揺れと、止まりかける動きが重なっても、逆回転しない。
   assert.ok(levels.at(-1).rate * (1 - 0.72) - levels.at(-1).wow > 0);
+});
+
+test('音がおかしくなるのは、画面が暗くなるのよりずっとあと。ふだんはゲーム分析の章から、名前を探している間は作品の章から', () => {
+  const before = { document: globalThis.document, window: globalThis.window };
+  // 1 章がちょうど 1 画面（1000px）。表紙・自己紹介・作品・分析・連絡先・余白 3 画面・最後の問い。
+  const tops = { about: 1000, works: 2000, analysis: 3000, contact: 4000 };
+  globalThis.window = { scrollY: 0, innerHeight: 1000 };
+  globalThis.document = {
+    documentElement: { scrollHeight: 9000 },
+    getElementById: id => ({ getBoundingClientRect: () => ({ top: tops[id] - globalThis.window.scrollY }) }),
+  };
+  const at = (gloom, scrollY) => {
+    globalThis.window.scrollY = scrollY;
+    return omote.strangeAt(gloom, omote.oddDepth(gloom));
+  };
+  try {
+    for (const y of [0, tops.about, tops.works, tops.works + 400]) assert.equal(at('plain', y), 0);
+    assert.ok(at('plain', tops.analysis) > 0 && at('plain', tops.analysis) < 0.1);
+    assert.ok(at('plain', 8000) > 0.8 && at('plain', 6000) < at('plain', 8000));
+    assert.equal(at('searching', tops.about), 0);
+    assert.ok(at('searching', tops.works) > 0);
+  } finally {
+    Object.assign(globalThis, before);
+  }
+});
+
+test('息は、奥へ進むほど速く、はっきりし、次の息と重ならない', () => {
+  assert.ok(existsSync(new URL(`../public/audio/omote/${omote.BREATHING}.mp3`, import.meta.url)));
+  const breaths = [0, 0.25, 0.5, 0.75, 1].map(depth => omote.breathOf(depth));
+  for (let i = 1; i < breaths.length; i++) {
+    assert.ok(breaths[i].period < breaths[i - 1].period && breaths[i].level > breaths[i - 1].level);
+  }
+  assert.ok(breaths[0].period > 4 && breaths.at(-1).period < 1.5);
+  for (const depth of [0, 0.3, 0.6, 1]) for (const wobble of [-1, 0, 1]) {
+    const { from, length, period } = omote.breathOf(depth, wobble);
+    assert.ok(from >= 0 && length > 0 && from + length < 14 && period > length);
+  }
+});
+
+test('落ちてくるかけらは、カードや写真でも、まっすぐな辺を残さず、垂れるほど下へ伸びる', () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [width, height] of [[204, 420], [600, 300], [300, 24]]) {
+    const outline = omote.createBlob(width, height, random);
+    const points = (drop) => [...outline(drop).split('Z')[0].matchAll(/Q([\d.-]+) ([\d.-]+)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+    const shape = points(24);
+    assert.ok(shape.every(point => point.every(Number.isFinite)));
+    const xs = shape.map(([x]) => x);
+    assert.ok(Math.min(...xs) > 0 && Math.max(...xs) < width);
+    // 左右の端は、縦の辺ではなく、1 点へすぼまっている。
+    const edge = shape.filter(([x]) => x < Math.min(...xs) + 1).map(([, y]) => y);
+    assert.ok(Math.max(...edge) - Math.min(...edge) < 2);
+    assert.ok(Math.max(...points(115).map(([, y]) => y)) > Math.max(...shape.map(([, y]) => y)) + 30);
+  }
+});
+
+test('割れたあとの曲は、置き場所から離れるほど小さく、こもって、通り過ぎると後ろへ回る', () => {
+  const away = [0, 1, 2, 4, 6].map(omote.boxLevels);
+  for (const key of ['volume', 'cutoff']) assert.ok(away.every((level, i) => !i || level[key] < away[i - 1][key]), key);
+  assert.ok(away.every((level, i) => !i || level.room > away[i - 1].room));
+  assert.ok(away[0].volume > away[3].volume * 1.8);
+  const [before, beside, past] = [3, 0, -3].map(offset => omote.boxLevels(offset).angle);
+  assert.ok(before > -45 && beside === -90 && past < -135 && past > -180);
+});
+
+test('表版の音ぜんたいは、はじめは元の半分ほどで、つまみで消すことも、大きくすることもできる', () => {
+  assert.equal(omote.masterGain(0), 0);
+  assert.ok(omote.masterGain(omote.DEFAULT_VOLUME) < 0.65 && omote.masterGain(1) > 1.5);
+});
+
+test('うさぎの名前の欄に自分の名前を入れた人には、呼び間違いとは別の返事をする', () => {
+  assert.ok(omote.isOwnName('ｔａｎａ', 'Tanaka') && omote.isOwnName('田中', '田中') && omote.isOwnName(' tanaka', 'Tanaka'));
+  assert.ok(!omote.isOwnName('ta', 'Tanaka') && !omote.isOwnName('abcd', '') && !omote.isOwnName('miku', 'Tanaka'));
+  for (const locale of LOCALES) assert.ok(omote.RABBIT[locale].yours.includes('{name}'));
 });
 
 test('連絡先のあとの余白を下りるほど暗くなり、最後の箱が見える前に真っ暗になる', () => {
@@ -939,7 +1059,7 @@ test('はじめは注意書きだけを出し、名前（答え）もうさぎ�
   for (const locale of LOCALES) {
     const { lines, enter } = omote.WARNING[locale];
     assert.equal(lines.length, omote.WARNING.ja.lines.length);
-    const html = renderToStaticMarkup(createElement(omote.OmoteEntrance, { locale }));
+    const html = renderToStaticMarkup(createElement(omote.OmoteEntrance, { locale, omote: { reborn: 0 } }));
     assert.ok(html.includes(`>${enter}</button>`) && lines.every(line => html.includes(line)));
     assert.doesNotMatch(html, /omote-rabbit|sora|そら|ソラ/i);
     // ヘッダーは本文まで下りないと出ないので、ここで言語を選べないと、読めないまま進むことになる。

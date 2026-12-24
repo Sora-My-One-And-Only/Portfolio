@@ -9,23 +9,27 @@ const OPEN_EYES_MS = 5200;
 /**
  * 表版の入口。はじめに注意書きを見せ（読み込み直しただけなら、もう出さない）、入ると、真っ暗な中で目を開けて、
  * 表紙がゆっくり見えてくる。まぶたの動きは、電球が割れたあとと同じもの（styles/omote-lamp.css の waking）を使う。
+ * 悪夢の最後に目を閉じたときも、ここから始め直す（reborn）。汚れも、変わった題名も、話の続きも残さない。
  */
 export const OmoteEntrance: FC<OmoteSiteProps> = (props) => {
   const [warned, setWarned] = useState(readWarned);
-  const [waking, setWaking] = useState(true);
+  const { reborn } = props.omote;
+  /** 目を開け終えたのは、何回目の始まりか */
+  const [awake, setAwake] = useState(-1);
+  const waking = awake !== reborn;
   useEffect(() => {
     if (!warned) return;
-    const timer = window.setTimeout(() => setWaking(false), OPEN_EYES_MS);
+    const timer = window.setTimeout(() => setAwake(reborn), OPEN_EYES_MS);
     return () => window.clearTimeout(timer);
-  }, [warned]);
+  }, [warned, reborn]);
 
   if (!warned) {
     return <OmoteWarning locale={props.locale} onLocaleChange={props.onLocaleChange} onEnter={() => { saveWarned(); setWarned(true); }} />;
   }
   return (
     <>
-      <OmoteSite {...props} />
-      {waking && <div className="omote-lamp" data-state="waking" style={{ '--wake': `${OPEN_EYES_MS}ms` } as CSSProperties} aria-hidden="true" />}
+      <OmoteSite key={reborn} {...props} />
+      {waking && <div key={`wake-${reborn}`} className="omote-lamp" data-state="waking" style={{ '--wake': `${OPEN_EYES_MS}ms` } as CSSProperties} aria-hidden="true" />}
     </>
   );
 };

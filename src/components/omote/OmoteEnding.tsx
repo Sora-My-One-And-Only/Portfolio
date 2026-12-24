@@ -4,6 +4,7 @@ import { OMOTE_COPY } from '../../content/omote/copy';
 import { PLEA, PLEA_LIMIT } from '../../content/omote/plea';
 import { VISITOR_TALK, callByName } from '../../content/omote/visitor';
 import { EXTENDED_COPY } from '../../content/section-copy';
+import { useFalseThanks } from '../../hooks/useFalseThanks';
 import { usePounding } from '../../hooks/usePounding';
 import { DARK_MS } from '../../lib/nightmare';
 import { Decay } from './Decay';
@@ -12,13 +13,16 @@ import { TornText } from './TornText';
 
 /** level は問い詰められた回数。pressed は、いまの質問が問い詰める台詞か（すなおに答えて次の質問へ進むと false） */
 interface Stage { step: 'real' | 'know'; level: number; pressed: boolean }
+/** 悪夢が済んだあとの、お礼の乱れ具合。言うつもりのなかった言葉までは混ざらない強さにする */
+const TORN_LEVEL = 2;
 const START: Stage = { step: 'real', level: 0, pressed: false };
 
 /**
  * 表版の終わり。表紙のうさぎが「最後に聞きたいことがある」と言っていた、その問いかけ。
  * 「真実ではない」「知りたい」と答えた人だけが、謎解きへ進む。ほかの答えでは何度も問い詰められ、そのたびに画面が暗く汚れ、断るほうのボタンが鍵をかけられたり、消えて隣と入れ替わったりする（EndingChoices）。箱は向こう側から叩かれ、やがて泣き声がする（hooks/usePounding.ts）。
  * PLEA_LIMIT 回断りきった人は、画面が一度こわれてから、何もなかったようにお礼を言われて終わる。そのあと、見えない所から本文が溶けていく（hooks/useMelting.ts）。上へ戻ると悪夢が始まる（lib/nightmare.ts）。
- * 悪夢が済んだ人（settled）には、問い詰めずに 1 回だけ尋ね、断られたら、そのままお礼を言う。
+ * 悪夢が済んだ人（settled）には、はじめからお礼を出す。ただ、ときどき故障して、その下にあった問いかけとボタンが出てきては、また消える（hooks/useFalseThanks.ts）。
+ * 断られても問い詰めず、お礼に戻る。しばらくすると、また故障し始める。
  */
 export const OmoteEnding: FC<{
   locale: Locale;
@@ -44,7 +48,13 @@ export const OmoteEnding: FC<{
   const titleRef = useRef<HTMLParagraphElement>(null);
   const [{ step, level, pressed }, setStage] = useState(START);
   const [snapped, setSnapped] = useState(false);
-  const [thanked, setThanked] = useState(false);
+  /** 悪夢が済んだあとに、断った回数 */
+  const [refused, setRefused] = useState(0);
+  /** 問いかけが目に入ったか */
+  const [met, setMet] = useState(false);
+  /** お礼が故障して、問いかけと入れ替わり続けている間。「真実ではない」と答えた人には、もう隠さない */
+  const torn = settled && !finished && step === 'real';
+  const asking = useFalseThanks(torn && met, refused, cardRef);
   usePounding(cardRef, snapped ? 0 : level);
 
   const ask = useEffectEvent(onAsk);
@@ -54,6 +64,7 @@ export const OmoteEnding: FC<{
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
+      setMet(true);
       ask();
     }, { threshold: 1 });
     observer.observe(title);
@@ -91,7 +102,8 @@ export const OmoteEnding: FC<{
   function refuse() {
     if (snapped) return;
     if (settled) {
-      setThanked(true);
+      setRefused(refused + 1);
+      setStage(START);
       onLeave();
       return;
     }
@@ -105,7 +117,7 @@ export const OmoteEnding: FC<{
   // こわれている間に、もう片方の答えを押しても進めない。
   const unlessSnapped = (choose: () => void) => () => { if (!snapped) choose(); };
 
-  const { title, choices }: { title: string; choices: Choice[] } = finished || thanked ? { title: EXTENDED_COPY[locale].endingTitle, choices: [] } : {
+  const { title, choices }: { title: string; choices: Choice[] } = finished ? { title: EXTENDED_COPY[locale].endingTitle, choices: [] } : {
     real: {
       title: pressed ? plea.real[level - 1] : name ? VISITOR_TALK[locale].askReal(name) : t.askReal,
       choices: [{ label: t.real, onChoose: refuse, refusal: true }, { label: t.notReal, onChoose: unlessSnapped(() => setStage({ step: 'know', level, pressed: false })) }],
@@ -113,17 +125,20 @@ export const OmoteEnding: FC<{
     know: { title: pressed ? plea.know[level - 1] : t.askKnow, choices: [{ label: t.wantToKnow, onChoose: unlessSnapped(onAwake) }, { label: t.noThanks, onChoose: refuse, refusal: true }] },
   }[step];
   const spoken = pressed ? callByName(title, name) : title;
+  const shown = torn && !asking ? EXTENDED_COPY[locale].endingTitle : spoken;
 
   return (
     <div ref={cardRef} className="max-w-4xl mx-auto px-6 pt-14 pb-6 card-3d-console">
       {/* 台詞の長さが変わっても、ボタンの位置が動かないように高さを取っておく */}
-      <p ref={titleRef} aria-live="polite" className="min-h-36 sm:min-h-28 grid place-items-center font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-normal">
-        <span key={spoken} className="omote-ending-title">
+      <p ref={titleRef} aria-live={torn ? 'off' : 'polite'} className="min-h-36 sm:min-h-28 grid place-items-center font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-normal">
+        <span key={torn ? 'torn' : spoken} className="omote-ending-title">
           <span className="sr-only">{spoken}</span>
-          <TornText text={spoken} level={level} slips={plea.slips} />
+          <TornText text={shown} level={torn && met ? TORN_LEVEL : level} slips={plea.slips} />
         </span>
       </p>
-      <EndingChoices choices={choices} level={level} />
+      <div className="omote-flicker" data-hidden={(torn && !asking) || undefined}>
+        <EndingChoices choices={choices} level={level} />
+      </div>
       {level > 0 && <Decay rage={level / PLEA_LIMIT} focusRef={titleRef} />}
     </div>
   );

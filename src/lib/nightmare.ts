@@ -34,13 +34,18 @@ export function readNightmare(): Nightmare {
 export const saveNightmare = ({ state, tries }: Nightmare) => write(KEY, state === 'during' ? String(tries) : state === 'over' ? 'over' : '');
 
 let woken: Nightmare | undefined;
+let ended = false;
 /** ページを開いた。悪夢の途中なら、読み込み直しも 1 回と数える（何度呼ばれても、数えるのは 1 回の読み込みで 1 回だけ） */
 export function wakeUp() {
   if (woken) return readNightmare();
-  woken = struggle(readNightmare());
+  const before = readNightmare();
+  woken = struggle(before);
+  ended = before.state === 'during' && woken.state === 'over';
   if (woken.state !== 'before') saveNightmare(woken);
   return woken;
 }
+/** このページを開いたこと（読み込み直し）で、悪夢が終わったか */
+export const endedByReload = () => ended;
 
 /** 断りきった所（from）から、どれだけ上へ戻ったか（0〜1）。読み込み直した人には、どこから戻ったかが無いので、はじめから 1 */
 export const ascent = (from: number, y: number) => (from > 0 ? Math.min(1, Math.max(0, 1 - y / from)) : 1);

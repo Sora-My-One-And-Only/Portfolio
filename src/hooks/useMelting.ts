@@ -1,9 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { JITTER_SECONDS, MELT_END, MELT_SECONDS, READ_SECONDS, createMelt, meltAt, meltFrom, splitPieces } from '../lib/melt';
+import { FRAME_MS, JITTER_SECONDS, MELT_END, MELT_SECONDS, READ_SECONDS, createMelt, meltAt, meltFrom, splitPieces } from '../lib/melt';
 import { isCalm } from '../lib/omote';
 
-/** 毎秒この回数だけ描く。ゆっくりした動きなので、これで十分なめらかに見える */
-const FRAME_MS = 1000 / 30;
 /** 溶かすものを探し直す間隔。途中で作り直された要素も、ほかと同じ所まで溶かす */
 const SCAN_SECONDS = 0.5;
 /** 枠と背景が消えるまで。中身が流れている間に残っていると、透けた膜がかぶさって見える */
@@ -109,7 +107,7 @@ export function useMelting(rootRef: RefObject<HTMLElement | null>, active: boole
           piece.melt = createMelt(element);
           lift(element, piece.order);
         }
-        piece.melt.draw(meltAt(seconds));
+        piece.melt.draw(meltAt(seconds, now));
       });
     };
     tick(before);

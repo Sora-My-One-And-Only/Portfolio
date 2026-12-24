@@ -17,10 +17,14 @@ function echoes(ctx: BaseAudioContext) {
   return echo;
 }
 
+/** 廊下の響き。計算が重いので、一度作ったものを使い回す */
+export function hallOf(ctx: BaseAudioContext) {
+  if (hall?.sampleRate !== ctx.sampleRate) hall = echoes(ctx);
+  return hall;
+}
+
 /** source の音を廊下の奥に置く。cutoff が低いほど、遠くてこもった音になる。height は 1 が頭の上、-1 が足もと */
 export function placeFar(ctx: BaseAudioContext, source: AudioNode, speaker: AudioNode, cutoff: number, height = 0) {
-  // 響きの計算は重いので、一度作ったものを使い回す。
-  if (hall?.sampleRate !== ctx.sampleRate) hall = echoes(ctx);
   // 遠い音は、高いところから先に消える。
   const far = ctx.createBiquadFilter();
   far.type = 'lowpass';
@@ -32,7 +36,7 @@ export function placeFar(ctx: BaseAudioContext, source: AudioNode, speaker: Audi
   const place = placeAround(ctx, direct, 0, height);
   source.connect(far).connect(place.input);
   const room = ctx.createConvolver();
-  room.buffer = hall;
+  room.buffer = hallOf(ctx);
   const around = ctx.createGain();
   around.gain.value = 0.32;
   place.input.connect(room).connect(around).connect(speaker);
