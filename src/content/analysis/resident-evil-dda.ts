@@ -1,4 +1,9 @@
-import type { GameAnalysis } from './types';
+import type { GameAnalysis, LocalizedText } from './types';
+
+// 画像の出どころに書く題名
+const RE2: LocalizedText = { zh: '生化危机 2 重制版', ja: 'バイオハザード RE:2', en: 'Resident Evil 2' };
+const RE4: LocalizedText = { zh: '生化危机 4 重制版', ja: 'バイオハザード RE:4', en: 'Resident Evil 4' };
+const REQUIEM: LocalizedText = { zh: '生化危机：安魂曲', ja: 'バイオハザード レクイエム', en: 'Resident Evil Requiem' };
 
 export const RESIDENT_EVIL_DDA: GameAnalysis = {
   id: 'resident-evil-dda',
@@ -18,6 +23,8 @@ export const RESIDENT_EVIL_DDA: GameAnalysis = {
     en: 'Systems Design',
   },
   cover: 'analysis/hero-re.webp',
+  coverGame: RE4,
+  credit: '© CAPCOM',
   summary: {
     zh: '选标准难度，新手和老手都会觉得子弹不够用。后台一直在打分，再按玩家的表现调数值。RE7 主要调伤害，到了 RE4R，变化最大的是敌人的硬直。',
     ja: '標準難易度で遊ぶと、初めての人も慣れた人も、なぜか弾が足りない。後ろで評点が動いていて、腕前に合わせて数値を変えているからだ。RE7では主にダメージ、RE:4では敵のひるみやすさが変わる。',
@@ -59,6 +66,7 @@ export const RESIDENT_EVIL_DDA: GameAnalysis = {
     {
       type: 'image',
       src: 'analysis/re2r-aim.webp',
+      game: RE2,
       caption: {
         zh: 'RE2R 警察局的室内战。节奏慢、敌人少，反复游玩的人很容易数出同一只丧尸这次多吃了几枪。',
         ja: 'RE:2の警察署。テンポが遅く敵も少ないため、周回していると同じゾンビに必要な弾数の違いに気づきやすい。',
@@ -92,6 +100,7 @@ export const RESIDENT_EVIL_DDA: GameAnalysis = {
     {
       type: 'image',
       src: 'analysis/re4r-village.webp',
+      game: RE4,
       caption: {
         zh: 'RE4R 的村庄战。Rank 主要影响敌人是否容易出现硬直，以及进攻的激烈程度。',
         ja: 'RE:4の村の戦い。Rankは主に、敵の怯みやすさと攻めの激しさに影響する。',
@@ -133,6 +142,7 @@ export const RESIDENT_EVIL_DDA: GameAnalysis = {
     {
       type: 'image',
       src: 'analysis/re9-grace.webp',
+      game: REQUIEM,
       caption: {
         zh: '《安魂曲》的 Grace 线。选 Classic 时，存档需要消耗色带。',
         ja: '『レクイエム』のグレース編。Classicではセーブにインクリボンを使う。',

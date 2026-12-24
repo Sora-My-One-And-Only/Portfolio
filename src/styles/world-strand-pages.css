@@ -173,9 +173,10 @@
 :is(.st-article-head h1, .st-next strong):lang(ja) { word-break: auto-phrase; }
 .st-article-view { position: relative; display: block; width: 100%; overflow: hidden; cursor: zoom-in; -webkit-mask-image: var(--melt); mask-image: var(--melt); }
 .st-article-view img { width: 100%; aspect-ratio: 1920 / 620; object-fit: cover; }
+.st-article-credit { position: relative; padding: 14px var(--edge) 0 var(--lead); font-size: var(--st-small); }
 
 .st-read { display: grid; gap: 40px 5vw; position: relative; padding: 11vh 0 13vh var(--lead); }
-.st-read::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--fog) / 0.93); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+:is(.st-read, .st-article-credit)::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--fog) / 0.93); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
 .st-read-text { min-width: 0; padding-right: var(--edge); }
 .st-read [data-body] > :is(p, h3) { max-width: 40em; }
 .st-read [data-body] > p { font-size: 17px; line-height: 2.05; color: var(--c-ink); }

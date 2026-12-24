@@ -1,5 +1,5 @@
 /** 専用のページができているゲームの世界。名前は標志の版（lib/ident/catalog.js の key）と同じにする */
-export const WORLD_IDS = ['strand', 'cyber', 'pair'] as const;
+export const WORLD_IDS = ['strand', 'cyber', 'portal', 'outer', 'pair'] as const;
 export type WorldId = typeof WORLD_IDS[number];
 /** 標志から行ける所。原版の標志（sora）は、いつものサイトの表紙へつながる */
 export type Place = WorldId | 'sora';
@@ -8,6 +8,8 @@ export type Place = WorldId | 'sora';
 export const WORLD_DARK: Record<WorldId, boolean> = {
   strand: false,
   cyber: true,
+  portal: false,
+  outer: true,
   pair: false,
 };
 

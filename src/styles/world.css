@@ -68,7 +68,12 @@ html[data-world] { transition: none; }
   cursor: pointer;
 }
 
-.world-colophon { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 13px; }
+/* 並べずに文章として流し、真ん中に寄せる。左寄せの世界は、その世界の CSS で戻す */
+.world-colophon { max-width: min(92vw, 760px); font-size: 13px; line-height: 1.6; text-align: center; }
+.world-colophon > * { display: inline-block; }
+.world-colophon > * + * { margin-left: 28px; }
+/* 非公式だという断り書き。名前とリンクの下に、行を分けて出す */
+.world-colophon > .world-notice { display: block; margin: 4px 0 0; text-wrap: balance; }
 .world-colophon :is(a, button) { cursor: pointer; text-underline-offset: 5px; }
 .world-colophon :is(a, button):hover { text-decoration: underline; }
 

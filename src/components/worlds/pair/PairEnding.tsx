@@ -9,6 +9,6 @@ export const PairEnding: FC<EndingProps> = ({ locale, onTop, onLeave }) => (
   <section id="ending" className="pr-ending">
     <ThanksTitle locale={locale} />
     <WorldEndingActions locale={locale} onTop={onTop} onLeave={onLeave} />
-    <WorldColophon />
+    <WorldColophon world="pair" locale={locale} />
   </section>
 );

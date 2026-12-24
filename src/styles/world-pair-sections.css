@@ -122,12 +122,12 @@ html:lang(en) .pr-cloth strong { font-size: clamp(14px, 1vw, 17px); line-height:
 .pr-contact .world-actions > *:active { transform: translateY(10px); }
 
 /* ---- お礼：縫い合わされたハートの下 ---- */
-.pr-ending { position: relative; min-height: 100svh; display: grid; justify-items: center; align-content: end; gap: 30px; padding: 90px 5vw 104px; text-align: center; }
+.pr-ending { position: relative; min-height: 100svh; display: grid; justify-items: center; align-content: end; gap: 30px; padding: 90px 5vw 22px; text-align: center; }
 .pr-ending h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 6vw, 104px); line-height: 1.2; color: #fff9ec; -webkit-text-stroke: clamp(8px, 1vw, 16px) #7d2419; paint-order: stroke fill; text-shadow: 0 8px 0 rgb(80 25 12 / 0.55); }
 html:lang(zh) .pr-ending h2 { font-weight: 400; }
 .pr-ending h2 span { display: inline-block; }
 .pr-ending .world-actions { justify-content: center; }
-.pr-ending .world-colophon { position: absolute; bottom: 22px; padding: 7px 22px; background: #fff6e2; border-radius: 16px; }
+.pr-ending .world-colophon { position: relative; padding: 7px 22px; background: #fff6e2; border-radius: 16px; }
 
 @media (max-width: 1023px) {
   .pr-lead { font-size: 16px; }
@@ -165,8 +165,7 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
   .pr-contact .world-actions > * { width: min(40vw, 230px); }
   .pr-label { padding: 16px 20px; border-inline-width: 10px; }
   .pr-thread { inset: auto 0 100px; height: 260px; translate: none; }
-  .pr-ending .world-colophon { bottom: 74px; }
-  .pr-ending { padding-bottom: 150px; }
+  .pr-ending { padding-bottom: 74px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-title > span, .pr-title > span + span { transition: none; }

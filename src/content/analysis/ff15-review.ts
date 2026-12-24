@@ -18,6 +18,7 @@ export const FF15_REVIEW: GameAnalysis = {
     en: 'Play Reflections & Critique',
   },
   cover: 'analysis/hero-ff15.webp',
+  credit: '© 2016-2019 SQUARE ENIX CO., LTD. All Rights Reserved. MAIN CHARACTER DESIGN: TETSUYA NOMURA',
   summary: {
     zh: '从首发版玩到皇家版，将近两百小时。开车兜风、扎营、挑照片的前半段，我到现在都喜欢。离开水都以后，世界一下子变窄，两年的更新补了不少，还是留下了缺口。',
     ja: '初期版からロイヤルエディションまで、200時間近く。海沿いを走り、キャンプをして、写真を選ぶ前半は今も好きだ。水都を出てからは急に狭くなり、2年間の更新でも埋まらなかった穴がある。',

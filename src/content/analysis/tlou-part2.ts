@@ -18,6 +18,7 @@ export const TLOU_PART2: GameAnalysis = {
     en: 'Narrative Critique & Level Design',
   },
   cover: 'analysis/hero-tlou2.webp',
+  credit: '© Sony Interactive Entertainment LLC. Created and developed by Naughty Dog LLC.',
   summary: {
     zh: '两个版本都拿了白金，我还是觉得故事的顺序没排好。如果能先认识艾比，感受会很不一样。潜行就没什么可挑的，被发现以后反而更好玩。',
     ja: '二つの版でプラチナを取っても、話の順番には納得していない。アビーを先に知っていれば、受け止め方は違ったはずだ。一方ステルスは、見つかってからのほうが面白い。',

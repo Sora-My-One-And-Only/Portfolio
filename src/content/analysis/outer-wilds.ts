@@ -18,6 +18,7 @@ export const OUTER_WILDS: GameAnalysis = {
     en: 'Level Design & Low Guidance',
   },
   cover: 'analysis/hero-ow.webp',
+  credit: '© 2020 Mobius Digital, LLC. Published by Annapurna Interactive.',
   summary: {
     zh: '没有任务清单，装备也不会升级，能带进下一次循环的只有你已经知道的事。与此同时，沙子在流，地面在塌，十分钟前能去的地方，现在可能已经进不去了。',
     ja: '任務の一覧も装備の強化もない。次のループへ持っていけるのは、自分が知ったことだけ。そのあいだも砂は流れ、地面は崩れ、行ける場所が変わっていく。',

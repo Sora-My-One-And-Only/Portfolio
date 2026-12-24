@@ -18,6 +18,7 @@ export const ONIMUSHA_COMBAT: GameAnalysis = {
     en: 'Combat & Boss Design',
   },
   cover: 'analysis/hero-oni.webp',
+  credit: '© CAPCOM',
   summary: {
     zh: '化劲控制位置，弹开削架势，看破对付抓取，三种防守的用途互不重叠。最终 Boss 源义经每个阶段换一条规则，正好把学过的东西挨个考一遍。',
     ja: '受け流しは相手の位置を動かし、弾きは体勢を崩し、見切りはつかみ技に使う。用途が重ならないから、選ぶ意味がある。最後の源義経は、形態ごとにルールを変えてそれを試してくる。',

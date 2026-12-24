@@ -4,7 +4,9 @@ import type { Place } from '../worlds';
 import { CYBER } from './cyber';
 import { HOME } from './home';
 import { landing, seatOn } from './landing';
+import { OUTER } from './outer';
 import { PAIR } from './pair';
+import { PORTAL } from './portal';
 import { sky } from './sky';
 import { STRAND } from './strand';
 import type { Passage } from './types';
@@ -14,6 +16,8 @@ const PASSAGES: Record<Place, Passage> = {
   sora: HOME,
   strand: STRAND,
   cyber: CYBER,
+  portal: PORTAL,
+  outer: OUTER,
   pair: PAIR,
 };
 

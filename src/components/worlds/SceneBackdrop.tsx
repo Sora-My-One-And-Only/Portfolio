@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type FC, type RefObject } from 'react';
-import { runScene, type Runner, type SceneSpec } from '../../lib/scene/runner';
+import { runScene, type Runner, type SceneSpec, type Staged } from '../../lib/scene/runner';
 
 /**
  * 世界のページのうしろに、ずっと留まる景色。スクロールに合わせて奥へ進む。
@@ -7,7 +7,7 @@ import { runScene, type Runner, type SceneSpec } from '../../lib/scene/runner';
  * onPulse は、合図（走査）が出るたびに呼ばれる。
  * 描けない端末では何も描かず、世界の地の色だけを見せる（html の data-scene が off になる）
  */
-export const SceneBackdrop: FC<{ spec: SceneSpec; still: number | null; runner?: RefObject<Runner | null>; onPulse?: () => void }> = ({ spec, still, runner, onPulse }) => {
+export const SceneBackdrop: FC<{ spec: SceneSpec | Staged; still: number | null; runner?: RefObject<Runner | null>; onPulse?: () => void }> = ({ spec, still, runner, onPulse }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const place = useRef(still);
   const [ready, setReady] = useState(false);
@@ -21,7 +21,8 @@ export const SceneBackdrop: FC<{ spec: SceneSpec; still: number | null; runner?:
       setReady(false);
       console.warn('Scene unavailable', error);
     };
-    const made = runScene(ref.current!, spec, () => place.current, fail, () => setReady(true), () => pulsed());
+    const [canvas, stay, show] = [ref.current!, () => place.current, () => setReady(true)];
+    const made = 'run' in spec ? spec.run(canvas, stay, fail, show) : runScene(canvas, spec, stay, fail, show, () => pulsed());
     if (runner) runner.current = made;
     return () => {
       made.stop();

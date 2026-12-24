@@ -8,6 +8,7 @@ import { assetUrl } from '../../../lib/asset-url';
 import { beside } from '../../../lib/neighbours';
 import { ArticleBody } from '../../analysis/ArticleBody';
 import { ArticleInfo } from '../../analysis/ArticleInfo';
+import { ImageCredit } from '../../analysis/ImageCredit';
 import { ImageLightbox } from '../../common/ImageLightbox';
 import { ReaderTools } from '../../common/ReaderTools';
 import type { ArticlePageProps } from '../../layout/PageStage';
@@ -38,6 +39,7 @@ export const StrandArticlePage: FC<ArticlePageProps> = ({ article, locale, backL
       <button type="button" className="st-article-view" onClick={() => setZoomed({ src: assetUrl(article.cover), caption: article.game[locale] })}>
         <img src={assetUrl(article.cover)} alt={article.game[locale]} />
       </button>
+      <ImageCredit game={article.coverGame ?? article.game} credit={article.credit} locale={locale} className="st-article-credit" />
 
       <div className="st-read">
         <nav className="st-trail" aria-label={w.contents}>

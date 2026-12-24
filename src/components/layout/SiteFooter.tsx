@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
+import { SITE_NOTICE } from '../../content/disclaimer';
 import { EDITORIAL_COPY } from '../../content/site-copy';
 import { GITHUB_USERNAME } from '../../content/personal';
 import { localPreview } from '../../lib/reader-config';
@@ -12,11 +13,12 @@ export const SiteFooter: FC<{
 }> = ({ locale, onReseal }) => {
   const c = EDITORIAL_COPY[locale];
 
+  // 下の余白は、右下に浮かぶ「トップへ戻る」が、いちばん下の断り書きに重ならない分だけ広く取る
   return (
-    <footer className="relative z-10 py-12 border-t border-[var(--c-rule)] text-xs text-[var(--c-ink-3)]">
+    <footer className="relative z-10 pt-12 pb-24 border-t border-[var(--c-rule)] text-xs text-[var(--c-ink-3)]">
       <div className="max-w-6xl mx-auto px-6 sm:px-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="font-mono tracking-wider">
-          COLOPHON // © {new Date().getFullYear()} {c.name} · OFFICIAL GAME DESIGN WORKS
+          COLOPHON // © {new Date().getFullYear()} {c.name} · GAME DESIGN PORTFOLIO
         </div>
         {localPreview && <a href="?insights" className="underline underline-offset-4">
           {{ ja: '閲覧データ', zh: '本机统计', en: 'Reader insights' }[locale]}
@@ -35,6 +37,7 @@ export const SiteFooter: FC<{
           GitHub · {GITHUB_USERNAME}
         </a>
       </div>
+      <p className="max-w-6xl mx-auto mt-6 px-6 sm:px-12 leading-relaxed">{SITE_NOTICE[locale]}</p>
     </footer>
   );
 };

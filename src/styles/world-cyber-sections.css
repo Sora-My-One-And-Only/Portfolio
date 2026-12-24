@@ -200,7 +200,7 @@
 .cy-ending h2 span { position: relative; display: inline-block; }
 .cy-ending h2 span::after { content: attr(data-word); position: absolute; inset: 0; color: #fff; text-shadow: -7px 0 var(--cyber-red), 7px 0 #14c9d6; clip-path: inset(0 0 100%); animation: cy-slip 6s steps(1) infinite; }
 .cy-ending .world-actions { margin: 34px 0 48px; }
-.cy-ending .world-colophon { color: var(--c-ink); font-weight: 600; }
+.cy-ending .world-colophon { color: var(--c-ink); font-weight: 600; text-align: left; }
 
 @media (max-width: 1023px) {
   .cy-slab { inset: 54px 0 auto; height: 50svh; padding-left: 20px; clip-path: polygon(0 0, 100% 0, 100% 74%, 72% 82%, 74% 88%, 0 100%); }

@@ -1,0 +1,84 @@
+/* Portal 2 の世界：色・書体・部品の形・上端の札と、専用ページの版面。トップページの章は world-portal-sections.css。
+   世界ごとの CSS は大きいので、その世界のページと一緒に読みこむ（index.css には足さない） */
+
+html[data-world="portal"] {
+  --c-bg: #dfe3e6;
+  --c-surface: #f6f8f9;
+  --c-inset: #e6eaec;
+  --c-ink: #17191b;
+  --c-ink-2: #3c4348;
+  --c-ink-3: #596268;
+  --c-rule: #b9c1c6;
+  /* 文字に使う青は、穴の青より濃くして、白い壁の上でも読めるようにする */
+  --c-accent: #0b63b0;
+  --c-accent-2: #b34700;
+  --pt-blue: #18a0f5;
+  --pt-orange: #ff7a14;
+  --pt-gap: #8d979d;
+  --font-display: 'Archivo', 'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif;
+  --font-sans: 'Archivo', 'Zen Kaku Gothic New', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --font-mono: 'Archivo', 'Zen Kaku Gothic New', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+}
+html[data-world="portal"]:lang(zh) {
+  --font-display: 'Archivo', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Archivo', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Archivo', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+}
+.world-portal { background: var(--c-bg); }
+.world-portal ::selection { background: var(--pt-blue); color: #fff; }
+
+/* ---- ボタン：床の押しボタン。押すと沈む ---- */
+.world-portal :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  background: #17191b;
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 5px #17191b;
+  transition: box-shadow 180ms, transform 180ms, background 180ms;
+}
+.world-portal .btn-3d-secondary { background: var(--c-surface); color: var(--c-ink); }
+.world-portal .btn-3d-primary:hover { background: #17191b; color: #fff; transform: none; box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 7px var(--pt-orange); }
+.world-portal .btn-3d-secondary:hover { background: var(--c-surface); color: var(--c-ink); transform: none; box-shadow: 0 0 0 3px var(--c-surface), 0 0 0 7px var(--pt-blue); }
+.world-portal :is(.btn-3d-primary, .btn-3d-secondary):active { transform: scale(0.965); }
+.world-portal .btn-3d-primary svg { color: inherit; }
+.world-portal .card-3d-console { border: 0; border-radius: 2px; background: var(--c-surface); box-shadow: 0 0 0 1px var(--pt-gap), 0 18px 34px -26px rgb(0 0 0 / 0.5); }
+.world-portal .card-3d-console:hover { transform: none; box-shadow: 0 0 0 1px var(--c-ink), 0 0 0 5px var(--pt-blue); }
+
+/* ---- 章の一覧：試験室の札を、画面の下の真ん中に寝かせる ---- */
+.pt-hud > .world-tools { position: fixed; z-index: 60; top: 18px; right: 22px; }
+.pt-hud .world-tool, .pt-hud .world-tools > :is(button, div) { border-radius: 2px; }
+.pt-hud > nav { position: fixed; z-index: 60; left: 50%; bottom: 20px; translate: -50% 0; width: max-content; white-space: nowrap; display: flex; align-items: center; height: 54px; padding: 0 8px; background: linear-gradient(#fcfdfe, #eef1f3); border-radius: 3px; box-shadow: 0 0 0 1px var(--pt-gap), 0 14px 30px -10px rgb(0 0 0 / 0.55); transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pt-hud > nav button { cursor: pointer; }
+.pt-home { display: grid; place-items: center; width: 44px; height: 44px; }
+.pt-hud > nav > p { display: flex; align-items: baseline; margin: 0 14px 0 8px; font-stretch: 70%; font-size: 17px; color: var(--c-ink-3); }
+.pt-hud > nav > p strong { font-size: 38px; font-weight: 300; line-height: 1; letter-spacing: -0.03em; color: var(--c-ink); }
+.pt-ticks { display: flex; gap: 2px; margin-right: 14px; }
+.pt-ticks i { width: 3px; height: 18px; background: #c6cdd1; transition: background 300ms; }
+.pt-ticks i[data-on] { background: var(--c-ink); }
+.pt-room { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; font-size: 14px; font-weight: 500; border-radius: 2px; color: var(--c-ink-2); transition: background 160ms, color 160ms; }
+.pt-room svg { width: 21px; height: 21px; }
+.pt-room:hover { background: #dfe5e8; color: var(--c-ink); }
+.pt-room[aria-current] { background: var(--c-ink); color: #fff; }
+@media (max-width: 1023px) {
+  .pt-hud > nav { left: 0; right: 0; bottom: 0; translate: 0 0; width: auto; height: auto; padding: 0 0 env(safe-area-inset-bottom); border-radius: 0; }
+  .pt-hud > nav > p, .pt-ticks { display: none; }
+  .pt-hud .pt-home { position: fixed; left: 12px; top: auto; bottom: calc(100dvh - 58px); background: var(--c-surface); }
+  .pt-room { flex: 1; min-width: 0; height: 54px; flex-direction: column; justify-content: center; gap: 2px; padding: 0; font-size: 11px; border-radius: 0; }
+  .pt-hud > .world-tools { top: 14px; right: 12px; }
+  .world-portal { padding-bottom: 54px; }
+}
+
+/* ---- 専用ページ：壁いっぱいのパネル。題名は、試験室の札のように大きく置く ---- */
+.world-portal > .relative.z-10:not(main) {
+  background:
+    linear-gradient(var(--pt-gap) 0 0) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgb(141 151 157 / 0.24) 0 1px, transparent 1px 25vw),
+    repeating-linear-gradient(0deg, rgb(141 151 157 / 0.24) 0 1px, transparent 1px 25vw),
+    rgb(240 243 244 / 0.95);
+}
+.world-portal .sub-page-bar { border-bottom: 3px solid var(--c-ink); }
+.world-portal .sub-page-head { padding-bottom: 34px; border-bottom: 1px solid var(--pt-gap); }
+.world-portal .sub-page-head > :first-child { font-size: 13px; letter-spacing: 0; color: var(--c-ink-3); }
+.world-portal .sub-page-head h1 { font-size: clamp(38px, 6.6vw, 104px); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; }
+.world-portal .relative.z-10:not(main) .max-w-6xl { max-width: 1320px; }

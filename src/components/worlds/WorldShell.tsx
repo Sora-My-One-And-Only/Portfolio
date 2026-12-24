@@ -1,5 +1,5 @@
 import type { FC, ReactNode, RefObject } from 'react';
-import type { Runner, SceneSpec } from '../../lib/scene/runner';
+import type { Runner, SceneSpec, Staged } from '../../lib/scene/runner';
 import type { WorldId } from '../../lib/worlds';
 import { PageStage, type StageViews } from '../layout/PageStage';
 import { SceneBackdrop } from './SceneBackdrop';
@@ -8,7 +8,7 @@ import type { WorldSiteProps } from './sites';
 /** どの世界のページにも要る骨組み：背景の景色と、専用ページの切り替え。ヘッダーと章は、世界ごとに作ったものを渡す */
 export const WorldShell: FC<WorldSiteProps & {
   id: WorldId;
-  spec: SceneSpec;
+  spec: SceneSpec | Staged;
   /** 専用ページを開いている間、景色が止まっている場所（章の番号） */
   still: number;
   runner?: RefObject<Runner | null>;

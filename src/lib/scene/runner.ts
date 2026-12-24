@@ -47,9 +47,10 @@ const REST_MS = 30;
 
 /** 景色が変わる章。お礼の章は、ヘッダーの一覧には出さないので、ここで足す */
 const STOPS = [...SECTIONS, 'ending'];
+export const SEAMS: readonly string[] = STOPS;
 
 /** 章の並びから、いまの場所を数字にする。章の長さがばらばらでも、同じ章では同じ景色になる */
-function whereAmI() {
+export function whereAmI() {
   const probe = innerHeight * 0.55;
   // 表紙の頭は、はじめから目印の所にあることにする（開いた瞬間を 0 にするため）
   let from = probe - scrollY;
@@ -66,6 +67,11 @@ export interface Runner {
   /** 合図（走査）を出す。前の合図が済むまでは、何もせずに false を返す */
   pulse: () => boolean;
   stop: () => void;
+}
+
+/** Three.js で組んだ世界（lib/stage/stage.ts の staged）。描き方を自分で持っている */
+export interface Staged {
+  run: (canvas: HTMLCanvasElement, still: () => number | null, onFail: (error: unknown) => void, onReady: () => void) => Runner;
 }
 
 /** 画面のうしろに、ずっと動く景色を描く。別のタブを見ている間は止まる。描けない端末では onFail を呼ぶ */

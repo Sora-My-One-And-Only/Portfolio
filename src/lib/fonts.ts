@@ -36,6 +36,10 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   strand: (locale) => `Jost:wght@300;400;500&family=Barlow+Condensed:wght@400;500;600&family=Noto+Sans+${locale === 'zh' ? 'SC' : 'JP'}:wght@300`,
   // 角ばった書体。漢字は、日本語と中国語で、それぞれ太く角ばったものにする
   cyber: (locale) => `Chakra+Petch:wght@500;600;700&family=${locale === 'zh' ? 'ZCOOL+QingKe+HuangYou' : 'Dela+Gothic+One'}`,
+  // 試験室の札の、細くて縦長の大きな数字
+  portal: (locale) => `Archivo:wdth,wght@62..100,100..700&family=IBM+Plex+Mono:wght@400;500${locale === 'zh' ? '' : '&family=Zen+Kaku+Gothic+New:wght@400;500;700'}`,
+  // 手作りの看板のような、丸みのある書体
+  outer: (locale) => `Federo&family=Space+Mono&family=${locale === 'zh' ? 'ZCOOL+XiaoWei' : 'Kaisei+Tokumin&family=Zen+Maru+Gothic:wght@400;700'}`,
   // 手で切り抜いたフェルトのような、丸くて太い書体
   pair: (locale) => `Baloo+2:wght@700;800&family=${locale === 'zh' ? 'ZCOOL+KuaiLe' : 'Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700'}`,
 };

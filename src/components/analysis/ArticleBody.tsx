@@ -3,6 +3,7 @@ import type { GameAnalysis } from '../../content/game-analysis';
 import type { Locale } from '../../content/interface-copy';
 import { assetUrl } from '../../lib/asset-url';
 import { Say } from '../common/Say';
+import { ImageCredit } from './ImageCredit';
 
 /** 記事の本文（見出し・段落・図版）。里版の記事ページと、表版の公開中の記事で使う */
 export const ArticleBody: FC<{
@@ -38,7 +39,10 @@ export const ArticleBody: FC<{
                 className="w-full aspect-video object-cover group-hover:scale-[1.015] transition-transform duration-500"
               />
             </button>
-            <figcaption className="text-xs sm:text-sm text-[var(--c-ink-3)] leading-relaxed"><Say id={`block-${idx}`}>{caption}</Say></figcaption>
+            <figcaption className="text-xs sm:text-sm text-[var(--c-ink-3)] leading-relaxed">
+              <Say id={`block-${idx}`}>{caption}</Say>
+              <ImageCredit game={block.game ?? article.game} credit={article.credit} locale={locale} className="mt-1" />
+            </figcaption>
           </figure>
         );
       }

@@ -19,5 +19,7 @@ export const TRACKS: readonly MusicTrack[] = [
 export const WORLD_TRACKS: Record<WorldId, Record<Locale, string>> = {
   strand: { ja: '荒野の足あと', zh: '荒原足迹', en: 'Footprints' },
   cyber: { ja: '夜の回線', zh: '深夜线路', en: 'Night Circuit' },
+  portal: { ja: '試験室', zh: '测试室', en: 'Test Chamber' },
+  outer: { ja: '焚き火のそばで', zh: '篝火旁', en: 'By the Campfire' },
   pair: { ja: 'ふたりの言い分', zh: '各说各的', en: 'Two Sides' },
 };
