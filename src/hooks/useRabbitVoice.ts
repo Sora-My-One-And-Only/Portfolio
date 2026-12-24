@@ -3,6 +3,7 @@ import type { Locale } from '../content/interface-copy';
 import type { WhisperPlace } from '../content/omote/whispers';
 import { RABBIT } from '../content/omote/rabbit';
 import { readBroken } from '../lib/broken-line';
+import { director } from '../lib/director';
 import { isCalm } from '../lib/omote';
 import { readVisitor } from '../lib/omote-visitor';
 import { pickWhisper } from '../lib/omote-whispers';
@@ -15,6 +16,11 @@ import { useTyping } from './useTyping';
 const QUIET_MS = 15_000;
 /** 言い終えてから次へ移るまで。長い台詞ほど、読む時間を長く取る */
 const readingTime = (text: string) => Math.min(3800, 1300 + text.length * 45);
+
+/** 前の話が消えてから、次の話を始めるまで。切り替わりがぶつからないようにする（styles/omote-voice.css の消える動きに合わせる） */
+const SWAP_MS = 380;
+/** 話している間は、ほかの異変を起こさない。1 つの台詞につき、これだけ静かにする */
+const HUSH_PER_LINE_MS = 4000;
 
 interface Speech { id: number; lines: Record<Locale, string[]>; index: number; calm: boolean; /** こわれ具合（lib/broken-line.ts） */ wear: number }
 
@@ -36,11 +42,10 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
   const [speech, setSpeech] = useState<Speech | null>(null);
   // 消えていくあいだも文字を残すため、開いているかどうかは別に持つ。
   const [open, setOpen] = useState(false);
-  // 表紙と本文を行き来したら、前の場所の話は持ち越さない。
+  // 表紙と本文を行き来したら、前の場所の話は持ち越さない。文字は、消えていく間の分だけ残す。
   const [place, setPlace] = useState(onCover);
   if (place !== onCover) {
     setPlace(onCover);
-    setSpeech(null);
     setOpen(false);
   }
   const count = useRef(0);
@@ -48,6 +53,9 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
   /** 行動への返事を話している間に着いた場所。返事が終わってから、そこの話を始める */
   const replying = useRef(false);
   const waiting = useRef<WhisperPlace | null>(null);
+  /** 前の話が消え始めた時刻。見えている間は Infinity */
+  const shownAt = useRef(-Infinity);
+  const starting = useRef(0);
   /** 最後に話し終えた時刻 */
   const endedAt = useRef(-Infinity);
   /** 話し終えたばかりで、まだ向こうから話しかけないほうがいいか（lib/voice-pace.ts） */
@@ -57,20 +65,35 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
   const hold = () => { touchedAt.current = performance.now(); };
 
   const { say: text, draft, slips } = readBroken(speech?.lines[locale][speech.index] ?? '', speech?.wear);
-  const typing = useTyping(`${speech?.id}:${speech?.index}`, text, draft, speech?.calm ?? false);
+  const lineKey = `${speech?.id}:${speech?.index}`;
+  const typing = useTyping(lineKey, text, draft, speech?.calm ?? false);
 
   /** 声をかけてはいけない場面か。うさぎがいないとき、問い詰めている間（Decay）、本文が溶けている間（Drips） */
   const silent = () => mood.current.gone || Boolean(document.querySelector('.omote-decay, .omote-drips'));
 
-  function speak(lines: Record<Locale, string[]>) {
+  /** clear なら、台詞をこわさない（聞き取れないと意味がなくなる話） */
+  function speak(lines: Record<Locale, string[]>, clear = false) {
     if (silent()) return;
     talking.current = true;
     replying.current = false;
-    setSpeech({ id: count.current++, lines, index: 0, calm: isCalm(), wear: mood.current.wear() });
-    setOpen(true);
+    director.hush(HUSH_PER_LINE_MS * lines[locale].length);
+    window.clearTimeout(starting.current);
+    const start = () => {
+      shownAt.current = Infinity;
+      setSpeech({ id: count.current++, lines, index: 0, calm: isCalm(), wear: clear ? 0 : mood.current.wear() });
+      setOpen(true);
+    };
+    // まだ前の話が見えていたら、先に消してから始める。
+    if (shownAt.current === Infinity) shownAt.current = performance.now();
+    const wait = SWAP_MS - (performance.now() - shownAt.current);
+    if (wait <= 0) return start();
+    setOpen(false);
+    starting.current = window.setTimeout(start, wait);
   }
   const say = (line: string) => speak({ ja: [line], zh: [line], en: [line] });
   function hush() {
+    window.clearTimeout(starting.current);
+    if (shownAt.current === Infinity) shownAt.current = performance.now();
     if (talking.current) endedAt.current = performance.now();
     talking.current = false;
     replying.current = false;
@@ -89,10 +112,10 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
     speak(pickWhisper(place, readVisitor().name));
   };
   /** 訪問者の行動に返事をする。interrupt でなければ、ほかの話や表紙の会話の途中では黙っている。返事をしたら true */
-  function reply(lines: Record<Locale, string[]>, interrupt: boolean) {
+  function reply(lines: Record<Locale, string[]>, interrupt: boolean, clear = false) {
     const busy = talking.current || resting() || (onCover && performance.now() - touchedAt.current < QUIET_MS);
     if (silent() || (busy && !interrupt)) return false;
-    speak(lines);
+    speak(lines, clear);
     replying.current = true;
     return true;
   }
@@ -118,6 +141,8 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
     hold();
     hush();
   }, [onCover]);
+
+  useEffect(() => () => window.clearTimeout(starting.current), []);
 
   useEffect(() => {
     if (!open || !speech || !typing.done) return;
@@ -150,7 +175,12 @@ export function useRabbitVoice(locale: Locale, onCover: boolean, { gone, wear, o
   }, [locale]);
 
   // 話の途中で席を外した人には、その話の続きを聞かせる。
-  useTabWatch(locale, lines => { reply({ ja: lines('ja'), zh: lines('zh'), en: lines('en') }, false); });
+  useTabWatch(locale, lines => reply({ ja: lines('ja'), zh: lines('zh'), en: lines('en') }, false));
 
-  return { open: speech ? open : undefined, text, slips, shown: typing.shown, say, whisper, reply, hush, hold, press };
+  return {
+    open: speech ? open : undefined, text, slips, shown: typing.shown, lineKey,
+    /** この話の台詞ぜんぶ。枠の大きさを、先に取っておくため */
+    all: speech ? speech.lines[locale].map(line => readBroken(line).say) : [],
+    say, whisper, reply, hush, hold, press,
+  };
 }

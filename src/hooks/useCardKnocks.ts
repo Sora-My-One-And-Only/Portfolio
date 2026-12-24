@@ -1,19 +1,25 @@
 import { useEffect, type RefObject } from 'react';
-import { knockFrom, panOf } from '../lib/knocks';
+import { director } from '../lib/director';
+import { LATE_MS, SHORT, SHORT_ON, knockFrom, panOf } from '../lib/knocks';
 import { isCalm } from '../lib/omote';
 import { soundFX } from '../lib/sound';
 
 /** 静かになってから、次に叩かれるまで（ミリ秒） */
-const REST_MS = [30_000, 65_000] as const;
-/** 叩き終わったあと、別のカードが叩き返してくる割合と、それまでの間 */
-const REPLY_CHANCE = 0.15;
-const REPLY_MS = 900;
+const REST_MS = [22_000, 45_000] as const;
+/** ほかの異変のすぐあとなら、少し待ってやり直す */
+const RETRY_MS = [6000, 12_000] as const;
+/** 遅れてきた 3 回目の強さ。数え残しだと気づくように、はっきり叩く */
+const LATE_FORCE = 1.1;
 
 /** 叩かれるもの。最後の問いかけの枠だけは、答えるのを邪魔しないように除く */
 const CARDS = ':is(.card-3d-console, [data-shut], [data-knocks]):not([data-prodded], #ending *)';
 
+/** 叩いた回数。ページを開いている間、2 階層目を行き来しても数え続ける */
+let rounds = 0;
+
 /**
  * active の間、いま見ているページのカードのどれかが、ときどき内側から叩かれて跳ねる（調子と動きは lib/knocks.ts）。
+ * いつも 3 回だが、SHORT_ON 度目だけは 2 回で止まり、残りの 1 回は、ずっとあとで別のカードから聞こえる。
  * 画面に半分以上見えているものだけを選ぶ。2 階層目を開いている間は、その中のカードだけにする。動きを減らす設定の人には起こさない。
  */
 export function useCardKnocks(rootRef: RefObject<HTMLElement | null>, active: boolean) {
@@ -34,19 +40,24 @@ export function useCardKnocks(rootRef: RefObject<HTMLElement | null>, active: bo
       });
       return cards[Math.floor(Math.random() * cards.length)];
     };
-    const knock = (replying: boolean) => {
+    const wait = ([low, high]: readonly [number, number] = REST_MS) => {
+      timer = window.setTimeout(knock, low + Math.random() * (high - low));
+    };
+    function knock() {
       const card = pick();
-      // 直前と同じカードは続けない。ほかに見えていなければ、次は同じカードでもよい。
+      if (!card) {
+        // ほかに見えていなければ、次は同じカードでもよい。
+        last = undefined;
+        return wait(RETRY_MS);
+      }
+      if (!director.claim('plain')) return wait(RETRY_MS);
       last = card;
-      if (!card) return wait();
-      stop = knockFrom(card, force => soundFX.playThump(force, panOf(card)), () => {
-        if (!replying && Math.random() < REPLY_CHANCE) timer = window.setTimeout(() => knock(true), REPLY_MS);
-        else wait();
-      });
-    };
-    const wait = () => {
-      timer = window.setTimeout(() => knock(false), REST_MS[0] + Math.random() * (REST_MS[1] - REST_MS[0]));
-    };
+      rounds += 1;
+      const short = rounds === SHORT_ON;
+      const late = rounds === SHORT_ON + 1;
+      stop = knockFrom(card, force => soundFX.playThump(late ? LATE_FORCE : force, panOf(card)),
+        () => wait(short ? LATE_MS : REST_MS), late ? [0] : short ? SHORT : undefined);
+    }
     wait();
     return () => {
       window.clearTimeout(timer);

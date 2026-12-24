@@ -21,16 +21,15 @@ export function usePounding(cardRef: RefObject<HTMLElement | null>, level: numbe
     let crying = 0;
 
     const knock = () => {
-      if (!document.hidden) {
-        soundFX.playThump(plan.force, Math.random() - 0.5);
-        if (!calm) thump(card, plan.force, nth);
-      }
+      // ほかのタブへ行っても、叩くのはやめない。
+      soundFX.playThump(plan.force, Math.random() - 0.5);
+      if (!calm) thump(card, plan.force, nth);
       nth += 1;
       // 機械のように聞こえないよう、間を少し揺らす。
       knocking = window.setTimeout(knock, nth % plan.knocks ? plan.beat * (0.9 + Math.random() * 0.2) : plan.rest);
     };
     const cry = () => {
-      if (!document.hidden) soundFX.playCry(plan.cry, quiet.signal);
+      soundFX.playCry(plan.cry, quiet.signal);
       crying = window.setTimeout(cry, CRY_MS + Math.random() * 1500);
     };
     if (plan.knocks) knocking = window.setTimeout(knock, plan.wait);

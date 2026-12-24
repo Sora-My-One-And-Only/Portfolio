@@ -29,6 +29,10 @@
   /* いつものうさぎ（.omote-rabbit）と同じ、赤と青緑のにじみ */
   filter: drop-shadow(-2px 0 0 color-mix(in srgb, var(--glitch-red) 70%, transparent)) drop-shadow(2px 0 0 color-mix(in srgb, var(--glitch-cyan) 55%, transparent));
 }
+/* 目を閉じて開けるたびに近づき、最後は、こちらをのぞき込む（台詞の枠にかぶらないよう、上へふくらませる） */
+.omote-nightmare[data-near='1'] { scale: 1.12; }
+.omote-nightmare[data-near='2'] { scale: -1.3 1.3; rotate: -4deg; }
+.omote-nightmare[data-near] { transform-origin: 50% 92%; }
 .omote-nightmare > img {
   width: 100%;
   height: 100%;

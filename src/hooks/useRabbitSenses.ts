@@ -1,17 +1,15 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import type { Locale } from '../content/interface-copy';
 import { META_TALK } from '../content/omote/meta';
-import { PROFILE_WORDS } from '../content/omote/profile-words';
 import { WEATHER_TALK } from '../content/omote/weather';
-import { PROFILE_COPY } from '../content/profile';
-import { PROJECTS_DATA } from '../content/works';
-import { listedArticle } from '../lib/omote-sealed';
 import { readVisitor } from '../lib/omote-visitor';
 import { batteryLeft, browserName, metersOf } from '../lib/visitor-traces';
 import { visitorWeather } from '../lib/visitor-weather';
+import { titleOfView } from '../lib/view-title';
 import { voicePace } from '../lib/voice-pace';
 import type { OmoteView } from './useOmoteSheet';
 import type { useRabbitVoice } from './useRabbitVoice';
+import { useWindowTraces } from './useWindowTraces';
 
 type Lines = (locale: Locale) => string[];
 
@@ -22,18 +20,13 @@ const between = ([low, high]: number[]) => low + Math.random() * (high - low);
 /** これより長くいたら「待っていた」、短ければ「なにか見た？」と言う */
 const STAYED_MS = 60_000;
 const FLED_MS = 7_000;
+/** いま、目の前で起きていること。ほかの話より先に話す */
+const NOW = ['resting', 'moved', 'shrunk', 'twin'];
 /** 外の気温（度）が、これ以下なら寒い、これ以上なら暑いと言う */
 const COLD = 8;
 const HOT = 30;
 /** 戻るときの故障（styles/omote-dread.css）が終わってから話す */
 const AFTER_MS = 1_100;
-
-/** 訪問者が見ていたのと同じ題名で呼ぶ（自己紹介のカードは、明かりが割れると題名が替わる） */
-const titleOf = (view: OmoteView, locale: Locale, lampOut: boolean) => {
-  if (view.kind === 'profile') return (lampOut ? PROFILE_WORDS : PROFILE_COPY)[locale].cards[view.topic].title;
-  if (view.kind === 'article') return listedArticle(view.index).title[locale];
-  return PROJECTS_DATA.find(work => work.id === view.id)?.title[locale] ?? '';
-};
 
 /**
  * うさぎが、画面の向こうにいる人の手元（時計・電池・窓の大きさ・押した回数など）や、寄り道の長さに気づいて話す。
@@ -49,6 +42,7 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
 }) {
   const counts = useRef({ clicks: 0, pixels: 0 });
   const told = useRef(new Set<string>());
+  const traces = useWindowTraces(active);
 
   /** ほかの話の途中や、問い詰められて画面が汚れている間（Decay.tsx）は話さない */
   const speak = useEffectEvent((lines: Lines) =>
@@ -83,6 +77,8 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
       const { innerWidth: width, innerHeight: height } = window;
       const time = new Date().toTimeString().slice(0, 5);
       const touch = window.matchMedia('(pointer: coarse)').matches;
+      const { moved, shrunk, twin, resting } = traces.current;
+      const hour = new Date().getHours();
       const found: [string, boolean, Lines][] = [
         ['sky', Boolean(weather), to => WEATHER_TALK[to][weather!.sky]],
         ['cold', Boolean(weather && weather.degrees <= COLD), to => WEATHER_TALK[to].cold(weather!.degrees)],
@@ -95,10 +91,17 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
         ['distance', metersOf(pixels) >= 3, to => META_TALK[to].sights.distance(metersOf(pixels))],
         ['size', !touch, to => META_TALK[to].sights.size(width, height)],
         ['name', Boolean(name), to => META_TALK[to].sights.name(name)],
+        ['moved', moved, to => META_TALK[to].sights.moved],
+        ['shrunk', shrunk && !touch, to => META_TALK[to].sights.shrunk],
+        ['twin', twin, to => META_TALK[to].sights.twin],
+        ['resting', Boolean(resting), to => META_TALK[to].sights.resting(resting)],
+        ['night', window.matchMedia('(prefers-color-scheme: dark)').matches, to => META_TALK[to].sights.night],
+        ['alone', hour >= 21 || hour < 5, to => META_TALK[to].sights.alone],
       ];
       const left = found.filter(([id, fits]) => fits && !told.current.has(id));
       // 窓の外のことは、いちばん驚くので、わかったら最初に話す。
-      const chosen = left.find(([id]) => id === 'sky') ?? left[Math.floor(Math.random() * left.length)];
+      // 窓の動きや、手の止まっている所は、いま起きていることなので、その次に話す。
+      const chosen = ['sky', ...NOW].map(now => left.find(([id]) => id === now)).find(Boolean) ?? left[Math.floor(Math.random() * left.length)];
       if (!chosen) return true;
       if (!speak(chosen[2])) return false;
       told.current.add(chosen[0]);
@@ -121,7 +124,7 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
       window.removeEventListener('click', onClick, true);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [active]);
+  }, [active, traces]);
 
   // ---- 2 階層目にいた長さ。長い・短いのそれぞれについて、1 回だけ話す ----
   const entered = useRef<{ view: OmoteView; at: number } | null>(null);
@@ -139,7 +142,7 @@ export function useRabbitSenses({ active, voice, locale, view, lampOut }: {
     const amount = Math.max(1, Math.floor(spent / (kind === 'stayed' ? 60_000 : 1000)));
     const dark = lampOut;
     const timer = window.setTimeout(() => {
-      if (speak(to => META_TALK[to][kind](titleOf(last.view, to, dark), amount))) told.current.add(kind);
+      if (speak(to => META_TALK[to][kind](titleOfView(last.view, to, dark), amount))) told.current.add(kind);
     }, AFTER_MS);
     return () => window.clearTimeout(timer);
     // 開く・閉じるときだけ見る。割れた瞬間には数え直さない。

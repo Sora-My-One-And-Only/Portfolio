@@ -1,15 +1,18 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
+import { director } from '../lib/director';
 import { addDread, clearDread, holdBreath } from '../lib/dread';
 import { panOf, thump } from '../lib/knocks';
 import { isCalm } from '../lib/omote';
 import { soundFX } from '../lib/sound';
+import { remember } from '../lib/rabbit-memory';
+import { leaveScar } from '../lib/scars';
 import { HUSH_SECONDS, SPREAD_MS, STAIN_AT, STAIN_DREAD } from '../lib/stains';
 
 const CLEAN = '[data-shut]:not([data-stained])';
 
 /**
  * 鍵のかかった項目は、はじめはふつうの「非公開」に見える。触れると、鍵の音のほかは何も起きず、
- * 少し遅れて音がいっせいに止み、題名が黒く塗られていき、中から 1 回だけ返事がある。塗られた所は、もう戻らない。
+ * 少し遅れて奥の音がいっせいに止み（曲は止めない）、題名が黒く塗られていき、中から 1 回だけ返事がある。塗られた所は、もう戻らない。
  * 1 つ触れるごとに、しばらくしてから、見ていない所にある、触れていない項目にも 1 つうつる。
  * 動きを減らす設定の人には、鍵の音だけにする。
  */
@@ -24,6 +27,9 @@ export function useStains(rootRef: RefObject<HTMLElement | null>, active: boolea
   // ---- 触れた ----
   const touch = useEffectEvent((item: HTMLElement, later: (ms: number, act: () => void) => void) => {
     const id = item.dataset.shut!;
+    director.note('plain');
+    leaveScar(id);
+    remember(now => ({ touched: now.touched + 1 }));
     later(STAIN_AT.hush, () => holdBreath(HUSH_SECONDS));
     later(STAIN_AT.spill, () => {
       stain(id);

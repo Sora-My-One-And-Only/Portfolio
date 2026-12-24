@@ -15,7 +15,7 @@
   color: var(--c-accent);
 }
 
-/* 触れられた文に、墨が染み出して、読めていた文字を順に塗りつぶす（components/omote/Mosaic.tsx の SpilledText） */
+/* 触れられた文に、読めていた文字が 1 つずつ化けて、順に塗りつぶされる（components/omote/Mosaic.tsx の SpilledText） */
 .omote-spill {
   display: inline-block;
   /* 端の空白も残し、塗られるときに文字が動かないようにする */
@@ -23,16 +23,59 @@
   user-select: none;
   background: linear-gradient(var(--omote-bar), var(--omote-bar)) no-repeat 0 50% / 100% 88%;
   color: transparent;
-  animation: omote-spill var(--ink-ms) var(--ink-at) cubic-bezier(0.7, 0, 0.3, 1) both;
+  animation: omote-spill var(--ink-ms) var(--ink-at) steps(var(--letters), start) both;
+}
+.omote-spill i {
+  position: relative;
+  font-style: normal;
+  color: transparent;
+  animation: omote-scramble var(--glyph-ms) var(--glyph-at) steps(1) both;
+}
+.omote-spill i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: var(--c-accent);
+  animation: omote-scramble-glyph var(--glyph-ms) var(--glyph-at) steps(1) both;
 }
 /* 塗り終えたあと。もう動かさない */
-.omote-spill[data-dry] {
+.omote-spill[data-dry],
+.omote-spill[data-dry] i,
+.omote-spill[data-dry] i::before {
   animation: none;
 }
 @keyframes omote-spill {
-  0% { background-size: 0% 16%; color: inherit; }
-  45% { background-size: 100% 16%; color: inherit; }
-  100% { background-size: 100% 88%; color: transparent; }
+  from { background-size: 0% 88%; color: inherit; }
+  to { background-size: 100% 88%; color: inherit; }
+}
+@keyframes omote-scramble {
+  0% { color: inherit; }
+  1%, 100% { color: transparent; }
+}
+/* 答えの字は使わない */
+@keyframes omote-scramble-glyph {
+  0% { content: ''; }
+  1% { content: '#'; }
+  25% { content: '?'; }
+  50% { content: '%'; }
+  75% { content: '&'; }
+  100% { content: ''; }
+}
+/* 本文の黒塗り。画面に見えるまでは、化けはじめる前で待つ（components/omote/Redacted.tsx） */
+.omote-redacted[data-waiting] .omote-erase,
+.omote-redacted[data-waiting] .omote-erase::before {
+  animation-play-state: paused;
+}
+.omote-redacted[data-waiting] .omote-erase::before {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .omote-spill,
+  .omote-spill i,
+  .omote-spill i::before {
+    animation: none;
+  }
 }
 .omote-fade {
   opacity: 0;

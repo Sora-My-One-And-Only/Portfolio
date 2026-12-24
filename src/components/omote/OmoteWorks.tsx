@@ -5,6 +5,7 @@ import type { ProjectSpec } from '../../content/works';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import { LampContext } from '../../lib/lamp';
 import { OPEN_WORKS, SEALED_WORKS } from '../../lib/omote-sealed';
+import { scarred } from '../../lib/scars';
 import { StainContext } from '../../lib/stains';
 import { SpilledText } from './Mosaic';
 import { OmoteChapter, SealedFooter } from './OmoteChapter';
@@ -59,7 +60,7 @@ export const OmoteWorks: FC<ChapterProps & { /** 一覧の最後に紛れ込む�
         {SEALED_WORKS.map(({ work, number, head, blocks, masked }) => (
           <WorkCard key={work.id} work={work} plate={`${c.platePrefix} #0${number}`} summary={work.summary[locale]}
             className="omote-sealed" shut={work.id} stained={dark || stains.has(work.id)} onClick={onSealed}
-            title={!dark ? <span>{stains.has(work.id) ? <SpilledText text={work.title[locale]} masked={masked[locale]} /> : work.title[locale]}</span> : <>
+            title={!dark ? <span>{stains.has(work.id) ? <SpilledText text={scarred(work.title[locale], work.id)} masked={masked[locale]} /> : scarred(work.title[locale], work.id)}</span> : <>
               <span className="mr-1.5">{head}</span>
               <span className="omote-ink min-w-0"><span className="flex">{Array.from({ length: blocks }, (_, block) => <span key={block} className="omote-block" />)}</span></span>
             </>}

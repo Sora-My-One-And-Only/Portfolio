@@ -16,6 +16,7 @@ function load() {
         export * from './src/lib/omote';
         export * from './src/content/omote/talk';
         export { RABBIT } from './src/content/omote/rabbit';
+        export * from './src/content/omote/nightmare';
         export * from './src/lib/miscall';
         export * from './src/lib/spill';
         export * from './src/content/omote/haunts';
@@ -28,12 +29,24 @@ function load() {
         export { createBag } from './src/lib/shuffle';
         export { listedArticle } from './src/lib/omote-sealed';
         export * from './src/lib/prodding';
+        export * from './src/lib/director';
+        export * from './src/lib/away-knocks';
+        export * from './src/lib/scars';
+        export * from './src/lib/far-figure';
+        export * from './src/lib/forewarning';
+        export * from './src/lib/pokes';
+        export * from './src/lib/rabbit-memory';
+        export { POKES, MILESTONES } from './src/content/omote/pokes';
+        export { FOREWARNING } from './src/content/omote/forewarning';
+        export { SELECTED } from './src/content/omote/selected';
+        export { MEMORY_TALK, recall } from './src/content/omote/recollections';
         export * from './src/lib/knocks';
         export * from './src/content/omote/copy';
         export { PROFILE_WORDS } from './src/content/omote/profile-words';
         export { PROFILE_COPY } from './src/content/profile';
         export * from './src/content/omote/checkpoints';
         export * from './src/content/omote/visitor';
+        export * from './src/content/omote/regulars';
         export * from './src/content/omote/plea';
         export * from './src/content/omote/habits';
         export * from './src/content/omote/meta';
@@ -102,13 +115,14 @@ test('4 つの章の文字を順に並べると名前になる', () => {
   assert.ok(omote.isRabbitName(omote.SIGNS.map(sign => sign.letter).join('')));
 });
 
-const context = { stage: 'home', visits: 1, hour: 12, returned: 0, seen: [], fresh: '', freshPoster: false, mark: '', finished: false, answer: '', visitor: { name: '', from: '' }, introducing: false };
+const context = { stage: 'home', visits: 1, hour: 12, returned: 0, seen: [], fresh: '', freshPoster: false, mark: '', finished: false, answer: '', visitor: { name: '', from: '' }, asking: {} };
+const BOTH = { name: { way: 'first', turn: 0 }, from: { way: 'first', turn: 0 } };
 const beatsOf = (locale, change = {}) => omote.coverTalk(locale, { ...context, ...change });
 const talkOf = (...args) => beatsOf(...args).map(beat => beat.say).join('\n');
 
 test('うさぎの話は、訪問回数・時刻・前の答えで変わる', () => {
   for (const locale of LOCALES) {
-    const scenes = [{}, { visits: 2 }, { returned: 1 }, { returned: 2 }, { finished: true },
+    const scenes = [{}, { visits: 2 }, { returned: 1, stale: 1 }, { returned: 2, stale: 2 }, { finished: true },
       { mark: 'works' }, { visits: 2, mark: 'works' }, { visits: 2, mark: 'ending' }, { visits: 2, mark: 'answered' },
       { stage: 'puzzle' }];
     assert.equal(new Set(scenes.map(scene => talkOf(locale, scene))).size, scenes.length);
@@ -126,11 +140,11 @@ test('最初に名前とどこから来たかを尋ね、そのあとの話で�
   const visitor = { name: 'Tanaka', from: 'ACME' };
   const fields = (...args) => beatsOf(...args).map(beat => beat.field).filter(Boolean);
   for (const locale of LOCALES) {
-    for (const visits of [1, 2]) assert.deepEqual(fields(locale, { visits, introducing: true }), ['name', 'from']);
+    for (const visits of [1, 2]) assert.deepEqual(fields(locale, { visits, asking: BOTH }), ['name', 'from']);
     assert.deepEqual(fields(locale, { visits: 2, visitor }), []);
     // 答えた瞬間に、いまの台詞の位置がずれない。
     for (const visits of [1, 2]) {
-      const at = scene => beatsOf(locale, { visits, introducing: true, ...scene }).findIndex(beat => beat.field === 'from');
+      const at = scene => beatsOf(locale, { visits, asking: BOTH, ...scene }).findIndex(beat => beat.field === 'from');
       assert.equal(at({}), at({ visitor }));
     }
     const again = beatsOf(locale, { visits: 2, visitor });
@@ -148,6 +162,37 @@ test('最初に名前とどこから来たかを尋ね、そのあとの話で�
   assert.equal([...omote.cleanField('from', 'あ'.repeat(99))].length, omote.VISITOR_LIMIT.from);
 });
 
+test('教えてもらったことは二度と尋ねず、断った人には「今日なら」と、来るたびに言い方を変えて聞く', () => {
+  const asked = (change = {}) => ({ shown: { name: 0, from: 0 }, declined: { name: 0, from: 0 }, sure: false, today: [], ...change });
+  const { planAsking, NOBODY } = omote;
+  assert.deepEqual(planAsking(NOBODY, asked(), 1), BOTH);
+  assert.deepEqual(planAsking({ name: 'Tanaka', from: 'ACME' }, asked(), 5), {});
+  // 同じ訪問の中では、断った人に重ねて尋ねない。次に来たら、1 つだけ聞く。
+  const refused = { shown: { name: 1, from: 1 }, declined: { name: 1, from: 1 } };
+  assert.deepEqual(planAsking(NOBODY, asked({ ...refused, today: ['name', 'from'] }), 1), {});
+  assert.deepEqual(planAsking(NOBODY, asked(refused), 3), { name: { way: 'today', turn: 1 } });
+  assert.deepEqual(planAsking({ name: 'Tanaka', from: '' }, asked(refused), 2), { from: { way: 'today', turn: 0 } });
+  // 答える前に帰った人には、聞けなかったことを話す。
+  assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 2, from: 0 } }), 1), { name: { way: 'unheard', turn: 1 }, from: { way: 'first', turn: 0 } });
+  for (const locale of LOCALES) {
+    for (const field of ['name', 'from']) {
+      const lines = [omote.askLine(locale, field, BOTH.name), ...[0, 1, 2, 3].map(turn => omote.askLine(locale, field, { way: 'today', turn })), ...[0, 1, 2].map(turn => omote.askLine(locale, field, { way: 'unheard', turn }))];
+      assert.equal(new Set(lines).size, lines.length);
+    }
+    const visitor = { name: 'Tanaka', from: 'ACME' };
+    // 本人だと答えた人には、もう確かめない。来るたびに、話が変わる。
+    const visit = change => beatsOf(locale, { visitor, answer: 'work', sure: true, ...change });
+    const talks = [2, 3, 4].map(visits => visit({ visits }));
+    assert.ok(talks.flat().every(beat => !beat.ask && !beat.field));
+    talks[0].forEach((_, i) => assert.equal(new Set(talks.map(beats => beats[i].say)).size, 3));
+    // 読み込み直しても、初めて会ったふりはせず、答えたことも聞かない。
+    const again = [1, 2, 3, 4].map(reloaded => visit({ visits: 1, reloaded }));
+    assert.ok(again.flat().every(beat => !beat.ask && !beat.field));
+    assert.equal(new Set(again.map(beats => beats[0].say)).size, 4);
+    assert.notEqual(omote.toldReply(locale, 'name', visitor), omote.toldReply(locale, 'name', visitor, { way: 'today', turn: 0 }));
+  }
+});
+
 test('本文から戻ったときの話は、見た所で変わり、最後の問いを見た人にだけ「最後まで見た？」と尋ねる', () => {
   const points = omote.CHECKPOINTS.slice(0, -1);
   for (const locale of LOCALES) {
@@ -155,8 +200,11 @@ test('本文から戻ったときの話は、見た所で変わり、最後の�
     const scenes = points.map((_, i) => at(i + 1));
     assert.equal(new Set([at(0), ...scenes].map(scene => talkOf(locale, scene))).size, points.length + 1);
     assert.deepEqual(scenes.map(scene => beatsOf(locale, scene).some(beat => beat.ask)), [false, false, false, false, true]);
-    // 新しく見た所がなければ、戻るたびに言うことを変える。
-    assert.equal(new Set([2, 3, 4].map(returned => talkOf(locale, at(2, { returned, fresh: '' })))).size, 3);
+    // 新しく見た所がなければ、戻るたびに言うことを変える。最後の問いを見たあとも、同じ話を続けない。
+    for (const [count, times] of [[0, 4], [2, 6], [5, 9]]) {
+      const again = Array.from({ length: times }, (_, i) => talkOf(locale, at(count, { returned: i + 2, stale: i + 1, fresh: '' })));
+      assert.equal(new Set(again).size, times);
+    }
     assert.ok(!beatsOf(locale, at(5, { returned: 2, fresh: '' })).some(beat => beat.ask));
     // 次にすすめるのは、まだ見ていない最初の章。
     const { names } = omote.CHECKPOINT_TALK[locale];
@@ -184,11 +232,13 @@ test('悪夢のうさぎは、出だしを話してから、元に戻す方法�
   assert.deepEqual(LOCALES.map(locale => omote.OMOTE_COPY[locale].closeEyes), ['目を閉じる', '闭上眼睛', 'Close your eyes']);
   for (const locale of LOCALES) {
     const scenes = Array.from({ length: omote.ENDURES }, (_, tries) => beatsOf(locale, { finished: true, tries }));
-    assert.equal(new Set(scenes.map(beats => beats[0].say)).size, omote.ENDURES);
+    const said = scenes.flat().map(beat => beat.say);
+    assert.equal(new Set(said).size, said.length, '目を閉じるたびに、すべての台詞が変わる');
+    assert.equal(new Set(omote.NIGHTMARE[locale].skipped).size, omote.ENDURES);
     for (const beats of scenes) {
       const from = beats.findIndex(beat => beat.loops);
       assert.ok(from > 0 && beats.length - from >= 6 && beats.slice(from).every(beat => beat.loops));
-      assert.match(beats[from].say, /目を閉じて|闭上眼睛|close your eyes/);
+      assert.match(beats[from].say, /目を閉じて|闭上眼睛|close your eyes/i);
       assert.doesNotMatch(JSON.stringify(beats), /\{name\}|sora|そら|ソラ/i);
     }
   }
@@ -331,12 +381,13 @@ test('心臓は、知るほど速く大きくなり、問い詰められると�
   assert.ok(steps[0].period > 1.1 && steps.at(-1).period > 0.45 && steps.at(-1).level < 0.3);
 });
 
-test('カードを叩く調子は、3 回以上で、音どうしが重ならない', () => {
+test('カードを叩く調子は、いつも 3 回で、音どうしが重ならない。1 回だけ、2 回で止まる', () => {
   for (const rhythm of omote.RHYTHMS) {
-    assert.ok(rhythm.length >= 3 && rhythm[0] === 0);
+    assert.ok(rhythm.length === 3 && rhythm[0] === 0);
     // 連打の音がまとめて 1 つに間引かれず、跳ねる動きも前の分が終わりかけてから始まる。
     for (let i = 1; i < rhythm.length; i++) assert.ok(rhythm[i] - rhythm[i - 1] >= 200);
   }
+  assert.equal(omote.SHORT.length, 2);
 });
 
 test('溶けた本文は、戻ることなくなめらかに流れて、時間内に全部消える', () => {
@@ -396,7 +447,7 @@ test('こわれた台詞は、いつもの言葉のまま読み上げられ、�
   assert.ok(worn.includes('█') && worn === omote.readBroken(line, omote.MOST_WEAR).say);
   assert.deepEqual([omote.wearOf(0, false, false), omote.wearOf(1, true, true)], [0, omote.MOST_WEAR]);
   // 印の書き間違いが、そのまま画面に出ないようにする。
-  const all = [omote.WHISPERS, omote.CHECKPOINT_TALK, omote.HABITS, omote.META_TALK, omote.WEATHER_TALK, omote.DENIALS, omote.OMEN_WORDS];
+  const all = [omote.WHISPERS, omote.CHECKPOINT_TALK, omote.HABITS, omote.META_TALK, omote.WEATHER_TALK, omote.DENIALS, omote.OMEN_WORDS, omote.POKES, omote.MILESTONES, omote.MEMORY_TALK, omote.FOREWARNING, omote.REGULARS];
   const lines = [];
   const collect = (value) => {
     if (typeof value === 'function') collect(value('X', 7));
@@ -427,13 +478,117 @@ test('表紙のうさぎは、何度目かに戻ったとき 1 回だけいな�
 });
 
 test('1 回だけの異変は二度起きず、続けても起きない。そのあとのうさぎは、3 言語とも知らないふりをする', () => {
+  // 間は演出係（lib/director.ts）が決める。soon のものだけは、待たずに起きる。
+  const [least, most] = omote.RESTS.plain;
   assert.ok(omote.claimOmen('nav', false, 100_000));
   assert.ok(!omote.claimOmen('nav', false, 900_000));
-  assert.ok(!omote.claimOmen('creep', false, 100_000 + omote.OMEN_GAP_MS - 1));
+  assert.ok(!omote.claimOmen('creep', false, 100_000 + least - 1));
   assert.ok(omote.claimOmen('peek', true, 100_001));
-  assert.ok(omote.claimOmen('creep', false, 100_001 + omote.OMEN_GAP_MS));
+  assert.ok(omote.claimOmen('creep', false, 100_001 + most));
   for (const lines of Object.values(omote.DENIALS)) for (const locale of LOCALES) assert.equal(lines[locale].length, lines.ja.length);
   assert.doesNotMatch(JSON.stringify([omote.DENIALS, omote.OMEN_WORDS]), /sora|そら|ソラ|手がかり|线索|clue/i);
+});
+
+test('演出係は、起きた数だけ静かにし、山を越えたら長く休ませ、種類を増やしても回数を増やさない', () => {
+  const { RESTS, PEAK, RELIEF_MS } = omote;
+  // 大きいものは、小さいものが起きてからにする。
+  const fresh = omote.createDirector();
+  assert.ok(!fresh.claim('strong', 0) && fresh.claim('slight', 0) && !fresh.claim('slight', RESTS.slight[0] - 1));
+  assert.ok(fresh.claim('strong', RESTS.slight[1]));
+  const calm = omote.createDirector();
+  calm.hush(5000, 0);
+  assert.ok(!calm.claim('slight', 4999) && calm.claim('slight', 5000));
+
+  // 30 分のあいだ、20 の時計が、それぞれ 7 秒ごとに起こそうとする。
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const director = omote.createDirector(random);
+  const kinds = ['slight', 'plain', 'slight', 'strong', 'plain'];
+  const times = [];
+  for (let now = 0; now < 1_800_000; now += 350) if (director.claim(kinds[Math.floor(random() * kinds.length)], now)) times.push(now);
+  const gaps = times.slice(1).map((at, i) => at - times[i]);
+  const perMinute = times.length / 30;
+  assert.ok(perMinute > 1 && perMinute < 2.6, `1 分に ${perMinute} 回`);
+  assert.ok(Math.min(...gaps) >= RESTS.slight[0] && Math.max(...gaps) >= RELIEF_MS);
+  assert.ok(gaps.filter(gap => gap >= RELIEF_MS).length >= times.length / (PEAK + 1));
+});
+
+test('離れている人を呼ぶ音は、回ごとに、数が増え、速く、強く、間が短くなって、いつか止む', () => {
+  const rounds = Array.from({ length: omote.MOST_ROUNDS }, (_, i) => omote.knockRound(i + 1));
+  for (let i = 1; i < rounds.length; i++) {
+    const [before, now] = [rounds[i - 1], rounds[i]];
+    assert.ok(now.beats.length === before.beats.length + 1 && now.beats[1] < before.beats[1]);
+    assert.ok(now.force > before.force && now.rest < before.rest);
+  }
+  assert.ok(rounds.at(-1).beats[1] > 0.12 && rounds.at(-1).force < 1.4);
+});
+
+test('傷あとは、並びを変えずに文字だけが抜け、先頭と、半分より多くは残る', () => {
+  for (const text of ['探索の設計', '关卡设计分析', 'Level Design Notes', 'A', '']) {
+    assert.equal(omote.chip(text, 0), text);
+    for (let count = 1; count <= omote.MOST_SCARS; count++) {
+      const [before, after] = [[...text], [...omote.chip(text, count)]];
+      assert.equal(after.length, before.length);
+      assert.equal(after[0], before[0]);
+      const lost = before.filter((letter, i) => after[i] !== letter).length;
+      assert.ok(lost <= count && lost <= before.length / 2, text);
+    }
+  }
+  omote.leaveScar('x');
+  omote.leaveScar('x');
+  // 触れたその場では変わらない。
+  assert.equal(omote.scarred('探索の設計', 'x'), '探索の設計');
+});
+
+test('遠くに立っているだれかは、見られて、離れるたびに近づき、最後にいなくなる', () => {
+  let step = 0;
+  for (let i = 0; i < omote.STANDS.length; i++) step = omote.comeCloser(step, true);
+  assert.equal(step, omote.STANDS.length);
+  assert.equal(omote.comeCloser(2, false), 2);
+  assert.equal(omote.STANDS[omote.comeCloser(step, true) - 1], undefined);
+  for (let i = 1; i < omote.STANDS.length; i++) assert.ok(omote.STANDS[i].height > omote.STANDS[i - 1].height);
+});
+
+test('うさぎを押すと、はじめはぬいぐるみらしく動き、押し続けるほど、おかしな形が混ざる', () => {
+  assert.deepEqual([1, 2, 3].map(count => omote.moodAt(count, false, () => 0)), ['soft', 'soft', 'soft']);
+  assert.deepEqual([omote.moodAt(6, false, () => 0), omote.moodAt(10, false, () => 0), omote.moodAt(30, true, () => 0)], ['odd', 'dark', 'odd']);
+  const seen = new Set(Array.from({ length: 400 }, (_, i) => omote.answerPoke(i + 1, i + 1, false, false).shape));
+  assert.equal(seen.size, Object.keys(omote.SHAPES).length);
+  // 前に来たときの分も合わせた、ちょうどの回数には、話の途中でも返事をする。
+  assert.equal(omote.answerPoke(4, 30, false, true).lines, omote.MILESTONES[30]);
+  assert.equal(omote.answerPoke(4, 29, false, true).lines, null);
+  // どの形も、最後はいつもの形に戻る。
+  for (const { frames } of Object.values(omote.SHAPES)) assert.ok(['none', 'rotate(360deg)'].includes(frames.at(-1).transform));
+  for (const group of [...Object.values(omote.POKES).flat(), ...Object.values(omote.MILESTONES)]) for (const locale of LOCALES) assert.equal(group[locale].length, group.ja.length);
+  assert.doesNotMatch(JSON.stringify([omote.POKES, omote.MILESTONES, omote.FOREWARNING, omote.SELECTED]), /sora|そら|ソラ|空|手がかり|线索|clue/i);
+});
+
+test('うさぎは、前に来たときのことを覚えていて、少しずつ話し、答えに近い名前は覚えない', () => {
+  const past = {
+    pokes: 12, minutes: 30, leaves: 4, touched: 3, calls: ['Alice'], hour: 3, spot: 'works', muted: true,
+    longest: { view: { kind: 'article', index: 0 }, seconds: 130 }, said: ['longest'],
+  };
+  const all = omote.recollectionsOf(past, 14);
+  assert.equal(all.length, 9);
+  for (const locale of LOCALES) for (const item of all) {
+    const line = omote.recall(locale, item, 'last');
+    assert.ok(line.trim());
+    assert.doesNotMatch(line, /undefined|sora|そら|ソラ|手がかり|线索|clue/i);
+  }
+  const chosen = omote.chooseRecollections(past, 14);
+  assert.ok(chosen.length === 2 && chosen.every(({ id }) => id !== 'longest'));
+  const lines = chosen.map(item => omote.recall('ja', item, 'last'));
+  const talk = talkOf('ja', { visits: 2, recalled: lines });
+  assert.ok(lines.every(line => talk.includes(line)));
+  // この訪問の中のことは、表紙へ戻るたびに 1 つずつ、同じことは 1 回だけ。
+  const now = { ...past, pokes: 20, touched: 3, muted: false };
+  assert.deepEqual(omote.chooseAside(past, now, []), { id: 'poked', count: 8 });
+  assert.equal(omote.chooseAside(past, now, ['poked']), null);
+  const back = talkOf('ja', { returned: 1, seen: ['works'], fresh: 'works', aside: 'X' });
+  // 次に見る所をすすめる最後の台詞の、前にはさむ。
+  assert.ok(back.includes('X') && !back.endsWith('X'));
+  assert.deepEqual(['SORA', 'ＳＯＲＡ', 'そら', '空', 'S O R A', 'a', 'Alice'].map(omote.worthRemembering), ['', '', '', '', '', '', 'Alice']);
+  assert.deepEqual(omote.readMemory().calls, []);
 });
 
 test('うさぎは、前に来てからの時間と、手元のことを言い当てる', () => {
@@ -466,6 +621,17 @@ test('章の前置きは、書き換わっても何の章か分かり、謎解�
     }
   }
   assert.doesNotMatch(JSON.stringify(omote.CHAPTER_LEADS), /sora|そら|ソラ|手がかり|线索|clue/i);
+});
+
+test('黒塗りになる言葉は、3 言語とも同じ台詞にあり、章の前置きにも 1 つずつある', () => {
+  const inked = text => /█/.test(text);
+  for (const { intro, last } of Object.values(omote.CHAPTER_LEADS)) {
+    assert.equal(last.filter(line => inked(line.ja)).length, 1);
+    for (const line of [intro, ...last]) assert.ok(LOCALES.every(locale => inked(line[locale]) === inked(line.ja)));
+  }
+  for (const group of [...Object.values(omote.WHISPERS).flat(), ...Object.values(omote.POKES).flat()]) {
+    for (const locale of LOCALES) assert.deepEqual(group[locale].map(inked), group.ja.map(inked));
+  }
 });
 
 test('変わった行動への返事は 3 言語でそろい、答えにも謎解きにも触れない', () => {

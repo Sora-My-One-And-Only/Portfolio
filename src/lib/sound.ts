@@ -1,5 +1,6 @@
 import type { Locale } from '../content/interface-copy';
 import type { Line } from './audio/girl-voice';
+import type { KnockRound } from './away-knocks';
 import { TRACKS, type MusicTrack } from '../content/music';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
@@ -142,6 +143,7 @@ class SoundEngine {
   playPageTurn() { this.effects.playPageTurn(); }
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
+  playPounds({ beats, force }: KnockRound) { return this.effects.playPounds(beats, force); }
   playStep(near: number) { this.effects.playStep(near); }
   playHeart() { this.effects.playHeart(); }
   playBreath(signal: AbortSignal) { this.effects.playBreath(signal); }

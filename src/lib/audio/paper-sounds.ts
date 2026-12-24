@@ -1,4 +1,4 @@
-import { knock, knockInside, openDoor, shutDoor } from './door-sounds';
+import { knock, knockInside, openDoor, pound, shutDoor } from './door-sounds';
 import { footfall } from './footfall';
 import { drip } from './drip-sounds';
 import type { Locale } from '../../content/interface-copy';
@@ -11,10 +11,10 @@ import { beatOnce, breatheOut } from './body-sounds';
 import { playSample } from './samples';
 import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 2500, cry: 1000, drip: 650, lamp: 300, body: 2000 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 2500, cry: 1000, drip: 650, lamp: 300, body: 2000 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
-const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body'];
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body'];
 
 /** 女の子の言葉が、余韻まで消える長さ */
 const VOICE_TAIL_MS = 3000;
@@ -173,6 +173,13 @@ export class PaperSounds {
   /** 表版のカードが、内側から叩かれたとき */
   playThump(force: number, pan: number) {
     this.play('thump', ({ ctx, noise, bare }) => knockInside(ctx, noise, bare, force, pan));
+  }
+
+  /** ほかのタブへ行ったままの人を、叩いて呼ぶ。戻り値を呼ぶと、途中で止まる */
+  playPounds(beats: readonly number[], force: number) {
+    let stop = () => {};
+    this.play('pound', ({ ctx, noise, bare }) => { stop = pound(ctx, noise, bare, beats, force); });
+    return stop;
   }
 
   /** 最後の問いで問い詰められている間の、泣き声 */

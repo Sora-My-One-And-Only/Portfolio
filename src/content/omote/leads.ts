@@ -3,7 +3,7 @@ import type { LocalizedText } from '../interface-copy';
 
 /**
  * 割れて暗くなったあとの、表版の章の前置き（明かりがある間は、里版と同じ前置きを出す。hooks/useSurfaceWords.ts）。何の章かは里版と同じように分かるようにして、最後の一文だけ、だれかがいなくなった後の話にする。
- * 最後の一文は、一度読んで離れ、また戻ってくるたびに、目を離したすきに次へ書き換わる（components/omote/ShiftingLead.tsx）。
+ * 最後の一文は、一度読んで離れ、また戻ってくるたびに、目を離したすきに次へ書き換わる（components/omote/ShiftingLead.tsx）。█ は、はじめて画面に見えたときに、字が化けてから塗りつぶされる。
  */
 export const CHAPTER_LEADS: Record<ChapterId, { intro: LocalizedText; last: LocalizedText[] }> = {
   about: {
@@ -14,9 +14,9 @@ export const CHAPTER_LEADS: Record<ChapterId, { intro: LocalizedText; last: Loca
     },
     last: [
       {
-        ja: '最後に会ったのがいつなのか、だれも思い出せません。',
-        zh: '可是问起最后一次见面是哪天，没有一个人想得起来。',
-        en: 'Ask when anyone last met this person, and no one can remember.',
+        ja: '最後に██に会ったのがいつなのか、だれも思い出せません。',
+        zh: '可是问起最后一次见到██是哪天，没有一个人想得起来。',
+        en: 'Ask when anyone last met ███, and no one can remember.',
       },
       {
         ja: 'さっきここを読んでいた人のことなら、よく覚えています。',
@@ -43,9 +43,9 @@ export const CHAPTER_LEADS: Record<ChapterId, { intro: LocalizedText; last: Loca
         en: 'When we do move something, it is back in its place by morning.',
       },
       {
-        ja: 'あなたが下を見ているあいだに、ひとつだけ動きました。',
-        zh: '你去看下面的时候，有一样东西动了。',
-        en: 'While you were looking further down, one of them moved.',
+        ja: 'あなたが下を見ているあいだに、██が動きました。',
+        zh: '你去看下面的时候，██动了。',
+        en: 'While you were looking further down, ███ moved.',
       },
       {
         ja: 'もう一度見に来ることは、分かっていました。',
@@ -67,9 +67,9 @@ export const CHAPTER_LEADS: Record<ChapterId, { intro: LocalizedText; last: Loca
         en: 'No one knows who locked them, or where the key is.',
       },
       {
-        ja: 'さっき、あなたが離れたあと、中から音がしました。',
-        zh: '刚才你走开以后，里面有声音。',
-        en: 'After you left just now, there was a sound from inside.',
+        ja: 'さっき、あなたが離れたあと、中から██が出てきました。',
+        zh: '刚才你走开以后，██从里面出来了。',
+        en: 'After you left just now, ███ came out.',
       },
       {
         ja: 'いま、中からあなたのことを書いている音がします。',
@@ -91,9 +91,9 @@ export const CHAPTER_LEADS: Record<ChapterId, { intro: LocalizedText; last: Loca
         en: 'Please do not ask who wrote it.',
       },
       {
-        ja: 'あなたへの返事は、もう書いてあります。',
-        zh: '给你的回信，已经写好了。',
-        en: 'The reply to you is already written.',
+        ja: 'あなたへの返事は、もう██が書きました。',
+        zh: '给你的回信，██已经写好了。',
+        en: '███ has already written the reply to you.',
       },
     ],
   },

@@ -59,7 +59,6 @@ export function watchKeys(report: Report, isName: (typed: string) => boolean) {
 }
 
 export function watchPointer(report: Report) {
-  const poke = streak(4, 4_000);
   const knock = streak(3, 6_000);
   const trace = streak(3, 40_000);
   return listen([
@@ -71,7 +70,6 @@ export function watchPointer(report: Report) {
     }],
     [document, 'click', (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest('.omote-rabbit') && poke()) report('poke');
       if (target?.closest('[data-shut]') && knock()) report('locked');
       if (target?.closest('#contact :is(a[href^="mailto:"], button)')) report('write');
     }],

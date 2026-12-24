@@ -33,7 +33,7 @@ export function watchGloom(gloom: Gloom, onChange: (value: number) => void) {
   };
 }
 
-/** ずっと鳴っていた音を、いっせいに止めて息をひそめる。静かになったこと自体が、何かが来る前触れになる */
+/** 奥で鳴っていた低い音と物音と心臓を、いっせいに止めて息をひそめる。曲だけは、そのまま流しておく（押すたびに途切れると、故障に聞こえるため）。静かになったこと自体が、何かが来る前触れになる */
 export const holdBreath = (seconds: number) => breaths.forEach(hold => hold(seconds));
 export function onBreath(hold: (seconds: number) => void) {
   breaths.add(hold);

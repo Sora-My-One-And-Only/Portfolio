@@ -1,0 +1,17 @@
+/*
+ * 文字をなぞったときに、続きとして見える一文（hooks/useSelectionGhost.ts）。
+ * 選んだ所の色はブラウザごとに違うので、表版では同じ色にそろえて、つなぎ目が見えないようにする。
+ */
+.omote ::selection {
+  color: var(--c-bg);
+  background: var(--c-ink);
+}
+.omote-selected {
+  position: fixed;
+  z-index: 43; /* 2 階層目（42）の文字の上にも重ねる */
+  white-space: nowrap;
+  color: var(--c-bg);
+  background: var(--c-ink);
+  pointer-events: none;
+  user-select: none;
+}

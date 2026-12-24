@@ -83,6 +83,8 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
 
   return (
     <motion.div
+      // 画面に固定しているので、中の下線の動きに、ページのスクロールを混ぜない
+      layoutRoot
       initial={false}
       animate={{
         y: visible ? '0%' : '-110%',

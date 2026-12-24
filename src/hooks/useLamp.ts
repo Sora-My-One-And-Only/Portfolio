@@ -1,13 +1,17 @@
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { preload } from '../lib/audio/samples';
 import { BLACK_MS, BREAKS_AFTER_MS, BULB_BREAK, FLICKERS, LAMP_SOUNDS, LAST_DEPTH, LAST_FLICKER, WAKE_MS, flickerFrames, rhythmOf } from '../lib/lamp';
+import { director } from '../lib/director';
 import { atCover, isCalm } from '../lib/omote';
+import { onBuzz } from '../lib/forewarning';
 import { createBag } from '../lib/shuffle';
 import { soundFX } from '../lib/sound';
 
 /** 音の読み込みを待つ長さ。間に合わなければ、画面だけ先に暗くする */
 const WAIT_SOUND_MS = 400;
 const TICK_MS = 250;
+/** ほかの異変のすぐあとで明滅できなかったとき、もう一度試すまで */
+const RETRY_MS = 8000;
 /** 真っ暗へ向かう所に入ってから、1 回目に明滅するまで。早く通り過ぎる人にも見せる */
 const SINK_MS = 450;
 /** 明滅が終わっても、電球の音の余韻が残っている長さ */
@@ -54,6 +58,8 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
   const waiting = active && searching && near && !breaking;
   useEffect(() => {
     if (!waiting) return;
+    // 割れるまでは、ほかに何も起こさず、明かりだけに気を取られるようにする。
+    director.hush(BREAKS_AFTER_MS);
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       stayed.current += TICK_MS;
@@ -69,9 +75,9 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
     let gone = false;
     let running: Animation | undefined;
     const rhythm = () => rhythmOf(searching, near ? Math.min(1, stayed.current / BREAKS_AFTER_MS) : undefined, sinking);
-    const flicker = async () => {
+    const flicker = async (chosen?: typeof FLICKERS.double) => {
       const { kinds, depth, level } = rhythm();
-      const kind = kindFrom(kinds);
+      const kind = chosen ?? kindFrom(kinds);
       busyUntil.current = performance.now() + kind.length * 1000 + TAIL_MS;
       const late = await ring(kind.sound, level);
       if (gone) return;
@@ -82,14 +88,20 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
     const rest = (first?: number) => {
       const [low, high] = rhythm().rest;
       timer = window.setTimeout(async () => {
-        if (!document.hidden && !atCover()) await flicker();
+        if (document.hidden || atCover()) return rest();
+        // 割れるのが近いときと、真っ暗へ下りていく間は、明滅そのものが見せ場なので、ほかの異変を待たない。
+        if (!near && !sinking && !director.claim('slight')) return rest(RETRY_MS);
+        await flicker();
         if (!gone) rest();
       }, first ?? low + Math.random() * (high - low));
     };
     // 出入りを繰り返しても、前の明滅とは間を空ける（光に敏感な人のため）。
     rest(sinking ? Math.max(SINK_MS, busyUntil.current - performance.now()) : undefined);
+    // うさぎが言っていた「明かりが鳴る」音（lib/forewarning.ts）。
+    const stopBuzz = onBuzz(() => { void flicker(FLICKERS.double); });
     return () => {
       gone = true;
+      stopBuzz();
       window.clearTimeout(timer);
       running?.cancel();
     };
@@ -99,6 +111,7 @@ export function useLamp(shade: RefObject<HTMLElement | null>, { active, searchin
   useEffect(() => {
     const cover = shade.current;
     if (!breaking || !cover) return;
+    director.note('strong');
     let gone = false;
     const playing: Animation[] = [];
     const show = (frames: Keyframe[], ms: number, late = 0) => {

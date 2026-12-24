@@ -57,9 +57,7 @@ export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTr
   const lowpass = ctx.createBiquadFilter();
   lowpass.type = 'lowpass';
   lowpass.frequency.value = dayLevels(0).cutoff;
-  /** 息をひそめている間だけ閉じる */
-  const breath = gain(1, master);
-  lowpass.connect(breath);
+  lowpass.connect(master);
   /** つまずいている間だけ、元の曲を引っこめる */
   const duck = gain(1, lowpass);
   const shadow = gain(0, duck);
@@ -94,7 +92,7 @@ export function buildDay(ctx: BaseAudioContext, buffer: AudioBuffer, loop: DayTr
     osc.connect(gain(level, wow));
     osc.start();
   }
-  return { buffer, loop, master, breath, lowpass, duck, shadow, rate, shadowRate, wow, sag };
+  return { buffer, loop, master, lowpass, duck, shadow, rate, shadowRate, wow, sag };
 }
 /** 重なる曲の高さ。半音より少し狭くして、どの音とも合わないようにする */
 const SHADOW_PITCH = 0.955;
@@ -227,14 +225,6 @@ export class DayMusic {
       source.stop(now + seconds);
       duck(kind === 'stutter' ? 0 : 0.12, seconds);
     }
-  }
-
-  /** seconds の間だけ黙り、何もなかったように戻る */
-  hold(seconds: number) {
-    const { ctx, deck } = this;
-    if (!ctx || !deck) return;
-    deck.breath.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-    deck.breath.gain.setTargetAtTime(1, ctx.currentTime + seconds, 1.1);
   }
 
   /** 余韻を残さずに切る。続きから鳴らせるように、曲は止めた所で待たせておく */

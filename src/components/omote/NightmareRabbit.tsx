@@ -13,7 +13,7 @@ const PORTRAITS = [
  * 息をしていて、ときどき、いつものマークに戻りかける（動きは styles/omote-nightmare.css）。
  */
 export const NightmareRabbit: FC<{ rabbitRef: RefObject<HTMLDivElement | null>; /** 抜け出そうとした回数 */ tries: number }> = ({ rabbitRef, tries }) => (
-  <div ref={rabbitRef} className="omote-nightmare w-44 h-44 sm:w-68 sm:h-68 -my-2 sm:-my-4" aria-hidden="true">
+  <div ref={rabbitRef} data-near={tries || undefined} className="omote-nightmare w-44 h-44 sm:w-68 sm:h-68 -my-2 sm:-my-4" aria-hidden="true">
     <img src={PORTRAITS[Math.min(tries, PORTRAITS.length - 1)]} alt="" width={900} height={900} draggable={false} />
     <StudioMark className="omote-nightmare-mask" />
   </div>

@@ -6,8 +6,8 @@ import type { useRabbitVoice } from './useRabbitVoice';
 /** 異変から、うさぎが何もなかったように話しかけてくるまで（ミリ秒） */
 const AFTER_MS = 3200;
 /** ほかの話の途中なら、終わるころにもう一度。何度も重なったら、あきらめる */
-const RETRY_MS = 6000;
-const TRIES = 4;
+const RETRY_MS = 12_000;
+const TRIES = 5;
 /** 題名がこの数だけ塗られたら、もう一度言う */
 const MANY = 4;
 

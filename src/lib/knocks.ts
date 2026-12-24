@@ -1,11 +1,14 @@
-/** 中から叩かれる調子（ミリ秒）。続けて同じにならないよう、いくつか用意する */
+/** 中から叩かれる調子（ミリ秒）。いつも 3 回と決めておき、数え慣れたころに、1 回だけ足りなくする（SHORT） */
 export const RHYTHMS: readonly (readonly number[])[] = [
   [0, 340, 680],
   [0, 290, 580],
   [0, 420, 840],
-  [0, 300, 600, 1500, 1720, 1940],
-  [0, 210, 420, 630],
+  [0, 380, 700],
 ];
+/** 何度目に、2 回で止まるか。3 回目の音は、忘れたころに、別のカードから 1 回だけする */
+export const SHORT_ON = 3;
+export const SHORT: readonly number[] = [0, 380];
+export const LATE_MS = [50_000, 85_000] as const;
 
 /** 訪問者が押した時刻から、中のものが真似て叩く調子を作る。最後の 6 回だけにし、速すぎる所と長すぎる間は聞き取れる長さに直す */
 export function echoOf(presses: readonly number[]): number[] {

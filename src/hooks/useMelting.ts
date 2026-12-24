@@ -101,9 +101,10 @@ export function useMelting(rootRef: RefObject<HTMLElement | null>, active: boole
       }
       pieces.forEach((piece, element) => {
         const seconds = now - piece.start;
-        const { top, bottom } = element.getBoundingClientRect();
+        const { top, bottom, width } = element.getBoundingClientRect();
         // 時間は全部いっしょに進め、描くのは見えているものだけにする（流れ落ちた先が見えている間も描く）。
-        if (seconds < 0 || bottom < -window.innerHeight / 2 || top > window.innerHeight) return;
+        // 表紙へ戻った人には本文ごと隠していて（useCoverHold）、大きさが無い。
+        if (seconds < 0 || !width || bottom < -window.innerHeight / 2 || top > window.innerHeight) return;
         if (!piece.melt) {
           piece.melt = createMelt(element);
           lift(element, piece.order);

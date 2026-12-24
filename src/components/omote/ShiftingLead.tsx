@@ -3,6 +3,7 @@ import type { Locale } from '../../content/interface-copy';
 import { CHAPTER_LEADS } from '../../content/omote/leads';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import type { ChapterId } from '../../lib/omote';
+import { Redacted } from './Redacted';
 
 /** これだけのあいだ画面に出ていたら、読んだとみなす */
 const READ_MS = 1500;
@@ -32,5 +33,5 @@ export const ShiftingLead: FC<{ chapter: ChapterId; locale: Locale }> = ({ chapt
     return () => observer.disconnect();
   }, [last, plain]);
 
-  return <span ref={text}>{plain ?? <>{intro[locale]}{last[turn][locale]}</>}</span>;
+  return <span ref={text}>{plain ?? <>{intro[locale]}<Redacted key={turn} text={last[turn][locale]} /></>}</span>;
 };
