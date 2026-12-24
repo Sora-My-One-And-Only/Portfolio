@@ -11,6 +11,8 @@ import { SPILL_AFTER } from '../lib/spill';
 import { chooseRecollections, forgetVisitor, past, remember, type Recollection } from '../lib/rabbit-memory';
 import { recall } from '../content/omote/recollections';
 import type { Absence } from '../lib/visitor-traces';
+import { preload } from '../lib/audio/samples';
+import { welcomeFiles } from '../lib/audio/welcome';
 import { soundFX } from '../lib/sound';
 import { useSpill } from './useSpill';
 import { useTyping } from './useTyping';
@@ -149,6 +151,8 @@ export function useRabbitTalk(
   const asked = asking ? beat.field : undefined;
   const plan = asked && at.asking[asked];
   useEffect(() => { if (asked && plan) noteShown(asked, plan); }, [asked, plan]);
+  // 答えた瞬間に話し出せるよう、尋ねている間に読み込んでおく。
+  useEffect(() => { if (asked === 'name') preload(welcomeFiles(locale)); }, [asked, locale]);
   // 話し終えた（最後の台詞か、最後の問いへの返事か、話をとばしたあと）。
   const ended = typing.done && !asking && last && !looping && (!interrupt || interrupt.kind === 'reply' || interrupt.kind === 'skipped');
   const inputVisible = stage === 'puzzle' && (solved || looping);
@@ -268,6 +272,7 @@ export function useRabbitTalk(
       soundFX.playSelect();
       const told = cleanField(field, value);
       if (!told) noteDeclined(field);
+      else if (field === 'name') soundFX.playWelcome(locale);
       onMeet?.({ ...visitor, [field]: told });
       interruptWith({ kind: 'told', field });
     },

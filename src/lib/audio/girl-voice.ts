@@ -5,12 +5,12 @@ import { somewhere } from './space';
 /**
  * 小さな女の子の、短い言葉（public/audio/omote/girl-voice-*.mp3。3 言語とも、ElevenLabs の同じ声 Sumomo）。画面の言語で話す。
  * ready：もういいかい / found：みつけた / behind：うしろにいるよ / look：こっちを見て / stay：行かないで /
- * out：ここから出して / hear：聞こえてる？ / write：わたしが書いてあげる
+ * out：ここから出して / hear：聞こえてる？ / write：わたしが書いてあげる / thanks：ありがとう（welcome.ts だけが使う）
  */
 export const LINES = ['ready', 'found', 'behind', 'look', 'stay', 'out', 'hear', 'write'] as const;
 export type Line = typeof LINES[number];
 
-export const voiceFile = (line: Line, locale: Locale) => `girl-voice-${line}-${locale}`;
+export const voiceFile = (line: Line | 'thanks', locale: Locale) => `girl-voice-${line}-${locale}`;
 
 /** 同じ言葉を、次に言うまでの間（ミリ秒）。何度も聞くと怖くなくなるので、多くはページを開いている間に 1 回だけにする */
 export const RESTS: Record<Line, number> = {

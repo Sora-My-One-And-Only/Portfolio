@@ -40,6 +40,8 @@ export interface Playing {
   level: number;
   angle: number;
   height?: number;
+  /** 鳴らし始めるまでの間（秒） */
+  after?: number;
   /** 鳴っている間の動き。start から end（秒）まで */
   move?: (place: Place, start: number, end: number) => void;
   /** 途中で止めたくなったら使う。ぷつりと切れないよう、短く絞る */
@@ -47,7 +49,7 @@ export interface Playing {
 }
 
 /** 決まった向きから鳴らす。耳に届くまでの遅れ（秒）を返すので、画面の動きを音に合わせられる */
-export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: string, { level, angle, height, move, signal }: Playing): Promise<number> {
+export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: string, { level, angle, height, after = 0, move, signal }: Playing): Promise<number> {
   try {
     const source = ctx.createBufferSource();
     source.buffer = await loadSample(ctx, name);
@@ -56,7 +58,7 @@ export async function playSample(ctx: BaseAudioContext, out: AudioNode, name: st
     gain.gain.value = level;
     const place = placeAround(ctx, out, angle, height);
     source.connect(gain).connect(place.input);
-    const start = ctx.currentTime + 0.01;
+    const start = ctx.currentTime + 0.01 + after;
     move?.(place, start, start + source.buffer.duration);
     source.start(start);
     signal?.addEventListener('abort', () => {

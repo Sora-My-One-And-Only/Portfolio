@@ -9,6 +9,7 @@ import { OMOTE_VOLUME } from './levels';
 import { rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
 import { playSample } from './samples';
+import { welcome } from './welcome';
 import { angleOf, placeAround, somewhere } from './space';
 
 type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body';
@@ -232,6 +233,11 @@ export class PaperSounds {
   /** 女の子が、短い言葉を話す */
   playVoice(line: Line, locale: Locale) {
     return this.play('voice', ({ ctx, bare }) => speakLine(ctx, bare, line, locale));
+  }
+
+  /** 名前を教えてもらった女の子が、お礼を言って、笑って、「みつけた」と言う */
+  playWelcome(locale: Locale) {
+    this.play('voice', ({ ctx, bare }) => { void welcome(ctx, bare, locale); });
   }
 
   /** 表版の明かりが明滅する・割れる。鳴り始めたら完了するので、画面をそれに合わせられる */
