@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildSync } from 'esbuild';
 import { createRequire } from 'node:module';
@@ -70,6 +70,7 @@ function load() {
         export * from './src/lib/audio/day-music';
         export * from './src/lib/audio/day-tracks';
         export { humLevels } from './src/lib/audio/omote-hum';
+        export { welcomeFiles, welcomeTimes } from './src/lib/audio/welcome';
         export { WARNING } from './src/content/omote/warning';
         export * from './src/components/omote/OmoteEntrance';
         export * from './src/lib/ghostwriter';
@@ -171,6 +172,8 @@ test('教えてもらったことは二度と尋ねず、断った人には「�
   const refused = { shown: { name: 1, from: 1 }, declined: { name: 1, from: 1 } };
   assert.deepEqual(planAsking(NOBODY, asked({ ...refused, today: ['name', 'from'] }), 1), {});
   assert.deepEqual(planAsking(NOBODY, asked(refused), 3), { name: { way: 'today', turn: 1 } });
+  // その 1 つを断られたあとは、読み込み直しても、もう 1 つのほうを聞かない。
+  assert.deepEqual(planAsking(NOBODY, asked({ ...refused, today: ['name'] }), 3), {});
   assert.deepEqual(planAsking({ name: 'Tanaka', from: '' }, asked(refused), 2), { from: { way: 'today', turn: 0 } });
   // 答える前に帰った人には、聞けなかったことを話す。
   assert.deepEqual(planAsking(NOBODY, asked({ shown: { name: 2, from: 0 } }), 1), { name: { way: 'unheard', turn: 1 }, from: { way: 'first', turn: 0 } });
@@ -191,6 +194,17 @@ test('教えてもらったことは二度と尋ねず、断った人には「�
     assert.equal(new Set(again.map(beats => beats[0].say)).size, 4);
     assert.notEqual(omote.toldReply(locale, 'name', visitor), omote.toldReply(locale, 'name', visitor, { way: 'today', turn: 0 }));
   }
+});
+
+test('名前を教えると、お礼・笑い声・「みつけた」が、重ならずにこの順で鳴る', () => {
+  for (const locale of LOCALES) {
+    const files = omote.welcomeFiles(locale);
+    assert.deepEqual([files[0], files[2]], [`girl-voice-thanks-${locale}`, `girl-voice-found-${locale}`]);
+    for (const file of files) assert.ok(existsSync(new URL(`../public/audio/omote/${file}.mp3`, import.meta.url)), file);
+  }
+  const lengths = [1.2, 2.5, 1.2];
+  const [thanks, laugh, found] = omote.welcomeTimes(lengths);
+  assert.ok(thanks > 0 && laugh > thanks + lengths[0] && found > laugh + lengths[1]);
 });
 
 test('本文から戻ったときの話は、見た所で変わり、最後の問いを見た人にだけ「最後まで見た？」と尋ねる', () => {

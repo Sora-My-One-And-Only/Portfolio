@@ -83,7 +83,7 @@ export const forgetAsked = () => { write(ASKED, ''); write(TODAY, '', true); };
 
 /**
  * この話の中で、何をどう尋ねるか。教えてもらったことは、二度と尋ねない。
- * 断られたことは、次に来たときに「今日なら」と、来るたびに言い方を変えて聞く。続けて断らせないよう、1 回の訪問で 1 つまでにする。
+ * 断られたことは、次に来たときに「今日なら」と、来るたびに言い方を変えて聞く。続けて断らせないよう、1 回の訪問で 1 つまでにする（この訪問の中で一度断られたら、読み込み直しても、もう 1 つのほうを聞かない）。
  */
 export function planAsking(visitor: Visitor, { shown, declined, today }: Asked, visits: number): AskPlan {
   const plan: AskPlan = {};
@@ -92,7 +92,7 @@ export function planAsking(visitor: Visitor, { shown, declined, today }: Asked, 
     if (shown[field] > 0 && !declined[field]) plan[field] = { way: 'unheard', turn: shown[field] - 1 };
     else if (visits <= 1 && !declined[field]) plan[field] = { way: 'first', turn: 0 };
     // 控えを取り始める前に断った人にも、同じように聞く。
-    else if (!Object.values(plan).some(({ way }) => way === 'today')) plan[field] = { way: 'today', turn: Math.max(0, visits - 2) };
+    else if (!today.length && !Object.values(plan).some(({ way }) => way === 'today')) plan[field] = { way: 'today', turn: Math.max(0, visits - 2) };
   }
   return plan;
 }
