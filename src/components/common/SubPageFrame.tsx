@@ -7,7 +7,7 @@ export const SubPageBar: FC<{
   onBack: () => void;
   children?: ReactNode;
 }> = ({ backLabel, onBack, children }) => (
-  <div className="flex items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--c-rule)]">
+  <div className="sub-page-bar flex items-center justify-between gap-4 pb-6 mb-12 border-b border-[var(--c-rule)]">
     <button
       type="button"
       data-back
@@ -34,12 +34,12 @@ export const SubPageFrame: FC<{
   backdrop?: ReactNode;
   children: ReactNode;
 }> = ({ backLabel, onBack, tag, title, lead, backdrop, children }) => (
-  <div className="relative isolate min-h-screen py-16 sm:py-24">
+  <div className="sub-page relative isolate min-h-screen py-16 sm:py-24">
     {backdrop}
     <div className="max-w-6xl mx-auto px-6 sm:px-12">
       <SubPageBar backLabel={backLabel} onBack={onBack} />
 
-      <div className="mb-10">
+      <div className="sub-page-head mb-10">
         <div className="text-xs font-mono tracking-[0.22em] text-[var(--c-accent)] mb-3 editorial-callout-line">
           {tag}
         </div>

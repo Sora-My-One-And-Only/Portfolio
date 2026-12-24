@@ -55,10 +55,10 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
       ref={viewerRef}
       id="proposal-viewer"
       tabIndex={-1}
-      className="mt-14 pb-12 rule-bottom focus:outline-none"
+      className="proposal mt-14 pb-12 rule-bottom focus:outline-none"
     >
       {/* セクション見出し＋PDF操作 */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div className="proposal-head flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
           <div className="text-xs font-mono uppercase tracking-[0.22em] text-[var(--c-accent)] mb-2 editorial-callout-line">
             {t.sectionTag} // {pad(safeIdx + 1)} / {pad(total)}
@@ -105,7 +105,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
       </div>
 
       {/* 本体：設定資料集の見開きフレーム（左：目次 / 右：スライド表示＋ページ送り） */}
-      <div className="border border-[var(--c-rule)] bg-[var(--c-surface)]">
+      <div className="proposal-frame border border-[var(--c-rule)] bg-[var(--c-surface)]">
         {/* 上部の細いフォリオ進捗バー（クリックで任意ページへ移動） */}
         <div className="px-4 py-2.5 bg-[var(--c-inset)]/70 border-b border-[var(--c-rule)] flex items-center gap-3">
           <span className="text-[10px] font-mono tracking-[0.2em] text-[var(--c-ink-3)] shrink-0">
@@ -141,7 +141,7 @@ export const ProposalViewer: React.FC<ProposalViewerProps> = ({
         <MobileContents {...contents} mobileTocOpen={mobileTocOpen} setMobileTocOpen={setMobileTocOpen} />
 
         {/* 2カラム本体 */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
+        <div className="proposal-body grid grid-cols-1 lg:grid-cols-12">
           <DesktopContents {...contents} />
 
           {/* 右：スライド表示ステージ */}

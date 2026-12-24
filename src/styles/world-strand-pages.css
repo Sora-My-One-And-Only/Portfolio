@@ -1,0 +1,228 @@
+/* DEATH STRANDING の世界：作品の詳細と記事の版面 */
+
+/* 専用ページの上の余白（SubPageTransition の pt-16）を打ち消し、絵と景色を画面の上端から見せる */
+.st-page {
+  --edge: 5vw;
+  --lead: calc(var(--strand-rail) + 3vw);
+  --fog: 226 232 235;
+  --melt: none;
+  position: relative;
+  isolation: isolate;
+  margin: -64px 0 0 calc(var(--strand-rail) * -1);
+  overflow: clip;
+}
+/* 左の道のりの下では、絵も霧も海も、少しずつ景色に溶かす（まっすぐな縁を見せない） */
+@media (min-width: 1024px) {
+  .st-page { --melt: linear-gradient(90deg, transparent 8px, #000 calc(var(--strand-rail) + 1vw)); }
+}
+.st-back {
+  position: absolute;
+  z-index: 3;
+  top: 22px;
+  left: var(--lead);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 18px 0 14px;
+  border-radius: 3px;
+  background: rgb(234 238 240 / 0.92);
+  font-size: 14px;
+  cursor: pointer;
+}
+.st-back:hover { background: var(--strand-tar); color: #fff; }
+.st-page h2 { font-size: clamp(30px, 3.3vw, 54px); letter-spacing: 0.05em; line-height: 1.25; }
+
+/* ---- 作品：絵が霧に溶け、その先に題名が立つ ---- */
+.st-work::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent, rgb(var(--fog) / 0.9) 82vh);
+  -webkit-mask-image: var(--melt);
+  mask-image: var(--melt);
+}
+.st-work .work-stage { position: relative; margin: 0; }
+.st-work .work-stage > :first-child { aspect-ratio: auto; height: 84vh; min-height: 460px; border: 0; background: none; }
+.st-work .work-stage { -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.st-work .work-stage img { -webkit-mask-image: linear-gradient(#000 52%, transparent 96%); mask-image: linear-gradient(#000 52%, transparent 96%); }
+.st-work .work-stage > :first-child > button.inset-0 { background: none; padding-bottom: 12vh; }
+/* 企画書へ進むボタンと「準備中」は、伝票の真上に置く */
+.st-work .work-stage > :first-child > :is(button, div).absolute:not(.inset-0) { right: var(--edge); bottom: calc(24vh + 18px); height: 48px; padding: 0 22px; display: inline-flex; align-items: center; font-size: 14px; }
+.st-work .work-stage > :nth-child(2) { position: absolute; right: var(--edge); bottom: calc(24vh + 18px); margin: 0; padding: 10px 16px; border-radius: 3px; background: rgb(234 238 240 / 0.92); }
+/* 遊んでいる間は、溶かさずに、道のりの右いっぱいで見せる */
+.st-work .work-stage:has(iframe) { margin-left: var(--strand-rail); -webkit-mask-image: none; mask-image: none; }
+.st-work .work-stage:has(iframe) > :first-child { height: calc(100svh - 40px); background: var(--strand-tar); }
+.st-work .work-stage:has(iframe) > :nth-child(2) { position: static; border-radius: 0; }
+.st-work .work-stage:has(iframe) + .st-work-top { margin-top: 48px; }
+
+.st-work-top { position: relative; display: grid; gap: 48px 6vw; margin-top: -24vh; padding: 0 var(--edge) 0 var(--lead); }
+.st-work-kind { font-size: 15px; letter-spacing: 0.06em; }
+.st-work h1 { margin-top: 10px; font-size: clamp(38px, 5.2vw, 88px); letter-spacing: 0.02em; line-height: 1.14; text-wrap: balance; }
+.st-work h1 small { display: block; margin-top: 8px; font-size: 0.6em; }
+.st-work-lead { margin-top: 26px; max-width: 32em; font-size: clamp(18px, 1.5vw, 23px); font-weight: 400; line-height: 1.85; }
+.st-work-role { margin-top: 44px; max-width: 640px; padding: 4px 0 4px 26px; border-left: 5px solid var(--strand-cargo); }
+.st-work-role h2 { font-size: 22px; }
+.st-work-role p { margin-top: 10px; font-size: 16px; line-height: 1.9; color: var(--c-ink-2); }
+
+/* 伝票：上の端に、荷札の橙 */
+.st-slip { align-self: start; display: grid; gap: 20px; padding: 12px 30px 28px; background: #eef1f2; border-top: 7px solid var(--strand-cargo); box-shadow: 0 26px 50px -22px rgb(10 20 26 / 0.55); }
+.st-slip dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px dashed var(--c-ink-3); font-size: 15px; }
+.st-slip dt { flex-shrink: 0; color: var(--c-ink-3); }
+.st-slip dd { text-align: right; }
+.st-slip .world-actions:empty { display: none; }
+
+.st-intent { display: grid; gap: 22px 6vw; padding: 15vh var(--edge) 0 var(--lead); }
+.st-intent p { max-width: 38em; font-size: clamp(17px, 1.35vw, 20px); line-height: 2.05; }
+
+/* ---- 仕組み：折り返しながら登る山道。曲がり角ごとに、番号の付いた中継地点がある ---- */
+.st-climb { padding: 16vh var(--edge) 12vh var(--lead); }
+.st-climb h2 { margin-bottom: 44px; }
+.st-climb ol { --turn: 92px; --way: 3px; max-width: 1080px; }
+.st-climb li { position: relative; min-height: 190px; padding: 40px 0; display: flex; align-items: center; border: 0 solid var(--strand-cargo); border-width: var(--way) 0; }
+.st-climb li + li { margin-top: calc(var(--way) * -1); }
+.st-climb li:nth-child(odd) { margin-left: var(--turn); padding-right: calc(var(--turn) + 12px); border-right-width: var(--way); border-radius: 0 var(--turn) var(--turn) 0; }
+.st-climb li:nth-child(even) { margin-right: var(--turn); padding-left: calc(var(--turn) + 12px); border-left-width: var(--way); border-radius: var(--turn) 0 0 var(--turn); }
+.st-climb p { max-width: 44em; font-size: 17px; line-height: 1.95; }
+.st-climb b {
+  position: absolute;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: var(--way) solid var(--strand-cargo);
+  border-radius: 50%;
+  background: #eef1f2;
+  font-size: 25px;
+  font-weight: 400;
+}
+.st-climb li:nth-child(odd) b { right: 0; translate: calc(50% + var(--way) / 2) -50%; }
+.st-climb li:nth-child(even) b { left: 0; translate: calc(-50% - var(--way) / 2) -50%; }
+
+.st-kit { padding: 0 var(--edge) 14vh var(--lead); }
+.st-kit table { width: 100%; max-width: 1080px; margin-top: 30px; border-collapse: collapse; text-align: left; }
+.st-kit th { padding: 0 24px 12px 0; font-size: 14px; font-weight: 400; color: var(--c-ink-3); }
+.st-kit td { padding: 20px 24px 20px 0; border-top: 1px solid var(--c-ink-3); font-size: 17px; }
+.st-kit td:nth-child(2) { font-size: 20px; letter-spacing: 0.04em; }
+
+/* ---- 黒いタールの海：企画書と、次の配達先 ---- */
+.st-tar {
+  --c-bg: #0a0d10;
+  --c-surface: #151a1e;
+  --c-inset: #1d2429;
+  --c-ink: #eef3f5;
+  --c-ink-2: #c3ced3;
+  --c-ink-3: #96a4ab;
+  --c-rule: #35414a;
+  --c-accent: #f59a45;
+  color: var(--c-ink);
+}
+.st-tar, .st-article > .st-next { position: relative; }
+/* 岸は、まっすぐな線にせず、霧の中から黒くなっていく */
+.st-tar::before, .st-article > .st-next::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -12vh 0 0;
+  background: linear-gradient(transparent, var(--strand-tar) 12vh);
+  -webkit-mask-image: var(--melt);
+  mask-image: var(--melt);
+}
+.st-kit + .st-tar, .st-climb + .st-tar { margin-top: 6vh; }
+.st-tar .proposal { margin: 0; padding: 8vh var(--edge) 13vh var(--lead); border: 0; }
+.st-tar .proposal-head > :first-child > :first-child { display: none; }
+.st-tar .proposal-frame { border: 0; background: none; }
+.st-tar .btn-3d-secondary { color: var(--c-ink); border-color: var(--c-ink-3); }
+.st-tar .btn-3d-primary:hover { background: #fff; border-color: #fff; color: var(--strand-tar); }
+@media (min-width: 1024px) {
+  .st-work-top { grid-template-columns: minmax(0, 7fr) minmax(320px, 4fr); }
+  .st-intent { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); }
+  /* いつものサイトとは逆に、目次を右へ回す */
+  .st-tar .proposal-body > aside { order: 2; border-width: 0 0 0 1px; background: none; }
+}
+
+/* ---- 次へ：暗がりから、次の行き先が見えてくる ---- */
+.st-next { color: #eef3f5; }
+.st-next-main { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 30px; width: 100%; min-height: 46vh; padding: 60px var(--edge) 60px var(--lead); text-align: left; overflow: hidden; cursor: pointer; }
+.st-next-main img { position: absolute; inset: 0 0 0 auto; width: 72%; height: 100%; object-fit: cover; opacity: 0.72; -webkit-mask-image: linear-gradient(90deg, transparent, #000 62%); mask-image: linear-gradient(90deg, transparent, #000 62%); transition: transform 1600ms cubic-bezier(0.19, 1, 0.22, 1), opacity 500ms ease; }
+.st-next-main:hover img { transform: scale(1.04); opacity: 0.95; }
+.st-next-main > :not(img) { position: relative; }
+.st-next-main span { max-width: 24em; text-shadow: 0 1px 18px rgb(6 9 11 / 0.8); }
+.st-next small { display: block; margin-bottom: 14px; font-size: 15px; color: #ffb26b; }
+.st-next strong { display: block; font-size: clamp(26px, 3vw, 50px); font-weight: 300; line-height: 1.32; letter-spacing: 0.03em; }
+.st-next-main svg { flex-shrink: 0; transition: transform 500ms ease; filter: drop-shadow(0 0 8px rgb(6 9 11 / 0.8)); }
+.st-next-main:hover svg { transform: translateX(12px); }
+.st-next-back { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; width: 100%; padding: 24px var(--edge) 28px var(--lead); border-top: 1px solid #2b353b; text-align: left; font-size: 15px; line-height: 1.6; cursor: pointer; }
+.st-next-back span { color: #96a4ab; }
+.st-next-back:hover { color: #ffb26b; }
+
+/* ---- 記事：題名のうしろに山を残し、横長の景色をはさんで、霧の中の本文へ ---- */
+.st-article-head { position: relative; padding: 24vh var(--edge) 56px var(--lead); }
+/* 題名のうしろだけ、霧を濃くする */
+.st-article-head::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(var(--fog) / 0.25), rgb(var(--fog) / 0.88) 46%); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.st-article-head > * { position: relative; }
+.st-article-head > p { font-size: 16px; letter-spacing: 0.04em; }
+.st-article-head h1 { margin-top: 14px; max-width: 17em; font-size: clamp(32px, 4.7vw, 80px); letter-spacing: 0.03em; line-height: 1.24; text-wrap: balance; }
+.st-article-view { position: relative; display: block; width: 100%; overflow: hidden; cursor: zoom-in; -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.st-article-view img { width: 100%; aspect-ratio: 1920 / 620; object-fit: cover; }
+
+.st-read { display: grid; gap: 40px 5vw; position: relative; padding: 11vh 0 13vh var(--lead); }
+.st-read::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--fog) / 0.93); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.st-read-text { min-width: 0; padding-right: var(--edge); }
+.st-read [data-body] > :is(p, h3) { max-width: 40em; }
+.st-read [data-body] > p { font-size: 17px; line-height: 2.05; color: var(--c-ink); }
+.st-read [data-body] > p:first-child { font-size: clamp(19px, 1.55vw, 23px); font-weight: 400; line-height: 1.95; max-width: 33em; }
+.st-read [data-body] > h3 { padding-top: 58px; max-width: 24em; font-size: clamp(25px, 2.3vw, 38px); font-weight: 300; line-height: 1.42; letter-spacing: 0.03em; }
+/* 図版は、本文の列を抜けて、右の端まで届く */
+.st-read figure { margin: 52px calc(var(--edge) * -1) 56px 0; }
+.st-read figure button { border: 0; }
+.st-read figcaption { position: relative; margin-top: 14px; padding: 0 var(--edge) 0 26px; max-width: 46em; font-size: 14px; color: var(--c-ink-2); }
+.st-read figcaption::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 11px; height: 11px; border-radius: 50%; background: var(--strand-cargo); }
+.st-read-end { margin-top: 56px; }
+
+.st-trail { display: none; }
+@media (min-width: 1024px) {
+  .st-read { grid-template-columns: 250px minmax(0, 1fr); }
+  .st-trail { display: block; position: sticky; top: 16vh; align-self: start; }
+  /* 区切りの間隔をそろえ、線の長さが、読んだ割合とそのまま合うようにする */
+  .st-trail ol { position: relative; display: grid; grid-auto-rows: 1fr; min-height: 56vh; }
+  .st-trail ol::before, .st-trail ol::after { content: ''; position: absolute; left: 8px; top: 9px; bottom: 0; width: 1px; background: var(--c-ink-3); }
+  .st-trail ol::after { left: 7px; width: 3px; background: var(--strand-cargo); transform-origin: top; transform: scaleY(calc(var(--at, 0) / var(--stops))); }
+  .st-trail li { position: relative; padding: 0 0 26px 36px; }
+  .st-trail li::before { content: ''; position: absolute; z-index: 1; left: 2px; top: 5px; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--c-ink); background: var(--c-surface); transition: 300ms ease; }
+  .st-trail li:not([data-state="ahead"])::before { background: var(--strand-cargo); border-color: var(--strand-cargo); }
+  .st-trail li[data-state="here"]::before { scale: 1.5; }
+  .st-trail button { text-align: left; font-size: 15px; line-height: 1.6; color: var(--c-ink-2); cursor: pointer; transition: color 200ms; }
+  .st-trail button:hover, .st-trail button[aria-current] { color: var(--c-ink); }
+  .st-trail button[aria-current] { font-weight: 500; }
+}
+
+@media (max-width: 1023px) {
+  .st-page { --edge: 22px; --lead: 22px; }
+  .st-back { top: 12px; left: 14px; max-width: calc(100vw - 180px); }
+  .st-work .work-stage > :first-child { height: 62svh; min-height: 0; }
+  .st-work-top { margin-top: -13svh; }
+  .st-work .work-stage > :first-child > :is(button, div).absolute:not(.inset-0),
+  .st-work .work-stage > :nth-child(2) { bottom: calc(13svh + 16px); }
+  .st-intent { padding-top: 84px; }
+  .st-climb { padding: 84px 22px 72px; }
+  /* 狭い画面では折り返さず、左の 1 本道にする */
+  .st-climb li:nth-child(n) { min-height: 0; margin: 0 0 0 19px; padding: 0 0 40px 42px; border-width: 0 0 0 var(--way); border-radius: 0; }
+  .st-climb li:last-child { padding-bottom: 8px; }
+  .st-climb li:nth-child(n) b { left: 0; right: auto; top: 0; width: 40px; height: 40px; font-size: 19px; translate: calc(-50% - var(--way) / 2) -4px; }
+  .st-climb p { font-size: 16px; }
+  .st-kit { padding-bottom: 72px; }
+  .st-kit thead { display: none; }
+  .st-kit tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--c-ink-3); }
+  .st-kit td { padding: 0; border: 0; font-size: 16px; }
+  .st-kit td:nth-child(2) { grid-area: 2 / 1 / 3 / -1; font-size: 17px; }
+  .st-article-head { padding-top: 128px; padding-bottom: 36px; }
+  .st-article-view img { aspect-ratio: 16 / 9; }
+  .st-read { padding-top: 48px; padding-bottom: 72px; }
+  .st-read figure { margin-left: -22px; }
+  .st-read figcaption { margin-left: 22px; }
+  .st-next-main { min-height: 40svh; align-items: flex-end; padding: 150px 22px 34px; }
+  .st-next-main img { width: 100%; height: 66%; -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
+}

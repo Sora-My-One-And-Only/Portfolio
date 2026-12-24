@@ -54,7 +54,7 @@ export const LAST_FRAGMENT = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 color;
 uniform sampler2D frame, hole, trail;
-uniform vec2 middle, shake; uniform float suck, closing, aspect, time, glitch, core, punch, dim;
+uniform vec2 middle, shake; uniform float suck, closing, aspect, time, glitch, core, punch, dim, rush, grain;
 ${NOISE}
 // 吸い込み始めてからは、穴の本体・尾・かけらの 3 枚を重ねる。かけらは、光と同じように、穴のまわりで曲げる
 vec2 squeeze(vec2 p) {
@@ -62,6 +62,13 @@ vec2 squeeze(vec2 p) {
   return heart + (p - heart) / max(1.0 - pow(closing, 1.9), 0.004);
 }
 vec4 look(vec2 p) {
+  if (rush > 0.0) {
+    // 真ん中から外へ流れる速さの分だけ、引きのばす。端へ行くほど速い
+    vec2 pull = (middle / vec2(aspect, 1.0) - p) * rush;
+    vec4 sum = vec4(0.0);
+    for (int i = 0; i < 9; i++) sum += texture(frame, clamp(p + pull * float(i) / 9.0, 0.0, 1.0));
+    return sum / 9.0;
+  }
   if (suck <= 0.0) return texture(frame, clamp(p, 0.0, 1.0));
   // 最後は、まわりの空間ごと、1 点へ縮んでいく
   p = squeeze(p);
@@ -136,5 +143,6 @@ void main() {
   }
   float corner = length((uv - 0.5) * vec2(1.0, 0.85));
   color.rgb *= 1.0 - dim * smoothstep(0.28, 0.78, corner);
-  color.rgb += (hash(uv * 913.0 + fract(time)) - 0.5) * 0.028 * color.a;
+  // 暗い所に色の段が出ないよう、ごく細かい粒を混ぜる。明るい爆発の間は、絵がざらついて見えるので、ほとんど混ぜない
+  color.rgb += (hash(uv * 913.0 + fract(time)) - 0.5) * grain * color.a;
 }`;

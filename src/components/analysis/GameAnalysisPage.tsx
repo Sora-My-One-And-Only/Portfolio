@@ -4,6 +4,7 @@ import type { Locale } from '../../content/interface-copy';
 import { ANALYSIS_COPY, GAME_ANALYSES } from '../../content/game-analysis';
 import { ReaderTools, useShelf } from '../common/ReaderTools';
 import { assetUrl } from '../../lib/asset-url';
+import { beside } from '../../lib/neighbours';
 import { SubPageFrame } from '../common/SubPageFrame';
 import { ImageLightbox } from '../common/ImageLightbox';
 import { AnalysisListRow } from './AnalysisListRow';
@@ -32,11 +33,7 @@ export const GameAnalysisPage: FC<{
     ? GAME_ANALYSES.findIndex((g) => g.id === focusId)
     : -1;
   const article = currentIndex >= 0 ? GAME_ANALYSES[currentIndex] : null;
-  const prevArticle = currentIndex > 0 ? GAME_ANALYSES[currentIndex - 1] : null;
-  const nextArticle =
-    currentIndex >= 0 && currentIndex < GAME_ANALYSES.length - 1
-      ? GAME_ANALYSES[currentIndex + 1]
-      : null;
+  const { prev: prevArticle, next: nextArticle } = beside(GAME_ANALYSES, article);
 
   return (
     <SubPageFrame

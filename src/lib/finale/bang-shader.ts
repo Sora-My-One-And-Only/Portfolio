@@ -1,83 +1,23 @@
 import { NOISE } from './gl';
 
 /**
- * 穴が 1 点までつぶれたあとの、大爆発。光の中から宇宙が広がり、そのあと、画面そのものを突き破って、絵柄のまるで違う宇宙を次々に通りぬける。
- * 最後に突き破った先が、里版になる（手前を飛ぶ窓と星くずは universe-shader.ts）。星雲も世界も、GPT が描いた絵。
- * 光は 1 回だけ、真っ白にはせず、消えるときはゆっくり。宇宙が替わるのも、1 秒に 2 回までにする（光に敏感な人のため）。
+ * 穴が 1 点までつぶれたあとの、大爆発の背景。真ん中に宇宙の芯があり、そこから、炎と星雲と、星の爆発の残骸が、外へ流れ出し続ける。
+ * 勢いが尽きると、里版の表紙の宇宙（cover/multiverse/space-shader.ts）と同じ、青緑・青紫・赤紫へ冷めて、下で動いている表紙の宇宙に溶け合う。
+ * 切り替わった所が見えないよう、暗い所から先に透け、明るい筋は、表紙の宇宙の上に光として残ってから消える。真ん中の光は、最後まで残って、標志になる
+ * （手前を飛ぶかけらと星くずは universe-shader.ts）。
+ * 星雲と残骸は、宇宙望遠鏡の本物の写真（scripts/make-finale-worlds.py）。
+ * 光は 1 回だけ、真っ白にはせず、消えるときはゆっくり。そのあとの芯の明るさは、揺らさない（光に敏感な人のため）。
  */
 export const BANG_FRAGMENT = `#version 300 es
-precision highp float; precision highp sampler2DArray;
+precision highp float;
 in vec2 uv; out vec4 color;
-uniform sampler2D sky; uniform sampler2DArray worlds;
-uniform vec2 middle; uniform float aspect, age, opened, unit;
-uniform vec4 gates, route; // 突き破る時刻と、その先の世界
+uniform sampler2D sky, shell;
+uniform vec2 middle; uniform float aspect, age, settled, opened;
 ${NOISE}
 // 絵は横長 3:2。画面より少し大きく張る
 vec3 cosmos(vec2 p, float zoom) {
   vec2 at = p / zoom / max(1.0, aspect / 1.5);
-  return texture(sky, 0.5 + at * vec2(0.6667, 1.0) * 0.96).rgb;
-}
-vec3 elsewhere(vec2 p, float kind, float since) {
-  // 落ちていくように、近づき続ける
-  float zoom = 1.02 + 0.32 * since + 0.12 * exp(-since * 5.0);
-  vec2 at = p / zoom / max(1.0, aspect / 1.5) * vec2(0.6667, 1.0) * 0.97;
-  float r = length(p);
-  vec2 slip = p * (0.004 + 0.03 * exp(-since * 3.0)) * r;
-  vec3 c = vec3(texture(worlds, vec3(0.5 + at + slip, kind)).r, texture(worlds, vec3(0.5 + at, kind)).g, texture(worlds, vec3(0.5 + at - slip, kind)).b);
-  return c * (0.96 - 0.3 * r * r);
-}
-// 突き破られた所。真ん中から伸びるひびと、それをつなぐひびで、まっすぐな辺のとがったかけらに割れる。
-// 戻り値は、残っているか（抜けた所は負）・いちばん近い割れ目まで（高さに対する割合）・かけらのくせ
-const float RAYS = 15.0;
-// ひびは等間隔にしない。束になる所と、大きく空く所を作る
-float rayAt(float i, float salt) {
-  float a = (i + 0.9 * (hash(vec2(mod(i, RAYS), salt)) - 0.5)) / RAYS * 6.2832;
-  return a + 0.3 * sin(a * 2.0 + salt) + 0.09 * sin(a * 3.0 + salt * 2.7);
-}
-vec2 knot(float i, float j, float salt) {
-  float h = hash(vec2(mod(i, RAYS) + 3.0, j * 7.0 + salt)), a = rayAt(i, salt);
-  float far = j < 0.5 ? 0.0 : pow(1.62, j - 1.0) * (j < 1.5 ? 0.5 + 0.75 * h : 0.82 + 0.38 * h);
-  return far * vec2(cos(a), sin(a));
-}
-float side(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return (d.x * (p.y - a.y) - d.y * (p.x - a.x)) / max(length(d), 1e-5); }
-// 伸びるひびが、その輪まで届いているか。届いていなければ、描かれないほど遠いことにする
-float trace(float i, float j, float salt) { return j < 1.5 || j < 2.0 + 6.0 * pow(hash(vec2(mod(i, RAYS) + 21.0, salt)), 1.7) ? 0.0 : 9.0; }
-vec3 smash(vec2 at, float reach, float salt) {
-  vec2 p = at / reach;
-  float turn = rayAt(0.0, salt) + mod(atan(p.y, p.x) - rayAt(0.0, salt), 6.2832), i = 0.0;
-  for (int n = 1; n < int(RAYS); n++) { if (turn < rayAt(float(n), salt)) break; i = float(n); }
-  float j = 0.0;
-  for (int n = 1; n < 9; n++) { if (side(p, knot(i, float(n), salt), knot(i + 1.0, float(n), salt)) > 0.0) break; j = float(n); }
-  vec2 a = knot(i, j, salt), b = knot(i + 1.0, j, salt), c = knot(i + 1.0, j + 1.0, salt), d = knot(i, j + 1.0, salt);
-  vec3 h = hash3(hash(vec2(mod(i, RAYS) + 11.0, j + salt * 3.0)) + 0.1);
-  // ひびは、途中で消えたり、輪が切れたりする。穴の縁だけは、必ず割れている
-  float edge = min(abs(side(p, vec2(0.0), d)) + trace(i, j, salt), abs(side(p, vec2(0.0), c)) + trace(i + 1.0, j, salt));
-  float over = j < 1.5 ? 0.0 : hash(vec2(mod(i, RAYS) + 5.0, j + 1.0 + salt)) < 0.62 ? 9.0 : 0.0;
-  float under = j < 2.5 ? 0.0 : hash(vec2(mod(i, RAYS) + 5.0, j + salt)) < 0.62 ? 9.0 : 0.0;
-  edge = min(edge, abs(side(p, d, c)) + over);
-  if (j > 0.5) edge = min(edge, abs(side(p, a, b)) + under);
-  float part = 0.0;
-  if (j > 0.5 && h.x < 0.5) {
-    float cut = h.y < 0.5 ? side(p, a, c) : side(p, b, d);
-    edge = min(edge, abs(cut)); part = step(0.0, cut);
-  }
-  float habit = fract(h.z + part * 0.37);
-  // 穴の縁は、抜けたかけらと、まだ残っているかけらが入りまじる
-  float left = j < 0.5 ? -1.0 : j < 1.5 && habit < 0.5 ? -0.5 : j < 2.5 && habit < 0.16 ? -0.5 : j - 0.9 + length(p) * 0.02;
-  return vec3(left, edge * reach, habit);
-}
-// 突き破る穴の大きさ。はじめは小さく、一気に迫る
-float wide(float since, float rate) { return 0.035 * (exp(rate * since) - 0.6); }
-// 力のかたまり：黒い丸が群れて、あいだが燃える（コミックの、エネルギーの描き方）
-float krackle(vec2 q) {
-  vec2 base = floor(q), f = fract(q);
-  float ink = 9.0;
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-    vec2 g = vec2(x, y), id = base + g;
-    float size = 0.72 * smoothstep(0.3, 0.75, noise(id * 0.43 + 3.0)) * (0.45 + 0.55 * hash(id + 9.0));
-    ink = min(ink, length(g + 0.15 + 0.7 * vec2(hash(id), hash(id + 17.0)) - f) - size);
-  }
-  return ink;
+  return texture(sky, 0.5 + at * vec2(0.6667, 1.0) * 0.94).rgb;
 }
 void main() {
   vec2 p = uv * vec2(aspect, 1.0) - middle;
@@ -89,76 +29,77 @@ void main() {
     color = vec4(vec3(1.0, 0.72, 0.5) * exp(-pow(r / tight, 2.0)) + vec3(0.5, 0.1, 0.06) * exp(-r * 46.0) * 0.5, 1.0);
     return;
   }
-  float cool = 1.0 - exp(-1.5 * age);
-  float rough = fbm(dir * 2.6 + 2.0) * 0.7 + 0.3 * noise(dir * 13.0);
-  float front = 2.0 * (1.0 - exp(-2.2 * age)) * (0.8 + 0.4 * rough);
-  float inside = smoothstep(front, front - 0.1, r);
+  float cool = 1.0 - exp(-1.3 * age);
+  float rough = fbm(dir * 2.6 + 2.0);
+  float front = 2.2 * (1.0 - exp(-1.9 * age)) * (0.75 + 0.5 * rough);
+  float inside = smoothstep(front, front * 0.72 - 0.02, r);
 
   // 流れ出す星雲。はじめは速く、だんだん落ち着くが、止まらない
-  float flow = 1.5 * (1.0 - exp(-1.3 * age)) + 0.13 * age + 1.1 * opened * opened;
-  vec2 warp = (vec2(noise(p * 5.0 + flow), noise(p * 5.0 - flow + 9.0)) - 0.5) * 0.035;
+  float flow = 1.1 * (1.0 - exp(-1.5 * age)) + 0.2 * age;
+  float swirl = 0.16 * flow * exp(-r * 0.9);
+  vec2 q = mat2(cos(swirl), -sin(swirl), sin(swirl), cos(swirl)) * p;
+  vec2 warp = (vec2(noise(q * 4.0 + flow), noise(q * 4.0 - flow + 9.0)) - 0.5) * 0.05;
   vec3 light = vec3(0.0);
   for (int i = 0; i < 2; i++) {
     float phase = fract(flow * 0.5 + float(i) * 0.5);
-    float show = 1.0 - abs(phase * 2.0 - 1.0);
-    light += cosmos(p + warp * (1.0 + phase), 1.0 + 1.5 * phase * phase + 0.5 * phase) * show;
+    light += cosmos(q + warp * phase, 1.0 + 0.5 * phase + 1.1 * phase * phase) * (1.0 - abs(phase * 2.0 - 1.0));
   }
-  light = pow(light, vec3(1.12)) * mix(1.7, 1.12, cool);
-  // 生まれたては、金色に焼けている
-  light = mix(light, vec3(dot(light, vec3(0.4, 0.45, 0.15))) * vec3(1.9, 1.05, 0.5), 0.75 * exp(-age * 2.0));
-  // 真ん中から差す、光の筋
-  float ray = pow(noise(dir * 9.0 + age * 0.15) * noise(dir * 23.0 - age * 0.1), 1.6);
-  light += ray * exp(-r * 1.9) * mix(vec3(1.0, 0.75, 0.45), vec3(0.75, 0.6, 1.0), cool) * (0.5 + 1.1 * exp(-age));
+  // 明るい所から、外へ光が引きのびる
+  vec3 streak = vec3(0.0);
+  for (int i = 1; i <= 8; i++) streak += max(cosmos(q * (1.0 - 0.085 * float(i)), 1.25) - 0.42, 0.0) * (1.0 - float(i) / 9.0);
+  // 写真のままでは明るくて平らなので、暗がりを深く、色を濃くする
+  float gray = dot(light, vec3(0.3, 0.5, 0.2));
+  light = max(mix(vec3(gray), light, 1.9), 0.0);
+  light = pow(light, vec3(2.7)) * 0.8 + pow(streak, vec3(1.5)) * 0.04;
+  // 芯から離れるほど、暗く、青く沈む。温かい真ん中と冷たい外側の差で、奥行きが出る
+  light *= mix(vec3(0.72, 0.6, 0.52), vec3(0.2, 0.3, 0.52), smoothstep(0.1, 0.85, r));
+
+  // 星の爆発の残骸。真ん中から、何重にも押し広がる
+  vec3 blown = vec3(0.0);
+  for (int i = 0; i < 3; i++) {
+    float beat = age * 0.36 - float(i) / 3.0;
+    if (beat < 0.0) continue;
+    float phase = fract(beat), turn = (floor(beat) + float(i)) * 2.4 + 0.35 * phase, wide = 0.05 + 2.3 * pow(phase, 1.25);
+    vec2 s = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * (p + warp * 0.6) / wide;
+    if (max(abs(s.x), abs(s.y)) < 1.0) blown += pow(texture(shell, 0.5 + 0.5 * s).rgb, vec3(1.7)) * mix(vec3(4.2, 2.6, 1.4), vec3(2.0, 1.45, 2.2), phase) * smoothstep(0.0, 0.08, phase) * pow(1.0 - phase, 1.3);
+  }
+  light = light * (1.0 - 0.45 * min(1.0, dot(blown, vec3(0.5)))) + blown;
+
+  // 芯から噴き上がる炎。外へ走りながら、ちぎれて消える
+  float climb = log(r + 0.02) * 1.9 - age * 1.7;
+  float gas = fbm(vec2(dir.x * 3.1 + dir.y * 1.3, climb) + dir.yx * 2.2);
+  float jet = smoothstep(0.5, 0.95, gas + 0.4 * exp(-r * 4.0)) * exp(-r * mix(1.6, 3.4, cool));
+  light += mix(vec3(0.85, 0.16, 0.05), vec3(1.0, 0.7, 0.32), jet) * jet * mix(1.0, 0.5, cool);
+  // 芯からまっすぐ伸びる光の筋。向きごとに長さが違い、ゆっくり移り変わる
+  float ray = fbm(dir * 7.0 + vec2(age * 0.22, 3.0)) * fbm(dir * 19.0 - vec2(2.0, age * 0.3));
+  light += mix(vec3(1.0, 0.75, 0.42), vec3(0.6, 0.72, 1.0), smoothstep(0.1, 0.7, r)) * pow(ray * 2.6, 3.0) * exp(-r * 2.8) * 0.4;
   light *= inside;
 
-  // 黒い丸の群れが、火の中を外へ走る
-  float fierce = exp(-age * 1.15) * smoothstep(0.02, 0.2, age);
-  if (fierce > 0.03) {
-    float beat = atan(p.y, p.x) / 6.2832 * 40.0;
-    float ink = krackle(vec2(beat + 0.8 * noise(p * 4.0), log(r + 0.03) * 6.37 - flow * 4.0));
-    float hot = smoothstep(0.3, 0.0, ink) * inside * fierce;
-    light += mix(vec3(1.0, 0.45, 0.16), vec3(1.0, 0.16, 0.5), rough) * hot * 0.9;
-    light = mix(light, vec3(0.05, 0.015, 0.07), smoothstep(0.02, -0.03, ink) * 0.95 * min(1.0, fierce * 2.2) * smoothstep(0.05, 0.16, r) * inside);
-  }
-
   // 衝撃の輪。通りすぎる所で、色がずれる
-  vec3 ring = vec3(0.0);
-  for (int i = 0; i < 3; i++) ring[i] = exp(-pow((r - front + 0.03 - (float(i) - 1.0) * 0.016) / (0.012 + 0.03 * cool), 2.0));
-  light += ring * (1.0 - 0.75 * cool) * vec3(1.0, 0.8, 0.7) * (0.35 + 0.9 * rough);
+  for (int i = 0; i < 3; i++) light[i] += exp(-pow((r - front * 0.97 - (float(i) - 1.0) * 0.014) / (0.014 + 0.05 * cool), 2.0)) * (1.0 - cool) * (0.4 + 0.8 * rough) * (1.0 - 0.15 * float(i));
 
-  // 爆発の光。ふくらんで、ゆっくり冷める
-  float burst = smoothstep(0.0, 0.16, age) * exp(-max(age - 0.12, 0.0) * 2.7);
-  light = mix(light, vec3(0.99, 0.86, 0.68), burst * 0.86 * exp(-r * r * mix(0.9, 5.0, cool)));
-  light += vec3(1.0, 0.62, 0.36) * exp(-r * (5.0 + 5.0 * cool)) * exp(-age * 0.8) * 0.6;
+  // 爆発の火の玉。内側ほど熱く、外へふくらみながら、赤く冷えて消える
+  float burst = smoothstep(0.0, 0.18, age) * exp(-max(age - 0.14, 0.0) * 2.1);
+  float heat = burst * (1.35 - 1.25 * r / max(front, 0.02) + 0.9 * (fbm(p * 3.2 - dir * age * 2.4) - 0.5)) * inside;
+  light += max(vec3(heat * 1.5, heat * heat * 1.15, heat * heat * heat * 0.62), 0.0);
+  // 冷めるにつれて、里版の表紙の宇宙の色へ移る
+  float drift = fbm(q * 1.7 + vec2(4.0, age * 0.1));
+  float hue = clamp((drift - 0.5) * 3.4 + 0.46, 0.0, 1.0);
+  vec3 cold = hue < 0.5 ? mix(vec3(0.05, 0.62, 0.7), vec3(0.28, 0.24, 0.86), hue * 2.0) : mix(vec3(0.28, 0.24, 0.86), vec3(0.86, 0.2, 0.62), hue * 2.0 - 1.0);
+  float level = dot(light, vec3(0.36, 0.42, 0.22));
+  // 真ん中まで同じ強さで冷ますと、白い円盤に見える
+  light = mix(light, level * cold * 2.1, settled * 0.88) * mix(1.0, 0.72 - 0.5 * exp(-r * r * 60.0), settled);
 
-  float solid = 1.0;
-  for (int i = 0; i < 4; i++) {
-    float since = age - gates[i];
-    if (since <= 0.0) break;
-    bool last = i == 3;
-    float reach = wide(since, last ? 4.3 : 6.6);
-    vec3 there = last ? vec3(0.0) : elsewhere(p, route[i], since);
-    float salt = route[i] * 5.0 + float(i) + 2.0;
-    vec2 aim = (hash3(salt * 0.37).xy - 0.5) * vec2(0.3, 0.2) * (last ? 0.0 : 1.0);
-    vec3 pane = reach < 3.4 ? smash(p - aim, reach, salt) : vec3(-9.0, 1.0, 0.0);
-    // 抜けたかけらの向こうに、次の宇宙が見える
-    float gone = step(pane.x, 0.0);
-    float line = unit * (0.7 + 1.5 * noise(p * 11.0 + salt));
-    float ink = smoothstep(line * 2.6, line * 0.8, pane.y);
-    if (gone > 0.5) {
-      // 穴の縁の、まだ残っているかけらに近い所は、光がにじむ
-      light = there;
-      solid = last ? 0.0 : 1.0;
-    } else {
-      // まだ抜けていないかけらは、傾いて、映るものがずれ、縁が光る。外へ行くほど、ひびだけになる
-      float hurt = smoothstep(5.2, 0.4, pane.x) * step(0.25 * pane.x * 0.8, pane.z + 0.45);
-      vec3 tint = pane.z < 0.36 ? vec3(0.15, 0.9, 1.0) : pane.z < 0.7 ? vec3(1.0, 0.15, 0.5) : vec3(1.0, 0.85, 0.35);
-      light *= 1.0 + hurt * (pane.z - 0.45) * 0.9;
-      // 印刷のずれ：墨の線の片側に、別の版の色がのぞく
-      light = mix(light, tint, smoothstep(line * 7.0, line * 2.0, pane.y) * hurt * 0.85);
-      light = mix(light, vec3(0.03, 0.02, 0.06), ink * smoothstep(0.0, 0.35, hurt));
-      light += tint * 0.22 * smoothstep(1.2, 0.0, pane.x);
-    }
-  }
-  color = vec4(clamp(light, 0.0, 1.0) * solid, solid);
+  // 宇宙の芯。冷めても消えず、白く澄んで、標志の大きさまでふくらんでから、標志を残して引いていく
+  float calm = smoothstep(0.0, 0.42, opened), stays = 1.0 - smoothstep(0.34, 0.78, opened);
+  vec3 heart = mix(vec3(1.0, 0.9, 0.74), vec3(0.86, 0.93, 1.0), settled), halo = mix(vec3(1.0, 0.5, 0.2), vec3(0.32, 0.5, 0.95), settled);
+  vec3 core = (heart * exp(-pow(r / mix(0.045, 0.1, calm), 2.0)) * mix(2.4, 0.7, calm) + halo * exp(-r * mix(11.0, 6.0, calm)) * mix(1.1, 0.6, calm)) * stays;
+
+  // 明るい所をつぶさず、なだらかに頭打ちにする
+  if (opened <= 0.0) { color = vec4(1.0 - exp(-(light + core) * 1.25), 1.0); return; }
+  // 透ける早さは、ガスの濃さで変える。標志のまわりは、光が標志の形にまとまるまで、少し遅らせる
+  float slow = 0.36 * drift + 0.3 * exp(-r * r * 9.0) + 0.3 * min(1.0, dot(light, vec3(0.8)));
+  float solid = 1.0 - smoothstep(0.0, 0.34, opened - 0.5 * slow);
+  float glow = 1.0 - smoothstep(0.16, 0.6, opened - 0.36 * slow);
+  color = vec4((1.0 - exp(-light * 1.25)) * glow + (1.0 - exp(-core * 1.25)), solid);
 }`;

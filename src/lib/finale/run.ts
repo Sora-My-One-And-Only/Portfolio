@@ -1,12 +1,14 @@
 import handsUrl from '../../assets/illustrations/finale-hands.webp';
 import rabbitUrl from '../../assets/illustrations/finale-rabbit.webp';
+import shellUrl from '../../assets/illustrations/finale-shell.webp';
 import skyUrl from '../../assets/illustrations/finale-sky.webp';
 import worldsUrl from '../../assets/illustrations/finale-worlds.webp';
 import type { FinaleSounds } from '../audio/finale-sounds';
+import { curtain } from '../curtain';
 import { read, write } from '../reader-storage';
 import { takeChapterPictures } from './chapter-picture';
 import { takePagePicture } from './page-picture';
-import { BANG, BREAK, CLOSING, CRACKS, END, FIRST_HAND, LAUGH_AT, OPEN, PRESS, REVEAL, RUSH, STRAIN, SUCK, VOICE } from './score';
+import { BANG, BREAK, CLOSING, COOLING, CRACKS, END, FIRST_HAND, LAUGH_AT, LOGO, OPEN, PRESS, REVEAL, RUSH, STRAIN, SUCK, VOICE } from './score';
 import { createStage } from './stage';
 
 /** 一度最後まで見た人は、押すととばせる（Esc は、はじめての人でもとばせる） */
@@ -22,6 +24,10 @@ const FRAMES = 24;
 const WINDOW_MS = 1200;
 /** 遅い端末でも、音とずれないよう、過ぎた分だけ進める。これより長いつかえと、ほかのタブにいた間（秒）は、進めない */
 const MOST_PASSED = 0.3;
+/** 里版の表紙の宇宙は、見え始めるより、これだけ先に描き始める（秒）。組み立て直後のつかえと、画布の浮かび上がりを、幕の裏で済ませる */
+const WAKES = 0.9;
+/** 標志の画布の中で、うさぎの顔がある所（上から、高さを 1 とする） */
+const FACE = 0.375;
 /** 飛び散るものの動きは、1 コマに大きく進めると乱れる */
 const MOST_STEP = 0.05;
 
@@ -32,9 +38,20 @@ async function open(url: string) {
   return image;
 }
 /** 名前を探し始めた人のために、先に読み込んでおく */
-let art: Promise<Record<'hands' | 'rabbit' | 'sky' | 'worlds', HTMLImageElement>> | undefined;
-export const prepareFinale = () => art ??= Promise.all([handsUrl, rabbitUrl, skyUrl, worldsUrl].map(open)).then(([hands, rabbit, sky, worlds]) => ({ hands, rabbit, sky, worlds }));
+let art: Promise<Record<'hands' | 'rabbit' | 'shell' | 'sky' | 'worlds', HTMLImageElement>> | undefined;
+export const prepareFinale = () => art ??= Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(open)).then(([hands, rabbit, shell, sky, worlds]) => ({ hands, rabbit, shell, sky, worlds }));
 prepareFinale().catch(() => { art = undefined; });
+
+/**
+ * 里版の標志は、はじめて組み立てるとき、終わるまで画面を止める。入れ替わる瞬間に止まると、真っ暗なまま長く待たせるので、
+ * 笑い声だけの、画面が動かない間に 1 度組み立てて、端末に覚えさせておく。
+ */
+async function warmEmblem() {
+  const { projector } = await import('../ident/studio.js');
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  projector(canvas).dispose();
+}
 
 interface Finale {
   /** 写し取る表紙 */
@@ -67,14 +84,24 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     if (swapped) return;
     swapped = true;
     write(SEEN, '1');
+    // 表紙は、この裏で用意だけして待ち、宇宙が溶け合う所から動き出す。
+    curtain.lower();
     onBlack();
   };
   const finish = () => {
     if (signal.aborted) return;
     stopping.abort();
+    curtain.raise('space');
+    curtain.raise('mark');
     canvas.remove();
     root.style.removeProperty('--finale-bar');
     stage?.dispose();
+  };
+
+  /** 宇宙の真ん中を、下で待っている標志のうさぎに合わせる */
+  const aim = () => {
+    const box = document.querySelector('canvas[data-edition]')?.getBoundingClientRect();
+    if (box?.height) stage?.setHome((box.left + box.width / 2) / canvas.clientWidth, (box.top + box.height * FACE) / canvas.clientHeight);
   };
 
   let clock = 0;
@@ -86,6 +113,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     ...CRACKS.map(({ at }, i): [number, () => void] => [at, () => heard?.crack(i)]),
     [PRESS, () => heard?.press()], [STRAIN, () => heard?.strain()],
     [BREAK, () => heard?.shatter()], [RUSH, () => heard?.rush()], [VOICE, () => heard?.found()], [SUCK, () => heard?.hole()], [OPEN, swap], [BANG, () => heard?.bang()],
+    // 標志が出てくる動きが済んでから測る。
+    [BANG + 1.5, aim], [REVEAL, () => heard?.arrive()],
   ];
   cues.sort((a, b) => a[0] - b[0]);
   const seen = Boolean(read(SEEN));
@@ -96,8 +125,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     while (cues[0]?.[0] < to) cues.shift();
   };
   const skip = () => {
-    // 1 回目は、穴がつぶれる所へ。爆発が始まってからは、すぐに里版を見せる。
-    if (stage) jump(clock < CLOSING ? CLOSING : clock > BANG ? REVEAL : 0);
+    // 1 回目は、穴がつぶれる所へ。爆発が始まってからは、冷め始める所へ（いきなり里版の色へ飛ぶと、つなぎ目が見える）。
+    if (stage) jump(clock < CLOSING ? CLOSING : clock > BANG ? COOLING : 0);
   };
   window.addEventListener('keydown', (event) => { if (event.key === 'Escape') skip(); }, { signal });
   if (seen) canvas.addEventListener('pointerdown', skip, { signal });
@@ -106,6 +135,7 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
   const began = performance.now();
   try {
     stage = await createStage(canvas, await prepareFinale());
+    await warmEmblem().catch(() => {});
   } catch (error) {
     finish();
     throw error;
@@ -134,6 +164,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     longest = Math.max(longest, gap);
     frames++;
     while (cues.length && cues[0][0] <= clock) cues.shift()![1]();
+    if (clock >= REVEAL - WAKES) curtain.raise('space');
+    if (clock >= LOGO) curtain.raise('mark');
     if (clock >= END) return finish();
     if (frames >= FRAMES || (frames > 2 && spent > WINDOW_MS)) {
       const usual = (spent - longest) / (frames - 1);

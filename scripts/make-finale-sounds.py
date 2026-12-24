@@ -14,10 +14,12 @@ OUT = Path(__file__).parent.parent / 'public/audio/omote'
 RATE = 44100
 
 
-def part(name, start, length, volume, at=0.0, fade_in=0.003, fade_out=0.02, speed=1.0):
-    """元の音の 1 か所。volume は数か、切り出した所からの秒 t の式。at は重ね始める時刻、speed は速さ（高さも一緒に変わる）"""
+def part(name, start, length, volume, at=0.0, fade_in=0.003, fade_out=0.02, speed=1.0, backwards=False):
+    """元の音の 1 か所。volume は数か、切り出した所からの秒 t の式。at は重ね始める時刻、speed は速さ（高さも一緒に変わる）。backwards は逆さに流す"""
     lasts = length / speed
     chain = [f'atrim={start}:{start + length}', 'asetpts=PTS-STARTPTS', 'aformat=channel_layouts=mono', f'aresample={RATE}']
+    if backwards:
+        chain += ['areverse']
     if speed != 1:
         chain += [f'asetrate={RATE * speed:.0f}', f'aresample={RATE}']
     chain += [f"volume='{volume}':eval=frame", f'afade=t=in:d={fade_in}', f'afade=t=out:st={max(0, lasts - fade_out):.3f}:d={fade_out}', f'adelay={round(at * 1000)}']
@@ -57,19 +59,14 @@ make('finale-hole',
      part('HoleImplode_01', 0, 1.68, 0.89, at=4.82, fade_out=0.004))
 # 巻き込まれるかけら。まわりを回らせるので、別に置く
 make('finale-debris', part('HoleDebris_01', 0, 6, 0.32, fade_in=0.2, fade_out=0.06, speed=0.9677))
-
-
-def hit(name, start, length, volume, lands, beat, speed=1.0, fade_out=0.2):
-    """割れる音を、いちばん強く鳴る瞬間（切り出した所から lands 秒）が、beat に来るように置く。2 つの音がずれると、二度鳴って聞こえる"""
-    return part(name, start, length, volume, at=beat - lands / speed, fade_out=fade_out, speed=speed)
-
-
-# 大爆発：衝撃と、ガラスの世界が飛び散る音。続けて、画面を突き破って次の宇宙へ抜けるたびに割れる（時刻は score.ts の GATES に合わせる）。
-# 最後の 1 回は、里版の静けさへ渡すため、早めに消す
-THROUGH = 0.04
-GATES = [beat + THROUGH for beat in (0.62, 1.28, 1.96, 2.7)]
-make('finale-bang', part('BigBang_01', 0, 4.4, 0.8, fade_out=1.4), part('WorldsBurst_01', 0.96, 4.04, 0.19, at=0.1, fade_out=1.2),
-     hit('GlassCrack_01', 0.16, 0.95, 0.954, 0.165, GATES[0], 1.04), hit('WindowBreak_02', 0.08, 2.2, 0.177, 0.092, GATES[0], 1.196, 0.4),
-     hit('GlassCrack_04', 0.16, 0.95, 0.74, 0.252, GATES[1]), hit('WindowBreak_02', 0.08, 2.0, 0.177, 0.092, GATES[1], 1.05, 0.4),
-     hit('GlassCrack_03', 0.16, 0.95, 0.897, 0.088, GATES[2], 0.97), hit('WindowBreak_02', 0.08, 1.8, 0.199, 0.092, GATES[2], 0.92, 0.4),
-     hit('WindowBreak_02', 0.08, 0.76, 0.445, 0.092, GATES[3], 0.88, 0.44))
+# 大爆発：衝撃のあと、低い流れが続き、かけらの群れが 2 度通りすぎる。画面はもう割れないので、割れる音は重ねない。
+# 2 度目の群れは、かけらがほどけるころに消え、低い流れだけが、表紙の宇宙に溶け合うまで残る（時刻は score.ts の BANG から数える）
+make('finale-bang',
+     part('BigBang_01', 0, 5, 0.8, fade_out=1),
+     part('HoleDebris_01', 1.2, 3.6, 0.5, at=0.9, fade_in=0.6, fade_out=0.8),
+     part('HoleDebris_01', 1.2, 2.3, 0.33, at=3, fade_in=0.8, fade_out=1.3, speed=0.86),
+     part('BlackHole_02', 1.2, 5.3, 0.17, at=0.5, fade_in=1, fade_out=3.4, speed=0.74))
+# 残った光が標志になる：まわりの音が吸い寄せられ、低く落ち着いて、消えていく。落ち着く瞬間は、鳴り始めて 1.3 秒後（score.ts の LOGO）
+make('finale-arrive',
+     part('BigBang_01', 0, 1.45, 0.104, fade_in=0.45, fade_out=0.15, backwards=True),
+     part('BigBang_01', 0.35, 3, 0.104, at=1.3, fade_in=0.03, fade_out=2.6, speed=0.8))

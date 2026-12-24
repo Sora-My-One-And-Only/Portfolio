@@ -3,8 +3,8 @@ import { coreAt, createBlackHole } from './black-hole';
 import { breakChapters, CHAPTER_VERTEX, layPieces, type Chapter } from './chapters';
 import { link, picture, SCREEN_VERTEX, target, type Uniforms } from './gl';
 import { FACE_FRAGMENT, FACE_VERTEX, HOLE_FRAGMENT, LAST_FRAGMENT } from './hole-shader';
-import { BANG, BLACK, BREAK, CLOSING, crackReach, easeIn, END, FLOOD, glitchAt, GONE, layHands, REVEAL, RUSH, RUSH_SECONDS, STARE, SUCK, type Hand } from './score';
-import { middleOf, SHARD_STRIDE, shardMesh, shatter } from './shatter';
+import { BANG, BLACK, BREAK, CLOSING, COOLING, crackReach, easeIn, END, FLOOD, glitchAt, GONE, layHands, REVEAL, RUSH, RUSH_SECONDS, STARE, SUCK, type Hand } from './score';
+import { middleOf, SHARD_STRIDE, shardMesh, shatter, type Point } from './shatter';
 import { SHARD_FRAGMENT, SHARD_VERTEX } from './shard-shader';
 import { createTar, DEEP } from './tar';
 import { SCENE_FRAGMENT, SCENE_VERTEX } from './tar-shader';
@@ -18,7 +18,7 @@ const SHAKE = 0.0035;
 const between = (now: number, from: number, to: number) => Math.min(1, Math.max(0, (now - from) / (to - from)));
 
 /** 名前を呼んだあとの幕切れの絵。描けない端末では、エラーを投げる */
-export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexImageSource; rabbit: TexImageSource; worlds: HTMLImageElement; sky: TexImageSource }) {
+export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexImageSource; rabbit: TexImageSource; worlds: HTMLImageElement; sky: TexImageSource; shell: TexImageSource }) {
   const made = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!made) throw Error('webgl2');
   const gl: WebGL2RenderingContext = made;
@@ -40,7 +40,7 @@ export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexIm
     scene: link(gl, SCENE_VERTEX, SCENE_FRAGMENT), hole: link(gl, SCREEN_VERTEX, HOLE_FRAGMENT),
     shards: link(gl, SHARD_VERTEX, SHARD_FRAGMENT), chapters: link(gl, CHAPTER_VERTEX, SHARD_FRAGMENT), face: link(gl, FACE_VERTEX, FACE_FRAGMENT), last: link(gl, SCREEN_VERTEX, LAST_FRAGMENT),
   };
-  const universe = await createUniverse(gl, aspect, middle, art);
+  const universe = await createUniverse(gl, aspect, art);
   while (![tar, ...Object.values(programs)].every(program => program.ready())) await new Promise(done => { window.setTimeout(done, 30); });
   const plain = gl.createVertexArray();
   const mesh = shardMesh(shatter(aspect), 3, true);
@@ -57,6 +57,12 @@ export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexIm
     gl.viewport(0, 0, canvas.width, canvas.height);
   };
   const shake = { x: 0, y: 0, power: 0 };
+  /** 里版の表紙で、標志のうさぎがいる所。宇宙の真ん中は、そこへ少しずつ寄る */
+  let home = middle;
+  const heartAt = (now: number): Point => {
+    const near = between(now, BANG + 1.6, REVEAL);
+    return [middle[0] + (home[0] - middle[0]) * near, middle[1] + (home[1] - middle[1]) * near];
+  };
 
   function drawFace(now: number) {
     const rush = easeIn((now - RUSH) / RUSH_SECONDS, 2.6);
@@ -100,7 +106,7 @@ export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexIm
       gl.clear(gl.COLOR_BUFFER_BIT);
       return;
     }
-    universe.draw(now, canvas.height, plain, pageMap);
+    universe.draw(now, [canvas.width, canvas.height], heartAt(now), plain, pageMap, frame.frame);
   }
 
   function finish(now: number, holes: { hole: WebGLTexture; trail: WebGLTexture }) {
@@ -108,11 +114,13 @@ export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexIm
     onto(null);
     const at = programs.last.use();
     bind(at, { frame: frame.texture, ...holes });
-    gl.uniform2f(at('middle'), ...middle);
+    gl.uniform2f(at('middle'), ...(now < BANG ? middle : heartAt(now)));
     gl.uniform2f(at('shake'), shake.x / aspect, shake.y);
     numbers(at, {
       flip: 1, aspect, time: now, core: sucked ? coreAt(now, aspect) : 0, suck: sucked ? now - SUCK : 0, closing: between(now, CLOSING, BLACK),
-      glitch: glitchAt(now), punch: 0.02 * Math.min(1, shake.power / 4), dim: now < BLACK ? 0.62 * between(now, FLOOD.from, FLOOD.to) : 0,
+      glitch: glitchAt(now), punch: 0.02 * Math.min(1, shake.power / 4), rush: now < BANG ? 0 : (0.01 + 0.11 * Math.exp(-(now - BANG) * 2.4)) * (1 - between(now, COOLING, REVEAL)),
+      grain: now < BANG ? 0.028 : 0.006,
+      dim: now < BLACK ? 0.62 * between(now, FLOOD.from, FLOOD.to) : 0,
     });
     gl.bindVertexArray(plain);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -128,6 +136,8 @@ export async function createStage(canvas: HTMLCanvasElement, art: { hands: TexIm
     hands, aspect,
     /** 割れ始める前に、いまのページを写した絵を渡す */
     setPage(page: TexImageSource) { pageMap = picture(gl, page); },
+    /** 標志のうさぎが、画面のどこにいるか（左上から、画面の幅と高さを 1 とする） */
+    setHome(x: number, y: number) { home = [x * aspect, y]; },
     /** 表紙と一緒に吸い込まれる、ほかの章の絵を渡す */
     setChapters(pictures: readonly ChapterPicture[]) { chapters = breakChapters(gl, programs.chapters, pictures, window.innerHeight); },
     /** 1 コマ描く。新しく触れた手の番号を返す */

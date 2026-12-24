@@ -3,17 +3,16 @@ import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
-  Download,
   ExternalLink,
-  FileText,
 } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { getProposalDeck } from '../../content/proposals';
-import { ProposalViewer } from './ProposalViewer';
+import { WorkProposal } from './WorkProposal';
 import { SubPageBar } from '../common/SubPageFrame';
 import { ALL_WORKS_COPY, PLAY_COPY } from '../../content/works/copy';
 import { ReaderTools } from '../common/ReaderTools';
+import { around } from '../../lib/neighbours';
 import { soundFX } from '../../lib/sound';
 import { WorkPlayStage } from './WorkPlayStage';
 import { WorkDesign } from './WorkDesign';
@@ -44,10 +43,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
   const viewerRef = useRef<HTMLElement>(null);
   const proposalDeck = project.proposalPdf ? getProposalDeck(project.id) : null;
 
-  const currentIndex = PROJECTS_DATA.findIndex((p) => p.id === project.id);
-  const prevProject =
-    PROJECTS_DATA[(currentIndex - 1 + PROJECTS_DATA.length) % PROJECTS_DATA.length];
-  const nextProject = PROJECTS_DATA[(currentIndex + 1) % PROJECTS_DATA.length];
+  const { prev: prevProject, next: nextProject } = around(PROJECTS_DATA, project);
 
   return (
     <motion.div
@@ -124,64 +120,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
 
         <WorkDesign project={project} locale={locale} />
 
-        {/* Embedded Proposal Folio Viewer (pre-rendered WebP deck with TOC & page turning) */}
-        {project.proposalPdf &&
-          (proposalDeck ? (
-            <ProposalViewer
-              key={project.id}
-              viewerRef={viewerRef}
-              projectId={project.id}
-              title={project.proposalPdf.title}
-              pdfUrl={project.proposalPdf.url}
-              fileName={project.proposalPdf.fileName}
-              deck={proposalDeck}
-              locale={locale}
-            />
-          ) : (
-            <section className="mt-12 pb-12 rule-bottom">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--c-accent)] mb-1.5">
-                    ── {PLAY_COPY[locale].pdfSection}
-                  </div>
-                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight flex items-center gap-2.5">
-                    <FileText className="w-5 h-5 text-[var(--c-accent)] shrink-0" />
-                    <span>{project.proposalPdf.title}</span>
-                  </h2>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    href={project.proposalPdf.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    onMouseEnter={() => soundFX.playBlip(580)}
-                    className="inline-flex items-center gap-2 h-10 px-4 text-xs font-mono tracking-wider btn-3d-primary whitespace-nowrap"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    <span>{PLAY_COPY[locale].openPdf}</span>
-                  </a>
-                  <a
-                    href={project.proposalPdf.url}
-                    download={project.proposalPdf.fileName}
-                    onMouseEnter={() => soundFX.playBlip(620)}
-                    className="inline-flex items-center gap-2 h-10 px-4 text-xs font-mono tracking-wider btn-3d-secondary whitespace-nowrap"
-                  >
-                    <Download className="w-3.5 h-3.5 shrink-0" />
-                    <span>{PLAY_COPY[locale].downloadPdf}</span>
-                  </a>
-                </div>
-              </div>
-
-              <div className="w-full h-[540px] sm:h-[680px] border border-[var(--c-rule)] bg-[#1C1D20] overflow-hidden">
-                <iframe
-                  src={`${project.proposalPdf.url}#view=FitH`}
-                  title={project.proposalPdf.title}
-                  className="w-full h-full border-0"
-                />
-              </div>
-            </section>
-          ))}
+        <WorkProposal project={project} deck={proposalDeck} locale={locale} viewerRef={viewerRef} />
 
         {/* Prev / Next Plate Navigation */}
         <div className="mt-8">

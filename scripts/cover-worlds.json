@@ -1,0 +1,219 @@
+{
+  "strand": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1850570/ss_7e7e3b8e580aa46d650a6dbb5d87e3b4f61c29d3.1920x1080.jpg"
+  },
+  "cyber": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/ss_872822c5e50dc71f345416098d29fc3ae5cd26c1.1920x1080.jpg"
+  },
+  "portal": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/620/ss_6a4f5afdaa98402de9cf0b59fed27bab3256a6f4.1920x1080.jpg"
+  },
+  "ring": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/ss_943bf6fe62352757d9070c1d33e50b92fe8539f1.1920x1080.jpg"
+  },
+  "sky": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/881020/ss_cdda0cdcd1f5aec78bb9edea1fa7d80feaf46d77.1920x1080.jpg"
+  },
+  "outer": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/753640/ss_ec95a283483f0438be40d033f08b9d956e748d54.1920x1080.jpg"
+  },
+  "well": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/813230/ss_f9f088275737d81e0eb998e0c076282c5c1955c3.1920x1080.jpg",
+    "crop": [
+      0.06,
+      0,
+      0.94,
+      0.88
+    ],
+    "dark": true
+  },
+  "kratos": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1593500/ss_1bd99270dcbd4ff9fe9c94b0d9c8ffc50ebb42c7.1920x1080.jpg",
+    "crop": [
+      0.06,
+      0,
+      0.94,
+      0.87
+    ]
+  },
+  "pair": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/ss_6f7b65b8613afbcb2616bff8ed0283d0629b6572.1920x1080.jpg"
+  },
+  "rescue": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/ss_69810f4cd155912fdfdd21da70181df7d454c874.1920x1080.jpg"
+  },
+  "last": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888930/ss_8cd55ab975b2e47f4d4d9a0da4ae6948040ef807.1920x1080.jpg"
+  },
+  "rift": {
+    "from": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/universe/1a75d072fa01ec3d0cda3f87fc1bf18dce736424-5000x2811.jpg"
+  },
+  "rebirth": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2909400/ss_45513682d4c2e77b2a89e7bea00ec2851c110116.1920x1080.jpg"
+  },
+  "xv": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/637650/ss_a0b73e5c079a92658622b3fa05c5a6c151907baa.1920x1080.jpg"
+  },
+  "xvi": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2515020/ss_cd52855dc62ce1488379d7f831acd4423b05c02a.1920x1080.jpg"
+  },
+  "crimson": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3321460/da5b8d5347b66aa994119fc7052ca43896971da9/ss_da5b8d5347b66aa994119fc7052ca43896971da9.1920x1080.jpg"
+  },
+  "hfw": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2420110/ss_2d05273cef37bcc3651dc9dbea42dbeca5f5f196.1920x1080.jpg"
+  },
+  "tsushima": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/ss_21d0dcbd4c37f7d3fadfafad3c6cd729d616ec7d.1920x1080.jpg"
+  },
+  "ff7r": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1462040/ss_170c616f08812827d70ac2d9099447a52e114546.1920x1080.jpg"
+  },
+  "yotei": {
+    "from": "https://blog.playstation.com/uploads/2026/09/176f8be06f136e9b27dcd4dc89571f9a9615988a.jpg"
+  },
+  "ragnarok": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2322010/ss_debcd99977362c3c9f24aa58e38b6133cbc35d0f.1920x1080.jpg"
+  },
+  "onimusha": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2638890/609dd99944f8928f8a8bd35bb08a6695f7e1fdca/ss_609dd99944f8928f8a8bd35bb08a6695f7e1fdca.1920x1080.jpg"
+  },
+  "last2": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2531310/05a44fda9f63327b76ec59a561b375ef64d9f7d3/ss_05a44fda9f63327b76ec59a561b375ef64d9f7d3.1920x1080.jpg"
+  },
+  "sop": {
+    "from": "https://image.api.playstation.com/vulcan/ap/rnd/202303/1610/06f89b014327eb10be36187f62dee7db01ea4d40b287832f.jpg"
+  },
+  "strand2": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3280350/bd110a9cea11491856671de276441b37449734b6/ss_bd110a9cea11491856671de276441b37449734b6.1920x1080.jpg"
+  },
+  "wolong": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1448440/ss_46d32690392bad490af693cbf3394f8f346890ce.1920x1080.jpg"
+  },
+  "wukong": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_524a39da392ee83dde091033562bc719d46b5838.1920x1080.jpg"
+  },
+  "bigwalk": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1478500/f9e2493ed572d923cd877eed70cd66a4a45f2cbb/ss_f9e2493ed572d923cd877eed70cd66a4a45f2cbb.1920x1080.jpg"
+  },
+  "pbz": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/b0e2a5cbc38c67ffa2264d4067a6dc26aff2d9c6/ss_b0e2a5cbc38c67ffa2264d4067a6dc26aff2d9c6.1920x1080.jpg"
+  },
+  "astrobot": {
+    "from": "https://image.api.playstation.com/vulcan/ap/rnd/202405/3117/729ca560be7f771bd6f39c0151d49846bf8429ea2526920a.jpg"
+  },
+  "sifu": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2138710/ss_7bb2181d3325dc2aca3c65c532baaef083e69118.1920x1080.jpg"
+  },
+  "hogwarts": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/990080/ss_725bf58485beb4aa37a3a69c1e2baa69bf3e4653.1920x1080.jpg"
+  },
+  "hzd": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2561580/ss_d10acc633e3125f9f7b1398f1d2ace380a30cc48.1920x1080.jpg"
+  },
+  "ratchet": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1895880/ss_d0d9b14098e8368c33f6e0b720de56944b56a2bc.1920x1080.jpg"
+  },
+  "sakuna": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1356670/ss_6b38f3594a05c41f82149d04f19f4f37820094d6.1920x1080.jpg"
+  },
+  "siege": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/359550/0d7b111d4b1530808b6a05ec9efd5776cdf09d4a/ss_0d7b111d4b1530808b6a05ec9efd5776cdf09d4a.1920x1080.jpg",
+    "crop": [
+      0.2,
+      0.12,
+      0.8,
+      0.7
+    ]
+  },
+  "hbr": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1973710/ss_60f74ea4dfac1ebdc3ca8b1548d7a4ff485c4ca5.1920x1080.jpg"
+  },
+  "nightreign": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/ss_1deefb0b7ea597f4227777239910b4990aa0cc77.1920x1080.jpg"
+  },
+  "wildlands": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/460930/250926c6324c0412a87d7cd9531e6e502c7a9ab8/ss_250926c6324c0412a87d7cd9531e6e502c7a9ab8.1920x1080.jpg"
+  },
+  "hunt": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/594650/77321e59cbedd4bb9c1bab532a9ca02ddd89eb7a/ss_77321e59cbedd4bb9c1bab532a9ca02ddd89eb7a.1920x1080.jpg"
+  },
+  "helldivers": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_8f4af550ecbee08abb616b12cbb3896174dce153.1920x1080.jpg"
+  },
+  "satisfactory": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/526870/ss_6f456011887f970dc230af5e1720065ca3430aae.1920x1080.jpg"
+  },
+  "obelisk": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1385380/58c9fccbbdf7978e5826b0031b3a9a791c76679c/ss_58c9fccbbdf7978e5826b0031b3a9a791c76679c.1920x1080.jpg",
+    "crop": [
+      0.22,
+      0.2,
+      0.78,
+      0.76
+    ]
+  },
+  "gta5": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/d61184a98c1cf2db2b08b2999c04b0519e3615bb/ss_d61184a98c1cf2db2b08b2999c04b0519e3615bb.1920x1080.jpg"
+  },
+  "astroneer": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/361420/ss_539bc5211ccdad2bc6cc70e4af40194d74eb0256.1920x1080.jpg"
+  },
+  "arc": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1808500/cb49dfbcd7175c86e297b35ffc54cf779708f0ae/ss_cb49dfbcd7175c86e297b35ffc54cf779708f0ae.1920x1080.jpg"
+  },
+  "ror2": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632360/ss_dc777b5c583794c99440b196cd1d26884fb1720b.1920x1080.jpg"
+  },
+  "forza4": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1293830/ss_f92439ec8b8be406b1a42beec98195c3ac82e4c3.1920x1080.jpg"
+  },
+  "scarlet": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/775500/ss_f66893243d81d15beb468be34fa95a503f7e40f7.1920x1080.jpg"
+  },
+  "knights": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374040/ss_9cf08b9510a52347f41a8076ce30f9338bb2687f.1920x1080.jpg"
+  },
+  "arise": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/740130/ss_ff3e713e134572734fdc55adcb6043e2652f0506.1920x1080.jpg"
+  },
+  "finals": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/ab9d20c9d3f8f81b744d3a3826645268f781ab91/ss_ab9d20c9d3f8f81b744d3a3826645268f781ab91.1920x1080.jpg"
+  },
+  "mhw": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582010/ss_6b4986a37c7b5c185a796085c002febcdd5357b5.1920x1080.jpg"
+  },
+  "greenhell": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/815370/ss_28438eff54fc3ba96cb86e11c230ff535debc069.1920x1080.jpg"
+  },
+  "anno": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/916440/ecebd0ae477a204c46e3998be53fdd854cf3b089/ss_ecebd0ae477a204c46e3998be53fdd854cf3b089.1920x1080.jpg"
+  },
+  "nms": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/275850/ss_b793cc63903d6e2f5602c59adc880c585c7a856a.1920x1080.jpg"
+  },
+  "farmer": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2060160/626c7fd80f4febd821a57499a936a331dd782b26/ss_626c7fd80f4febd821a57499a936a331dd782b26.1920x1080.jpg",
+    "crop": [
+      0.2,
+      0.2,
+      0.78,
+      0.8
+    ]
+  },
+  "origins": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/582160/02dec4c679088c294cc2c8065c0ad73a56c735f9/ss_02dec4c679088c294cc2c8065c0ad73a56c735f9.1920x1080.jpg"
+  },
+  "ryza": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3365030/99e9546aa7969d411bd22ff88e1a520b2a581b65/ss_99e9546aa7969d411bd22ff88e1a520b2a581b65.1920x1080.jpg"
+  },
+  "ds3": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/374320/ss_5efd318b85a3917d1c6e717f4cb813b47547cd6f.1920x1080.jpg"
+  },
+  "pubg": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/578080/82db9796dce882e8c290649e2ec83ff7c192807a/ss_82db9796dce882e8c290649e2ec83ff7c192807a.1920x1080.jpg"
+  },
+  "split": {
+    "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2001120/77070a9b5767e83d8482ab88b6ee7b881734ea8e/ss_77070a9b5767e83d8482ab88b6ee7b881734ea8e.1920x1080.jpg"
+  }
+}

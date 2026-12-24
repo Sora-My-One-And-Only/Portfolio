@@ -91,6 +91,7 @@ function load() {
         export { cuts } from './src/lib/tear';
         export { TURN_WAYS, turnOf } from './src/lib/turned';
         export * as universe from './src/lib/finale/universe';
+        export { curtain } from './src/lib/curtain';
         export { WARNING } from './src/content/omote/warning';
         export * from './src/components/omote/OmoteEntrance';
         export * from './src/lib/ghostwriter';
@@ -237,7 +238,7 @@ test('名前を教えると、お礼と笑い声が、重ならずにこの順�
 
 test('名前を呼んだあとの幕切れ：笑い声・手形・ひび・穴・飛び出し・「みつけた」・吸い込み・大爆発が、この順に起きる', () => {
   const { finale } = omote;
-  const order = [finale.LAUGH_AT, finale.FIRST_HAND, finale.CRACKS[0].at, finale.BREAK, finale.STARE, finale.RUSH, finale.GONE, finale.VOICE, finale.SUCK, finale.CLOSING, finale.BLACK, finale.OPEN, finale.BANG, finale.REVEAL, finale.END];
+  const order = [finale.LAUGH_AT, finale.FIRST_HAND, finale.CRACKS[0].at, finale.BREAK, finale.STARE, finale.RUSH, finale.GONE, finale.VOICE, finale.SUCK, finale.CLOSING, finale.BLACK, finale.OPEN, finale.BANG, finale.COOLING, finale.REVEAL, finale.LOGO, finale.END];
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   for (const locale of LOCALES) {
     const files = omote.finaleFiles(locale);
@@ -343,16 +344,52 @@ test('ひびは、くもの巣のようにそろわない：間隔も長さも�
   }
 });
 
-test('飛び散る宇宙の窓には、どの世界も映り、突き破るたびに新しいかけらが飛ぶ', () => {
-  const SIZE = 18;
-  for (const aspect of [0.46, 16 / 9]) {
-    const mesh = omote.universe.windowMesh(aspect, 4, [0, 3, 6]);
-    assert.ok(mesh.length % SIZE === 0 && mesh.every(Number.isFinite));
-    const seen = at => new Set(Array.from({ length: mesh.length / SIZE }, (_, i) => mesh[i * SIZE + at]));
-    assert.ok(seen(16).size >= omote.universe.WORLDS);
-    assert.equal(seen(17).size, omote.finale.GATES.length + 1);
+test('大爆発のかけらは、勢いが尽きるまで途切れず、四方へ噴き出し続け、どの世界も見える', () => {
+  const { finale, universe } = omote;
+  for (let seed = 1; seed < 6; seed++) {
+    const pieces = universe.pour(finale.seeded(seed));
+    assert.ok(pieces.every(({ born }) => born > 0 && born <= universe.POURS));
+    for (let from = 0; from + 0.4 < finale.COOLING - finale.BANG; from += 0.2) {
+      const now = pieces.filter(({ born }) => born >= from && born < from + 0.4);
+      // 上下左右の、どちらへも飛ぶ。
+      const sides = new Set(now.map(({ angle }) => Math.floor(((angle % (Math.PI * 2)) / (Math.PI * 2)) * 4)));
+      assert.ok(now.length >= 60 && sides.size === 4, `${from}`);
+      // 世界がよく見える、大きなかけらも混ざる。
+      assert.ok(now.some(({ group }) => group === 0), `${from}`);
+    }
+    for (let world = 0; world < universe.WORLDS; world++) assert.ok(pieces.some(piece => piece.group === 0 && piece.world === world));
   }
-  for (let i = 1; i < omote.finale.GATES.length; i++) assert.ok(omote.finale.GATES[i] - omote.finale.GATES[i - 1] >= 0.5);
+  for (const aspect of [0.46, 16 / 9]) assert.ok(universe.pieceMesh(aspect, 4).every(Number.isFinite));
+});
+
+test('大爆発の時間は、冷め始めるとゆるやかに遅くなるが、止まりも戻りもしない', () => {
+  const { finale } = omote;
+  const speed = now => (finale.universeAge(now + 0.005) - finale.universeAge(now - 0.005)) / 0.01;
+  assert.equal(finale.universeAge(finale.BANG + 2), 2);
+  for (let now = finale.BANG + 0.1; now < finale.END; now += 0.05) {
+    assert.ok(speed(now) > 0.19 && speed(now) < 1.001, `${now}`);
+    assert.ok(speed(now + 0.05) <= speed(now) + 1e-6, `${now}`);
+  }
+  // 標志が出てくるころには、表紙の宇宙と同じくらい、ゆっくりになっている。
+  assert.ok(speed(finale.LOGO) < 0.21);
+});
+
+test('里版の表紙は、幕切れが覆っている間だけ待ち、宇宙・標志の順に動き出す', () => {
+  const { curtain } = omote;
+  const seen = [];
+  // 幕切れを通らずに開いたときは、待たない。
+  assert.ok(!curtain.covers('space') && !curtain.covers('mark'));
+  curtain.onRaise('mark', () => seen.push('early'));
+  curtain.raise('mark');
+  assert.deepEqual(seen, []);
+  curtain.lower();
+  curtain.onRaise('mark', () => seen.push('mark'));
+  curtain.onRaise('mark', () => seen.push('gone'))();
+  curtain.raise('space');
+  assert.ok(!curtain.covers('space') && curtain.covers('mark'));
+  curtain.raise('mark');
+  curtain.raise('mark');
+  assert.deepEqual(seen, ['mark']);
 });
 
 test('ほかの章のかけらは、中身のある所だけを割り、章の順に吸い込まれる', () => {
