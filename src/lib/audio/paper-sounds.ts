@@ -9,15 +9,16 @@ import { OMOTE_VOLUME } from './levels';
 import { outlet } from './master';
 import { rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
+import { crackle, flip, scratchPaper } from './pencil-sounds';
 import { playSample } from './samples';
 import { createFinaleSounds, type FinaleSounds } from './finale-sounds';
 import { welcome } from './welcome';
 import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body' | 'pencil' | 'crackle';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000, pencil: 120, crackle: 160 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
-const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body'];
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body', 'pencil', 'crackle'];
 
 /** 女の子の言葉が、余韻まで消える長さ */
 const VOICE_TAIL_MS = 5000;
@@ -225,6 +226,21 @@ export class PaperSounds {
   /** 表版で、鍵のかかった項目を押したとき。pan は押した所（-1〜1） */
   playLock(pan: number) {
     this.play('lock', ({ ctx, noise, bare }) => rattleLock(ctx, noise, placeAround(ctx, bare, angleOf(pan)).input));
+  }
+
+  /** 鍵のかかった項目に、だれかが鉛筆で描く。長さは、線を引く動きに合わせる */
+  playPencil(ms: number, force: number, pan: number) {
+    this.play('pencil', ({ ctx, bare }) => scratchPaper(ctx, bare, ms, force, angleOf(pan)));
+  }
+
+  /** 項目が、信号の乱れのように裂ける */
+  playCrackle(force: number, pan: number) {
+    this.play('crackle', ({ ctx, bare }) => crackle(ctx, bare, force, angleOf(pan)));
+  }
+
+  /** 項目が、紙のように裏返る */
+  playFlip(pan: number) {
+    this.play('crackle', ({ ctx, bare }) => flip(ctx, bare, angleOf(pan)));
   }
 
   /** 表版のボタンを押すと、ときどき後ろで笑う声。sure なら、さっき笑ったばかりでも笑う */

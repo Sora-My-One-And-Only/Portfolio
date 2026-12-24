@@ -4,7 +4,7 @@ import { OMOTE_COPY } from '../../content/omote/copy';
 import { PLEA, PLEA_LIMIT } from '../../content/omote/plea';
 import { VISITOR_TALK, callByName } from '../../content/omote/visitor';
 import { EXTENDED_COPY } from '../../content/section-copy';
-import { useFalseThanks } from '../../hooks/useFalseThanks';
+import { isSettledNow, settleNow, useFalseThanks } from '../../hooks/useFalseThanks';
 import { usePounding } from '../../hooks/usePounding';
 import { DARK_MS } from '../../lib/nightmare';
 import { Decay } from './Decay';
@@ -23,12 +23,14 @@ const START: Stage = { step: 'real', level: 0, refusals: { real: 0, know: 0 }, p
  * 「真実ではない」「知りたい」と答えた人だけが、謎解きへ進む。ほかの答えでは何度も問い詰められ、そのたびに画面が暗く汚れ、断るほうのボタンが鍵をかけられたり、消えて隣と入れ替わったりする（EndingChoices）。箱は向こう側から叩かれ、やがて泣き声がする（hooks/usePounding.ts）。
  * PLEA_LIMIT 回断りきった人は、画面が一度こわれてから、何もなかったようにお礼を言われて終わる。そのあと、見えない所から本文が溶けていく（hooks/useMelting.ts）。上へ戻ると悪夢が始まる（lib/nightmare.ts）。
  * 悪夢が済んだ人（settled）には、はじめからお礼を出す。ただ、ときどき故障して、その下にあった問いかけとボタンが出てきては、また消える（hooks/useFalseThanks.ts）。
- * 断られても問い詰めず、お礼に戻る。しばらくすると、また故障し始める。
+ * 断られても問い詰めず、お礼に戻る。一度答えた人には、読み込み直すまで、もう故障しない（calmed）。
  */
 export const OmoteEnding: FC<{
   locale: Locale;
   /** うさぎに名乗った名前。知っていれば、名前を呼んで尋ねる */
   name: string;
+  /** 前に来たとき、もう答えてくれたか */
+  asked: boolean;
   /** 問いかけが目に入った */
   onAsk: () => void;
   /** 問い詰められている度合い（0〜1）が変わった */
@@ -42,20 +44,20 @@ export const OmoteEnding: FC<{
   /** 問い詰められずに断って、お礼を言われた */
   onLeave: () => void;
   onAwake: () => void;
-}> = ({ locale, name, onAsk, onPressed, finished, settled, onSnap, onFinish, onLeave, onAwake }) => {
+}> = ({ locale, name, asked, onAsk, onPressed, finished, settled, onSnap, onFinish, onLeave, onAwake }) => {
   const t = OMOTE_COPY[locale];
   const plea = PLEA[locale];
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLParagraphElement>(null);
   const [{ step, level, refusals, pressed }, setStage] = useState(START);
   const [snapped, setSnapped] = useState(false);
-  /** 悪夢が済んだあとに、断った回数 */
-  const [refused, setRefused] = useState(0);
+  /** 悪夢が済んだあとの問いかけに、もう答えたか */
+  const [calmed, setCalmed] = useState(isSettledNow);
   /** 問いかけが目に入ったか */
   const [met, setMet] = useState(false);
   /** お礼が故障して、問いかけと入れ替わり続けている間。「真実ではない」と答えた人には、もう隠さない */
-  const torn = settled && !finished && step === 'real';
-  const asking = useFalseThanks(torn && met, refused, cardRef);
+  const torn = settled && !calmed && !finished && step === 'real';
+  const asking = useFalseThanks(torn && met, cardRef);
   usePounding(cardRef, snapped ? 0 : level);
 
   const ask = useEffectEvent(onAsk);
@@ -103,7 +105,8 @@ export const OmoteEnding: FC<{
   function refuse() {
     if (snapped) return;
     if (settled) {
-      setRefused(refused + 1);
+      settleNow();
+      setCalmed(true);
       setStage(START);
       onLeave();
       return;
@@ -118,9 +121,9 @@ export const OmoteEnding: FC<{
   // こわれている間に、もう片方の答えを押しても進めない。
   const unlessSnapped = (choose: () => void) => () => { if (!snapped) choose(); };
 
-  const { title, choices }: { title: string; choices: Choice[] } = finished ? { title: EXTENDED_COPY[locale].endingTitle, choices: [] } : {
+  const { title, choices }: { title: string; choices: Choice[] } = finished || (settled && calmed) ? { title: EXTENDED_COPY[locale].endingTitle, choices: [] } : {
     real: {
-      title: pressed ? plea.real[refusals.real - 1] : name ? VISITOR_TALK[locale].askReal(name) : t.askReal,
+      title: pressed ? plea.real[refusals.real - 1] : asked ? VISITOR_TALK[locale].askRealAgain(name) : name ? VISITOR_TALK[locale].askReal(name) : t.askReal,
       choices: [{ label: t.real, onChoose: refuse, refusal: true }, { label: t.notReal, onChoose: unlessSnapped(() => setStage({ step: 'know', level, refusals, pressed: false })) }],
     },
     know: { title: pressed ? plea.know[refusals.know - 1] : t.askKnow, choices: [{ label: t.wantToKnow, onChoose: unlessSnapped(onAwake) }, { label: t.noThanks, onChoose: refuse, refusal: true }] },

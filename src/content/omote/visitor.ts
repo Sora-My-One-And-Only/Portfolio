@@ -30,6 +30,8 @@ interface VisitorLines {
   contact: (from: string) => string;
   /** 最後の問いかけ */
   askReal: (name: string) => string;
+  /** 前に来たとき、もう答えてくれた人への、最後の問いかけ。名乗っていなければ name は空 */
+  askRealAgain: (name: string) => string;
   search: (name: string) => string;
   remembered: (name: string) => string;
   leavingTitle: (name: string) => string;
@@ -61,6 +63,7 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
     welcomeBack: name => `${name}さん、おかえり。`,
     contact: from => `${from}の人が来たこと、わたしからは伝えられないの。……よかったら、あなたから書いてあげて。`,
     askReal: name => `${name}さん、あなたが見たものは、ほんとうに真実ですか？`,
+    askRealAgain: name => `${name ? `${name}さん、` : ''}もう一度だけ、聞きます。あなたが見たものは、ほんとうに真実ですか？`,
     search: name => `……${name}さん。わたしのこと、知りたいって思ってくれて、ありがとう。`,
     remembered: name => `……思い出した。ありがとう、${name}さん。`,
     leavingTitle: name => `……${name}さん、行っちゃうの？`,
@@ -89,6 +92,7 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
     welcomeBack: name => `${name}，欢迎回来。`,
     contact: from => `${from}的人来过这件事，我没办法转告。……方便的话，请你写信告诉那个人吧。`,
     askReal: name => `${name}，你看到的，真的是真实的吗？`,
+    askRealAgain: name => `${name ? `${name}，` : ''}我再问一次。你看到的，真的是真实的吗？`,
     search: name => `……${name}，谢谢你想要了解我。`,
     remembered: name => `……我想起来了。谢谢你，${name}。`,
     leavingTitle: name => `……${name}，你要走了吗？`,
@@ -117,6 +121,7 @@ export const VISITOR_TALK: Record<Locale, VisitorLines> = {
     welcomeBack: name => `Welcome back, ${name}.`,
     contact: from => `I have no way to pass on that someone from ${from} was here. ...If you like, please write and say so yourself.`,
     askReal: name => `${name}, is what you saw really the truth?`,
+    askRealAgain: name => `${name ? `${name}, let` : 'Let'} me ask you once more. Is what you saw really the truth?`,
     search: name => `...${name}. Thank you for wanting to know me.`,
     remembered: name => `...I remember. Thank you, ${name}.`,
     leavingTitle: name => `...${name}, leaving already?`,

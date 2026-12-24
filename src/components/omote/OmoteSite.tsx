@@ -267,7 +267,7 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       }
       ending={searching ? <OmoteAwaiting locale={locale} onReturn={scroll.handleLogoClick} /> : (
         // 上へ戻った人がもう一度下まで来たら、あらためて尋ねる。
-        <OmoteEnding key={trips} locale={locale} name={talk.doubtful ? '' : omote.visitor.name}
+        <OmoteEnding key={trips} locale={locale} name={talk.doubtful ? '' : omote.visitor.name} asked={omote.mark === 'answered'}
           onAsk={() => { setCut({ returned: trips, y: window.scrollY }); omote.pass('ending'); }}
           onPressed={setRage}
           finished={melted}

@@ -116,9 +116,9 @@ export const HABITS: Record<Habit, Record<Locale, string[]>[]> = {
   // 10 分、25 分と、長くいる
   linger: [
     {
-      ja: ['もう、十分もここにいるよ。', '……こんなに長くいてくれた人、はじめて。'],
-      zh: ['你已经在这里待了十分钟了。', '……从来没有人待过这么久。'],
-      en: ['You have been here for ten minutes.', '...No one has ever stayed this long.'],
+      ja: ['もう、十分もここにいるよ。', '……こんなに長くいてくれる人、あんまりいないの。'],
+      zh: ['你已经在这里待了十分钟了。', '……能待这么久的人，不多。'],
+      en: ['You have been here for ten minutes.', '...Not many people stay this long.'],
     },
     {
       ja: ['{name}さん。まだ、いてくれたんだ。', '……じゃあ、もう帰らなくてもいいよね。'],

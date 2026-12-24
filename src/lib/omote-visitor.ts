@@ -49,8 +49,8 @@ export function readVisitor(): Visitor {
 }
 export const saveVisitor = (visitor: Visitor) => write(KEY, visitor.name || visitor.from ? JSON.stringify(visitor) : '');
 
-/** 尋ね方。first：初めて / unheard：前は、答えを聞く前にいなくなった / today：前に断られたので、今日はどうか聞く。turn は、その言い方で何度目か（0〜） */
-export interface Asking { way: 'first' | 'unheard' | 'today'; turn: number }
+/** 尋ね方。first：初めて / late：もう会ったことがあるのに、まだ聞けていない / unheard：前は、答えを聞く前にいなくなった / today：前に断られたので、今日はどうか聞く。turn は、その言い方で何度目か（0〜） */
+export interface Asking { way: 'first' | 'late' | 'unheard' | 'today'; turn: number }
 export type AskPlan = Partial<Record<VisitorField, Asking>>;
 
 /** 尋ねたことの控え。この端末の中だけに残す */
@@ -88,7 +88,12 @@ function saveAsked({ today, ...asked }: Asked) {
 export function noteShown(field: VisitorField, { way, turn }: Asking) {
   if (way === 'today') return;
   const asked = readAsked();
-  saveAsked({ ...asked, shown: { ...asked.shown, [field]: way === 'first' ? 1 : turn + 2 } });
+  saveAsked({ ...asked, shown: { ...asked.shown, [field]: way === 'unheard' ? turn + 2 : 1 } });
+}
+/** 尋ねている途中で、話をとばされた。いなくなったわけではないので、次に「返事の前にいなくなった」とは言わない */
+export function noteSkipped(field: VisitorField) {
+  const asked = readAsked();
+  saveAsked({ ...asked, shown: { ...asked.shown, [field]: 0 } });
 }
 export function noteDeclined(field: VisitorField) {
   const asked = readAsked();
@@ -97,6 +102,10 @@ export function noteDeclined(field: VisitorField) {
 export const noteSure = () => saveAsked({ ...readAsked(), sure: true });
 /** 長く来なかった人が来た。同じ端末を別の人が使っているかもしれないので、もう一度確かめる。答える前に読み込み直されても忘れないよう、控えのほうを消す */
 export const noteUnsure = () => saveAsked({ ...readAsked(), sure: false });
+/** この訪問の中で「はじめまして」と言ったか。話をとばした人が読み込み直しても、初めて会ったふりをしない */
+const MET = 'omote-met';
+export const noteMet = () => write(MET, '1', true);
+export const readMet = () => read(MET, true) === '1';
 /** 名乗ってくれた訪問の間か。その間に読み込み直しただけの人に、本人かどうかは尋ねない */
 const NAMED = 'omote-named';
 export const noteNamed = () => write(NAMED, '1', true);
@@ -107,15 +116,17 @@ export const forgetAsked = () => { write(ASKED, ''); write(TODAY, '', true); wri
 /**
  * この話の中で、何をどう尋ねるか。教えてもらったことは、二度と尋ねない。
  * 断られたことは、次に来たときに「今日なら」と、来るたびに言い方を変えて聞く。続けて断らせないよう、1 回の訪問で 1 つまでにする（この訪問の中で一度断られたら、読み込み直しても、もう 1 つのほうを聞かない）。
+ * reloaded は、一度会ったあとで読み込み直した回数。pretend は、覚えていないふりをして、初めて会ったときの話をするとき。
  */
-export function planAsking(visitor: Visitor, { shown, declined, today }: Asked, visits: number): AskPlan {
+export function planAsking(visitor: Visitor, { shown, declined, today }: Asked, visits: number, { reloaded = 0, pretend = false } = {}): AskPlan {
   const plan: AskPlan = {};
+  const met = !pretend && (visits > 1 || reloaded > 0);
   for (const field of VISITOR_FIELDS) {
     if (visitor[field] || today.includes(field)) continue;
-    if (shown[field] > 0 && !declined[field]) plan[field] = { way: 'unheard', turn: shown[field] - 1 };
-    // 話をとばしたり、尋ねる前に帰ったりして、まだ一度も尋ねていない人には、何度目の訪問でも、初めてとして聞く（「この前は言いたくないって言ってた」と言うと、嘘になる）。
+    if (shown[field] > 0 && !declined[field] && !pretend) plan[field] = { way: 'unheard', turn: shown[field] - 1 };
+    // 話をとばしたり、尋ねる前に帰ったりして、まだ聞けていない人。「この前は言いたくないって言ってた」と言うと嘘になり、初めて会ったように聞くと、忘れたことになる。
     else if (!declined[field]) {
-      if (visits <= 1 || !today.length) plan[field] = { way: 'first', turn: 0 };
+      if (visits <= 1 || !today.length) plan[field] = met ? { way: 'late', turn: Math.max(0, visits - 2) + Math.max(0, reloaded - 1) } : { way: 'first', turn: 0 };
     } else if (!today.length && !Object.values(plan).some(({ way }) => way === 'today')) plan[field] = { way: 'today', turn: Math.max(0, visits - 2) };
   }
   return plan;

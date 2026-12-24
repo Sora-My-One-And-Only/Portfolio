@@ -11,7 +11,7 @@ const OFTEN_MS = [7000, 16_000] as const;
 
 /**
  * active の間、鍵のかかった項目（[data-shut]）のうち画面に見えている 1 つに、ときどき奇妙な変化を起こす（中身は lib/haunts.ts）。often なら回数を増やす。
- * 明かりがある間（often でない）は、触れて変わった項目（data-stained）にだけ起こし、触れていない項目はふつうのままにする。
+ * 明かりがある間（often でない）は、触れて変わった項目（data-stained）にだけ起こし、触れていない項目はふつうのままにする。墨のほかの性子が出た項目（data-temper）は、そちらに任せる。
  * 動きを減らす設定の人には起こさない。
  */
 export function useHaunting(rootRef: RefObject<HTMLElement | null>, active: boolean, locale: Locale, often: boolean) {
@@ -23,7 +23,7 @@ export function useHaunting(rootRef: RefObject<HTMLElement | null>, active: bool
     let stop = () => {};
     const wait = () => {
       timer = window.setTimeout(() => {
-        const items = document.hidden ? [] : [...rootRef.current?.querySelectorAll<HTMLElement>(`[data-shut]${often ? '' : '[data-stained]'}:not([data-prodded])`) ?? []].filter(item => {
+        const items = document.hidden ? [] : [...rootRef.current?.querySelectorAll<HTMLElement>(`[data-shut]${often ? '' : '[data-stained]'}:not([data-prodded], [data-temper])`) ?? []].filter(item => {
           const { top, bottom, height } = item.getBoundingClientRect();
           // 半分以上見えている項目だけ。端で起きても気づかれない。
           return height > 0 && Math.min(bottom, window.innerHeight) - Math.max(top, 0) > height / 2;

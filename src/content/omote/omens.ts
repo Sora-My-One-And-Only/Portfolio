@@ -36,7 +36,7 @@ export const OMEN_WORDS: Record<Locale, {
  * 異変のあとの、うさぎの言葉。何も起きていないと言い張り、変わったのは訪問者の見え方だけだと思わせる。
  * [ ] や => の意味は lib/broken-line.ts。
  */
-export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread' | 'turned' | 'vanished';
+export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread' | 'turned' | 'vanished' | 'scribble' | 'torn' | 'shy' | 'drawing' | 'mimic';
 export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
   // 鍵のかかった項目の題名が、はじめて塗られた
   stain: {
@@ -81,6 +81,32 @@ export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
     ja: ['そこに、なにかあった？', '……[ずっと、空いてたよ|もう、出てきちゃった]。'],
     zh: ['那里少了什么吗？', '……[那里一直是空的啊|它已经出来了]。'],
     en: ['Was something there?', '...[That spot was always empty|It is already out].'],
+  },
+  // 鍵のかかった項目が、性子（lib/tempers/）ごとに、最後まで行ったあと
+  scribble: {
+    ja: ['らくがき？', '……[だれも描いてないよ|鉛筆、返して]。きれいなままだよ。'],
+    zh: ['涂鸦？', '……[没有人画过啊|把铅笔还给我]。明明很干净。'],
+    en: ['Scribbles?', '...[Nobody drew anything|Give me back my pencil]. It is perfectly clean.'],
+  },
+  torn: {
+    ja: ['同じものが、ふたつある？', '……[最初から、ひとつだよ|どっちが本物か、わかる？]。'],
+    zh: ['有两个一样的？', '……[从一开始就只有一个|你分得出哪个是真的吗]。'],
+    en: ['Two of the same?', '...[There was only ever one|Can you tell which is real?].'],
+  },
+  shy: {
+    ja: ['うら？', '……うらには、なにも書いてないよ。[だれも数えてない|ちゃんと、数えてたよ]。'],
+    zh: ['背面？', '……背面什么都没写啊。[没有人在数|我一直在数]。'],
+    en: ['The back?', '...Nothing is written on the back. [Nobody was counting|Every single one was counted].'],
+  },
+  drawing: {
+    ja: ['うさぎの絵？', '……わたしは、いちばん上にいるよ。[そこには、だれもいない|それは、わたしじゃない]。'],
+    zh: ['兔子的画？', '……我一直在最上面啊。[那里谁也没有|那个不是我]。'],
+    en: ['A drawing of a rabbit?', '...I am at the very top. [There is no one there|That one is not me].'],
+  },
+  mimic: {
+    ja: ['いま、押した？', '……[押したのは、あなただけだよ|まねするの、じょうずでしょ]。'],
+    zh: ['刚才，是你按的？', '……[按的人只有你啊|学得很像吧]。'],
+    en: ['Was that you, just now?', '...[You are the only one pressing|It copies well, right?].'],
   },
   // 読みまちがえたかと思った言葉（misreadings.ts）が、元に戻ったあと
   misread: {

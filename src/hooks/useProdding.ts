@@ -8,6 +8,7 @@ import { echoOf, knockFrom, panOf } from '../lib/knocks';
 import { isCalm } from '../lib/omote';
 import { createProd } from '../lib/prodding';
 import { soundFX } from '../lib/sound';
+import { temperFor } from '../lib/tempers/deal';
 import { onFreshStart } from '../lib/fresh-start';
 
 /** 押すのをやめて、忘れたころに叩き返されるまで（ミリ秒） */
@@ -23,7 +24,7 @@ let beaten = false;
 onFreshStart(() => { beaten = false; });
 
 /**
- * 鍵のかかった項目を押し続けた人への反応（中身は lib/prodding.ts）。別の項目を押したら、前の項目は自然に静まる。
+ * 鍵のかかった項目のうち、墨で塗られるもの（性子が ink。lib/tempers/deal.ts）を押し続けた人への反応（中身は lib/prodding.ts）。別の項目を押したら、前の項目は自然に静まる。
  * 明かりがある間は、一度触れて変わったあとの項目（data-stained）だけが反応する。
  * 最後まで押すと、項目が消え（onVanish）、しばらくして、すぐ後ろで声がする。途中でやめた人には、しばらくしてから、その人が押したのと同じ調子で、中から叩き返し（項目ごとに 1 回だけ）、「ここから出して」と言う。
  * 明かりが割れたあとは、目が合った瞬間に、まわりの音が引いて、心臓が 1 拍だけ打つ。
@@ -54,7 +55,8 @@ export function useProdding(rootRef: RefObject<HTMLElement | null>, active: bool
     };
     const onClick = (event: MouseEvent) => {
       const item = event.target instanceof Element ? event.target.closest<HTMLElement>(dark ? '[data-shut]' : '[data-shut][data-stained]') : null;
-      if (!item) return;
+      // ほかの性子の項目は、hooks/useTempers.ts が受け持つ。
+      if (!item || temperFor(item) !== 'ink') return;
       // また押し始めたら、叩き返すのはやめて、押されるのを待つ。
       echoes.get(item)?.();
       const prod = prods.get(item) ?? createProd(item, HAUNT_WORDS[locale], Math.floor(dreadNow() * 3), {
