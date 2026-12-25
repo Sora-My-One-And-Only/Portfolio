@@ -10,14 +10,18 @@ import { wind } from '../leaves';
 import { model } from '../load';
 import { put } from '../put';
 import type { Room } from '../room';
+import { PLATE } from './keyboard';
+import { slid, typist } from './typist';
 
 /** 紙：ローラーから立ち上がり、うしろの板にもたれる */
 const PAPER = { left: -0.118, right: 0.118, foot: [0.196, 0.062], head: [0.505, -0.03] };
 
-/** 記録を残す部屋：タイプライターと、ろうそくの明かり */
+/** 記録を残す部屋：タイプライターと、ろうそくの明かり。キーボードで打つと、ほんとうに打てる（typist.ts） */
 export const DESK: Room = {
-  sheets: { page: [[PAPER.left, PAPER.head[0], PAPER.head[1]], [PAPER.right, PAPER.head[0], PAPER.head[1]], [PAPER.left, PAPER.foot[0], PAPER.foot[1]]] },
-  async build({ scene, each }) {
+  // 紙は、打つたびに、少しずつずれる
+  sheets: { page: () => [[PAPER.left + slid(), PAPER.head[0], PAPER.head[1]], [PAPER.right + slid(), PAPER.head[0], PAPER.head[1]], [PAPER.left + slid(), PAPER.foot[0], PAPER.foot[1]]], keys: PLATE },
+  async build(stage) {
+    const { scene, each } = stage;
     const [[machine, stick, oil, wine, box], wood, wall] = await Promise.all([
       Promise.all([typewriter, candle, lamp, bottles, medkit].map(model)), surface('wood_table_worn', { tint: '#a08a72' }), surface('brown_planks_09', { tint: '#6f6458' })]);
     scene.add(ground(wood, { at: [0, 0, 0], size: [3.4, 1.7], cells: 1, tile: 1.1 }));
@@ -38,7 +42,8 @@ export const DESK: Room = {
     sheet.computeVertexNormals();
     const paper = new Mesh(sheet, new MeshStandardMaterial({ color: '#efe4c8', emissive: '#6b5a40', emissiveIntensity: 1.2, roughness: 0.95, side: 2 }));
     paper.castShadow = true;
-    scene.add(paper, machine, kit, put(stick, [-0.42, 0, 0.12], 2.6, 1.15), put(oil, [0.52, 0, -0.18]), put(wine, [-0.86, 0, -0.42], 0.1));
+    typist(stage, machine, paper);
+    scene.add(paper, kit, put(stick, [-0.42, 0, 0.12], 2.6, 1.15), put(oil, [0.52, 0, -0.18]), put(wine, [-0.86, 0, -0.42], 0.1));
     const near = flame({ at: [-0.42, 0.262, 0.12], size: [0.012, 0.045], core: '#ffe6b8', edge: '#ff8f36', power: 1.15, reach: 5, shadow: true });
     const far = flame({ at: [0.52, 0.236, -0.18], size: [0.01, 0.04], core: '#ffe6b8', edge: '#ff8f36', power: 0.95, reach: 5, shadow: true });
     const moon = new PointLight('#7ea2cf', 0.35, 6, 1.4);

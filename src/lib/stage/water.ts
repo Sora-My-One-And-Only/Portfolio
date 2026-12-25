@@ -63,12 +63,12 @@ void main() {
   // 奥の水面が、手前の透ける物を消さないように、いちばん後に描く
   plane.renderOrder = 5;
   const draw = plane.onBeforeRender as unknown as (this: Reflector, renderer: WebGLRenderer, scene: Scene, camera: Camera) => void;
-  let drawn = -1;
-  // 同じコマの中で、ほかの処理のためにもう一度描かれても、映りこみは作り直さない
+  let fresh = true;
+  // 同じコマの中で、ほかの処理のためにもう一度描かれても、映りこみは作り直さない。時刻では比べない（動きを減らす設定では時刻が止まっていて、下見のときの、まだ物のそろわない映りこみが残ってしまう）
   plane.onBeforeRender = ((renderer: WebGLRenderer, scene: Scene, camera: Camera) => {
-    if (material.uniforms.clock.value === drawn) return;
-    drawn = material.uniforms.clock.value;
+    if (!fresh) return;
+    fresh = false;
     draw.call(plane, renderer, scene, camera);
   }) as unknown as typeof plane.onBeforeRender;
-  return { plane, flow: (clock: number) => { material.uniforms.clock.value = clock; } };
+  return { plane, flow: (clock: number) => { material.uniforms.clock.value = clock; fresh = true; } };
 }

@@ -3,8 +3,8 @@ import type { ScrollTarget } from '../../lib/navigation';
 import { soundFX } from '../../lib/sound';
 import type { WorldId } from '../../lib/worlds';
 
-/** 音を鳴らす、押せるもの */
-const PRESSABLE = 'a[href], button, [role="tab"], [role="option"], summary';
+/** 音を鳴らす、押せるもの。自分で別の音を鳴らすもの（彩蛋など）には data-quiet を付ける */
+const PRESSABLE = 'a[href], button:not([data-quiet]), [role="tab"], [role="option"], summary';
 /** 章を通りすぎただけのときに鳴らさないよう、とどまるのを待つ（ミリ秒） */
 const SETTLES_MS = 320;
 

@@ -8,11 +8,17 @@ import { wind } from '../leaves';
 import { put } from '../put';
 import type { Room } from '../room';
 import { water } from '../water';
+import { angling } from './angling';
+
+/** 隠した物（彩蛋）の場所。うきは、動かす側が書きかえる */
+const PINS: NonNullable<Room['pins']> = {};
 
 /** 長い夜が明けた、朝日の海。桟橋の先の明かりだけが、まだ消えずに残っている */
 export const SEA: Room = {
+  pins: PINS,
   shadow: { around: [0, 0, -6], reach: 18 },
-  async build({ scene, each }) {
+  async build(stage) {
+    const { scene, each } = stage;
     const [deck, high, low] = await Promise.all([pier, crag, shoal].map(built));
     scene.add(
       deck, put(high, [-14, 0, -23], 0.3, 1.1), put(high, [15.5, 0, -21], 1.75, 0.80), put(high, [27, -0.2, -40], 1.9, 1.25),
@@ -23,5 +29,6 @@ export const SEA: Room = {
     const sea = water({ size: [400, 400], at: [0, 0, -120], deep: '#14343c', murk: 1, ripple: 1.2 });
     scene.add(lamp, sea.plane, drift({ count: 260, size: 0.03, box: [16, 6, 16], flow: [0.4, 0.06, 0.1], stray: 0.6, color: '#ffdcae', power: 1.4, opacity: 0.6, glow: true }));
     each(now => { wind.value = now.clock; sea.flow(now.clock); });
+    await angling(stage, PINS);
   },
 };

@@ -28,7 +28,10 @@ const LATER: readonly WorldCue[] = ['back', 'done', 'special', 'chapter'];
 /** 鳴らさないと決めた音。DEATH STRANDING は、黒い水から浮き上がったあとの、金具と吸いこむ息の音が、便器の水を流す音に聞こえた */
 const HUSHED: ReadonlySet<string> = new Set(['strand/arrive']);
 
-type File = WorldCue | 'air';
+/** 彩蛋（押すと何か起きる物）の音は、eggs/ に置く。名前は、世界ごとに自由 */
+type File = WorldCue | 'air' | `eggs/${string}`;
+/** level は大きさ、pan は左右（-1〜1）、rate は高さと速さ、wait は鳴るまでの秒数、vary は高さを散らす幅 */
+export interface EggSound { level?: number; pan?: number; rate?: number; wait?: number; vary?: number }
 
 export class WorldSounds {
   private ctx?: AudioContext;
@@ -67,6 +70,28 @@ export class WorldSounds {
     const pressed = [...this.last].some(([other, at]) => other !== 'hover' && other !== 'chapter' && now - at < SAME_PRESS_MS);
     if (!(cue === 'select' && pressed)) this.sound(this.world, cue);
     return true;
+  }
+
+  /** 彩蛋の音。場面の動きに合わせて、場面の側が鳴らす */
+  egg(name: string, { level = 1, pan = 0, rate = 1, wait = 0, vary = 0.03 }: EggSound = {}) {
+    const { world } = this, made = world && this.isEnabled() && !document.hidden ? this.ready() : null;
+    if (!made) return;
+    const { ctx, out } = made, asked = ctx.currentTime;
+    this.load(world!, `eggs/${name}`).then(buffer => {
+      if (this.world !== world || ctx.currentTime - asked > wait + 0.6) return;
+      const source = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner();
+      source.buffer = buffer;
+      source.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary);
+      gain.gain.value = level;
+      side.pan.value = pan;
+      source.connect(gain).connect(side).connect(out);
+      source.start(Math.max(ctx.currentTime, asked + wait));
+    }).catch(() => { /* 音が出せない環境でも、動きは続ける */ });
+  }
+
+  /** 彩蛋の音は、はじめの 1 回が動きに遅れないよう、押される前に読んでおく */
+  prepareEggs(names: readonly string[]) {
+    if (this.world && this.isEnabled() && this.ready()) for (const name of names) void this.load(this.world, `eggs/${name}`);
   }
 
   /** ギターの弦を 1 本はじく。録音ではなく、その場で作る（弦と和音の組み合わせが多いため） */

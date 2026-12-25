@@ -3,6 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
+import { Typewriter } from './Typewriter';
 
 /** 1 文字を打つ間（ミリ秒） */
 const KEY_MS = 34;
@@ -31,6 +32,7 @@ export const RescueContact: FC<{ locale: Locale }> = ({ locale }) => {
           {hasContact && <a href={`mailto:${PERSONAL.email}`}><Typed text={PERSONAL.email} from={20 + t.title.length + t.lead.length} /></a>}
         </div>
         {hasContact && <ContactActions locale={locale} />}
+        <Typewriter arrived={typing} />
       </div>
     </section>
   );

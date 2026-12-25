@@ -13,6 +13,7 @@ import { wind } from '../leaves';
 import { isMesh, tiled } from '../load';
 import type { Room } from '../room';
 import { shaft } from '../shaft';
+import { congregation } from './congregation';
 
 /** ななめの壁の、窓の左上・右上・左下（右の窓は、左右を返す） */
 const side = (m: 1 | -1): [Vector3Tuple, Vector3Tuple, Vector3Tuple] => {
@@ -43,10 +44,15 @@ const FLAMES: Vector3Tuple[] = [
   [3.55, 0.6, -18.6], [3.75, 0.5, -18.75], [3.36, 0.46, -18.8], [3.62, 0.54, -18.95],
 ];
 
-/** 村の教会。色ガラスの光が、床まで落ちてくる。指した項目の窓だけが、強く光る */
+const PINS: Record<string, Vector3Tuple> = { intro: [-3.75, 8.35, -20.2], qa: [0, 8.35, -21.9], playlog: [3.75, 8.35, -20.2], skills: [0, 0.5, -17.6] };
+/** まわりから回りこむ光の強さ（world.ts の light と同じ） */
+export const AMBIENT = 0.16;
+
+/** 村の教会。色ガラスの光が、床まで落ちてくる。指した項目の窓だけが、強く光る。綱を引くと、鐘が鳴る（congregation.ts） */
 export const CHURCH: Room = {
-  pins: { intro: [-3.75, 8.35, -20.2], qa: [0, 8.35, -21.9], playlog: [3.75, 8.35, -20.2], skills: [0, 0.5, -17.6] },
-  async build({ scene, each, light }) {
+  pins: PINS,
+  async build(stage) {
+    const { scene, each, light } = stage;
     const [nave, plain, ...arts] = await Promise.all([built(church), ...[pane, ...WINDOWS.map(one => one.art)].map(url => tiled(url, true))]);
     const glass = new Map<string, MeshStandardMaterial>();
     nave.traverse(one => { if (isMesh(one) && /^(glass|pane)/.test(one.material.name)) glass.set(one.material.name, one.material); });
@@ -70,26 +76,32 @@ export const CHURCH: Room = {
       return { glass: paint(name, arts[i], 1), power, lamp, on: 0 };
     });
     // 窓のまわりの石の面を、ほのかに照らす
-    for (const [x, y, z, power] of [[0, 11, -17, 26], [0, 4.5, -24.2, 6]] as const) {
+    const fills = ([[0, 11, -17, 26], [0, 4.5, -24.2, 6]] as const).map(([x, y, z, power]) => {
       const fill = new PointLight('#93a6cc', power, 16, 1.6);
       fill.position.set(x, y, z);
       scene.add(fill);
-    }
+      return { fill, power };
+    });
     const flickers = FLAMES.map((at, i) => {
       const { fire, flicker } = flame({ at, size: [0.030, 0.10], core: '#ffe2ae', edge: '#ff8a34', power: i < 3 ? 9 : 0, reach: 10 });
       scene.add(fire);
       return flicker;
     });
     scene.add(drift({ count: 700, size: 0.018, box: [10, 9, 18], flow: [0.03, -0.03, 0.05], stray: 0.6, color: '#ffe9c4', power: 0.9, opacity: 0.6, glow: true }));
+    // 鐘が鳴ると、明かりがいっせいに沈む
+    const dusk = { value: 1 };
+    await congregation(stage, PINS, dusk);
     each((now, seconds) => {
       wind.value = now.clock;
+      scene.environmentIntensity = AMBIENT * dusk.value;
+      for (const { fill, power } of fills) fill.intensity = power * dusk.value;
       for (const flicker of flickers) flicker(now.clock);
       lit.forEach((one, i) => {
         const want = CUE.value < 0 ? 0.5 : CUE.value === i ? 1 : 0.12;
         one.on += (want - one.on) * (1 - Math.exp(-seconds * 5));
-        one.power.value = 0.25 * one.on;
-        one.lamp.intensity = 62 * one.on;
-        one.glass.emissiveIntensity = 0.7 + 2.2 * one.on;
+        one.power.value = 0.25 * one.on * dusk.value;
+        one.lamp.intensity = 62 * one.on * dusk.value;
+        one.glass.emissiveIntensity = (0.7 + 2.2 * one.on) * (0.25 + 0.75 * dusk.value);
       });
     });
   },

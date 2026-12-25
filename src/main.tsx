@@ -4,6 +4,7 @@ import { connected, localPreview } from './lib/reader-config';
 import { enableAnalytics } from './lib/engagement';
 import { loadFonts } from './lib/fonts';
 import { localeOf } from './lib/navigation';
+import { prepaint } from './lib/prepaint';
 
 const root = createRoot(document.getElementById('root')!);
 const query = new URLSearchParams(location.search);
@@ -24,5 +25,8 @@ if (admin) {
     root.render(<Insights code={code} failed={failed} offline={offline} />));
 } else {
   enableAnalytics();
-  void import('./App').then(({ default: App }) => root.render(<App />));
+  void import('./App').then(({ default: App }) => {
+    root.render(<App />);
+    void prepaint(query.has('work') || query.has('analysis'));
+  });
 }

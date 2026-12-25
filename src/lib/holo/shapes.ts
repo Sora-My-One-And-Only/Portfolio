@@ -18,9 +18,12 @@ const WARM = [255, 150, 52] as const;
 export function blank({ cols, rows }: Grid): Shape {
   return { at: new Float32Array(cols * rows * 4), hue: new Uint8Array(cols * rows * 4) };
 }
-function dot(shape: Shape, i: number, x: number, y: number, z: number, light: number, rgb: readonly number[]) {
-  shape.at.set([x, y, z, light], i * 4);
-  shape.hue.set([rgb[0], rgb[1], rgb[2], 255], i * 4);
+/* 点は 7 万あるので、下の 3 つの関数の中では、小さな配列を作らず、Math.hypot も使わない（形ができるまで 0.2 秒ほど、画面が止まるため） */
+function dot({ at, hue }: Shape, i: number, x: number, y: number, z: number, light: number, rgb: readonly number[], glow = 0) {
+  const k = i * 4;
+  at[k] = x; at[k + 1] = y; at[k + 2] = z; at[k + 3] = light;
+  for (let c = 0; c < 3; c++) hue[k + c] = rgb[c] + (WARM[c] - rgb[c]) * glow;
+  hue[k + 3] = 255;
 }
 
 /** 線の数に合わせた小さな画布に描いて、塗られた所を読む */
@@ -32,26 +35,33 @@ function stencil({ cols, rows }: Grid, draw: (c: CanvasRenderingContext2D) => vo
   c.lineCap = c.lineJoin = 'round';
   draw(c);
   const { data } = c.getImageData(0, 0, cols, rows);
-  return Uint8Array.from({ length: cols * rows }, (_, i) => data[i * 4 + 3]);
+  const filled = new Uint8Array(cols * rows);
+  for (let i = 0; i < filled.length; i++) filled[i] = data[i * 4 + 3];
+  return filled;
 }
 
 /** 塗られた所の縁までの距離（上下の端までを 1 とする） */
 function depthOf(mask: Uint8Array, { cols, rows }: Grid) {
   const [stepX, stepY] = [2 / cols, 2 / rows];
+  /** いちばん近い縁まで。横と縦の升目の数と、距離の 2 乗 */
   const far = new Float32Array(cols * rows * 2);
-  const size = (i: number) => Math.hypot(far[i * 2] * stepX, far[i * 2 + 1] * stepY);
-  for (let i = 0; i < mask.length; i++) if (mask[i] > 127) far[i * 2] = 9999;
-  const pull = (i: number, dx: number, dy: number) => {
-    const x = i % cols + dx;
-    const y = Math.floor(i / cols) + dy;
-    if (x < 0 || y < 0 || x >= cols || y >= rows) return;
-    const j = y * cols + x;
-    const [a, b] = [Math.abs(far[j * 2]) + Math.abs(dx), Math.abs(far[j * 2 + 1]) + Math.abs(dy)];
-    if (Math.hypot(a * stepX, b * stepY) < size(i)) { far[i * 2] = a; far[i * 2 + 1] = b; }
+  const near = new Float64Array(cols * rows);
+  for (let i = 0; i < mask.length; i++) if (mask[i] > 127) near[i] = 1e9;
+  const pull = (x: number, y: number, dx: number, dy: number) => {
+    const i = y * cols + x;
+    const px = x + dx;
+    const py = y + dy;
+    // 塗られていない所は、もう縁にいる
+    if (!near[i] || px < 0 || py < 0 || px >= cols || py >= rows) return;
+    const j = (py * cols + px) * 2;
+    const a = far[j] + Math.abs(dx);
+    const b = far[j + 1] + Math.abs(dy);
+    const size = a * a * stepX * stepX + b * b * stepY * stepY;
+    if (size < near[i]) { near[i] = size; far[i * 2] = a; far[i * 2 + 1] = b; }
   };
-  for (let i = 0; i < mask.length; i++) for (const [dx, dy] of [[-1, 0], [0, -1], [-1, -1], [1, -1]]) pull(i, dx, dy);
-  for (let i = mask.length - 1; i >= 0; i--) for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [-1, 1]]) pull(i, dx, dy);
-  return Float32Array.from(mask, (_, i) => size(i));
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { pull(x, y, -1, 0); pull(x, y, 0, -1); pull(x, y, -1, -1); pull(x, y, 1, -1); }
+  for (let y = rows - 1; y >= 0; y--) for (let x = cols - 1; x >= 0; x--) { pull(x, y, 1, 0); pull(x, y, 0, 1); pull(x, y, 1, 1); pull(x, y, -1, 1); }
+  return near.map(Math.sqrt);
 }
 
 interface Part { draw: (c: CanvasRenderingContext2D) => void; /** 真ん中の奥行き */ z: number; /** ふくらむ厚み */ thick: number; warm?: boolean; /** 表の面だけに出す（目など） */ front?: boolean }
@@ -60,20 +70,20 @@ interface Part { draw: (c: CanvasRenderingContext2D) => void; /** 真ん中の�
 function inflate(grid: Grid, parts: Part[]): Shape {
   const shape = blank(grid);
   const { cols, rows } = grid;
-  const spot = (i: number) => [(i % cols / (cols - 1) - 0.5) * 2, 1 - Math.floor(i / cols) / (rows - 1) * 2] as const;
+  const across = (i: number) => (i % cols / (cols - 1) - 0.5) * 2;
+  const up = (i: number) => 1 - Math.floor(i / cols) / (rows - 1) * 2;
   // 光らない点も、自分の場所に置く。真ん中に集めておくと、縁から中心へ、余計な線が伸びる
-  for (let i = 0; i < cols * rows; i++) dot(shape, i, ...spot(i), 0, 0, COLD);
+  for (let i = 0; i < cols * rows; i++) dot(shape, i, across(i), up(i), 0, 0, COLD);
   for (const { draw, z, thick, warm, front } of parts) {
     const depth = depthOf(stencil(grid, draw), grid);
     for (let i = 0; i < depth.length; i++) {
-      const row = Math.floor(i / cols);
-      const back = row % 2 === 1;
+      const back = Math.floor(i / cols) % 2 === 1;
       if (depth[i] <= 0 || (front && back)) continue;
       const rise = Math.min(1, depth[i] / thick);
       const round = Math.sqrt(1 - (1 - rise) ** 2);
       // 縁ほど明るく、正面を向いた所ほど透ける
       const rim = 0.2 + 0.8 * (1 - round) ** 1.5;
-      dot(shape, i, ...spot(i), z + (back ? -1 : 1) * thick * round * 0.92, warm ? 1.5 : back ? rim * 0.6 : rim, warm ? WARM : COLD);
+      dot(shape, i, across(i), up(i), z + (back ? -1 : 1) * thick * round * 0.92, warm ? 1.5 : back ? rim * 0.6 : rim, warm ? WARM : COLD);
     }
   }
   return shape;
@@ -117,22 +127,26 @@ export function mountains(grid: Grid, hours: number[]): Shape {
   // 長く遊んだものを真ん中の奥に、ほかを、黄金角でまわりへ散らす
   const peaks = hours.map((value, i) => {
     const [turn, away] = [i * 2.399963, Math.sqrt(i / hours.length)];
-    return { x: Math.cos(turn) * away * 1.3, z: Math.sin(turn) * away * 0.95, height: Math.sqrt(value) / top, width: 0.1 + 0.1 * Math.sqrt(value) / top };
+    const width = 0.1 + 0.1 * Math.sqrt(value) / top;
+    // 裾が届くのは、幅の 5 倍まで
+    return { x: Math.cos(turn) * away * 1.3, z: Math.sin(turn) * away * 0.95, height: Math.sqrt(value) / top, width, foot: (5 * width) ** 2 };
   });
   for (let i = 0; i < cols * rows; i++) {
     const x = (i % cols / (cols - 1) - 0.5) * 3.2;
     const z = (Math.floor(i / cols) / (rows - 1) - 0.5) * 2.4;
     let sum = 0;
     for (const peak of peaks) {
-      const reach = Math.hypot(x - peak.x, z - peak.z) / peak.width;
+      const dx = x - peak.x;
+      const dz = z - peak.z;
+      const away = dx * dx + dz * dz;
       // 裾の広い、とがった峰にする
-      if (reach < 5) sum += peak.height * Math.exp(-reach * 1.15);
+      if (away < peak.foot) sum += peak.height * Math.exp(-Math.sqrt(away) / peak.width * 1.15);
     }
     // 峰が重なった所だけ高くなりすぎて、画布の上で切れるので、高いほど抑える
     const height = sum / (1 + sum * 0.42);
     const edge = Math.max(0, 1 - Math.hypot(x / 1.6, z / 1.2) ** 4);
     const lit = Math.min(1, sum);
-    dot(shape, i, x, height * 1.02 * edge - 0.62, z, edge * (0.14 + 0.95 * lit), COLD.map((cold, k) => cold + (WARM[k] - cold) * Math.max(0, lit * 1.5 - 0.5)));
+    dot(shape, i, x, height * 1.02 * edge - 0.62, z, edge * (0.14 + 0.95 * lit), COLD, Math.max(0, lit * 1.5 - 0.5));
   }
   return shape;
 }

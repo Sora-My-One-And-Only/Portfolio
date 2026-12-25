@@ -30,7 +30,7 @@ export function flame({ at, size: [wide, high], core, edge, power = 0, reach = 1
     // いつもカメラのほうを向く。上下には傾けない
     vertexShader: `varying vec2 q; void main() { q = vec2(uv.x * 2.0 - 1.0, uv.y * 1.4 - 0.08);
   vec4 mid = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec2 way = normalize(cameraPosition.xz - mid.xz);
-  vec3 p = mid.xyz + vec3(way.y * position.x, position.y, -way.x * position.x);
+  vec3 p = mid.xyz + vec3(way.y * position.x, position.y, -way.x * position.x) * length(modelMatrix[1].xyz);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
     fragmentShader: `uniform float clock; uniform vec3 core, edge; uniform mediump sampler3D grain; varying vec2 q;
 float n(vec3 p) { return texture(grain, p / 32.0).r; }
@@ -78,5 +78,5 @@ void main() {
   }
   /** 1 コマごとに、明かりをゆらす（点滅には見えない、小さなゆらぎ） */
   const flicker = (clock: number) => { glow.intensity = power * (0.92 + 0.05 * Math.sin(clock * 7.3 + at[0]) + 0.05 * Math.sin(clock * 11.9 + at[2])); };
-  return { fire, flicker };
+  return { fire, flicker, glow };
 }

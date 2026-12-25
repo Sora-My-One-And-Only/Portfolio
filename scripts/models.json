@@ -55,7 +55,15 @@
     "candle": {"from": "own/re-candle.glb", "size": 512},
     "lamp": {"from": "own/re-lamp.glb", "size": 512, "merge": true},
     "bottles": {"from": "own/re-bottles.glb", "size": 1024},
-    "strongbox": {"from": "own/re-strongbox.glb", "size": 1024}
+    "strongbox": {"from": "own/re-strongbox.glb", "size": 512},
+    "folk_a": {"from": "own/re-folk-a.glb"},
+    "folk_b": {"from": "own/re-folk-b.glb"},
+    "dealer": {"from": "own/re-dealer.glb"},
+    "hen": {"from": "own/re-hen.glb"},
+    "rope": {"from": "own/re-rope.glb"},
+    "rod": {"from": "own/re-rod.glb"},
+    "bob": {"from": "own/re-bob.glb"},
+    "lurker": {"from": "own/re-lurker.glb", "size": 1024}
   },
   "portal": {
     "crate": {"from": "own/crate.glb"},

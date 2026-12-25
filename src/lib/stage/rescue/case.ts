@@ -1,4 +1,4 @@
-import { Box3, Group, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, SpotLight, Vector3, type Object3D } from 'three';
+import { Box3, Group, MathUtils, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, SpotLight, Vector3, type Object3D } from 'three';
 import flash from '../../../assets/models/rescue/flash.pack?url';
 import knife from '../../../assets/models/rescue/knife.pack?url';
 import top from '../../../assets/models/rescue/lid.pack?url';
@@ -11,16 +11,24 @@ import { ground, surface } from '../ground';
 import { model } from '../load';
 import type { Room } from '../room';
 import type { Sheet } from '../sheet';
+import { soundFX } from '../../sound';
+import { calm, isPointed, keepDrawing, poked, told } from '../egg';
+import { shell, skin } from './clutch';
 
 /** かばんの中の升目（横 16・縦 10）の、左上と右下の角（m） */
 const GRID = { left: -0.405, right: 0.405, far: 0.03, near: 0.53, y: -0.085 };
 const SHEET: Sheet = [[GRID.left, GRID.y, GRID.far], [GRID.right, GRID.y, GRID.far], [GRID.left, GRID.y, GRID.near]];
 const cell = (column: number, row: number): [number, number] => [GRID.left + column / 16 * (GRID.right - GRID.left), GRID.far + row / 10 * (GRID.near - GRID.far)];
 
-/** 開いたアタッシュケース。ほんものの持ち物が、作品と一緒に、升目に詰めてある */
+/** 引き金のまわりの、指をかける所。拳銃の真ん中からの差（m） */
+const FINGER = [0.018, 0, -0.004] as const;
+/** 指にかけて回す長さ（秒） */
+const SPIN = 1.15;
+
+/** 開いたアタッシュケース。ほんものの持ち物が、作品と一緒に、升目に詰めてある。拳銃は、押すと回る。表紙で拾った金のたまごも、ここに入る */
 export const CASE: Room = {
   sheets: { case: SHEET },
-  async build({ scene }) {
+  async build({ scene, each }) {
     const [[tray, lid, gun, long, blade, bomb, kit, rounds], wood] = await Promise.all([Promise.all([bottom, top, pistol, rifle, knife, flash, medkit, shells].map(model)), surface('wood_table_worn', { tint: '#8d7a66', rough: 0.9 })]);
     scene.add(ground(wood, { at: [0, -0.133, 0.2], size: [4, 4], cells: 1, tile: 1.3 }));
     // ふたは、奥の縁を軸に開く
@@ -42,9 +50,18 @@ export const CASE: Room = {
       seat.scale.set(scale, scale, wide ? scale * 0.86 : scale);
       seat.position.set((x0 + x1) / 2, GRID.y, (z0 + z1) / 2);
       scene.add(seat);
+      return seat;
     };
-    pack(gun, [7, 7, 11, 9]);
-    pack(long, [4, 9, 11, 10], true);
+    const held = pack(gun, [7, 7, 11, 9]);
+    // 右端の 1 升は、金のたまごのために空けてある
+    pack(long, [4, 9, 10, 10], true);
+    const gem = new Mesh(shell(0.046), skin('gold'));
+    gem.rotation.set(Math.PI / 2, 0, 0.5);
+    const [gx, gz] = cell(10.5, 9.5);
+    // 形は下の端が原点なので、寝かせた長さの半分だけ戻して、升目の真ん中へ置く
+    gem.position.set(gx + 0.011, GRID.y + 0.019, gz - 0.020);
+    gem.castShadow = true;
+    scene.add(gem);
     pack(blade, [0, 9, 4, 10]);
     pack(kit, [7, 5, 9, 7]);
     pack(bomb, [15, 4, 16, 7]);
@@ -62,5 +79,27 @@ export const CASE: Room = {
     const fill = new PointLight('#7f9cc0', 0.9, 5, 1.5);
     fill.position.copy(new Vector3(1.2, 0.8, 0.9));
     scene.add(lamp, lamp.target, fill);
+
+    // 指をかける所を軸に、二度回して、元の升目へ戻す
+    const spin = new Group();
+    spin.position.set(held.position.x + FINGER[0], GRID.y, held.position.z + FINGER[2]);
+    scene.add(spin);
+    spin.attach(held);
+    const hit = poked('pistol', 'spin');
+    let [at, up, kept] = [9, 0, false];
+    each((_, seconds) => {
+      if (hit() && at > SPIN) { at = 0; soundFX.playEgg('spin', { pan: -0.15, vary: 0 }); }
+      at += seconds;
+      const t = Math.min(1, at / SPIN), turn = MathUtils.smootherstep(t, 0.05, 0.92);
+      const want = at < SPIN ? 0 : isPointed('pistol') ? 0.010 : 0;
+      up += (want - up) * (1 - Math.exp(-seconds * 12));
+      const lift = at < SPIN ? 0.085 * Math.sin(Math.PI * Math.min(1, t * 1.06)) ** 0.8 : 0;
+      spin.position.y = GRID.y + up + (calm ? lift * 0.2 : lift);
+      spin.rotation.set(calm ? 0 : 0.5 * Math.sin(Math.PI * t) + up * 6, calm ? 0 : -Math.PI * 4 * turn, 0);
+      gem.visible = told('gold') === 'yes';
+      const moving = at < SPIN + 0.1 || Math.abs(want - up) > 0.0003 || gem.visible !== kept;
+      kept = gem.visible;
+      if (moving) { lamp.shadow.needsUpdate = true; keepDrawing(); }
+    });
   },
 };
