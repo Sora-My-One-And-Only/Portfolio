@@ -25,10 +25,12 @@ const small=[
  '0001 00100 1001 1001 1 1001',
  '1110 00100 0110 1110 1 0110'
 ].map(row=>row.replaceAll(' ','000'))
-export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc},t){
+export const rest=.5
+export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc},t,now){
   const cell=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
   const {sin,cos,floor,PI}=Math
-  const time=floor(t*18)/18, bob=Math.round(sin(time*7.6)*3)
+  // Steps, not a glide. At rest the clock is slow, so it is cut into finer steps.
+  const time=floor(t*18)/18+floor((now-t)*48)/48, bob=Math.round(sin(time*7.6)*3)
   const reed=(x,y,h,dir)=>{
     for(let j=0;j<h;j++){
       let dx=Math.floor(dir*(1-Math.cos(j*.094+time*3))*j*.15)
@@ -56,10 +58,10 @@ export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc},t){
     reed(3,103,28+j*6,-1);reed(9,103,14+j*5,1);reed(15,103,8,-1)
   },j===0?1:-1,1)
   for(let i=0;i<44;i++){
-    let z=fract(i*.681-t*.17)
-    let x=floor(-9+137*fract(i*.25343)+2*sin(t*5+i))
+    let z=fract(i*.681-now*.17)
+    let x=floor(-9+137*fract(i*.25343)+2*sin(now*5+i))
     let y=12+floor(z*89)
-    fade(.4+.45*sin(i*13+t*8),()=>cell(x,y,1.28,1.27,i%5?moss:berry))
+    fade((.4+.45*sin(i*13+now*8))*Math.min(1,12*z,12*(1-z)),()=>cell(x,y,1.28,1.27,i%5?moss:berry))
   }
   // Tailored ear outlines: hooked up on the right, curled under on the left.
   at(59,62+bob,0,()=>{
@@ -99,13 +101,13 @@ export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc},t){
     })
   })
   for(let i=0;i<6;i++){
-    const u=fract(.383*i+t*.71),x=(i%2?103:12)+7*sin(u*6+i),y=104-u*74
-    const r=2+(i%3)*1.93
+    const u=fract(.383*i+now*.71),x=(i%2?103:12)+7*sin(u*6+i),y=104-u*74
+    const r=(2+(i%3)*1.93)*Math.min(1,.3+u*7)
     arc(x,y,r,-2.45,3.17,moss,1.34)
     arc(x,y,r-1,-2.3,-1.33,dew,1.5)
   }
   // After contact the bead reforms at the next overhang.
-  const q=fract(t*1.46+.18)
+  const q=fract(now*1.46+.18)
   oval(103,21+80*q*q,.87,1+3*q,moss)
   for(let i=0;i<3;i++){
     const u=fract(q+.1*i)
@@ -127,11 +129,11 @@ export const shader=`
    vec2 p=orig.y>152.?orig:floor(orig)+.5;
    float still=step(105.,p.y)*step(p.y,122.);
    float x=p.x;
-   float drop=fract(t*1.46+.18);
+   float drop=fract(now*1.46+.18);
    float wave=sin(.31*abs(x-103.)-10.*drop)*exp(-abs(abs(x-103.)-drop*61.)*.05);
    float h=p.y-105.;
    if(still>.5){
-     float distort=sin(.72*h+t*9.)+sin(h*2.1-t*6.);
+     float distort=sin(.72*h+now*9.)+sin(h*2.1-now*6.);
      p.x+=floor((distort+2.*wave)*(1.+h*.22));
      p.y=105.-floor(h*2.6+1.6*distort+1.45*wave);
    }
@@ -141,10 +143,10 @@ export const shader=`
    vec3 ambient=textureLod(tex,q,5.).rgb;
    vec3 glow=textureLod(tex,q,3.6).rgb;
    vec3 fill=vec3(0.);
-   float t1=fract(.65+t*.64);
+   float t1=fract(.65+now*.64);
    vec2 lamp=vec2(43.+5.*sin(t1*6.+1.),105.-t1*84.);
-   float neon=exp(-.059*length((p-lamp)*vec2(1.,1.1)));
-   float c=sin(.21*x+.32*p.y+9.*t+noise(p*.22+vec2(t,0.))*3.);
+   float neon=exp(-.059*length((p-lamp)*vec2(1.,1.1)))*smoothstep(0.,.16,t1)*(1.-smoothstep(.84,1.,t1));
+   float c=sin(.21*x+.32*p.y+9.*now+noise(p*.22+vec2(now,0.))*3.);
    if(col.a>.005){
      vec2 n=slope(tex,q,2.5);
      float lit=sat(length(n)*1.6);
@@ -152,7 +154,7 @@ export const shader=`
      if(dye.b<.3&&dye.r<.18){
        fill=vec3(.015,.021,.09);
      }else if(dye.b>dye.r+.16 && dye.r>dye.g+.1){
-       float edge=sat(.42-n.y+.31*sin(p.x*.12+t*6.));
+       float edge=sat(.42-n.y+.31*sin(p.x*.12+now*6.));
        fill=mix(vec3(.22,.04,.49),vec3(.92,.35,1.),edge+.35*neon);
        fill+=vec3(.3,.85,.99)*(lit*max(0.,n.y)*1.72+under*.25+.16*max(c,0.));
        fill*=.84+.2*step(.5,hash(p));

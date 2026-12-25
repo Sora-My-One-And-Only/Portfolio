@@ -8,6 +8,7 @@ export const notes={
 export const overlap=.374
 export const legibleAt=.618
 export const returnSpan=.69
+export const rest=.82
 const moon='#daeaeb',deep='#0b5a71',tide='#21edc0',pale='#baffef',steel='#92b1bc',night='#142334',fire='#ef5841'
 const em=[
   'M119 7L123 85H117C109 43 92 12 66 12C48 12 39 27 39 49C39 81 53 91 86 121C115 146 132 167 132 206C132 254 104 284 67 284C43 284 28 268 21 268Q16 268 9 281H5L0 185H7C16 239 36 272 65 272C82 272 95 256 95 230C95 201 75 179 53 159C19 129 5 104 5 71C5 29 29 0 64 0C86 0 100 14 105 14Q111 14 115 7Z',
@@ -86,14 +87,14 @@ export function enter2d(c,old,live,k){
  c.globalAlpha=1
  c.drawImage(live,0,0)
 }
-export function paint({c,at,oval,fill,stroke,seg,cut,clip,fade,dash,shine,s,fract,type},t){
+export function paint({c,at,oval,fill,stroke,seg,cut,clip,fade,dash,shine,s,fract,type,lap},t,now){
  const unit=c.canvas.width/1000
  c.setTransform(unit,0,0,unit,0,0)
  const {sin,cos,PI}=Math
- const breathe=sin(t*6.28)
+ const breathe=sin(now*6.28)
  const bank=s(t,.033,.251),rise=s(t,.173,.485),opening=1-s(t,.226,.512)
  const updraft=s(t,.832,1.),lift=39*opening-13*breathe-32*updraft
- const charge=sin(PI*s(t,.125,.351)),ember=sin(PI*s(t,.532,.848))
+ const charge=sin(PI*s(t,.125,.351)),ember=sin(PI*s(lap(now,0,1.9),.532,.848))
  // A moving curl follows a cubic from the old caption into the right
  // socket. Velocity and spread vary along the curve, including its turn.
  const process=s(t,.016,.539)
@@ -133,12 +134,12 @@ export function paint({c,at,oval,fill,stroke,seg,cut,clip,fade,dash,shine,s,frac
  at(0,lift*.4,0,()=>{
    lights.forEach((d,j)=>{
      const v=s(t,.01+j*.036,.28+.035*j)
-     fade(.66+.18*sin(j+9*t),()=>dash(d,1261,v,j%2?tide:steel,j%2?2.3:1.7))
-     const u=fract(t*.93+j*.281)
-     if(t>.087)dash(d,1310,.097,j===1?moon:tide,2.9+.8*cos(t*13+j),u*1222)
+     fade(.66+.18*sin(j+9*now),()=>dash(d,1261,v,j%2?tide:steel,j%2?2.3:1.7))
+     const u=fract(now*.93+j*.281)
+     if(t>.087)dash(d,1310,.097,j===1?moon:tide,2.9+.8*cos(now*13+j),u*1460-130)
    })
    for(let i=1;i<107;i++){
-     const u=fract(i*.618+t*(.67+.38*fract(i*.447)))
+     const u=fract(i*.618+now*(.67+.38*fract(i*.447)))
      const x=92+837*u
      const y=517-961*(u-.381)**2+32*sin(i*1.38+u*9)+39*sin(3*u+i)
      const f=sin(PI*u)*bank*(.21+.74*fract(i*.88))
@@ -146,10 +147,11 @@ export function paint({c,at,oval,fill,stroke,seg,cut,clip,fade,dash,shine,s,frac
    }
  })
  // A single quill, edged with the reflected red of a passing ember.
- const settle=s(t,.149,.965)
- const ax=793+67*sin(12*t+1)*(1-settle)+73*settle-31*updraft
- const ay=109+353*settle-21*updraft+15*cos(t*7.8)
- if(t>.047)at(ax,ay,.99+.67*sin(t*9.66)-.84*updraft,()=>{
+ // It finishes its fall on the living clock, then hangs in the air.
+ const settle=s(now,.149,.965)
+ const ax=793+67*sin(12*now+1)*(1-settle)+73*settle-31*updraft
+ const ay=109+353*settle-21*updraft+15*cos(now*7.8)
+ if(t>.047)at(ax,ay,.99+.67*sin(now*9.66)-.84*updraft,()=>{
    const feather='M-6 138Q-61 72-59 18L-39 34L-61 2L-61-22L-46-13L-61-36Q-54-89-8-158Q28-128 33-53L25-28L40-49L42-21L17 21L41-6Q46 81-6 138Z'
    stroke(feather,steel,3.6);fill(feather,night)
    clip(feather,()=>{
@@ -210,7 +212,7 @@ export function paint({c,at,oval,fill,stroke,seg,cut,clip,fade,dash,shine,s,frac
        oval(0,0,42,42,tide,3)
        stroke('M-22-23L22 23M21-22L-22 22',deep,15)
        stroke('M-22-23L22 23M21-22L-22 22',pale,8)
-       shine(0,0,9+9*sin(t*7+i),moon)
+       shine(0,0,9+9*sin(now*7+i),moon)
      })
    },rise)
    at(-15,153,0,()=>{
@@ -264,22 +266,23 @@ vec4 rebirthLayer(sampler2D tex,vec2 uv,float t){
   vec2 edge=slope(tex,uv,1.69)+.38*slope(tex,uv,3.6);
   float lip=smoothstep(.05,.67,length(edge));
   float bevel=dot(normalize(edge+.0001),vec2(-.42,-.91));
-  float horizon=(p.y>556.)?(p.y-563.)/285.:.61+.56*sin(p.y*.016+t*.97);
-  float mica=streak(horizon-.487+.1*sin(t*6.28)+p.x*.000083,15.);
+  float horizon=(p.y>556.)?(p.y-563.)/285.:.61+.56*sin(p.y*.016+now*.97);
+  float mica=streak(horizon-.487+.1*sin(now*6.28)+p.x*.000083,15.);
   float v=.39+.44*cos(horizon*4.82)-.28*mica+.11*score+.13*flake-.12*scar;
   v=mix(v,.48+.49*bevel,lip);
   vec3 chrome=mix(vec3(.174,.258,.31),vec3(.99,1.,1.),sat(v+.12));
-  chrome+=vec3(.32,.41,.45)*streak(horizon-.39+.1*sin(t*6.28)+p.x*.000083,21.);
+  chrome+=vec3(.32,.41,.45)*streak(horizon-.39+.1*sin(now*6.28)+p.x*.000083,21.);
   if(p.y>872.)chrome=vec3(.85,.93,.96);
-  vec2 current=p*.024+vec2(t*4.19,t*.54);
-  float swirls=noise(current+3.*noise(current*.6-vec2(7.*t,1.)));
-  float ion=streak(sin(7.*swirls+.02*p.x+t*6.1),3.4);
+  vec2 current=p*.024+vec2(now*4.19,now*.54);
+  float swirls=noise(current+3.*noise(current*.6-vec2(7.*now,1.)));
+  float ion=streak(sin(7.*swirls+.02*p.x+now*6.1),3.4);
   vec3 aura=mix(vec3(.014,.205,.31),vec3(.094,1.,.716),smoothstep(.22,.94,src.g));
   aura*=.51+.51*swirls+.45*ion;
   aura+=vec3(.46,.81,.71)*lip*src.g;
   if(src.g<.23)aura=vec3(.04,.067,.114)+.18*ion;
-  float hot=sin(3.14159*smoothstep(.532,.848,t));
-  vec3 reflect=vec3(.99,.17,.038)*hot*streak(p.x-.36*p.y-870.+460.*t,.027);
+  float round_=lap(0.,1.9);
+  float hot=sin(3.14159*smoothstep(.532,.848,round_));
+  vec3 reflect=vec3(.99,.17,.038)*hot*streak(p.x-.36*p.y-870.+460.*round_,.027);
   vec3 ink=mix(chrome,aura,green);
   if(src.g<.23&&src.r<.16)ink=vec3(.043,.062,.093)+vec3(.067,.084,.141)*swirls+.22*lip;
   ink=mix(ink,vec3(1.,.143,.046),red)+reflect*(lip+.15);

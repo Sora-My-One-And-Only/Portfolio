@@ -17,10 +17,11 @@ const lettering=[
   'M0 20L11-1H14L25 20L28 23H16L18 20L16 16H7L5 21L8 23H-1ZM8 13H15L11 6Z',
 ]
 
-export function paint(d,t) {
+export const rest=.6
+export function paint(d,t,now) {
   const {at,fade,cut,clip,fill,stroke,seg,oval,arc,shine,dash,s,ease,fract,type}=d
-  const settle=ease((t-.105)*3.4), lift=sin(t*PI), air=sin(5.7*t-1)
-  const gust=1-s(t,.19,.57), breath=sin(t*9)
+  const settle=ease((t-.105)*3.4), lift=sin(now*PI), air=sin(5.7*now-1)
+  const gust=1-s(t,.19,.57), breath=sin(now*9)
   const sky=cloth
   // Aim across the canvas. Half of this track will be behind the ears.
   const orbit='M-9 78C-16 45 118 2 130 39C141 74 4 112-9 78'
@@ -29,7 +30,7 @@ export function paint(d,t) {
   arc(59,61,56,-2.44,-1.38,star,.42)
   arc(59,61,53,-.05,1.11,sky,.93)
   // A separate small satellite with moving terminator and broken rings.
-  const phase=-1.69+.76*(t-.55)
+  const phase=-1.69+.76*(now-.55)
   at(59+53*cos(phase),61+53*sin(phase),-.37,()=>{
     cut(()=>oval(0,0,10.4,10.4))
     oval(0,0,8.6,8.6,copper)
@@ -42,7 +43,7 @@ export function paint(d,t) {
     const x=-12+144*fract(.6192*i+.11), y=1+107*fract(i*.39481+.5)
     const dist=Math.hypot(x-60,y-61)
     if(dist<37||dist>69||y>102||(y<15&&x>87))continue
-    let tw=sin(13*t+i*3.81),size=.36+.4*fract(i*.728)
+    let tw=sin(13*now+i*3.81),size=.36+.4*fract(i*.728)
     fade(.71+tw*.28,()=>oval(x,y,size,size,i%4?star:sky))
     if(i%13===3)shine(x,y,2.4+tw*1.6,star)
   }
@@ -73,7 +74,7 @@ export function paint(d,t) {
       oval(-35,14,1.48,1.5,ember)
       for(let i=0;i<4;i++)seg(-42+i*.49,-11+i*4,-39+i*.49,-12+i*4,star,.86)
     }))
-    at(14,-9,.27+.15*sin(5*t+1)-.33*gust,()=>at(-14,9,0,()=>{
+    at(14,-9,.27+.15*sin(5*now+1)-.33*gust,()=>at(-14,9,0,()=>{
       cut(()=>stroke(right,star,5));fill(right,cloth)
       stroke('M23-15Q31-26 43-26Q54-28 57-36',star,1.6)
       fill('M35-31L39-33L43-20L39-19Z',copper)
@@ -113,12 +114,12 @@ export function paint(d,t) {
   const x=63+2*air, y=108
   at(x,y,0,()=>{
     seg(-9,0,9,-4,ember,3.1);seg(-9,-4,9,0,copper,3.1)
-    for(let j=-1;j<=1;j++)at(3.4*j,-3,j*.4+.1*sin(t*21+j),()=>{
+    for(let j=-1;j<=1;j++)at(3.4*j,-3,j*.4+.1*sin(now*21+j),()=>{
       fill('M-3 0C-6-6 1-7-2-15C2-12 5-3 3-1L0 1Z',ember)
       fill('M-1 0Q-4-2 0-8L2-1Z',star)
-    },.81,(j===0?1:.55)+.23*sin(t*22+j*13))
+    },.81,(j===0?1:.55)+.23*sin(now*22+j*13))
     for(let i=0;i<20;i++){
-      const z=fract(t*(1+i%3*.43)+.411*i)
+      const z=fract(now*(1+i%3*.43)+.411*i)
       const dx=sin(i*4.721)*z*28+4*cos(z*4+i)
       if(z>.56&&Math.abs(dx)<19)continue
       oval(dx,-4-z*33,.72*(1-z),1.48*(1-z),i%3?copper:star,0,.57*air)
@@ -132,7 +133,7 @@ export function paint(d,t) {
   }
   at(44,136,-.36,()=>{
     stroke('M-13-2C-29-1-12 6 5 4Q33 1 12-2',star,.85)
-    const u=PI*2*t
+    const u=PI*2*now
     oval(17*cos(u),3.5*sin(u),1.39,1.39,star)
   })
   type('STUDIO',60,161,'bold 7.2px Arial',star,54,4.05)
@@ -148,8 +149,8 @@ export const shader = `
    vec2 p=uv*192.-vec2(36.,11.);
    vec2 v=p-vec2(60.,59.);
    float r=length(v);
-   float shimmer=.84+.11*sin(t*29.)+.05*sin(t*43.+.93);
-   vec2 flamePos=vec2(63.+2.*sin(5.7*t-1.),104.);
+   float shimmer=.84+.11*sin(now*29.)+.05*sin(now*43.+.93);
+   vec2 flamePos=vec2(63.+2.*sin(5.7*now-1.),104.);
    float fire=length((p-flamePos)*vec2(1.,1.07));
    vec4 nearB=textureLod(plate,uv,3.4);
    vec4 soft=textureLod(plate,uv,5.15);
@@ -162,14 +163,14 @@ export const shader = `
      vec2 relief=slope(plate,uv,1.45)*1.35+slope(plate,uv,3.)*.8+slope(plate,uv,4.3)*.44;
      float rim=clamp(length(relief),0.,1.);
      vec3 n=normalize(vec3(relief+.12*v/24.,.83));
-     vec3 key=normalize(vec3(.5+.32*sin(t*5.),-.9,.43));
+     vec3 key=normalize(vec3(.5+.32*sin(now*5.),-.9,.43));
      vec3 back=normalize(vec3(flamePos-p,8.));
      float top=dot(n,key);
      float lantern=pow(sat(dot(back,n)),1.3)*shimmer;
      float patina=noise(p*.52)+.51*noise(1.37*p)+.3*ash;
      float fabric=sin(p.x*6.9+.35*sin(p.y*4.))*cos(p.y*6.9)+.74*(ash-.5);
-     float gleam=streak(top-.39+.18*sin(t*6.+v.x*.03),14.);
-     float filigree=streak(p.x+.53*p.y-(-22.+221.*t),.23);
+     float gleam=streak(top-.39+.18*sin(now*6.+v.x*.03),14.);
+     float filigree=streak(p.x+.53*p.y-(-22.+221.*lap(-.2,1.8)),.23);
      if(pigment.r>.8&&pigment.g>.8){
        outCol=mix(vec3(.33,.76,.95),vec3(1.,.98,.78),sat(.62+top*.44+lantern*.5));
        outCol+=gleam*.39+filigree*.51;
@@ -194,7 +195,7 @@ export const shader = `
      }else{
        // Sewn teal sailcloth. Warm and cold lights never share the
        // same direction, and a soft fold travels across each ear.
-       float fold=noise(vec2(.051*p.x+.014*p.y,.17*p.y+.27*sin(t*6.)));
+       float fold=noise(vec2(.051*p.x+.014*p.y,.17*p.y+.27*sin(now*6.)));
        float depth=sat(.62-.006*v.y+.36*top+.21*(fold-.4));
        outCol=mix(vec3(.008,.095,.137),vec3(.23,.83,.95),depth*depth);
        outCol*=.92+.13*fabric+.14*(patina-.63);
@@ -211,7 +212,7 @@ export const shader = `
    float ember=max(0.,soft.r-soft.b)+.4*max(0.,nearB.r-nearB.b);
    float ice=max(0.,soft.b-soft.r)+.35*max(0.,nearB.b-nearB.r);
    vec3 halo=hot*(.44*ember+.87*exp(-fire*.11)*shimmer)+cool*(.16*ice);
-   float band=noise(vec2(p.x*.05+p.y*.07,p.y*.09+.24*t));
+   float band=noise(vec2(p.x*.05+p.y*.07,p.y*.09+.24*now));
    float dusk=(1.-smoothstep(41.,63.,r+band*8.))*(.26+.33*band);
    dusk*=smoothstep(1.,29.,p.y)*(1.-smoothstep(94.,115.,p.y));
    float skyAlpha=light?.09*dusk:dusk;

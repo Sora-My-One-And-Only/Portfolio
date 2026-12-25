@@ -1,32 +1,24 @@
 import { useEffect, useRef, type FC } from 'react';
 import { worlds } from '../../lib/ident/catalog.js';
-import { projector } from '../../lib/ident/studio.js';
+import { projector, restOf } from '../../lib/ident/studio.js';
 import type { WorldId } from '../../lib/worlds';
 
 /** 描く間隔（標志の動きと同じ、毎秒 30 コマ） */
 const FRAME_MS = 1000 / 30 - 1;
-/** 動きを減らす設定の人に見せる形。標志の動きのうち、いちばん整って見える時点 */
-const REST = 0.6;
 /** 標志が現れるところは、入口と同じ速さ（1 回 2.5 秒の割合）で見せる */
 const BRISK = 1 / 2500;
-const FORMS_MS = 1300;
-/** 整ったあとは、だんだんゆるめて、最後まで動かす。1 回りの長さと、ゆるむまでの間 */
-const LOOP_MS = 4200;
-const EASES_MS = 420;
-const EASED = 1 - Math.exp(-(LOOP_MS - FORMS_MS) / EASES_MS);
-/** ゆるんだあとの速さ。1 回りの終わりで、ちょうど 1 になるように決まる */
-const GENTLE = (1 - BRISK * (FORMS_MS + EASES_MS * EASED)) / (LOOP_MS - FORMS_MS - EASES_MS * EASED);
+/** 整ったあとは、だんだんゆるめて、そのまま動かし続ける。ゆるんだあとの速さと、ゆるむまでの間 */
+const GENTLE = 1 / 6000;
+const EASES_MS = 600;
+/** 描く間が空いたとき（ほかのタブを見ていた・画面の外にあった）に、一度に進めてよい長さ */
+const STEP_MS = 90;
 
-/** 1 回りの中の時刻を、標志の時計（0〜1）に直す */
-const markPhase = (ms: number) => {
-  if (ms <= FORMS_MS) return ms * BRISK;
-  const past = ms - FORMS_MS;
-  return FORMS_MS * BRISK + GENTLE * past + (BRISK - GENTLE) * EASES_MS * (1 - Math.exp(-past / EASES_MS));
-};
+/** 整ってから ms たつまでに、標志の時計が進む長さ */
+const livedFor = (ms: number) => GENTLE * ms + (BRISK - GENTLE) * EASES_MS * (1 - Math.exp(-ms / EASES_MS));
 
 /**
  * その世界の標志を 1 つだけ見せる。標志の絵と動きは lib/ident が決めたものを、そのまま使う。
- * 動きは止めずに、ひとりでにくり返す：2 回目からは、いまの自分から、もう一度自分へ切り替わる。飾りなので、押しても何も起きない。
+ * 現れるのは、はじめの 1 回だけ。整ったあとは、その形のまま、とぎれずに動き続ける（現れるところを、くり返さない）。飾りなので、押しても何も起きない。
  */
 export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }> = ({ world, day = false, className = '' }) => {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -37,12 +29,13 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
     const index = worlds.findIndex(entry => entry.key === world);
     const project = projector(canvas);
     let raf = 0;
-    let start = 0;
+    let clock = 0;
     let last = 0;
     let visible = true;
-    const show = (time: number, from: number) => {
+    const rest = restOf(index);
+    const show = (time: number, idle = 0) => {
       try {
-        project(index, time, from, day);
+        project(index, time, 0, day, idle);
         return true;
       } catch (error) {
         console.warn('World mark unavailable', error);
@@ -58,17 +51,16 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
         raf = requestAnimationFrame(loop);
         return;
       }
-      start ||= now;
       if (now - last >= FRAME_MS) {
+        if (last) clock += Math.min(STEP_MS, now - last);
         last = now;
-        const ms = now - start;
-        if (!show(markPhase(ms % LOOP_MS), ms < LOOP_MS ? 0 : index)) return;
+        if (!show(Math.min(rest, clock * BRISK), livedFor(Math.max(0, clock - rest / BRISK)))) return;
       }
       raf = requestAnimationFrame(loop);
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) show(REST, 0);
+    if (calm) show(rest);
     const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !calm) wake(); });
     view.observe(canvas);
     if (!calm) document.addEventListener('visibilitychange', wake);

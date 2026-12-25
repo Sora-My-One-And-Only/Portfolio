@@ -6,20 +6,23 @@ export const notes={
   sources:['https://hazelight.se/games/it-takes-two','https://store.steampowered.com/app/1426210/']
 }
 const corn='#ffcc32',clay='#fc5237',ink='#3b2232',cotton='#fff3c9',denim='#2799e5',wood='#efa06a'
-export function paint({c,at,fill,cut,clip,stroke,seg,oval,arc,fade,s,fract,type},t){
- const {sin,cos,PI}=Math, tug=s(t,.22,.49),spring=sin(t*13)*Math.exp(-5*(t-.23)),lift=3.6*spring
+export const rest=.72
+export function paint({c,at,fill,cut,clip,stroke,seg,oval,arc,fade,s,fract,type},t,now){
+ // At rest one of the two gives the thread another tug, over and over.
+ const turn=(now-t)%1.15
+ const {sin,cos,PI}=Math, tug=s(t,.22,.49),spring=sin(t*13)*Math.exp(-5*(t-.23))+.62*sin(turn*15)*Math.exp(-5*turn),lift=3.6*spring
  const thread='M-4 60C-27 5 20 -2 60 15C111 -6 146 26 122 68Q109 107 61 115Q6 104 -4 60Z'
  at(60,64,0,()=>at(-60,-64,0,()=>{
    stroke(thread,clay,1.9)
-   c.setLineDash([1.5,3.7]);c.lineDashOffset=14*t;stroke(thread,cotton,1);c.setLineDash([])
+   c.setLineDash([1.5,3.7]);c.lineDashOffset=14*now;stroke(thread,cotton,1);c.setLineDash([])
    oval(123,65,4.4,4.4,wood)
    fill('M126 63L133 51L137 56Z',corn)
  }),1+.03*spring,1-.03*spring)
  const heart='M0 7C-23 -6 -6 -15 0 -6C10 -18 19 -6 0 7Z'
  at(60,17+lift,-.13*spring,()=>{fill(heart,clay);stroke('M-8 -5Q-7 -9 -4 -7',cotton,1.6)},.67+.56*tug)
  const out=9*(1-tug)
- at(60,64+lift,-.094+sin(t*9)*.068,()=>{
-   at(-14-out,-10,.37*spring+.12*cos(t*10),()=>{
+ at(60,64+lift,-.094+sin(now*9)*.068,()=>{
+   at(-14-out,-10,.37*spring+.12*cos(now*10),()=>{
      // A bent loop of twisted wool on a flat wood loom.
      const curve='M2 1 C-4 -25 -22 -38 -35 -27 C-49 -16 -47 4 -41 25'
      stroke(curve,wood,17);stroke(curve,denim,14)
@@ -27,9 +30,9 @@ export function paint({c,at,fill,cut,clip,stroke,seg,oval,arc,fade,s,fract,type}
      stroke(curve,denim,6)
      fill('M-51 11L-35 9L-32 18L-49 21Z',corn)
      seg(-40,10,-39,19,ink,1.35)
-     for(let j=-1;j<=1;j++)seg(-42+j*4,27,-41+j*5,33+2*sin(t*13+j),denim,3.3)
+     for(let j=-1;j<=1;j++)seg(-42+j*4,27,-41+j*5,33+2*sin(now*13+j),denim,3.3)
    })
-   at(12+out,-8,-.31*spring-.16*sin(t*8-4),()=>{
+   at(12+out,-8,-.31*spring-.16*sin(now*8-4),()=>{
      const shape='M0 -5Q16 -35 33 -36Q47 -36 45 -22Q41 -5 23 6L10 12Z'
      fill(shape,clay)
      stroke('M12 -10Q20 -25 31 -26Q36 -26 32 -21L18 -7',wood,4)
@@ -63,15 +66,15 @@ export function paint({c,at,fill,cut,clip,stroke,seg,oval,arc,fade,s,fract,type}
    })
  })
  for(let j=0;j<24;j++){
-   const a=j*2.4+t*.4,r=66+9*sin(j*4+6*t),x=60+r*cos(a),y=60+.79*r*sin(a)
-   fade(.55+.48*sin(12*t+j),()=>at(x,y,a+7*t,()=>fill('M-2 -1H1L3 1H-1Z',[denim,clay,corn,cotton][j%4])))
+   const a=j*2.4+now*.4,r=66+9*sin(j*4+6*now),x=60+r*cos(a),y=60+.79*r*sin(a)
+   fade(.55+.48*sin(12*now+j),()=>at(x,y,a+7*now,()=>fill('M-2 -1H1L3 1H-1Z',[denim,clay,corn,cotton][j%4])))
  }
  // Four little relief-printed blocks. The O is a loosely wound bobbin.
  const letters=['M10-9Q-4 -16 -10 -9C-16 1 -2 2 2 5Q2 9 -10 4L-12 10Q7 18 11 7Q14 0 0 -4Q-3 -8 8 -4Z',
  'M0-13C-17-13 -17 13 0 13C17 13 17-13 0-13M0-6C6-6 6 6 0 6C-6 6 -6-6 0-6Z',
  'M-11 12L-12-12Q10-17 11-6Q12 1 6 3L14 11L5 13L-3 4V12ZM-4-6V-1Q4-1 3-5Q2-7-4-6Z',
  'M-14 12L-4-13H6L14 12H5L4 7H-4L-6 12ZM-2 2H3L1-6Z']
- letters.forEach((d,j)=>at(18+27.4*j,136+(j%2)*2+2*sin(j+9*t),[-.13,.14,-.044,.13][j]+.066*sin(j+10*t),()=>{
+ letters.forEach((d,j)=>at(18+27.4*j,136+(j%2)*2+2*sin(j+9*now),[-.13,.14,-.044,.13][j]+.066*sin(j+10*now),()=>{
    at(0,2.1,0,()=>fill(d,clay));fill(d,corn)
    if(j===1){arc(0,0,9,-2.6,-1.1,cotton,1.2);stroke('M7 -7Q11 -4 8 2',clay,1)}
  }))
@@ -94,7 +97,7 @@ vec4 pairLayer(sampler2D tex,vec2 uv,float t){
  float v=sin(6.283*(loop.y+.65*abs(fract(loop.x)-.5)));
  float finger=sin(8.*length((p-vec2(72.,58.))*vec2(.82,1.))+.95*n);
  float wear=.082*finger*clay+.22*v*cotton+.042*sin(p.y*3.8+4.*noise(p*.08))*(1.-cotton-clay);
- float sun=dot(vec2(-.59,-.72),g)+.31*sin(p.x*.045+t*4.);
+ float sun=dot(vec2(-.59,-.72),g)+.31*sin(p.x*.045+now*4.);
  vec3 tint=raw*(.92+.22*(fibre-.5)+wear+.28*sun)+vec3(.14,.084,.05)*max(0.,sun);
  if(light&&raw.g>.65&&raw.r>.5&&p.y<152.&&(p.y>110.||raw.b<.65))tint=mix(tint,raw.b>.58?vec3(.23,.085,.12):vec3(.9,.34,.035),.71);
  vec4 under=textureLod(tex,uv-vec2(.002,.008),.75);
