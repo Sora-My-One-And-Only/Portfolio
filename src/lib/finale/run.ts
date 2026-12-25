@@ -5,10 +5,13 @@ import skyUrl from '../../assets/illustrations/finale-sky.webp';
 import worldsUrl from '../../assets/illustrations/finale-worlds.webp';
 import type { FinaleSounds } from '../audio/finale-sounds';
 import { curtain } from '../curtain';
+import { worlds as editions } from '../ident/catalog.js';
+import { loop, projector } from '../ident/studio.js';
 import { read, write } from '../reader-storage';
 import { takeChapterPictures } from './chapter-picture';
 import { takePagePicture } from './page-picture';
-import { BANG, BREAK, CLOSING, COOLING, CRACKS, END, FIRST_HAND, LAUGH_AT, LOGO, OPEN, PRESS, REVEAL, RUSH, STRAIN, SUCK, VOICE } from './score';
+import { FACE } from './reel';
+import { ARRIVES, BANG, BREAK, CLOSING, COOLING, CRACKS, END, FIRST_HAND, flips, LAUGH_AT, LOGO, OPEN, PRESS, REVEAL, RUSH, STRAIN, SUCK, VOICE } from './score';
 import { createStage } from './stage';
 
 /** 一度最後まで見た人は、押すととばせる（Esc は、はじめての人でもとばせる） */
@@ -26,8 +29,6 @@ const WINDOW_MS = 1200;
 const MOST_PASSED = 0.3;
 /** 里版の表紙の宇宙は、見え始めるより、これだけ先に描き始める（秒）。組み立て直後のつかえと、画布の浮かび上がりを、幕の裏で済ませる */
 const WAKES = 0.9;
-/** 標志の画布の中で、うさぎの顔がある所（上から、高さを 1 とする） */
-const FACE = 0.375;
 /** 標志の組み立てを待つ、いちばん長い時間（ミリ秒） */
 const WARM_MS = 2500;
 /** 飛び散るものの動きは、1 コマに大きく進めると乱れる */
@@ -39,9 +40,17 @@ async function open(url: string) {
   await image.decode();
   return image;
 }
+/** 標志の絵（scripts/shoot-emblems.mjs）を、里版の入口で流れる順に並べたもの。はじめの 1 枚が SORA STUDIO */
+const emblems = import.meta.glob<string>('../../assets/emblems/large/*.webp', { eager: true, query: '?url', import: 'default' });
+const emblemUrls = loop().slice(0, -1).map(index => emblems[`../../assets/emblems/large/${editions[index].key}.webp`]).filter(Boolean);
+
+async function openAll() {
+  const [[hands, rabbit, shell, sky, worlds], [own, ...marks]] = await Promise.all([Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(open)), Promise.all(emblemUrls.map(open))]);
+  return { hands, rabbit, shell, sky, worlds, own, marks };
+}
 /** 名前を探し始めた人のために、先に読み込んでおく */
-let art: Promise<Record<'hands' | 'rabbit' | 'shell' | 'sky' | 'worlds', HTMLImageElement>> | undefined;
-export const prepareFinale = () => art ??= Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(open)).then(([hands, rabbit, shell, sky, worlds]) => ({ hands, rabbit, shell, sky, worlds }));
+let art: ReturnType<typeof openAll> | undefined;
+export const prepareFinale = () => art ??= openAll();
 prepareFinale().catch(() => { art = undefined; });
 
 /**
@@ -49,7 +58,6 @@ prepareFinale().catch(() => { art = undefined; });
  * 笑い声だけの、画面が動かない間に 1 度組み立てて、端末に覚えさせておく。
  */
 async function warmEmblem() {
-  const { projector } = await import('../ident/studio.js');
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const project = projector(canvas);
@@ -93,8 +101,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     if (swapped) return;
     swapped = true;
     write(SEEN, '1');
-    // 表紙は、この裏で用意だけして待ち、宇宙が溶け合う所から動き出す。
-    curtain.lower();
+    // 表紙は、この裏で用意だけして待ち、宇宙が溶け合う所から動き出す。標志は、ここで組み上がるので、入れ替わったあとに、もう一度現れ直さない。
+    curtain.lower(true);
     onBlack();
   };
   const finish = () => {
@@ -113,10 +121,13 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     if (!swapped) onGiveUp();
   };
 
-  /** 宇宙の真ん中を、下で待っている標志のうさぎに合わせる */
+  /** 宇宙の真ん中と、そこでめくれる標志の大きさを、下で待っている標志に合わせる */
   const aim = () => {
-    const box = document.querySelector('canvas[data-edition]')?.getBoundingClientRect();
-    if (box?.height) stage?.setHome((box.left + box.width / 2) / canvas.clientWidth, (box.top + box.height * FACE) / canvas.clientHeight);
+    const mark = document.querySelector<HTMLCanvasElement>('canvas[data-edition]');
+    const box = mark?.getBoundingClientRect();
+    if (!mark || !box?.height) return;
+    stage?.setHome((box.left + box.width / 2) / canvas.clientWidth, (box.top + box.height * FACE) / canvas.clientHeight, box.height / canvas.clientHeight);
+    stage?.setOwn(mark);
   };
 
   let clock = 0;
@@ -129,7 +140,8 @@ export async function playFinale({ cover, sounds, onBlack, onGiveUp }: Finale) {
     [PRESS, () => heard?.press()], [STRAIN, () => heard?.strain()],
     [BREAK, () => heard?.shatter()], [RUSH, () => heard?.rush()], [VOICE, () => heard?.found()], [SUCK, () => heard?.hole()], [OPEN, swap], [BANG, () => heard?.bang()],
     // 標志が出てくる動きが済んでから測る。
-    [BANG + 1.5, aim], [REVEAL, () => heard?.arrive()],
+    [BANG + 1.5, aim], [ARRIVES, () => heard?.arrive()],
+    ...flips(emblemUrls.length - 1).map(({ at }, i, all): [number, () => void] => [at, () => heard?.flip(i / (all.length - 1), i)]),
   ];
   cues.sort((a, b) => a[0] - b[0]);
   const seen = Boolean(read(SEEN));

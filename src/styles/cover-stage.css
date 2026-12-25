@@ -25,6 +25,9 @@
   background: radial-gradient(circle closest-side, rgb(3 7 19 / 0.46), rgb(3 7 19 / 0.38) 25%, rgb(3 7 19 / 0.22) 50%, rgb(3 7 19 / 0.08) 76%, transparent);
 }
 
+/* 銀河の外へ引くとき（cover/starmap）、標志は、小さな球になるまで縮む。溶かす縁も暗がりも、縮むたびに描き直すと、GPU の用意で、画面が 0.2 秒ほど止まるので、はじめに描いた絵のまま縮める */
+.cover-locked .cover-enter, .cover-locked .cover-logo::before { will-change: transform; }
+
 .cover-dark {
   position: absolute;
   inset: 0;

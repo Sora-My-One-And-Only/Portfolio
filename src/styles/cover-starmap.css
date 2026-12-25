@@ -1,0 +1,43 @@
+/* 里版の入口の、銀河を外から見る画面（cover/starmap）。銀河は画布に描き、ここでは、行き先の標志と、行き来するボタンだけを決める。
+   標志の場所・大きさ・濃さは、銀河の回り方に合わせて useStarMap が毎コマ渡す（--open は開き具合） */
+.starmap { position: absolute; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
+.starmap[data-open] { pointer-events: auto; cursor: grab; touch-action: none; }
+.starmap[data-open]:active { cursor: grabbing; }
+.starmap[data-going] { pointer-events: none; }
+/* 小さくなって隠れている、真ん中の標志が、行き先の上に重なって、押せなくしないようにする */
+.cover-locked:has(.starmap[data-open]) .cover-enter { pointer-events: none; }
+/* 真ん中の標志は、引いていくときも、飛びこむときも、銀河より手前に見せる */
+.starmap-sky { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.starmap[data-away='true'] .starmap-sky { visibility: visible; }
+
+.starmap-seat { position: absolute; left: 0; top: 0; width: 100px; height: 100px; padding: 0; border-radius: 50%; opacity: 0; will-change: transform; cursor: pointer; }
+/* 引いている途中は、飛んでくる標志が、止まったままのマウスに触れて選ばれないようにする */
+.starmap[data-open][data-ready='true']:not([data-going]) .starmap-seat { pointer-events: auto; }
+.starmap:not([data-open][data-ready='true']) .starmap-seat { pointer-events: none; }
+/* 標志も、球の中に画布で描く（手前の球が、奥の標志を隠せるように）。ここの絵は、描けない端末でだけ見せる */
+.starmap-seat img { display: none; width: 100%; height: 100%; padding: 13%; object-fit: contain; pointer-events: none; user-select: none; transition: opacity 260ms; }
+.starmap[data-plain] .starmap-seat img { display: block; position: absolute; inset: 0; }
+.starmap-seat .starmap-view { padding: 0; border-radius: 50%; object-fit: cover; filter: brightness(0.6); }
+.starmap-seat[data-dim] img { opacity: 0.55; }
+.starmap-seat:focus-visible { outline: 1px solid #bcd0ff; outline-offset: 4px; }
+/* いつものサイトの、指すと光る効果は出さない（四角い光が、標志のうしろに見えるため） */
+:is(.starmap-seat, .starmap-knob):is([data-cursor-target], [data-cursor-leave]) { animation: none; box-shadow: none; }
+
+/* 外へ引くボタン。中に、小さな銀河が回っている。開いている間は、同じ場所で、戻るボタンになる */
+.starmap-knob { position: absolute; z-index: 1101; left: 50%; bottom: calc(max(14px, 2.4svh) + env(safe-area-inset-bottom)); width: clamp(72px, 9.4svh, 104px); aspect-ratio: 1; margin-left: calc(clamp(72px, 9.4svh, 104px) / -2); border-radius: 50%; opacity: 0; transition: opacity 700ms; cursor: pointer; }
+.starmap-knob[data-shown] { opacity: 1; pointer-events: auto; }
+.starmap[data-going] .starmap-knob { opacity: 0; transition-duration: 200ms; pointer-events: none; }
+.starmap-knob canvas { width: 100%; height: 100%; mix-blend-mode: screen; transition: scale 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms; }
+.starmap-knob:hover canvas { scale: 1.16; }
+.starmap[data-open] .starmap-knob canvas { opacity: 0; scale: 2.4; }
+/* 戻る印の 2 本の線。はじめから、見えないほど薄く描いておき、あとは回すだけにする（開くときに、はじめて描くと、GPU の用意で、画面が 0.2 秒ほど止まる） */
+.starmap-knob::before, .starmap-knob::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 1.5px; margin: -0.75px 0 0 -13px; background: #dfe8ff; opacity: 0.004; rotate: 0deg; will-change: rotate, opacity; transition: opacity 300ms, rotate 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.starmap[data-open] .starmap-knob::before { opacity: 0.85; rotate: 45deg; }
+.starmap[data-open] .starmap-knob::after { opacity: 0.85; rotate: -45deg; }
+.starmap-knob:focus-visible { outline: 1px solid #bcd0ff; outline-offset: -6px; }
+
+/* 描けない端末では、暗い地の上に、丸く切った景色と標志だけを並べる。ボタンの中も、光る点だけにする */
+.starmap[data-plain]::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 40%, #2b2352, #0b1024 60%, #05060d); opacity: var(--open, 0); }
+.starmap[data-plain] .starmap-knob canvas { background: radial-gradient(ellipse 48% 18%, #fff0d4, #7f8cff 40%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { .starmap-seat img, .starmap-knob, .starmap-knob canvas, .starmap-knob::before, .starmap-knob::after { transition: none; } }

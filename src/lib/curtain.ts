@@ -9,8 +9,16 @@ type Part = 'space' | 'mark';
 const down = new Set<Part>();
 const waiting = new Map<Part, Set<() => void>>([['space', new Set()], ['mark', new Set()]]);
 
+/** 幕が上がるとき、標志はもう組み上がっているか。上がったあとも、次に幕が下りるまで覚えておく */
+let formed = false;
+
 export const curtain = {
-  lower() { down.add('space').add('mark'); },
+  /** whole なら、標志は幕の上で組み上がる。下で待つ標志は、整った姿のまま、そっくり入れ替わる */
+  lower(whole = false) {
+    formed = whole;
+    down.add('space').add('mark');
+  },
+  formed: () => formed,
   raise(part: Part) {
     if (!down.delete(part)) return;
     const calls = [...waiting.get(part)!];

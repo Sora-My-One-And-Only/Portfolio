@@ -7,6 +7,7 @@
  *   canvas.css             画面と表紙の紙の質感
  *   cover-stage.css        里版の入口（宇宙）の 1 画面だけの枠と、開いた直後の暗転
  *   cover-mark.css         原版の表紙の標志が、ひとりでに動き続ける
+ *   cover-starmap.css      里版の入口の、宇宙を外から見て行き先を選ぶ画面（cover/starmap/StarMap.tsx が読みこむ）
  *   world.css              ゲームの世界のページに共通の土台と、出入りの覆い
  *   world-strand.css       DEATH STRANDING の世界（章の版面は world-strand-sections.css、作品と記事は world-strand-pages.css、プロフィールは world-strand-profile.css）
  *   world-cyber.css        Cyberpunk 2077 の世界（章の版面は world-cyber-sections.css、作品と記事は world-cyber-pages.css）

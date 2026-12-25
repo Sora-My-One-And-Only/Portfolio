@@ -11,14 +11,15 @@ import { flipSwitch, rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
 import { crackle, flip, scratchPaper } from './pencil-sounds';
 import { playSample } from './samples';
+import { soundMap, type MapCue } from './star-map';
 import { createFinaleSounds, type FinaleSounds } from './finale-sounds';
 import { welcome } from './welcome';
 import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'switch' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body' | 'pencil' | 'crackle';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, switch: 60, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000, pencil: 120, crackle: 160 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'switch' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body' | 'pencil' | 'crackle' | 'map' | 'tick';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, switch: 60, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000, pencil: 120, crackle: 160, map: 120, tick: 70 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
-const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body', 'pencil', 'crackle'];
+const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body', 'pencil', 'crackle', 'tick'];
 
 /** 女の子の言葉が、余韻まで消える長さ */
 const VOICE_TAIL_MS = 5000;
@@ -167,6 +168,11 @@ export class PaperSounds {
       voice.rustle({ delay: 0.048, attack: 0.07, length: 0.31, frequencies: [520, 720, 190], level: 0.073, pan: 0.14 });
       voice.tap(161, 0.009, 0.164);
     });
+  }
+
+  /** 入口の、銀河を外から見る画面。place は、何番目の行き先か */
+  playMap(cue: MapCue, place?: number) {
+    this.play(cue === 'tick' ? 'tick' : 'map', ({ ctx, noise }) => soundMap(ctx, noise, ctx.destination, cue, place));
   }
 
   /** 表版で押したとき */

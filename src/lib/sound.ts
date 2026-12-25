@@ -5,6 +5,7 @@ import { TRACKS, type MusicTrack } from '../content/music';
 import { DEFAULT_VOLUME, setMasterVolume } from './audio/master';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
+import type { MapCue } from './audio/star-map';
 import { WorldMusic } from './audio/world-music';
 import { WorldSounds } from './audio/world-sounds';
 import type { Place, WorldId } from './worlds';
@@ -194,6 +195,8 @@ class SoundEngine {
   /** 標志から世界へ入る・世界から戻るときの音 */
   playPassage(place: Place, cue: 'enter' | 'arrive', level?: number, signal?: AbortSignal) { this.worlds.pass(place, cue, level, signal); }
   preparePassage(place: Place) { this.worlds.prepare(place); }
+  /** 入口の、銀河を外から見る画面（cover/starmap） */
+  playMap(cue: MapCue, place?: number) { this.effects.playMap(cue, place); }
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
   playPencil(ms: number, force: number, pan: number) { this.effects.playPencil(ms, force, pan); }

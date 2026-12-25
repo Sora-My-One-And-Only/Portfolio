@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type FC, type Ref } from 'react';
 import type { Locale } from '../../content/interface-copy';
 import { WORLD_COPY } from '../../content/worlds';
+import { useCurtain } from '../../hooks/useCurtain';
 import { curtain } from '../../lib/curtain';
 import { landing, useLanding } from '../../lib/passage/landing';
 import type { Emblem } from '../../lib/passage/run';
@@ -9,17 +10,40 @@ import { StudioMark } from '../common/StudioMark';
 
 type Player = ReturnType<typeof import('../../lib/ident/studio.js').playCover>;
 
+export interface IdentControl {
+  /** この行き先の、整った標志にして、待たせる。null なら、そこからまた流れ始める（lib/ident/studio.js の show） */
+  show: (place: Place | null) => void;
+  /** 入るときに渡す、この行き先の標志。まだ描けないうちは null */
+  emblem: (place: Place) => Emblem | null;
+}
+
 /** 標志。流れ続けていて、押すと、いま見えている標志の世界へ入る（原版の標志は、いつものサイトの表紙へ）。まだページのない標志は、押しても何も起きない */
-export const StudioIdent: FC<{ locale: Locale; onEnter: (world: Place, emblem: Emblem) => void }> = ({ locale, onEnter }) => {
+export const StudioIdent: FC<{
+  locale: Locale;
+  onEnter: (world: Place, emblem: Emblem) => void;
+  /** 見えている標志が、切り替わった */
+  onShow?: (world: Place | null) => void;
+  ref?: Ref<IdentControl>;
+}> = ({ locale, onEnter, onShow, ref: control }) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const player = useRef<Player | null>(null);
   const [playing, setPlaying] = useState(false);
   /** いつものサイトから戻るとき、飛んできたうさぎが、この標志に降りるまで、隠したまま、はじめの標志で待つ */
   const flying = useLanding();
+  /** 幕切れの宇宙で組み上がった標志が、そっくり同じ姿で、この標志に入れ替わるまで、隠しておく */
+  const covered = useCurtain('mark') && curtain.formed();
   /** いま見えている標志の世界。ページがなければ null */
   const [world, setWorld] = useState<{ id: Place; key: string; name: string } | null>(null);
   /** 押し始めたときに見えていた世界。離すまでの間に標志が切り替わっても、押したほうへ入る */
   const pressed = useRef<{ id: Place; key: string } | null>(null);
+  const shown = useRef(onShow);
+  shown.current = onShow;
+
+  const emblem = (key: string): Emblem | null => {
+    const now = player.current;
+    return ref.current && now && { live: ref.current, portrait: now.portrait(key), hold: now.hold };
+  };
+  useImperativeHandle(control, () => ({ show: place => player.current?.show(place), emblem }), []);
 
   useEffect(() => {
     let active = true;
@@ -38,7 +62,8 @@ export const StudioIdent: FC<{ locale: Locale; onEnter: (world: Place, emblem: E
         const key = canvas.dataset.edition ?? '';
         const id = placeOf(key);
         setWorld(id && { id, key, name });
-      }, failed, true);
+        shown.current?.(id);
+      }, failed, true, curtain.covers('mark') && curtain.formed());
       // 幕切れの絵が覆っている間は、はじめの標志のまま待ち、覆いが取れてから流れ始める
       if (curtain.covers('mark')) {
         player.current.hold(true);
@@ -56,7 +81,7 @@ export const StudioIdent: FC<{ locale: Locale; onEnter: (world: Place, emblem: E
   useEffect(() => { if (!flying && !curtain.covers('mark')) player.current?.hold(false); }, [flying]);
 
   return (
-    <div data-seat="gate" className={`transition-opacity duration-150 ${flying ? 'opacity-0' : ''} relative aspect-square w-[min(94vw,61svh,548px)]`}>
+    <div data-seat="gate" className={`transition-opacity duration-150 ${flying || covered ? 'opacity-0' : ''} relative aspect-square w-[min(94vw,61svh,548px)]`}>
       <h1 className="sr-only">Sora Studio</h1>
       {!playing && (
         <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-[var(--cover-ink)] font-logo">
@@ -75,8 +100,8 @@ export const StudioIdent: FC<{ locale: Locale; onEnter: (world: Place, emblem: E
           onClick={event => {
             // キーボードで押したときは、押し始めの記録がない
             const { id, key } = event.detail && pressed.current || world;
-            const now = player.current;
-            if (ref.current && now) onEnter(id, { live: ref.current, portrait: now.portrait(key), hold: now.hold });
+            const made = emblem(key);
+            if (made) onEnter(id, made);
           }}
         />
       )}

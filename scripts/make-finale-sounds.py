@@ -66,7 +66,10 @@ make('finale-bang',
      part('HoleDebris_01', 1.2, 3.6, 0.5, at=0.9, fade_in=0.6, fade_out=0.8),
      part('HoleDebris_01', 1.2, 2.3, 0.33, at=3, fade_in=0.8, fade_out=1.3, speed=0.86),
      part('BlackHole_02', 1.2, 5.3, 0.17, at=0.5, fade_in=1, fade_out=3.4, speed=0.74))
-# 残った光が標志になる：まわりの音が吸い寄せられ、低く落ち着いて、消えていく。落ち着く瞬間は、鳴り始めて 1.3 秒後（score.ts の LOGO）
+# 芯でめくれていく標志：紙がはじける乾いた音に、ページが風を切る音を添える。何度も続けて鳴らすので、2 つを替わる替わる使う（ここだけは、波形を見て決めた）
+make('finale-flip-01', part('../锁住的卡片/Flip_01', 0.565, 0.13, 0.3, fade_out=0.07), part('HoleDebris_01', 2.1, 0.2, '0.5*sin(PI*t/0.15)', fade_in=0.02, fade_out=0.09, speed=1.35))
+make('finale-flip-02', part('../锁住的卡片/Flip_02', 0.24, 0.13, 0.42, fade_out=0.07), part('HoleDebris_01', 3.3, 0.2, '0.5*sin(PI*t/0.15)', fade_in=0.02, fade_out=0.09, speed=1.35))
+# めくれ終わって、最後の標志が残る：まわりの音が吸い寄せられ、低く落ち着いて、消えていく。落ち着く瞬間は、鳴り始めて 1.3 秒後（score.ts の LANDS）
 make('finale-arrive',
      part('BigBang_01', 0, 1.45, 0.104, fade_in=0.45, fade_out=0.15, backwards=True),
      part('BigBang_01', 0.35, 3, 0.104, at=1.3, fade_in=0.03, fade_out=2.6, speed=0.8))

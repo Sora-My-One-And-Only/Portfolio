@@ -1,6 +1,6 @@
 /**
  * 名前を呼んだあとの幕切れの、進み方（秒）。画面（stage.ts）も音（lib/audio/finale-sounds.ts）も、この時刻に合わせる。
- * 笑い声 → 手形が 1 つずつ、だんだん速く → ひびが伸びる → 真ん中が抜ける → のぞいていたものが飛び出す → 「みつけた」 → 穴が全部を吸い込む → 1 点につぶれて、しんとする → 大爆発で、宇宙の真ん中から、いくつもの世界のかけらが噴き出し続ける → 勢いが尽きて冷え、里版の表紙の宇宙になる。
+ * 笑い声 → 手形が 1 つずつ、だんだん速く → ひびが伸びる → 真ん中が抜ける → のぞいていたものが飛び出す → 「みつけた」 → 穴が全部を吸い込む → 1 点につぶれて、しんとする → 大爆発で、宇宙の真ん中から、いくつもの世界のかけらが噴き出し続ける → その芯から、いろいろなゲームの標志が、次々とめくれながら大きくなる → 勢いが尽きて冷え、最後の標志（SORA STUDIO）を残して、里版の表紙の宇宙になる。
  */
 export const LAUGH_AT = 0.4;
 /** 笑い声（4.6 秒）が消えて、1 秒しんとしてから、1 つ目の手 */
@@ -110,9 +110,41 @@ export const BANG = BLACK + 0.6;
 export const COOLING = BANG + 4.2;
 /** 冷めた宇宙が、うしろで待っていた里版の表紙の宇宙へ、溶け合い始める時刻 */
 export const REVEAL = BANG + 5.1;
-/** 真ん中に残った光が、標志になる時刻。標志は、ここから流れ始める。音（finale-arrive）は REVEAL から鳴り始め、ここで低く落ち着く */
+/** 芯から標志が出てきて、めくれ始める時刻と、最後の標志に落ち着く時刻。火の玉のまぶしさが引いてから始める */
+export const FLIP_FROM = BANG + 0.95;
+export const LANDS = REVEAL + 0.55;
+/** 標志が落ち着く音（finale-arrive）は、鳴り始めて 1.3 秒後に、低く落ち着く */
+export const ARRIVES = LANDS - 1.3;
+/** 下で待っていた里版の標志に、そっくり入れ替わる時刻。標志は、ここから流れ始める。*/
 export const LOGO = REVEAL + 1.3;
 export const END = REVEAL + 2.6;
+
+/** 標志がめくれる間（秒）：1 枚ずつ見分けられる速さから、だんだん速く、最後の 3 枚は、また 1 枚ずつ見える速さへゆるむ */
+const [UNHURRIED, FASTEST, LAST_GAPS] = [0.36, 0.165, [0.2, 0.26, 0.34]];
+const HURRIES = 0.9;
+export interface Flip { at: number; /** 何番目の標志か。最後の 1 枚は、標志の数と同じ番号（SORA STUDIO） */ mark: number }
+
+/** 標志のめくれる順。count 個の標志を、流れる順のまま何周でも繰り返し、最後に SORA STUDIO で止まる */
+export function flips(count: number): Flip[] {
+  const gaps = [...LAST_GAPS];
+  let left = LANDS - FLIP_FROM - LAST_GAPS.reduce((sum, gap) => sum + gap, 0);
+  const early: number[] = [];
+  for (let gap = UNHURRIED; left > 0; gap = Math.max(FASTEST, gap * HURRIES)) {
+    early.push(gap);
+    left -= gap;
+  }
+  // はみ出した分は、みんなで少しずつ縮めて、ちょうど LANDS で止まるようにする
+  const total = early.reduce((sum, gap) => sum + gap, 0);
+  gaps.unshift(...early.map(gap => gap * (1 + left / total)));
+  let at = FLIP_FROM;
+  // 標志のほうが多いときは、とばしながら、端まで見せる
+  const stride = Math.max(1, count / gaps.length);
+  return [...gaps, 0].map((gap, i) => {
+    const flip = { at, mark: i < gaps.length ? Math.floor(i * stride) % count : count };
+    at += gap;
+    return flip;
+  });
+}
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const easeIn = (value: number, power = 2) => clamp(value) ** power;
