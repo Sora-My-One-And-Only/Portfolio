@@ -17,11 +17,12 @@ const TURNS = 3.4;
 const SMALLEST = 21, READABLE = 58;
 /** 球を押せる所の、もとの大きさ（px）。styles/cover-starmap.css の .starmap-seat と同じ */
 const SEAT = 100;
-/** 真ん中から外へ溶けていく、丸いぼかし */
-function rounded(pen: CanvasRenderingContext2D, radius: number) {
-  const fade = pen.createRadialGradient(radius, radius, 0, radius, radius, radius);
-  fade.addColorStop(0.62, '#000');
-  fade.addColorStop(0.98, 'transparent');
+
+/** 腕の先が、画布の端でまっすぐ切れて見えないよう、横長の楕円の外へ向かって溶かす */
+function melting(pen: CanvasRenderingContext2D) {
+  const fade = pen.createRadialGradient(0, 0, 0, 0, 0, ICON.wide / 2);
+  fade.addColorStop(0.78, '#000');
+  fade.addColorStop(0.99, 'transparent');
   return fade;
 }
 
@@ -29,8 +30,12 @@ function rounded(pen: CanvasRenderingContext2D, radius: number) {
 const LEAN = { min: 0.3, max: 1.3 };
 /** 描く画素数の上限。大きな画面では、少し粗く描いて広げる */
 const PIXELS = 2_600_000;
-/** ボタンの中の小さな銀河：描く大きさ（px）・間隔（ミリ秒）・星の割合 */
-const ICON = { size: 176, every: 1000 / 24, crowd: 0.09 };
+/**
+ * ボタンの中の銀河：画布の大きさ（px）・間隔（ミリ秒）・星の割合・回る速さ（ラジアン／秒）。画布の縦横の比は、styles/cover-starmap.css の .starmap-knob とそろえる。
+ * 銀河は、縦も wide の大きさで描いて、cut から下だけを使う（近くで見た、ゆがんだ形にしないで、横いっぱいに見せるため）
+ */
+const ICON = { wide: 520, tall: 290, cut: 158, every: 1000 / 30, crowd: 0.3, spins: 0.3 };
+const ICON_VIEW: View = { azimuth: 0.4, elevation: 0.47, distance: 2.06, target: [0, 0, 0], lift: 0 };
 /** 開いてから、球の中の絵を読みこみ始めるまで（秒）。はじめの標志が出てくる間は、じゃまをしない */
 const FURNISHES = 1.6;
 /** 宇宙の絵が届かないとき（止まっているときなど）に、待つ上限（ミリ秒） */
@@ -54,7 +59,7 @@ export interface MapState {
 
 /**
  * 銀河を外から見る画面を動かす。開き具合に合わせて、目（camera.ts）・銀河（galaxy.ts）・行き先の標志・真ん中の標志を、いっしょに進める。
- * 閉じている間は、ボタンの中の小さな銀河だけを描く。描けない端末では、暗い地の上に、標志だけを同じ場所へ並べる
+ * 閉じている間は、ボタンの中の銀河だけを描く。描けない端末では、暗い地の上に、標志だけを同じ場所へ並べる
  */
 export function useStarMap(state: MapState, pictures: Picture[], { root, canvas, icon, stage, seats, onArrive }: {
   root: RefObject<HTMLDivElement | null>;
@@ -83,6 +88,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     if (!box || !screen || !badge) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const small = badge.getContext('2d');
+    [badge.width, badge.height] = [ICON.wide, ICON.tall];
+    const melt = small && melting(small);
     let galaxy: Galaxy | null = null;
     const broken = (error: unknown) => { galaxy = null; box.dataset.plain = ''; console.warn('Star map unavailable', error); };
     try { galaxy = createGalaxy(screen, SPOTS.length, SPOTS.length + CLUSTERS.length - 1); } catch (error) { broken(error); }
@@ -99,7 +106,6 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     const standOf = (i: number) => { const [foot, { home, rise }] = [footOf(SPOTS[i], clusters[SPOTS[i].home].spin), SPOTS[i]]; return outOf(CLUSTERS[home], clusters[home].axes, [foot[0], rise, foot[2]]); };
     let furnished = false;
     let rehearsed = false;
-    let melt: CanvasGradient | undefined;
     let shape = '';
 
     const fit = (width: number, height: number, ratio: number) => {
@@ -152,7 +158,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     const place = (eye: ReturnType<typeof basisOf>, lift: number, wide: number, high: number) => {
       const { picked, origin, diving } = now.current;
       const anchor = Math.max(0, diving || picked >= 0 ? picked : origin);
-      const shrink = smooth(phase, 0.1, 0.72);
+      // 宇宙の中にいる間は、行き先の球が、画面のずっと外にある。画面に入ってくるころから寄せないと、標志が画面の外へ飛び出す
+      const [shrink, shift] = [smooth(phase, 0.1, 0.72), smooth(phase, 0.5, 0.76)];
       spread.current = clusters.map(({ at, size }) => { const spot = project(at, eye, lift, wide, high); return { x: spot.x, y: spot.y, radius: spot.size * size, deep: spot.deep }; });
       SPOTS.forEach((spot, i) => {
         const [seat, orb, rope, mine] = [seats.current[i], orbs[i], ropes[i], diving && i === picked];
@@ -180,8 +187,10 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         const logo = stage.current;
         if (!logo) return;
         const grow = smooth(dive, 0.05, 0.92);
-        const held = shrink * (1 - grow), led = shrink * (1 - smooth(dive, 0.45, 0.92));
-        const scale = mix(1, (radius * 2) / GLOBE / (logo.offsetWidth || 1), held);
+        const held = shrink * (1 - grow), led = shift * (1 - smooth(dive, 0.45, 0.92));
+        const goal = (radius * 2) / GLOBE / (logo.offsetWidth || 1);
+        // 引き始めは、球のほうがまだ画面より大きいので、先に、標志だけを縮め始める
+        const scale = dive > 0 ? mix(1, goal, held) : Math.min(mix(1, goal, held), 1 - 0.7 * smooth(phase, 0.02, 0.5));
         logo.style.transform = held + led > 0.001 ? `translate(${(x - wide / 2) * led}px, ${(y - high / 2) * led}px) scale(${scale})` : '';
         // 0 にすると、ブラウザが絵を手放し、また現れるときに描き直して、画面が止まる。目に見えない濃さを残す
         logo.style.opacity = `${Math.max(1 - smooth(phase, 0.72, 0.8), smooth(dive, 0, 0.08), 0.002)}`;
@@ -209,7 +218,7 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
           time += step;
           if (galaxy && !furnished && (calm.matches || time > FURNISHES)) { furnished = true; void galaxy.furnish(pictures).then(() => wake.current()); }
           if (galaxy && small) {
-            fit(ICON.size, ICON.size, 1);
+            fit(ICON.wide, ICON.wide, 1);
             if (!rehearsed) {
               // 銀河・球・糸を、開く前に 1 度だけ小さく描いておく。はじめて描く瞬間に、GPU の用意で、開く動きが途中で止まるため。すぐ上から、ボタンの絵で描きつぶす
               rehearsed = true;
@@ -217,15 +226,16 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
               const all = orbs.map((orb): Orb => ({ ...orb, x: 40, y: 40, radius: 30, seen: 1, mark: 1 }));
               galaxy.draw({ basis: far, lift: 0, phase: 0.9, clusters, from: 0, time, birth: 1, others: 1, veil: 1, start: 0, orbs: all, ropes: ropes.map((rope): Rope => ({ ...rope, strength: 1, grown: 1 })) }, 1, 1);
             }
-            const eye: View = { azimuth: 0.4, elevation: 0.52, distance: 2.5, target: [0, 0, 0], lift: 0 };
-            const alone: Placed = { at: [0, 0, 0], size: 1, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], spin: time * 0.35, hues: CLUSTERS[0].hues };
-            galaxy.draw({ basis: basisOf(eye), lift: 0, phase: 1, clusters: [alone], from: 0, time, birth: 1.7, others: 0, veil: 1, start: 0, orbs: [], ropes: [] }, ICON.crowd);
+            const alone: Placed = { at: [0, 0, 0], size: 1, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], spin: time * ICON.spins, hues: CLUSTERS[0].hues };
+            galaxy.draw({ basis: basisOf(ICON_VIEW), lift: 0, phase: 1, clusters: [alone], from: 0, time, birth: 1.7, others: 0, veil: 1, start: 0, orbs: [], ropes: [], clear: true }, ICON.crowd);
             small.globalCompositeOperation = 'copy';
-            small.drawImage(screen, 0, 0, badge.width, badge.height);
-            // 端を溶かす。CSS の mask にすると、開くときに描き直されて、画面が止まる
+            small.drawImage(screen, 0, ICON.cut, ICON.wide, ICON.tall, 0, 0, ICON.wide, ICON.tall);
+            // CSS の mask にすると、開くときに描き直されて、画面が止まる
             small.globalCompositeOperation = 'destination-in';
-            small.fillStyle = melt ??= rounded(small, badge.width / 2);
-            small.fillRect(0, 0, badge.width, badge.height);
+            small.setTransform(1, 0, 0, ICON.tall / ICON.wide, ICON.wide / 2, ICON.tall / 2);
+            small.fillStyle = melt!;
+            small.fillRect(-ICON.wide / 2, -ICON.wide / 2, ICON.wide, ICON.wide);
+            small.resetTransform();
           }
           if (!calm.matches || !drew) raf = requestAnimationFrame(loop);
           return;

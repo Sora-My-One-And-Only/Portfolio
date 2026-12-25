@@ -26,11 +26,11 @@ const DRAGS = 7;
 export interface StarMapControl { /** 銀河を外から見ている間か。真ん中の標志は、そのあいだ押せない */ open: () => boolean }
 
 /**
- * 入口の下に浮かぶ、小さな銀河。押すと、いま中にいる宇宙から外へ引いていき、宇宙ぜんたいが 1 枚の薄い膜になって、立体の銀河の一部に溶ける。
+ * 入口の標志の下で回っている銀河。押すと、いま中にいる宇宙から外へ引いていき、宇宙ぜんたいが 1 枚の薄い膜になって、立体の銀河の一部に溶ける。
  * 真ん中に、いつものサイトの銀河があり、そこから伸びた光の糸の先に、いくつもの銀河がまわりを囲んでいる。1 つの銀河には、行き先を 3〜4 つだけ入れる。
  * 行き先は、その世界の景色を閉じこめたガラスの球で、選ぶと、その中へ飛びこむ。
  * ドラッグ・ホイールか、奥の銀河を押すと、まわりを回って、その銀河が目の前に来る。奥の球を、じかに選んでもよい。
- * もう一度同じボタンを押すか、Esc で、もとの宇宙の中へ戻る。
+ * 下の端の戻るボタンか、Esc で、もとの宇宙の中へ戻る。
  * 標志だけを浮かべ、名前は書かない（読み上げにだけ、ゲームの名前を渡す）。
  * 指で触る画面では、1 度目で選び、もう 1 度押すと入る（小さな絵を、押しまちがえやすいため）。
  */
@@ -108,7 +108,8 @@ export const StarMap: FC<{
     setPicked(null);
     touched.current = null;
     soundFX.playMap('close');
-    if (byKey) knob.current?.focus();
+    // 開いている間は押せなくしてあるので、描き直しを待ってから、焦点を戻す
+    if (byKey) requestAnimationFrame(() => knob.current?.focus());
   }
   // 戻りきるまで、標志を待たせておく。流れると、小さくなっていた標志と、別のものになるため
   useEffect(() => {
@@ -197,11 +198,12 @@ export const StarMap: FC<{
         ))}
       </div>
       <button
-        ref={knob} type="button" className="starmap-knob" data-shown={shown || undefined} aria-label={open ? t.close : t.chart} title={open ? t.close : t.chart} aria-expanded={open}
-        disabled={!shown || going !== null} onClick={event => (open ? fold(!event.detail) : unfold(!event.detail))}
+        ref={knob} type="button" className="starmap-knob" data-shown={shown || undefined} aria-label={t.chart} title={t.chart} aria-expanded={open}
+        disabled={!shown || open} onClick={event => unfold(!event.detail)}
       >
-        <canvas ref={icon} width={176} height={176} aria-hidden="true" />
+        <canvas ref={icon} aria-hidden="true" />
       </button>
+      <button type="button" className="starmap-back" aria-label={t.close} title={t.close} disabled={!open || going !== null} onClick={event => fold(!event.detail)} />
     </div>
   );
 };

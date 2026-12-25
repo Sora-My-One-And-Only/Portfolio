@@ -10,7 +10,7 @@ const STARTS_MS = 1500;
 /** 言い終えてから次へ移るまで。長い言葉ほど、読む時間を長く取る */
 const readingTime = (text: string) => 1700 + text.length * 45;
 /** 前の言葉が消えてから、次を書き始めるまで（styles/cover-voice.css の消える速さに合わせる） */
-const SWAP_MS = 420;
+const SWAP_MS = 300;
 
 /** このページを開いてから、もう話しかけたか。2 回目からは、どこかの世界から戻ってきた人 */
 let greeted = false;
@@ -23,7 +23,7 @@ function next(list: 'back' | 'again') {
 }
 
 /** いま着いた人に話す言葉を選ぶ。言葉そのものでなく選び方を返すので、言語を替えても続きを話せる */
-function choose(calm: boolean): (locale: Locale) => string[] {
+function choose(): (locale: Locale) => string[] {
   const met = read('gate-met') === '1';
   const kind = greeted ? 'back' : met ? 'again' : null;
   greeted = true;
@@ -32,11 +32,7 @@ function choose(calm: boolean): (locale: Locale) => string[] {
     const turn = next(kind);
     return locale => [GATE_VOICE[locale][kind][turn % GATE_VOICE[locale][kind].length]];
   }
-  return locale => {
-    const { place, marks, galaxy } = GATE_VOICE[locale].welcome;
-    // 動きを減らす設定では、標志は流れない
-    return calm ? [place, galaxy] : [place, marks, galaxy];
-  };
+  return locale => GATE_VOICE[locale].welcome;
 }
 
 /**
@@ -54,8 +50,7 @@ export function useGateVoice(locale: Locale, ready: boolean, hushed: boolean) {
   useEffect(() => {
     if (!ready || hushed || speech) return;
     const timer = window.setTimeout(() => {
-      const calm = isCalm();
-      setSpeech({ lines: choose(calm), calm });
+      setSpeech({ lines: choose(), calm: isCalm() });
       setOpen(true);
     }, STARTS_MS);
     return () => window.clearTimeout(timer);
@@ -74,5 +69,6 @@ export function useGateVoice(locale: Locale, ready: boolean, hushed: boolean) {
     return () => window.clearTimeout(timer);
   }, [speech, open, hushed, more, index]);
 
-  return { text, shown: typing.shown, open: open && !hushed };
+  // present は、会話の枠を出しておくか。次の言葉へ移る間も、枠は閉じない
+  return { lines, text, shown: typing.shown, open: open && !hushed, present: !!speech && !hushed && (open || more) };
 }
