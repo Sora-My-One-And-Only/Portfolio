@@ -86,11 +86,26 @@ export function projector(canvas) {
 // faster as a whole: no added hold, no added motion.
 const COVER_MS = 2500
 const STUDIO = 6
-// The cover is one fixed loop: it opens on the studio logo, runs through every world in
-// the order of the programme, returns to the studio logo and starts over with the first world.
-export function loop() {
-  const round = [...new Set(programme())].filter(i => i !== 0 && i !== STUDIO)
-  return [0, ...round, STUDIO]
+// Every logo on the cover once: the studio logo, then each world in the order of the programme.
+export function lineup() {
+  return [...new Set(programme())].filter(i => i !== STUDIO)
+}
+// A logo that has been on stays away for at least this many others.
+const APART = 4
+function shuffled(list) {
+  const mixed = [...list]
+  for (let n = mixed.length-1; n > 0; n--) {
+    const m = Math.floor(Math.random()*(n+1))
+    ;[mixed[n], mixed[m]] = [mixed[m], mixed[n]]
+  }
+  return mixed
+}
+// One round in a random order: every world and the studio logo, each exactly once. The ones
+// that closed the round before (`recent`) never open this one.
+export function deal(recent = []) {
+  const mixed = shuffled([...lineup().slice(1), STUDIO])
+  const first = mixed.filter(i => !recent.includes(i)).slice(0,APART)
+  return [...first, ...mixed.filter(i => !first.includes(i))]
 }
 // `night` keeps the night colours, for a cover that is dark in either theme.
 // `formed` opens on the finished studio logo: it has already formed above this canvas.
@@ -100,15 +115,16 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   const project = projector(canvas)
   const isDay = () => !night && !root.classList.contains('dark')
   let day = isDay()
-  const reel = loop()
-  // The place on the reel that was asked for, or -1 while the reel simply runs.
-  let wanted = -1
-  // The first and the last place are the same studio logo.
-  const there = () => wanted === pos || (pos === 0 && wanted === reel.length-1)
-  const following = () => pos+1 < reel.length ? pos+1 : 1
-  // With reduced motion the reel never moves on, so it stays on the studio logo.
-  let pos = 0
+  // The logo that is on, and what is still to come in this round. The first round opens on the
+  // studio logo. With reduced motion the reel never moves on, so it stays there.
+  let here = 0
   let previous = 0
+  let queue = shuffled(lineup().slice(1))
+  let recent = [STUDIO]
+  // The logo that was asked for, or -1 while the reel simply runs.
+  let wanted = -1
+  // The one it opens on is the same studio logo.
+  const there = () => wanted === here || (here === 0 && wanted === STUDIO)
   let time = motion.matches || formed ? .7 : 0
   let idle = 0
   let paused = motion.matches
@@ -122,26 +138,28 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
 
   function draw(changed = false) {
     if (disposed || !opened) return
-    const index = reel[pos]
     try {
-      project(index, Math.min(1,time), previous, day, idle)
+      project(here, Math.min(1,time), previous, day, idle)
       if (changed) {
-        canvas.dataset.edition = worlds[index].key
-        onChange(worlds[index].name)
+        canvas.dataset.edition = worlds[here].key
+        onChange(worlds[here].name)
       }
     } catch (error) {
       dispose()
       fail(error)
     }
   }
-  function advance() {
-    previous = reel[pos]
-    pos = following()
+  function take(next) {
+    previous = here
+    here = next
+    queue = queue.filter(i => i !== next)
+    recent = [...recent, next].slice(-APART)
+    if (!queue.length) queue = deal(recent)
   }
   function prepare() {
     try {
-      const ahead = opened ? reel.slice(pos+1) : reel
-      project.prepare(wanted >= 0 ? [reel[wanted], ...ahead] : ahead)
+      const ahead = [here, ...queue, STUDIO]
+      project.prepare(wanted >= 0 ? [wanted, ...ahead] : ahead)
     } catch (error) {
       dispose()
       fail(error)
@@ -151,7 +169,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   function open() {
     prepare()
     if (disposed) return
-    if (!project.ready(reel[pos])) {
+    if (!project.ready(here)) {
       opening = setTimeout(open,60)
       return
     }
@@ -167,23 +185,23 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     const delta = last ? Math.min(82, now-last) : 0
     last = now
     // A logo that was asked for takes its place finished: the galaxy map hides the cover meanwhile.
-    if (wanted >= 0 && !there() && project.ready(reel[wanted])) return stand()
+    if (wanted >= 0 && !there() && project.ready(wanted)) return stand()
     // One that is still being built would stop the page: until it is done the logo lives on at
-    // rest, so that the order holds. It never waits for more than one more turn.
-    const step = delta / COVER_MS, rest = restOf(reel[pos])
+    // rest. It never waits for more than one more turn.
+    const step = delta / COVER_MS, rest = restOf(here)
     if (wanted >= 0 && time > rest) time = Math.max(rest, time-step*2)
-    else if (time <= rest && time+step > rest && (wanted >= 0 || idle < 1 && !project.ready(reel[following()]))) {
+    else if (time <= rest && time+step > rest && (wanted >= 0 || idle < 1 && !project.ready(queue[0]))) {
       idle += time+step-rest
       time = rest
     } else time += step
     const changed = time >= 1
-    if (changed) {advance(); time = idle = 0}
+    if (changed) {take(queue[0]); time = idle = 0}
     draw(changed)
   }
   function stand() {
-    pos = wanted
-    previous = reel[pos]
-    time = restOf(previous)
+    take(wanted)
+    previous = here
+    time = restOf(here)
     idle = 0
     draw(true)
   }
@@ -201,7 +219,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   function select() {
     if (day === isDay()) return
     day = isDay()
-    previous = reel[pos]
+    previous = here
     time = paused ? .7 : .01
     draw(true)
     resume()
@@ -237,7 +255,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     // Show one finished logo and keep it, for someone who is choosing a world. null lets the
     // reel run on from it.
     show(key) {
-      wanted = key === null ? -1 : key === 'sora' ? reel.length-1 : reel.findIndex(i => worlds[i].key === key)
+      wanted = key === null ? -1 : key === 'sora' ? STUDIO : lineup().find(i => worlds[i].key === key) ?? -1
       // With reduced motion no frame comes by to do it.
       if (paused && wanted >= 0 && !there()) stand()
     },

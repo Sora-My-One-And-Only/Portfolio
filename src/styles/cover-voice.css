@@ -1,0 +1,31 @@
+/* 里版の入口で、うさぎが話しかける言葉（cover/GateVoice）。標志の下の端から、銀河のボタンまでの間に、枠を付けずに出す */
+.cover-voice {
+  position: absolute;
+  z-index: 21;
+  left: 0;
+  right: 0;
+  /* 標志の画布の下の端（StudioIdent の大きさの半分）。画布の下の余白の分だけ、少し寄せる */
+  top: calc(50% + min(94vw, 61svh, 548px) / 2 - 1svh);
+  display: flex;
+  justify-content: center;
+  padding: 0 1.25rem;
+  opacity: 0;
+  transition: opacity 0.36s ease-out;
+  pointer-events: none;
+}
+.cover-voice[data-open] {
+  opacity: 1;
+  transition-duration: 0.16s;
+}
+.cover-voice p {
+  max-width: 40em;
+  font-size: clamp(1rem, 2.3svh, 1.75rem);
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--cover-ink);
+  /* 明るい星雲やかけらが、うしろを通っても読めるようにする */
+  text-shadow: 0 0 3px rgb(3 7 19 / 0.9), 0 0 14px rgb(3 7 19 / 0.85);
+}
+.cover-voice p:lang(ja) { word-break: auto-phrase; }

@@ -4,6 +4,7 @@ import type { Locale } from '../../content/interface-copy';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import type { Emblem } from '../../lib/passage/run';
 import type { Place } from '../../lib/worlds';
+import { GateVoice } from './GateVoice';
 import { MultiverseBackdrop } from './MultiverseBackdrop';
 import { StudioIdent, type IdentControl } from './StudioIdent';
 import { StarMap, type StarMapControl } from './starmap/StarMap';
@@ -11,7 +12,7 @@ import { StarMap, type StarMapControl } from './starmap/StarMap';
 /**
  * 宇宙の入口：里版がはじめに開く、1 画面だけの独立したページ。どのサイトの表紙でもなく、ここから、それぞれの世界へ分かれる。
  * 映画の会社ロゴの冒頭のように、標志を真ん中に留め、うしろの宇宙へ、いくつものゲームの世界のかけらが流れ出ていく。
- * 標志のまわりには、説明の文字も、枠も出さない。流れている標志を押すと、その世界へ入る：原版の標志は、自分の表紙を持ついつものサイトへ、ほかは、そのゲームの世界のページへ。
+ * 標志のまわりには、枠も、置いたままの説明の文字も出さない。着いたときに、うさぎが、ここがどこかを話すだけ（GateVoice）。流れている標志を押すと、その世界へ入る：原版の標志は、自分の表紙を持ついつものサイトへ、ほかは、そのゲームの世界のページへ。
  * 待たずに行き先を選びたい人のために、下に小さな銀河が浮かび、押すと、この宇宙から外へ引いて、すべての世界を抱えた銀河を、外から眺められる（starmap/）。
  */
 export const UniverseGate: FC<{
@@ -23,8 +24,10 @@ export const UniverseGate: FC<{
   const ident = useRef<IdentControl>(null);
   const map = useRef<StarMapControl>(null);
   const [showing, setShowing] = useState<Place | null>(null);
+  /** 標志か銀河を押した。うさぎは、話をやめる */
+  const [busy, setBusy] = useState(false);
   return (
-    <main className="cover-space cover-locked relative isolate flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[var(--cover-bg)] pointer-events-none">
+    <main className="cover-space cover-locked relative isolate flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[var(--cover-bg)] pointer-events-none" onClickCapture={() => setBusy(true)} onPointerDownCapture={() => setBusy(true)}>
       <div className="absolute inset-0"><MultiverseBackdrop stage={stage} /></div>
       <div ref={stage} className="cover-logo relative z-20">
         <motion.div
@@ -35,6 +38,7 @@ export const UniverseGate: FC<{
           <StudioIdent ref={ident} locale={locale} onShow={setShowing} onEnter={(world, emblem) => { if (!map.current?.open()) onEnter(world, emblem); }} />
         </motion.div>
       </div>
+      <GateVoice locale={locale} hushed={busy} />
       <StarMap ref={map} locale={locale} stage={stage} showing={showing} onPreview={place => ident.current?.show(place)}
         onEnter={place => { const emblem = ident.current?.emblem(place); if (emblem) onEnter(place, emblem); }} />
       <div className="cover-dark z-10" aria-hidden="true" />
