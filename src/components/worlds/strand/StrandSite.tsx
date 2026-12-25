@@ -40,7 +40,7 @@ const StrandSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
   }, [scans]);
 
   return (
-    <div className="world world-strand">
+    <div className="world world-strand world-flows">
       <SceneBackdrop spec={STRAND_TERRAIN} still={page.kind === 'main' ? null : 1.6} runner={runner} onPulse={() => { noted(); setScans(count => count + 1); }} />
       <StrandRoute
         locale={locale}

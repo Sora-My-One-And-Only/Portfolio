@@ -6,7 +6,7 @@ export const LINES_VERTEX = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform sampler2D fromAt, toAt, fromHue, toHue;
-uniform float sweep, clock, aspect, yaw, pitch, size, thick, middle;
+uniform float sweep, clock, aspect, yaw, pitch, roll, size, thick, middle;
 out vec4 tint;
 out float side;
 float rand(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
@@ -34,6 +34,7 @@ void main() {
   float cy = cos(yaw), sy = sin(yaw), cp = cos(pitch), sp = sin(pitch);
   p = vec3(p.x * cy + p.z * sy, p.y, p.z * cy - p.x * sy);
   p = vec3(p.x, p.y * cp - p.z * sp, p.z * cp + p.y * sp);
+  p.xy = mat2(cos(roll), sin(roll), -sin(roll), cos(roll)) * p.xy;
   float near = 1.0 / (1.0 - p.z * 0.17);
   vec2 s = vec2(0.5, middle) + vec2(p.x / aspect, p.y) * near * size;
   s.y += side * thick;

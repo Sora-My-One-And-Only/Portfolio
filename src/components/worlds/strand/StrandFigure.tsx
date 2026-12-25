@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+import { useEffect, useRef, type FC } from 'react';
 import type { ProfileTopic } from '../../../content/profile';
 import { PLAY_RECORDS } from '../../../content/profile/playlog';
-import { runFigure, type Figure } from '../../../lib/holo/figure';
 import { mountains, nut, question, rabbit, type Grid, type Shape } from '../../../lib/holo/shapes';
+import { useFigure } from './useFigure';
 
 /** 山の数。遊んだ時間の長い順に、ここまでを峰にする */
 const PEAKS = 90;
@@ -15,24 +15,14 @@ const PITCHES: Record<ProfileTopic, number> = { intro: 0.04, qa: 0.04, playlog: 
 
 /** 谷に立つ立体映像。つかんで回せる。描けない端末では、何も出さない */
 export const StrandFigure: FC<{ topic: ProfileTopic }> = ({ topic }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const figure = useRef<Figure | null>(null);
-  const [broken, setBroken] = useState(false);
+  const { canvas, figure, broken } = useFigure(SHAPES, PITCHES, topic);
   const held = useRef<{ x: number; y: number } | null>(null);
-
-  // はじめから、いまの形で現れる（うさぎを通って組み替わると、待たされる）
-  const first = useRef(topic);
-  useEffect(() => {
-    const made = runFigure(ref.current!, SHAPES, PITCHES, first.current, error => { setBroken(true); console.warn('Figure unavailable', error); });
-    figure.current = made;
-    return () => { made.stop(); figure.current = null; };
-  }, []);
-  useEffect(() => figure.current?.show(topic), [topic]);
+  useEffect(() => figure.current?.show(topic), [figure, topic]);
 
   if (broken) return null;
   return (
     <canvas
-      ref={ref}
+      ref={canvas}
       aria-hidden="true"
       className="st-figure"
       onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); held.current = { x: event.clientX, y: event.clientY }; }}
