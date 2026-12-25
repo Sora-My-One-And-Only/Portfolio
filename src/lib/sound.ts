@@ -6,6 +6,7 @@ import { DEFAULT_VOLUME, setMasterVolume } from './audio/master';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
 import type { MapCue } from './audio/star-map';
+import { WorldBand } from './audio/world-band';
 import { WorldMusic } from './audio/world-music';
 import { WorldSounds, type EggSound } from './audio/world-sounds';
 import type { Place, WorldId } from './worlds';
@@ -81,7 +82,10 @@ class SoundEngine {
     () => this.state.hushed,
   );
   private readonly worlds = new WorldSounds(() => this.state.sfxEnabled && !this.state.hushed, () => this.state.bgmPlaying);
-  private readonly worldMusic = new WorldMusic(() => this.worlds.context(), () => (this.state.bgmEnabled && !this.state.hushed ? this.state.volume ** 2 * WORLD_GAIN : 0), playing => this.setPlaying(playing));
+  /** 場面の中の人たちの合奏。曲を切っている人にも、自分で押して起こしたものは聞こえるようにする */
+  private readonly band = new WorldBand(() => this.worlds.context(), () => (this.state.hushed || !(this.state.bgmEnabled || this.state.sfxEnabled) ? 0 : this.state.volume ** 2 * WORLD_GAIN), () => this.worldMusic.sync());
+  /** 合奏の間は、世界の曲は休む */
+  private readonly worldMusic = new WorldMusic(() => this.worlds.context(), () => (this.state.bgmEnabled && !this.state.hushed ? this.state.volume ** 2 * WORLD_GAIN : 0), playing => this.setPlaying(playing), () => this.band.playing);
   private readonly listeners = new Set<SoundListener>();
   private readonly music?: MusicPlayer;
 
@@ -117,6 +121,7 @@ class SoundEngine {
     save(key, key === 'track' ? this.state.track.id : this.state[key]);
     this.music?.sync();
     this.worldMusic.sync();
+    this.band.sync();
     this.notify();
   }
 
@@ -131,6 +136,7 @@ class SoundEngine {
     this.state.hushed = hushed;
     this.music?.sync();
     this.worldMusic.sync();
+    this.band.sync();
     this.worlds.refresh();
     this.notify();
   }
@@ -139,6 +145,7 @@ class SoundEngine {
     this.state.sfxEnabled = enabled;
     save('sfxEnabled', enabled);
     if (!enabled) this.effects.mute();
+    this.band.sync();
     this.worlds.refresh();
     this.notify();
   }
@@ -187,10 +194,16 @@ class SoundEngine {
   /** その世界の、彩蛋の音（public/audio/worlds/<世界>/eggs/） */
   playEgg(name: string, how?: EggSound) { this.worlds.egg(name, how); }
   prepareEggs(names: readonly string[]) { this.worlds.prepareEggs(names); }
+  /** 場面の中の合奏（public/audio/worlds/<世界>/band/）。level が 0 なら、その人は弾くのをやめる */
+  mixBand(name: string, level: number, pan?: number) { this.band.mix(name, level, pan); }
+  prepareBand(name: string) { this.band.prepare(name); }
+  /** 合奏の、曲の頭からの秒数。だれも鳴っていなければ null */
+  get bandTime() { return this.band.time; }
   setWorld(world: WorldId | null) {
     this.state.world = world;
     this.state.bgmPlaying = false;
     this.worlds.setWorld(world);
+    this.band.setWorld(world);
     this.music?.sync();
     this.worldMusic.setWorld(world);
     this.notify();

@@ -1,0 +1,23 @@
+/* Outer Wilds に隠した彩蛋の、画面の部品（場面の側は lib/stage/outer の camps・mallow・wanderer） */
+
+/* 標志と題は押すものではないので、うしろのたき火と月に、押す手を渡す */
+.ow-cover-mark, .ow-cover p { pointer-events: none; }
+/* 札と札の間、星と星の間のすき間でも、同じ。狭い画面の記録は、横になでて送る枠なので、そのまま */
+.ow-orrery, .ow-chart { pointer-events: none; }
+.ow-planet, .ow-note { pointer-events: auto; }
+.ow-contact > div, .ow-contact .world-actions, .ow-analysis header { pointer-events: none; }
+:is(.ow-contact > div, .ow-analysis header) > :not(.world-actions), .ow-contact .world-actions > * { pointer-events: auto; }
+/* 見出しとアドレスは、文字のある所だけの幅にする（横いっぱいの枠のままだと、右にいる旅人を押せない） */
+.ow-analysis header > * { justify-self: start; }
+.ow-contact h2, .ow-mail { width: fit-content; }
+@media (min-width: 1024px) { .ow-log, .ow-log-board { pointer-events: none; } }
+
+/* 縦に長い画面では、森の星が右へ寄って、たき火が画面の外になるので、表紙だけで押せるようにする */
+@media (max-aspect-ratio: 11/10) { .ow-about .egg[data-pin='whistle'] { display: none; } }
+
+/* 残り時間の時計。押せる印は付けず、指すと、小さな太陽だけがふくらむ */
+.ow-clock { cursor: pointer; }
+.ow-clock > i { transition: scale 900ms cubic-bezier(0.3, 0.7, 0.2, 1), filter 300ms; }
+.ow-clock:is(:hover, :focus-visible) > i { filter: brightness(1.35) saturate(1.2); }
+.ow-clock[data-ended] { color: #ff8b5e; }
+@media (prefers-reduced-motion: reduce) { .ow-clock > i { transition: none; } }

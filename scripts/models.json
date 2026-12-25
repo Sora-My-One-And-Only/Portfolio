@@ -79,6 +79,15 @@
     "geode": {"from": "own/geode.glb", "size": 1024},
     "reef": {"from": "own/reef.glb", "size": 1024},
     "cabin": {"from": "own/cabin.glb", "size": 512},
-    "hearth": {"from": "own/hearth.glb", "size": 512}
+    "hearth": {"from": "own/hearth.glb", "size": 512},
+    "whistle": {"from": "own/ow-whistle.glb", "size": 384},
+    "drums": {"from": "own/ow-drums.glb", "size": 384},
+    "banjo": {"from": "own/ow-banjo.glb", "size": 384},
+    "flute": {"from": "own/ow-flute.glb", "size": 384},
+    "harmonica": {"from": "own/ow-harmonica.glb", "size": 384},
+    "piano": {"from": "own/ow-piano.glb", "size": 384},
+    "mallow": {"from": "own/ow-mallow.glb", "size": 256},
+    "twig": {"from": "own/ow-twig.glb", "size": 256},
+    "isle": {"from": "own/ow-isle.glb", "size": 512}
   }
 }

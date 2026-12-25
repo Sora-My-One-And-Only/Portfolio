@@ -16,12 +16,14 @@ export const WorldShell: FC<WorldSiteProps & {
   still: number;
   runner?: RefObject<Runner | null>;
   header: ReactNode;
+  /** 章が縦に流れていく世界か（彩蛋の押す所の、出し方が変わる。styles/world-eggs.css） */
+  flows?: boolean;
   views?: StageViews;
   /** この世界だけの、ページの入れ替わり方 */
   cut?: PageCut;
   children: ReactNode;
-}> = ({ nav, scroll, id, spec, still, runner, header, views, cut, children }) => (
-  <div className={`world world-${id}`}>
+}> = ({ nav, scroll, id, spec, still, runner, header, flows, views, cut, children }) => (
+  <div className={`world world-${id}${flows ? ' world-flows' : ''}`}>
     <SceneBackdrop spec={spec} still={nav.page.kind === 'main' ? null : still} runner={runner} />
     {header}
     <PageStage nav={nav} scroll={scroll} views={views} cut={calm ? undefined : cut}>{children}</PageStage>

@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { getSummaryRows } from '../../../content/personal-rows';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import type { AboutProps } from '../props';
+import { OuterEggs } from './OuterEggs';
 import { SignalList } from './SignalList';
 
 /** プロフィール：左に旅人の記録と 4 つの信号。右には、飛び立ってきた星が見える */
@@ -19,6 +20,7 @@ export const OuterAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
         </dl>
         <SignalList locale={locale} onOpen={onOpenProfile} />
       </div>
+      <OuterEggs locale={locale} room={1} names={['whistle']} />
     </section>
   );
 };

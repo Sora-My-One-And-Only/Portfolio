@@ -5,6 +5,7 @@ import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
 import { phrase } from '../../../lib/phrase';
 import type { AnalysisProps } from '../props';
+import { OuterEggs } from './OuterEggs';
 
 /** 航行記録の、記事ごとの場所（板の幅と高さを 100 とした、札の真ん中）と、つながる記事。記事は GAME_ANALYSES の並び順 */
 const PLACES = [[9, 21], [34, 15], [58, 26], [83, 17], [42, 50], [15, 54], [66, 60], [91, 52], [28, 84], [8, 86], [52, 86], [82, 84]];
@@ -21,14 +22,15 @@ export const OuterAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const touches = (i: number) => held === null || i === held || LINKS.some(link => link.includes(i) && link.includes(held));
 
   return (
-    <section id="analysis" className="ow-section ow-analysis">
+    // 札のすき間は、うしろの景色に押す手を渡している（world-outer-eggs.css）ので、板の外へ出たかは、場所で見る
+    <section id="analysis" className="ow-section ow-analysis" onPointerMove={event => { if (held !== null && event.clientY < (board.current?.getBoundingClientRect().top ?? 0)) setHeld(null); }} onPointerLeave={() => setHeld(null)}>
       <header>
         <h2>{t.title}</h2>
         <p className="ow-lead">{t.lead}</p>
         <button type="button" onClick={() => onOpen()}>{t.readAll}<ArrowRight className="h-4 w-4" /></button>
       </header>
       <div className="ow-log" tabIndex={-1}>
-        <div ref={board} className="ow-log-board" data-seen={seen || undefined} onPointerLeave={() => setHeld(null)}>
+        <div ref={board} className="ow-log-board" data-seen={seen || undefined}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {LINKS.map(([a, b], i) => (
               <line key={i} x1={PLACES[a][0]} y1={PLACES[a][1]} x2={PLACES[b][0]} y2={PLACES[b][1]} pathLength={1} vectorEffect="non-scaling-stroke"
@@ -54,6 +56,7 @@ export const OuterAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
           ))}
         </div>
       </div>
+      <OuterEggs locale={locale} room={3} names={['banjo']} />
     </section>
   );
 };

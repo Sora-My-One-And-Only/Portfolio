@@ -29,6 +29,11 @@ EGGS = {
         'egg-hand': (0.34, 0.2, -24), 'egg-gulp': (0.8, 0.3, -18), 'egg-flap': (0.14, 0.06, -28), 'egg-like': (0.16, 0.08, -25),
         'egg-holo': (1.0, 0.45, -27), 'egg-giggle': (1.35, 0.15, -23), 'egg-rock': (0.45, 0.22, -24),
     },
+    # 旅人の合奏は、scripts/make-outer-band.py
+    'outer': {
+        'egg-puff': (0.6, 0.3, -23), 'egg-munch': (1.0, 0.14, -24), 'egg-crunch': (1.2, 0.12, -22), 'egg-shift': (0.86, 0.02, -23),
+        'egg-nova': (5.2, 1.6, -18), 'egg-ignite': (0.35, 0.2, -27), 'egg-sizzle': (1.3, 0.7, -30),
+    },
     'rescue': {
         'egg-hen': (1.0, 0.25, -22), 'egg-cluck': (0.5, 0.12, -27), 'egg-pick': (0.4, 0.14, -24), 'egg-gold': (1.8, 0.8, -22), 'egg-bell': (5.0, 2.4, -19),
         'egg-crowd': (1.6, 0.7, -21), 'egg-spin': (1.3, 0.08, -25), 'egg-flare': (1.2, 0.5, -21), 'egg-heh': (1.4, 0.2, -21), 'egg-key': (0.2, 0.09, -26),
@@ -56,6 +61,8 @@ CUTS = {
     'pair-arrive': (1.0, 2.6, 1), 'strand-enter': (0.75, 3.4, 1), 'rebirth-enter': (1.0, 3.4, 1), 'rescue-enter': (0.3, 4.4, 1), 'sora-enter': (1.0, 2.6, 1), 'sora-arrive': (0.36, 0.8, 1),
     'strand-egg-hand': (0.1, 0.34, 1), 'strand-egg-gulp': (1.48, 0.8, 1), 'strand-egg-flap': (0.0, 0.13, 1), 'strand-egg-like': (0.085, 0.15, 1),
     'strand-egg-holo': (0.0, 1.0, 1), 'strand-egg-giggle': (0.09, 1.3, 1), 'strand-egg-rock': (0.0, 0.45, 1),
+    'outer-egg-puff': (0.0, 0.6, 1), 'outer-egg-munch': (0.36, 1.0, 1), 'outer-egg-crunch': (0.5, 1.2, 1), 'outer-egg-shift': (0.5, 0.86, 1),
+    'outer-egg-nova': (0.55, 5.2, 1), 'outer-egg-ignite': (0.2, 0.35, 1), 'outer-egg-sizzle': (0.05, 1.3, 1),
     'rescue-egg-hen': (0.44, 0.75, 1), 'rescue-egg-cluck': (0.42, 0.36, 1), 'rescue-egg-pick': (0.12, 0.34, 1), 'rescue-egg-gold': (0.1, 1.8, 1), 'rescue-egg-bell': (0.0, 4.9, 1),
     'rescue-egg-crowd': (0.36, 1.6, 1), 'rescue-egg-spin': (0.19, 1.16, 1), 'rescue-egg-flare': (0.24, 1.2, 1), 'rescue-egg-heh': (0.28, 1.12, 0.9), 'rescue-egg-key': (0.06, 0.18, 1),
     'rescue-egg-return': (0.16, 1.16, 1), 'rescue-egg-plop': (0.12, 0.7, 1), 'rescue-egg-wake': (0.0, 3.3, 0.82), 'rescue-egg-breach': (0.0, 1.5, 1), 'rescue-egg-gulp': (0.13, 1.72, 1),
