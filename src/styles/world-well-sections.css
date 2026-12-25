@@ -1,0 +1,131 @@
+/* ANIMAL WELL の世界：トップページの章の版面 */
+
+.wl-section { position: relative; width: min(1440px, 100% - 112px); margin-inline: auto; }
+/* 見出し：高さはドット数に合わせた倍率で、どの字も同じ大きさのドットになる */
+.wl-section h2, .wl-ending h2 { color: var(--c-accent); font-family: var(--font-sans); }
+.wl-text { height: calc(var(--dot) * 28 * var(--grow, 0.72)); width: auto; max-width: 100%; object-fit: contain; object-position: left; }
+.wl-lead { margin-top: 12px; max-width: 38em; font-size: 16px; line-height: 1.85; color: var(--c-ink-2); }
+.wl-box { padding: 30px 34px; background: rgb(11 7 24 / 0.9); clip-path: var(--wl-notch); box-shadow: inset 0 0 0 var(--dot) #3a2a66; }
+
+/* ---- 隠れた卵：ふだんは、洞窟の暗さに沈んでいる ---- */
+.wl-egg { position: absolute; z-index: 5; width: 44px; padding: 4px; cursor: pointer; filter: brightness(0.42) saturate(0.8); transition: filter 260ms, transform 160ms steps(2); }
+.wl-egg .wl-art { width: 100%; }
+.wl-egg:is(:hover, :focus-visible) { filter: none; transform: translateY(calc(var(--dot) * -2)); }
+.wl-egg[data-taken] { animation: wl-take 700ms steps(9) forwards; pointer-events: none; }
+@keyframes wl-take { 30% { transform: translateY(-40px); filter: none; opacity: 1; } to { transform: translateY(-140px); filter: none; opacity: 0; } }
+@media (hover: none) { .wl-egg { filter: brightness(0.75); } }
+.wl-egg[data-n='0'] { left: 15%; bottom: 21%; }
+.wl-egg[data-n='1'] { right: 1%; bottom: 5%; }
+.wl-egg[data-n='2'] { right: 3%; top: 12%; }
+.wl-egg[data-n='3'] { right: 26%; top: 9%; }
+.wl-egg[data-n='4'] { left: 4%; bottom: 14%; }
+@media (max-width: 1023px) {
+  .wl-egg[data-n='1'] { bottom: 0; }
+  .wl-egg[data-n='3'] { right: 6%; top: 226px; }
+  .wl-egg[data-n='4'] { left: 8%; bottom: auto; top: 100px; }
+}
+
+/* ---- 表紙 ---- */
+.wl-cover { position: relative; height: 100svh; min-height: 540px; }
+.wl-cover-mark { position: absolute; left: 50%; top: 47%; translate: -50% -50%; width: min(74vh, 86vw); image-rendering: pixelated; }
+.wl-cover p { --grow: 0.62; position: absolute; left: 0; right: 0; bottom: 6.5vh; display: flex; justify-content: center; font-family: var(--font-sans); color: var(--c-ink); }
+
+/* ---- 01 プロフィール ---- */
+.wl-about { min-height: 100svh; padding: 110px 0 80px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.wl-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; margin-top: 26px; padding-top: 24px; border-top: var(--dot) solid #3a2a66; }
+.wl-facts dt { font-size: 14px; color: var(--c-accent-2); }
+.wl-facts dd { margin-top: 4px; font-size: 17px; }
+.wl-facts small { display: block; font-size: 13px; color: var(--c-ink-3); }
+.wl-bag { display: grid; gap: 18px; }
+.wl-bag ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.wl-bag button { display: grid; justify-items: center; gap: 14px; width: 100%; padding: 24px 8px 18px; font-size: 16px; background: rgb(23 16 41 / 0.92); clip-path: var(--wl-notch); cursor: pointer; }
+.wl-bag button .wl-art { width: calc(var(--dot) * 20); max-width: 78%; filter: brightness(0.62) saturate(0.7); }
+.wl-bag button[data-on] { background: #6d4fc0; color: #fff; }
+.wl-bag button[data-on] .wl-art { filter: none; animation: wl-hop 900ms steps(2) infinite; }
+@keyframes wl-hop { 50% { transform: translateY(calc(var(--dot) * -1)); } }
+.wl-bag-info { min-height: 196px; }
+
+/* ---- 02 作品：壁画 ---- */
+.wl-works { min-height: 100svh; padding: 100px 0 70px; display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); gap: 18px 34px; align-content: center; }
+.wl-works > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 30px; }
+.wl-mural-frame { position: relative; display: block; width: 100%; padding: calc(var(--dot) * 4); background: #3a2a66; clip-path: var(--wl-notch); cursor: pointer; }
+/* 額の両脇の、柱 */
+.wl-mural-frame::before { content: ''; position: absolute; inset: var(--dot); background: repeating-linear-gradient(0deg, #6d4fc0 0 calc(var(--dot) * 5), #4b3790 calc(var(--dot) * 5) calc(var(--dot) * 6)); }
+.wl-mural-frame .wl-image { position: relative; width: 100%; aspect-ratio: 16 / 9.4; }
+.wl-image[data-sharp='true'] { image-rendering: auto; }
+.wl-mural-frame:hover::before { background: repeating-linear-gradient(0deg, #ffe27a 0 calc(var(--dot) * 5), #d08a3a calc(var(--dot) * 5) calc(var(--dot) * 6)); }
+.wl-rooms { display: flex; align-items: center; justify-content: center; gap: var(--dot); margin-top: 16px; }
+.wl-rooms button { width: 44px; height: 44px; font-size: 16px; background: #171029; cursor: pointer; }
+.wl-rooms button:hover { background: #4a3690; }
+.wl-rooms .wl-room { width: 58px; background: #34265f; }
+.wl-rooms .wl-room[aria-pressed='true'] { background: #6d4fc0; box-shadow: inset 0 0 0 var(--dot) #f4ecff; }
+.wl-works article { align-self: start; }
+.wl-role { font-size: 14px; color: var(--wl-pink); }
+.wl-works h3 { margin: 8px 0 10px; font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 2.9vw, 48px); line-height: 1.25; }
+.wl-works h3 small { display: block; margin-top: 4px; font-size: 0.46em; color: var(--c-ink-2); }
+.wl-works article > p:not(.wl-role) { font-size: 16px; line-height: 1.8; color: var(--c-ink-2); }
+.wl-works article dl { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 16px 0 20px; font-size: 14px; }
+.wl-works dt { color: var(--c-ink-3); }
+.wl-works .world-more { margin-top: 20px; padding-top: 16px; border-top: var(--dot) solid #3a2a66; gap: 22px; }
+.wl-works .world-more button { font-size: 15px; color: var(--c-accent-2); }
+.wl-works .world-more button:hover { color: #fff; }
+
+/* ---- 03 分析：棚 ---- */
+.wl-analysis { min-height: 100svh; padding: 104px 0 70px; display: grid; align-content: center; gap: 26px; }
+.wl-analysis > header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0 24px; }
+.wl-analysis > header .btn-3d-secondary { grid-column: 2; grid-row: 1 / 3; min-height: 46px; padding: 0 20px; font-size: 15px; cursor: pointer; }
+.wl-shelves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 30px; }
+/* 横向きのタブレットでは、4 つ並べると、題名が読みきれない */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .wl-shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(.wl-works, .wl-analysis) > header .wl-lead { padding: 3px 10px; background: rgb(11 7 24 / 0.8); }
+}
+.wl-shelves li { position: relative; padding: 0 12px; }
+/* 棚板。隣とつながって、1 枚の板に見える */
+.wl-shelves li::after { content: ''; position: absolute; left: 0; right: 0; bottom: -12px; height: calc(var(--dot) * 3); background: linear-gradient(#e08a6a 0 33%, #9a4a62 33% 66%, #4d234c 66%); }
+.wl-shelves button { display: grid; grid-template-columns: 104px 1fr; align-items: end; gap: 12px; width: 100%; text-align: left; cursor: pointer; }
+.wl-thing { position: relative; display: block; height: 100px; overflow: hidden; clip-path: var(--wl-notch); background: #1a1030; }
+.wl-thing :is(.wl-image, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wl-thing img { opacity: 0; }
+.wl-shelves button:is(:hover, :focus-visible) .wl-thing { transform: translateY(calc(var(--dot) * -3)); }
+.wl-shelves button:is(:hover, :focus-visible) .wl-thing img { opacity: 1; }
+.wl-label { align-self: stretch; display: grid; align-content: center; gap: 5px; padding: 8px 10px; background: rgb(11 7 24 / 0.88); }
+.wl-label small { font-size: 12px; color: var(--c-accent-2); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.wl-label strong { font-size: 14px; font-weight: 400; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.wl-shelves button:is(:hover, :focus-visible) strong { color: var(--c-accent); }
+
+/* ---- 04 連絡先：電話 ---- */
+.wl-contact { min-height: 100svh; padding: 100px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 60px; align-items: center; }
+.wl-phone { display: block; width: min(24vw, 352px); filter: drop-shadow(0 0 40px rgb(255 150 70 / 0.5)); }
+.wl-phone .wl-art { width: 100%; }
+.wl-phone:hover .wl-art { animation: wl-ring 260ms steps(2) infinite; }
+@keyframes wl-ring { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.wl-mail { display: block; margin: 26px 0 28px; font-family: var(--font-mono); font-size: clamp(22px, 3.3vw, 52px); color: var(--c-accent); }
+.wl-mail:hover { color: #fff; }
+
+/* ---- お礼 ---- */
+.wl-ending { position: relative; min-height: 100svh; padding: 80px 5vw 30px; display: grid; justify-items: center; align-content: center; gap: 34px; }
+.wl-ending h2 { --grow: 1.05; display: grid; justify-items: center; gap: 4px; max-width: 100%; color: #fff; }
+.wl-ending h2 .wl-text { object-position: center; }
+.wl-eggs { display: flex; gap: 20px; padding-bottom: 12px; border-bottom: calc(var(--dot) * 2) solid #6d4fc0; }
+.wl-eggs .wl-art { width: 45px; }
+
+@media (max-width: 1023px) {
+  .wl-section { width: calc(100% - 32px); }
+  .wl-text { --grow: 0.62; }
+  .wl-box { padding: 22px 20px; }
+  .wl-about, .wl-works, .wl-contact { grid-template-columns: minmax(0, 1fr); padding: 84px 0 50px; gap: 22px; }
+  .wl-cover p { --grow: 0.5; bottom: 84px; padding-inline: 18px; }
+  .wl-shelves { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
+  .wl-analysis > header { grid-template-columns: 1fr; }
+  .wl-analysis > header .btn-3d-secondary { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 14px; }
+  .wl-phone { width: 160px; margin-inline: auto; }
+  .wl-ending h2 { --grow: 0.78; }
+  .wl-ending .world-colophon { position: absolute; left: 16px; right: 16px; bottom: 76px; }
+}
+@media (max-width: 600px) {
+  .wl-bag ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wl-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wl-rooms .wl-room { width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .wl-bag button[data-on] .wl-art, .wl-phone:hover .wl-art { animation: none; } }

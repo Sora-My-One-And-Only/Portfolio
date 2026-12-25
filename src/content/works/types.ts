@@ -5,6 +5,8 @@ export interface ProjectSpec {
   code: string;
   span: 'wide' | 'normal';
   image: string;
+  /** 絵の主役がいる所（object-position）。絵と比の違う枠に入れるときに使う */
+  focus: string;
   roleTag: Record<Locale, string>;
   /** 担当：このプロジェクトで自分が担ったこと */
   role: Record<Locale, string>;

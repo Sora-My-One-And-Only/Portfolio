@@ -18,6 +18,7 @@ export const DEATH_STRANDING: GameAnalysis = {
     en: 'Traversal & Strand Design',
   },
   cover: 'analysis/hero-ds.webp',
+  focus: '50%',
   credit: '© 2022 Sony Interactive Entertainment Inc. / KOJIMA PRODUCTIONS Co., Ltd. / HIDEO KOJIMA',
   summary: {
     zh: '背箱子、过河、修公路，说出来像在上班，我却玩了三百多个小时。每走几步都要做个小判断，前期吃过的苦，等公路修通的那天会一起还给你。',

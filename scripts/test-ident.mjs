@@ -99,5 +99,6 @@ test('The three new treatments stage the transfer and supply their own canvas en
     assert.ok(cut.overlap>0 && cut.overlap<cut.legibleAt)
     assert.ok(cut.legibleAt<=.67)
   }
-  assert.equal(typeof editions.rift.returnToStudio,'function')
+  // Every mark stays itself to the end of its turn, whichever one follows it.
+  assert.equal(editions.rift.returnToStudio,undefined)
 })

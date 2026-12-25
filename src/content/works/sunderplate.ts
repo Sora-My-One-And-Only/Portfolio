@@ -5,6 +5,7 @@ export const SUNDERPLATE: ProjectSpec = {
   code: 'SUNDERPLATE',
   span: 'normal',
   image: new URL('../../assets/illustrations/sunderplate.jpg', import.meta.url).href,
+  focus: '100% 45%',
   roleTag: {
     ja: 'ゲーム企画書・個人企画',
     zh: '游戏企划书 · 个人企划',

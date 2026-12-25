@@ -25,6 +25,7 @@ function load(env = {}) {
         export * from './src/lib/reader-storage';
         export * from './src/lib/admin';
         export * from './src/lib/navigation';
+        export * from './src/content/back-copy';
         export * from './src/hooks/useNavigation';
         export * from './src/lib/sound';
         export * from './src/content/reader-titles';
@@ -80,7 +81,7 @@ test('作品と記事を通常 URL とオフライン版で往復し、無効な
   for (const base of ['https://example.org/Portfolio/?src=qr', 'file:///reader/index.html']) {
     for (const locale of ['ja', 'zh', 'en']) {
       for (const page of [
-        { kind: 'spec-detail', project: app.PROJECTS_DATA[0], from: 'main', play: false },
+        { kind: 'spec-detail', project: app.PROJECTS_DATA[0], play: false },
         { kind: 'analysis-detail', id: app.GAME_ANALYSES[0].id },
       ]) {
         const url = app.pageAddress(new URL(base), page, locale);
@@ -99,6 +100,8 @@ test('作品と記事を通常 URL とオフライン版で往復し、無効な
 
 test('目次への遷移でナビゲーションが鳴らす音は 1 回だけ', t => {
   const turn = t.mock.method(app.soundFX, 'playPageTurn', () => {});
+  globalThis.document = { getElementById: () => null };
+  t.after(() => { delete globalThis.document; });
   let navigation;
   function NavigationProbe() {
     navigation = app.useNavigation();
@@ -107,6 +110,17 @@ test('目次への遷移でナビゲーションが鳴らす音は 1 回だけ',
   render(NavigationProbe, {});
   navigation.openAnalysisPage();
   assert.equal(turn.mock.callCount(), 1);
+});
+
+test('戻る先は、来たページによって変わり、記事の一覧と記事は別のページに数える', () => {
+  const [list, one, other] = [{ kind: 'analysis-detail' }, { kind: 'analysis-detail', id: 'a' }, { kind: 'analysis-detail', id: 'b' }];
+  assert.ok(app.samePlace(one, other));
+  assert.ok(!app.samePlace(list, one));
+  assert.ok(!app.samePlace({ kind: 'main' }, one));
+  assert.equal(app.backLabel({ kind: 'main' }, 'zh'), app.backLabel(undefined, 'zh'));
+  const labels = [{ kind: 'main' }, { kind: 'works-list' }, list, { kind: 'profile-detail', topic: 'intro' }, { kind: 'interest-detail', id: 'game' }];
+  for (const locale of ['ja', 'zh', 'en']) assert.equal(new Set(labels.map(from => app.backLabel(from, locale))).size, labels.length);
+  for (const [kind, chapter] of [['spec-detail', 'works'], ['idea-book', 'works'], ['interest-detail', 'about'], ['analysis-detail', 'analysis'], ['main', 'top']]) assert.equal(app.chapterOf({ kind }), chapter);
 });
 
 test('管理画面の見出しに重複や欠落がない', () => {

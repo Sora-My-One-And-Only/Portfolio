@@ -10,7 +10,7 @@ import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { getProposalDeck } from '../../content/proposals';
 import { WorkProposal } from './WorkProposal';
 import { SubPageBar } from '../common/SubPageFrame';
-import { ALL_WORKS_COPY, PLAY_COPY } from '../../content/works/copy';
+import { PLAY_COPY } from '../../content/works/copy';
 import { ReaderTools } from '../common/ReaderTools';
 import { around } from '../../lib/neighbours';
 import { soundFX } from '../../lib/sound';
@@ -22,8 +22,8 @@ interface WorkDetailSubPageProps {
   locale: Locale;
   githubUsername: string;
   startPlaying?: boolean;
-  backLabel?: string;
-  onBackToMain: () => void;
+  backLabel: string;
+  onBack: () => void;
   onSelectProject: (proj: ProjectSpec) => void;
 }
 
@@ -33,7 +33,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
   githubUsername,
   startPlaying = false,
   backLabel,
-  onBackToMain,
+  onBack,
   onSelectProject,
 }) => {
   useEffect(() => {
@@ -55,7 +55,7 @@ export const WorkDetailSubPage: React.FC<WorkDetailSubPageProps> = ({
       className="min-h-screen py-16 sm:py-24"
     >
       <div className="max-w-6xl mx-auto px-6 sm:py-0 sm:px-12">
-        <SubPageBar backLabel={backLabel ?? ALL_WORKS_COPY[locale].back} onBack={onBackToMain}>
+        <SubPageBar backLabel={backLabel} onBack={onBack}>
           {project.repoName && (
             <a
               href={`https://github.com/${githubUsername}/${project.repoName}`}

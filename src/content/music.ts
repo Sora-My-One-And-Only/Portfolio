@@ -21,5 +21,13 @@ export const WORLD_TRACKS: Record<WorldId, Record<Locale, string>> = {
   cyber: { ja: '夜の回線', zh: '深夜线路', en: 'Night Circuit' },
   portal: { ja: '試験室', zh: '测试室', en: 'Test Chamber' },
   outer: { ja: '焚き火のそばで', zh: '篝火旁', en: 'By the Campfire' },
+  well: { ja: '井戸の底', zh: '井底', en: 'Bottom of the Well' },
+  ring: { ja: '黄金の静けさ', zh: '黄金寂静', en: 'Golden Hush' },
+  sky: { ja: '風を受けて', zh: '迎着风', en: 'Into the Wind' },
+  kratos: { ja: '北の雪', zh: '北方的雪', en: 'Northern Snow' },
   pair: { ja: 'ふたりの言い分', zh: '各说各的', en: 'Two Sides' },
+  rift: { ja: '開戦前', zh: '开战之前', en: 'Before the Clash' },
+  rebirth: { ja: '花のそばで', zh: '花丛边', en: 'Among the Flowers' },
+  rescue: { ja: '灯りのある部屋', zh: '亮着灯的房间', en: 'The Lit Room' },
+  last: { ja: '六弦の道', zh: '琴弦上的路', en: 'Strings on the Road' },
 };

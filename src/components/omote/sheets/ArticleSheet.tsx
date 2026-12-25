@@ -18,7 +18,7 @@ export const ArticleSheet: FC<{ index: number; locale: Locale; backLabel: string
   return (
     <TwoSides words={articleOtherWords(article, locale)} page={article.id}>
       <SubPageFrame backLabel={backLabel} onBack={onBack} tag={`REPORT 0${index + 1} // ${article.game[locale]}`} title={article.title[locale]}>
-        <img src={assetUrl(article.cover)} alt={article.game[locale]} className="omote-fades w-full aspect-[16/7] object-cover border border-[var(--c-rule)]" />
+        <img src={assetUrl(article.cover)} alt={article.game[locale]} className="omote-fades w-full aspect-[1920/620] object-cover border border-[var(--c-rule)]" />
         <ImageCredit game={article.coverGame ?? article.game} credit={article.credit} locale={locale} className="mt-2" />
         <div className="mt-12 max-w-3xl mx-auto grid gap-10">
           <ArticleBody article={article} locale={locale} onZoom={setZoomed} />

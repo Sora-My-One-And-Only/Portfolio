@@ -1,18 +1,19 @@
 import {
   EquirectangularReflectionMapping, HalfFloatType, MathUtils, NoToneMapping, PCFShadowMap,
-  PerspectiveCamera, PMREMGenerator, Raycaster, Vector2, Vector3, WebGLRenderer, type Texture, type Vector3Tuple,
+  PerspectiveCamera, PMREMGenerator, Raycaster, Vector2, Vector3, WebGLRenderer, type Texture,
 } from 'three';
-import { BloomEffect, EffectComposer, EffectPass, RenderPass, type Pass } from 'postprocessing';
-import { N8AOPostPass } from 'n8ao';
-import { whereAmI, type Moment, type Runner, type Staged } from '../scene/runner';
+import { EffectComposer, type Pass } from 'postprocessing';
+import { SEAMS, whereAmI, type Moment, type Runner, type Staged } from '../scene/runner';
+import { cancelActiveSmoothScroll } from '../smooth-scroll';
 import { breathe, setAir, type Air } from './air';
 import { GradeEffect, type Grade } from './grade';
 import { SMALL } from './leaves';
 import { surroundings } from './load';
 import { beyond, close } from './gate';
+import { layer, practice, practiceSky } from './polish';
 import { road, veiled, type Shot } from './road';
 import { furnish, warm, type Furnished, type Room } from './room';
-import { corners, plank, type Sheet } from './sheet';
+import { fasten } from './sheet';
 import { RaysPass } from './rays';
 import { skyArt } from './sky';
 import type { Sky } from './skies';
@@ -55,7 +56,7 @@ export interface Set3D extends Partial<Room> {
   dots?: number;
   /** 仕上げの前に、もう 1 枚かける絵の処理（世界ごとのもの） */
   extra?: (camera: PerspectiveCamera) => { pass: Pass; act: (now: Moment) => void };
-  shade?: { radius: number; power: number };
+  shade?: { radius: number; power: number; least?: number };
   bloom?: { power: number; edge: number };
 }
 
@@ -65,8 +66,6 @@ const PIXELS_LIGHT = 1_000_000;
 const SLOWER = 0.84;
 const LOWEST = 0.42;
 const HEAVY_MS = 22;
-/** 画面に貼った板が、薄れ始める近さと、消える近さ（m） */
-const NEAR = [0.5, 1.5];
 
 /** いまの章。お礼の章の中でも、端まで進むほど 1 まで増える */
 function reached() {
@@ -88,20 +87,20 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     queueMicrotask(() => onFail(error));
     return { pulse: () => false, stop() {} };
   }
+  // 誤りを尋ねると、そのつど組み立てが終わるのを待たされるので、開発中だけにする
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.toneMapping = NoToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(1);
 
-  // 組み立てている間から付けておく（場面に貼る版面を、はじめから使う）。止まったら外して、ふつうに流れる版面へ戻す
-  document.documentElement.dataset.room = '';
   const camera = new PerspectiveCamera(40, 1, 0.08, 900);
   camera.layers.enable(SMALL);
   const composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, multisampling: light || set.dots ? 0 : 4 });
   if (set.dots) canvas.style.imageRendering = 'pixelated';
   const extra = set.extra?.(camera);
   const grade = new GradeEffect();
-  const rays = light ? null : new RaysPass(camera);
+  const rays = light || !set.moods.some(one => one.rays) ? null : new RaysPass(camera);
   const skies = new Map<Sky, { around: Texture; art: Texture }>();
   const moods = set.moods.map(({ room = set as Room, ...mood }) => ({ ...mood, room, follow: road(mood.shots) }));
   const rooms = new Map<Room, Furnished>();
@@ -114,7 +113,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   let mood: typeof moods[number] | undefined;
   let place: Furnished;
   let size = '';
-  let shade: N8AOPostPass | undefined;
+  let shade: ReturnType<typeof layer>;
   const pointer: [number, number] = [0, 0];
   let aimed = [0, 0];
   const point = (event: PointerEvent) => {
@@ -132,10 +131,21 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     camera.aspect = wide / high;
   }
 
+  const root = document.documentElement;
+  /** いまの場所を、CSS に渡す（html の data-room）。はじめの 1 回で、ふつうに流れる版面から、場面に貼る版面に替わり、章の長さが変わることがあるので、読んでいた章の頭へ置き直す */
+  function enter(from: number) {
+    const here = root.dataset.room === undefined && document.getElementById(SEAMS[Math.floor(reached() ?? 0) - 1]);
+    const long = here && here.offsetHeight;
+    root.dataset.room = String(from);
+    if (!here || here.offsetHeight === long) return;
+    cancelActiveSmoothScroll();
+    scrollTo({ top: here.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(here).scrollMarginTop), behavior: 'instant' });
+  }
+
   /** 天気と光を、丸ごと入れ替える */
   function change(next: typeof moods[number]) {
     mood = next;
-    document.documentElement.dataset.room = String(next.from);
+    enter(next.from);
     if (place !== rooms.get(next.room)) {
       place = rooms.get(next.room)!;
       composer.setMainScene(place.scene);
@@ -202,26 +212,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     camera.updateMatrixWorld();
   }
 
-  const onto = ([x, y, z]: Vector3Tuple) => { spot.set(x, y, z).project(camera); return [(spot.x + 1) / 2 * canvas.clientWidth, (1 - spot.y) / 2 * canvas.clientHeight]; };
-  /** 世界の中の場所を、画面の印に渡す（広い画面の CSS だけが、translate に使う） */
-  function pin(pins: Record<string, Vector3Tuple>) {
-    for (const one of document.querySelectorAll<HTMLElement>('[data-pin]')) {
-      const at = pins[one.dataset.pin!];
-      if (at) one.style.setProperty('--pin', onto(at).map(v => `${v.toFixed(1)}px`).join(' '));
-    }
-  }
-  /** 世界の中の板に、画面の要素をぴったり重ねる変形を渡す（広い画面の CSS だけが、transform に使う） */
-  function lay(sheets: Record<string, Sheet>) {
-    for (const one of document.querySelectorAll<HTMLElement>('[data-sheet]')) {
-      const sheet = sheets[one.dataset.sheet!];
-      if (!sheet || !one.offsetWidth) continue;
-      const at = corners(sheet);
-      // 目の前まで来た板と、うしろへ回った板は、薄れて消える（角が目のうしろへ回ると、形を計算できないため）
-      const near = Math.min(...at.map(([x, y, z]) => -spot.set(x, y, z).applyMatrix4(camera.matrixWorldInverse).z));
-      one.style.setProperty('--near', MathUtils.smoothstep(near, NEAR[0], NEAR[1]).toFixed(3));
-      if (near > NEAR[0]) one.style.setProperty('--sheet', plank(one.offsetWidth, one.offsetHeight, at.map(onto)));
-    }
-  }
+  const { pin, lay } = fasten(canvas, camera);
 
   const dressed = new Set<Room>();
   /** 壁の穴の向こうに、次の部屋を描く */
@@ -277,11 +268,13 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
       // まだ組み立てている場所には、入れない。できるまで、幕を閉じて待つ
       const waits = !rooms.has(next.room);
       if (waits) furnishNext(next.room).catch(error => { stop(); onFail(error); }); else if (next !== mood) change(next);
+      // 幕の裏で待っている間も、文字のうしろに仮の地が要る（SceneBackdrop）
+      if (shown && waits === (root.dataset.scene === 'on')) { if (waits) delete root.dataset.scene; else root.dataset.scene = 'on'; }
       shut = Math.max(waits ? 1 : 0, shut - delta / 500);
       const now: Moment = { clock, chapter, aspect: camera.aspect, pixel: 0, pulse: 0, aside, pointer };
       // 画面に留めた版面を、章の進み具合（4 分の 1 きざみ）で出し入れするための札
       const leg = String(Math.floor(chapter * 4) / 4);
-      if (document.documentElement.dataset.leg !== leg) document.documentElement.dataset.leg = leg;
+      if (root.dataset.leg !== leg) root.dataset.leg = leg;
       look(now, delta / 1000);
       for (const act of place.acts) act(now, delta / 1000);
       extra?.act(now);
@@ -294,7 +287,12 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
       grade.veil = Math.max(shut, veil.power);
       if (typeof set.cut === 'object') grade.mist = set.cut[veil.at] ?? '#000';
       composer.render(delta / 1000);
-      if (!shown) { shown = true; onReady(); }
+      if (!shown) {
+        shown = true;
+        onReady();
+        // 仮の置き場所から、板の上へ移った分を、同じコマのうちに計算し直す
+        if (sheets && !away) lay(sheets);
+      }
       slow = delta > HEAVY_MS && delta < 99 ? slow + 1 : Math.max(0, slow - 0.6);
       if (slow > 26 && quality > LOWEST) { quality *= SLOWER; slow = -30; }
     } catch (error) {
@@ -320,8 +318,8 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     canvas.removeEventListener('webglcontextlost', lost);
     document.removeEventListener('visibilitychange', wake);
     removeEventListener('pointermove', point);
-    delete document.documentElement.dataset.room;
-    delete document.documentElement.dataset.leg;
+    delete root.dataset.room;
+    delete root.dataset.leg;
     maker.dispose();
     past?.dispose();
     composer.dispose();
@@ -330,6 +328,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   }
 
   const maker = new PMREMGenerator(renderer);
+  const lit = practiceSky(renderer, maker);
   /** 場所を 1 つ組み立てる。空・モデル・質感まで済ませてから、入れるようにする */
   const under = new Map<Room, Promise<void>>();
   function furnishNext(room: Room) {
@@ -337,7 +336,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
       under.set(room, (async () => {
         const uses = moods.filter(one => one.room === room);
         const skyward = Promise.all([...new Set(uses.map(one => one.sky))].filter(sky => !skies.has(sky)).map(async sky => {
-          const [around, art] = await Promise.all([surroundings(sky.light), skyArt(sky.seen)]);
+          const [around, art] = await Promise.all([surroundings(sky.light), skyArt(sky.seen), lit]);
           around.mapping = EquirectangularReflectionMapping;
           skies.set(sky, { around: maker.fromEquirectangular(around).texture, art });
           around.dispose();
@@ -353,22 +352,17 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   }
 
   async function prepare() {
-    chapter = Math.max(0, still() ?? reached() ?? 0);
-    const first = moods.filter(one => chapter >= one.from).pop() ?? moods[0];
-    await furnishNext(first.room);
-    if (stopped) return;
-    const { scene } = rooms.get(first.room)!;
-    composer.addPass(new RenderPass(scene, camera));
-    if (set.shade && !light) {
-      shade = new N8AOPostPass(scene, camera, 4, 4);
-      Object.assign(shade.configuration, { aoRadius: set.shade.radius, intensity: set.shade.power, distanceFalloff: 1, halfRes: true, aoSamples: 8, denoiseSamples: 4, denoiseRadius: 8, transparencyAware: false });
-      shade.autoDetectTransparency = false;
-      composer.addPass(shade);
-    }
-    if (extra) composer.addPass(extra.pass);
-    if (rays && set.moods.some(one => one.rays)) composer.addPass(rays);
-    composer.addPass(new EffectPass(camera, new BloomEffect({ mipmapBlur: true, intensity: set.bloom?.power ?? 0.5, luminanceThreshold: set.bloom?.edge ?? 1, luminanceSmoothing: 0.4, radius: 0.72 }), grade));
+    let first = moods[0];
+    const here = () => {
+      chapter = Math.max(0, still() ?? reached() ?? 0);
+      return first = moods.filter(one => chapter >= one.from).pop() ?? moods[0];
+    };
+    shade = layer(composer, camera, set, grade, rays, extra?.pass, light);
     fit();
+    const polished = practice(renderer, () => { composer.render(0); rays?.rehearse(renderer); });
+    // 組み立てている間に、ほかの章へ進んでいたら、そこの場所もできてから見せる
+    do await Promise.all([furnishNext(here().room), polished]); while (!stopped && !rooms.has(here().room));
+    if (stopped) return;
     change(first);
     ready = true;
     wake();

@@ -28,6 +28,26 @@ export interface SceneSpec {
   uniforms: (put: Uniforms, gl: WebGL2RenderingContext, now: Moment) => void;
   /** 合図を出してから、次を出せるまで（秒）。書かなければ、いつでも出せる */
   rest?: number;
+  /** 描く画素数の上限。軽い景色だけ、ふつうより細かく描く */
+  pixels?: number;
+  /** いまの場所の決め方。書かなければ、画面の縦の位置から決める（whereAmI）。ここから受け取った場所は、渡す側がなめらかにしてあるので、そのまま使う */
+  place?: () => number | null;
+  /** 景色を描く前に、材料の絵を、その場で描く（彫った面の向きなど）。組み立ては 1 回だけ */
+  bake?: (gl: WebGL2RenderingContext) => Baker;
+  /** 景色の上に、絵を何枚も重ねて描く。組み立ては 1 回だけ */
+  paint?: (gl: WebGL2RenderingContext) => Painter;
+}
+
+/** 景色の材料の描き手。size は、景色の画素数。返した絵は、load で読んだ絵と一緒に、景色へ渡る */
+export interface Baker {
+  ready: () => boolean;
+  draw: (textures: Record<string, WebGLTexture>, now: Moment, size: readonly number[]) => Record<string, WebGLTexture>;
+}
+
+/** 景色の上に重ねる絵の描き手 */
+export interface Painter {
+  ready: () => boolean;
+  draw: (textures: Record<string, WebGLTexture>, now: Moment) => void;
 }
 
 /** from から to までを、なめらかに 0 から 1 へ */
@@ -85,6 +105,8 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
   const gl = context;
   const scene = link(gl, SCREEN_VERTEX, spec.scene);
   const finish = link(gl, SCREEN_VERTEX, spec.finish);
+  const painter = spec.paint?.(gl);
+  const baker = spec.bake?.(gl);
   gl.bindVertexArray(gl.createVertexArray());
 
   const view = gl.createTexture();
@@ -117,7 +139,7 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     const width = Math.max(2, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(2, Math.round(canvas.clientHeight * ratio));
     if (canvas.width !== width || canvas.height !== height) [canvas.width, canvas.height] = [width, height];
-    const scale = Math.min(1, Math.sqrt(PIXELS / (width * height))) * quality;
+    const scale = Math.min(1, Math.sqrt((spec.pixels ?? PIXELS) / (width * height))) * quality;
     const next = [Math.max(2, Math.round(width * scale)), Math.max(2, Math.round(height * scale))];
     if (next[0] === size[0] && next[1] === size[1]) return;
     size = next;
@@ -150,16 +172,18 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
       gl.uniform1f(put('chapter'), now.chapter);
       spec.uniforms(put, gl, now);
     };
+    const hung = baker ? { ...textures!, ...baker.draw(textures!, now, size) } : textures!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.viewport(0, 0, size[0], size[1]);
     const put = scene.use();
-    Object.entries(textures!).forEach(([name, texture], i) => {
+    Object.entries(hung).forEach(([name, texture], i) => {
       gl.activeTexture(gl.TEXTURE1 + i);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(put(name), i + 1);
     });
     common(put);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    painter?.draw(textures!, now);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, view);
@@ -177,7 +201,7 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     if (stopped || document.hidden) return;
     raf = requestAnimationFrame(loop);
     try {
-      if (!textures || !scene.ready() || !finish.ready()) return;
+      if (!textures || !scene.ready() || !finish.ready() || painter?.ready() === false || baker?.ready() === false) return;
       const turned = scrollY !== scrolled;
       if (turned) {
         scrolled = scrollY;
@@ -186,6 +210,8 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
       } else {
         goal = still() ?? goal;
       }
+      const led = spec.place && still() === null ? spec.place() : null;
+      if (led !== null) goal = led;
       const moving = Math.abs(goal - chapter) > 0.0005;
       if (restsUntil === Infinity) { restsUntil = 0; pulse(); }
       // 文章のうしろの霧は画面と一緒に動くので、少しでもスクロールしたら描く。動きを減らす設定でも、景色はいまの章に合わせる
@@ -194,7 +220,8 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
       last = drawnAt = time;
       if (!calm) clock += delta / 1000;
       const ease = 1 - Math.exp(-delta / 190);
-      chapter += (goal - chapter) * ease;
+      // 専用ページから戻ってきたところだけは、なめらかに場所をつなぐ
+      chapter = led !== null && aside < 0.02 ? led : chapter + (goal - chapter) * ease;
       const chase = calm ? 1 : 1 - Math.exp(-delta / 90);
       pointer.forEach((at, i) => { pointer[i] = at + (aimed[i] - at) * chase; });
       const away = still() === null ? 0 : 1;

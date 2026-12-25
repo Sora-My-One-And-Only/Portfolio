@@ -6,15 +6,25 @@ import type { ProfileTopic } from '../content/profile';
 export const SECTIONS = ['about', 'works', 'analysis', 'contact'] as const;
 export type Section = typeof SECTIONS[number];
 export type ScrollTarget = Section | 'top';
-export type WorksOrigin = 'main' | 'works-list';
 export type Page =
   | { kind: 'main' }
   | { kind: 'works-list' }
-  | { kind: 'spec-detail'; project: ProjectSpec; play: boolean; from: WorksOrigin }
-  | { kind: 'idea-book'; from: WorksOrigin }
+  | { kind: 'spec-detail'; project: ProjectSpec; play: boolean }
+  | { kind: 'idea-book' }
   | { kind: 'profile-detail'; topic: ProfileTopic }
   | { kind: 'interest-detail'; id: InterestIconId }
+  /** id がなければ、記事の一覧 */
   | { kind: 'analysis-detail'; id?: string };
+
+/** 専用ページが、トップページのどの章のものか */
+const CHAPTERS: Record<Exclude<Page['kind'], 'main'>, Section> = {
+  'works-list': 'works', 'spec-detail': 'works', 'idea-book': 'works',
+  'profile-detail': 'about', 'interest-detail': 'about', 'analysis-detail': 'analysis',
+};
+export const chapterOf = (page: Page): ScrollTarget => page.kind === 'main' ? 'top' : CHAPTERS[page.kind];
+
+/** 同じ種類のページの中での移動（次の記事・別の作品・ほかのタブ）か。記事の一覧と、記事 1 本は、別のページに数える */
+export const samePlace = (a: Page, b: Page) => a.kind === b.kind && !(a.kind === 'analysis-detail' && b.kind === 'analysis-detail' && !a.id !== !b.id);
 
 const paramsOf = (url: URL) =>
   url.protocol === 'file:' && url.hash ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
@@ -32,7 +42,7 @@ export function parseAddress(url: URL, projects: ProjectSpec[], articles: { id: 
   const params = paramsOf(url);
   const locale = localeOf(url);
   const project = projects.find(p => p.id === params.get('work'));
-  if (project) return { locale, page: { kind: 'spec-detail', project, play: false, from: 'main' } };
+  if (project) return { locale, page: { kind: 'spec-detail', project, play: false } };
   const article = articles.find(a => a.id === params.get('analysis'));
   return { locale, page: article ? { kind: 'analysis-detail', id: article.id } : { kind: 'main' } };
 }

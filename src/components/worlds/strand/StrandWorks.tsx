@@ -27,7 +27,7 @@ export const StrandWorks: FC<{
       <StrandHead num="02" title={c.worksTitle} lead={c.worksLead} />
       {PROJECTS_DATA.slice(0, FEATURED).map(project => (
         <article key={project.id} className="st-order">
-          <StrandPlate image={project.image} onOpen={() => onOpen(project)} />
+          <StrandPlate image={project.image} focus={project.focus} onOpen={() => onOpen(project)} />
           <motion.div
             className="st-order-text st-fog"
             initial={{ opacity: 0, y: 40 }}

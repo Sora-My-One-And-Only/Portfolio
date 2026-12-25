@@ -8,12 +8,12 @@ import { ramp, type SceneSpec } from './runner';
  */
 const SCENE = `${SCENE_HEAD}
 uniform vec3 skyA, frontA, backA, skyB, frontB, backB;
-/** 境目の位置と傾き・流れた距離・左右がどれだけ 1 つになったか */
-uniform float cut, lean, pan, join;
+/** 境目の位置と傾き・流れた距離（分かれている間・そろったあと）・左右がどれだけ 1 つになったか・1 コマの間に流れた距離 */
+uniform float cut, lean, pan, panOne, join, rush;
 const vec3 CREAM = vec3(0.99, 0.94, 0.83), WOOD = vec3(0.80, 0.58, 0.36), RED = vec3(0.85, 0.20, 0.17);
 
-/** 細かい模様は、遠くや小さな画面では、つぶれてちらつく前に薄くする */
-float fine(float turns) { return 1.0 - smoothstep(0.16, 0.42, turns * pixel); }
+/** 細かい模様は、遠くや小さな画面では、つぶれてちらつく前に薄くする。速く流れている間も、1 コマで模様 1 つ分ほど動くと、ちらついて見えるので薄くする */
+float fine(float turns) { return (1.0 - smoothstep(0.16, 0.42, turns * pixel)) * (1.0 - smoothstep(0.14, 0.38, turns * rush)); }
 float knit(vec2 q) {
   q *= vec2(13.0, 15.0);
   float x = fract(q.x) - 0.5, y = fract(q.y + abs(x) * 1.2) * 2.0 - 1.0, leg = (abs(x) - 0.25) * 4.0;
@@ -89,6 +89,9 @@ vec4 prop(vec2 q, float k, float seed, vec3 a, vec3 b) {
   return c;
 }
 
+/** 縁を走る、手縫いの糸の切れ目 */
+float dash(float x) { return smoothstep(0.24, 0.18, abs(fract(x * 15.0) - 0.5)) * mix(0.5, 1.0, fine(15.0)); }
+
 float crest(float x, float i, float seed) { return -0.94 + 0.235 * i + (0.075 + 0.012 * i) * (sin(x * (1.5 - 0.16 * i) + seed + i * 2.1) * 0.62 + sin(x * 2.9 + seed * 3.0 + i * 1.7) * 0.30); }
 
 float heart(vec2 q) {
@@ -116,7 +119,11 @@ void main() {
   float side = off < 0.0 ? -1.0 : 1.0, apart = 1.0 - join;
   vec3 sky = off < 0.0 ? skyA : skyB, front = off < 0.0 ? frontA : frontB, back = off < 0.0 ? backA : backB;
   vec3 other = off < 0.0 ? frontB : frontA;
-  float seed = side * 1.7 * apart, drift = pan * mix(1.0, side, apart);
+  // 左右がそろう間は、逆向きの流れを巻きもどさない（布が何画面分も走って、ちらつく）。丘の形と織り方は、そろったあとのものへ、その場でゆっくり変わる。
+  // 立つものと雲は、半分までで、いまのものが引っこみ、残りの半分で、そろったものが出てくる
+  bool one = join > 0.5;
+  float grown = join > 0.0 ? smoothstep(0.0, 1.0, abs(join * 2.0 - 1.0)) : 1.0;
+  float own = one ? 0.0 : side, way = one ? 1.0 : side, gone = one ? panOne : pan * side;
 
   // 空：大きくたわんだ、薄い布
   float fold = 0.5 + 0.5 * sin(p.x * 5.0 + 0.8 * sin(p.y * 1.7 + side * apart) + side * apart * 2.0);
@@ -133,8 +140,8 @@ void main() {
   // 綿の雲。上から糸でつってあり、ゆっくりゆれる
   for (int n = 0; n < 3; n++) {
     float i = float(n), span = aspect * 2.0 + 1.2;
-    float x = mod(i * span / 3.0 + 0.5 * i * i + clock * 0.012 * mix(1.0, side, apart) + drift * 0.16 + side * apart * 0.4, span) - span * 0.5;
-    vec2 q = p - vec2(x + 0.014 * sin(clock * 0.45 + i * 2.0), 0.70 - 0.40 * i + 0.17 * i * i + 0.010 * sin(clock * 0.7 + i));
+    float x = mod(i * span / 3.0 + 0.5 * i * i + clock * 0.012 * way + gone * 0.16 + own * 0.4, span) - span * 0.5;
+    vec2 q = p - vec2(x + 0.014 * sin(clock * 0.45 + i * 2.0), 0.70 - 0.40 * i + 0.17 * i * i + 0.010 * sin(clock * 0.7 + i) + 1.2 * (1.0 - grown));
     float size = 0.13 - 0.02 * i;
     float d = min(length(q) - size, min(length(q - vec2(size * 1.05, -size * 0.28)) - size * 0.72, length(q + vec2(size * 1.10, size * 0.32)) - size * 0.66));
     c = mix(c, CREAM, smoothstep(2.0 * pixel, 0.0, abs(q.x) - 0.0018) * step(0.0, q.y) * 0.8);
@@ -146,27 +153,31 @@ void main() {
   // 丘：手前から奥へたどり、はじめに当たったものを塗る
   float shadow = 0.0;
   for (int n = 0; n < 5; n++) {
-    float i = float(n), x = p.x + drift * (0.62 - 0.11 * i) + i * 3.1;
-    float d = crest(x, i, seed) - p.y;
+    float i = float(n), slide = 0.62 - 0.11 * i, x = p.x + pan * side * slide + i * 3.1, y = p.x + panOne * slide + i * 3.1;
+    float top = crest(x, i, side * 1.7);
+    if (join > 0.0) top = mix(top, crest(y, i, 0.0), join);
+    float d = top - p.y;
     vec3 base = mix(front, back, i / 4.0), accent = mix(other, CREAM, 0.25);
-    float kind = mod(i * 2.0 + (side > 0.0 ? 1.0 : 0.0) * apart + 1.0, 5.0);
+    float kind = mod(i * 2.0 + 1.0, 5.0), mine = side > 0.0 ? mod(i * 2.0 + 2.0, 5.0) : kind;
     if (d > 0.0) {
-      vec2 q = vec2(x, p.y - 0.5 * crest(x, i, seed)) * (1.0 + 0.16 * i);
-      vec3 woven = cloth(q, base, kind);
+      vec3 woven = cloth(vec2(x, p.y - 0.5 * top) * (1.0 + 0.16 * i), base, mine);
+      if (join > 0.0) woven = mix(woven, cloth(vec2(y, p.y - 0.5 * top) * (1.0 + 0.16 * i), base, kind), join);
       woven *= 0.82 + 0.26 * smoothstep(0.34, 0.0, d);
       woven *= 1.0 + 0.16 * smoothstep(0.012, 0.002, d);
       // 縁から少し内側を、手縫いの糸が走る
-      float sewn = smoothstep(0.0052, 0.0052 - 1.6 * pixel, abs(d - 0.030)) * smoothstep(0.24, 0.18, abs(fract(x * 15.0) - 0.5));
+      float sewn = smoothstep(0.0052, 0.0052 - 1.6 * pixel, abs(d - 0.030)) * mix(dash(x), dash(y), join);
       woven = mix(woven, i == 1.0 || i == 3.0 ? CREAM : accent, sewn);
       c = mix(c, woven, smoothstep(0.0, 2.0 * pixel, d));
       break;
     }
     shadow = max(shadow, 0.42 * exp(d * 17.0));
     if (i > 0.0 && i < 4.0) {
-      float step_ = 0.92 + 0.12 * i, id = floor(x / step_), k = hash(vec2(id, i * 7.0 + side * apart));
-      float at = (id + 0.32 + 0.36 * hash(vec2(id, i + 3.0))) * step_, tall = (0.30 - 0.040 * i) * (0.72 + 0.5 * k);
-      if (k > 0.30) {
-        vec2 q = vec2(x - at, p.y - crest(at, i, seed) + 0.03) / tall;
+      float along = one ? y : x, step_ = 0.92 + 0.12 * i, id = floor(along / step_), k = hash(vec2(id, i * 7.0 + own));
+      float at = (id + 0.32 + 0.36 * hash(vec2(id, i + 3.0))) * step_, tall = (0.30 - 0.040 * i) * (0.72 + 0.5 * k) * grown;
+      if (k > 0.30 && grown > 0.02) {
+        float foot = crest(x + at - along, i, side * 1.7);
+        if (join > 0.0) foot = mix(foot, crest(y + at - along, i, 0.0), join);
+        vec2 q = vec2(along - at, p.y - foot + 0.03) / tall;
         if (abs(q.x) < 0.5 && q.y < 1.3) {
           vec4 thing = prop(turn(0.05 * sin(clock * 0.8 + id)) * q, fract(k * 7.3), fract(k * 13.7), mix(front, other, 0.5), accent);
           if (thing.a > 0.5) { c = mix(thing.rgb, back, 0.08 * i); break; }
@@ -214,6 +225,9 @@ const CHAPTERS: Halves[] = [
   { skyA: [0.99, 0.80, 0.60], frontA: [0.86, 0.44, 0.36], backA: [0.97, 0.68, 0.46], skyB: [0.99, 0.80, 0.60], frontB: [0.86, 0.44, 0.36], backB: [0.97, 0.68, 0.46], cut: 0, lean: 0 },
 ];
 
+/** 1 コマの間に、いちばん手前の布が流れた距離。コマの間隔のむらで模様がちらつかないよう、急に大きくなり、ゆっくり戻る */
+const flow = { clock: 0, pan: 0, rush: 0 };
+
 export const PAIR_PATCHWORK: SceneSpec = {
   scene: SCENE,
   finish: finishOf({ corner: 0.16, needs: 'uniform float veil;', more: 'c = mix(c, vec3(0.99, 0.95, 0.86), veil);' }),
@@ -225,7 +239,17 @@ export const PAIR_PATCHWORK: SceneSpec = {
     const from = CHAPTERS[i], to = CHAPTERS[i + 1];
     for (const key of ['skyA', 'frontA', 'backA', 'skyB', 'frontB', 'backB'] as const) gl.uniform3fv(put(key), from[key].map((v, k) => v + (to[key][k] - v) * t));
     for (const key of ['cut', 'lean'] as const) gl.uniform1f(put(key), from[key] + (to[key] - from[key]) * t);
-    gl.uniform1f(put('pan'), Math.max(0, chapter - 0.2) * 1.5 * (1 - 0.5 * ramp(chapter, 4.5, 5)) + 0.05 * Math.sin(clock * 0.12));
+    const sway = 0.05 * Math.sin(clock * 0.12);
+    const pan = Math.max(0, chapter - 0.2) * 1.5 + sway;
+    // 同じコマで 2 度呼ばれるので、時計が進んだときだけ測る（動きを減らす設定では時計が止まり、いつも 0 になる）
+    if (clock !== flow.clock) {
+      flow.rush = Math.max(flow.clock ? Math.abs(pan - flow.pan) * 0.62 : 0, flow.rush * 0.86);
+      flow.clock = clock;
+      flow.pan = pan;
+    }
+    gl.uniform1f(put('rush'), flow.rush);
+    gl.uniform1f(put('pan'), pan);
+    gl.uniform1f(put('panOne'), (chapter - 2.6) * 1.5 + sway);
     gl.uniform1f(put('join'), ramp(chapter, 4.5, 4.97));
     gl.uniform1f(put('veil'), 0.55 * aside);
   },

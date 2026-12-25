@@ -5,6 +5,7 @@ export const DESTINY_BREAKER: ProjectSpec = {
   code: 'DESTINY BREAKER',
   span: 'normal',
   image: new URL('../../assets/illustrations/destiny-breaker.jpg', import.meta.url).href,
+  focus: '94% 40%',
   roleTag: {
     ja: 'ゲーム企画書・個人企画',
     zh: '游戏企划书 · 个人企划',

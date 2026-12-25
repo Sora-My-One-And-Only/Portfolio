@@ -1,0 +1,105 @@
+/* GRANBLUE FANTASY: Relink の世界：章の見た目と、狭い画面で縦に流れるときの割り付け。横へ渡る広い画面は world-sky-voyage.css */
+
+.sk-sheet { position: relative; min-height: 100svh; padding: 84px 20px 60px; }
+.sk-title { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 9vw, 52px); line-height: 1.2; color: #0f2c57; }
+.sk-title .sk-star { flex: none; width: 0.52em; height: 0.52em; animation: sk-turn 9s linear infinite; }
+@keyframes sk-turn { to { rotate: 360deg; } }
+.sk-lead { margin-top: 10px; max-width: 34em; font-size: 16px; line-height: 1.85; color: #163358; }
+
+/* ---- 表紙 ---- */
+.sk-cover { height: 100svh; min-height: 560px; }
+/* 縦に長い画面では、下半分に船がいる。題名が船に重ならないように、標志の高さを、画面の高さで抑える */
+.sk-cover-mark { width: min(88vw, 39svh); margin-inline: auto; }
+.sk-cover p { display: flex; justify-content: center; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: min(23px, 2.75svh); color: #0f2c57; }
+.sk-cover p .sk-star { width: 15px; height: 15px; }
+/* 横向きの小さな画面では、船が右にいるので、標志は左に寄せる */
+@media (max-width: 1099px) and (min-aspect-ratio: 1/1) {
+  .sk-cover-mark { width: min(41vw, 60svh); margin: 0 0 0 5vw; }
+  .sk-cover p { width: min(41vw, 60svh); margin-left: 5vw; }
+  .sk-ending .world-actions { margin-top: 22svh; }
+}
+
+/* ---- 羊皮紙：四すみの飾りを伸ばさずに、縦にも横にも広がる ---- */
+/* 下に紙の色を敷くのは、置いた場所が画素の途中になると、9 つに分けた絵のつなぎ目から、空が細く透けるため */
+:is(.sk-quest, .sk-map, .sk-letter-paper) { --rim: 46px; border: var(--rim) solid transparent; border-image: url('../assets/textures/sky/paper.webp') 150 fill stretch; background: linear-gradient(#f4e9cf, #f4e9cf) 50% / calc(100% - var(--rim) * 0.34) calc(100% - var(--rim) * 0.34) no-repeat border-box; color: var(--sk-sepia); }
+
+/* ---- 01 プロフィール：帆桁に掲げた 4 枚の旗 ---- */
+.sk-about-words { padding: 22px 18px; background: rgb(255 255 255 / 0.84); }
+.sk-about dl { display: grid; gap: 12px 28px; margin-top: 22px; }
+.sk-about dl > div { padding-bottom: 8px; border-bottom: 1px solid #7fa8d2; }
+.sk-about dt { font-size: 14px; color: var(--c-accent-2); }
+.sk-about dd { font-size: 18px; font-weight: 700; line-height: 1.4; }
+.sk-about small { display: block; font-size: 14px; font-weight: 500; color: var(--c-ink-2); }
+.sk-glimpse { display: none; }
+.sk-flags { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; margin-top: 34px; }
+.sk-flags-yard { display: none; }
+.sk-flags button { position: relative; display: block; cursor: pointer; transform-origin: 50% 5%; animation: sk-swing 5.2s ease-in-out infinite alternate; }
+.sk-flags button:nth-of-type(2) { animation-duration: 6.1s; animation-delay: -2s; }
+.sk-flags button:nth-of-type(3) { animation-duration: 4.7s; animation-delay: -4s; }
+.sk-flags button:nth-of-type(4) { animation-duration: 5.7s; animation-delay: -1s; }
+@keyframes sk-swing { from { transform: rotate(-0.9deg) skewX(0.8deg); } to { transform: rotate(0.9deg) skewX(-0.8deg); } }
+.sk-flags button > img { width: 100%; filter: drop-shadow(0 14px 12px rgb(20 60 120 / 0.28)); }
+.sk-flags button > span { position: absolute; inset: 14% 13% 18%; display: grid; justify-items: center; align-content: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.35; text-align: center; color: #fff; text-shadow: 0 1px 3px rgb(10 20 50 / 0.55); }
+.sk-flags span img { width: 58%; filter: drop-shadow(0 4px 5px rgb(10 20 50 / 0.35)); transition: scale 600ms cubic-bezier(0.34, 1.7, 0.5, 1), rotate 600ms cubic-bezier(0.34, 1.7, 0.5, 1); }
+
+/* ---- 02 作品：帆に掲げた絵と、依頼書 ---- */
+.sk-sail { position: relative; display: block; width: calc(100% + 16px); margin: 18px -8px 0; aspect-ratio: 1453 / 1101; cursor: pointer; transform-origin: 50% 18%; animation: sk-unfurl 1100ms cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+@keyframes sk-unfurl { from { clip-path: inset(0 0 76% 0); transform: scaleY(0.94) rotate(-0.6deg); } 60% { transform: scaleY(1.02) rotate(0.4deg); } to { clip-path: inset(0 0 -2% 0); transform: none; } }
+.sk-sail > img { width: 100%; filter: drop-shadow(0 20px 18px rgb(40 50 90 / 0.30)); }
+.sk-sail > span { position: absolute; left: 7.6%; top: 23%; width: 84.8%; }
+.sk-sail > span img { display: block; width: 100%; transition: filter 500ms; }
+/* 帆のふくらみに合わせた、うすい陰 */
+.sk-sail > span::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(20 30 70 / 0.22), transparent 9%, rgb(255 255 255 / 0.10) 26%, transparent 44%, rgb(20 30 70 / 0.08) 62%, transparent 78%, rgb(20 30 70 / 0.24)), linear-gradient(180deg, rgb(20 30 70 / 0.16), transparent 14% 86%, rgb(20 30 70 / 0.18)); }
+.sk-quest { position: relative; margin: 8px -8px 0; }
+.sk-role { font-size: 15px; font-weight: 700; color: var(--sk-sepia-2); }
+.sk-quest h3 { margin: 4px 0 12px; font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.2; color: #2a1808; }
+.sk-quest h3 small { display: block; margin-top: 4px; font-size: 0.56em; color: var(--sk-sepia-2); }
+.sk-quest > p:not(.sk-role) { font-size: 16px; line-height: 1.8; }
+.sk-quest dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; margin: 16px 0 20px; padding: 12px 0; border-block: 1px solid #b58d4c; font-size: 15px; }
+.sk-quest dt { font-size: 14px; color: var(--sk-sepia-2); }
+.sk-quest dd { font-weight: 700; line-height: 1.4; }
+.sk-quest .world-more { margin-top: 16px; gap: 10px 24px; }
+.sk-quest .world-more button { min-height: 32px; font-size: 16px; font-weight: 700; color: #6b3f0c; border-bottom: 1px solid #b58d4c; }
+.sk-quest .world-more button:hover { color: #14569f; border-color: #14569f; }
+.sk-pennants { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 20px 0 4px; }
+.sk-pennants::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px; background: #b9935a; }
+.sk-pennants button { position: relative; display: grid; justify-items: center; gap: 4px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 0; color: #13305a; }
+.sk-pennants img { width: 44px; transform-origin: 50% 0; filter: saturate(0.75) brightness(1.06); transition: scale 500ms cubic-bezier(0.34, 1.7, 0.5, 1), filter 300ms; }
+.sk-pennants button:hover img { animation: sk-flutter 500ms ease-in-out infinite alternate; }
+@keyframes sk-flutter { from { transform: skewX(-7deg); } to { transform: skewX(7deg) scaleY(0.95); } }
+.sk-pennants button[aria-current] img { scale: 1.25; filter: hue-rotate(152deg) saturate(1.5) brightness(0.92); }
+
+/* ---- 03 分析：空図 ---- */
+.sk-map { --rim: 34px; margin-inline: -12px; }
+.sk-map .sk-title { font-size: clamp(26px, 8vw, 52px); color: #2a1808; }
+.sk-map .sk-lead { color: var(--sk-sepia); }
+.sk-map header .btn-3d-secondary { min-height: 44px; margin-top: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.sk-map figure { display: none; }
+.sk-map ol { margin-top: 18px; }
+.sk-map li + li { border-top: 1px dashed #b58d4c; }
+.sk-map li button { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 10px 0; text-align: left; cursor: pointer; }
+.sk-map li img { width: 100%; }
+.sk-map li small { display: block; font-size: 14px; line-height: 1.4; color: var(--sk-sepia-2); }
+.sk-map li strong { display: block; font-size: 16px; line-height: 1.45; color: #2a1808; }
+
+/* ---- 04 連絡先：手紙 ---- */
+.sk-contact { display: grid; align-content: center; }
+.sk-letter { position: relative; margin-inline: -8px; }
+.sk-letter-flap, .sk-letter-front { display: none; }
+.sk-letter-paper { position: relative; padding-bottom: 12px; }
+.sk-letter .sk-title { color: #2a1808; }
+.sk-letter .sk-lead { color: var(--sk-sepia); }
+.sk-mail { display: block; margin: 20px 0 22px; font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: 21px; color: #14569f; }
+.sk-mail:hover { color: #0a3a78; text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+.sk-letter-seal { position: absolute; right: 24px; bottom: -22px; width: 84px; filter: drop-shadow(0 8px 8px rgb(20 40 90 / 0.4)); }
+
+/* ---- お礼 ---- */
+.sk-ending { display: grid; justify-items: center; align-content: space-between; gap: 40px; padding-block: 110px 86px; text-align: center; }
+.sk-ending h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 8.4vw, 60px); line-height: 1.35; color: #fff; text-shadow: 0 0 26px rgb(24 30 90 / 0.75), 0 2px 3px rgb(24 30 90 / 0.5); }
+.sk-ending h2 span { display: inline-block; }
+.sk-ending .world-actions { justify-content: center; }
+/* 縦に流れるときは、下の航路の帯に隠れないよう、並びの中に置く */
+.sk-ending .world-colophon { --ink: #1c1033; --halo: #ffdccb; }
+html:not([data-sails]) .sk-ending .world-colophon { position: static; max-width: min(100%, 34em); }
+
+@media (prefers-reduced-motion: reduce) { .sk-title .sk-star, .sk-flags button, .sk-sail, .sk-pennants button:hover img { animation: none; } }

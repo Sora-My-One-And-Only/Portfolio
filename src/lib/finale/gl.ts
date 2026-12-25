@@ -18,6 +18,8 @@ uniform float flip;
 out vec2 uv; void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); uv = vec2(p.x, flip > 0.5 ? -p.y : p.y) * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 
 export function link(gl: WebGL2RenderingContext, vertex: string, fragment: string): Program {
+  // 終わる前に結果を尋ねると、組み立てが済むまで画面が固まる。頼む前に開いておくこと：あとから開くと、済んだかを尋ねるたびに、GPU の仕事が片づくまで待たされる
+  const quick = gl.getExtension('KHR_parallel_shader_compile');
   const id = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type)!;
@@ -26,14 +28,12 @@ export function link(gl: WebGL2RenderingContext, vertex: string, fragment: strin
     gl.attachShader(id, shader);
   }
   gl.linkProgram(id);
-  // 終わる前に結果を尋ねると、組み立てが済むまで画面が固まる。
-  const quick = gl.getExtension('KHR_parallel_shader_compile');
   const places = new Map<string, WebGLUniformLocation | null>();
   let done = false;
   return {
     id,
     ready() {
-      // 尋ねるたびに、GPU の返事を待って手が止まる。毎コマ尋ねる所があるので、一度できあがったら、もう尋ねない
+      // 毎コマ尋ねる所があるので、一度できあがったら、もう尋ねない
       if (done) return true;
       if (quick && !gl.getProgramParameter(id, quick.COMPLETION_STATUS_KHR)) return false;
       if (gl.getProgramParameter(id, gl.LINK_STATUS)) return done = true;

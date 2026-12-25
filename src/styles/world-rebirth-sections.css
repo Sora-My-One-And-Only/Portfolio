@@ -1,0 +1,152 @@
+/* ファイナルファンタジー VII の世界：トップページの章の版面 */
+
+.rb-window h2 { font-family: var(--font-display); font-weight: 300; font-size: clamp(32px, 3.3vw, 56px); line-height: 1.2; letter-spacing: 0.03em; }
+
+/* ---- 表紙 ---- */
+.rb-cover { position: relative; height: 100svh; min-height: 560px; }
+.rb-cover-mark { position: absolute; left: 47%; top: 46%; translate: -50% -50%; width: min(74vh, 94vw); filter: drop-shadow(0 6px 14px rgb(20 60 60 / 0.32)); }
+/* 土地の名前が出るときの、両端が消える帯 */
+.rb-cover p { position: absolute; left: 0; bottom: 7vh; padding: 14px clamp(60px, 12vw, 220px) 15px clamp(28px, 5vw, 96px); white-space: nowrap; font-size: clamp(19px, 1.9vw, 32px); font-weight: 300; letter-spacing: 0.08em; color: #fff; background: linear-gradient(90deg, #7fe9dc, transparent 80%) no-repeat 0 0 / 100% 1px, linear-gradient(90deg, #7fe9dc, transparent 80%) no-repeat 0 100% / 100% 1px, linear-gradient(90deg, rgb(5 24 34 / 0.94) 55%, transparent); animation: rb-open 900ms 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes rb-open { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* ---- 01 プロフィール：メニュー画面。左に行き先の列、右に自分の状態、下に選んでいる項目の中身 ---- */
+.rb-about { width: min(1360px, 100% - 80px); min-height: 100svh; margin-inline: auto; padding: 100px 0 46px; display: grid; grid-template: 'command status' auto 'help help' auto / minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 0 34px; align-content: center; }
+.rb-status { grid-area: status; padding: 38px 50px 36px; }
+.rb-status > p { margin-top: 12px; font-size: 17px; line-height: 1.9; color: var(--c-ink-2); }
+.rb-status dl { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; }
+.rb-status dl > div { padding: 12px 0 13px; border-bottom: 1px solid rgb(127 233 220 / 0.24); }
+.rb-status dt { font-size: 14px; color: var(--c-accent); }
+.rb-status dd { margin-top: 3px; font-size: 19px; font-weight: 600; }
+.rb-status dd small { display: block; font-size: 13px; font-weight: 400; color: var(--c-ink-2); }
+.rb-window.rb-command { grid-area: command; display: grid; align-content: center; gap: 4px; padding: 0; background: none; box-shadow: none; }
+.rb-command button { position: relative; min-height: 78px; padding: 0 26px 12px 30px; text-align: left; font-size: 24px; font-weight: 400; letter-spacing: 0.05em; color: #fff; cursor: pointer; background: var(--rb-lit) no-repeat 0 0 / 0 100%, linear-gradient(90deg, rgb(6 28 39 / 0.94), rgb(6 28 39 / 0.72)); transition: background-size 380ms cubic-bezier(0.16, 1, 0.3, 1), padding 380ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rb-command button::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #7fe9dc; opacity: 0.4; }
+.rb-command button[data-on] { padding-left: 46px; background-size: 100% 100%, auto; }
+.rb-command button[data-on]::before { opacity: 1; box-shadow: 0 0 14px #7fe9dc; }
+/* 行動の計器：2 つに分かれた溝が、選んでいる間に左から満ちる */
+.rb-command i { position: absolute; left: 30px; right: 26px; bottom: 13px; height: 4px; background: linear-gradient(90deg, #bff7ee, #45d9c6) no-repeat 0 0 / 0 100%, rgb(255 255 255 / 0.16); mask: linear-gradient(90deg, #000 calc(50% - 3px), transparent 0 calc(50% + 3px), #000 0); }
+.rb-command button[data-on] i { left: 46px; background-size: 100% 100%, auto; transition: background-size 1100ms linear; }
+.rb-help { grid-area: help; min-height: 210px; margin-top: 26px; padding: 26px 50px 28px; }
+.rb-help > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0 44px; align-items: center; animation: rb-help 340ms ease-out; }
+@keyframes rb-help { from { opacity: 0; } }
+.rb-help p:first-child { font-size: 18px; line-height: 1.75; }
+.rb-help > div > div { zoom: 1.18; }
+
+/* ---- 02 作品：穴にはめたマテリア ---- */
+.rb-works { width: min(1500px, 100% - 80px); min-height: 100svh; margin-inline: auto; padding: 90px 0 34px; display: grid; grid-template: 'head slots' auto 'view info' auto / minmax(0, 1.62fr) minmax(0, 1fr); gap: 0; align-content: center; }
+.rb-works > header.rb-window { grid-area: head; display: flex; align-items: baseline; gap: 26px; padding: 0 0 18px; color: #0b2a33; background: none; box-shadow: none; }
+.rb-works > header p { font-size: 16px; color: #0b2a33; }
+.rb-works > article { grid-area: info; margin-left: -1px; padding: 30px 38px 28px; display: flex; flex-direction: column; justify-content: center; }
+.rb-slots { grid-area: slots; display: flex; justify-content: space-between; align-items: center; margin-left: -1px; padding: 12px 38px; }
+.rb-slots button { position: relative; display: grid; justify-items: center; cursor: pointer; }
+.rb-slots span { position: absolute; z-index: 2; top: calc(100% + 16px); right: 50%; translate: 50% 0; padding: 5px 14px 6px; white-space: nowrap; font-size: 14px; color: #fff; background: #0a2733; box-shadow: inset 0 1px 0 #7fe9dc, 0 8px 20px rgb(4 20 28 / 0.5); opacity: 0; pointer-events: none; transition: opacity 200ms; }
+.rb-slots button:is(:hover, :focus-visible) span { opacity: 1; }
+.rb-slots i { position: relative; z-index: 1; display: block; width: 50px; height: 50px; padding: 6px; border-radius: 50%; background: #03090f; box-shadow: 0 0 0 1px #b9e6e6, 0 0 0 6px rgb(127 233 220 / 0.14), inset 0 4px 9px #000; }
+/* つながった穴 */
+.rb-slots button:nth-child(-n + 4)::before { content: ''; position: absolute; left: 100%; top: 50%; width: 60px; height: 8px; translate: 0 -50%; border-block: 1px solid #7fb7bd; }
+.rb-slots .rb-orb { filter: brightness(0.62) saturate(0.8); transition: filter 300ms, box-shadow 300ms, scale 500ms cubic-bezier(0.34, 1.6, 0.5, 1); }
+.rb-slots button:hover .rb-orb { filter: none; }
+.rb-slots button[aria-current] .rb-orb { filter: none; scale: 1.1; box-shadow: 0 0 26px 6px var(--orb), 0 0 6px #fff; }
+.rb-view { --orb: #1fbf77; grid-area: view; position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; cursor: pointer; background: #05141d; box-shadow: 0 20px 50px rgb(4 26 34 / 0.4); }
+.rb-view img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rb-view > img { filter: brightness(0.7); }
+.rb-view > span { position: absolute; inset: 0; animation: rb-cast 1000ms cubic-bezier(0.5, 0, 0.2, 1) both; }
+@keyframes rb-cast { from { clip-path: circle(0 at var(--from) 0); } to { clip-path: circle(150% at var(--from) 0); } }
+/* 広がる縁を追いかける、光の輪 */
+.rb-view > span::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at var(--from) 0, transparent 44%, rgb(120 255 220 / 0.9) 50%, transparent 58%) no-repeat; background-size: 100% 100%; animation: rb-glow 1000ms ease-out both; }
+@keyframes rb-glow { from { opacity: 1; } to { opacity: 0; } }
+.rb-role { font-size: 15px; color: var(--c-accent-2); }
+.rb-works h3 { margin: 4px 0 12px; font-weight: 300; font-size: clamp(27px, 2.5vw, 42px); line-height: 1.2; letter-spacing: 0.02em; }
+.rb-works h3 small { display: block; margin-top: 6px; font-size: 0.5em; font-weight: 400; color: var(--c-ink-2); }
+.rb-works article > p:not(.rb-role) { font-size: 16px; line-height: 1.85; }
+.rb-works article dl { display: grid; margin: 16px 0 22px; font-size: 15px; }
+.rb-works article dl > div { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-bottom: 1px solid rgb(127 233 220 / 0.22); }
+.rb-works article dt { flex: none; color: var(--c-accent); }
+.rb-works article dd { text-align: right; }
+.rb-works .world-more { margin-top: 16px; gap: 8px 24px; }
+.rb-works .world-more button { min-height: 30px; font-size: 15px; color: var(--c-accent-2); }
+.rb-works .world-more button:hover { color: #fff; }
+
+/* ---- 03 分析：カードの盤 ---- */
+.rb-analysis { min-height: 100svh; padding: 92px 0 60px; display: grid; justify-items: center; align-content: center; gap: 10px; overflow-x: clip; }
+.rb-analysis > header { z-index: 1; width: min(1240px, 100% - 80px); display: flex; align-items: center; gap: 8px 30px; padding: 14px 34px 16px; }
+.rb-analysis > header > * { flex: none; }
+.rb-analysis > header p { flex: 1; font-size: 16px; line-height: 1.6; }
+.rb-analysis > header .btn-3d-secondary { min-height: 46px; padding: 0 24px; font-size: 15px; cursor: pointer; }
+.rb-table { width: min(1360px, 100% - 60px); perspective: 1900px; perspective-origin: 50% 10%; }
+.rb-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 20px; border-radius: 16px; transform: rotateX(24deg); transform-style: preserve-3d; background: linear-gradient(90deg, #0b4b3a, #0d2a30 32% 68%, #571a1d); box-shadow: inset 0 0 0 3px #c9a85c, inset 0 0 0 7px #0d2a30, inset 0 0 0 9px #8f7437, 0 18px 0 #071a20, 0 60px 70px rgb(3 14 14 / 0.6); }
+.rb-board li { border-radius: 9px; background: repeating-conic-gradient(rgb(255 255 255 / 0.05) 0 25%, transparent 0 50%) 0 0 / 26px 26px, rgb(4 14 12 / 0.7); box-shadow: inset 0 0 0 2px rgb(201 168 92 / 0.5); transform-style: preserve-3d; }
+/* 絵は横長のまま札の上に収め、番号も題名も、絵に重ねない */
+.rb-board button { position: relative; display: grid; grid-template: auto minmax(96px, 1fr) / minmax(0, 1fr) auto; width: 100%; height: 100%; overflow: hidden; border-radius: 9px; cursor: pointer; background: #0b1026; box-shadow: 0 0 0 2px #d8bd78, 0 6px 12px rgb(0 0 0 / 0.55); transform: translateZ(6px); transition: transform 520ms cubic-bezier(0.2, 1.2, 0.3, 1), box-shadow 300ms; }
+.rb-board button:is(:hover, :focus-visible) { z-index: 2; transform: translateZ(110px) rotateX(-18deg); box-shadow: 0 0 0 3px #fff2c8, 0 0 34px rgb(70 240 180 / 0.65), 0 46px 40px rgb(0 0 0 / 0.55); }
+.rb-board img { grid-column: 1 / -1; width: 100%; aspect-ratio: 1920 / 620; object-fit: cover; border-bottom: 2px solid #b8985a; }
+.rb-board b { grid-area: 2 / 2; justify-self: end; margin: 10px 14px 0 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1; color: #ffe9ac; text-shadow: 0 2px 6px #000, 0 0 3px #000; }
+.rb-board i { grid-area: 2 / 2; place-self: end; margin: 0 12px 12px 0; font-style: normal; font-size: 14px; letter-spacing: 2px; color: #74f3bd; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
+.rb-board span { grid-area: 2 / 1; padding: 12px 6px 14px 16px; text-align: left; }
+.rb-board small { display: block; margin-bottom: 4px; font-size: 13px; color: #9df0cb; }
+.rb-board strong { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.45; color: #fff; }
+
+/* ---- 04 連絡先：画面の下に出る字幕と、右に並ぶ選択肢 ---- */
+.rb-contact { min-height: 100svh; padding: 110px max(40px, 7vw) 90px; display: grid; align-content: end; gap: 26px; background: linear-gradient(transparent, rgb(12 58 68 / var(--bare, 0)) 18%); }
+h2.rb-window { width: fit-content; padding: 0; background: none; box-shadow: none; font-family: var(--font-display); font-weight: 300; font-size: clamp(38px, 5vw, 86px); line-height: 1.15; letter-spacing: 0.03em; }
+.rb-window.rb-talk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 4px 60px; align-items: end; padding: 30px 0 34px; background: var(--rb-line) no-repeat 0 0 / 100% 1px, linear-gradient(180deg, rgb(4 18 27 / 0.72), transparent); box-shadow: none; }
+.rb-name { font-size: 18px; color: var(--c-accent-2); }
+.rb-line { grid-column: 1; font-size: clamp(20px, 2vw, 32px); line-height: 1.7; }
+/* まだ言っていない分も場所だけは取り、版面の大きさが変わらないようにする */
+.rb-unsaid { visibility: hidden; }
+.rb-talk > a { grid-column: 1; width: fit-content; margin-top: 12px; font-size: clamp(18px, 2.4vw, 38px); font-weight: 300; color: var(--c-accent); overflow-wrap: anywhere; }
+.rb-talk > a:hover { color: #fff; }
+.rb-talk .world-actions { grid-area: 1 / 2 / 4 / 3; display: grid; gap: 6px; }
+.world-rebirth .rb-talk .world-actions > * { min-height: 60px; padding: 0 26px; font-size: 19px; background: var(--rb-lit) no-repeat 0 0 / 0 100%, linear-gradient(90deg, rgb(8 40 54 / 0.95), rgb(8 40 54 / 0.6)); }
+.world-rebirth .rb-talk .world-actions > :is(:hover, :focus-visible), .world-rebirth .rb-talk .world-actions:not(:has(:hover, :focus-visible)) > :first-child { background-size: 100% 100%, auto; }
+
+/* ---- お礼：隕石と、昇る光 ---- */
+.rb-ending { position: relative; min-height: 100svh; display: grid; justify-items: center; align-content: end; gap: 34px; padding: 90px 5vw 108px; text-align: center; background: linear-gradient(rgb(12 58 68 / var(--bare, 0)), rgb(72 22 20 / var(--bare, 0)) 34%); }
+.rb-ending h2 { font-family: var(--font-display); font-weight: 300; font-size: clamp(30px, 6.6vw, 118px); line-height: 1.2; letter-spacing: 0.04em; color: transparent; background: linear-gradient(180deg, #fff 22%, #b9cfd0 52%, #f7fffb 62%, #8fe3c0 96%); background-clip: text; filter: drop-shadow(0 3px 0 #0b1f1c) drop-shadow(0 0 24px rgb(4 12 14 / 0.95)) drop-shadow(0 0 10px rgb(4 12 14 / 0.9)); }
+.rb-ending h2 span { display: inline-block; }
+.rb-ending .world-actions { justify-content: center; }
+.rb-ending .world-colophon { --ink: #fff; --halo: #1c0805; }
+
+/* 大きな画面では、枠も文字も、まるごと大きくする。高さは、拡大した分を割り戻して、1 画面のままにする */
+@media (min-width: 2000px) and (min-height: 1100px) {
+  .rb-about, .rb-works, .rb-analysis, .rb-contact { zoom: 1.34; min-height: calc(100svh / 1.34); }
+}
+
+@media (max-width: 1023px) {
+  .rb-cover-mark { left: 50%; top: 35%; }
+  .rb-cover p { bottom: 96px; padding: 12px 70px 13px 20px; }
+  .rb-about { width: calc(100% - 28px); padding: 84px 0 44px; grid-template: 'status' auto 'command' auto 'help' auto / minmax(0, 1fr); gap: 14px; }
+  .rb-status { padding: 28px 24px 24px; }
+  .rb-status dl { grid-template-columns: 1fr; }
+  .rb-window.rb-command { grid-template-columns: 1fr 1fr; }
+  .rb-command button, .rb-command button[data-on] { min-height: 66px; padding: 0 8px 12px 16px; font-size: 17px; letter-spacing: 0; }
+  .rb-command i, .rb-command button[data-on] i { left: 16px; right: 12px; bottom: 11px; }
+  .rb-help { min-height: 0; margin-top: 0; padding: 24px; }
+  .rb-help > div { display: block; }
+  .rb-help > div > div { margin-top: 14px; zoom: 1; }
+  .rb-works { width: calc(100% - 28px); padding: 84px 0 40px; grid-template: 'head' auto 'slots' auto 'view' auto 'info' auto / minmax(0, 1fr); }
+  .rb-works > header.rb-window { display: block; }
+  .rb-slots { margin: 0; padding: 14px 20px; }
+  .rb-slots i { width: 44px; height: 44px; padding: 5px; }
+  .rb-slots span { display: none; }
+  .rb-works > article { margin: 0; padding: 26px 22px; }
+  .rb-analysis { padding: 84px 0 50px; }
+  .rb-analysis > header { width: calc(100% - 28px); display: block; padding: 22px 24px; }
+  .rb-analysis > header .btn-3d-secondary { margin-top: 14px; }
+  .rb-analysis > header p { margin-top: 6px; }
+  .rb-table { width: calc(100% - 20px); perspective: none; margin-top: 8px; }
+  .rb-board { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 8px; padding: 14px 12px; transform: none; }
+  .rb-board button { transform: none; }
+  .rb-board button:is(:hover, :focus-visible) { transform: none; }
+  .rb-board strong { font-size: 15px; }
+  .rb-contact { padding: 90px 20px 60px; align-content: center; }
+  .rb-window.rb-talk { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-inline: 20px; }
+  .rb-talk .world-actions { grid-area: auto; margin-top: 18px; }
+  .rb-ending { padding-bottom: 74px; }
+  /* 小さな字では、金属の濃淡がかすれて見えるので、白を多くする */
+  .rb-ending h2 { font-size: clamp(26px, 7.8vw, 84px); font-weight: 400; background-image: linear-gradient(180deg, #fff 46%, #bff3de); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-cover p, .rb-help > div, .rb-view > span, .rb-view > span::after { animation: none; }
+  .rb-view > span::after { display: none; }
+}

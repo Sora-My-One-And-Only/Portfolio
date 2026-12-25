@@ -96,7 +96,7 @@ export default function App() {
         <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} onLeave={worlds.leave} />
         <AboutSection locale={locale} onOpenProfile={openProfilePage} />
         <WorksSection locale={locale} onOpenWorksList={openWorksListPage}
-          onOpenIdeaBook={() => openIdeaBookPage('main')}
+          onOpenIdeaBook={openIdeaBookPage}
           onOpenSpec={openSpecPage}
         />
         <GameAnalysisSection locale={locale} onOpen={openAnalysisPage} />

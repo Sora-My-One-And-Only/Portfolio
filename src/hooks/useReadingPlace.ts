@@ -10,6 +10,7 @@ const EYE = 0.4;
  */
 export function useReadingPlace(root: RefObject<HTMLElement | null>, body: RefObject<HTMLElement | null>, article: string) {
   const [place, setPlace] = useState(0);
+  const [reading, setReading] = useState(false);
 
   useEffect(() => {
     const measure = () => {
@@ -24,6 +25,8 @@ export function useReadingPlace(root: RefObject<HTMLElement | null>, body: RefOb
       const inside = ended ? 1 : Math.min(1, Math.max(0, (eye - stops[now]) / Math.max(1, stops[now + 1] - stops[now])));
       root.current.style.setProperty('--at', (now + inside).toFixed(4));
       setPlace(now);
+      // 本文が、画面の上から下までを占めている間
+      setReading(bounds.top < innerHeight * 0.24 && bounds.bottom > innerHeight * 0.86);
     };
     measure();
     window.addEventListener('scroll', measure, { passive: true });
@@ -42,5 +45,5 @@ export function useReadingPlace(root: RefObject<HTMLElement | null>, body: RefOb
     if (target) animateScrollTo(target.getBoundingClientRect().top + scrollY - innerHeight * 0.16);
   };
 
-  return { place, jump };
+  return { place, reading, jump };
 }

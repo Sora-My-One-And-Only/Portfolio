@@ -40,8 +40,21 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   portal: (locale) => `Archivo:wdth,wght@62..100,100..700&family=IBM+Plex+Mono:wght@400;500${locale === 'zh' ? '' : '&family=Zen+Kaku+Gothic+New:wght@400;500;700'}`,
   // 手作りの看板のような、丸みのある書体
   outer: (locale) => `Federo&family=Space+Mono&family=${locale === 'zh' ? 'ZCOOL+XiaoWei' : 'Kaisei+Tokumin&family=Zen+Maru+Gothic:wght@400;700'}`,
+  // ドットの書体。中国語のドットの書体はないので、見出しは PixelText が作る
+  well: () => 'Jersey+10&family=DotGothic16',
+  ring: (locale) => `Cormorant+Garamond:wght@400;500;600${locale === 'zh' ? '&family=Noto+Serif+SC:wght@400;500' : '&family=Shippori+Mincho:wght@400;500'}`,
+  sky: (locale) => `Playfair+Display:ital,wght@0,500;0,700;1,700${locale === 'zh' ? '&family=Noto+Serif+SC:wght@500;700' : '&family=Zen+Old+Mincho:wght@500;700'}`,
+  kratos: (locale) => `Metamorphous&family=Noto+Sans+Runic${locale === 'zh' ? '&family=Noto+Serif+SC:wght@900' : '&family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@400;700'}`,
   // 手で切り抜いたフェルトのような、丸くて太い書体
   pair: (locale) => `Baloo+2:wght@700;800&family=${locale === 'zh' ? 'ZCOOL+KuaiLe' : 'Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@400;500;700'}`,
+  // 石に刻んだような、幅の広い大文字
+  rift: (locale) => `Cinzel:wght@700;800${locale === 'zh' ? '' : '&family=Shippori+Mincho+B1:wght@700;800'}`,
+  // リメイクの画面の文字のような、細くてすっきりしたゴシック
+  rebirth: (locale) => `Encode+Sans+Semi+Condensed:wght@300;400;600&family=Noto+Sans+${locale === 'zh' ? 'SC' : 'JP'}:wght@300`,
+  // 画面の文字は細長いゴシック、書類はタイプライター。漢字は明朝
+  rescue: (locale) => `Roboto+Condensed:wght@300;400;600&family=Special+Elite&family=${locale === 'zh' ? 'Noto+Serif+SC:wght@500' : 'Shippori+Mincho:wght@500'}`,
+  // 画面の文字は、間を広く取った細いゴシック。手帳は、鉛筆の手書き
+  last: (locale) => `Jost:wght@300;400;500&family=Noto+Sans+${locale === 'zh' ? 'SC' : 'JP'}:wght@300`,
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {

@@ -1,60 +1,32 @@
 // Two lengths of beaten gold, joined where the ear turns over. The open
 // silhouette holds a blue eddy. No imported type or game emblems.
 export const notes={
- idea:'蓝色菱晶收拢上一枚标志，两片金耳沿着火迹翻入，面甲在中间扣紧。菱晶下落成为领结，金字由中心向外铸成，边框的刻线最后亮起。',
- research:'对照 Pentagram 的十周年品牌设计和 Riot 美术师 T.J. Geisen 的金属绘制过程。字面采用厚几何结构，削薄内角，给 S 和 A 留出向外的尖端。魔法集中在兔耳围成的空隙里。',
+ idea:'蓝色菱晶收拢上一枚标志，两片金耳沿着火迹翻入，面甲在中间扣紧。菱晶下落成为领结，金字由中心向外铸成，边框的刻线最后亮起，一道反光从左到右扫过金字。',
+ research:'对照 Pentagram 的十周年品牌设计和 Riot 美术师 T.J. Geisen 的金属绘制过程。字面采用几何结构，粗细均匀，S、R、A 各留一个凿出来的尖角。金属按抛光的金来画：天光、地平线的暗带和下方的反光，边上一道亮棱。魔法集中在兔耳围成的空隙里。',
  sources:['https://www.pentagram.com/work/league-of-legends','https://geistrock.artstation.com/projects/EVdoBK','https://www.riotgames.com/en/news/animation-league-legends-client']
 }
-const gold='#dea74d', shade='#94511e', white='#ffe6a0', azure='#11ccee', sea='#084c68'
+const gold='#dea74d', shade='#94511e', side='#46210f', white='#ffe6a0', azure='#11ccee', sea='#084c68'
+// Capitals on a height of 100. Even strokes, clean cut ends, and one drawn-out spur
+// where the chisel left the corner of S, R and A.
 const title=[
- 'M-66 51Q-34 76 9 76C89 76 94-5 20-21C-3-27-18-28-18-38C-18-52 12-57 55-31L55-66Q25-82-3-80C-79-79-82 1-15 14C12 20 22 21 22 31C22 46-11 53-57 19Z',
- 'M0-80C-104-80-105 78 0 78C104 78 104-80 0-80M0-44C46-44 46 42 0 42C-46 42-46-44 0-44Z',
- 'M-66 76V-66L-74-78H-3C69-78 77-6 33 16L77 76H24L-16 19H-22V76ZM-22-44V-10H-5C19-10 18-44-5-44Z',
- 'M-83 76L-22-68L-27-78H18L83 76H36L26 49H-30L-40 76ZM-18 16H14L-2-27Z'
+ 'M36-28L33-55L14-52C-23-56-39-42-39-23C-39-3-23 4-6 10C8 15 14 18 14 25C14 32 7 34-3 34C-16 34-27 29-36 20L-45 47L-24 50C-17 52-10 53-1 53C27 53 40 40 40 21C40 2 27-6 8-13C-6-18-13-21-13-26C-13-32-6-34 3-34C15-34 26-33 36-28Z',
+ 'M0-53C34-53 53-31 53 0C53 31 34 53 0 53C-34 53-53 31-53 0C-53-31-34-53 0-53ZM0-31C-18-31-28-19-28 0C-28 19-18 31 0 31C18 31 28 19 28 0C28-19 18-31 0-31Z',
+ 'M-55-51H3C30-51 45-38 45-17C45-2 37 9 23 14L51 51H20L-3 18H-14V51H-39V-36ZM-14-30V-2H0C12-2 19-7 19-16C19-25 12-30 0-30Z',
+ 'M-28-51H15L56 51H28L20 31H-19L-26 51H-54L-14-36ZM1-22L-12 13H14Z'
+]
+// The second line: the same cut, with a waist in every stem.
+const small=[
+ 'M32-27L25-49C15-52 6-53-1-53C-23-53-35-41-35-24C-35-6-21 1-5 7C9 12 16 16 16 24C16 32 8 36-2 36C-14 36-25 32-34 24L-37 44C-27 50-15 53-1 53C23 53 37 41 37 22C37 4 24-4 7-10C-7-15-14-19-14-26C-14-33-7-36 2-36C13-36 23-33 32-27Z',
+ 'M-42-51H42L38-28L29-34H11L9 0L12 51H-12L-9 0L-11-34H-29L-38-28Z',
+ 'M-43-51H-19L-21-5C-21 23-13 34 2 34C17 34 23 23 23-5L20-51H42L40-3C40 36 25 53-1 53C-28 53-41 37-41 6Z',
+ 'M-43-51H-5C28-51 46-31 46 0C46 31 28 51-5 51H-43L-40 0ZM-20-33V33H-6C14 33 24 21 24 0C24-21 14-33-6-33Z',
+ 'M-12-51H12L9 0L12 51H-12L-9 0Z',
+ 'M0-53C33-53 52-31 52 0C52 31 33 53 0 53C-33 53-52 31-52 0C-52-31-33-53 0-53ZM0-35C-20-35-30-21-30 0C-30 21-20 35 0 35C20 35 30 21 30 0C30-21 20-35 0-35Z'
 ]
 // Six panes of the inked impression fold into the knot. This is also
 // the entry for browsers with Canvas only.
 export const overlap=.281
 export const legibleAt=.6
-// The etched perimeter already occupies the six vertices of the studio
-// mark. Let the centre jewel open the final cut without moving that rim.
-export function returnToStudio(c,outgoing,original,k,day){
- const scale=c.canvas.width/800
- c.scale(scale,scale)
- const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x)
- const u=ease((k-.025)/.745),r=397*u,y=398
- const b=day?'#14385b':'#86eaff'
- c.save()
- c.beginPath();c.rect(0,0,800,542);c.clip()
- c.drawImage(outgoing,0,0,800,800)
- const diamond=new Path2D()
- diamond.moveTo(400,y-r*1.41);diamond.lineTo(400+r,y)
- diamond.lineTo(400,y+r);diamond.lineTo(400-r,y);diamond.closePath()
- c.save();c.clip(diamond)
- c.clearRect(0,0,800,550)
- c.drawImage(original,0,0,800,800)
- c.restore()
- c.clip(new Path2D('M400 75L596 186V406L400 517L204 406V186Z'))
- const gleam=Math.sin(u*Math.PI)
- c.globalAlpha=gleam;c.lineWidth=6*gleam;c.strokeStyle=b
- c.shadowColor=azure;c.shadowBlur=15*scale;c.stroke(diamond)
- c.restore()
- // Letter faces close to a hairline, then open at the cap height
- // of the unadorned signature.
- const fold=ease((k-.185)/.726),cut=fold<.5
- const base=655+11*fold
- c.save()
- c.translate(400,base)
- c.scale(1+.08*Math.sin(fold*Math.PI),Math.abs(1-2*fold)**.59)
- c.translate(-400,-base)
- c.beginPath();c.rect(0,542,800,258);c.clip()
- c.drawImage(cut?outgoing:original,0,0,800,800)
- c.restore()
- const lit=Math.sin(fold*Math.PI)**4
- c.globalAlpha=lit;c.fillStyle=b
- c.beginPath();c.moveTo(166,base);c.lineTo(400,base-6);c.lineTo(634,base)
- c.lineTo(400,base+6);c.closePath();c.fill()
-}
 export function enter2d(c,from,to,k){
  const w=c.canvas.width
  const fold=Math.pow(1-k,1.53)
@@ -83,7 +55,6 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
  const swing=s(t,.112,.367)
  const bounce=sin(PI*s(t,.35,.486))
  const strike=sin(PI*s(t,.381,.619))
- const release=s(t,.823,1.)
  const charge=s(t,.094,.25)*(1-s(t,.37,.52))
  const arrival=s(t,.042,.202)
  const flash=sin(PI*s(t,.482,.817))
@@ -115,20 +86,9 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
      },[sea,azure,white][j],[29,11,3.4][j]*ring)
    }
  }
- // The last engraving returns the studio hexagon to its own coordinates.
- if(release>0)for(const side of [-1,1])at(400,296,0,()=>{
-   const seal='M0 221L196 110V-110L0-221'
-   dash(seal,676,release,gold,7)
-   dash(seal,676,release*release,azure,3.2)
-   fade(release,()=>fill('M187-109L196-134L204-109L196-84Z',white))
- },side,1)
- c.save()
- c.translate(400,241+55*release)
- c.scale(1-.306*release,1-.306*release)
- c.translate(-400,-241)
  // Blue currents keep flowing through negative space after the
  // metal has seated. Torsion stops first at the tip and then at the base.
- if(t>.15)at(400,241,-.53*t+1.29*(1-swing)-.81*release,()=>{
+ if(t>.15)at(400,241,-.53*t+1.29*(1-swing),()=>{
    for(let j=0;j<3;j++)at(0,0,2.094*j,()=>{
      at(0,0,.11*sin(t*11+j*2.094),()=>{
        const tail='M40-189Q189-157 191-6Q179-120 64-143L85-153Q14-169-50-144Q-15-177 76-173Z'
@@ -139,12 +99,12 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
        stroke('M-55-144Q6-186 64-169L38-162Q102-169 153-106',azure,1.8)
      },.91+.11*sin(16*t+j)+.35*bounce,.93+.04*cos(11*t+j))
    })
- },.12+.88*s(t,.15,.391)-.32*release)
+ },.12+.88*s(t,.15,.391))
  // Build the two large gold plates along different arcs.
- at(399,241+9*bounce-6*release,.027*sin(4.4*t),()=>{
+ at(399,241+9*bounce,.027*sin(4.4*t),()=>{
    if(t>.097){
    const left=s(t,.097,.346),right=s(t,.152,.384)
-   at(-56-151*(1-left),-64+92*(1-left),-2.67*(1-left)+.23*bounce-.13*release,()=>{
+   at(-56-151*(1-left),-64+92*(1-left),-2.67*(1-left)+.23*bounce,()=>{
      const ribbon='M31-36C-86-178-208-73-196 39Q-174 145-103 193Q-121 110-74 51Q-45 8-4 6Z'
      cut(()=>stroke(ribbon,gold,18))
      fill(ribbon,gold)
@@ -155,7 +115,7 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
      })
      cut(()=>fill('M-115 147Q-153 35-67-12L-87 11L-66 0Q-118 69-115 147Z'))
    },left)
-   at(78+115*(1-right),-56+59*(1-right),2.265*(1-right)-.17*bounce+.164*release,()=>{
+   at(78+115*(1-right),-56+59*(1-right),2.265*(1-right)-.17*bounce,()=>{
      const ear='M-45-19C41-150 164-130 177 3Q188 105 82 191L97 133Q105 89 66 43L23 4Z'
      cut(()=>stroke(ear,gold,18));fill(ear,gold)
      clip(ear,()=>{
@@ -220,7 +180,7 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
  })
  // Jewel catches the blue fire and drops into the notch.
  const gemFall=s(t,.204,.429)
- const knotY=282+109*gemFall+9*bounce-6*release
+ const knotY=282+109*gemFall+9*bounce
  if(arrival>0){
    at(400,knotY,0,()=>{
      const setting='M0-20L16 0L0 30L-16 0Z'
@@ -228,10 +188,10 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
      fill('M-15 0L0 4V30Z',sea)
      fill('M-3-18L-12-1L1 2Z','#90f5ff')
      fade(charge,()=>stroke('M-23 1L0-33L23 1L0 44Z',white,1.3))
-   },arrival*(1+2.528*charge+.44*release))
+   },arrival*(1+2.528*charge))
  }
  // Hand-drawn frame segments appear along the arc, one crease at a time.
- const crest=s(t,.422,.68)*(1-s(t,.822,.973))
+ const crest=s(t,.422,.68)
  for(const sign of [-1,1])at(400,240,0,()=>{
    const path='M8-192L99-192L177-148L207-148L268-79L268 31L243 67L243 83L196 128L154 137L124 162'
    fade(.99*crest,()=>{
@@ -249,7 +209,6 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
      return [400+sign*(331*u-83*sin(4.28*u)*(1-u)),388+248*u+63*sin(3.85*u)]
    },azure,17*strike)
  }
- c.restore()
  // The word is one lockup. A full-size inlay catches the current,
  // then the lower register rises to strike the four upper letters.
  const cast=s(t,.384,.592)
@@ -257,44 +216,51 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
  const stamp=sin(PI*s(t,.522,.647))
  const rise=s(t,.467,.572)
  if(t>.289){
-   at(400,599+34*release,0,()=>{
+   at(400,599,0,()=>{
      c.translate(-400,-599)
      const flare=s(t,.306,.43)
      const glint=1-s(t,.56,.661)
      title.forEach((d,i)=>{
-       const pos=[145,305,469,634][i]
+       const pos=[138,295,474,646][i]
        at(pos,558-61*lift+5*stamp,0,()=>{
          fade(.93*flare*glint,()=>{
-           stroke(d,sea,8)
-           stroke(d,azure,3.3)
+           stroke(d,sea,5.4)
+           stroke(d,azure,2.3)
          })
          if(cast<=0)return
          if(cast<1){
            const front=new Path2D()
-           front.moveTo(-112,109)
-           for(let x=-112;x<=112;x+=4){
-             const lower=96-219*cast+.075*Math.abs(pos+x-400)+2.7*sin(.052*(pos+x)+t*19)
+           front.moveTo(-72,73)
+           for(let x=-72;x<=72;x+=3){
+             const lower=65-148*cast+.075*Math.abs(pos+x*1.44-400)+1.8*sin(.052*(pos+x*1.44)+t*19)
              front.lineTo(x,lower)
            }
-           front.lineTo(112,109)
+           front.lineTo(72,73)
            clip(front,()=>fill(d,gold))
-           clip(d,()=>stroke(front,white,8))
-         }else fill(d,gold)
-       },.949,1)
+           clip(d,()=>stroke(front,white,5.5))
+         }else{
+           // The plate is thick: its lower side stays in shadow.
+           at(1.2,3.4,0,()=>fill(d,side))
+           fill(d,gold)
+         }
+       },1.44,1.5)
      })
-     at(400,718+46*(1-rise)-5*stamp,0,()=>{
-       fade(rise,()=>type('STUDIO',0,6,'900 84px Arial',gold,627,18))
-     })
+     fade(rise,()=>small.forEach((d,i)=>{
+       at([178,271,366,463,543,627][i],706+46*(1-rise)-5*stamp,0,()=>{
+         at(1.6,8,0,()=>{fill(d,side);stroke(d,side,5)})
+         fill(d,gold);stroke(d,gold,3.5)
+       },.5)
+     }))
      fade(stamp,()=>{
        const velocity=327*rise
        for(const side of [-1,1])at(400,646,0,()=>{
          at(velocity,0,0,()=>fill('M0 0L-95 -4L-253 0L-81 4Z',azure))
        },side,1)
      })
-   },1-.18*lift+.027*stamp-.396*release)
+   },1-.18*lift+.027*stamp)
  }
  const f=s(t,.48,.84)*PI*2
- fade(flash,()=>{arc(305,558,36,f-.43,f+.28,azure,4.2);shine(305+36*cos(f),558+39*sin(f),13,white)})
+ fade(flash,()=>{arc(295,558,36,f-.43,f+.28,azure,4.2);shine(295+36*cos(f),558+39*sin(f),13,white)})
  // Escape velocity of the shards depends on their position on each plate.
  for(let i=0;i<76;i++){
    const side=i%2?-1:1
@@ -312,51 +278,74 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
  },crest)
 }
 export const shader=`
+// Polished gold from its darkest reflection to the glint.
+vec3 gilt(float v){
+ vec3 g=mix(vec3(.105,.036,.012),vec3(.46,.225,.062),smoothstep(0.,.3,v));
+ g=mix(g,vec3(.83,.545,.2),smoothstep(.24,.56,v));
+ g=mix(g,vec3(.99,.81,.44),smoothstep(.52,.78,v));
+ return mix(g,vec3(1.,.975,.82),smoothstep(.78,1.05,v));
+}
 vec4 riftLayer(sampler2D tex,vec2 uv,float t){
  vec2 p=uv*800.;
  vec4 a=textureLod(tex,uv,0.);
  vec3 c=a.rgb/max(a.a,.001);
  float magic=step(c.r+.14,c.b);
- vec2 edge=slope(tex,uv,1.73)+.7*slope(tex,uv,2.57);
- vec2 n=normalize(edge+vec2(.0003));
- float bevel=smoothstep(.12,.73,length(edge));
- float brushed=noise(p*vec2(.048,.84));
- float pit=noise(p*.34+vec2(brushed,0.))*.41+noise(p*.11)*.39+.2*hash(floor(p));
- float scratch=smoothstep(.72,.9,noise(vec2((p.x+p.y*.72)*1.32,p.y*.038)))*step(.61,pit);
- float localY=mod(p.y-480.,170.)/170.;
- if(p.y<475.)localY=clamp(p.y/414.,0.,1.);
- float swivel=atan(p.y-241.,p.x-400.);
+ float fit=log2(res/600.);
+ float word=step(474.,p.y),low=step(660.,p.y);
+ // The narrow chisel cut along every edge, and the slow swell of the plate behind it.
+ vec2 edge=slope(tex,uv,1.2+fit)+.8*slope(tex,uv,2.1+fit);
+ vec2 swell=slope(tex,uv,3.6+fit)*.22+slope(tex,uv,5.2+fit)*1.25;
+ vec2 key=vec2(-.5,-.866);
+ float bevel=smoothstep(.16,.62,length(edge));
+ float rake=dot(edge/max(length(edge),.02),key);
+ // Strokes of the brush run down to the right, wear gathers in patches.
+ vec2 along=vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6);
+ float stroke=noise(along*vec2(.008,.041)+7.);
+ float hair=noise(along*vec2(.026,.93));
+ float wear=noise(p*.021+3.)*.6+.4*noise(p*.07);
+ float nick=smoothstep(.84,.93,noise(along*vec2(.018,.74)))*smoothstep(.5,.72,wear);
  float focus=length(p-vec2(400.,391.));
  float impact=streak(t-.395,25.);
- float surge=streak(t-.935,17.);
  float chase=streak(focus-(t-.354)*1550.,.023)*smoothstep(.35,.55,t);
- float sheen=streak(sin(2.*swivel+18.*t-5.)+.0028*focus,7.)*(1.-smoothstep(406.,513.,p.y));
- float sweep=.63*sheen+.87*chase+impact*.6;
- float reflectance=.75-.59*localY+.24*sweep+.081*brushed+.13*(pit-.54);
- reflectance+=.18*(c.g-.65)+.13*step(.83,c.g);
- vec3 bronze=mix(vec3(.56,.29,.078),vec3(1.,.864,.52),sat(reflectance));
- float rake=dot(n,vec2(-.526,-.85));
- vec3 facet=mix(vec3(.22,.084,.022),vec3(1.,.93,.67),sat(.44+.69*rake+.19*sweep+.094*brushed));
- bronze=mix(bronze,facet,bevel*.95);
- bronze+=.18*sweep*(bevel+scratch)-.18*scratch-.16*smoothstep(.74,.86,pit);
+ // After the word has set, one long reflection crosses the metal from the left.
+ float line=p.x+.46*p.y;
+ float gleam=streak(line-mix(60.,1330.,smoothstep(.6,.97,t)),.017)+.4*streak(line-90.-mix(60.,1330.,smoothstep(.6,.97,t)),.035);
+ gleam*=smoothstep(.6,.66,t)*(1.-smoothstep(.93,.98,t));
+ // Lettering: open sky above, a dark horizon low in the letter, floor light under it.
+ float v=mix((p.y-481.)/153.,(p.y-680.)/52.,low);
+ float dusk=v+.09*(stroke-.5)-.035*sin(p.x*.012);
+ float depth=word*(1.-smoothstep(.2,.36,c.g));
+ float front=mix(.9,.5,smoothstep(.0,.7,dusk))-.17*smoothstep(.6,.7,dusk)+.3*smoothstep(.76,1.06,dusk);
+ // Emblem: the painted planes set the tone, the swell bends the same horizon around them.
+ float plane=smoothstep(.34,.86,c.g);
+ float h=dot(swell,vec2(-.34,-1.))+.0011*(241.-p.y)+.1*(stroke-.5)+.035*sin(5.*t+p.x*.011);
+ float body=.13+.62*plane+.24*smoothstep(-.1,.5,h)-.12*streak(h+.13,8.)+.12*smoothstep(-.3,-.62,h);
+ float tone=mix(body,front,word);
+ tone+=.13*(stroke-.5)+.05*(hair-.5)-.1*smoothstep(.6,.86,wear);
+ tone+=mix(.27,.4,word)*gleam+.45*chase+.3*impact;
+ tone=mix(tone,.07+.12*(stroke-.3)+.25*gleam,depth);
+ vec3 metal=gilt(tone);
+ vec3 facet=gilt(.46+.62*rake+.1*(hair-.5)+.35*gleam+.3*chase);
+ metal=mix(metal,facet,bevel*(.94-.7*depth));
+ metal=mix(metal,gilt(tone+.3),nick*(1.-bevel)*.55);
  float flame=sin(atan(p.y-241.,p.x-400.)*5.+t*9.+4.*noise(p*.032));
  vec3 blue=mix(vec3(.006,.095,.23),vec3(.04,.87,1.),sat(c.g*1.15+.18*flame+.33*bevel));
+ blue+=vec3(.5,.42,.3)*smoothstep(.55,1.,rake)*bevel;
  vec3 fire=textureLod(tex,uv,4.82).rgb;
  float rim=max(0.,fire.b-fire.r*.74);
- if(light){bronze*=vec3(.76,.61,.42);blue*=vec3(.28,.61,.79);}
+ if(light){metal*=vec3(.76,.61,.42);blue*=vec3(.28,.61,.79);}
  // Blue-white discharge hugs the cut edge of the metal instead of
  // passing a generic glare across the entire canvas.
- float line=streak(p.x-400.,.02)*streak(p.y-391.,.03);
+ float beam=streak(p.x-400.,.02)*streak(p.y-391.,.03);
  float pin=streak(p.x-400.,.05)*streak(p.y-386.,.007);
  float fumes=max(0.,fire.b-fire.r*.94)*(.72+.37*flame);
- float combustion=chase*(.24+1.28*bevel);
- vec3 plate=mix(bronze,blue,magic);
- float end=smoothstep(.88,1.,t);
- plate=mix(plate,light?vec3(.08,.16,.24):vec3(.86,.951,1.),end*.63);
- plate+=vec3(.38,.65,.83)*combustion;
+ vec3 plate=mix(metal,blue,magic);
+ plate+=vec3(.38,.65,.83)*chase*(.16+1.1*bevel);
+ // Magic lights the gold beside it from below.
+ plate+=vec3(.0,.3,.42)*rim*(1.-magic)*(.12+.8*bevel*max(0.,-rake));
  vec4 stamp=vec4(a.a*plate,a.a);
- stamp=energy(stamp,vec3(.016,.51,1.),(rim*.74+fumes*(.84+surge))*(1.-a.a));
- float splash=(.92*impact+.66*surge)*(line+.57*pin);
+ stamp=energy(stamp,vec3(.016,.51,1.),(rim*.74+fumes*.84)*(1.-a.a));
+ float splash=.92*impact*(beam+.57*pin);
  float fleck=streak(p.y-390.,.33)*streak(p.x-400.,.005);
  return energy(stamp,vec3(.44,.96,1.),(splash+fleck*impact)*smoothstep(0.,.16,min(uv.x,1.-uv.x)));
 }

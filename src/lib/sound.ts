@@ -181,7 +181,8 @@ class SoundEngine {
   /** アドレスを写せた */
   playDone() { if (!this.worlds.play('done')) this.effects.playSelect(); }
   /** その世界だけの音。いつものサイトでは鳴らない */
-  playWorld(cue: 'special' | 'chapter' | 'ending') { this.worlds.play(cue); }
+  playWorld(cue: 'special' | 'chapter') { this.worlds.play(cue); }
+  playString(hz: number, force: number, pan: number) { this.worlds.pluck(hz, force, pan); }
   setWorld(world: WorldId | null) {
     this.state.world = world;
     this.state.bgmPlaying = false;

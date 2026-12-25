@@ -1,11 +1,10 @@
 """
 世界のページの場面を Blender で作るスクリプト（scripts/scenes/<世界>.py）が、共通で使う道具。
-質感・空・スキャンした物は、fetch.py で落とした Poly Haven の CC0 の素材を使う。
+形は、どれも自分で作る（よその人のモデルは使わない）。質感と空だけ、fetch.py で落とした Poly Haven の CC0 の素材を使う。
 """
 import math
 import os
 import random
-import re
 import sys
 from pathlib import Path
 
@@ -292,24 +291,6 @@ def scanned(name, size=2.0, tint=(1, 1, 1), rough=1.0, relief=1.0, metal=None, o
         links.new(height.outputs[0], b.inputs['Normal'])
     nodes.remove(normal)
     return m
-
-
-MODELS = {}
-
-
-def model(name):
-    """スキャンした物（fetch.py の model）。形ごとの Object の一覧を返す。そのままでは写らないので、put で置く"""
-    if name not in MODELS:
-        file = HOME / 'models' / name / f'{name}.blend'
-        with bpy.data.libraries.load(str(file), link=False) as (source, target):
-            target.objects = source.objects
-        # 遠く用の粗い形・組み立て用の部品・同じ物の重複は、使わない
-        made = [o for o in target.objects if o and o.type == 'MESH' and not re.search(r'LOD[1-9]|geonodes|geometry_nodes|_geo$|_stash_|^Plane', o.name)]
-        for image in bpy.data.images:
-            if image.filepath.startswith('//'):
-                image.filepath = str(file.parent / image.filepath[2:])
-        MODELS[name] = sorted(made, key=lambda o: o.name)
-    return MODELS[name]
 
 
 def put(kind, where, turn=(0, 0, 0), scale=1.0, whole=False):

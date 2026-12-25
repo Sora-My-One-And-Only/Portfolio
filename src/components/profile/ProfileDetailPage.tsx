@@ -1,8 +1,9 @@
-import { useEffect, useState, type FC } from 'react';
+import { useEffect, type FC } from 'react';
 import type { Locale } from '../../content/interface-copy';
 import { PROFILE_COPY, type ProfileTopic } from '../../content/profile';
 import type { InterestIconId } from '../../content/profile/interests';
 import { SubPageFrame } from '../common/SubPageFrame';
+import type { ProfilePageProps } from '../layout/PageStage';
 import { ProfileTabs } from './ProfileTabs';
 import { IntroPanel } from './panels/IntroPanel';
 import { QAPanel } from './panels/QAPanel';
@@ -17,33 +18,23 @@ const PANELS: Record<ProfileTopic, FC<{ locale: Locale; onOpenInterest?: (id: In
   skills: SkillsPanel,
 };
 
-export const ProfileDetailPage: FC<{
-  locale: Locale;
-  initialTopic: ProfileTopic;
-  onBackToMain: () => void;
-  onOpenInterest: (id: InterestIconId) => void;
-}> = ({ locale, initialTopic, onBackToMain, onOpenInterest }) => {
+export const ProfileDetailPage: FC<ProfilePageProps> = ({ locale, topic, backLabel, onBack, onTopic, onOpenInterest }) => {
   const t = PROFILE_COPY[locale];
-  const [topic, setTopic] = useState<ProfileTopic>(initialTopic);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
 
-  useEffect(() => {
-    setTopic(initialTopic);
-  }, [initialTopic]);
-
   const Panel = PANELS[topic];
 
   return (
     <SubPageFrame
-      backLabel={t.back}
-      onBack={onBackToMain}
+      backLabel={backLabel}
+      onBack={onBack}
       tag="CHAPTER 01 // PROFILE"
       title={t.detailHeading}
     >
-      <ProfileTabs locale={locale} topic={topic} onSelect={setTopic}>
+      <ProfileTabs locale={locale} topic={topic} onSelect={onTopic}>
         <Panel locale={locale} onOpenInterest={onOpenInterest} />
       </ProfileTabs>
     </SubPageFrame>

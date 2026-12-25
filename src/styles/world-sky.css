@@ -1,0 +1,95 @@
+/* GRANBLUE FANTASY: Relink の世界：色・書体・ボタン・下の端の航路と、専用ページの版面。トップページの章は world-sky-sections.css、横へ渡る広い画面の割り付けは world-sky-voyage.css */
+
+html[data-world="sky"] {
+  --c-bg: #e9f5fe;
+  --c-surface: #ffffff;
+  --c-inset: #eef6fd;
+  --c-ink: #11294d;
+  --c-ink-2: #294870;
+  --c-ink-3: #41608a;
+  --c-rule: #9fbfe0;
+  --c-accent: #14569f;
+  --c-accent-2: #7a4e0a;
+  --sk-gold: #c99a3a;
+  /* 羊皮紙に書く墨 */
+  --sk-sepia: #3b2410;
+  --sk-sepia-2: #6b4316;
+  --sk-star: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  --font-display: 'Playfair Display', 'Zen Old Mincho', 'Noto Serif JP', serif;
+  --font-sans: 'Zen Old Mincho', 'Noto Serif JP', serif;
+  --font-mono: 'Playfair Display', 'Zen Old Mincho', serif;
+}
+html[data-world="sky"]:lang(zh) {
+  --font-display: 'Playfair Display', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Serif SC', 'Zen Old Mincho', serif;
+  --font-mono: 'Playfair Display', 'Noto Serif SC', serif;
+}
+html[data-world="sky"]:lang(en) { --font-sans: 'Playfair Display', 'Zen Old Mincho', serif; }
+
+.world-sky { background: #bfe0fb; font-weight: 500; }
+.world-sky ::selection { background: #14569f; color: #fff; }
+.sk-star { display: inline-block; width: 18px; height: 18px; background: var(--sk-gold); clip-path: var(--sk-star); }
+
+/* ---- ボタン：両端が細くとがった、紺と金の飾り帯。指すと、金の光が左から右へ抜ける ---- */
+/* 絵の隅に留めてあるボタン（absolute）は、動かさない */
+.world-sky :is(.btn-3d-primary, .btn-3d-secondary):not(.absolute) { position: relative; }
+.world-sky :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  border-radius: 0;
+  padding-inline: 34px;
+  clip-path: polygon(0 50%, 16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%);
+  background: linear-gradient(100deg, transparent 40%, rgb(255 226 150 / 0.75) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat, linear-gradient(180deg, #2f7ac9, #14569f);
+  color: #fff;
+  box-shadow: none;
+  transition: background-position 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.world-sky .btn-3d-secondary { background: linear-gradient(100deg, transparent 40%, rgb(255 210 110 / 0.7) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat, linear-gradient(180deg, #ffffff, #dcecfa); color: #14427c; }
+.world-sky :is(.btn-3d-primary, .btn-3d-secondary):hover { transform: none; box-shadow: none; background-position: -30% 0, 0 0; }
+.world-sky .btn-3d-primary:hover { color: #fff; }
+.world-sky .btn-3d-secondary:hover { color: #14427c; }
+.world-sky .btn-3d-secondary:hover svg { color: inherit; }
+.world-sky .card-3d-console { border-radius: 2px; border: 1px solid #b7d1ea; background: rgb(255 255 255 / 0.94); box-shadow: 0 14px 34px rgb(40 90 150 / 0.14); }
+.world-sky .card-3d-console:hover { transform: translateY(-3px); border-color: var(--sk-gold); box-shadow: 0 20px 44px rgb(40 90 150 / 0.22); }
+
+/* ---- 下の端の航路：章が港の星になり、小さな騎空艇が、いまの場所を進んでいく ---- */
+.sk-header { --at: 0; padding: 18px 28px 0; pointer-events: none; }
+.sk-header > * { pointer-events: auto; }
+.sk-header .wh-home { width: 44px; height: 44px; color: #14427c; }
+.sk-header .world-tool, .sk-header .world-tools > :is(button, div) { border-color: #a9c8e6; background: rgb(255 255 255 / 0.92); }
+.sk-header > nav { position: fixed; left: 50%; bottom: 0; translate: -50% 0; width: min(1040px, 72vw); height: 62px; }
+/* 帯の縁は、左右も上も、雲へ溶かす（まっすぐ切ると、貼った板に見える） */
+.sk-header > nav::after { content: ''; position: absolute; z-index: -1; inset: -18px 0 0; background: rgb(255 253 245 / 0.94); mask: linear-gradient(90deg, transparent, #000 13% 87%, transparent), linear-gradient(transparent, #000 28px); mask-composite: intersect; }
+.sk-header > nav::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; height: 0; border-top: 2px dashed #a87a22; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+.sk-header > nav button { position: absolute; top: 0; left: calc(var(--port) * 20%); translate: -50% 0; display: grid; justify-items: center; gap: 0; height: 62px; padding: 7px 14px 0; white-space: nowrap; font-size: 16px; font-weight: 700; color: #1b3f70; }
+.sk-header > nav button:nth-child(1) { --port: 1; }
+.sk-header > nav button:nth-child(2) { --port: 2; }
+.sk-header > nav button:nth-child(3) { --port: 3; }
+.sk-header > nav button:nth-child(4) { --port: 4; }
+.sk-header > nav i { display: grid; place-items: center; height: 26px; }
+.sk-header > nav .sk-star { width: 26px; height: 26px; background: #2f6fb4; transition: rotate 900ms cubic-bezier(0.16, 1, 0.3, 1), background 300ms; }
+.sk-header > nav button:hover .sk-star { rotate: 180deg; background: #b8862a; }
+.sk-header > nav button[data-state='here'] { color: #7a4e0a; }
+.sk-header > nav button[data-state='passed'] .sk-star, .sk-header > nav button[data-state='here'] .sk-star { background: #b8862a; }
+/* 航路の帯は nav の中にあるので、船も同じ幅の目盛りに乗せる */
+.sk-little-ship { position: fixed; z-index: 1; bottom: 34px; left: calc(50% + min(1040px, 72vw) * (var(--at) * 0.2 - 0.5)); width: 58px; translate: -50% 0; pointer-events: none !important; animation: sk-bob 3.4s ease-in-out infinite alternate; }
+@keyframes sk-bob { from { transform: translateY(2px) rotate(-1.5deg); } to { transform: translateY(-3px) rotate(1.5deg); } }
+
+@media (max-width: 1099px) {
+  .sk-header { padding: 12px 14px 0; }
+  .sk-header > nav { left: 0; width: 100%; translate: none; height: calc(58px + env(safe-area-inset-bottom)); background: rgb(255 253 245 / 0.96); border-top: 1px solid #dcc48e; }
+  .sk-header > nav::before { left: 12.5%; right: 12.5%; top: 20px; mask-image: none; }
+  .sk-header > nav::after { content: none; }
+  .sk-header > nav button { left: calc(var(--port) * 25% - 12.5%); flex: none; height: 58px; padding: 8px 4px 0; font-size: 13px; }
+  .sk-little-ship { display: none; }
+  .world-sky { padding-bottom: 58px; }
+}
+
+/* ---- 専用ページ：雲の上の、白いページ ---- */
+.world-sky > .relative.z-10:not(main) { background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.92) 420px); padding-top: 34px; padding-bottom: 70px; }
+.world-sky .sub-page-bar { border-bottom: 1px solid var(--sk-gold); }
+.world-sky .sub-page-head { position: relative; padding: 40px 0 34px; border-bottom: 1px solid #a9c8e6; }
+.world-sky .sub-page-head::after { content: ''; position: absolute; right: 0; bottom: -17px; width: 34px; height: 34px; background: var(--sk-gold); clip-path: var(--sk-star); }
+.world-sky .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; color: var(--c-accent-2); }
+.world-sky .sub-page-head h1 { font-size: clamp(34px, 5vw, 78px); font-weight: 700; line-height: 1.25; letter-spacing: 0; color: #11294d; }
+.world-sky .relative.z-10:not(main) .max-w-6xl { max-width: 1180px; }
+@media (prefers-reduced-motion: reduce) { .sk-little-ship { animation: none; } }

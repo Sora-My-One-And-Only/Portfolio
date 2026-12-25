@@ -3,16 +3,9 @@ import { useScroll, useSpring, useMotionValueEvent } from 'motion/react';
 import { animateScrollTo, animateSpringScrollTo, cancelActiveSmoothScroll } from '../lib/smooth-scroll';
 import { soundFX } from '../lib/sound';
 import { SECTIONS, type ScrollTarget } from '../lib/navigation';
+import { sectionTop } from '../lib/section-top';
 
-/** 章の頭を、画面の上の端からどれだけ下げて止めるか。表版は、章の上の余白を通り越して中身を画面に収めるので、余白とヘッダーの高さから決めた値（styles/omote-fit.css の scroll-margin-top。ふつうは負になる）を読む。ゲームの世界のページ（.world）も、枠の形が違うので同じように読む */
-const headerOffset = (section: HTMLElement) => (section.closest('.omote, .world') ? parseFloat(getComputedStyle(section).scrollMarginTop) : 56);
 const bottomFirst = [...SECTIONS].reverse();
-
-function sectionTop(id: ScrollTarget | 'ending') {
-  if (id === 'top') return 0;
-  const el = document.getElementById(id);
-  return el ? Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset(el)) : null;
-}
 
 export function useSectionScroll(isMain: boolean, showMain: () => void) {
   // 表紙 → 2 画面目の動きは、ばねで補間したスクロール量で動かす
@@ -32,7 +25,8 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
   const [activeNavSection, setActiveNavSection] = useState<ScrollTarget | ''>('');
   const prevEnteredMenuRef = useRef<boolean>(false);
   const prevPastSecondScreenRef = useRef<boolean>(false);
-  const pendingScrollIdRef = useRef<ScrollTarget | null>(null);
+  /** トップページが戻ったら送る所：章と、その頭からの距離 */
+  const pendingRef = useRef<{ id: ScrollTarget; past: number } | null>(null);
 
   useEffect(() => {
     const onResize = () => setVh(Math.max(1, window.innerHeight));
@@ -59,7 +53,8 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
       const probeY = latestY + vh * 0.32;
       for (const secId of bottomFirst) {
         const el = document.getElementById(secId);
-        if (el && probeY >= el.offsetTop) {
+        // 大きな画面で章をまるごと拡大する世界（CSS の zoom）では、offsetTop が拡大する前の値になるので、掛け直す
+        if (el && probeY >= el.offsetTop * (el.currentCSSZoom ?? 1)) {
           setActiveNavSection((prev) => (prev === secId ? prev : secId));
           break;
         }
@@ -69,28 +64,28 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
 
   // AnimatePresence の退場完了後、トップが DOM に戻った時点で一度だけ復元する。
   const mainRef = useCallback((node: HTMLElement | null) => {
-    const target = pendingScrollIdRef.current;
+    const target = pendingRef.current;
     if (!node || !target) return;
-    pendingScrollIdRef.current = null;
-    const top = sectionTop(target);
+    pendingRef.current = null;
+    const top = sectionTop(target.id);
     if (top === null) return;
     cancelActiveSmoothScroll();
-    window.scrollTo(0, top);
+    window.scrollTo(0, top + target.past);
 
     // content-visibility: auto の仮の高さが実測値に変わった直後に位置を補正する。
-    if (target === 'top') return;
+    if (target.id === 'top') return;
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
-        const actual = sectionTop(target);
-        if (actual !== null) window.scrollTo(0, actual);
+        const actual = sectionTop(target.id);
+        if (actual !== null) window.scrollTo(0, actual + target.past);
       });
     });
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  function goTo(id: ScrollTarget) {
+  function goTo(id: ScrollTarget, past = 0) {
     if (!isMain) {
-      pendingScrollIdRef.current = id;
+      pendingRef.current = { id, past };
       showMain();
       return;
     }
@@ -106,9 +101,10 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
       setActiveNavSection(id);
       goTo(id);
     },
-    backToMainAt(id: ScrollTarget) {
+    /** 専用ページからトップページへ戻る。past は、開いたときに見ていた所の、章の頭からの距離 */
+    backToMainAt(id: ScrollTarget, past = 0) {
       soundFX.playPageTurn('back');
-      goTo(id);
+      goTo(id, past);
     },
     handleLogoClick: () => goTo('top'),
     returnToTop() {

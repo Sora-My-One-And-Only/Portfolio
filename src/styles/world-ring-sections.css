@@ -1,0 +1,222 @@
+/* ELDEN RING の世界：トップページの章の版面 */
+
+/* ---- 新しい土地の題名 ---- */
+.rg-place { position: relative; display: inline-block; padding-bottom: calc(var(--u) * 0.9); font-family: var(--font-display); font-weight: 400; font-size: max(36px, calc(var(--u) * 4)); line-height: 1.2; color: #fdf1d0; }
+.rg-place > span { display: inline-block; letter-spacing: -0.02em; opacity: 0; filter: blur(8px); text-shadow: 0 0 34px rgb(240 190 90 / 0.75), 0 2px 16px rgb(12 11 7 / 0.8); transition: letter-spacing 2200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 900ms, filter 1100ms; }
+.rg-place::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: linear-gradient(90deg, var(--c-accent), rgb(240 207 126 / 0.7) 60%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1700ms 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rg-place[data-seen] > span { letter-spacing: 0.06em; opacity: 1; filter: none; }
+.rg-place[data-seen]::after { transform: none; }
+.rg-lead { margin-top: calc(var(--u) * 1); font-size: var(--rg-text); line-height: 1.9; color: var(--c-ink); text-shadow: 0 0 14px rgb(12 11 7 / 0.9), 0 1px 3px rgb(12 11 7 / 0.9); }
+
+/* ---- 表紙 ---- */
+.rg-cover { position: relative; height: 100svh; min-height: 560px; }
+.rg-cover-mark { position: absolute; left: 25%; top: 42%; translate: -50% -50%; width: min(74svh, 44vw); }
+.rg-cover .rg-place { position: absolute; left: 25%; bottom: calc(var(--u) * 5); translate: -50% 0; font-size: max(28px, calc(var(--u) * 2.7)); white-space: nowrap; text-align: center; }
+.rg-cover .rg-place::after { background: linear-gradient(90deg, transparent, var(--c-accent) 25%, var(--c-accent) 75%, transparent); transform-origin: 50% 50%; }
+
+/* ---- 01 プロフィール：ステータスの画面。真ん中は、祝福と大樹のために空けておく ---- */
+.rg-about { min-height: 100svh; padding: calc(var(--u) * 7.4) 5.5vw calc(var(--u) * 3); display: grid; grid-template-columns: calc(var(--u) * 28.5) calc(var(--u) * 28); justify-content: space-between; align-items: center; }
+.rg-status dl { margin-top: calc(var(--u) * 2); }
+.rg-status dl > div { position: relative; display: grid; grid-template-columns: max(6.4em, calc(var(--u) * 6.6)) 1fr; gap: calc(var(--u) * 1); padding: calc(var(--u) * 0.95) calc(var(--u) * 0.6); }
+.rg-status dl > div::before, .rg-status dl > div:last-child::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, rgb(196 158 84 / 0.75), rgb(196 158 84 / 0.4) 70%, transparent); }
+.rg-status dl > div:last-child::after { top: auto; bottom: 0; }
+.rg-status dt { font-size: var(--rg-text); color: var(--c-accent); }
+.rg-status dd { font-size: max(17px, calc(var(--u) * 1.28)); line-height: 1.6; }
+.rg-status small { display: block; font-size: var(--rg-small); color: var(--c-ink-2); }
+.rg-runes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 0.4) 0; }
+.rg-runes button { display: grid; justify-items: center; padding: 0 0 calc(var(--u) * 0.5); font-size: max(17px, calc(var(--u) * 1.3)); color: var(--c-ink-2); cursor: pointer; text-shadow: 0 0 12px #0d0c08, 0 0 4px #0d0c08; transition: color 300ms; }
+.rg-runes i { width: calc(var(--u) * 12.6); aspect-ratio: 1; margin-bottom: calc(var(--u) * -1); filter: brightness(0.60) saturate(0.8); scale: 0.86; transition: filter 600ms, scale 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rg-runes img { width: 100%; height: auto; animation: rg-turn 90s linear infinite paused; }
+.rg-runes button[data-lit] { color: #fff3cf; }
+.rg-runes button[data-lit] i { filter: brightness(1.5) saturate(1.08); scale: 1; }
+.rg-runes button[data-lit] img { animation-play-state: running; }
+@keyframes rg-turn { to { rotate: 360deg; } }
+.rg-rune-words { position: relative; min-height: calc(var(--u) * 10.4); margin-top: calc(var(--u) * 0.8); padding: calc(var(--u) * 1.3) calc(var(--u) * 0.8) 0; }
+.rg-rune-words > * { zoom: 1.18; }
+.rg-rune-words::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--c-accent) 18%, var(--c-accent) 82%, transparent); }
+
+/* ---- 02 作品：地図の紙。前の章の上へ、破れたふちから広がってくる ---- */
+.rg-works { position: relative; z-index: 1; min-height: 100svh; display: grid; align-content: center; background: var(--rg-paper); color: var(--rg-sepia); --c-ink: var(--rg-sepia); --c-ink-2: var(--rg-sepia-2); --c-accent: #6d4308; }
+.rg-torn { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 3.75vw; background: url('../assets/textures/ring/edge.webp') center bottom / 100% 100% no-repeat; filter: drop-shadow(0 -5px 9px rgb(6 5 3 / 0.55)); pointer-events: none; }
+.rg-torn:last-child { bottom: auto; top: calc(100% - 1px); transform: scaleY(-1); }
+.rg-table { position: relative; width: calc(var(--u) * 100); min-height: calc(var(--u) * 56.25); margin-inline: auto; }
+.rg-map { position: absolute; inset: 0 0 auto; height: calc(var(--u) * 56.25); container-type: size; }
+.rg-map > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+@property --k0 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --k1 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --k2 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --k3 { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --k4 { syntax: '<number>'; inherits: false; initial-value: 0; }
+/* 色のついた地図は、着いた祝福のまわりだけ見える。真ん中の大樹は、はじめから色がある */
+.rg-wash {
+  --s: 27cqw;
+  mask-image: url('../assets/textures/ring/blot.webp'), url('../assets/textures/ring/blot.webp'), url('../assets/textures/ring/blot.webp'), url('../assets/textures/ring/blot.webp'), url('../assets/textures/ring/blot.webp'), url('../assets/textures/ring/blot.webp');
+  mask-repeat: no-repeat;
+  mask-size: calc(var(--k0) * 2 * var(--s)), calc(var(--k1) * 2 * var(--s)), calc(var(--k2) * 2 * var(--s)), calc(var(--k3) * 2 * var(--s)), calc(var(--k4) * 2 * var(--s)), 40cqw;
+  mask-position:
+    calc(15cqw - var(--k0) * var(--s)) calc(28cqw - var(--k0) * var(--s)),
+    calc(51cqw - var(--k1) * var(--s)) calc(42cqw - var(--k1) * var(--s)),
+    calc(24cqw - var(--k2) * var(--s)) calc(12cqw - var(--k2) * var(--s)),
+    calc(23cqw - var(--k3) * var(--s)) calc(43cqw - var(--k3) * var(--s)),
+    calc(56cqw - var(--k4) * var(--s)) calc(14cqw - var(--k4) * var(--s)),
+    13cqw -1cqw;
+  transition: --k0 1900ms cubic-bezier(0.2, 0.7, 0.2, 1), --k1 1900ms cubic-bezier(0.2, 0.7, 0.2, 1), --k2 1900ms cubic-bezier(0.2, 0.7, 0.2, 1), --k3 1900ms cubic-bezier(0.2, 0.7, 0.2, 1), --k4 1900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rg-grace { position: absolute; z-index: 1; width: max(44px, calc(var(--u) * 3)); height: max(44px, calc(var(--u) * 3)); translate: -50% -50%; cursor: pointer; }
+.rg-grace::before, .rg-grace::after { content: ''; position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 50%; }
+.rg-grace::before { width: calc(var(--u) * 0.95); height: calc(var(--u) * 0.95); background: radial-gradient(circle, #fffdf0 30%, #ffd873 62%, #c17d1c); box-shadow: 0 0 0 calc(var(--u) * 0.14) #4a2f12, 0 0 calc(var(--u) * 1.4) calc(var(--u) * 0.5) rgb(255 206 104 / 0.95); transition: scale 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rg-grace::after { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border: calc(var(--u) * 0.11) solid #5d3c13; opacity: 0; scale: 0.4; transition: opacity 400ms, scale 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rg-grace:hover::before { scale: 1.3; }
+.rg-grace:is(:hover, [aria-current])::after { opacity: 1; scale: 1; }
+.rg-grace span { position: absolute; left: 50%; top: 86%; translate: -50% 0; white-space: nowrap; padding: 0 calc(var(--u) * 1.1); font-family: var(--font-display); font-size: max(17px, calc(var(--u) * 1.36)); font-weight: 600; line-height: 1.5; color: var(--rg-sepia); background: linear-gradient(90deg, transparent, rgb(216 194 146 / 0.92) 18%, rgb(216 194 146 / 0.92) 82%, transparent); }
+.rg-grace[aria-current] span { color: #fff0c6; background: linear-gradient(90deg, transparent, rgb(62 40 15 / 0.94) 18%, rgb(62 40 15 / 0.94) 82%, transparent); }
+/* 次の祝福を指す、導きの光 */
+.rg-ray { position: absolute; width: calc(var(--u) * 11); height: calc(var(--u) * 0.62); translate: 0 -50%; transform-origin: 0 50%; pointer-events: none; }
+.rg-ray::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 50%, 22% 12%, 100% 46%, 100% 54%, 22% 88%); background: linear-gradient(90deg, transparent 8%, #fff3c4 20%, #ffcf63 52%, transparent); transform-origin: 0 50%; animation: rg-guide 1500ms 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes rg-guide { from { scale: 0 1; opacity: 0; } }
+.rg-notes { position: relative; margin-left: 65.6%; width: calc(var(--u) * 29); padding: calc(var(--u) * 6.2) 0 calc(var(--u) * 1.6); }
+.rg-notes .rg-place { padding-bottom: calc(var(--u) * 0.5); font-size: calc(var(--u) * 2.9); color: var(--rg-sepia); }
+.rg-notes .rg-place > span { text-shadow: none; }
+.rg-notes .rg-place::after { background: linear-gradient(90deg, #6d4308, rgb(109 67 8 / 0.5) 60%, transparent); }
+.rg-notes .rg-lead { margin-top: calc(var(--u) * 0.5); font-size: var(--rg-small); line-height: 1.7; color: var(--rg-sepia-2); text-shadow: none; }
+.rg-notes > article { margin-top: calc(var(--u) * 1.1); animation: rg-arrive 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes rg-arrive { from { opacity: 0; transform: translateX(calc(var(--u) * 1.4)); } }
+/* 地図に貼った、刷り物の絵 */
+.rg-view { display: block; width: 78%; margin-bottom: calc(var(--u) * 0.8); padding: calc(var(--u) * 0.42); background: #e2d1a8; box-shadow: 0 0 0 1px rgb(74 47 18 / 0.7), calc(var(--u) * 0.2) calc(var(--u) * 0.4) calc(var(--u) * 1.1) rgb(43 28 13 / 0.45); cursor: pointer; transition: rotate 500ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 500ms; rotate: -0.7deg; }
+.rg-view:hover { rotate: 0deg; box-shadow: 0 0 0 1px rgb(74 47 18 / 0.9), calc(var(--u) * 0.3) calc(var(--u) * 0.7) calc(var(--u) * 1.7) rgb(43 28 13 / 0.5); }
+.rg-view img { width: 100%; height: auto; }
+.rg-role { font-size: var(--rg-small); color: #573404; font-weight: 500; }
+.rg-works h3 { margin: calc(var(--u) * 0.1) 0 calc(var(--u) * 0.5); font-family: var(--font-display); font-weight: 600; font-size: calc(var(--u) * 2.3); line-height: 1.15; color: var(--rg-sepia); }
+.rg-works h3 small { display: block; margin-top: 0.3em; font-size: 0.5em; line-height: 1.4; font-weight: 500; color: var(--rg-sepia-2); }
+.rg-works article > p:not(.rg-role) { font-size: var(--rg-text); font-weight: 500; line-height: 1.7; }
+.rg-works article dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(var(--u) * 1.4); margin: calc(var(--u) * 0.6) 0 calc(var(--u) * 0.9); font-size: var(--rg-small); }
+.rg-works article dl > div { display: flex; gap: 0.8em; border-bottom: 1px solid rgb(77 53 23 / 0.45); padding: calc(var(--u) * 0.3) 0; }
+.rg-works dt { color: #573404; font-weight: 500; white-space: nowrap; }
+.rg-works .world-actions { gap: calc(var(--u) * 0.6); margin-left: calc(var(--u) * -0.6); }
+.rg-works .world-actions > * { padding-inline: calc(var(--u) * 1.7); font-size: var(--rg-small); }
+.rg-works .btn-3d-primary { background: linear-gradient(90deg, transparent, rgb(62 40 15 / 0.96) 16%, rgb(62 40 15 / 0.96) 84%, transparent); color: #ffeec2; }
+.rg-works .btn-3d-secondary { background: linear-gradient(90deg, transparent, rgb(77 53 23 / 0.16) 20%, rgb(77 53 23 / 0.16) 80%, transparent); color: var(--rg-sepia); font-weight: 500; }
+.rg-works :is(.btn-3d-primary, .btn-3d-secondary):hover { background: linear-gradient(90deg, transparent, rgb(109 67 8 / 0.98) 16%, rgb(109 67 8 / 0.98) 84%, transparent); color: #fff6dc; }
+.rg-works .world-more { display: flex; gap: calc(var(--u) * 2); margin-top: calc(var(--u) * 0.7); }
+.rg-works .world-more button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: var(--rg-small); font-weight: 500; color: var(--rg-sepia-2); cursor: pointer; text-decoration: underline; text-decoration-color: rgb(77 53 23 / 0.4); text-underline-offset: 6px; }
+.rg-works .world-more button:hover { color: #7d3c05; text-decoration-color: currentColor; }
+
+/* ---- 03 分析：強敵の間の入口。絵は、霧でふさがれた口の中に浮かぶ ---- */
+.rg-analysis, .rg-contact { --wide: max(100vw, 177.78svh); }
+.rg-analysis { position: relative; min-height: 100svh; padding: calc(var(--u) * 8) 5vw calc(var(--u) * 3); display: grid; align-content: space-between; gap: calc(var(--u) * 2); view-timeline: --foes block; }
+/* 背景の絵（16:9 で画面を覆う）の、入口の口に重ねる */
+.rg-vision { position: absolute; left: calc(50% + var(--wide) * 0.121); top: calc(50svh - var(--wide) * 0.1105); width: calc(var(--wide) * 0.436); aspect-ratio: 1920 / 620; translate: -50% -50%; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(transparent, #000 24%, #000 80%, transparent); mask-composite: intersect; }
+.rg-vision img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; scale: 1.05; filter: sepia(0.28) brightness(0.96); transition: opacity 900ms, scale 2400ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rg-vision img[data-on] { opacity: 0.94; scale: 1; }
+/* 背景は動かないので、スクロールした分だけ戻して、入口の中に留めておく */
+@supports (animation-timeline: view()) {
+  .rg-vision { animation: rg-hold 1s linear both; animation-timeline: --foes; }
+  @keyframes rg-hold {
+    0% { transform: translateY(-100svh); opacity: 0; }
+    34% { opacity: 0; }
+    46%, 55% { opacity: 1; }
+    66% { opacity: 0; }
+    100% { transform: translateY(100svh); opacity: 0; }
+  }
+}
+.rg-analysis > header { position: relative; justify-self: start; width: calc(var(--u) * 25); }
+.rg-analysis > header .rg-place { font-size: max(30px, calc(var(--u) * 2.9)); white-space: nowrap; }
+.rg-analysis > header .rg-lead { max-width: 21em; }
+.rg-analysis > header .btn-3d-secondary { margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * -0.8); font-size: var(--rg-text); cursor: pointer; }
+/* 灯りの落ちた石の床に、文字が沈まないよう、名前の並ぶ所だけを暗くする */
+.rg-foes { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: calc(var(--u) * 1.15) calc(var(--u) * 3); margin: calc(var(--u) * -2.4) -5vw calc(var(--u) * -3); padding: calc(var(--u) * 2.4) 5vw calc(var(--u) * 3); background: linear-gradient(transparent, rgb(12 11 7 / 0.64) calc(var(--u) * 3)); }
+.rg-foes li { display: grid; }
+.rg-foes button { display: grid; align-content: end; width: 100%; text-align: left; cursor: pointer; text-shadow: 0 0 10px #0c0b07, 0 1px 3px #0c0b07; }
+.rg-foes small { font-size: var(--rg-small); line-height: 1.5; color: #cdbd92; }
+.rg-foes strong { font-size: max(16px, calc(var(--u) * 1.16)); font-weight: 500; line-height: 1.45; color: var(--c-ink); transition: color 260ms; }
+/* 体力の帯：黒い溝に、金の細い枠。指すと満ち、押している間は、黄色い跡を残して減っていく */
+.rg-foes i { position: relative; height: calc(var(--u) * 0.72); margin-top: calc(var(--u) * 0.42); background: linear-gradient(180deg, #0b0906, #1d1710); border: 1px solid #a5894e; outline: 1px solid rgb(12 11 7 / 0.9); }
+.rg-foes i::before, .rg-foes i::after { content: ''; position: absolute; inset: 1px; transform-origin: 0 50%; }
+.rg-foes i::before { background: #c89a3c; transition: transform 900ms 260ms cubic-bezier(0.3, 0, 0.3, 1); }
+.rg-foes i::after { background: linear-gradient(180deg, #d8574a, #a8291f 46%, #7c1711); transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1), filter 260ms; }
+.rg-foes button:not([data-on]) i::after { filter: brightness(0.62) saturate(0.8); }
+.rg-foes button[data-on] strong { color: #fff3cf; }
+.rg-foes button[data-on] small { color: var(--c-accent); }
+.rg-foes button[data-on] i { border-color: #f0cf7e; box-shadow: 0 0 calc(var(--u) * 1) rgb(214 74 50 / 0.55); }
+.rg-foes button:active i::after { transform: scaleX(0.16); transition-duration: 160ms; }
+.rg-foes button:active i::before { transform: scaleX(0.16); }
+
+/* ---- 04 連絡先：石畳のサイン ---- */
+.rg-contact { position: relative; min-height: 100svh; padding: calc(var(--u) * 7.6) 5vw calc(var(--u) * 4); display: grid; align-content: space-between; justify-items: center; text-align: center; }
+.rg-contact .rg-place::after { background: linear-gradient(90deg, transparent, var(--c-accent) 25%, var(--c-accent) 75%, transparent); transform-origin: 50% 50%; }
+.rg-sign { position: absolute; left: calc(50% + var(--wide) * 0.003); top: calc(50svh + var(--wide) * 0.024); width: calc(var(--wide) * 0.37); height: calc(var(--wide) * 0.165); translate: -50% -50%; border-radius: 50%; }
+.rg-sign:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 6px; }
+.rg-prompt { position: relative; display: grid; justify-items: center; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * 1.2) calc(var(--u) * 7) calc(var(--u) * 1.6); background: linear-gradient(90deg, transparent, rgb(12 11 7 / 0.78) 24%, rgb(12 11 7 / 0.78) 76%, transparent); }
+.rg-prompt > a { font-family: var(--font-display); font-size: max(24px, calc(var(--u) * 2.9)); line-height: 1.3; color: #fff0c4; text-shadow: 0 0 30px rgb(240 190 90 / 0.6); }
+.rg-prompt > a:hover { color: #fff; }
+
+/* ---- お礼 ---- */
+.rg-ending { position: relative; min-height: 100svh; display: grid; justify-items: center; align-content: end; gap: calc(var(--u) * 1.8); padding: 0 0 calc(var(--u) * 3 + 58px); }
+.rg-felled { position: relative; width: 100%; padding: calc(var(--u) * 1.4) 24px calc(var(--u) * 1.8); text-align: center; background: linear-gradient(180deg, transparent, rgb(10 9 5 / 0.86) 26%, rgb(10 9 5 / 0.86) 74%, transparent); }
+.rg-ending h2 { font-family: var(--font-display); font-weight: 400; font-size: max(28px, calc(var(--u) * 5.2)); line-height: 1.25; letter-spacing: 0.08em; color: #ffe9b0; text-shadow: 0 0 46px rgb(255 196 84 / 0.7); }
+.rg-ending h2 span { position: relative; display: inline-block; }
+.rg-ending h2 span::after { content: attr(data-word); position: absolute; inset: 0; color: rgb(255 214 130 / 0.7); opacity: 0; animation: rg-echo 5200ms 600ms cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes rg-echo { 0% { opacity: 0.55; scale: 1; } 55%, 100% { opacity: 0; scale: 1.10 1.22; } }
+.rg-ending .world-actions { justify-content: center; }
+
+/* 低い画面では、欄を広げて絵を小さくし、ボタンまで 1 画面に入れる */
+@media (max-height: 860px) and (min-aspect-ratio: 11/10) {
+  .rg-notes { width: calc(var(--u) * 31.6); }
+  .rg-view { width: 58%; }
+  .rg-works article dl { column-gap: calc(var(--u) * 1); }
+  .rg-works article dl > div { gap: 0.5em; }
+  .rg-works .world-actions > * { padding-inline: calc(var(--u) * 1.2); }
+}
+
+/* 横向きのタブレット：--u の下限で、地図の紙が画面からはみ出し、文章が石の門に重なるので、この 2 章は、幅に合わせて縮める */
+@media (min-width: 1024px) and (max-width: 1279px) and (min-aspect-ratio: 11/10) { :is(.rg-about, .rg-works) { --u: 1vw; } }
+
+/* ---- 縦長の画面 ---- */
+@media (max-width: 1023px), (max-aspect-ratio: 11/10) {
+  .rg-place { font-size: clamp(36px, 12vw, 64px); }
+  .rg-cover-mark { left: 50%; top: 21.6%; width: min(80vw, 34.5svh); }
+  .rg-cover .rg-place { left: 50%; bottom: 66px; font-size: clamp(26px, 7.4vw, 54px); }
+  .rg-about { grid-template-columns: minmax(0, 1fr); padding: 96px 20px 60px; gap: 44px; }
+  .rg-runes i { width: min(38vw, 250px); }
+  .rg-rune-words { min-height: 200px; }
+  .rg-table { width: 100%; min-height: 0; padding-bottom: 40px; }
+  /* 地図の、陸のある左側だけを、画面の幅いっぱいに見せる */
+  .rg-map { position: relative; inset: auto; width: 146vw; height: calc(146vw * 0.5625); left: -1.5vw; margin-top: 64px; }
+  .rg-works, .rg-contact, .rg-ending { grid-template-columns: minmax(0, 1fr); }
+  .rg-works { overflow-x: clip; }
+  .rg-torn { height: 7vw; }
+  .rg-grace::before { width: 13px; height: 13px; box-shadow: 0 0 0 2px #4a2f12, 0 0 14px 5px rgb(255 206 104 / 0.95); }
+  .rg-grace::after { width: 34px; height: 34px; border-width: 1.5px; }
+  .rg-grace span { top: 78%; font-size: clamp(14px, 2.6vw, 24px); padding: 0 10px; }
+  .rg-notes { margin-left: 0; width: auto; padding: 6px 20px 0; }
+  .rg-notes .rg-place { font-size: 38px; padding-bottom: 8px; }
+  .rg-view { width: 100%; padding: 6px; margin: 16px 0 14px; }
+  .rg-works h3 { font-size: 32px; }
+  .rg-analysis { padding: 84px 20px 60px; view-timeline: none; }
+  .rg-vision { position: relative; left: auto; top: auto; translate: none; width: 100%; order: 2; animation: none; }
+  .rg-analysis > header { width: auto; order: 1; }
+  .rg-analysis > header .rg-place { font-size: clamp(28px, 9.8vw, 56px); }
+  .rg-foes { order: 3; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; gap: 14px; }
+  .rg-foes i { height: 9px; margin-top: 6px; }
+  .rg-status dl > div { grid-template-columns: 4.9em minmax(0, 1fr); gap: 10px; padding-inline: 0; }
+  .rg-contact { padding: 92px 20px 96px; }
+  .rg-sign { width: 92vw; }
+  .rg-prompt { padding: 18px 0 22px; width: 100%; }
+  .rg-prompt > a { font-size: clamp(22px, 6.9vw, 44px); }
+  .rg-ending { padding-bottom: 84px; }
+  .rg-ending h2 { font-size: clamp(28px, 7.9vw, 84px); }
+  html:lang(zh) .rg-ending h2 { font-size: clamp(48px, 14vw, 110px); }
+}
+@media (max-width: 1023px) and (max-aspect-ratio: 11/10) and (min-width: 700px), (min-width: 1024px) and (max-aspect-ratio: 11/10) {
+  .rg-foes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 36px; }
+  .rg-about { padding-inline: 8vw; }
+  .rg-notes { padding-inline: 8vw; }
+}
+@media (max-width: 600px) {
+  .rg-works article dl { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 2000px) and (min-aspect-ratio: 11/10) { .rg-rune-words > * { zoom: 1.75; } }
+@media (prefers-reduced-motion: reduce) {
+  .rg-place > span, .rg-place::after, .rg-wash, .rg-grace::after, .rg-runes i, .rg-vision img, .rg-view { transition: none; }
+  .rg-runes img, .rg-ray::before, .rg-notes > article, .rg-ending h2 span::after { animation: none; }
+}

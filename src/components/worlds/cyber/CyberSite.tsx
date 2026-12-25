@@ -35,7 +35,7 @@ const CyberSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
           locale={locale}
           onOpen={nav.openSpecPage}
           onOpenList={nav.openWorksListPage}
-          onOpenIdeas={() => nav.openIdeaBookPage('main')}
+          onOpenIdeas={nav.openIdeaBookPage}
         />
         <CyberAnalysis locale={locale} onOpen={nav.openAnalysisPage} />
         <CyberContact locale={locale} />

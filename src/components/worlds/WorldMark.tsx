@@ -1,25 +1,33 @@
 import { useEffect, useRef, type FC } from 'react';
 import { worlds } from '../../lib/ident/catalog.js';
 import { projector } from '../../lib/ident/studio.js';
-import { soundFX } from '../../lib/sound';
 import type { WorldId } from '../../lib/worlds';
 
-/** 現れるまでの長さと、描く間隔（標志の動きと同じ、毎秒 30 コマ） */
-const ENTER_MS = 1500;
+/** 描く間隔（標志の動きと同じ、毎秒 30 コマ） */
 const FRAME_MS = 1000 / 30 - 1;
-/** 現れ終わった形。標志の動きのうち、いちばん整って見える時点 */
+/** 動きを減らす設定の人に見せる形。標志の動きのうち、いちばん整って見える時点 */
 const REST = 0.6;
+/** 標志が現れるところは、入口と同じ速さ（1 回 2.5 秒の割合）で見せる */
+const BRISK = 1 / 2500;
+const FORMS_MS = 1300;
+/** 整ったあとは、だんだんゆるめて、最後まで動かす。1 回りの長さと、ゆるむまでの間 */
+const LOOP_MS = 4200;
+const EASES_MS = 420;
+const EASED = 1 - Math.exp(-(LOOP_MS - FORMS_MS) / EASES_MS);
+/** ゆるんだあとの速さ。1 回りの終わりで、ちょうど 1 になるように決まる */
+const GENTLE = (1 - BRISK * (FORMS_MS + EASES_MS * EASED)) / (LOOP_MS - FORMS_MS - EASES_MS * EASED);
 
-/** 現れたあと、同じ標志のまま、どう動かし続けるか（標志の時計 0〜1 のどこを見せるか） */
-const breathe = (ms: number) => REST + 0.05 * (1 - Math.cos(ms / 2400));
-const KEEP: Partial<Record<WorldId, (ms: number) => number>> = {
-  // 雨が降り、タールがゆっくり伸び縮みする
-  strand: ms => REST - 0.12 * Math.cos(ms / 2600) + 0.12,
-  // ふだんは羽根と灯りだけが動き、6 秒ごとに、一瞬だけ乱れる
-  cyber: ms => (ms % 6000 > 5720 ? 0.9 + (ms % 280) / 3500 : 0.36 + (ms % 5720) / 5720 * 0.3),
+/** 1 回りの中の時刻を、標志の時計（0〜1）に直す */
+const markPhase = (ms: number) => {
+  if (ms <= FORMS_MS) return ms * BRISK;
+  const past = ms - FORMS_MS;
+  return FORMS_MS * BRISK + GENTLE * past + (BRISK - GENTLE) * EASES_MS * (1 - Math.exp(-past / EASES_MS));
 };
 
-/** その世界の標志を 1 つだけ見せる。標志の絵と動きは lib/ident が決めたものを、そのまま使う。押すと、その世界だけの音と一緒に、現れるところからやり直す */
+/**
+ * その世界の標志を 1 つだけ見せる。標志の絵と動きは lib/ident が決めたものを、そのまま使う。
+ * 動きは止めずに、ひとりでにくり返す：2 回目からは、いまの自分から、もう一度自分へ切り替わる。飾りなので、押しても何も起きない。
+ */
 export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }> = ({ world, day = false, className = '' }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -32,9 +40,9 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
     let start = 0;
     let last = 0;
     let visible = true;
-    const show = (time: number) => {
+    const show = (time: number, from: number) => {
       try {
-        project(index, time, 0, day);
+        project(index, time, from, day);
         return true;
       } catch (error) {
         console.warn('World mark unavailable', error);
@@ -54,21 +62,16 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
       if (now - last >= FRAME_MS) {
         last = now;
         const ms = now - start;
-        if (!show(ms < ENTER_MS ? ms / ENTER_MS * REST : (KEEP[world] ?? breathe)(ms - ENTER_MS))) return;
+        if (!show(markPhase(ms % LOOP_MS), ms < LOOP_MS ? 0 : index)) return;
       }
       raf = requestAnimationFrame(loop);
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) show(REST);
+    if (calm) show(REST, 0);
     const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !calm) wake(); });
     view.observe(canvas);
     if (!calm) document.addEventListener('visibilitychange', wake);
-    const again = () => {
-      soundFX.playWorld('special');
-      if (performance.now() - start > ENTER_MS) start = 0;
-    };
-    canvas.addEventListener('click', again);
     return () => {
       cancelAnimationFrame(raf);
       view.disconnect();

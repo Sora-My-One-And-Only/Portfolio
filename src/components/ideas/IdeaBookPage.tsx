@@ -10,10 +10,9 @@ import { IdeaCard } from './IdeaCard';
  */
 export const IdeaBookPage: FC<{
   locale: Locale;
-  /** 作品一覧から開いたときは「作品一覧へ戻る」にする */
-  fromWorksList?: boolean;
+  backLabel: string;
   onBack: () => void;
-}> = ({ locale, fromWorksList = false, onBack }) => {
+}> = ({ locale, backLabel, onBack }) => {
   const t = IDEA_BOOK_COPY[locale];
 
   useEffect(() => {
@@ -22,7 +21,7 @@ export const IdeaBookPage: FC<{
 
   return (
     <SubPageFrame
-      backLabel={fromWorksList ? t.backToAllWorks : t.back}
+      backLabel={backLabel}
       onBack={onBack}
       tag={`${t.tag} // ${t.count(IDEAS_NEWEST_FIRST.length)}`}
       title={t.title}

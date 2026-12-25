@@ -20,8 +20,10 @@ export const StrandFigure: FC<{ topic: ProfileTopic }> = ({ topic }) => {
   const [broken, setBroken] = useState(false);
   const held = useRef<{ x: number; y: number } | null>(null);
 
+  // はじめから、いまの形で現れる（うさぎを通って組み替わると、待たされる）
+  const first = useRef(topic);
   useEffect(() => {
-    const made = runFigure(ref.current!, SHAPES, PITCHES, 'intro', error => { setBroken(true); console.warn('Figure unavailable', error); });
+    const made = runFigure(ref.current!, SHAPES, PITCHES, first.current, error => { setBroken(true); console.warn('Figure unavailable', error); });
     figure.current = made;
     return () => { made.stop(); figure.current = null; };
   }, []);

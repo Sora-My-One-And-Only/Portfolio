@@ -1,0 +1,112 @@
+/* God of War の世界：色・書体・部品の形・上端の羅針盤・社の扉と、専用ページの版面。トップページの章は world-kratos-sections.css */
+
+html[data-world="kratos"] {
+  --c-bg: #150f0b;
+  --c-surface: #2b1e15;
+  --c-inset: #1d140e;
+  --c-ink: #f7eedc;
+  --c-ink-2: #e6d7bd;
+  --c-ink-3: #c9b695;
+  --c-rule: #7d6242;
+  --c-accent: #a8e6ff;
+  --c-accent-2: #f4ca79;
+  --kr-red: #a5281a;
+  /* 角を落とした板の輪郭（彫り物の板と同じ形） */
+  --kr-board: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  /* 壁の目もり。16:9 の画面で、横が 100、縦が 56.25。縦に長い窓では、横に合わせて縮める */
+  --u: min(100svh / 56.25, 100vw / 98);
+  /* 1 章の高さ。縦に長い窓でも間延びさせず、次の章を下にのぞかせる（壁はひと続きなので、途中で切れて見えない） */
+  --tall: min(100svh, var(--u) * 61);
+  /* 縦に余ったぶん。上下に半分ずつ分ける */
+  --rest: max(0px, (var(--tall) - var(--u) * 56.25) / 2);
+  /* 大蛇の胴の太さと、窓の端から胴の真ん中まで */
+  --kr-body: calc(var(--u) * 6.2);
+  --kr-edge: calc(var(--u) * 5.2);
+  --kr-text: max(15px, calc(var(--u) * 1.04));
+  --kr-small: max(13.5px, calc(var(--u) * 0.88));
+  --font-display: 'Metamorphous', 'Zen Antique', 'Noto Serif JP', serif;
+  --font-sans: 'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Metamorphous', 'Zen Kaku Gothic New', sans-serif;
+}
+html[data-world="kratos"]:lang(zh) {
+  --font-display: 'Metamorphous', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Metamorphous', 'Noto Sans SC', sans-serif;
+}
+@media (max-width: 1023px) {
+  html[data-world="kratos"] { --u: clamp(12px, 100vw / 26, 18px); --tall: 100svh; --rest: 0px; --kr-body: calc(var(--u) * 1.8); --kr-edge: calc(var(--u) * 1.15); --kr-text: 15.5px; --kr-small: 13.5px; }
+}
+/* 壁の絵が、目もりを測るための印 */
+.kr-gauge { position: fixed; top: 0; left: var(--kr-edge); width: var(--kr-body); height: var(--u); visibility: hidden; pointer-events: none; }
+
+.world-kratos { background: var(--c-bg); }
+.world-kratos ::selection { background: #1f6f95; color: #fff; }
+.world-kratos b { font-weight: 400; }
+
+/* ---- ボタン：角を落とした板。指すと、霜の光が下からのぼる ---- */
+.world-kratos :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--kr-board);
+  padding-inline: 26px;
+  background: linear-gradient(0deg, #bdeaff, #bdeaff) no-repeat 0 100% / 100% 0, linear-gradient(180deg, #a83323, #7a1c12);
+  color: #fff6e6;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #e0ab55, inset 0 0 0 4px rgb(20 10 6 / 0.55);
+  transition: background-size 380ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms;
+}
+.world-kratos .btn-3d-secondary { background-image: linear-gradient(0deg, #bdeaff, #bdeaff), linear-gradient(180deg, #4d3725, #33231a); }
+.world-kratos :is(.btn-3d-primary, .btn-3d-secondary):hover { background-size: 100% 100%, auto; color: #10202a; transform: none; box-shadow: inset 0 0 0 2px #fff; }
+.world-kratos .btn-3d-secondary:hover svg { color: inherit; }
+.world-kratos .card-3d-console { --mat: 20px; border: 0; border-radius: 0; clip-path: var(--kr-board); background: rgb(43 30 21 / 0.95); box-shadow: inset 0 0 0 1px rgb(224 171 85 / 0.45); }
+.world-kratos .card-3d-console:hover { transform: none; background: rgb(62 44 30 / 0.97); box-shadow: inset 0 0 0 2px #e0ab55; }
+
+/* ---- 上端の羅針盤 ---- */
+/* Tab で移った先が、上の帯の下に隠れないようにする */
+.world-kratos :is(a, button) { scroll-margin-block: 96px; }
+.kr-header { --step: 168px; padding: 14px 28px 40px; background: linear-gradient(180deg, rgb(14 9 6 / 0.92), rgb(14 9 6 / 0.80) 46px, transparent); }
+.kr-header .wh-home { width: 44px; height: 44px; color: #fff; }
+.kr-header .world-tools { margin-left: auto; }
+.kr-header > nav { position: absolute; left: 50%; top: 10px; width: calc(var(--step) * 4.4); height: 58px; translate: -50% 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+/* 目盛り。章と一緒に横へ動く */
+.kr-header > nav::before { content: ''; position: absolute; left: -200%; right: -200%; top: 0; height: 13px; background: repeating-linear-gradient(90deg, #f0dfc0 0 2px, transparent 2px calc(var(--step) / 2)) calc(50% + 1px) 0 / auto 13px, repeating-linear-gradient(90deg, rgb(240 223 192 / 0.6) 0 1px, transparent 1px calc(var(--step) / 10)) calc(50% + 1px) 0 / auto 7px; background-repeat: repeat-x; transform: translateX(calc(var(--step) * -1 * var(--heading))); transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1); }
+.kr-header > nav button { position: absolute; left: calc(50% - var(--step) / 2); top: 12px; width: var(--step); height: 44px; justify-content: center; font-family: var(--font-display); font-size: 16px; color: var(--c-ink-2); transform: translateX(calc(var(--step) * (var(--n) - var(--heading)))); transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), color 300ms; text-shadow: 0 1px 8px #0d0805; }
+.kr-header > nav button:nth-child(1) { --n: 0; }
+.kr-header > nav button:nth-child(2) { --n: 1; }
+.kr-header > nav button:nth-child(3) { --n: 2; }
+.kr-header > nav button:nth-child(4) { --n: 3; }
+.kr-header > nav button[data-state='here'] { color: #fff; font-size: 19px; text-shadow: 0 0 18px rgb(120 215 255 / 0.95); }
+.kr-header > nav button:hover { color: #fff; }
+.kr-header > nav i { display: none; }
+.kr-header::after { content: ''; position: absolute; left: 50%; top: 0; width: 18px; height: 11px; translate: -50% 0; background: var(--c-accent); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.kr-header .world-tool, .kr-header .world-tools > :is(button, div) { border-color: #8a6c48; background: rgb(27 18 12 / 0.82); }
+@media (max-width: 1023px) {
+  .kr-header { --step: 25vw; padding: 12px 14px 20px; }
+  .kr-header::after { display: none; }
+  .kr-header > nav { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: calc(56px + env(safe-area-inset-bottom)); translate: none; mask-image: none; background: rgb(18 12 8 / 0.97); }
+  .kr-header > nav::before { left: 0; right: 0; transform: none; }
+  .kr-header > nav button { left: calc(var(--step) * var(--n)); transform: none; font-size: 13px; }
+  .kr-header > nav button[data-state='here'] { font-size: 14px; color: var(--c-accent); }
+  .world-kratos { padding-bottom: 56px; }
+}
+
+/* ---- 社の扉：専用ページを開くたびに、両がわから閉まって、また開く ---- */
+.kr-doors { --wi: max(100vw, 177.78vh); position: fixed; inset: 0; z-index: 55; perspective: 1700px; overflow: hidden; pointer-events: none; }
+.kr-doors i { position: absolute; top: 0; bottom: 0; left: 0; width: 50.05%; background-size: var(--wi) auto; background-position: right calc(var(--wi) * -0.5) top 50%; transform-origin: 0 50%; --open: -102deg; animation: kr-swing 1300ms both; }
+.kr-doors i + i { left: auto; right: 0; background-position: left calc(var(--wi) * -0.5) top 50%; transform-origin: 100% 50%; --open: 102deg; }
+@keyframes kr-swing {
+  0% { transform: rotateY(var(--open)); animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.75); }
+  36% { transform: none; animation-timing-function: linear; }
+  50% { transform: none; animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1); }
+  100% { transform: rotateY(var(--open)); }
+}
+@media (prefers-reduced-motion: reduce) { .kr-doors { display: none; } }
+
+/* ---- 専用ページ ---- */
+/* 文章の列だけを暗くし、両がわには、火に照らされた板壁と、大蛇の胴が見えるようにする */
+.world-kratos > .relative.z-10:not(main) { background: linear-gradient(90deg, transparent, rgb(21 14 10 / 0.9) max(0px, 50% - 700px), rgb(21 14 10 / 0.9) min(100%, 50% + 700px), transparent); padding-top: 40px; }
+.world-kratos .sub-page-bar { border-bottom: 1px solid rgb(224 171 85 / 0.5); }
+.world-kratos .sub-page-head { position: relative; padding: 34px 38px 36px; clip-path: var(--kr-board); background: linear-gradient(180deg, #4a3423, #2c1e15); box-shadow: inset 0 0 0 2px rgb(224 171 85 / 0.6), inset 0 0 0 7px #2a1c13, inset 0 0 0 8px rgb(224 171 85 / 0.35); }
+.world-kratos .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; color: var(--c-accent-2); }
+.world-kratos .sub-page-head h1 { font-size: clamp(32px, 5vw, 78px); font-weight: 400; line-height: 1.25; letter-spacing: 0; color: #f8dfa9; text-shadow: 0 -1px 0 rgb(0 0 0 / 0.8), 0 2px 0 rgb(0 0 0 / 0.5); }
+.world-kratos .relative.z-10:not(main) .max-w-6xl { max-width: 1220px; }

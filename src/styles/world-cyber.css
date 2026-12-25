@@ -40,7 +40,7 @@ html[data-world="cyber"]:lang(zh) {
   transition: color 160ms, background-color 160ms;
 }
 .world-cyber .btn-3d-primary { background-color: var(--c-accent); color: #08090c; }
-.world-cyber .btn-3d-secondary { --line: var(--c-accent-2); color: var(--c-accent-2); }
+.world-cyber .btn-3d-secondary { --line: var(--c-accent-2); color: var(--c-accent-2); background-color: rgb(6 9 14 / 0.72); }
 .world-cyber .btn-3d-primary:hover { --line: var(--c-accent-2); background-color: var(--c-accent-2); color: #08090c; transform: none; }
 .world-cyber .btn-3d-secondary:hover { background-color: var(--c-accent-2); color: #08090c; transform: none; }
 .world-cyber .btn-3d-secondary:hover svg { color: inherit; }

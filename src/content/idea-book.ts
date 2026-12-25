@@ -12,8 +12,6 @@ export const IDEA_BOOK_COPY: Record<
   {
     tag: string;
     title: string;
-    back: string;
-    backToAllWorks: string;
     entry: string;
     entryLead: string;
     count: (n: number) => string;
@@ -22,8 +20,6 @@ export const IDEA_BOOK_COPY: Record<
   ja: {
     tag: 'IDEA NOTEBOOK',
     title: 'アイデア帳',
-    back: 'トップへ戻る',
-    backToAllWorks: '作品一覧へ戻る',
     entry: 'アイデア帳',
     entryLead: 'これまでに書きためたゲームのアイデア',
     count: (n) => `${n} 本`,
@@ -31,8 +27,6 @@ export const IDEA_BOOK_COPY: Record<
   zh: {
     tag: 'IDEA NOTEBOOK',
     title: '创意手帐',
-    back: '返回首页',
-    backToAllWorks: '返回全部作品',
     entry: '创意手帐',
     entryLead: '积累下来的游戏点子',
     count: (n) => `${n} 个`,
@@ -40,8 +34,6 @@ export const IDEA_BOOK_COPY: Record<
   en: {
     tag: 'IDEA NOTEBOOK',
     title: 'Idea Notebook',
-    back: 'Back to portfolio',
-    backToAllWorks: 'Back to all works',
     entry: 'Idea Notebook',
     entryLead: 'Game ideas I have collected',
     count: (n) => `${n} ${n === 1 ? 'idea' : 'ideas'}`,

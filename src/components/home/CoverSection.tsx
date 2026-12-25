@@ -82,7 +82,8 @@ export const CoverSection: FC<{
           animate={{ opacity: flying ? 0 : 1, scale: 1 }}
           transition={flown || flying ? { duration: 0 } : rise(0)}
         >
-          <StudioMark className="w-32 h-32 sm:w-44 sm:h-44 lg:w-52 lg:h-52 text-[var(--cover-ink)]" title="Sora Studio" />
+          {/* 動き出すのは、うさぎが降りてから。降りる形と、動きの始まりの形がそろう */}
+          <StudioMark className={`${flying ? '' : 'cover-mark '}w-32 h-32 sm:w-44 sm:h-44 lg:w-52 lg:h-52 text-[var(--cover-ink)]`} title="Sora Studio" />
         </motion.div>
 
         {/* ロゴタイプ：大きな SORA と、字間を広げた STUDIO */}

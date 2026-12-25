@@ -42,7 +42,7 @@ export const OuterWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         <i className="ow-orrery-sun" aria-hidden="true" />
         {PROJECTS_DATA.map((one, i) => (
           <button key={one.id} type="button" className="ow-planet" style={{ '--i': i } as CSSProperties} aria-pressed={i === active} aria-label={one.title[locale]} onClick={() => pick(i)}>
-            <img src={one.image} alt="" />
+            <img src={one.image} alt="" style={{ objectPosition: one.focus }} />
           </button>
         ))}
       </div>

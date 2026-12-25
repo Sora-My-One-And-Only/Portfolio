@@ -81,7 +81,7 @@ export const StrandWorkPage: FC<WorkPageProps> = ({ project, locale, play, backL
         <WorkProposal project={project} deck={deck} locale={locale} viewerRef={viewerRef} />
         <nav className="st-next" aria-label={t.nextWork}>
           <button type="button" className="st-next-main" onClick={() => onSelect(next)}>
-            <img src={next.image} alt="" loading="lazy" />
+            <img src={next.image} alt="" style={{ objectPosition: next.focus }} loading="lazy" />
             <span><small>{t.nextWork}</small><strong>{next.title[locale]}</strong></span>
             <ArrowRight className="h-9 w-9" strokeWidth={1} />
           </button>

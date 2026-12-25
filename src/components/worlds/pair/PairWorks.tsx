@@ -29,8 +29,8 @@ export const PairWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
         <p className="pr-lead">{c.worksLead}</p>
       </header>
       <button type="button" className="pr-frame" tabIndex={-1} aria-hidden="true" style={{ '--i': active, '--last': LEFT.length - 1 } as CSSProperties} onClick={() => onOpen(project)}>
-        <span className="pr-half"><span>{LEFT.map(one => <img key={one.id} src={one.image} alt="" />)}</span></span>
-        <span className="pr-half"><span>{RIGHT.map(one => <img key={one.id} src={one.image} alt="" />)}</span></span>
+        <span className="pr-half"><span>{LEFT.map(one => <img key={one.id} src={one.image} alt="" style={{ objectPosition: one.focus }} />)}</span></span>
+        <span className="pr-half"><span>{RIGHT.map(one => <img key={one.id} src={one.image} alt="" style={{ objectPosition: one.focus }} />)}</span></span>
         <i key={active} className="pr-sewn" />
       </button>
       <nav aria-label={c.worksTitle}>

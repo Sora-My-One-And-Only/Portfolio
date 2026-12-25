@@ -18,6 +18,7 @@ export const ELDEN_RING_DUNGEONS: GameAnalysis = {
     en: 'Legacy Dungeon Design',
   },
   cover: 'analysis/hero-er.webp',
+  focus: '48%',
   credit: '© Bandai Namco Entertainment Inc. / © 2022, 2024 FromSoftware, Inc.',
   summary: {
     zh: '史东薇尔城的屋顶可以走，王城里巨龙的尸体既是地标也是路，在幽影城抬头看一眼标本，就知道自己大概在几楼。比起野外，我更愿意在这三座城里绕。',

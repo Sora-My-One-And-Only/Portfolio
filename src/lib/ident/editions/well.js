@@ -17,7 +17,15 @@ const pins=[
  '1100011 1100011 1100110 1100011',
  '0111110 0111110 1100011 1100011'
 ]
-export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc,type},t){
+// The second line, five cells high.
+const small=[
+ '0111 11111 1001 1110 1 0110',
+ '1000 00100 1001 1001 1 1001',
+ '0110 00100 1001 1001 1 1001',
+ '0001 00100 1001 1001 1 1001',
+ '1110 00100 0110 1110 1 0110'
+].map(row=>row.replaceAll(' ','000'))
+export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc},t){
   const cell=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)}
   const {sin,cos,floor,PI}=Math
   const time=floor(t*18)/18, bob=Math.round(sin(time*7.6)*3)
@@ -108,7 +116,8 @@ export function paint({c,at,cut,fade,oval,seg,fract,s,fill,stroke,arc,type},t){
     if(row[j]!=='1')continue
     cell(13.5+3*j,125+3*i,3.07,3.08,(j*4+i+floor(time*24))%35?moss:dew)
   }
-  type('STUDIO',60,161,'bold 7.5px Arial',berry,54,3.5)
+  for(const [i,row] of small.entries())for(let j=0;j<row.length;j++)
+    if(row[j]==='1')cell(60+1.3*(j-row.length/2),154.9+1.3*i,1.34,1.34,berry)
   for(let j=0;j<3;j++){cell(15+4*j,157,2,2,j===1?flame:body);cell(95+4*j,157,2,2,j===1?flame:body)}
 }
 

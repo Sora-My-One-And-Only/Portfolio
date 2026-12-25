@@ -1,0 +1,28 @@
+/*
+ * 原版の表紙の標志：うさぎが、ひとりでに、ゆっくり動き続ける（耳とリボンが揺れ、しばらくして、ボタンの目がひと回りする）。
+ * 0% は静かに立った形にしておく。入口から飛んできたうさぎが、この形で標志に降りるため（lib/passage/home.ts）。
+ * SVG の中の場所は、120 × 120 の目盛り（lib/mark-shape.ts）で決める
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .cover-mark .studio-ear { transform-origin: 49px 41px; animation: cover-ear 7s ease-in-out infinite; }
+  .cover-mark g > .studio-ear { animation-delay: 140ms; }
+  .cover-mark .studio-bow { transform-origin: 60px 87px; animation: cover-bow 7s ease-in-out infinite; }
+  .cover-mark .studio-stitch { transform-origin: 50.5px 60px; animation: cover-stitch 7s cubic-bezier(0.5, 0, 0.2, 1) infinite; }
+  .cover-mark .studio-eye + .studio-eye .studio-stitch { transform-origin: 69.5px 60px; }
+}
+@keyframes cover-ear {
+  0%, 50%, 100% { transform: rotate(0); }
+  10% { transform: rotate(6deg); }
+  21% { transform: rotate(-4deg); }
+  32% { transform: rotate(3deg); }
+  41% { transform: rotate(-1deg); }
+  64% { transform: rotate(2.5deg); }
+  78% { transform: rotate(-1.5deg); }
+}
+@keyframes cover-bow {
+  0%, 46%, 100% { transform: rotate(0); }
+  13% { transform: rotate(-7deg); }
+  25% { transform: rotate(5deg); }
+  36% { transform: rotate(-2deg); }
+}
+@keyframes cover-stitch { 0%, 52% { transform: rotate(0); } 72%, 100% { transform: rotate(360deg); } }

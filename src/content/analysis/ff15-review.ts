@@ -18,6 +18,7 @@ export const FF15_REVIEW: GameAnalysis = {
     en: 'Play Reflections & Critique',
   },
   cover: 'analysis/hero-ff15.webp',
+  focus: '44%',
   credit: '© 2016-2019 SQUARE ENIX CO., LTD. All Rights Reserved. MAIN CHARACTER DESIGN: TETSUYA NOMURA',
   summary: {
     zh: '从首发版玩到皇家版，将近两百小时。开车兜风、扎营、挑照片的前半段，我到现在都喜欢。离开水都以后，世界一下子变窄，两年的更新补了不少，还是留下了缺口。',

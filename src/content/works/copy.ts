@@ -39,7 +39,6 @@ export const ALL_WORKS_COPY: Record<
     tag: string;
     title: string;
     lead: string;
-    back: string;
     openSpec: string;
     playNow: string;
     proposal: string;
@@ -50,7 +49,6 @@ export const ALL_WORKS_COPY: Record<
     tag: 'WORKS ARCHIVE',
     title: '作品一覧',
     lead: '企画書、チーム制作、自作ツールの一覧です。',
-    back: 'トップへ戻る',
     openSpec: '作品詳細を見る',
     playNow: 'ブラウザで遊ぶ',
     proposal: '企画書 PDF',
@@ -60,7 +58,6 @@ export const ALL_WORKS_COPY: Record<
     tag: 'WORKS ARCHIVE',
     title: '全部作品',
     lead: '企划书、团队作品，以及自己开发的工具。',
-    back: '返回首页',
     openSpec: '查看作品详情',
     playNow: '在浏览器里玩',
     proposal: '企划书 PDF',
@@ -70,7 +67,6 @@ export const ALL_WORKS_COPY: Record<
     tag: 'WORKS ARCHIVE',
     title: 'All Works',
     lead: 'Proposals, team projects and tools I built.',
-    back: 'Back to portfolio',
     openSpec: 'View work details',
     playNow: 'Play in browser',
     proposal: 'Proposal PDF',

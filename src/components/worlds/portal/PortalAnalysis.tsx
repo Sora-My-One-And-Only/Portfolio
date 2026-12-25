@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react';
 import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
+import { phrase } from '../../../lib/phrase';
 import type { AnalysisProps } from '../props';
 import { Ascii } from './Ascii';
 
@@ -20,7 +21,7 @@ export const PortalAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
               {GAME_ANALYSES.map((one, i) => (
                 <li key={one.id}>
                   <button type="button" data-on={i === active || undefined} onClick={() => onOpen(one.id)} onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)}>
-                    <i aria-hidden="true">{String(i + 1).padStart(2, '0')}</i>{one.title[locale]}
+                    <i aria-hidden="true">{String(i + 1).padStart(2, '0')}</i>{phrase(one.title[locale])}
                   </button>
                 </li>
               ))}
@@ -29,7 +30,7 @@ export const PortalAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
           </div>
           <div className="pt-record" key={article.id} aria-hidden="true">
             <p>{article.game[locale]}</p>
-            <strong>{article.title[locale]}</strong>
+            <strong>{phrase(article.title[locale])}</strong>
             <p>{article.summary[locale]}</p>
           </div>
           <Ascii src={assetUrl(article.cover)} />

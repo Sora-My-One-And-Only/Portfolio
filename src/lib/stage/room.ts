@@ -1,4 +1,4 @@
-import { DirectionalLight, FogExp2, Mesh, Scene, Texture, type Material, type PerspectiveCamera, type Vector3Tuple, type WebGLRenderer } from 'three';
+import { DirectionalLight, FogExp2, HalfFloatType, Light, Mesh, Object3D, PointLight, Scene, Texture, WebGLRenderTarget, type LightShadow, type Material, type PerspectiveCamera, type Vector3Tuple, type WebGLRenderer } from 'three';
 import type { Moment } from '../scene/runner';
 import { fillAir } from './air';
 import { hole, type Gate, type Hole } from './gate';
@@ -40,6 +40,33 @@ export interface Furnished {
   hole?: Hole;
 }
 
+const shows = (one: Object3D | null): boolean => !one || (one.visible && shows(one.parent));
+
+/** 明かりの数が変わると、質感のプログラムが全部作り直しになり、画面が止まる。物と一緒に隠れる明かりは場面の根もとへ移し、隠れている間は、光を 0 にするだけにする */
+function settle(scene: Scene) {
+  const lamps: PointLight[] = [];
+  scene.traverse(one => { if (one instanceof PointLight && one.parent !== scene) lamps.push(one); });
+  const kept = lamps.map(lamp => {
+    const stand = new Object3D();
+    stand.position.copy(lamp.position);
+    lamp.parent!.add(stand);
+    scene.add(lamp);
+    return { lamp, stand, power: lamp.intensity, lit: true };
+  });
+  return () => {
+    for (const one of kept) {
+      const lit = shows(one.stand);
+      if (lit !== one.lit) {
+        if (lit) one.lamp.intensity = one.power; else one.power = one.lamp.intensity;
+        one.lit = lit;
+      }
+      if (!lit) { one.lamp.intensity = 0; continue; }
+      one.stand.updateWorldMatrix(true, false);
+      one.lamp.position.setFromMatrixPosition(one.stand.matrixWorld);
+    }
+  };
+}
+
 export async function furnish(room: Room, camera: PerspectiveCamera, light: boolean): Promise<Furnished> {
   const scene = new Scene();
   scene.fog = new FogExp2(0, 0.01);
@@ -59,6 +86,7 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
     sun.shadow.camera.layers.enable(SMALL);
   }
   await room.build({ scene, camera, light, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
+  acts.push(settle(scene));
   const door = room.exit && hole(room.exit);
   if (door) { scene.add(door.group); door.group.updateMatrixWorld(true); }
   fillAir(scene);
@@ -67,12 +95,52 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
 
 const pause = () => new Promise(done => setTimeout(done, 0));
 
-/** 質感のプログラムを裏で組み立て、絵を 1 枚ずつ GPU へ送っておく（入った瞬間に、まとめて止まらないように） */
+/** 下見のときだけ使う層。ふつうのカメラには写らない */
+const REHEARSAL = 30;
+const BATCH = 40;
+
+/** 物を少しずつ、小さな画布に描いてみる。形の送りこみと、影の描き手の組み立ては、はじめて描いたときに起きるので、入る前に済ませておく。時間のかかる、はじめて見る質感だけは 1 つずつ描き、残りはまとめる */
+async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, target: WebGLRenderTarget) {
+  const probe = camera.clone();
+  probe.layers.set(REHEARSAL);
+  const [first, rest]: Object3D[][] = [[], []], lamps: (Light & { shadow?: LightShadow })[] = [], met = new Set<unknown>();
+  scene.traverse(one => {
+    if (one instanceof Light) lamps.push(one);
+    else if ('material' in one) { (met.has(one.material) ? rest : first).push(one); met.add(one.material); }
+  });
+  const batches = [...first.map(one => [one]), ...Array.from({ length: Math.ceil(rest.length / BATCH) }, (_, i) => rest.slice(i * BATCH, (i + 1) * BATCH))];
+  for (const lamp of lamps) lamp.layers.enable(REHEARSAL);
+  let since = performance.now();
+  for (const batch of batches) {
+    const culled = batch.filter(one => one.frustumCulled);
+    for (const one of culled) one.frustumCulled = false;
+    for (const one of batch) one.layers.enable(REHEARSAL);
+    for (const { shadow } of lamps) if (shadow) shadow.needsUpdate = true;
+    const before = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    renderer.render(scene, probe);
+    renderer.setRenderTarget(before);
+    for (const one of batch) one.layers.disable(REHEARSAL);
+    for (const one of culled) one.frustumCulled = true;
+    if (performance.now() - since > 5) { await pause(); since = performance.now(); }
+  }
+  // 影は、入ったときに、全部の物で描き直す
+  for (const lamp of lamps) { lamp.layers.disable(REHEARSAL); if (lamp.shadow) lamp.shadow.needsUpdate = true; }
+}
+
+/** 質感のプログラムを裏で組み立て、絵と形を少しずつ GPU へ送っておく（入った瞬間に、まとめて止まらないように） */
 export async function warm(renderer: WebGLRenderer, { scene }: Furnished, camera: PerspectiveCamera) {
   const pictures = new Set<Texture>();
   scene.traverse(one => {
     if (one instanceof Mesh) for (const skin of [one.material].flat() as Material[]) for (const value of Object.values(skin)) if (value instanceof Texture && value.image) pictures.add(value);
   });
   for (const one of pictures) { renderer.initTexture(one); await pause(); }
-  await renderer.compileAsync(scene, camera);
+  // 描く先が画面か、仕上げ前の絵かで、別のプログラムになる。実際に描くのと同じ種類の先を選んでから頼む
+  const [target, before] = [new WebGLRenderTarget(4, 4, { type: HalfFloatType }), renderer.getRenderTarget()];
+  renderer.setRenderTarget(target);
+  const built = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(before);
+  await built;
+  await rehearse(renderer, scene, camera, target);
+  target.dispose();
 }

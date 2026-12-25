@@ -75,7 +75,10 @@ export function paint({c,at,fill,cut,clip,stroke,seg,oval,arc,fade,s,fract,type}
    at(0,2.1,0,()=>fill(d,clay));fill(d,corn)
    if(j===1){arc(0,0,9,-2.6,-1.1,cotton,1.2);stroke('M7 -7Q11 -4 8 2',clay,1)}
  }))
- type('STUDIO',60,163,'900 8px Arial',cotton,54,2.7)
+ // A dark backing cut slightly larger than each letter, and thicker below, keeps the
+ // small line readable on any cloth behind it.
+ for(let j=0;j<12;j++)type('STUDIO',60+1.25*cos(j*PI/6),163.6+1.6*sin(j*PI/6),'900 9px Arial',ink,57,2.4)
+ type('STUDIO',60,163,'900 9px Arial',cotton,57,2.4)
  for(let i=0;i<3;i++){seg(14+6*i,157,17+6*i,160,denim,1.9);seg(91+i*6,161,94+i*6,158,clay,1.9)}
 }
 export const shader=`
@@ -93,9 +96,9 @@ vec4 pairLayer(sampler2D tex,vec2 uv,float t){
  float wear=.082*finger*clay+.22*v*cotton+.042*sin(p.y*3.8+4.*noise(p*.08))*(1.-cotton-clay);
  float sun=dot(vec2(-.59,-.72),g)+.31*sin(p.x*.045+t*4.);
  vec3 tint=raw*(.92+.22*(fibre-.5)+wear+.28*sun)+vec3(.14,.084,.05)*max(0.,sun);
- if(light&&raw.g>.65&&raw.r>.5&&(p.y>110.||raw.b<.65))tint=mix(tint,raw.b>.58?vec3(.23,.085,.12):vec3(.9,.34,.035),.71);
+ if(light&&raw.g>.65&&raw.r>.5&&p.y<152.&&(p.y>110.||raw.b<.65))tint=mix(tint,raw.b>.58?vec3(.23,.085,.12):vec3(.9,.34,.035),.71);
  vec4 under=textureLod(tex,uv-vec2(.002,.008),.75);
- float occlusion=under.a*(1.-a.a)*(p.y>153.?.13:.69);
+ float occlusion=under.a*(1.-a.a)*(p.y>153.?.5:.69);
  return vec4(tint*a.a+vec3(.37,.067,.08)*occlusion,a.a+occlusion);
 }
 vec4 pairCut(vec2 uv,float t,vec2 p,float k){
@@ -105,7 +108,8 @@ vec4 pairCut(vec2 uv,float t,vec2 p,float k){
  float paper=mix(p.y,171.-p.y,side)+5.*noise(p*.44)+noise(p*2.)*3.;
  float d=paper+30.-245.*beat;
  vec2 drag=vec2(0.,(1.-beat)*(.13-.26*side));
- vec4 a=textureLod(prevMap,uv-.25*drag,0.);
+ // The old halves start from where they rest and give way as the pull tightens.
+ vec4 a=textureLod(prevMap,uv-beat*vec2(0.,.075-.15*side),0.);
  vec4 b=pairLayer(liveMap,uv+drag,t);
  vec4 torn=mix(b,a,smoothstep(-.32,.32,d));
  float strand=4.*k*(1.-k)*smoothstep(11.,25.,p.x+35.)*(1.-smoothstep(131.,153.,p.x));
