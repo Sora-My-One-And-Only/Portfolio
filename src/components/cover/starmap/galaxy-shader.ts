@@ -105,7 +105,7 @@ export const COMPOSE = `#version 300 es
 precision highp float; in vec2 uv; out vec4 color;
 ${EYE}
 ${DISCS}
-uniform sampler2D gas, sheet, map; uniform float phase, wide, veil, start, time, others, pixel; uniform highp int count; uniform vec4 film;
+uniform sampler2D gas, sheet, map; uniform float phase, wide, veil, start, time, others, pixel, clear; uniform highp int count; uniform vec4 film;
 vec3 rainbow(float t) { return mix(vec3(0.42, 0.62, 1.0), 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.02, 0.36, 0.62))), 0.42); }
 // 泡の膜。まっすぐ見ると透け、縁ほど光る。左上の遠い光を受けて、片側だけが明るい
 vec3 skin(vec3 c, float R, vec3 way, float line, out float d) {
@@ -149,7 +149,8 @@ void main() {
     vec3 seen = textureLod(sheet, w / vec2(wide, 1.0) * 0.5 + 0.5, 0.0).rgb;
     c = mix(c, seen, keep);
   }
-  color = vec4(c * veil, veil);
+  // clear が 1 のときは、光のない所を透かす（入口のボタンの中の銀河）
+  color = vec4(c * veil, mix(veil, max(c.r, max(c.g, c.b)) * veil, clear));
 }`;
 
 /** 星。番号だけから場所を決めるので、形のデータは要らない。FAR 個は、はるか遠くの星。ほかは、銀河 1 つずつに、同じ数だけ散らす */
@@ -158,7 +159,7 @@ export const STARS_VERTEX = `#version 300 es
 precision highp float;
 ${EYE}
 ${DISCS}
-uniform float scale, birth, veil; uniform highp int distant; uniform vec3 hues[${MANY * 4}]; out vec4 tint; out float soft;
+uniform float scale, birth, veil, clear; uniform highp int distant; uniform vec3 hues[${MANY * 4}]; out vec4 tint; out float soft;
 ${CLIP}
 vec3 hash(float n) { vec3 p = fract(vec3(n) * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.xxy + p.yzz) * p.zyx); }
 void main() {
@@ -183,14 +184,14 @@ void main() {
   if (deep < 0.03) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 1.0; tint = vec4(0.0); return; }
   float near = distant == 1 ? 1.0 : clamp(1.6 * own / deep, 0.45, 5.0);
   gl_PointSize = max(1.0, size * scale * near + (soft > 0.0 ? 2.0 : 0.6));
-  tint = vec4(c * power * birth * veil * smoothstep(0.03, 0.2, deep), 1.0);
+  tint = vec4(c * power * birth * veil * smoothstep(0.03, 0.2, deep), clear);
 }`;
 export const STARS_FRAGMENT = `#version 300 es
 precision highp float; in vec4 tint; in float soft; out vec4 color;
 void main() {
   float r = length(gl_PointCoord * 2.0 - 1.0);
   float light = soft > 0.9 ? exp(-r * r * 5.0) * (1.0 - r * r) : soft > 0.4 ? exp(-r * r * 16.0) + 0.22 * exp(-r * 4.0) * max(0.0, 1.0 - r) : smoothstep(1.0, 0.25, r);
-  color = vec4(tint.rgb * max(light, 0.0), 0.0);
+  vec3 c = tint.rgb * max(light, 0.0); color = vec4(c, max(c.r, max(c.g, c.b)) * tint.a);
 }`;
 
 /** 行き先の真下。円盤のガスが、球の光を受けて、そこだけほのかに染まる */

@@ -81,7 +81,7 @@ export const StudioIdent: FC<{
   useEffect(() => { if (!flying && !curtain.covers('mark')) player.current?.hold(false); }, [flying]);
 
   return (
-    <div data-seat="gate" className={`transition-opacity duration-150 ${flying || covered ? 'opacity-0' : ''} relative aspect-square w-[min(94vw,61svh,548px)]`}>
+    <div data-seat="gate" className={`transition-opacity duration-150 ${flying || covered ? 'opacity-0' : ''} relative aspect-square w-[var(--mark)]`}>
       <h1 className="sr-only">Sora Studio</h1>
       {!playing && (
         <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-[var(--cover-ink)] font-logo">

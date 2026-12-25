@@ -31,6 +31,8 @@ export interface Scene {
   from: number;
   orbs: Orb[];
   ropes: Rope[];
+  /** 光のない所を透かして、遠くの星も描かない（入口のボタンの中の銀河） */
+  clear?: boolean;
 }
 
 /** 外から見た銀河を描く。描けない端末では、エラーを投げる */
@@ -140,6 +142,7 @@ export function createGalaxy(canvas: HTMLCanvasElement, count: number, ropes: nu
       gl.uniform1f(at('phase'), scene.phase);
       gl.uniform1f(at('wide'), width / height);
       gl.uniform1f(at('veil'), scene.veil);
+      gl.uniform1f(at('clear'), scene.clear ? 1 : 0);
       gl.uniform1f(at('start'), scene.start);
       gl.uniform1f(at('pixel'), 2 / (FOCAL * height));
       gl.uniform1i(at('count'), many);
@@ -156,8 +159,9 @@ export function createGalaxy(canvas: HTMLCanvasElement, count: number, ropes: nu
         gl.uniform1f(at('scale'), Math.max(0.8, height / 1000));
         gl.uniform1f(at('birth'), scene.birth);
         gl.uniform1f(at('veil'), scene.veil);
+        gl.uniform1f(at('clear'), scene.clear ? 1 : 0);
         gl.uniform1i(at('distant'), 1);
-        gl.drawArrays(gl.POINTS, 0, FAR);
+        if (!scene.clear) gl.drawArrays(gl.POINTS, 0, FAR);
         gl.uniform1i(at('distant'), 0);
         gl.drawArraysInstanced(gl.POINTS, 0, Math.round(CROWD * crowd), many);
       }

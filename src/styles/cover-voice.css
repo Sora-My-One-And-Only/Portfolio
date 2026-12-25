@@ -1,31 +1,78 @@
-/* 里版の入口で、うさぎが話しかける言葉（cover/GateVoice）。標志の下の端から、銀河のボタンまでの間に、枠を付けずに出す */
+/* 里版の入口で、うさぎが話しかける言葉（cover/GateVoice）。広い画面では左下の隅に出し、標志と銀河だけが真ん中に並ぶようにする。
+   狭い画面と縦長の画面では、脇に場所がないので、いちばん下に出し、銀河（cover-starmap.css）を、その上に浮かべる */
+.cover-locked {
+  /* 標志の画布の大きさ（StudioIdent と同じ） */
+  --mark: min(94vw, 61svh, 548px);
+  --say-floor: calc(max(12px, 3.2svh) + env(safe-area-inset-bottom));
+  --say-size: clamp(1rem, 2svh, 1.6rem);
+  --say-tall: calc(var(--say-size) * 4.4);
+  /* 銀河の下に、会話の枠のために空けておく高さ */
+  --under: 0px;
+}
 .cover-voice {
   position: absolute;
   z-index: 21;
-  left: 0;
-  right: 0;
-  /* 標志の画布の下の端（StudioIdent の大きさの半分）。画布の下の余白の分だけ、少し寄せる */
-  top: calc(50% + min(94vw, 61svh, 548px) / 2 - 1svh);
-  display: flex;
-  justify-content: center;
-  padding: 0 1.25rem;
-  opacity: 0;
-  transition: opacity 0.36s ease-out;
+  left: var(--say-floor);
+  bottom: var(--say-floor);
+  /* 銀河にかからない幅まで */
+  max-width: min(27em, calc(50vw - 11svh - 2 * var(--say-floor)));
+  font-size: var(--say-size);
   pointer-events: none;
 }
-.cover-voice[data-open] {
-  opacity: 1;
-  transition-duration: 0.16s;
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .cover-locked {
+    --say-floor: calc(max(12px, 2.2svh) + env(safe-area-inset-bottom));
+    --say-size: clamp(0.97rem, 1.6svh, 1.4rem);
+    --say-tall: calc(var(--say-size) * 5);
+    --under: calc(var(--say-floor) + var(--say-tall));
+  }
+  .cover-voice {
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: center;
+    max-width: none;
+  }
 }
-.cover-voice p {
-  max-width: 40em;
-  font-size: clamp(1rem, 2.3svh, 1.75rem);
-  line-height: 1.7;
-  letter-spacing: 0.04em;
-  text-align: center;
-  text-wrap: balance;
-  color: var(--cover-ink);
+.cover-voice-box {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: var(--say-tall);
+  padding: 0.55em 1.5em 0.55em 0.9em;
+  border: 1px solid rgb(150 200 255 / 0.36);
+  border-radius: 0.9em;
   /* 明るい星雲やかけらが、うしろを通っても読めるようにする */
-  text-shadow: 0 0 3px rgb(3 7 19 / 0.9), 0 0 14px rgb(3 7 19 / 0.85);
+  background: linear-gradient(rgb(12 20 44 / 0.8), rgb(5 9 24 / 0.88));
+  box-shadow: 0 0 1.6em rgb(80 150 255 / 0.18), inset 0 0 1.4em rgb(100 170 255 / 0.12);
+  color: var(--cover-ink);
+  opacity: 0;
+  transform: translateY(0.6em) scale(0.97);
+  transform-origin: 0 100%;
+  transition: opacity 0.3s ease-out, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.cover-voice p:lang(ja) { word-break: auto-phrase; }
+.cover-voice[data-open] .cover-voice-box {
+  opacity: 1;
+  transform: none;
+}
+.cover-voice-face {
+  flex: none;
+  width: 3.5em;
+  height: 3.5em;
+}
+/* その回に話す言葉を、ぜんぶ見えないまま重ねておき、いちばん長い言葉に合わせた大きさのまま、枠を動かさない */
+.cover-voice-lines { display: grid; align-items: center; }
+.cover-voice-lines > * {
+  grid-area: 1 / 1;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  /* 終わりの 2〜3 文字だけが、次の行へ落ちないようにする */
+  text-wrap: balance;
+}
+.cover-voice-lines:lang(ja) { word-break: auto-phrase; }
+.cover-voice-line { opacity: 0; transition: opacity 0.2s ease-out; }
+.cover-voice-line[data-open] { opacity: 1; transition-duration: 0.12s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-voice-box { transform: none; transition: opacity 0.2s; }
+}

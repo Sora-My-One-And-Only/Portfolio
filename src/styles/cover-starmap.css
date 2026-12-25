@@ -21,23 +21,28 @@
 .starmap-seat[data-dim] img { opacity: 0.55; }
 .starmap-seat:focus-visible { outline: 1px solid #bcd0ff; outline-offset: 4px; }
 /* いつものサイトの、指すと光る効果は出さない（四角い光が、標志のうしろに見えるため） */
-:is(.starmap-seat, .starmap-knob):is([data-cursor-target], [data-cursor-leave]) { animation: none; box-shadow: none; }
+:is(.starmap-seat, .starmap-knob, .starmap-back):is([data-cursor-target], [data-cursor-leave]) { animation: none; box-shadow: none; }
 
-/* 外へ引くボタン。中に、小さな銀河が回っている。開いている間は、同じ場所で、戻るボタンになる */
-.starmap-knob { position: absolute; z-index: 1101; left: 50%; bottom: calc(max(14px, 2.4svh) + env(safe-area-inset-bottom)); width: clamp(72px, 9.4svh, 104px); aspect-ratio: 1; margin-left: calc(clamp(72px, 9.4svh, 104px) / -2); border-radius: 50%; opacity: 0; transition: opacity 700ms; cursor: pointer; }
+/* 外へ引くボタン：標志の下で回っている銀河（描くのは useStarMap。縦横の比は ICON とそろえる）。
+   標志の字の下の端（画布の真ん中から、大きさの 0.42 倍）と、画面の下の端（狭い画面では、会話の枠の上）の、ちょうど真ん中に浮かべる */
+.starmap-knob { --tall: clamp(58px, 10svh, 120px); position: absolute; z-index: 1101; left: 50%; bottom: calc(var(--under) + (50svh - var(--under) - 0.42 * var(--mark) - var(--tall)) / 2); height: var(--tall); aspect-ratio: 52 / 29; margin-left: calc(var(--tall) * -0.8966); border-radius: 50%; opacity: 0; transition: opacity 700ms; cursor: pointer; }
 .starmap-knob[data-shown] { opacity: 1; pointer-events: auto; }
-.starmap[data-going] .starmap-knob { opacity: 0; transition-duration: 200ms; pointer-events: none; }
-.starmap-knob canvas { width: 100%; height: 100%; mix-blend-mode: screen; transition: scale 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms; }
-.starmap-knob:hover canvas { scale: 1.16; }
-.starmap[data-open] .starmap-knob canvas { opacity: 0; scale: 2.4; }
+.starmap-knob canvas { width: 100%; height: 100%; transition: scale 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms; }
+.starmap-knob:hover canvas { scale: 1.1; }
+.starmap[data-open] .starmap-knob { pointer-events: none; }
+.starmap[data-open] .starmap-knob canvas { opacity: 0; scale: 1.7; }
+.starmap-knob:focus-visible { outline: 1px solid #bcd0ff; outline-offset: -2px; }
+
+/* 戻るボタン。銀河の輪から外れた、下の端に置く（camera.ts の FLOOR） */
+.starmap-back { position: absolute; z-index: 1101; left: 50%; bottom: calc(max(14px, 2.4svh) + env(safe-area-inset-bottom)); width: 72px; aspect-ratio: 1; margin-left: -36px; border-radius: 50%; cursor: pointer; }
+.starmap[data-open]:not([data-going]) .starmap-back { pointer-events: auto; }
 /* 戻る印の 2 本の線。はじめから、見えないほど薄く描いておき、あとは回すだけにする（開くときに、はじめて描くと、GPU の用意で、画面が 0.2 秒ほど止まる） */
-.starmap-knob::before, .starmap-knob::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 1.5px; margin: -0.75px 0 0 -13px; background: #dfe8ff; opacity: 0.004; rotate: 0deg; will-change: rotate, opacity; transition: opacity 300ms, rotate 420ms cubic-bezier(0.16, 1, 0.3, 1); }
-.starmap[data-open] .starmap-knob::before { opacity: 0.85; rotate: 45deg; }
-.starmap[data-open] .starmap-knob::after { opacity: 0.85; rotate: -45deg; }
-.starmap-knob:focus-visible { outline: 1px solid #bcd0ff; outline-offset: -6px; }
+.starmap-back::before, .starmap-back::after { content: ''; position: absolute; left: 50%; top: 50%; width: 26px; height: 1.5px; margin: -0.75px 0 0 -13px; background: #dfe8ff; opacity: 0.004; rotate: 0deg; will-change: rotate, opacity; transition: opacity 300ms, rotate 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.starmap[data-open]:not([data-going]) .starmap-back::before { opacity: 0.85; rotate: 45deg; }
+.starmap[data-open]:not([data-going]) .starmap-back::after { opacity: 0.85; rotate: -45deg; }
+.starmap-back:focus-visible { outline: 1px solid #bcd0ff; outline-offset: -6px; }
 
-/* 描けない端末では、暗い地の上に、丸く切った景色と標志だけを並べる。ボタンの中も、光る点だけにする */
+/* 描けない端末では、暗い地の上に、丸く切った景色と標志だけを並べる */
 .starmap[data-plain]::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 40%, #2b2352, #0b1024 60%, #05060d); opacity: var(--open, 0); }
-.starmap[data-plain] .starmap-knob canvas { background: radial-gradient(ellipse 48% 18%, #fff0d4, #7f8cff 40%, transparent); }
 
-@media (prefers-reduced-motion: reduce) { .starmap-seat img, .starmap-knob, .starmap-knob canvas, .starmap-knob::before, .starmap-knob::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .starmap-seat img, .starmap-knob, .starmap-knob canvas, .starmap-back::before, .starmap-back::after { transition: none; } }
