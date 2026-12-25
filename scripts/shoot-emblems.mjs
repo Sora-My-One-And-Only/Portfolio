@@ -19,13 +19,13 @@ const SIZES = { large: 512, small: 192 };
 const code = buildSync({
   stdin: {
     contents: `
-      import { loop, projector, restOf } from './src/lib/ident/studio.js';
+      import { lineup, projector, restOf } from './src/lib/ident/studio.js';
       import { worlds } from './src/lib/ident/catalog.js';
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = ${SIDE};
       const project = projector(canvas);
       const only = ${JSON.stringify(only)};
-      for (const i of loop().slice(0, -1)) {
+      for (const i of lineup()) {
         const key = worlds[i].key;
         if (only.length && !only.includes(key)) continue;
         project(i, restOf(i), 0, false, 0);

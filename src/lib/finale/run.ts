@@ -6,7 +6,7 @@ import worldsUrl from '../../assets/illustrations/finale-worlds.webp';
 import type { FinaleSounds } from '../audio/finale-sounds';
 import { curtain } from '../curtain';
 import { worlds as editions } from '../ident/catalog.js';
-import { loop, projector } from '../ident/studio.js';
+import { lineup, projector } from '../ident/studio.js';
 import { read, write } from '../reader-storage';
 import { takeChapterPictures } from './chapter-picture';
 import { takePagePicture } from './page-picture';
@@ -40,9 +40,9 @@ async function open(url: string) {
   await image.decode();
   return image;
 }
-/** 標志の絵（scripts/shoot-emblems.mjs）を、里版の入口で流れる順に並べたもの。はじめの 1 枚が SORA STUDIO */
+/** 標志の絵（scripts/shoot-emblems.mjs）を、決まった順に並べたもの。はじめの 1 枚が SORA STUDIO */
 const emblems = import.meta.glob<string>('../../assets/emblems/large/*.webp', { eager: true, query: '?url', import: 'default' });
-const emblemUrls = loop().slice(0, -1).map(index => emblems[`../../assets/emblems/large/${editions[index].key}.webp`]).filter(Boolean);
+const emblemUrls = lineup().map(index => emblems[`../../assets/emblems/large/${editions[index].key}.webp`]).filter(Boolean);
 
 async function openAll() {
   const [[hands, rabbit, shell, sky, worlds], [own, ...marks]] = await Promise.all([Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(open)), Promise.all(emblemUrls.map(open))]);

@@ -1,5 +1,5 @@
 import { test } from 'node:test'
-import { loop, programme, restOf } from '../src/lib/ident/studio.js'
+import { deal, lineup, programme, restOf } from '../src/lib/ident/studio.js'
 import { editions } from '../src/lib/ident/editions.js'
 import assert from 'node:assert/strict'
 import history from '../src/content/generated/play-history.json' with {type:'json'}
@@ -103,8 +103,24 @@ test('The three new treatments stage the transfer and supply their own canvas en
   assert.equal(editions.rift.returnToStudio,undefined)
 })
 
+test('The cover shows every logo once before any of them returns, in a new order each round', () => {
+  const all = [...lineup().slice(1), 6].sort((a,b)=>a-b)
+  assert.equal(lineup()[0],0)
+  let recent = []
+  const orders = new Set(), tape = []
+  for (let n=0; n<200; n++) {
+    const round = deal(recent)
+    assert.deepEqual([...round].sort((a,b)=>a-b),all)
+    orders.add(round.join())
+    tape.push(...round)
+    recent = round.slice(-4)
+  }
+  assert.ok(orders.size>190)
+  tape.forEach((i,n)=>assert.ok(!tape.slice(Math.max(0,n-4),n).includes(i),'too soon: '+worlds[i].key))
+})
+
 test('Every logo has a rest to live on at, between forming and coming loose', () => {
-  for (const i of loop()) {
+  for (const i of [...lineup(), 6]) {
     const {key} = worlds[i], rest = restOf(i), edition = editions[key]
     assert.ok(rest > .4 && rest < .9, key)
     // It has let go of the logo before it before it settles.
