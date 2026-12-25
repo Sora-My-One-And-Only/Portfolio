@@ -17,13 +17,12 @@ export function rise(at: number) {
   return ease(0.05, 0.34, at) * breath * (1 - 0.55 * ease(0.62, 0.72, at)) + 1.25 * ease(0.74, 0.86, at) - 1.7 * ease(0.93, 1, at) * ease(0.05, 0.34, at);
 }
 
-/** マークの面を、高さの地図にする（顔がいちばん高く、耳・リボン・枠の順に低い）。角ばった崖にならないよう、縦横にぼかす */
-function heights() {
+/** マークの面を、高さの地図にする（顔がいちばん高く、耳・リボン・枠の順に低い）。角ばった崖にならないよう、縦横にぼかす。bare なら、枠を付けない（lib/page-fx/rise.ts） */
+export function heights(bare = false) {
   const pen = sheetOf(MARK, MARK);
   pen.globalAlpha = 0.4;
   pen.lineWidth = 5;
-  trace(pen, HEXAGON);
-  pen.stroke();
+  if (!bare) { trace(pen, HEXAGON); pen.stroke(); }
   pen.globalAlpha = 0.72;
   mirrored(pen, () => pen.fill(new Path2D(EAR)));
   for (const loop of BOW) { trace(pen, loop); pen.fill(); }

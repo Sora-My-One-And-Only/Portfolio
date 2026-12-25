@@ -18,6 +18,7 @@ export const RELIEF_MS = 45_000;
 export function createDirector(random = Math.random) {
   let tension = 0;
   let quietUntil = -Infinity;
+  let hushedUntil = -Infinity;
 
   function note(weight: Weight, now = performance.now()) {
     tension += LOAD[weight];
@@ -40,7 +41,12 @@ export function createDirector(random = Math.random) {
       return true;
     },
     /** これから大きなことが起きる前や、うさぎが話している間は、何も起こさない */
-    hush(ms: number, now = performance.now()) { quietUntil = Math.max(quietUntil, now + ms); },
+    hush(ms: number, now = performance.now()) {
+      hushedUntil = Math.max(hushedUntil, now + ms);
+      quietUntil = Math.max(quietUntil, now + ms);
+    },
+    /** hush で黙らせている最中か。訪問者が自分で起こす異変も、この間だけは控える（lib/page-stir.ts） */
+    hushed: (now = performance.now()) => now < hushedUntil,
   };
 }
 

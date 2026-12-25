@@ -22,7 +22,10 @@ export function torn({ item, others, crackle, done }: Kit): Temper {
     tear.burst(y / item.offsetHeight, force, ms, after);
   };
   return {
-    touch({ y }) { clock.later(480, () => shake(y, 34, 520, () => tear.leave(1, 9))); },
+    touch({ y }) {
+      // 続けて押した人には、もう押した分の乱れが起きている。遅れて乱れ直すと、最後の乱れまで断ち切って、すり替わらないまま止まる。
+      clock.later(480, () => { if (!count) shake(y, 34, 520, () => tear.leave(1, 9)); });
+    },
     press({ y }) {
       if (closing) return;
       if (count >= FULL) return shake(y, 20, 320, () => {});

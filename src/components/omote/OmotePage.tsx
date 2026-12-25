@@ -19,6 +19,7 @@ import { useMemoryKeeper } from '../../hooks/useMemoryKeeper';
 import { useIllusions } from '../../hooks/useIllusions';
 import { useMelting } from '../../hooks/useMelting';
 import { useOmens } from '../../hooks/useOmens';
+import { usePageStir } from '../../hooks/usePageStir';
 import { useProdding } from '../../hooks/useProdding';
 import { useStains } from '../../hooks/useStains';
 import { useTempers } from '../../hooks/useTempers';
@@ -120,7 +121,9 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   const reading = !locked && !solved && !melted && !sheet.view;
   useHaunting(pageRef, reading, locale, lampOut);
   useDisarray(pageRef, reading, lampOut);
-  const tempers = useTempers(pageRef, !locked && !solved && !melted, { locale, dark: lampOut, covered: Boolean(sheet.view), onDone: id => deny(id) });
+  const tempers = useTempers(pageRef, !locked && !solved && !melted, { locale, dark: lampOut, covered: Boolean(sheet.view), onDone: (id, item) => { if (!stir(id, item)) deny(id); } });
+  /** 明かりが割れたあと、項目の中だけだった故障が、ページぜんたいへあふれ出す */
+  const stir = usePageStir(pageRef, !locked && !solved && !melted, { locale, dark: lampOut, scene: sheet.view, onOver: kind => deny(kind) });
   const stained = useStains(pageRef, !locked && !solved && !melted && !lampOut, item => tempers.current(item));
   useCardKnocks(pageRef, !solved && !melted && lampOut);
   /** 中を見たものを控える。作品は、見に来た人のために変えない */

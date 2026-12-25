@@ -1,0 +1,161 @@
+/*
+ * 明かりが割れたあと、ページぜんたいに起きる故障（lib/page-fx/）。
+ * 1 枚だけ画面に重ね、押しても通り抜けるようにする。ヘッダー（50）・うさぎの声（55）・暗がり（57）より手前、音量のボタン（60）と、もう 1 本のマウス（119）より後ろ。
+ * omote-tempers.css より後に読む（鉛筆の画布を入れた箱を relative にする決まりを、ここで打ち消すため）。
+ */
+.omote-page-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  overflow: hidden;
+  color: var(--c-ink);
+  pointer-events: none;
+}
+.omote-page-fx__paper {
+  position: absolute;
+  inset: 0;
+}
+.omote-page-fx > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* ---- 描きかけのページ（draft） ---- */
+/* 動きのライブラリが、同じ要素の濃さを直に書くことがあるので、印のほうを優先させる */
+[data-undrawn] {
+  opacity: 0 !important;
+  transition: none !important;
+}
+[data-outlined] {
+  filter: url(#omote-outline) !important;
+  transition: none !important;
+}
+.omote-page-fx__memo {
+  position: absolute;
+  z-index: 5;
+  max-width: min(17rem, 70vw);
+  padding: 0.15em 0.5em;
+  /* 下描きの線と重なっても読めるよう、そこだけ消しゴムで消したようにする */
+  background: radial-gradient(closest-side, var(--c-bg) 72%, transparent);
+  color: var(--glitch-red);
+  font-family: 'Klee One', Klee, 'UD Digi Kyokasho NP-R', KaiTi, 'Kaiti SC', 'Segoe Print', 'Bradley Hand', cursive;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  rotate: -3deg;
+  /* 左から、書いた順に見えてくる */
+  animation: omote-memo 0.55s steps(14) 0.12s backwards;
+}
+.omote-page-fx__memo[data-gone] {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+@keyframes omote-memo {
+  from { clip-path: inset(-10% 100% -10% 0); }
+  to { clip-path: inset(-10% 0 -10% 0); }
+}
+/* その間だけ、訪問者のマウスも鉛筆になる */
+html[data-page-fx='draft'] {
+  --cursor-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 29 L6 20 L23 3 L29 9 L12 26 Z' fill='%23d8d4c8' stroke='%23141413' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M3 29 L6 20 L12 26 Z' fill='%23141413'/%3E%3C/svg%3E") 3 29, crosshair !important;
+}
+
+/* ---- 裏から押してくるもの（rise） ---- */
+[data-bulged] {
+  filter: var(--bulge) !important;
+}
+
+/* ---- 裂けたページと、裏のソースコード（rift） ---- */
+.omote-page-fx__code {
+  position: absolute;
+  inset: 0;
+  /* 紙の裏なので、どの明るさのページでも、いちばん暗くする */
+  background: #060606;
+  color: #8b8a84;
+  font: 0.75rem/1.75 'JetBrains Mono', ui-monospace, monospace;
+  /* <!-- が、矢印の絵に化けるのを防ぐ */
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+.omote-page-fx__code > div {
+  position: absolute;
+  inset-inline: clamp(1rem, 6vw, 7rem) 0;
+}
+.omote-page-fx__code > div:first-child {
+  bottom: calc(100% - var(--split) + 4.4rem);
+}
+.omote-page-fx__code > div:last-child {
+  top: calc(var(--split) - 4.4rem);
+}
+.omote-page-fx__code > div > p {
+  opacity: 0.45;
+}
+.omote-page-fx__code [data-kind='name'] {
+  color: #c98a7d;
+}
+.omote-page-fx__code [data-kind='word'] {
+  color: #d9d7d0;
+}
+.omote-page-fx__written {
+  padding-left: 1.6em;
+  padding-right: 1rem;
+  color: #ff5a64;
+  font-size: clamp(0.8125rem, 0.6rem + 0.7vw, 1.125rem);
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+.omote-page-fx__written > p:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  background: currentColor;
+}
+.omote-page-fx__shard {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  /* 裂けたふちに、信号の色のずれを付ける */
+  filter: drop-shadow(-3px 0 0 color-mix(in srgb, var(--glitch-red) 70%, transparent)) drop-shadow(3px 0 0 color-mix(in srgb, var(--glitch-cyan) 55%, transparent));
+}
+.omote-page-fx__shard > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--c-bg);
+}
+.omote-page-fx__shard[data-side='header'] > div {
+  background: none;
+}
+.omote-page-fx__shard[data-side='header'] .omote-page-fx__copy {
+  background: none;
+}
+/* 部屋の暗がり（57）の下に敷く。上に出すと、裂けている間だけ、四隅が明るくなる */
+.omote-page-fx[data-kind='rift'] {
+  z-index: 56;
+}
+.omote-page-fx__copy {
+  position: absolute !important;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 写しは、いま見えている姿のまま止める。はじめから動き直すと、写しだと分かってしまう */
+.omote-page-fx__copy,
+.omote-page-fx__copy * {
+  animation-delay: -60s !important;
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+/* 閉じた勢いで、1 度だけ小さくずれる */
+.omote-page-fx[data-shut] .omote-page-fx__shard {
+  animation: omote-slam 0.24s cubic-bezier(.2, .8, .3, 1);
+}
+@keyframes omote-slam {
+  0% { translate: 0 5px; }
+  40% { translate: 0 -3px; }
+  100% { translate: none; }
+}

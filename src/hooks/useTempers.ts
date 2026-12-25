@@ -23,7 +23,7 @@ interface Living { temper: Temper; seen: boolean; away: number }
  * 戻り値は、見ていない所の項目を、音もなく変えておくために使う。動きを減らす設定の人には起こさない。
  */
 export function useTempers(rootRef: RefObject<HTMLElement | null>, active: boolean, { locale, dark, covered, onDone }: {
-  locale: Locale; dark: boolean; covered: boolean; onDone: (id: Exclude<TemperId, 'ink'>) => void;
+  locale: Locale; dark: boolean; covered: boolean; onDone: (id: Exclude<TemperId, 'ink'>, item: HTMLElement) => void;
 }) {
   const living = useRef(new Map<HTMLElement, Living>());
   const infect = useRef<(item: HTMLElement) => void>(() => {});
@@ -31,7 +31,7 @@ export function useTempers(rootRef: RefObject<HTMLElement | null>, active: boole
     if (item.dataset.temper !== id) return;
     director.note('strong');
     addDread(DONE_DREAD);
-    onDone(id);
+    onDone(id, item);
   });
   const kanji = useEffectEvent(() => locale !== 'en');
 

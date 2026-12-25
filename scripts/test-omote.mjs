@@ -30,6 +30,8 @@ function load() {
         export { listedArticle } from './src/lib/omote-sealed';
         export * from './src/lib/prodding';
         export * from './src/lib/director';
+        export * from './src/lib/page-stir';
+        export * from './src/content/omote/page-fx';
         export * from './src/lib/away-knocks';
         export * from './src/lib/scars';
         export * from './src/lib/far-figure';
@@ -750,6 +752,8 @@ test('演出係は、起きた数だけ静かにし、山を越えたら長く�
   const calm = omote.createDirector();
   calm.hush(5000, 0);
   assert.ok(!calm.claim('slight', 4999) && calm.claim('slight', 5000));
+  // 起きたあとの静けさと、うさぎが話している間（hushed）は、別に数える。
+  assert.ok(calm.hushed(4999) && !calm.hushed(5001));
 
   // 30 分のあいだ、20 の時計が、それぞれ 7 秒ごとに起こそうとする。
   let seed = 7;
@@ -763,6 +767,55 @@ test('演出係は、起きた数だけ静かにし、山を越えたら長く�
   assert.ok(perMinute > 1 && perMinute < 2.6, `1 分に ${perMinute} 回`);
   assert.ok(Math.min(...gaps) >= RESTS.slight[0] && Math.max(...gaps) >= RELIEF_MS);
   assert.ok(gaps.filter(gap => gap >= RELIEF_MS).length >= times.length / (PEAK + 1));
+});
+
+test('ページぜんたいの故障は、暗さに慣れてから、1 つずつ、間を空けて起き、はじめての種類だけは早めに見せる', () => {
+  const { SETTLE_IN_MS, STIR_REST_MS, SAME_REST_MS, STIRS } = omote;
+  const lead = omote.createDirector(() => 0.5);
+  const stirs = omote.createStirs(lead);
+  // 明かりがある間と、割れてすぐは起こさない。
+  assert.equal(stirs.claim('draft', false, 0), 0);
+  stirs.dark(true, 0);
+  assert.equal(stirs.claim('draft', false, SETTLE_IN_MS - 1), 0);
+  // うさぎが話している間も起こさない。
+  lead.hush(1000, SETTLE_IN_MS);
+  assert.equal(stirs.claim('draft', false, SETTLE_IN_MS + 999), 0);
+  const from = SETTLE_IN_MS + 1000;
+  assert.equal(stirs.claim('draft', false, from), 1);
+  // 1 つ起きている間は、最後まで押した人への答え（sure）でも重ねない。
+  assert.equal(stirs.claim('scrawl', true, from + 10), 0);
+  stirs.release(from + 3000);
+  assert.equal(stirs.claim('rise', false, from + 3000 + STIR_REST_MS.fresh - 1), 0);
+  assert.equal(stirs.claim('rise', false, from + 3000 + STIR_REST_MS.fresh), 1);
+  // 見せる前に引っこめたら、次も 1 回目のまま。
+  stirs.release(from + 40_000);
+  stirs.forgive('rise');
+  assert.equal(stirs.claim('rise', false, from + 40_000 + STIR_REST_MS.fresh), 1);
+  stirs.release(from + 90_000);
+  // 同じ種類は、ずっとあとまで起きず、3 回目は、もっと空ける。
+  assert.equal(stirs.claim('draft', false, from + SAME_REST_MS[0] - 1), 0);
+  const second = from + SAME_REST_MS[0] + 1000;
+  assert.equal(stirs.claim('draft', false, second), 2);
+  stirs.release(second);
+  assert.equal(stirs.claim('draft', false, second + SAME_REST_MS[1] - 1), 0);
+  assert.equal(stirs.claim('draft', false, second + SAME_REST_MS[1]), 3);
+  // 伸びた線の途中で別のタブへ移った人には、休みを挟まずに裂け目へつなぐ。
+  stirs.hand();
+  assert.equal(stirs.claim('rift', false, second + SAME_REST_MS[1] + 3500), 1);
+
+  // どの故障にも、うさぎの言い逃れがあり、画面に出る言葉は 3 言語そろっていて、答えの名前を含まない。
+  for (const stir of STIRS) assert.ok(omote.DENIALS[stir], stir);
+  const facts = { left: '23:41:07', came: '23:20', times: 2, name: '', minutes: 21 };
+  const words = LOCALES.map(locale => {
+    const { memos, rift, titles } = omote.PAGE_FX_WORDS[locale];
+    return { memos: memos.map(memo => memo('23:41', '23:20')), away: rift.away.map(round => round(facts)), back: rift.back, touched: rift.touched, titles };
+  });
+  for (const { memos, away, touched, titles } of words) {
+    assert.deepEqual([memos.length, titles.length, touched.length, ...away.map(lines => lines.length)], [3, 3, 2, 3, 3, 3]);
+    // 最後の行は、書きかけのまま止まっている。
+    for (const lines of away) assert.match(lines.at(-1), /^<p>[^<]+$/);
+  }
+  assert.doesNotMatch(JSON.stringify(words), /sora|そら|ソラ|手がかり|线索|clue/i);
 });
 
 test('離れている人を呼ぶ音は、回ごとに、数が増え、速く、強く、間が短くなって、いつか止む', () => {
