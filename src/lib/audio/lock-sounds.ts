@@ -50,6 +50,13 @@ function jolt(ctx: BaseAudioContext, out: AudioNode, at: number, level: number) 
   }
 }
 
+/** 壁のスイッチを、パチンと切る。押しこむ音のすぐあとに、奥で止まる低い音 */
+export function flipSwitch(ctx: BaseAudioContext, noise: AudioBuffer, out: AudioNode) {
+  const at = ctx.currentTime + 0.005;
+  clack(ctx, noise, out, at, 0.05, 0.92);
+  clack(ctx, noise, out, at + 0.024, 0.09, 0.58);
+}
+
 /** 取っ手を回す → 引っかかる → 2〜3 回揺する */
 export function rattleLock(ctx: BaseAudioContext, noise: AudioBuffer, out: AudioNode) {
   let at = ctx.currentTime + 0.005;

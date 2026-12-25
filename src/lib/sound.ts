@@ -204,6 +204,7 @@ class SoundEngine {
   playBreath(signal: AbortSignal) { this.effects.playBreath(signal); }
   playKey(erasing: boolean) { this.effects.playKey(erasing); }
   playLock(pan: number) { this.effects.playLock(pan); }
+  playSwitch() { this.effects.playSwitch(); }
   playCry(near: number, signal: AbortSignal) { this.effects.playCry(near, signal); }
   playDrip(pan: number, size: number) { this.effects.playDrip(pan, size); }
   playLaugh(sure = false) { return this.effects.playLaugh(sure); }

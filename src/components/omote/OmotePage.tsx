@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState, type FC, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type FC, type ReactNode, type Ref } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { GAME_ANALYSES } from '../../content/game-analysis';
 import { WRITING_FLED, WRITING_OFFER } from '../../content/omote/contact-words';
@@ -93,6 +93,9 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   melted?: boolean;
   /** 連絡先と最後の問いの間に、長い余白を置くか。1 回通ったら、もう置かない */
   blank: boolean;
+  blankRef: Ref<HTMLDivElement>;
+  /** フッターに隠したスイッチで、長い余白をもう一度出す */
+  onLengthen?: () => void;
   /** 最後の問いが目に入ったか。箱に光を当てる */
   asked: boolean;
   /** 断りきったときのスクロール位置 */
@@ -103,7 +106,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
   searching: boolean;
   /** 表紙からいなくなったうさぎが、本文の側にいるか */
   wandering: boolean;
-}> = ({ locale, onLocaleChange, scroll, voice, girl, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, fresh, locked = false, solved = false, opening = false, melted = false, blank, asked, fellAt, snaps, searching, wandering }) => {
+}> = ({ locale, onLocaleChange, scroll, voice, girl, tools, cover, ending, footer, onOpened, onNotice, lampOut, onLampBreak, fresh, locked = false, solved = false, opening = false, melted = false, blank, blankRef, onLengthen, asked, fellAt, snaps, searching, wandering }) => {
   const t = OMOTE_COPY[locale];
   const rabbit = RABBIT[locale];
   const denied = useRef(0);
@@ -213,8 +216,8 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
               changes.turn(button, BUTTON_TURN_MS[button]);
               return button === 'send' && sends.press();
             }} />
-            {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる。2 回目からは、ただ長いだけになるので置かない */}
-            {blank && <div className="h-[300svh]" />}
+            {/* 連絡先で終わりだと思わせてから、何もない所をしばらく下りさせる。2 回目からは、ただ長いだけになるので置かない（見たい人は、フッターの伏せ字を押すと、もう一度出せる） */}
+            {blank && <div ref={blankRef} className="h-[300svh]" />}
             <section id="ending" className="px-6 border-t border-[var(--c-rule)] text-center">{ending}</section>
           </div>
         </main>
@@ -230,7 +233,7 @@ export const OmotePage: FC<Pick<OmoteSiteProps, 'locale' | 'onLocaleChange' | 's
         <BackToTopButton visible={scroll.showBackToTop && !sheet.view && !melting} locale={locale} onClick={scroll.returnToTop} />
         <footer hidden={locked} inert={melted} data-melts className="relative z-10 border-t border-[var(--c-rule)] text-xs font-mono tracking-wider text-[var(--c-ink-3)]">
           <div className="w-full max-w-6xl mx-auto px-6 sm:px-12 flex flex-wrap justify-between gap-4">
-            <span>© {new Date().getFullYear()} <FooterOwner locale={locale} name={name} /></span>
+            <span>© {new Date().getFullYear()} <FooterOwner locale={locale} name={name} onAllOff={onLengthen} /></span>
             {footer}
           </div>
         </footer>

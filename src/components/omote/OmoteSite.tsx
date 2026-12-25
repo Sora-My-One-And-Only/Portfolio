@@ -3,6 +3,7 @@ import type { Locale } from '../../content/interface-copy';
 import { CHECKPOINT_TALK } from '../../content/omote/checkpoints';
 import { OMOTE_COPY } from '../../content/omote/copy';
 import { useAwayKnocks } from '../../hooks/useAwayKnocks';
+import { useBlankAgain } from '../../hooks/useBlankAgain';
 import { useCoverHold } from '../../hooks/useCoverHold';
 import { useChapterDwell } from '../../hooks/useChapterDwell';
 import type { Omote } from '../../hooks/useOmote';
@@ -89,6 +90,9 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   /** 開いてから、まだ一度も本文を見て表紙へ戻っていない。画面の乱れや故障を出さず、ふつうのサイトに見せる */
   const fresh = trips === 0 && !searching && !omote.lampOut && !melted;
   const wear = () => wearOf(dreadNow(), searching, omote.lampOut);
+  // 下へ行くほど大きくなった音を、最後の問いかけが出た瞬間に断ち切る。そこから上へ戻るほど、また大きくなる。
+  // 表紙に着くと静まり、もう一度下へ進む人には最初と同じように鳴る。
+  const [cut, setCut] = useState({ returned: -1, y: 0 });
   if (scroll.showBackToTop && place === 'top') {
     setPlace('below');
     setVacancy(leaveCover(vacancy, back.returned, searching));
@@ -96,8 +100,8 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
   if (!scroll.isHeaderVisible && place !== 'top') {
     setPlace('top');
     if (place === 'below') setTrips(trips + 1);
-    // 見ている目の前で消えないよう、表紙へ戻ったところで外す。
-    if (omote.seen.includes('ending')) setPassed(true);
+    // 見ている目の前で消えないよう、表紙へ戻ったところで外す。もう一度出した余白を、下りずに引き返した人には、残しておく。
+    if (cut.returned === trips) setPassed(true);
     if (place === 'below' && gone) {
       // いなかった回は、うさぎにとっては無かったことにする。次に戻ると、いつもの話の続きをする。
       setVacancy({ ...vacancy, state: 'met' });
@@ -116,9 +120,6 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     }
   }
 
-  // 下へ行くほど大きくなった音を、最後の問いかけが出た瞬間に断ち切る。そこから上へ戻るほど、また大きくなる。
-  // 表紙に着くと静まり、もう一度下へ進む人には最初と同じように鳴る。
-  const [cut, setCut] = useState({ returned: -1, y: 0 });
   /** 最後の問いで、問い詰められている度合い（0〜1） */
   const [rage, setRage] = useState(0);
   const [snaps, setSnaps] = useState<{ count: number; way: Shutter }>({ count: 0, way: 'out' });
@@ -131,6 +132,14 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
     setSnaps(({ count }) => ({ count: count + 1, way }));
   };
   const glimpse = useGlimpse(shut);
+  /** 長い余白と、その先の問いを、はじめて来たときの姿に戻す。悪夢が済んだ人にも、また尋ねる（端末の記録は変えないので、読み込み直すと、お礼に戻る） */
+  const lengthen = useBlankAgain(shut, () => {
+    // 問いのそばで話していたことを、何もない所まで持ち越さない。
+    voice.hush();
+    setPassed(false);
+    setCut({ returned: -1, y: 0 });
+  });
+  const settled = dream === 'over' && !lengthen.rounds;
   const miscalls = useMiscalls(searching && !solved && !scroll.isHeaderVisible);
   const miscall = MISCALL_STAGES[miscalls.level];
   const struggle = useEffectEvent(omote.struggle);
@@ -237,7 +246,9 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       solved={solved}
       opening={opening}
       melted={melted}
-      blank={!passed && dream !== 'over'}
+      blank={!passed && !settled}
+      blankRef={lengthen.blankRef}
+      onLengthen={searching ? undefined : lengthen.press}
       asked={cutAt !== undefined}
       fellAt={fellAt}
       snaps={snaps}
@@ -267,11 +278,11 @@ export const OmoteSite: FC<OmoteSiteProps> = (props) => {
       }
       ending={searching ? <OmoteAwaiting locale={locale} onReturn={scroll.handleLogoClick} /> : (
         // 上へ戻った人がもう一度下まで来たら、あらためて尋ねる。
-        <OmoteEnding key={trips} locale={locale} name={talk.doubtful ? '' : omote.visitor.name} asked={omote.mark === 'answered'}
+        <OmoteEnding key={`${trips}-${lengthen.rounds}`} locale={locale} name={talk.doubtful ? '' : omote.visitor.name} asked={omote.mark === 'answered'}
           onAsk={() => { setCut({ returned: trips, y: window.scrollY }); omote.pass('ending'); }}
           onPressed={setRage}
           finished={melted}
-          settled={dream === 'over'}
+          settled={settled}
           onSnap={() => { setFellAt(window.scrollY); shut('out'); }}
           onFinish={omote.fallAsleep}
           onLeave={omote.leave}
