@@ -49,23 +49,4 @@ export function useWorldSounds(id: WorldId, section: ScrollTarget | '', main: bo
     }, SETTLES_MS);
     return () => window.clearTimeout(timer);
   }, [section, main]);
-
-  useEffect(() => {
-    if (!main) return;
-    let near = false;
-    let timer = 0;
-    // お礼は、いつもページのいちばん下にある。スクロールのたびに測らず、少し間を置いて 1 回だけ測る
-    const look = () => {
-      timer = 0;
-      const now = !!document.getElementById('ending') && document.documentElement.scrollHeight - scrollY - innerHeight < innerHeight * 0.45;
-      if (now && !near) soundFX.playWorld('ending');
-      near = now;
-    };
-    const onScroll = () => { timer ||= window.setTimeout(look, 160); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.clearTimeout(timer);
-    };
-  }, [main]);
 }

@@ -39,6 +39,9 @@ export const INTEREST_NOTE: Text = {
   en: 'I do all of these simply because I like them, but they do help when I make games. With anime and film, I notice the pacing and the camera. Photography, hiking and travel got me used to looking at light and terrain.',
 };
 
+/** 好きなゲームの場面の絵（assets/worlds/ のファイル名）。FAVORITE_GAMES と同じ並び */
+export const FAVORITE_SCENES = ['strand', 'outer', 'portal', 'well', 'ring', 'kratos', 'pair', 'rescue', 'last', 'rift'];
+
 /** 好きなゲーム BEST 10（上から 1 位〜10 位） */
 export const FAVORITE_GAMES: Text[] = [
   { ja: 'デス・ストランディング', zh: '死亡搁浅', en: 'Death Stranding' },

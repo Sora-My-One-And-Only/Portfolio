@@ -52,10 +52,11 @@ export const EditorialWorkSpread: FC<EditorialWorkSpreadProps> = ({
         {/* Large Artbook Visual Plate with Inner Parallax */}
         <div
           onClick={() => onOpenSpec(project)}
-          className="relative aspect-[16/10] w-full bg-[var(--c-ink)] overflow-hidden border border-[var(--c-rule)] cursor-pointer"
+          className="relative aspect-[16/9] w-full bg-[var(--c-ink)] overflow-hidden border border-[var(--c-rule)] cursor-pointer"
         >
           <img
             src={project.image}
+            style={{ objectPosition: project.focus }}
             alt={project.title[locale]}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover transition-[filter] duration-500 group-hover:brightness-105"

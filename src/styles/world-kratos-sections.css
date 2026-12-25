@@ -1,0 +1,163 @@
+/* God of War の世界：トップページの章の版面。長さは、壁の目もり --u で書く。彫り物の絵は、うしろの壁（lib/scene/kratos-wall.ts）が、ここで決めた場所に彫る */
+
+.kr-section { position: relative; width: min(100%, var(--u) * 118); min-height: var(--tall); margin-inline: auto; }
+.kr-relief { position: absolute; display: block; pointer-events: none; }
+.kr-title { font-family: var(--font-display); font-weight: 400; font-size: calc(var(--u) * 4); line-height: 1.2; color: #f8dba0; text-shadow: 0 -1px 0 rgb(0 0 0 / 0.85), 0 1px 0 rgb(255 238 200 / 0.35), 0 0 calc(var(--u) * 1.4) rgb(12 7 4 / 0.9); }
+html:lang(zh) .kr-title, html:lang(zh) .kr-ending h2 { font-weight: 900; }
+.kr-title i { display: flex; gap: 0.5em; margin-bottom: 0.3em; font-family: 'Noto Sans Runic', sans-serif; font-style: normal; font-size: 0.34em; color: var(--c-accent); text-shadow: 0 0 14px rgb(100 210 255 / 0.95); }
+.kr-title i b { opacity: 0; transition: opacity 700ms; }
+.kr-title[data-seen] i b { opacity: 1; }
+.kr-title > span { display: inline-block; clip-path: inset(0 100% -20% 0); transition: clip-path 1300ms 240ms cubic-bezier(0.7, 0, 0.2, 1); }
+.kr-title[data-seen] > span { clip-path: inset(0 -5% -20% 0); }
+.kr-lead { margin-top: calc(var(--u) * 0.7); font-size: var(--kr-text); line-height: 1.8; text-wrap: pretty; color: var(--c-ink); text-shadow: 0 1px 6px rgb(12 7 4 / 0.95); }
+.kr-boss { position: absolute; z-index: 1; left: 50%; bottom: calc(var(--u) * -4.6); width: calc(var(--u) * 9.2); height: calc(var(--u) * 9.2); translate: -50% 0; pointer-events: none; }
+.kr-boss > * { inset: 0; width: 100%; }
+.kr-boss > * + * { inset: 27%; width: 46%; }
+
+/* ---- 表紙 ---- */
+.kr-cover { --tall: 100svh; --rest: max(0px, (100svh - var(--u) * 56.25) / 2); }
+.kr-sea { left: calc(var(--u) * 9.4); bottom: calc(var(--u) * 1.8); width: calc(var(--u) * 90); }
+.kr-head { right: calc(var(--u) * -0.4); top: calc(var(--u) * -3.2); width: calc(var(--u) * 41); }
+.kr-cover-name { position: absolute; left: calc(var(--u) * 7.4); top: calc(var(--rest) + var(--u) * 3); width: calc(var(--u) * 44); text-align: center; }
+.kr-cover-mark { width: calc(var(--u) * 32); margin: 0 auto; }
+.kr-cover p { width: max-content; max-width: 100%; margin: calc(var(--u) * -1.6) auto 0; font-family: var(--font-display); font-size: calc(var(--u) * 2); line-height: 1.5; color: #fbe6bb; text-shadow: 0 -1px 0 rgb(0 0 0 / 0.8), 0 2px 14px #100a06; }
+
+/* ---- 01 プロフィール：壁の 4 つのくぼみ ---- */
+.kr-about { display: grid; grid-template-columns: calc(var(--u) * 32) calc(var(--u) * 44); justify-content: space-between; align-items: center; padding: calc(var(--rest) + var(--u) * 7) calc(var(--u) * 11) calc(var(--rest) + var(--u) * 6.4) calc(var(--u) * 9); }
+.kr-about dl { margin-top: calc(var(--u) * 1.4); }
+.kr-about dl > div { display: grid; grid-template-columns: 7.4em 1fr; gap: calc(var(--u) * 0.9); padding: calc(var(--u) * 0.72) 0; border-top: 1px solid rgb(244 202 121 / 0.4); }
+.kr-about dt { font-size: var(--kr-small); line-height: 1.7; color: var(--c-accent-2); }
+.kr-about dd { font-size: calc(var(--kr-text) * 1.08); line-height: 1.5; font-weight: 700; }
+.kr-about dd small { display: block; font-size: var(--kr-small); font-weight: 400; color: var(--c-ink-2); }
+.kr-niches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 1.5) calc(var(--u) * 1.1); }
+.kr-niches button { display: grid; gap: calc(var(--u) * 1); cursor: pointer; }
+.kr-niches button .kr-relief { position: relative; width: 100%; transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+.kr-niches button[data-struck] .kr-relief { translate: 0 calc(var(--u) * -0.5); }
+.kr-niches button span { font-size: var(--kr-text); font-weight: 700; line-height: 1.4; color: var(--c-ink-2); text-shadow: 0 0 6px #0f0906, 0 1px 3px #0f0906; transition: color 300ms; }
+.kr-niches button[data-struck] span { color: #fff; }
+.kr-verse { grid-column: 1 / -1; min-height: calc(var(--u) * 11.4); padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6); }
+.kr-verse > * { zoom: 1.24; }
+@media (min-width: 2000px) { .kr-verse > * { zoom: 1.6; } }
+
+/* ---- 02 作品：世界を渡る輪と、光の橋 ---- */
+.kr-works { padding: calc(var(--rest) + var(--u) * 7.2) calc(var(--u) * 7) calc(var(--rest) + var(--u) * 5.6) calc(var(--u) * 54); }
+/* 上の案内の暗がりに、題名が沈まない高さにする */
+.kr-works > header { position: absolute; left: calc(var(--u) * 11.4); top: calc(var(--rest) + var(--u) * 5.1); width: calc(var(--u) * 36); }
+.kr-works .kr-title { font-size: calc(var(--u) * 3.2); }
+.kr-works .kr-title i { display: none; }
+.kr-works .kr-lead { margin-top: calc(var(--u) * 0.3); }
+.kr-orbit { position: absolute; left: calc(var(--u) * 12.2); top: calc(var(--rest) + var(--u) * 13); width: calc(var(--u) * 36); aspect-ratio: 1; }
+.kr-wheel { inset: 0; }
+.kr-orbit > p { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 9.4); translate: -50% -50%; text-align: center; font-family: var(--font-display); font-size: calc(var(--u) * 1.02); line-height: 1.35; overflow-wrap: anywhere; color: #ffe9bd; text-shadow: 0 1px 3px #0f0906; }
+.kr-orbit button { position: absolute; left: calc(50% - var(--u) * 4.7); top: calc(50% - var(--u) * 4.7); width: calc(var(--u) * 9.4); height: calc(var(--u) * 9.4); border-radius: 50%; cursor: pointer; transform: rotate(calc((var(--turn) + var(--at)) * 1deg)) translateX(calc(var(--u) * 12.4)) rotate(calc((var(--turn) + var(--at)) * -1deg)); }
+.kr-orbit button .kr-relief { inset: 0; }
+.kr-orbit button:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
+/* 橋。左下は輪の右の印、右上は絵の左の端 */
+.kr-bridge { position: absolute; left: calc(var(--u) * 45.6); top: calc(var(--rest) + var(--u) * 18.6); width: calc(var(--u) * 10.4); height: calc(var(--u) * 12.2); pointer-events: none; }
+.kr-vision { position: relative; display: block; width: 100%; aspect-ratio: 39.8 / 24.05; cursor: pointer; }
+.kr-vision .kr-relief { inset: 0; }
+.kr-vision img { position: absolute; left: 4.77%; right: 4.77%; top: 7.9%; bottom: 7.9%; width: 90.46%; height: 84.2%; object-fit: cover; opacity: 0; clip-path: circle(0 at 0 88%); transition: clip-path 1000ms cubic-bezier(0.3, 0, 0.2, 1), opacity 200ms; }
+.kr-vision[data-open] img { opacity: 1; clip-path: circle(155% at 0 88%); }
+.kr-works > article { padding: calc(var(--u) * 1) 0 0 calc(var(--u) * 1.6); }
+.kr-role { font-size: var(--kr-small); color: var(--c-accent-2); }
+.kr-works h3 { margin: 0.1em 0 0.35em; font-family: var(--font-display); font-weight: 400; font-size: calc(var(--u) * 1.75); line-height: 1.25; color: #fff3d8; }
+.kr-works h3 small { display: inline-block; margin-left: 0.8em; font-size: 0.6em; color: var(--c-ink-2); }
+.kr-works article > p:not(.kr-role) { font-size: var(--kr-text); line-height: 1.7; color: var(--c-ink); }
+.kr-works article dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15em calc(var(--u) * 1.2); margin: calc(var(--u) * 0.7) 0 calc(var(--u) * 0.9); font-size: var(--kr-small); line-height: 1.6; }
+.kr-works article dl > div { display: contents; }
+.kr-works dt { color: var(--c-accent-2); }
+.kr-works .world-more { margin-top: calc(var(--u) * 0.8); gap: calc(var(--u) * 1.6); }
+.kr-works .world-more button { min-height: 32px; font-size: var(--kr-text); color: var(--c-accent); }
+.kr-works .world-more button:hover { color: #fff; }
+
+/* ---- 03 分析：世界の樹 ---- */
+.kr-analysis { width: min(100%, var(--u) * 100); padding: calc(var(--rest) + var(--u) * 9.6) calc(var(--u) * 9.4) calc(var(--rest) + var(--u) * 4) calc(var(--u) * 4.6); }
+.kr-tree { left: calc(var(--u) * 3.6); top: var(--rest); width: calc(var(--u) * 88); }
+.kr-hollow { position: absolute; left: calc(var(--u) * 34.4); top: calc(var(--rest) + var(--u) * 13.4); width: calc(var(--u) * 26.4); height: calc(var(--u) * 31); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.kr-hollow > header { max-width: calc(var(--u) * 21); }
+.kr-hollow .kr-title { font-size: calc(var(--u) * 2.3); white-space: nowrap; }
+html[lang='en'] .kr-hollow .kr-title { white-space: normal; }
+.kr-hollow .kr-title i { justify-content: center; font-size: 0.48em; }
+.kr-hollow .kr-lead { margin-top: 0.3em; font-size: var(--kr-small); line-height: 1.6; }
+.kr-hollow figure { cursor: pointer; animation: kr-surface 700ms both; }
+.kr-hollow img { width: 100%; mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent), linear-gradient(180deg, transparent, #000 12% 88%, transparent); mask-composite: intersect; }
+.kr-hollow figcaption { max-width: calc(var(--u) * 22); min-height: 4.4em; margin: 0.3em auto 0; font-size: calc(var(--kr-text) * 1.05); font-weight: 700; line-height: 1.5; text-wrap: balance; color: #fff; text-shadow: 0 1px 5px #0f0906; }
+.kr-hollow figcaption small { display: block; font-size: var(--kr-small); font-weight: 400; color: var(--c-accent-2); }
+.kr-hollow .btn-3d-secondary { min-height: 40px; font-size: var(--kr-small); cursor: pointer; }
+@keyframes kr-surface { from { opacity: 0; scale: 0.96; filter: brightness(2.2); } }
+.kr-leaves { display: grid; grid-template: repeat(6, auto) / repeat(2, calc(var(--u) * 24.6)); grid-auto-flow: column; justify-content: space-between; row-gap: calc(var(--u) * 0.2); }
+.kr-leaves li { position: relative; height: calc(var(--u) * 6.9); transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
+.kr-leaves li[data-open] { translate: calc(var(--u) * 0.7) 0; }
+.kr-leaves li:nth-child(n + 7)[data-open] { translate: calc(var(--u) * -0.7) 0; }
+.kr-leaves li > .kr-relief { left: 0; top: 0; width: 100%; }
+.kr-leaves li > .kr-letter { left: calc(var(--u) * 1.75); top: calc(var(--u) * 2.7); width: calc(var(--u) * 2.9); }
+.kr-leaves button { position: absolute; inset: calc(var(--u) * 1.4) calc(var(--u) * 0.5) calc(var(--u) * 0.3) 0; padding: 0 calc(var(--u) * 0.5) 0 calc(var(--u) * 5.9); display: flex; flex-direction: column; justify-content: center; text-align: left; cursor: pointer; }
+.kr-leaves small { overflow: hidden; font-size: calc(var(--kr-small) * 0.96); line-height: 1.5; color: #ffdc9a; white-space: nowrap; text-overflow: ellipsis; }
+.kr-leaves strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--kr-small); line-height: 1.45; text-wrap: balance; color: var(--c-ink); }
+.kr-leaves li[data-open] strong { color: #fff; }
+
+/* ---- 04 連絡先：大蛇を呼ぶ角笛 ---- */
+.kr-contact { display: grid; justify-items: center; align-content: space-evenly; padding: calc(var(--rest) + var(--u) * 5.6) calc(var(--u) * 8) calc(var(--rest) + var(--u) * 5.4) calc(var(--u) * 12); text-align: center; }
+.kr-contact .kr-title i { justify-content: center; }
+.kr-contact .world-actions { justify-content: center; }
+.kr-horn { position: relative; display: block; width: calc(var(--u) * 46); padding-top: calc(var(--u) * 23.8); }
+.kr-horn .kr-relief { left: 0; top: 0; width: 100%; transform-origin: 40% 70%; transition: translate 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+.kr-horn:is(:hover, :focus-visible) .kr-relief { translate: 0 calc(var(--u) * -0.7); }
+.kr-horn > span { font-family: var(--font-display); font-size: calc(var(--u) * 1.9); line-height: 1.5; color: #fff1d2; text-shadow: 0 1px 5px #0f0906; }
+.kr-horn:hover > span { color: var(--c-accent); }
+
+/* ---- お礼：いちばん高い山の頂 ---- */
+.kr-ending { display: grid; justify-items: center; align-content: end; gap: calc(var(--u) * 1.7); padding: calc(var(--rest) + var(--u) * 36.6) calc(var(--u) * 5) calc(var(--rest) + var(--u) * 2.6 + 54px); text-align: center; }
+.kr-summit { left: 50%; top: calc(var(--rest) + var(--u) * 2.2); width: calc(var(--u) * 62); translate: calc(-50% - var(--u) * 6) 0; }
+/* 場所と大きさは、胴に合わせて、壁の側で決め直す */
+.kr-tail { right: 0; top: calc(var(--u) * 6); width: calc(var(--u) * 32); }
+.kr-ending h2 { font-family: var(--font-display); font-weight: 400; font-size: calc(var(--u) * 4.1); line-height: 1.3; color: #fff0cb; text-shadow: 0 -1px 0 rgb(0 0 0 / 0.75), 0 2px 0 rgb(60 30 12 / 0.8), 0 0 calc(var(--u) * 1.6) rgb(20 10 5 / 0.95); }
+.kr-ending h2 span { display: inline-block; }
+.kr-ending .world-actions { justify-content: center; }
+
+@media (max-width: 1023px) {
+  .kr-title { font-size: 34px; }
+  .kr-boss { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); bottom: calc(var(--u) * -2.8); }
+  .kr-sea { left: calc(var(--u) * -9); bottom: calc(var(--u) * 4.6); width: calc(var(--u) * 46); }
+  .kr-cover { --rest: 0px; }
+  .kr-head { right: calc(var(--u) * -2.2); top: calc(var(--u) * 2.4); width: calc(var(--u) * 20.4); }
+  .kr-cover-name { left: 0; right: 0; top: calc(var(--u) * 21); width: auto; }
+  .kr-cover-mark { width: calc(var(--u) * 19); }
+  .kr-cover p { margin-top: calc(var(--u) * -1); font-size: 21px; }
+  .kr-about, .kr-works, .kr-contact { display: block; padding: 92px calc(var(--u) * 3.1) 84px calc(var(--u) * 1.3); }
+  .kr-works, .kr-contact { padding-inline: calc(var(--u) * 3.1) calc(var(--u) * 1.3); }
+  .kr-about dl > div { grid-template-columns: 5em 1fr; }
+  .kr-niches { margin-top: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
+  .kr-niches button { justify-items: center; }
+  .kr-niches button .kr-relief { width: 78%; }
+  .kr-works > header, .kr-orbit { position: relative; left: auto; top: auto; width: auto; }
+  .kr-orbit { width: calc(100vw - var(--u) * 5); margin: 26px auto 0; }
+  .kr-orbit { font-size: calc((100vw - var(--u) * 5) / 36); }
+  .kr-orbit > p { width: 9.4em; font-size: max(12px, 1.02em); line-height: 1.2; }
+  .kr-orbit button { left: calc(50% - 4.7em); top: calc(50% - 4.7em); width: 9.4em; height: 9.4em; transform: rotate(calc((var(--turn) + var(--at)) * 1deg)) translateX(12.4em) rotate(calc((var(--turn) + var(--at)) * -1deg)); }
+  .kr-bridge { display: none; }
+  .kr-vision { margin-top: 20px; }
+  .kr-works > article { padding: 16px 0 0; }
+  .kr-works h3 { font-size: 23px; }
+  .kr-works h3 small { display: block; margin: 4px 0 0; }
+  .kr-analysis { width: 100%; padding: 92px calc(var(--u) * 3.1) 84px calc(var(--u) * 1.3); }
+  .kr-tree { left: calc(var(--u) * -11.6); top: 0; width: calc(var(--u) * 48); }
+  .kr-hollow { position: static; width: auto; height: auto; }
+  .kr-hollow > header { max-width: calc(var(--u) * 15); margin-top: calc(var(--u) * 2.4); }
+  .kr-hollow .kr-title { font-size: 25px; }
+  .kr-hollow figure { display: none; }
+  .kr-hollow .btn-3d-secondary { margin-top: 14px; }
+  .kr-leaves { margin-top: calc(var(--u) * 6.4); display: block; font-size: calc((100vw - var(--u) * 4.4) / 24.6); }
+  .kr-leaves li { height: 7.2em; }
+  .kr-leaves li > .kr-letter { left: 1.75em; top: 2.7em; width: 2.9em; }
+  .kr-leaves button { inset: 1.4em 0.4em 0.4em 0; padding: 0 0.5em 0 5.8em; }
+  .kr-contact .kr-lead { margin-bottom: 26px; }
+  .kr-contact .kr-title span { font-size: 0.92em; }
+  .kr-horn { width: auto; padding-top: 50%; margin-bottom: 26px; }
+  .kr-horn > span { font-size: min(5.2vw, 24px); }
+  .kr-ending { align-content: end; gap: 26px; padding: calc(var(--u) * 24) calc(var(--u) * 2.6) 84px calc(var(--u) * 1.2); }
+  .kr-summit { top: 84px; width: calc(var(--u) * 34); translate: calc(-50% - var(--u) * 1) 0; }
+  .kr-tail { top: calc(var(--u) * 20); width: calc(var(--u) * 9.3); }
+  .kr-ending h2 { font-size: clamp(26px, 7.4vw, 44px); }
+}
+@media (prefers-reduced-motion: reduce) { .kr-title > span, .kr-vision img { transition: none; } .kr-hollow figure { animation: none; } }

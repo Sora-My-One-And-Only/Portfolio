@@ -18,6 +18,7 @@ export const GRANBLUE_RELINK: GameAnalysis = {
     en: 'Action Systems & IP Entry',
   },
   cover: 'analysis/hero-gbfr.webp',
+  focus: '85%',
   credit: '© Cygames, Inc.',
   summary: {
     zh: '原作一次都没玩过，买来只是想试试动作。每换一个角色，要学的东西就全变了，一局又只要五到十分钟。等拿完白金，我还在继续打。',

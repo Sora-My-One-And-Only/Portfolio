@@ -178,14 +178,27 @@ export function makeRenderer(canvas) {
      au=mix(au,vec3(1.,.975,.75),smoothstep(.64,1.07,shade));
      return au*(.86+.19*rough)+.33*step(.85,rgb.g)*spec;
    }
-   // Faceted blue crystal with frosted white feathers.
-   vec2 q=p*.118+vec2(.04*t,0.);
-   float facet=prism(q),fleck=prism(q*2.5);
-   float spark=streak(fract(facet+.49*t)-.5,14.);
-   float lum=.27*facet+.16*fleck+.26*edge+.49*illum+.37*flash+.25*spark+.26*spec;
-   vec3 azure=mix(vec3(.025,.18,.66),vec3(.06,.71,1.),smoothstep(.24,.8,lum));
-   azure=mix(azure,vec3(.87,1.,1.),smoothstep(.76,1.06,lum));
-   return mix(azure,vec3(.72,.93,1.)+.16*spec,step(.77,rgb.r));
+   // Watercolour on white paper: pigment settles along the edge of every wash, and
+   // clean water dropped into it pushes out pale blooms with a dark tide line.
+   float white=step(.77,rgb.r),low=step(118.,p.y);
+   float pool=.62*noise(p*.047+vec2(.35*t,2.))+.38*noise(p*.12+9.);
+   float bloom=.8*noise(p*.071+vec2(4.,-.3*t))+.2*noise(p*.31);
+   float tide=streak(bloom-.55,30.),clear=smoothstep(.55,.72,bloom);
+   // Eight taps round the point: one blurred tap would show its texels as a dashed rim.
+   float inside=0.;
+   for(int i=0;i<8;i++)inside+=textureLod(tex,st+vec2(cos(float(i)*.7854),sin(float(i)*.7854))*.0085,1.+log2(res/600.)).a;
+   float shore=1.-smoothstep(.45,1.,inside*.125);
+   float load=mix(rgb.r<.3?.74:.44,.1,white);
+   load+=mix(.66,.3,white)*(pool-.5)+mix(.36,.2,white)*shore+.16*tide*(1.-white)-.2*clear-.3*(illum-.62);
+   load=mix(load,.1+.34*smoothstep(130.,150.,p.y)*(1.-smoothstep(151.,154.,p.y))+.2*(pool-.5)+.1*shore,white*low);
+   if(light)load=mix(mix(load*.76+.36+.26*shore,load*.85+.03+.5*shore,white),1.12,white*low);
+   vec3 dye=mix(vec3(.965,.99,1.),vec3(.62,.86,.985),smoothstep(.06,.34,load));
+   dye=mix(dye,vec3(.2,.6,.94),smoothstep(.3,.62,load));
+   dye=mix(dye,vec3(.055,.31,.76),smoothstep(.6,.88,load));
+   dye=mix(dye,vec3(.045,.125,.33),smoothstep(.88,1.15,load));
+   // A second pigment, violet, separates out where the wash is deepest. Low sun warms the paper.
+   dye=mix(dye,vec3(.45,.47,.88),.34*smoothstep(.5,.78,noise(p*.036+17.))*smoothstep(.35,.7,load)*(1.-white));
+   return mix(dye,vec3(1.,.93,.79),.5*(1.-smoothstep(.02,.3,load))*smoothstep(.45,.75,noise(p*.03+vec2(31.,0.)))*(1.-low));
  }
  // Remap pale paper to ink on day palettes and retain vivid screen-print inks.
  vec3 paper(vec3 rgb) {
@@ -209,8 +222,7 @@ export function makeRenderer(canvas) {
    if(light&&a.a>.002&&(m!=1||p.y>119.)){
      if(m==4)f*=vec3(.74,.54,.39);
      else if(m==2&&rgb.r>rgb.b+.34)f*=vec3(.92,.78,.53);
-     else if(m==5)f=mix(vec3(.03,.22,.58),vec3(.02,.5,.71),f.b/a.a*.74)*a.a;
-     else f=mix(paper(rgb)*a.a,f,.085);
+     else if(m!=5)f=mix(paper(rgb)*a.a,f,.085);
    }
    vec4 b=textureLod(tex,st,4.5),d=textureLod(tex,st,5.95);
    vec3 halo=vec3(0.);
@@ -248,7 +260,23 @@ export function makeRenderer(canvas) {
      halo+=hue*(1.-smoothstep(.74,1.,rad))*(swirl+.14)*rad;
    }
    if(m==4)halo=vec3(1.,.5,.05)*(.21*b.a+.24*d.a)*(.75+.3*sin(p.x*.07+11.*t));
-   if(m==5)halo=frost*(.17*b.a+.15*d.a);
+   if(m==5)halo=vec3(.3,.66,.98)*(.09*b.a+.13*d.a)*(.3+1.2*noise(p*.045));
+   if(m==5){
+     // One loaded brush drawn under the lettering: soaked in the middle, running dry at both ends.
+     float span=(p.x-57.)/88.,wet=1.-pow(max(0.,1.-t*2.1),3.);
+     float path=141.+3.*sin(p.x*.052+.6)-15.*smoothstep(78.,158.,p.x);
+     float broad=noise(p*vec2(.041,.07)+vec2(3.,.4*t)),fine=noise(p*.19+5.);
+     float hairs=noise(vec2(p.x*.045,(p.y-path)*.95)+11.);
+     float depth=16.*(1.-.55*span*span)-abs(p.y-path)+16.*(broad-.5)+5.*(fine-.5);
+     depth-=34.*hairs*smoothstep(.5,1.05,abs(span))+9.*smoothstep(.72,1.08,abs(span));
+     float soak=smoothstep(0.,1.5,depth)*smoothstep(0.,9.,mix(-46.,166.,wet)-p.x+12.*(hairs-.5));
+     float dried=streak(depth-1.6,.85)+.5*streak(broad-.52,40.);
+     float body=soak*(.13+.3*broad*broad+.1*fine+.2*dried);
+     vec3 water=mix(vec3(.44,.8,1.),vec3(.16,.5,.95),sat(broad*1.3-.25+.35*dried));
+     if(light){water=mix(vec3(.4,.72,.95),vec3(.18,.47,.86),sat(broad*1.2-.3+.35*dried));body*=1.25;}
+     return vec4(f+(halo*(light?.2:1.)*(1.-body)+water*body)*(1.-a.a),
+       a.a+(1.-a.a)*sat(body+max(halo.x,max(halo.y,halo.z))*(light?.2:1.)*(1.-body)));
+   }
    if(light)halo*=.23;
    float alpha=max(halo.x,max(halo.y,halo.z));
    return vec4(f+halo*(1.-a.a),a.a+(1.-a.a)*alpha);
@@ -296,10 +324,12 @@ export function makeRenderer(canvas) {
        glow=mix(flame,vec3(1.,.92,.55),streak(dist,.42));
        from+=normalize(v+.001)*pulse*streak(dist,.043)*.052;
      }else if(scene==5){
-       dist=p.x+p.y*.5+62.+prism(p*.077)*21.-346.*k;
-       from.y+=pulse*.09*streak(dist,.06);
-       power=streak(dist,.36)+streak(dist,.1)*.32;
-       glow=vec3(.42,.87,1.);
+       // A wide flat brush: long dry bristles in front, water still standing behind it.
+       float along=p.y-.5*p.x;
+       dist=p.x+p.y*.5+62.+noise(vec2(along*.52,1.))*15.+noise(vec2(along*.085,4.))*24.+noise(p*.24)*7.-372.*k;
+       from.y+=pulse*.05*streak(dist,.06);
+       power=streak(dist,.62)*.5+smoothstep(-74.,-3.,dist)*(1.-smoothstep(-3.,1.,dist))*(.2+.62*noise(p*.066));
+       glow=vec3(.2,.6,.98);
      }else{
        dist=r+prism(p*.09)*24.-182.*k;
        from-=normalize(v+.001)*pulse*.109*streak(dist,.046);
@@ -314,8 +344,8 @@ export function makeRenderer(canvas) {
        float beam=streak(p.y+44.-234.*k,.94);
        col=energy(col,vec3(.18,.94,1.),pulse*envelope*beam*.95);
      }
-     if(scene>=4&&scene<=6){
-       float flare=scene==5?abs(p.x+p.y*.5+51.-342.*k):abs(r-136.*k);
+     if(scene==4||scene==6){
+       float flare=abs(r-136.*k);
        float spark=streak(flare,.86)*(scene==4?.49:.72);
        col=energy(col,glow,pulse*spark*envelope);
      }
@@ -393,7 +423,7 @@ export function makeRenderer(canvas) {
    gl.useProgram(prog)
    const uniform=name=>gl.getUniformLocation(prog,name)
    gl.uniform1f(uniform('res'),canvas.width)
-   gl.uniform1i(uniform('liveMap'),0);gl.uniform1i(uniform('prevMap'),1)
+   gl.uniform1i(uniform('liveMap'),0);gl.uniform1i(uniform('prevMap'),1);gl.uniform1i(uniform('heightMap'),2)
    const pipe={prog,scene:uniform('scene'),phase:uniform('phase'),before:uniform('before'),day:uniform('light')}
    cache.set(key,pipe)
    return pipe
@@ -415,12 +445,29 @@ export function makeRenderer(canvas) {
  if(!quick)pipeline(0)
  const maps=[]
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
- for(let j=0;j<2;j++){
+ function addMap(j,size=canvas.width){
    gl.activeTexture(gl.TEXTURE0+j);maps[j]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,maps[j])
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
    for(let wrap of [gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_S])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
-   gl.texStorage2D(gl.TEXTURE_2D,1+Math.floor(Math.log2(canvas.width)),gl.RGBA8,canvas.width,canvas.height)
+   gl.texStorage2D(gl.TEXTURE_2D,1+Math.floor(Math.log2(size)),gl.RGBA8,size,size)
+ }
+ addMap(0);addMap(1)
+ // Editions with a `relief` drawing are lit as solid objects: their height goes into a third map.
+ let heights=null,drawHeights
+ function raise(i,t){
+   if(!editions[keyOf(i)]?.relief)return
+   if(!heights){
+     heights=document.createElement('canvas')
+     // Relief is smooth, half the size is enough.
+     heights.width=heights.height=canvas.width>>1
+     drawHeights=makePlates(heights,'relief')
+     addMap(2,heights.width)
+   }
+   drawHeights(i,t)
+   gl.activeTexture(gl.TEXTURE2)
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,heights)
+   gl.generateMipmap(gl.TEXTURE_2D)
  }
  function upload(index,which,t,exposure=null){
    if(!exposure)drawMask(which,t)
@@ -433,6 +480,7 @@ export function makeRenderer(canvas) {
    const {prog,scene,phase,before,day}=pipeline(i)
    gl.useProgram(prog)
    upload(0,i,u)
+   raise(i,u)
    gl.uniform1i(scene,i);gl.uniform1f(phase,u)
    gl.uniform1i(before,-1)
    gl.uniform1i(day,light?1:0)

@@ -2,8 +2,11 @@ import type { FC, ReactNode, RefObject } from 'react';
 import type { Runner, SceneSpec, Staged } from '../../lib/scene/runner';
 import type { WorldId } from '../../lib/worlds';
 import { PageStage, type StageViews } from '../layout/PageStage';
+import type { PageCut } from '../layout/SubPageTransition';
 import { SceneBackdrop } from './SceneBackdrop';
 import type { WorldSiteProps } from './sites';
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** どの世界のページにも要る骨組み：背景の景色と、専用ページの切り替え。ヘッダーと章は、世界ごとに作ったものを渡す */
 export const WorldShell: FC<WorldSiteProps & {
@@ -14,11 +17,13 @@ export const WorldShell: FC<WorldSiteProps & {
   runner?: RefObject<Runner | null>;
   header: ReactNode;
   views?: StageViews;
+  /** この世界だけの、ページの入れ替わり方 */
+  cut?: PageCut;
   children: ReactNode;
-}> = ({ nav, scroll, id, spec, still, runner, header, views, children }) => (
+}> = ({ nav, scroll, id, spec, still, runner, header, views, cut, children }) => (
   <div className={`world world-${id}`}>
     <SceneBackdrop spec={spec} still={nav.page.kind === 'main' ? null : still} runner={runner} />
     {header}
-    <PageStage nav={nav} scroll={scroll} views={views}>{children}</PageStage>
+    <PageStage nav={nav} scroll={scroll} views={views} cut={calm ? undefined : cut}>{children}</PageStage>
   </div>
 );

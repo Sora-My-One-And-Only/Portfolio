@@ -1,0 +1,188 @@
+/* DEATH STRANDING の世界：プロフィールの専用ページ。作品・記事と同じ枠（.st-page）の上に、入口ごとに違う版面を置く */
+
+.st-self { --melt: linear-gradient(90deg, transparent, #000 calc(var(--strand-rail) + 1vw)); }
+.st-self h2, .st-self h3 { font-family: var(--font-display); font-weight: 300; }
+
+/* ---- 谷に立つ立体映像と、4 つの入口 ---- */
+.st-self-top { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--side) 0 var(--lead); }
+.st-self-top .st-figure { position: absolute; top: 3vh; right: 0; width: 60vw; height: 82vh; }
+.st-self-name { position: relative; margin: auto 0; padding-top: 6vh; max-width: min(40vw, 34em); }
+.st-self-name > p { font-size: var(--st-text); line-height: 1.8; }
+.st-self-name h1 { width: max-content; margin: 8px 0 18px; font-size: clamp(56px, 7.6vw, 148px); letter-spacing: 0.04em; line-height: 1.1; animation: st-reveal 900ms cubic-bezier(0.5, 0, 0.1, 1) both; }
+.st-self:lang(en) h1 { font-size: clamp(48px, 6.4vw, 124px); letter-spacing: 0.01em; }
+/* 入口の題名を読ませる暗がり。上も下も、線にならないように消す */
+.st-self-top::after { content: ''; position: absolute; z-index: -1; inset: auto 0 -16vh; height: 48vh; background: linear-gradient(transparent, rgb(8 14 18 / 0.1) 16%, rgb(8 14 18 / 0.42) 36%, rgb(8 14 18 / 0.72) 52%, rgb(8 14 18 / 0.66) 64%, rgb(8 14 18 / 0.3) 82%, transparent); pointer-events: none; }
+.st-self-tabs { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 18px; padding-bottom: 46px; color: #fff; }
+.st-self-tabs button { position: relative; padding: 18px 0 10px; text-align: left; font-size: clamp(19px, 1.5vw, 32px); text-shadow: 0 1px 10px rgb(8 14 18 / 0.7); cursor: pointer; }
+.st-self-tabs button::before, .st-self-tabs button::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(255 255 255 / 0.6); }
+.st-self-tabs button::after { top: -1px; height: 3px; background: var(--strand-cargo); transform: scaleX(0); transform-origin: left; transition: transform 420ms cubic-bezier(0.19, 1, 0.22, 1); }
+.st-self-tabs button:is([aria-selected='true'], :hover)::after { transform: none; }
+.st-self-tabs button[aria-selected='true'] { font-weight: 500; }
+
+/* ---- 中身の地：谷から、霧の中へ。終わりでは霧が晴れて、黒い海へ下りる ---- */
+.st-self-body { position: relative; padding: 24vh 0 calc(var(--dusk) + 4vh); }
+.st-self-body::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent, rgb(var(--fog) / 0.5) 9vh, rgb(var(--fog) / 0.93) 20vh, rgb(var(--fog) / 0.93) calc(100% - var(--dusk)), rgb(var(--fog) / 0.7) calc(100% - var(--dusk) * 0.72), rgb(var(--fog) / 0.24) calc(100% - var(--dusk) * 0.38), transparent); -webkit-mask-image: var(--melt); mask-image: var(--melt); }
+.st-self-body > section, .st-asks { position: relative; padding: 0 var(--side) 0 var(--lead); }
+.st-self-body > section + section { margin-top: 20vh; }
+.st-self-body h2 { position: relative; }
+.st-self-body p { font-size: var(--st-text); line-height: 1.95; }
+/* 道のりの線から、見出しまで枝が届く */
+@media (min-width: 1024px) {
+  :is(.st-words, .st-asks, .st-packs, .st-loved, .st-can, .st-gear, .st-balance) h2:not(h2 + h2)::before { content: ''; position: absolute; top: 0.64em; right: calc(100% + 18px); width: calc(var(--strand-rail) / 2 + 3vw - 18px); height: 1px; background: var(--c-ink); }
+}
+
+/* ---- 荷札と写真。写真は 4:3 のまま、右の端まで届かせる ---- */
+.st-id { display: grid; gap: 40px 5vw; }
+.st-id figure button { aspect-ratio: 4 / 3; min-height: 0; flex: none; border: 0; }
+.st-id dt { white-space: nowrap; }
+.st-id dd { overflow-wrap: anywhere; text-wrap: balance; }
+.st-id dd small { display: block; color: var(--c-ink-3); }
+.st-id a { border-bottom: 1px solid currentcolor; }
+.st-self .st-slip dl > div { padding: 17px 0; font-size: var(--st-small); }
+
+/* ---- 4 つの話 ---- */
+.st-words { display: grid; gap: 8vh; }
+.st-words > div { display: grid; gap: 14px 5vw; }
+.st-words p { max-width: 36em; }
+
+/* ---- 長所と短所：1 本の道の左右に荷を振り分けて、つり合いを取る ---- */
+.st-balance { display: grid; gap: 0 9vw; }
+.st-balance ul { display: grid; align-content: start; gap: 54px; }
+.st-balance h3, .st-can h3 { font-size: clamp(21px, 1.6vw, 34px); line-height: 1.4; }
+.st-balance li { position: relative; }
+.st-balance li p { margin-top: 10px; max-width: 28em; }
+.st-balance li::after { content: ''; position: absolute; top: 0.62em; width: 15px; height: 15px; border-radius: 50%; background: var(--strand-cargo); font-size: clamp(21px, 1.6vw, 34px); }
+.st-balance ul:last-child li::after { background: rgb(var(--fog)); box-shadow: inset 0 0 0 3px var(--c-ink); }
+
+/* ---- 趣味：背負って歩く箱 ---- */
+.st-packs > p { max-width: 44em; margin: 18px 0 40px; }
+.st-packs ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.st-packs li > * { position: relative; display: flex; align-items: center; gap: 22px; width: 100%; min-height: 118px; padding: 20px 26px 20px 38px; overflow: hidden; border-radius: 6px; background: linear-gradient(#f3f5f6, #dbe1e4); box-shadow: 0 18px 30px -18px rgb(10 20 26 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.8); text-align: left; }
+.st-packs li > *::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 13px; background: var(--strand-cargo); transition: width 420ms cubic-bezier(0.19, 1, 0.22, 1); }
+.st-packs li button { cursor: pointer; }
+.st-packs li button:is(:hover, :focus-visible)::before { width: 100%; }
+.st-packs li > * > * { position: relative; }
+.st-packs svg { width: 34px; height: 34px; flex-shrink: 0; }
+.st-packs svg:last-child { width: 22px; height: 22px; margin-left: auto; transition: transform 400ms ease; }
+.st-packs li button:hover svg:last-child { transform: translateX(6px); }
+.st-packs strong { font-size: clamp(20px, 1.6vw, 34px); font-weight: 400; }
+
+/* ---- 好きなゲーム ---- */
+.st-loved ol { margin-top: 34px; }
+.st-loved li { border-top: 1px solid rgb(16 22 26 / 0.34); }
+.st-loved li:last-child { border-bottom: 1px solid rgb(16 22 26 / 0.34); }
+.st-loved li button { display: flex; align-items: center; gap: 20px; width: 100%; padding: 13px 0; text-align: left; font-size: clamp(18px, 1.4vw, 32px); line-height: 1.4; }
+.st-loved b { position: relative; flex: 0 0 auto; width: 2em; height: 2em; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--c-ink-3); font-weight: 400; font-size: 0.86em; font-variant-numeric: tabular-nums; transition: background 260ms ease; }
+.st-loved li button img { flex: 0 0 auto; width: 38%; max-width: 300px; aspect-ratio: 16 / 9; object-fit: cover; }
+.st-loved .st-log-frame { display: none; }
+
+/* ---- 自問自答 ---- */
+.st-asks { display: grid; gap: 15vh; }
+.st-asks li { display: grid; gap: 18px 5vw; }
+.st-asks h2 { font-size: clamp(25px, 2.35vw, 44px); line-height: 1.45; text-wrap: balance; }
+/* 問いは、言葉の途中で折らない（中国語は句読点で、日本語は文節で折る） */
+@media (min-width: 640px) { .st-asks h2:lang(zh) { word-break: keep-all; } }
+.st-asks p { max-width: 36em; }
+
+/* ---- スキル ---- */
+.st-can ul { display: grid; gap: 0 6vw; margin-top: 34px; }
+.st-can li { padding: 30px 0 34px; border-top: 1px solid rgb(16 22 26 / 0.34); }
+.st-can li p { margin-top: 10px; max-width: 34em; }
+.st-gear .st-slip { gap: 0; margin-top: 34px; padding-bottom: 12px; }
+.st-gear .st-slip > div { display: grid; gap: 14px 40px; padding: 28px 0; border-bottom: 1px dashed var(--c-ink-3); }
+.st-gear .st-slip > div:last-child { border: 0; }
+.st-gear .st-slip h3 { font-size: clamp(19px, 1.35vw, 28px); font-weight: 400; }
+.st-gear .st-slip ul { display: grid; gap: 18px 36px; }
+.st-gear .st-slip strong { display: block; font-size: var(--st-text); font-weight: 500; }
+.st-gear .st-slip span { display: block; margin-top: 2px; font-size: var(--st-small); color: var(--c-ink-2); }
+
+/* ---- プレイ履歴：いつもの一覧を、日の暮れた海の上に置く ---- */
+.st-self[data-topic='playlog'] .st-self-body {
+  --c-bg: #0a0d10;
+  --c-surface: #151a1e;
+  --c-inset: #1d2429;
+  --c-ink: #eef3f5;
+  --c-ink-2: #c3ced3;
+  --c-ink-3: #a5b2b9;
+  --c-rule: #35414a;
+  --c-accent: #f59a45;
+  padding: 22vh var(--side) 12vh var(--lead);
+  color: var(--c-ink);
+}
+.st-self[data-topic='playlog'] .st-self-body::before { background: linear-gradient(transparent, rgb(10 13 16 / 0.6) 9vh, rgb(10 13 16 / 0.94) 20vh, var(--strand-tar) 34vh); }
+.st-self[data-topic='playlog'] .st-self-next::before { inset: -1px 0 0; background: var(--strand-tar); }
+
+/* 山を背にした広い版面なので、いつもの一覧の小さな文字を、読める大きさへ上げる */
+.st-self[data-topic='playlog'] .st-self-body .text-xs { font-size: 14px; }
+.st-self[data-topic='playlog'] .st-self-body [class*='text-[11px]'] { font-size: 13px; }
+.st-self[data-topic='playlog'] .st-self-body [class*='text-[10px]'] { font-size: 12px; }
+
+/* ---- 次の入口：黒い海の上に、次の映像が立っている ---- */
+.st-self-next .st-next-main { min-height: min(72vh, 48vw); }
+.st-self-next strong { font-size: clamp(38px, 5vw, 92px); }
+.st-self-next .st-figure { position: absolute; right: 8vw; bottom: 0; width: 46vw; height: 100%; pointer-events: none; }
+.st-self-next .st-next-main { z-index: 1; }
+
+@media (min-width: 1024px) {
+  .st-id { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; }
+  .st-id figure { margin-right: calc(var(--side) * -1); }
+  .st-words > div { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .st-asks li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .st-asks p { padding-top: 0.5em; }
+  .st-can ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-gear .st-slip > div { grid-template-columns: 11em minmax(0, 1fr); }
+  .st-gear .st-slip ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 左の荷と右の荷を、半分ずつずらして、道の両側から交互に出す */
+  .st-balance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-balance::before { content: ''; position: absolute; left: calc(50% + (var(--lead) - var(--side)) / 2 - 1.5px); top: 6em; bottom: 0; width: 3px; background: linear-gradient(var(--c-ink), var(--c-ink) 86%, transparent); }
+  .st-balance ul { margin-top: 56px; }
+  .st-balance ul:last-child { margin-top: 128px; }
+  .st-balance ul:nth-child(3) li::after { right: calc(-4.5vw - 7.5px); }
+  .st-balance ul:last-child li::after { left: calc(-4.5vw - 7.5px); }
+  .st-balance li::before { content: ''; position: absolute; top: 1em; width: 3.4vw; height: 1px; background: var(--c-ink-3); font-size: clamp(21px, 1.6vw, 34px); }
+  .st-balance ul:nth-child(3) li::before { right: -4.2vw; }
+  .st-balance ul:last-child li::before { left: -4.2vw; }
+}
+@media (min-width: 1024px) {
+  .st-loved { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 5vw; }
+  .st-loved h2 { grid-column: 1 / -1; }
+  .st-loved li button img { display: none; }
+  .st-loved li[data-on] b { background: var(--strand-cargo); border-color: var(--strand-cargo); color: #160b02; }
+  .st-loved .st-log-frame { display: block; position: sticky; top: 16vh; align-self: start; margin: 34px calc(var(--side) * -1) 0 0; aspect-ratio: 16 / 9; }
+}
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .st-self-top .st-figure { width: 53vw; }
+  .st-self-name { max-width: 36vw; }
+}
+@media (max-width: 1023px) {
+  .st-self-top { min-height: 0; padding-top: 56px; }
+  .st-self-top .st-figure { position: static; width: 100%; height: 44svh; }
+  .st-self-name { padding: 0; max-width: none; }
+  .st-self-name h1 { font-size: clamp(44px, 13vw, 84px) !important; }
+  .st-self-top::after { inset: auto 0 -10vh; height: 44vh; }
+  .st-self-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 30px; padding-bottom: 26px; }
+  .st-self-body, .st-self[data-topic='playlog'] .st-self-body { padding-top: 16vh; }
+  .st-self-body > section + section { margin-top: 96px; }
+  .st-words, .st-asks { gap: 56px; }
+  .st-id figure { margin: 0 -22px; order: -1; }
+  .st-packs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .st-packs li > * { gap: 12px; min-height: 84px; padding: 14px 14px 14px 26px; }
+  .st-packs li > *::before { width: 9px; }
+  .st-packs svg { width: 24px; height: 24px; }
+  .st-packs svg:last-child { display: none; }
+  .st-gear .st-slip { margin-inline: -8px; padding: 6px 20px; }
+  .st-self .st-id .st-slip { padding: 10px 20px 14px; }
+  /* 1 本の道の右に、長所、短所の順で並べる */
+  .st-balance > :nth-child(2) { order: 3; margin-top: 64px; }
+  .st-balance > :nth-child(3) { order: 2; }
+  .st-balance > :nth-child(4) { order: 4; }
+  .st-balance ul { gap: 30px; margin: 26px 0 0 7px; padding-left: 26px; border-left: 3px solid var(--strand-cargo); }
+  .st-balance > :nth-child(4) { border-color: var(--c-ink); }
+  .st-balance li::after { left: -35px; }
+  .st-self-next .st-next-main { min-height: 62svh; }
+  .st-self-next .st-figure { inset: 0 0 auto; width: 100%; height: 74%; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .st-gear .st-slip ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-packs ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

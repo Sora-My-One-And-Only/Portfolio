@@ -1,0 +1,197 @@
+/* バイオハザード RE:4 の世界の章。どの章も画面いっぱいに留まり、スクロールすると、流れずに、その場で次の画面へ溶けて替わる */
+
+.rs-screen, .rs-cover, .rs-ending { position: relative; }
+.rs-stage { position: relative; display: grid; gap: 26px; padding: 84px 20px 60px; }
+:is(.rs-screen, .rs-ending) h2 { font-family: var(--font-display); font-size: clamp(28px, 2.3vw, 46px); font-weight: 400; line-height: 1.25; letter-spacing: 0.02em; }
+
+/* ---- 表紙：はじめの画面の一覧 ---- */
+.rs-cover { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 0 0 9vh clamp(20px, 7vw, 150px); }
+.rs-cover-mark { width: min(56vh, 74vw); margin: 0 0 1.4vh -5vh; }
+.rs-cover > p { font-size: clamp(17px, 1.3vw, 24px); letter-spacing: 0.08em; text-shadow: 0 1px 10px #0b0d0f; }
+.rs-cover ul { width: min(360px, 78vw); margin-top: 2.6vh; }
+.rs-cover li button { position: relative; width: 100%; padding: 9px 18px 10px; text-align: left; font-size: clamp(17px, 1.2vw, 22px); letter-spacing: 0.06em; color: #ddd6c7; text-shadow: 0 1px 8px #0b0d0f; background: var(--rs-mark) no-repeat 0 0 / 0 100%; cursor: pointer; transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms, padding 320ms; }
+.rs-cover li button:is(:hover, :focus-visible) { background-size: 100% 100%; color: #fff; padding-left: 28px; }
+
+/* ---- プロフィール：拾った書類と、色ガラスの窓 ---- */
+.rs-file { position: relative; padding: 54px 26px 40px; }
+.rs-file > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 60%; filter: drop-shadow(0 18px 26px rgb(0 0 0 / 0.55)); }
+.rs-file > :not(img) { position: relative; }
+.rs-file h2 { font-family: var(--rs-type); font-weight: 500; }
+.rs-file > p { margin-top: 12px; font-size: 16px; line-height: 1.8; color: var(--c-ink-2); }
+.rs-file dl { margin-top: 20px; }
+.rs-file dl > div { display: grid; grid-template-columns: 6.6em 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #8f8063; }
+.rs-file dt { font-size: 14px; line-height: 1.7; color: var(--c-ink-3); }
+.rs-file dd { font-family: var(--rs-type); font-size: 17px; line-height: 1.45; }
+.rs-file dd small { display: block; font-family: var(--font-sans); font-size: 14px; color: var(--c-ink-2); }
+.rs-windows li button { display: block; width: 100%; padding: 14px 18px 15px; text-align: left; background: var(--rs-mark) no-repeat 0 0 / 0 100%, rgb(10 11 14 / 0.82); cursor: pointer; transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rs-windows li + li { border-top: 1px solid rgb(201 187 155 / 0.3); }
+.rs-windows strong { display: block; font-size: 20px; font-weight: 400; letter-spacing: 0.06em; }
+.rs-windows span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.65; color: var(--c-ink-2); }
+.rs-photo { display: none; }
+
+/* ---- 作品：アタッシュケース ---- */
+.rs-works > header p { margin-top: 8px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
+/* 升目の場所は、かばんを撮るときに計算した値（scripts/scenes/rescue_props.py の case） */
+.rs-case { position: relative; aspect-ratio: 1.4384; background: url('../assets/scenes/rescue/case.webp') 0 0 / 100% 100%; }
+.rs-case ul { position: absolute; left: 7.06%; top: 7.29%; width: 85.88%; height: 76.22%; display: grid; grid-template: repeat(10, 1fr) / repeat(16, 1fr); background: linear-gradient(90deg, rgb(226 214 184 / 0.20) 1px, transparent 1px) 0 0 / 6.25% 100%, linear-gradient(rgb(226 214 184 / 0.20) 1px, transparent 1px) 0 0 / 100% 10%; box-shadow: inset -1px -1px 0 rgb(226 214 184 / 0.20); }
+.rs-case li { min-width: 0; min-height: 0; }
+.rs-case li button { display: grid; place-items: center; width: 100%; height: 100%; padding: 3px; background: rgb(18 30 28 / 0.82); box-shadow: inset 0 0 0 1px rgb(140 170 150 / 0.5); cursor: pointer; transition: background 200ms, box-shadow 200ms; }
+.rs-case li button img { width: 100%; height: 100%; object-fit: contain; min-height: 0; filter: brightness(0.82) drop-shadow(0 4px 6px rgb(0 0 0 / 0.6)); transition: filter 200ms, scale 260ms cubic-bezier(0.16, 1, 0.3, 1), translate 260ms; }
+.rs-case li button:hover img { filter: brightness(1.05) drop-shadow(0 12px 12px rgb(0 0 0 / 0.7)); scale: 1.025; translate: 0 -4px; }
+.rs-case li button[aria-pressed='true'] { background: rgb(118 62 14 / 0.88); box-shadow: inset 0 0 0 2px #f0b968, 0 0 26px rgb(240 176 90 / 0.4); }
+.rs-case li button[aria-pressed='true'] img { filter: brightness(1.04) drop-shadow(0 6px 8px rgb(0 0 0 / 0.6)); }
+.rs-works article { padding: 18px 20px 22px; background: rgb(14 12 11 / 0.86); }
+.rs-role { font-size: 15px; color: var(--c-accent); }
+.rs-works h3 { margin-top: 4px; font-family: var(--font-display); font-size: clamp(24px, 1.9vw, 38px); font-weight: 400; line-height: 1.25; }
+.rs-works h3 small { display: block; font-size: 0.62em; color: var(--c-ink-2); }
+.rs-role + h3 + p { margin-top: 12px; font-size: 16px; line-height: 1.75; color: var(--c-ink-2); }
+.rs-works dl { display: grid; margin: 14px 0 18px; }
+.rs-works dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid rgb(201 187 155 / 0.32); }
+.rs-works dt { flex: none; font-size: 14px; color: var(--c-ink-3); }
+.rs-works dd { text-align: right; font-size: 15px; }
+.rs-works .world-more { gap: 4px 22px; }
+.rs-works .world-more button { padding: 8px 0; font-size: 15px; color: #f0e6d0; border-bottom: 1px solid #b9ab8c; }
+.rs-works .world-more button:hover { color: #fff; border-color: #eab05f; }
+
+/* ---- ゲーム分析：武器商人の品書き ---- */
+.rs-wares { padding: 22px 18px 26px; background: rgb(10 11 13 / 0.84); }
+.rs-wares > p { margin: 8px 0 16px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
+.rs-wares ol { margin-bottom: 18px; }
+.rs-wares li { border-top: 1px solid rgb(201 187 155 / 0.26); }
+.rs-wares li button { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 2px 14px; width: 100%; padding: 10px 4px; text-align: left; background: var(--rs-mark) no-repeat 0 0 / 0 100%; cursor: pointer; transition: background-size 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rs-wares li img { grid-row: 1 / 3; width: 116px; height: auto; }
+.rs-wares li span { align-self: end; font-size: 16px; line-height: 1.5; }
+.rs-wares li small { align-self: start; font-size: 13px; color: var(--c-accent-2); }
+.rs-wares > .btn-3d-secondary { min-height: 44px; padding: 0 22px; font-size: 15px; cursor: pointer; }
+.rs-ware { display: none; }
+
+/* ---- 連絡先：タイプライターの紙 ---- */
+.rs-desk { align-content: start; min-height: 100svh; }
+.rs-page { position: relative; isolation: isolate; overflow: clip; padding: 44px 30px 40px; font-family: var(--rs-type); }
+/* 紙の絵は、破れた縁と、左上の留め具が入らないよう、枠より大きく敷く */
+.rs-page::before { content: ''; position: absolute; z-index: -1; inset: -8% -3% -8% -26%; background: url('../assets/scenes/rescue/sheet.webp') center / cover; }
+.rs-page h2 { font-family: inherit; font-size: clamp(24px, 1.8vw, 36px); }
+.rs-page p { margin-top: 0.8em; font-size: clamp(16px, 1.05vw, 21px); line-height: 1.75; }
+.rs-page a { display: inline-block; margin-top: 1em; font-size: clamp(16px, 1.08vw, 22px); word-break: break-all; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.rs-page a:hover { color: var(--c-accent); }
+.rs-page i { font-style: normal; }
+
+/* ---- お礼：朝の海 ---- */
+.rs-ending { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100svh; padding: 15vh 20px 26px; text-align: center; color: #1b1712; background: linear-gradient(transparent, rgb(226 205 176 / var(--bare, 0)) 11vh); }
+.rs-ending h2 { font-family: var(--rs-type); font-size: clamp(32px, 4.3vw, 84px); font-weight: 500; line-height: 1.3; }
+.rs-ending h2 span { display: inline-block; }
+.rs-ending .world-actions { justify-content: center; margin-top: 4vh; }
+.rs-ending .world-colophon { --ink: #fff; --halo: #17110f; margin-top: auto; }
+/* 狭い画面では、下に並ぶ持ち物の欄に隠れない分を空ける */
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  .rs-ending { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .rs-ending .world-colophon { position: static; max-width: min(100%, 34em); }
+  /* 横に広くても、行が長くなりすぎないように、真ん中へ寄せる */
+  .rs-stage { max-width: 900px; margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 文字の数だけ動くので、透明度では動かさない（いちどきに動かしすぎると、消えたままの字が出る） */
+  .rs-page i { visibility: hidden; }
+  .rs-page[data-typing] i { visibility: visible; animation: rs-key 1ms var(--t) backwards; }
+  .rs-works article > * { animation: rs-told 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .rs-ware, .rs-photo > div { animation: rs-told 380ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes rs-key { from, to { visibility: hidden; } }
+@keyframes rs-told { from { opacity: 0; translate: 14px 0; } }
+
+@media (hover: hover) {
+  .rs-windows li button:hover { background-size: 160% 100%, auto; }
+  .rs-wares li button[data-on] { background-size: 100% 100%; }
+}
+
+/*
+ * 広い画面では、文字と升目を、うしろの 3D の物（色ガラス・かばんの底・タイプライターの紙）に重ねる。
+ * 場所は、カメラに合わせて背景が毎コマ渡す（--pin は画面の位置、--sheet は板にぴったり重ねる変形）。
+ */
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  .rs-screen { height: 190vh; }
+  .rs-hud > nav { transition: opacity 400ms, visibility 400ms; }
+  .rs-hud[data-title] > nav { opacity: 0; visibility: hidden; }
+  .rs-stage { position: sticky; top: 0; display: block; height: 100vh; padding: 0; container-type: size; }
+  .rs-stage > * { position: absolute; }
+
+  .rs-file { left: 4cqw; top: 9cqh; width: min(34cqw, 60cqh); padding: 6.4cqh 3cqw 5cqh; }
+  .rs-file h2 { font-size: min(2.7cqw, 4.8cqh); }
+  .rs-file > p { font-size: clamp(14px, min(1.12cqw, 2cqh), 25px); }
+  .rs-file dl > div { padding: 1.3cqh 0; }
+  .rs-file dt { font-size: clamp(13px, min(1cqw, 1.78cqh), 22px); }
+  .rs-file dd { font-size: clamp(15px, min(1.26cqw, 2.24cqh), 28px); }
+  .rs-file dd small { font-size: clamp(13px, min(0.98cqw, 1.74cqh), 21px); }
+  .rs-windows { inset: 0; pointer-events: none; }
+  .rs-windows li { position: absolute; left: 0; top: 0; border: 0; translate: var(--pin, var(--rest)); }
+  /* 窓が届くまでの置き場所。窓のある所と、ほぼ同じ */
+  .rs-windows li:nth-child(1) { --rest: calc(68.8cqw - 24.5cqh) 38.8cqh; }
+  .rs-windows li:nth-child(2) { --rest: calc(68.8cqw - 2.6cqh) 41.5cqh; }
+  .rs-windows li:nth-child(3) { --rest: calc(68.8cqw + 19cqh) 38.5cqh; }
+  .rs-windows li:nth-child(4) { --rest: calc(68.8cqw - 3.4cqh) 86cqh; }
+  .rs-windows li button { position: relative; width: max-content; padding: 0.7cqh 1.1cqw 0.8cqh; text-align: center; translate: -50% 0; pointer-events: var(--hit, auto); background-color: rgb(8 9 12 / 0.78); box-shadow: inset 0 1px 0 rgb(234 176 95 / 0.65); }
+  .rs-windows strong { font-size: clamp(16px, 2.3cqh, 28px); white-space: nowrap; }
+  .rs-windows span { position: absolute; left: 50%; top: 100%; width: min(17cqw, 31cqh); margin: 0; padding: 0.9cqh 1cqw 1.2cqh; translate: -50% 0; font-size: clamp(14px, 1.75cqh, 21px); background: rgb(8 9 12 / 0.86); opacity: 0; transition: opacity 220ms; }
+  .rs-windows li button:is(:hover, :focus-visible) { z-index: 2; }
+  .rs-windows li button:is(:hover, :focus-visible) span { opacity: 1; }
+  .rs-photo { display: block; left: 41cqw; bottom: 9cqh; width: min(20cqw, 36cqh); padding: 1cqw 1cqw 3cqh; background: linear-gradient(160deg, #e9e0c9, #cfc2a4); box-shadow: 0 16px 30px rgb(0 0 0 / 0.6); rotate: -2.4deg; pointer-events: none; }
+  .rs-photo > div { overflow: hidden; padding: 12px; background: var(--c-surface); zoom: 1.2; }
+
+  .rs-case { inset: 0; width: auto; aspect-ratio: auto; background: none; box-shadow: none; pointer-events: none; }
+  .rs-case ul { left: 0; top: 0; width: 1152px; height: 711px; transform: var(--sheet); transform-origin: 0 0; pointer-events: var(--hit, auto); }
+  .rs-works > :is(header, article, .world-more) { left: 69.4cqw; right: 2.4cqw; }
+  .rs-works > header { top: calc(6cqh + 24px); }
+  .rs-works > header p { font-size: clamp(14px, 1.8cqh, 24px); }
+  .rs-works article { top: calc(20cqh + 24px); padding: 0; background: none; text-shadow: 0 1px 6px rgb(20 8 4 / 0.9); }
+  .rs-role + h3 + p { font-size: clamp(14px, min(1.05cqw, 1.9cqh), 25px); }
+  .rs-role, .rs-works .world-more button { font-size: clamp(15px, 1.5cqh, 21px); }
+  .rs-works dt { font-size: clamp(14px, 1.4cqh, 20px); }
+  .rs-works dd { font-size: clamp(15px, 1.5cqh, 21px); }
+  .rs-works .world-actions { gap: 8px; }
+  .rs-works .world-actions > * { min-height: max(42px, 4cqh); padding: 0 1.55cqh; }
+  .rs-works .world-more { bottom: 3.4cqh; right: 220px; flex-direction: column; align-items: flex-start; }
+
+  .rs-wares { left: 0; top: 0; bottom: 0; width: 45cqw; padding: 7cqh 5cqw 0 4.6cqw; background: linear-gradient(90deg, rgb(9 10 12 / 0.95) 72%, rgb(9 10 12 / 0)); }
+  .rs-wares > p { font-size: clamp(14px, 1.8cqh, 19px); }
+  .rs-wares ol { margin-bottom: 2.4cqh; }
+  .rs-wares li button { display: block; height: 5.2cqh; padding: 0 14px; }
+  /* ゲームの名前は、右の、手に取っている 1 本のほうに出す */
+  .rs-wares li :is(img, small) { display: none; }
+  .rs-wares li span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(14px, 1.95cqh, 21px); }
+  .rs-ware em { display: block; padding: 2.2cqh 28px 0; font-style: normal; font-size: clamp(14px, 1.75cqh, 19px); color: var(--c-accent); }
+  .rs-ware { display: block; left: 49cqw; right: 4cqw; top: 13cqh; text-align: left; background: rgb(9 10 12 / 0.88); cursor: pointer; box-shadow: 0 24px 50px rgb(0 0 0 / 0.6); }
+  .rs-ware img { display: block; width: 100%; height: auto; }
+  .rs-ware strong { display: flex; justify-content: space-between; align-items: start; gap: 20px; padding: 0.6cqh 28px 0; font-size: min(1.75cqw, 3.1cqh); font-weight: 400; line-height: 1.4; }
+  .rs-ware strong svg { flex: none; width: 1.1em; height: 1.1em; margin-top: 0.15em; color: #eab05f; }
+  .rs-ware span { display: block; padding: 1.2cqh 28px 3cqh; font-size: clamp(14px, min(1.05cqw, 1.9cqh), 20px); line-height: 1.8; color: var(--c-ink-2); }
+
+  .rs-page { left: 0; top: 0; width: 460px; height: 640px; padding: 46px 34px 0; transform: var(--sheet); transform-origin: 0 0; }
+  .rs-page::before { opacity: 0; transition: opacity 900ms; }
+  .rs-page h2 { font-size: 36px; }
+  .rs-page p { font-size: 22px; line-height: 1.75; }
+  .rs-page a { font-size: 22px; }
+  /* かばんとタイプライターが届くまでと、描けない端末では、ほぼ同じ所に、升目と紙だけを置く */
+  :root:not([data-scene='on']) {
+    .rs-case ul { left: calc(34.93cqw - 52.3cqh); top: 21.5cqh; width: 103.1cqh; height: 61.8cqh; transform: none; }
+    .rs-page { left: calc(50cqw - 21.3cqh); top: 19.9cqh; width: 40.9cqh; height: 53.8cqh; padding: 3.9cqh 3cqh 0; transform: none; }
+    .rs-page::before { opacity: 1; }
+    .rs-page h2 { font-size: 3.2cqh; }
+    .rs-page :is(p, a) { font-size: 1.96cqh; }
+  }
+  .rs-desk .world-actions { left: 64cqw; top: 46cqh; width: min(20cqw, 34cqh); flex-direction: column; }
+  .rs-desk .world-actions > * { justify-content: center; }
+}
+
+/* 留まっている間だけ中身を見せ、入れ替わる間は、流れていく分を打ち消して、その場で消える・現れる */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+    .rs-screen, .rs-cover, .rs-ending { --pinned: 1; view-timeline-name: --rs; }
+    /* 1s は、スクロールに合わせて伸び縮みするので、長さの意味は持たない。書かないと、ビルドで 0 秒に書き直され、公開したときだけ、動かずに一瞬で切り替わる */
+    .rs-stage > *, .rs-ending > * { animation: rs-come 1s linear both, rs-go 1s linear forwards; animation-timeline: --rs; animation-range: entry 62% entry 100%, exit 0% exit 36%; }
+    .rs-cover > * { animation: rs-go 1s linear forwards; animation-timeline: --rs; animation-range: exit 0% exit 36%; }
+  }
+}
+/* 現れていない章は、透かして、押せなくするだけにする（visibility で隠すと、Tab でも読み上げでも、たどり着けなくなる）。--hit は、中で押せるようにし直している所のため */
+@keyframes rs-come { from { --hit: none; pointer-events: none; opacity: 0; translate: 0 -38vh; } to { opacity: 1; translate: 0 0; } }
+@keyframes rs-go { from { opacity: 1; translate: 0 0; } to { --hit: none; pointer-events: none; opacity: 0; translate: 0 36vh; } }

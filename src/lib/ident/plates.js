@@ -2,7 +2,8 @@ import { editions } from './editions.js'
 import { worlds } from './catalog.js'
 // The original five animated drawings use a 120-unit emblem over a two-line wordmark.
 // Keep path state local to each player, including off-screen film previews.
-export function makePlates(mask) {
+// With `act` set to 'relief' the same tools draw the height of an edition instead of its colours.
+export function makePlates(mask, act='paint') {
 const c=mask.getContext('2d')
 let flatLight=false,tar=false
 const palette=new Map()
@@ -292,19 +293,20 @@ function portals(u){
     })
   })
   gate(7,63,B,true);gate(113,43,O,true)
-  // Geometric signage. The O splits into a pair of linked portals.
-  at(60,136,0,()=>{
+  // Stencil-weight signage off a test chamber wall, cut square. The O splits into a pair of linked portals.
+  at(60,136.5,0,()=>{
+    c.lineCap='butt'
     let spread=7*(1-a)
-    at(-39-spread,0,0,()=>stroke('M8 -8H-4C-10 -8 -10 0 -4 0H4C10 0 10 8 4 8H-8',W,3))
-    at(-13,-3*sin(TAU*u)*(1-hop),u*PI,()=>{
-      arc(0,0,8.4,.19,PI-.19,B,3.2)
-      arc(0,0,8.4,PI+.19,TAU-.19,O,3.2)
+    at(-34-spread,0,0,()=>stroke('M7 -4.1C7 -7.3 4.9 -8.1 .2 -8.1C-4.9 -8.1 -6.9 -7 -6.9 -3.9C-6.9 -1.1 -4.7 -.6 0 0C4.9 .6 7.1 1.4 7.1 4.2C7.1 7.2 4.9 8.1 0 8.1C-5 8.1 -7.3 7 -7.3 3.8',W,6))
+    at(-10.4,-3*sin(TAU*u)*(1-hop),u*PI,()=>{
+      arc(0,0,8.1,.17,PI-.17,B,6)
+      arc(0,0,8.1,PI+.17,TAU-.17,O,6)
     })
-    stroke('M5 8V-8H16C23 -8 23 1 16 1H6M14 1L21 8',W,3)
-    at(spread,0,0,()=>stroke('M30 8L38 -8H40L48 8M34 2H44',W,3))
+    fill('M5 -11H15C21.2 -11 24.2 -8.4 24.2 -4C24.2 -.8 22.6 1.3 19.7 2.2L25.2 11H18.4L13.7 2.9H11.2V11H5ZM11.2 -5.9V-1.9H14.4C16.7 -1.9 17.7 -2.6 17.7 -3.9C17.7 -5.3 16.7 -5.9 14.4 -5.9Z',W)
+    at(spread,0,0,()=>fill('M33.8 -11H40.9L48.4 11H42L40.8 7H33.7L32.5 11H26.3ZM37.3 -4.6L35.1 2.3H39.4Z',W))
   })
-  type('STUDIO',60,158,'bold 6.7px Arial',W,52,3.8)
-  both(sign=>{for(let j=0;j<4;j++)oval(16+j*4,155.6,.87,.87,sign>0?B:O)})
+  type('STUDIO',60,159.5,'900 6.9px Arial',W,54,4)
+  both(sign=>{for(let j=0;j<4;j++)oval(15+j*4,157,.95,.95,sign>0?B:O)})
 }
 // An antique capital alphabet cut for the golden seal.
 const roman=[
@@ -355,6 +357,12 @@ function ring(u){
   both(()=>{seg(12,156.3,29,156.3,G,.52);shine(24,156.3,2.8,G)})
 }
 function bothLocal(f){f(1);at(0,0,0,()=>f(-1),-1,1)}
+// Book hand with a broad pen: upright, heavy on the slant, a thorn where the pen lifts.
+const quill=[
+'M30-31L25-53C17-46 8-55-8-53C-30-50-41-35-35-18C-29-2-6 1 9 9C23 17 20 35 4 40C-13 45-30 36-37 17L-42 21L-37 53C-29 45-16 54 2 52C29 49 45 32 39 11C32-7 10-11-6-19C-20-26-18-39-4-43C10-46 22-41 27-29Z',
+'M5-54C33-47 47-24 47 2C47 30 27 50-5 54C-33 47-47 24-47-2C-47-30-27-50 5-54ZM-6-42C-21-35-25-18-25-3C-25 18-12 36 6 42C21 35 25 18 25 3C25-18 12-36-6-42Z',
+'M-49-46L-40-51L-14-50C18-55 38-43 38-25C38-9 25 1 11 4C21 18 32 34 51 41L47 49C24 53 11 34-5 7L-9 7V34L2 45L-3 51L-20 46L-42 51L-46 46L-31 35V-37L-46-40ZM-9-42V-3C8-4 16-12 16-25C16-39 6-44-9-42Z',
+'M-30-60C-20-49-12-55-4-55L11-51L41 34L54 43L50 50L29 46L7 51L4 46L17 38L10 19H-17L-24 37L-13 45L-17 51L-33 47L-51 51L-54 46L-39 38L-10-34C-14-46-26-44-30-60ZM-4-20L-14 10H7Z']
 // Skies. A compass opens into a pair of wings and streams of wind.
 function sky(u){
   let a=ease(u*3),f=s(u,.72,1),wave=sin(TAU*u),lift=sin(PI*u)
@@ -410,18 +418,11 @@ function sky(u){
     let x=-36+192*fract(u*1.13+j*.4),y=101+j*3
     fade(s(x,-23,10)*s(x,145,110),()=>at(x,y,-.085,()=>fill('M-32 0Q-6 1 22 -5Q1 2 -32 0',W)))
   }
-  // Open italic inscription with a sweeping S and a long, drawn-out A.
-  at(60,136,-.035,()=>{
-    c.transform(1,0,-.19,1,0,0)
-    fill('M-22 -5C-19 -19 -39 -17 -43 -11C-51 0 -23 1 -31 9C-37 15 -51 9 -47 4Q-45 1 -40 4C-48 -4 -57 5 -48 11C-38 18 -20 12 -26 2C-30 -3 -44 -5 -38 -11C-34 -14 -24 -14 -22 -5Z',W)
-    at(-22,-7,0,()=>fill(roman[1],A),1,.91)
-    at(1,-7,0,()=>fill(roman[2],A),1.04,.91)
-    at(23,-13,0,()=>fill(roman[3],W),1.16,1.18)
-    dash('M-65 16C-32 17 -9 2 12 11S49 17 63 5Q44 20 9 11',201,ease(u*1.6),A,1.25)
-    shine(48,2,4.4*lift,W)
-  })
-  type('STUDIO',60,161,'italic bold 7.5px Georgia,serif',W,47,3.2)
-  both(()=>fill('M13 157L32 158L23 159Z',A))
+  // Tall initial, three smaller capitals on one line, the last with a drawn-out thorn.
+  quill.forEach((d,j)=>at([25,49.5,73,96][j],[136,138,138,138][j],0,()=>fill(d,W),[.27,.225,.225,.225][j]))
+  shine(108,125,4.4*lift,W)
+  type('STUDIO',60,161,'bold 7.3px Georgia,serif',W,49,3.6)
+  both(()=>fill('M12 158L31 157L23 159.4Z',W))
 }
 
 const specials=[u=>standard(u,false),strands,cyber,portals,ring,sky,u=>standard(u,true)]
@@ -434,7 +435,7 @@ return (index,u,flatDay=false,isFlat=false)=>{
   c.lineCap=c.lineJoin='round'
   withState(()=>{
     if (specials[index]) specials[index](u)
-    else editions[worlds[index].key].paint(tools,u)
+    else editions[worlds[index].key][act](tools,u)
   })
 }
 }

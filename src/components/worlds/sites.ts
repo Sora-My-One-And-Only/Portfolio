@@ -16,5 +16,13 @@ export const WORLD_SITES: Record<WorldId, () => Promise<{ default: ComponentType
   cyber: () => import('./cyber/CyberSite'),
   portal: () => import('./portal/PortalSite'),
   outer: () => import('./outer/OuterSite'),
+  well: () => import('./well/WellSite'),
+  ring: () => import('./ring/RingSite'),
+  sky: () => import('./sky/SkySite'),
+  kratos: () => import('./kratos/KratosSite'),
   pair: () => import('./pair/PairSite'),
+  rift: () => import('./rift/RiftSite'),
+  rebirth: () => import('./rebirth/RebirthSite'),
+  rescue: () => import('./rescue/RescueSite'),
+  last: () => import('./last/LastSite'),
 };

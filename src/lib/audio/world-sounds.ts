@@ -1,12 +1,13 @@
 import { assetUrl } from '../asset-url';
 import type { Place, WorldId } from '../worlds';
+import { stringTone } from './pluck';
 
 /**
  * ゲームの世界のページで鳴る音の役目。どの世界も同じ役目をそろえ、音は世界ごとに別のものを使う（public/audio/worlds/<世界>/）。
  * hover 指した・select 押した・open 専用ページを開いた・back 戻った・turn 作品や項目を切り替えた・done アドレスを写せた・
- * special その世界だけの仕掛け・chapter 次の章に着いた・ending 最後のお礼・enter 標志から入る・arrive 着いた
+ * special その世界だけの仕掛け・chapter 次の章に着いた・enter 標志から入る・arrive 着いた。最後のお礼に着いても、音は鳴らさない
  */
-export type WorldCue = 'hover' | 'select' | 'open' | 'back' | 'turn' | 'done' | 'special' | 'chapter' | 'ending' | 'enter' | 'arrive';
+export type WorldCue = 'hover' | 'select' | 'open' | 'back' | 'turn' | 'done' | 'special' | 'chapter' | 'enter' | 'arrive';
 
 /** 音どうしの大きさの比は、ファイルに含めてある（scripts/make-world-sounds.py）。ここは、曲とのつり合い */
 const LEVEL = 0.55;
@@ -15,14 +16,17 @@ const AIR = { alone: 0.62, under: 0.34 };
 /** 背景の音の前後に付けてある余り（秒）。繰り返しの継ぎ目を、この内側に置く */
 const AIR_EDGE = 0.25;
 /** 続けて鳴らさない長さ（ミリ秒） */
-const REST_MS: Record<WorldCue, number> = { hover: 130, select: 80, open: 220, back: 220, turn: 110, done: 500, special: 220, chapter: 1600, ending: 6000, enter: 900, arrive: 900 };
+const REST_MS: Record<WorldCue, number> = { hover: 130, select: 80, open: 220, back: 220, turn: 110, done: 500, special: 220, chapter: 1600, enter: 900, arrive: 900 };
 /** 押さなくても鳴る音。まだ一度も操作していない人には鳴らさない */
-const UNPROMPTED: readonly WorldCue[] = ['hover', 'chapter', 'ending'];
+const UNPROMPTED: readonly WorldCue[] = ['hover', 'chapter'];
 /** 1 回の操作で、ほかの音が鳴ったばかりなら、「押した」の音は重ねない（ミリ秒） */
 const SAME_PRESS_MS = 160;
 /** すぐ鳴らしたいので、着いたら先に読みこむ音。残りは、手が空いてから読む */
 const FIRST: readonly WorldCue[] = ['hover', 'select', 'open', 'turn'];
-const LATER: readonly WorldCue[] = ['back', 'done', 'special', 'chapter', 'ending'];
+const LATER: readonly WorldCue[] = ['back', 'done', 'special', 'chapter'];
+
+/** 鳴らさないと決めた音。DEATH STRANDING は、黒い水から浮き上がったあとの、金具と吸いこむ息の音が、便器の水を流す音に聞こえた */
+const HUSHED: ReadonlySet<string> = new Set(['strand/arrive']);
 
 type File = WorldCue | 'air';
 
@@ -65,6 +69,19 @@ export class WorldSounds {
     return true;
   }
 
+  /** ギターの弦を 1 本はじく。録音ではなく、その場で作る（弦と和音の組み合わせが多いため） */
+  pluck(hz: number, force: number, pan: number) {
+    const made = this.isEnabled() && !document.hidden ? this.ready() : null;
+    if (!made || made.ctx.state !== 'running') return;
+    const { ctx, out } = made;
+    const source = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner();
+    source.buffer = stringTone(ctx, hz);
+    gain.gain.value = 0.55 * force;
+    side.pan.value = pan;
+    source.connect(gain).connect(side).connect(out);
+    source.start();
+  }
+
   /** 出入りの音。どの世界にいるかに関わらず鳴らす。signal で、途中から静かに消せる */
   pass(place: Place, cue: 'enter' | 'arrive', level = 1, signal?: AbortSignal) {
     this.sound(place, cue, level, signal);
@@ -72,7 +89,8 @@ export class WorldSounds {
 
   /** 出入りの音は、押す前に読んでおかないと、絵に遅れる */
   prepare(place: Place) {
-    if (this.isEnabled() && this.ready()) for (const cue of ['enter', 'arrive'] as const) void this.load(place, cue);
+    if (!this.isEnabled() || !this.ready()) return;
+    for (const cue of ['enter', 'arrive'] as const) if (!HUSHED.has(`${place}/${cue}`)) void this.load(place, cue);
   }
 
   /** 音の入・切や、曲の入・切が変わった */
@@ -119,7 +137,7 @@ export class WorldSounds {
   }
 
   private sound(place: Place, cue: WorldCue, level = 1, signal?: AbortSignal) {
-    if (!this.isEnabled() || document.hidden) return;
+    if (!this.isEnabled() || document.hidden || HUSHED.has(`${place}/${cue}`)) return;
     const now = performance.now();
     if (now - (this.last.get(cue) ?? -Infinity) < REST_MS[cue]) return;
     if (UNPROMPTED.includes(cue) && this.ctx?.state !== 'running') return;

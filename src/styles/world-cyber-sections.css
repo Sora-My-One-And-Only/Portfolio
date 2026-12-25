@@ -52,6 +52,8 @@
 /* ---- 章の枠と見出し ---- */
 .cy-section { position: relative; max-width: 1560px; margin: 0 auto; padding: 150px 4.4vw 60px; }
 .world-cyber .cy-section { scroll-margin-top: -50px; }
+/* 大きな画面では、細い柱に見えないよう、章の中身をまるごと大きくする */
+@media (min-width: 2000px) and (min-height: 1100px) { .cy-section { zoom: 1.28; } }
 .cy-head { display: grid; gap: 22px 48px; align-items: end; margin-bottom: 46px; }
 .cy-head h2 { margin-left: -4.4vw; width: fit-content; padding: 10px 62px 12px 4.4vw; background: var(--c-accent); color: #08090c; clip-path: polygon(0 0, 100% 0, calc(100% - 38px) 100%, 0 100%); font-size: clamp(34px, 5.2vw, 84px); font-weight: 700; line-height: 1.16; }
 .cy-head p { max-width: 38em; font-size: 16px; line-height: 1.85; color: var(--c-ink); }
@@ -104,6 +106,8 @@
 .cy-panel[data-on] .cy-panel-body { --c-accent: #08090c; display: block; order: 3; width: 380px; max-width: 100%; animation: cy-rise 420ms 120ms both; }
 .cy-panel[data-on] > strong { font-family: var(--font-display); font-size: clamp(28px, 3vw, 48px); margin-top: auto; margin-bottom: 14px; }
 .cy-panel-lead { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 600; line-height: 1.55; }
+/* 共通の予告は、トップページの小さなカードに合わせた大きさなので、ここでは読める大きさにする */
+.cy-panel-body > :not(.cy-panel-lead) { zoom: 1.2; }
 @keyframes cy-rise { from { opacity: 0; transform: translateX(-26px); } }
 
 /* ---- 作品：依頼の一覧と詳細 ---- */
@@ -117,7 +121,7 @@
 .cy-jobs-list button[aria-pressed="true"] small { color: #33340f; }
 .cy-jobs-list .cy-jobs-more { display: flex; align-items: center; justify-content: space-between; border-color: var(--c-accent-2); color: var(--c-accent-2); font-size: 15px; font-weight: 600; }
 .cy-job { display: grid; background: rgb(12 15 21 / 0.95); border-top: 2px solid var(--cyber-red); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%); }
-.cy-job-plate { position: relative; overflow: hidden; aspect-ratio: 2.1; cursor: pointer; }
+.cy-job-plate { position: relative; overflow: hidden; aspect-ratio: 1376 / 800; cursor: pointer; }
 .cy-job-plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: cy-tune 420ms steps(1) both; }
 /* 2 枚目は、選び直した瞬間だけ、横へずれた帯になって見える */
 .cy-job-plate img + img { mix-blend-mode: screen; filter: hue-rotate(150deg) saturate(3); animation-name: cy-tear; }
@@ -146,25 +150,34 @@
   .cy-job dl { padding: 28px 32px 48px 0; }
   .cy-job dl > div:first-child { border-top: 0; padding-top: 0; }
 }
+/* 幅があれば、絵の右に項目を立てて、絵を切らない比のまま、1 画面に収める */
+@media (min-width: 1280px) {
+  .cy-job-plate { grid-area: 1 / 1; }
+  .cy-job dl { grid-area: 1 / 2; padding: 30px 32px 20px 28px; }
+  .cy-job-text { grid-area: 2 / 1 / 3 / -1; }
+}
 
-/* ---- ゲーム分析：大小のタイル ---- */
-.cy-tiles { display: grid; gap: 10px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 208px; grid-auto-flow: dense; }
-.cy-tile { --hue: #e9d900; position: relative; grid-column: span 2; overflow: hidden; text-align: left; background: #000; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); cursor: pointer; }
+/* ---- ゲーム分析：大小のタイル。絵の比は記事の絵（1920×620）と同じにして、切らずに見せる ---- */
+.cy-tiles { display: grid; gap: 10px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; }
+.cy-tile { --hue: #e9d900; position: relative; grid-column: span 2; display: flex; flex-direction: column; overflow: hidden; text-align: left; background: rgb(5 6 9 / 0.95); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); cursor: pointer; }
 .cy-tile:nth-child(3n + 2) { --hue: #1fc4d0; }
 .cy-tile:nth-child(3n) { --hue: #f0364b; }
-.cy-tile:nth-child(1) { grid-column: span 3; grid-row: span 2; }
-.cy-tile:is(:nth-child(2), :nth-child(3), :nth-child(7), :nth-child(9)) { grid-column: span 3; }
-.cy-tile:nth-child(8) { grid-column: span 3; grid-row: span 2; }
-.cy-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.4) contrast(1.15); transition: filter 260ms, transform 700ms cubic-bezier(0.19, 1, 0.22, 1); }
-.cy-tile::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--hue); mix-blend-mode: multiply; transition: opacity 260ms; }
-.cy-tile > span { position: absolute; z-index: 2; left: 0; bottom: 0; max-width: calc(100% - 26px); padding: 11px 22px 13px 16px; background: rgb(5 6 9 / 0.93); }
-.cy-tile small { display: block; font-size: 13px; font-weight: 600; color: var(--c-accent); }
-.cy-tile strong { font-size: 16px; font-weight: 600; line-height: 1.42; }
-.cy-tile:is(:nth-child(1), :nth-child(8)) strong { font-size: clamp(18px, 1.8vw, 27px); }
-.cy-tile:is(:hover, :focus-visible) img { filter: none; transform: scale(1.05); }
-.cy-tile:is(:hover, :focus-visible)::before { opacity: 0; }
-.cy-tile.cy-tile-all { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; height: 96px; padding: 0 44px 0 30px; background: var(--c-accent-2); color: #08090c; }
-.cy-tile-all::before { display: none; }
+/* 1 枚目と 9 枚目は大きく、横に小さい 2 枚を積む */
+.cy-tile:is(:nth-child(1), :nth-child(9)) { grid-column: span 4; grid-row: span 2; }
+.cy-tile:nth-child(9) { grid-column: 3 / -1; }
+.cy-tile > i { position: relative; display: block; flex: none; aspect-ratio: 1920 / 620; overflow: hidden; }
+.cy-tile > i::after { content: ''; position: absolute; inset: 0; background: var(--hue); mix-blend-mode: multiply; transition: opacity 260ms; }
+.cy-tile img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(1.4) contrast(1.15); transition: filter 260ms; }
+.cy-tile > span { flex: 1; padding: 13px 24px 18px 16px; border-top: 2px solid var(--hue); }
+.cy-tile small { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--c-accent); }
+.cy-tile strong { display: block; font-size: 16px; font-weight: 600; line-height: 1.42; }
+.cy-tile em { display: none; font-style: normal; }
+.cy-tile:is(:nth-child(1), :nth-child(9)) > span { padding: 20px 34px 24px 22px; }
+.cy-tile:is(:nth-child(1), :nth-child(9)) strong { font-size: clamp(20px, 1.8vw, 34px); }
+.cy-tile:is(:nth-child(1), :nth-child(9)) em { display: block; margin-top: 10px; max-width: 46em; font-size: 16px; line-height: 1.8; color: var(--c-ink-2); }
+.cy-tile:is(:hover, :focus-visible) img { filter: none; }
+.cy-tile:is(:hover, :focus-visible) > i::after { opacity: 0; }
+.cy-tile.cy-tile-all { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: center; justify-content: space-between; height: 96px; padding: 0 44px 0 30px; background: var(--c-accent-2); color: #08090c; }
 .cy-tile.cy-tile-all strong { font-weight: 700; font-size: clamp(21px, 2.2vw, 34px); }
 .cy-tile-all:hover { background: var(--c-accent); }
 
@@ -189,18 +202,19 @@
 .cy-contact-mail { margin: 4vh 0 34px; font-size: min(8.1vw, 146px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; }
 .cy-contact-mail:hover { text-shadow: -5px 0 var(--cyber-red), 5px 0 #14c9d6; }
 .world-cyber .cy-contact .btn-3d-primary { --line: #08090c; background-color: #08090c; color: #fcee0a; }
-.world-cyber .cy-contact .btn-3d-secondary { --line: #08090c; color: #08090c; }
+.world-cyber .cy-contact .btn-3d-secondary { --line: #08090c; color: #08090c; background-color: transparent; }
 .world-cyber .cy-contact .btn-3d-secondary:hover { background-color: #08090c; color: #fcee0a; }
 
 /* ---- お礼 ---- */
-.cy-ending { position: relative; min-height: 100svh; padding: 120px 4.4vw 28px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+/* 黄色い題名が、うしろの黄色いネオンに溶けないよう、題名のまわりだけ通りを暗くする */
+.cy-ending { position: relative; min-height: 100svh; padding: 120px 4.4vw 70px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; background: radial-gradient(ellipse 84% 64% at 14% 68%, rgb(4 6 11 / 0.9) 30%, transparent); }
 .cy-ending h2 { font-family: var(--font-display); font-weight: 700; font-size: min(10vw, 30svh); line-height: 1.04; color: var(--c-accent); }
 .cy-ending h2:lang(ja) { font-size: min(8.6vw, 24svh); }
 .cy-ending h2:lang(zh) { font-size: min(22vw, 48svh); }
 .cy-ending h2 span { position: relative; display: inline-block; }
 .cy-ending h2 span::after { content: attr(data-word); position: absolute; inset: 0; color: #fff; text-shadow: -7px 0 var(--cyber-red), 7px 0 #14c9d6; clip-path: inset(0 0 100%); animation: cy-slip 6s steps(1) infinite; }
 .cy-ending .world-actions { margin: 34px 0 48px; }
-.cy-ending .world-colophon { color: var(--c-ink); font-weight: 600; text-align: left; }
+@media (min-width: 1024px) { .cy-ending .world-colophon { left: 4.4vw; } }
 
 @media (max-width: 1023px) {
   .cy-slab { inset: 54px 0 auto; height: 50svh; padding-left: 20px; clip-path: polygon(0 0, 100% 0, 100% 74%, 72% 82%, 74% 88%, 0 100%); }
@@ -215,8 +229,9 @@
   .cy-panel[data-on] .cy-panel-body { width: 100%; }
   .cy-job-text { padding: 22px 20px 10px; }
   .cy-job dl { padding: 8px 20px 40px; }
-  .cy-tiles { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 218px; }
+  .cy-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .cy-tile:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .cy-tile:nth-child(n) em { display: none; }
   .cy-contact { padding: 34vw 20px 24vw; }
   /* 下のメニューの帯に、最後の 1 行が隠れないようにする */
   .cy-ending { padding: 90px 20px 84px; }

@@ -13,6 +13,8 @@ export interface GameAnalysis {
   game: LocalizedText;
   category: LocalizedText;
   cover: string;
+  /** 表紙の絵の主役がいる所（object-position の横の割合）。横長の絵を、狭い枠に切って見せるときに使う */
+  focus: string;
   /** 表紙の画像が、game とは別の書き方になるとき（何本ものゲームを扱う記事） */
   coverGame?: LocalizedText;
   /** 画像の権利者の表示。各ゲームの公式のストアページにある書き方に合わせる */

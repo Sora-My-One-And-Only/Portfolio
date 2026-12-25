@@ -18,7 +18,7 @@ export const PairAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         {GAME_ANALYSES.map(article => (
           <li key={article.id}>
             <button type="button" onClick={() => onOpen(article.id)}>
-              <span className="pr-patch"><img src={assetUrl(article.cover)} alt="" loading="lazy" /></span>
+              <span className="pr-patch"><img src={assetUrl(article.cover)} alt="" style={{ objectPosition: article.focus }} loading="lazy" /></span>
               <span className="pr-patch pr-cloth"><small>{article.game[locale]}</small><strong>{article.title[locale]}</strong></span>
             </button>
           </li>

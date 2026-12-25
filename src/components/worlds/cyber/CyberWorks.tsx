@@ -41,8 +41,8 @@ export const CyberWorks: FC<{
         {/* 選び直すたびに作り直して、絵の乱れと文字の現れ方を、はじめから見せる */}
         <article key={active.id} className="cy-job" aria-live="polite">
           <button type="button" className="cy-job-plate" onClick={() => onOpen(active)} tabIndex={-1} aria-hidden="true">
-            <img src={active.image} alt="" />
-            <img src={active.image} alt="" />
+            <img src={active.image} alt="" style={{ objectPosition: active.focus }} />
+            <img src={active.image} alt="" style={{ objectPosition: active.focus }} />
           </button>
           <div className="cy-job-text">
             <h3>{active.title[locale]}</h3>

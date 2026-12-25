@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
 import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
+import { phrase } from '../../../lib/phrase';
 import { StrandHead } from './StrandHead';
 
 /** トップページに載せる記事の数 */
@@ -23,7 +24,7 @@ export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void 
             <li key={article.id} data-on={i === active || undefined}>
               <button type="button" onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onOpen(article.id)}>
                 <img src={assetUrl(article.cover)} alt="" loading="lazy" className="st-log-thumb" />
-                <span><small>{article.game[locale]}</small>{article.title[locale]}</span>
+                <span><small>{article.game[locale]}</small>{phrase(article.title[locale])}</span>
               </button>
             </li>
           ))}

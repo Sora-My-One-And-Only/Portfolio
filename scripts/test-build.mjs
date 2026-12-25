@@ -13,8 +13,25 @@ async function bundle(mode) {
   return result.output;
 }
 
+const production = bundle('production');
+
+test('世界の場面の絵とモデルを、data: の URL にしない', async () => {
+  // fetch で読むので、data: にすると、本番の CSP（connect-src）に止められて、場面がまるごと出なくなる。開発中は CSP がないので、気づけない
+  for (const file of await production) {
+    if (file.type === 'chunk') assert.doesNotMatch(file.code, /data:(image\/webp|application\/octet-stream)/, file.fileName);
+  }
+});
+
+test('スクロールに合わせた動きが、ビルドで 0 秒に書き直されない', async () => {
+  // 長さを書かずに 2 つ以上の動きを並べると、CSS をまとめるときに 0 秒になり、公開したときだけ、途中のない切り替わりになる
+  for (const file of await production) {
+    if (!file.fileName.endsWith('.css')) continue;
+    for (const [rule] of String(file.source).matchAll(/[^{}]*\{[^{}]*animation-timeline:[^{}]*\}/g)) assert.doesNotMatch(rule, /animation-duration:[^;}]*\b0s/, file.fileName);
+  }
+});
+
 test('本番の管理画面が記事本文やプレイ履歴を読み込まない', async () => {
-  const output = await bundle('production');
+  const output = await production;
   const chunks = output.filter(chunk => chunk.type === 'chunk');
   const admin = chunks.find(chunk => chunk.facadeModuleId?.endsWith('/admin/Insights.tsx'));
   assert.ok(admin);

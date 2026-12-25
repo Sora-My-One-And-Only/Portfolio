@@ -2,14 +2,22 @@ import { link, SCREEN_VERTEX, type Program } from '../finale/gl';
 import { soundFX } from '../sound';
 import type { Place } from '../worlds';
 import { CYBER } from './cyber';
+import { SKY } from './granblue';
 import { HOME } from './home';
 import { landing, seatOn } from './landing';
+import { KRATOS } from './kratos';
+import { LAST } from './last';
 import { OUTER } from './outer';
 import { PAIR } from './pair';
 import { PORTAL } from './portal';
 import { sky } from './sky';
 import { STRAND } from './strand';
+import { REBIRTH } from './rebirth';
+import { RESCUE } from './rescue';
+import { RIFT } from './rift';
+import { RING } from './ring';
 import type { Passage } from './types';
+import { WELL } from './well';
 
 /** 入る世界ごとの道のり。世界のページを足したら、ここにも、その世界らしい入り方を足す */
 const PASSAGES: Record<Place, Passage> = {
@@ -18,7 +26,15 @@ const PASSAGES: Record<Place, Passage> = {
   cyber: CYBER,
   portal: PORTAL,
   outer: OUTER,
+  well: WELL,
+  ring: RING,
+  sky: SKY,
+  kratos: KRATOS,
   pair: PAIR,
+  rift: RIFT,
+  rebirth: REBIRTH,
+  rescue: RESCUE,
+  last: LAST,
 };
 
 /** 押した標志：いま動いている画布・動き終わった形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため） */

@@ -1,0 +1,140 @@
+/* リーグ・オブ・レジェンドの世界：色・書体・部品の形・ヘッダー・ページの扉、専用ページの版面。トップページの章は world-rift-sections.css */
+
+html[data-world="rift"] {
+  --c-bg: #020b15;
+  --c-surface: #0c1a29;
+  --c-inset: #071320;
+  --c-ink: #f2e9d6;
+  --c-ink-2: #cfc6b2;
+  --c-ink-3: #a9a18f;
+  --c-rule: #6b5629;
+  --c-accent: #e3c27c;
+  --c-accent-2: #4fd6e0;
+  --rf-gold: linear-gradient(180deg, #f4e2b0, #c8a255 52%, #7c5a24);
+  --rf-plate: linear-gradient(180deg, rgb(9 27 43 / 0.94), rgb(3 12 23 / 0.95));
+  /* 広い画面の大きさは、すべてこの 1 目もりの何倍かで書く。画面が大きいほど、文字も飾りも一緒に大きくなる */
+  --u: max(13px, min(1vw, 1.7778svh));
+  --rf-text: max(16px, calc(var(--u) * 1.08));
+  --rf-small: max(14px, calc(var(--u) * 0.92));
+  --font-display: 'Cinzel', 'Shippori Mincho B1', 'Noto Serif JP', serif;
+  --font-sans: 'Noto Sans JP', sans-serif;
+  --font-mono: 'Cinzel', 'Noto Sans JP', sans-serif;
+}
+html[data-world="rift"]:lang(zh) {
+  --font-display: 'Cinzel', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'Cinzel', 'Noto Sans SC', sans-serif;
+}
+
+.world-rift { background: var(--c-bg); }
+.world-rift ::selection { background: #0f7f8c; color: #fff; }
+
+/* 絵の隅に留めてあるボタン（absolute）は、動かさない */
+.world-rift :is(.btn-3d-primary, .btn-3d-secondary):not(.absolute) { position: relative; }
+/* ---- ボタン：決定の板。両はしの水晶は伸ばさず、真ん中だけを伸ばす ---- */
+.world-rift .btn-3d-primary {
+  --tall: max(52px, calc(var(--u) * 3.5));
+  isolation: isolate;
+  min-height: var(--tall);
+  padding: 0 calc(var(--tall) * 0.86);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #e4fdfa;
+  font-weight: 700;
+  font-size: var(--rf-text);
+  text-shadow: 0 1px 5px #01202a;
+}
+.world-rift .btn-3d-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: solid transparent;
+  border-width: 0 calc(var(--tall) * 0.648);
+  border-image: url('../assets/textures/rift/lock.webp') 0 118 fill / 0 calc(var(--tall) * 0.648) stretch;
+  transition: filter 240ms;
+}
+.world-rift .btn-3d-primary:hover { transform: none; background: none; box-shadow: none; color: #fff; }
+.world-rift .btn-3d-primary:hover::before { filter: brightness(1.5) saturate(1.15) drop-shadow(0 0 14px rgb(70 220 226 / 0.6)); }
+.world-rift .btn-3d-primary:active::before { filter: brightness(0.86); }
+.world-rift .btn-3d-secondary {
+  min-height: max(46px, calc(var(--u) * 2.9));
+  padding: 0 max(20px, calc(var(--u) * 1.5));
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: linear-gradient(180deg, #14212e, #0a121b) padding-box, var(--rf-gold) border-box;
+  color: #f0dfb4;
+  font-weight: 700;
+  font-size: var(--rf-small);
+  box-shadow: none;
+  transition: color 200ms, box-shadow 260ms;
+}
+.world-rift .btn-3d-secondary:hover { transform: none; color: #fff; box-shadow: 0 0 0 1px rgb(3 12 23 / 0.8), 0 0 20px rgb(227 194 124 / 0.5), inset 0 0 20px rgb(227 194 124 / 0.25); }
+.world-rift .btn-3d-secondary:hover svg { color: inherit; }
+.world-rift .card-3d-console { border: 1px solid transparent; border-radius: 0; background: linear-gradient(180deg, #0d1d2d, #06111d) padding-box, linear-gradient(180deg, #a9853f, #463715) border-box; box-shadow: none; }
+.world-rift .card-3d-console:hover { transform: none; background: linear-gradient(180deg, #12304a, #081a2b) padding-box, linear-gradient(180deg, #ffedbb, #b08a42) border-box; box-shadow: 0 0 24px rgb(227 194 124 / 0.22); }
+
+/* 四すみに水晶の留め具が付いた、金の枠。線が、ちょうど部品のふちに重なる */
+.rf-frame { position: relative; }
+.rf-frame::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * -0.83);
+  z-index: 2;
+  border: calc(var(--u) * 3.4) solid transparent;
+  border-image: url('../assets/textures/rift/frame.webp') 170 stretch;
+  pointer-events: none;
+}
+
+/* ---- ヘッダー：クライアントの上の帯。輪にはまった標志が、帯の下へ少しはみ出す。いる章の上に、金の光が落ちる ---- */
+.rf-header { height: max(64px, calc(var(--u) * 4.3)); padding: 0 calc(var(--u) * 1.6); background: linear-gradient(180deg, rgb(2 11 21 / 0.98), rgb(2 11 21 / 0.90)); border-bottom: 1px solid #80662f; }
+.rf-header .wh-home { position: relative; align-self: flex-start; flex: none; width: max(84px, calc(var(--u) * 5.8)); aspect-ratio: 1; display: grid; place-items: center; color: #f4e2b0; background: url('../assets/textures/rift/hoop.webp') center / 100% no-repeat, radial-gradient(circle, #0d3b4b, #04131f 38%, transparent 39%); transition: filter 240ms; }
+.rf-header .wh-home:hover { filter: brightness(1.3) drop-shadow(0 0 12px rgb(70 220 226 / 0.5)); }
+.rf-header .wh-home svg { width: 40%; height: 40%; }
+.rf-header > nav { display: flex; height: 100%; gap: calc(var(--u) * 1.4); margin-right: auto; }
+.rf-header > nav button { position: relative; height: 100%; padding: 0 calc(var(--u) * 1); font-family: var(--font-display); font-size: max(17px, calc(var(--u) * 1.12)); font-weight: 700; color: #cdbe91; transition: color 200ms, text-shadow 200ms; }
+.rf-header > nav button:hover { color: #fff4d6; text-shadow: 0 0 14px rgb(255 225 150 / 0.7); }
+.rf-header > nav button::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(227 194 124 / 0.42), transparent 78%); clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%); opacity: 0; transition: opacity 300ms; }
+.rf-header > nav button::after { content: ''; position: absolute; left: 50%; top: 0; width: 20px; height: 9px; translate: -50% 0; background: #f4e2b0; clip-path: polygon(0 0, 100% 0, 50% 100%); scale: 0 1; transition: scale 340ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rf-header > nav button[data-state='here'] { color: #fff4d6; }
+.rf-header > nav button[data-state='here']::before { opacity: 1; }
+.rf-header > nav button[data-state='here']::after { scale: 1; }
+.rf-header > nav i { display: none; }
+.rf-header .world-tool, .rf-header .world-tools > :is(button, div) { border-color: #80662f; background: #0a1826; color: #f0dca8; }
+
+/* ---- ページの扉：左右から閉じ、真ん中の輪が錠前のように回って、また開く ---- */
+.rf-gate { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; }
+.rf-gate i { position: absolute; top: 0; bottom: 0; width: 50.1%; overflow: hidden; background: radial-gradient(circle at 100% 50%, #0b2c3e, #04121f 62%); animation: rf-shut 1080ms both; }
+.rf-gate i:first-child { left: 0; --from: -101%; box-shadow: inset -4px 0 0 #c8a255, inset -10px 0 0 #04121f, inset -12px 0 0 #6b5629; }
+.rf-gate i:last-child { right: 0; --from: 101%; background: radial-gradient(circle at 0 50%, #0b2c3e, #04121f 62%); box-shadow: inset 4px 0 0 #c8a255, inset 10px 0 0 #04121f, inset 12px 0 0 #6b5629; }
+.rf-gate i::before { content: ''; position: absolute; top: 50%; width: 84vh; height: 84vh; margin-top: -42vh; background: url('../assets/textures/rift/wheel.webp') center / contain no-repeat; animation: rf-unlock 1080ms both; }
+.rf-gate i:first-child::before { right: -42vh; }
+.rf-gate i:last-child::before { left: -42vh; }
+@keyframes rf-shut {
+  0% { translate: var(--from) 0; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  29%, 46% { translate: 0 0; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100% { translate: var(--from) 0; }
+}
+@keyframes rf-unlock { 0%, 24% { rotate: 0deg; } 50%, 100% { rotate: 90deg; } }
+
+@media (max-width: 1023px) {
+  html[data-world="rift"] { --u: 16px; }
+  .rf-header { height: 62px; padding: 0 14px; }
+  .rf-header .wh-home { width: 76px; margin-left: -8px; }
+  .rf-header > nav { position: fixed; gap: 0; margin: 0; height: calc(56px + env(safe-area-inset-bottom)); background: #03101c; border-top: 1px solid #806630; }
+  .rf-header > nav button { height: 56px; padding: 0 2px; font-size: 13px; }
+  .world-rift { padding-bottom: 56px; }
+}
+
+/* ---- 専用ページ ---- */
+.world-rift > .relative.z-10:not(main) { background: linear-gradient(180deg, rgb(2 11 21 / 0.45), rgb(2 11 21 / 0.90) 460px); padding-top: calc(var(--u) * 3); }
+.world-rift .sub-page-bar { border-bottom: 1px solid #806630; }
+.world-rift .sub-page-head { position: relative; margin-top: 14px; padding: 40px 44px; background: linear-gradient(100deg, rgb(13 58 73 / 0.92), rgb(6 26 42 / 0.92) 62%); }
+.world-rift .sub-page-head::before { content: ''; position: absolute; inset: -11px; border: 46px solid transparent; border-image: url('../assets/textures/rift/frame.webp') 170 stretch; pointer-events: none; }
+.world-rift .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; color: var(--c-accent-2); }
+.world-rift .sub-page-head h1 { font-family: var(--font-display); font-size: clamp(32px, 5vw, 76px); font-weight: 700; line-height: 1.22; letter-spacing: 0; color: transparent; background: linear-gradient(180deg, #fffaf0 20%, #e8c97f 85%); background-clip: text; }
+.world-rift .relative.z-10:not(main) .max-w-6xl { max-width: 1220px; }
+/* 大きな画面では、右上の道具も、章の名前とつり合う大きさにする */
+@media (min-width: 2000px) { .rf-header .world-tools { zoom: 1.35; } }

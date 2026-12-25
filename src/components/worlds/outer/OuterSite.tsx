@@ -25,7 +25,7 @@ const OuterSite: FC<WorldSiteProps> = props => {
     <WorldShell {...props} id="outer" spec={OUTER_WORLD} still={1.6} header={<WorldHeader {...props} className="ow-header" glyph={i => <img src={CHAPTER_STARS[i]} alt="" />}><LoopClock /></WorldHeader>}>
       <OuterCover locale={locale} />
       <OuterAbout locale={locale} onOpenProfile={nav.openProfilePage} />
-      <OuterWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={() => nav.openIdeaBookPage('main')} />
+      <OuterWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />
       <OuterAnalysis locale={locale} onOpen={nav.openAnalysisPage} />
       <OuterContact locale={locale} />
       <OuterEnding locale={locale} onTop={scroll.returnToTop} onLeave={onLeave} />

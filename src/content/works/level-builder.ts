@@ -5,6 +5,7 @@ export const LEVEL_BUILDER: ProjectSpec = {
   code: 'LEVEL BUILDER',
   span: 'normal',
   image: new URL('../../assets/illustrations/level-design.jpg', import.meta.url).href,
+  focus: '50% 50%',
   roleTag: {
     ja: 'レベル設計ツール',
     zh: '关卡设计工具',

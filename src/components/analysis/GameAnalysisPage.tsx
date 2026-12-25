@@ -5,6 +5,7 @@ import { ANALYSIS_COPY, GAME_ANALYSES } from '../../content/game-analysis';
 import { ReaderTools, useShelf } from '../common/ReaderTools';
 import { assetUrl } from '../../lib/asset-url';
 import { beside } from '../../lib/neighbours';
+import { phrase } from '../../lib/phrase';
 import { SubPageFrame } from '../common/SubPageFrame';
 import { ImageLightbox } from '../common/ImageLightbox';
 import { AnalysisListRow } from './AnalysisListRow';
@@ -19,8 +20,9 @@ export const GameAnalysisPage: FC<{
   locale: Locale;
   focusId?: string;
   onSelect: (id?: string) => void;
-  onBackToMain: () => void;
-}> = ({ locale, focusId, onSelect, onBackToMain }) => {
+  backLabel: string;
+  onBack: () => void;
+}> = ({ locale, focusId, onSelect, backLabel, onBack }) => {
   const t = ANALYSIS_COPY[locale];
   const bodyRef = useRef<HTMLDivElement>(null);
   const shelf = useShelf(locale, GAME_ANALYSES, a => `analysis:${a.id}`);
@@ -38,8 +40,8 @@ export const GameAnalysisPage: FC<{
 
   return (
     <SubPageFrame
-      backLabel={article ? t.allPosts : t.back}
-      onBack={article ? () => onSelect() : onBackToMain}
+      backLabel={backLabel}
+      onBack={onBack}
       tag={t.pageTag}
       title={t.pageTitle}
       lead={t.pageLead}
@@ -71,7 +73,7 @@ export const GameAnalysisPage: FC<{
             <img
               src={assetUrl(article.cover)}
               alt={article.game[locale]}
-              className="w-full aspect-[16/7] sm:aspect-[1920/620] object-cover group-hover:scale-[1.015] transition-transform duration-700"
+              className="w-full aspect-[1920/620] object-cover group-hover:scale-[1.015] transition-transform duration-700"
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/35 to-transparent" />
           </button>
@@ -85,7 +87,7 @@ export const GameAnalysisPage: FC<{
                   ARTICLE {String(currentIndex + 1).padStart(2, '0')} // {article.game[locale]}
                 </div>
                 <h2 className="mt-2.5 font-editorial text-2xl sm:text-4xl font-semibold tracking-tight leading-[1.22]">
-                  {article.title[locale]}
+                  {phrase(article.title[locale])}
                 </h2>
                 <ArticleInfo bodyRef={bodyRef} article={article} locale={locale} />
               </header>
@@ -108,7 +110,7 @@ export const GameAnalysisPage: FC<{
                       <span>{t.prevPost}</span>
                     </div>
                     <div className="mt-1.5 text-sm font-medium leading-snug group-hover:text-[var(--c-accent)] transition-colors">
-                      {prevArticle.title[locale]}
+                      {phrase(prevArticle.title[locale])}
                     </div>
                   </button>
                 ) : (
@@ -126,7 +128,7 @@ export const GameAnalysisPage: FC<{
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                     <div className="mt-1.5 text-sm font-medium leading-snug group-hover:text-[var(--c-accent)] transition-colors">
-                      {nextArticle.title[locale]}
+                      {phrase(nextArticle.title[locale])}
                     </div>
                   </button>
                 ) : (

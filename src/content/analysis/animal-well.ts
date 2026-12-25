@@ -18,6 +18,7 @@ export const ANIMAL_WELL: GameAnalysis = {
     en: 'Exploration & Secrets',
   },
   cover: 'analysis/hero-animalwell.webp',
+  focus: '88%',
   credit: '© 2024 Shared Memory LLC',
   summary: {
     zh: '一个人做了七年，连引擎都是自己写的。没有武器，背包里全是泡泡棒、悠悠球这类玩具。看完制作人员名单，还有 64 颗彩蛋，和一幅要五十个人才能拼起来的壁画在等着。',

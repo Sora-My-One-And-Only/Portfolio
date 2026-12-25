@@ -18,6 +18,7 @@ export const TLOU_PART1: GameAnalysis = {
     en: 'Narrative & Character Craft',
   },
   cover: 'analysis/hero-tlou1.webp',
+  focus: '44%',
   credit: '© Sony Interactive Entertainment LLC. Created and developed by Naughty Dog LLC.',
   summary: {
     zh: '中年走私客护送一个有免疫力的女孩，故事本身并不新鲜。但推过几次木板、等过几次梯子以后，你会习惯先看看她在哪里。到了冬天，换成她来照顾你。',

@@ -41,7 +41,7 @@ export const GameAchievements: FC<{ record: PlayRecord; platform: PlatformInfo; 
               <Trophy className="w-3.5 h-3.5" />
               {platform.achievementLabel[locale]}
               {isCompleted(record) && (
-                <span className="ml-1 px-1.5 py-px text-[10px] bg-[var(--c-accent)] text-white">
+                <span className="ml-1 px-1.5 py-px text-[10px] bg-[var(--c-accent)] text-[var(--c-bg)]">
                   {t.completed}
                 </span>
               )}

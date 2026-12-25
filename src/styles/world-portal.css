@@ -7,11 +7,11 @@ html[data-world="portal"] {
   --c-inset: #e6eaec;
   --c-ink: #17191b;
   --c-ink-2: #3c4348;
-  --c-ink-3: #596268;
+  --c-ink-3: #434b50;
   --c-rule: #b9c1c6;
   /* 文字に使う青は、穴の青より濃くして、白い壁の上でも読めるようにする */
   --c-accent: #0b63b0;
-  --c-accent-2: #b34700;
+  --c-accent-2: #9a3c00;
   --pt-blue: #18a0f5;
   --pt-orange: #ff7a14;
   --pt-gap: #8d979d;
@@ -47,7 +47,7 @@ html[data-world="portal"]:lang(zh) {
 
 /* ---- 章の一覧：試験室の札を、画面の下の真ん中に寝かせる ---- */
 .pt-hud > .world-tools { position: fixed; z-index: 60; top: 18px; right: 22px; }
-.pt-hud .world-tool, .pt-hud .world-tools > :is(button, div) { border-radius: 2px; }
+.pt-hud .world-tool, .pt-hud .world-tools > :is(button, div) { border-radius: 2px; background: var(--c-surface); }
 .pt-hud > nav { position: fixed; z-index: 60; left: 50%; bottom: 20px; translate: -50% 0; width: max-content; white-space: nowrap; display: flex; align-items: center; height: 54px; padding: 0 8px; background: linear-gradient(#fcfdfe, #eef1f3); border-radius: 3px; box-shadow: 0 0 0 1px var(--pt-gap), 0 14px 30px -10px rgb(0 0 0 / 0.55); transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
 .pt-hud > nav button { cursor: pointer; }
 .pt-home { display: grid; place-items: center; width: 44px; height: 44px; }

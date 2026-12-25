@@ -14,3 +14,6 @@ public/brand/sora-mark.svg
 
 # サイトとは別の作業フォルダ（GitHub プロフィール README の生成用）
 github-profile/
+
+# Blender と Python のスクリプトが作る控え
+__pycache__/

@@ -1,5 +1,8 @@
-// A specimen print. The felt and the fungal shelves meet down a torn
-// seam. Each shelf has a separate, rippled outer lip and growth rings.
+import { shelf } from './last-shelf.js'
+export { shader } from './last-light.js'
+// A specimen, lit as an object: a stuffed felt head, split down the seam by overlapping
+// shelves of fungus. Every part is drawn twice from the same outlines, once in colour
+// and once as relief; last-light.js puts the two together.
 export const notes={
  idea:'菌丝先沿着上一枚字标攀生。缝线绷断，右眼被顶开，橙色菌盖由内向外翻卷。孢子扬起时，字母的空白从几处接触点渗满。',
  research:'初代片头团队谈到他们拍摄菌落生长和墨迹的实验。这里用分支的生长时间安排每一层菌丝，把感染者头骨开裂的特征转移到布偶的缝口。',
@@ -48,8 +51,15 @@ for(const a of [
  [348,378,2.58,20,3.4,14,-.062,209,4.3],[315,385,.68,16,3,16,-.044,248,6.83],
  [381,245,4.23,18,3.3,14,.051,112,2.3]
 ])tendril(...a)
-function grow({fill,oval,fade,s,stroke},t){
+function grow({c,fill,oval,fade,s,stroke},t){
  if(t>=.57)return
+ // Thousands of spores would each be a drawing of their own; a whole branch goes down at once.
+ const flood=(path,colour)=>{fill('',colour);c.fill(path)}
+ const dot=(path,x,y,rx,ry,turn=0)=>{
+   if(rx<=0||ry<=0)return
+   path.moveTo(x+rx*Math.cos(turn),y+rx*Math.sin(turn))
+   path.ellipse(x,y,rx,ry,turn,0,2*Math.PI)
+ }
  const trailing=s(t,.157,.37)
  const now=2350*t
  for(const path of roots){
@@ -59,7 +69,7 @@ function grow({fill,oval,fade,s,stroke},t){
    const v=1-erasure
    if(!v)continue
    fade(v,()=>{
-     const stalk=new Path2D(),rear=[],hair=new Path2D()
+     const stalk=new Path2D(),rear=[],hair=new Path2D(),knots=new Path2D(),dust=new Path2D()
      let crown=0,x,y,r
      for(const [a,b,X,Y,age,h,w] of path){
        if(age>now)break
@@ -76,10 +86,10 @@ function grow({fill,oval,fade,s,stroke},t){
        hair.quadraticCurveTo(a+3*curl,b+curl,a-dx*3.4+(X-a)*part,b-dy*3.4+(Y-b)*part)
        if(age<now-6&&dr>.86&&Math.sin(m*.73)>.15){
          const spread=dr*(1.9+Math.sin(m))+1
-         oval(a,b,spread*1.33,spread,'#bcae92',0,m)
+         dot(knots,a,b,spread*1.33,spread,m)
          for(let i=0;i<7;i++){
            const f=m+i*2.399,h=spread*(.36+.28*i)
-           oval(a+h*Math.cos(f),b+h*Math.sin(f),.75+.28*dr,.8+.42*dr,spore)
+           dot(dust,a+h*Math.cos(f),b+h*Math.sin(f),.75+.28*dr,.8+.42*dr)
          }
        }
        rear.push([a-dx,b-dy])
@@ -89,6 +99,7 @@ function grow({fill,oval,fade,s,stroke},t){
      stalk.lineTo(x,y)
      for(let j=rear.length-1;j>=0;j--)stalk.lineTo(...rear[j])
      stalk.closePath()
+     flood(knots,'#bcae92');flood(dust,spore)
      fill(stalk,path[0][6]>2?'#ded6bd':'#cacbb0')
      stroke(hair,'#e3d9bf',.75)
      if(crown>now-95)oval(x,y,r*1.96+1.29,r*1.43+.95,print)
@@ -96,68 +107,30 @@ function grow({fill,oval,fade,s,stroke},t){
  }
 }
 
-export function paint({c,at,seg,stroke,fill,clip,cut,fade,oval,arc,s,fract,type},t){
+// Relief is painted in light: red is height, green is fungus, blue is polish.
+const level=(h,polish=0)=>`rgb(${Math.round(h*255)},0,${Math.round(polish*255)})`
+export const paint=(tools,t)=>compose(tools,t,false)
+export const relief=(tools,t)=>compose(tools,t,true)
+function compose(tools,t,raised){
+ const {c,at,seg,stroke,fill,clip,cut,fade,oval,s,fract,type}=tools
+ const tone=(colour,h,polish)=>raised?level(h,polish):colour
+ // A line pressed into the felt, or the ink of the same line.
+ const press=(depth,draw)=>raised?fade(depth,()=>draw('#000000')):draw(under)
  const unit=c.canvas.width/640
  c.setTransform(unit,0,0,unit,0,0)
  const {sin,cos,PI}=Math
  const tension=s(t,.231,.303)-s(t,.303,.43),flinch=s(t,.575,.609)-s(t,.617,.712)
  const pulse=1+.015*sin(8*t)+.04*tension
- // A real open edge, darker concentric growth bands and a fine pale rim.
- function bracket(x,y,angle,r,w,id,delay){
-   const begin=.212+delay*.663
-   if(t<begin)return
-   const age=s(t,begin,begin+.138+.046*(id%3))
-   const curl=1-s(t,begin+.01,begin+.213)
-   const lift=.05+age*(.95+.14*sin(age*PI))
-   const gill=1+.036*sin(t*12+id)+.074*flinch
-   const rib=(a,k=1)=>{
-     const fringe=1+.093*sin(7*a+id)+.048*sin(a*15.6+id*.6)+.016*sin(35*a+id)+.078*cos(3*a-id)
-     return [r*w*sin(a*(1-.47*curl))*k*fringe*gill+curl*r*.23*k,-r*cos(a)*k*fringe+.12*r*(1-k)+r*curl*.225*sin(2*a+id)]
-   }
-   at(x,y,angle+curl*.42*sin(id*11)+.051*sin(10*t+id),()=>{
-     const base=new Path2D()
-     base.moveTo(0,3)
-     const [ax,ay]=rib(-1.27)
-     base.bezierCurveTo(-r*.24,0,ax*.82,3,ax,ay)
-     const edge=new Path2D()
-     edge.moveTo(ax,ay)
-     for(let i=0;i<=48;i++){
-       const q=rib(-1.27+2.55*i/48)
-       base.lineTo(...q);edge.lineTo(...q)
-     }
-     const [bx]=rib(1.28)
-     base.bezierCurveTo(bx*.84,1,r*.17,r*.08,0,3)
-     stroke(base,under,Math.max(1.8,r*.074))
-     fill(base,['#c25827','#b13e23','#de7132','#963d28'][id%4])
-     clip(base,()=>{
-       for(let j=0;j<27;j++){
-         let a=-1.24+j*.092
-         const [xx,yy]=rib(a,.91+.08*sin(j))
-         let stripe=new Path2D()
-         stripe.moveTo(xx*.14,0)
-         stripe.quadraticCurveTo(xx*.33+r*.13,yy*.53,xx,yy)
-         fade(.26+.14*sin(j*4),()=>stroke(stripe,j%2?'#5e2519':'#ffc15c',r*.032))
-       }
-       for(const [f,k,color] of [[.24,.204,'#5b271f'],[.47,.118,'#91331d'],[.71,.077,'#e69646'],[.83,.046,'#ffcc77']]){
-         const q=new Path2D()
-         for(let j=0;j<=42;j++){
-           let a=-1.28+2.58*j/42
-           const p=rib(a,f+.043*sin(6*a+f*2))
-           if(!j)q.moveTo(...p);else q.lineTo(...p)
-         }
-         fade(.77,()=>stroke(q,color,k*r))
-       }
-     })
-     stroke(edge,spore,Math.max(1.8,r*.066))
-     for(let j=0;j<13;j++){
-       const a=-1.13+2.28*fract(j*.632)
-       const [dx,dy]=rib(a,.78+.22*fract(.318*j+id))
-       oval(dx,dy,.77,.83,spore)
-     }
-   },lift*pulse,lift)
+ // A row of stitches just inside the hem.
+ const sew=(outline,colour,inset)=>{
+   if(raised)return
+   clip(outline,()=>fade(.5,()=>{
+     c.setLineDash([5,5.5]);stroke(outline,colour,inset*2+1.6);c.setLineDash([])
+   }))
  }
+ const cap=(root,...form)=>shelf(tools,t,form,root,{raised,flinch,pulse})
  function fiber(x,y,a,n,seed,h){
-   if(n<1)return
+   if(n<1||raised)return
    const len=h*(1+.27*sin(20*seed))
    const x1=x+cos(a)*len,y1=y+sin(a)*len
    const u=seed*27
@@ -168,7 +141,7 @@ export function paint({c,at,seg,stroke,fill,clip,cut,fade,oval,arc,s,fract,type}
    if(n>1&&n%2===0)fiber(x1,y1,a+.74*cos(n+seed),n-1,seed+3.51,h*.69)
    if(n===1)oval(x1,y1,.85,.86,skin)
  }
- grow({fill,oval,fade,s,stroke},t)
+ if(!raised)grow({c,fill,oval,fade,s,stroke},t)
  if(t<.134)return
  const emerging=s(t,.134,.237)
  fade(emerging,()=>{
@@ -180,37 +153,57 @@ export function paint({c,at,seg,stroke,fill,clip,cut,fade,oval,arc,s,fract,type}
    const fan='M51-41Q123-174 177-60Q186-39 194-7L188-15L193 33L185 28Q174 70 215 91Q176 107 150 71L155 91Q125 70 130 14L120 25Q132-22 84-20Z'
    at(70,-36,-.414*tension+.12*flinch,()=>{
    c.translate(-70,36)
-   fill(fan,lichen)
-   fill('M137-74Q179-63 165 27L170 45Q154 37 155 14Q155-42 137-74Z',skin)
+   fill(fan,tone(lichen,.17))
+   const lining='M137-74Q179-63 165 27L170 45Q154 37 155 14Q155-42 137-74Z'
+   fill(lining,tone(skin,.215))
+   sew(fan,'#59623c',8)
    })
    at(-73,-52,.19*tension-.24*flinch+.18*(1-emerging),()=>{
    c.translate(73,52)
    const droop='M-52-61Q-89-147-154-105C-218-65 -206 49 -252 101L-229 91L-236 107Q-157 110-136 30Q-119-49 -64-12Z'
-   stroke(droop,dark,4.5);fill(droop,skin)
+   stroke(droop,tone(dark,.05),3);fill(droop,tone(skin,.19))
+   sew(droop,'#99977a',8)
    cut(()=>fill('M-82-72Q-157-100-176 21L-198 78L-182 0Q-173-104-82-72Z'))
    })
-   // A heavy blunt jaw below the burst seam.
-   const head='M-101-36C-82-85 13-106 76-55L104-12Q112 63 36 81Q-37 109-97 44L-111 13Z'
-   stroke(head,dark,12);fill(head,skin)
+   // A heavy blunt jaw below the burst seam. The nick in its outline is there for the browser:
+   // a wholly convex shape is drawn by a separate program, and building that stopped the picture.
+   const head='M-101-36C-82-85 13-106 76-55L104-12Q112 63 36 81Q-37 109-97 44L-103.6 29.3L-102.8 28.6L-104.3 27.8L-111 13Z'
+   stroke(head,tone(dark,.1),5)
+   if(raised){
+     // Stuffed: the head swells towards its middle. (A gradient would do, but it stops the
+     // picture the first time it is used, for the same reason as the nick.)
+     for(let k=1;k>.04;k-=.024)at(-6*(1-k),4*(1-k),0,()=>fill(head,level(.2+.27*(1-k*k)**.8)),k)
+   }else fill(head,skin)
    clip(head,()=>{
      const unzip=s(t,.241,.394)
+     fill('M-110 29L-96 24L-83 48L-78 40L-54 65L6 71L17 83L-75 101Z',tone(lichen,.27))
      at(8,-68,.04,()=>{
        c.translate(-8,68)
-       fill('M-115-42L-19-118L115-102L116 63L57 89L26 65L7 66L19 47L-2 31L10 14L-23 -4L-22-30Z',under)
+       const wound='M-115-42L-19-118L115-102L116 63L57 89L26 65L7 66L19 47L-2 31L10 14L-23 -4L-22-30Z'
+       // The torn felt curls up along the wound before it drops into the dark.
+       if(raised)fade(.3,()=>stroke(wound,'#ff0000',13))
+       else fade(.5,()=>stroke(wound,'#dcd8b8',7))
+       fill(wound,tone(under,.1))
      },.03+.97*unzip,.19+.81*unzip)
      fade(1-unzip,()=>{
-       stroke('M-13-109L-5-45L17-18L1 15L17 53',under,3)
-       for(let i=0;i<6;i++)seg(-15+i*4,-72+i*20,6+i*4,-80+i*20,under,2.8)
+       press(.3,ink=>stroke('M-13-109L-5-45L17-18L1 15L17 53',ink,3.4))
+       for(let i=0;i<6;i++)seg(-15+i*4,-72+i*20,6+i*4,-80+i*20,tone(under,.5),2.8)
      })
-     fill('M-110 29L-96 24L-83 48L-78 40L-54 65L6 71L17 83L-75 101Z',lichen)
-     stroke('M-95 47Q-57 36-44 53L-12 53L-31 69',under,2)
-     for(let i=0;i<7;i++)seg(-67+i*7,41+i*1.25,-71+i*7,56+i*.96,under,2.3)
+     press(.24,ink=>stroke('M-95 47Q-57 36-44 53L-12 53L-31 69',ink,3.2))
+     for(let i=0;i<7;i++)seg(-67+i*7,41+i*1.25,-71+i*7,56+i*.96,tone(under,.5),2.6)
    })
+   // A sewn button: turned rim, shallow dish, thread crossed over the holes.
+   const button=(r,rim,dish,cross,thread,h)=>{
+     oval(0,0,r,r,tone(dark,h-.03,.6))
+     oval(0,0,r*.95,r*.95,tone(rim,h+.05,1))
+     oval(0,0,r*.76,r*.76,tone('#20241c',h+.035,1))
+     oval(0,0,r*.72,r*.72,tone(dish,h,1))
+     for(const [x,y] of [[-1,-1],[1,1],[-1,1],[1,-1]])oval(x*r*.3,y*r*.3,r*.13,r*.13,tone('#0b0d0a',h-.09,.2))
+     const a=r*.33
+     seg(-a,-a,a,a,tone(cross,h+.05),thread);seg(-a,a,a,-a,tone(cross,h+.075),thread)
+   }
    // The visible stitch is recessed, its twin is suspended by a loose thread.
-   at(-55,-2,.19,()=>{
-      oval(0,0,33,33,dark);oval(0,0,28,28,lichen,1.4)
-      seg(-13,-14,14,14,print,6.8);seg(-14,14,14,-14,print,6.8)
-   })
+   at(-55,-2,.19,()=>button(33,'#4d5642','#343b2d',print,6.6,.47))
    // The right-hand button stays sewn on until the first shelf forces
    // open the seam. Both thread length and polar angle are animated.
    const yank=s(t,.287,.342),slip=s(t,.329,.426),hanging=s(t,.414,.532)
@@ -222,38 +215,38 @@ export function paint({c,at,seg,stroke,fill,clip,cut,fade,oval,arc,s,fract,type}
      const thread=new Path2D()
      thread.moveTo(51,-21)
      thread.quadraticCurveTo(33+80*yank-44*slip,10+19*sin(42*t),dx+(63-dx)*loose,dy*(1-.6*loose))
-     stroke(thread,skin,2.4)
-     if(t<.355)stroke('M46-12L39-28L47-30L35-45M60-32L72-47L67-58',print,2)
+     stroke(thread,tone(skin,.5),2.6)
+     if(t<.355)stroke('M46-12L39-28L47-30L35-45M60-32L72-47L67-58',tone(print,.55),2)
    }
    at(dx,dy,-.1+theta*.71+2.16*slip+.44*sin(33*t)*hanging+2.8*fall,()=>{
-      oval(0,0,22,22,dark);oval(0,0,21,21,skin,3)
-      seg(-9,-9,9,9,skin,3.7);seg(9,-9,-9,9,skin,3.7)
-      if(loose>0)stroke('M-2-18Q-23-30-9-41L-13-55',skin,1.7)
+      button(22,'#5b6450','#414937',skin,4.2,.5)
+      if(loose>0)stroke('M-2-18Q-23-30-9-41L-13-55',tone(skin,.5),1.7)
    },1.38-.38*slip)
    // Wide, wrinkled, overlapping shelves follow an irregular fault.
-   bracket(-11,-68,-.82,71,1.03,4,.09)
-   bracket(21,-60,.06,104,.82,3,.12)
-   bracket(71,-46,.91,86,.91,6,.19)
-   bracket(-11,-35,-.64,55,.96,2,.2)
-   bracket(23,-32,-.18,84,.82,7,.26)
-   bracket(52,-13,1.06,64,.81,0,.296)
-   bracket(9,-8,.31,49,.89,4,.32)
-   bracket(37,20,1.4,47,.88,5,.36)
-   bracket(14,45,.5,35,.79,6,.41)
-   bracket(-10,30,-.79,24,.78,3,.39)
-   bracket(-154,36,-1.01,25,1,2,.27)
-   bracket(-166,54,-1.72,17,1,1,.34)
+   cap(.420,-11,-68,-.82,71,1.03,4,.09)
+   cap(.449,21,-60,.06,104,.82,3,.12)
+   cap(.478,71,-46,.91,86,.91,6,.19)
+   cap(.507,-11,-35,-.64,55,.96,2,.2)
+   cap(.536,23,-32,-.18,84,.82,7,.26)
+   cap(.565,52,-13,1.06,64,.81,0,.296)
+   cap(.594,9,-8,.31,49,.89,4,.32)
+   cap(.623,37,20,1.4,47,.88,5,.36)
+   cap(.652,14,45,.5,35,.79,6,.41)
+   cap(.681,-10,30,-.79,24,.78,3,.39)
+   cap(.200,-154,36,-1.01,25,1,2,.27)
+   cap(.230,-166,54,-1.72,17,1,1,.34)
    at(-26,117,-.061,()=>{
-     fill('M-9-2L-84-27L-78-5L-86 22L-68 16L-64 23ZM8-2L57-25L65-17L81-22L72 5L80 26Z',skin)
-     fill('M-15-5L-65-17L-59 5ZM18 0L64 13L59-6Z',lichen)
-     oval(0,0,13,12,spore)
+     fill('M-9-2L-84-27L-78-5L-86 22L-68 16L-64 23ZM8-2L57-25L65-17L81-22L72 5L80 26Z',tone(skin,.17))
+     fill('M-15-5L-65-17L-59 5ZM18 0L64 13L59-6Z',tone(lichen,.13))
+     if(raised)for(let i=0;i<5;i++)oval(0,0,13-i*2.2,12-i*2.1,level(.2+.035*i))
+     else oval(0,0,13,12,spore)
      fiber(-3,10,1.86,5,1.9,9)
    })
  })
  })
  // Swarms detach from the outer lip in two breaths. There are no
  // uniform flecks in the margins during the first half.
- for(const [start,side,n] of [[.384,-1,61],[.606,1,98],[.857,1,145]]){
+ if(!raised)for(const [start,side,n] of [[.384,-1,61],[.606,1,98],[.857,1,145]]){
    const ms=(t-start)*4.1
    if(ms<0||ms>1.18)continue
    for(let j=0;j<n;j++){
@@ -294,68 +287,14 @@ export function paint({c,at,seg,stroke,fill,clip,cut,fade,oval,arc,s,fract,type}
        soak.lineTo(x,edgeY)
      }
      soak.lineTo(96,-3)
-     clip(d,()=>{fill(soak,print);stroke(soak,skin,6)})
-   }else fill(d,print)
+     clip(d,()=>{fill(soak,tone(print,.11));stroke(soak,tone(skin,.13),6)})
+   }else fill(d,tone(print,.11))
  }))
  if(wicking>0){
    fade(.66*(1-s(t,.53,.708)),()=>{
      fiber(307,352,2.05,9,1.35,24*wicking)
      fiber(380,302,1.91,9,.3,30*wicking)
    })
-   fade(s(t,.47,.61),()=>type('STUDIO',320,599,'900 26px Arial',skin,361,24))
+   fade(s(t,.47,.61),()=>type('STUDIO',320,599,'900 26px Arial',tone(skin,.09),361,24))
  }
 }
-export const shader=`
-vec4 lastLayer(sampler2D tex,vec2 uv,float t){
- vec2 p=uv*640.;
- vec4 a=textureLod(tex,uv,0.);
- vec3 al=a.rgb/max(.001,a.a);
- float dust=hash(floor(p*2.));
- float velvet=noise(p*.36)*.44+.27*noise(p*.17)+.29*dust;
- float grain=noise(p*.81);
- float fungi=smoothstep(.16,.49,al.r-al.b);
- float mould=noise(p*.061+.32*velvet);
- vec3 c=al*(.55+.43*velvet+.19*dust+.24*mould);
- c=mix(c,c*vec3(1.12,.96,.91)+.085*vec3(1.,.43,.07)*smoothstep(.42,.77,grain),fungi);
- // A pale colony dries from within the felt and leaves black spores.
- float decay=smoothstep(.84,.997,t);
- float colony=velvet*.49+grain*.24+.27*noise(p*.05-vec2(3.9*t,t));
- float seed=smoothstep(.75-decay*.33,.83-decay*.31,colony-.57*(1.-decay));
- c*=.925+.14*fungi+.06*sin(t*11.)*grain;
- c=mix(c,c*vec3(.27,.21,.19),seed*.86);
- float cut=smoothstep(.75,.89,colony+.23*decay-.43*(1.-decay));
- a.a*=1.-cut*.94;
- if(p.y>406.){
-   c=al*(.91+.11*dust);
-   float dry=.31*grain+.28*dust+.27*velvet+.14*mould;
-   a.a*=1.-smoothstep(.75,.865,dry+.07*noise(p*.061));
-   if(light)c=vec3(.08,.096,.061)+.1*velvet;
- }else if(light&&length(p-vec2(310.,217.))>105.){
-   c*=mix(vec3(1.),mix(vec3(.53,.57,.51),vec3(.86,.81,.71),fungi),smoothstep(105.,170.,length(p-vec2(310.,217.))));
- }
- vec3 glow=textureLod(tex,uv,4.1).rgb;
- float spores=max(glow.r-glow.g,0.)*(.38+.22*mould);
- return energy(vec4(a.a*c,a.a),vec3(.97,.42,.13),spores*(1.-a.a));
-}
-vec4 lastCut(vec2 uv,float t,vec2 p,float k){
- // The old print first loses its dye, then disintegrates in separated
- // dry colonies. The actual network of hyphae is drawn on the live layer.
- vec4 former=textureLod(prevMap,uv,0.);
- vec4 growth=lastLayer(liveMap,uv,t);
- float grain=hash(floor(uv*816.));
- float warp=noise(uv*32.)*.55+.45*noise(uv*8.);
- float mould=noise(uv*18.+warp*2.9)*.41+warp*.34+noise(uv*81.)*.17+grain*.08;
- float m=1.34*k-.25;
- float veil=smoothstep(.009,.47,k);
- float ghost=dot(former.rgb,vec3(.28,.63,.09));
- former.rgb=mix(former.rgb,vec3(.81,.75,.63)*ghost*.55,veil);
- former*=1.-smoothstep(mould-.22,mould+.078,m);
- float dry=streak(mould-m-.038,51.)*veil;
- former.rgb+=vec3(.51,.49,.36)*dry*former.a;
- if(t<.163||uv.y>.609&&t<.324){
-   float l=dot(growth.rgb,vec3(.3,.5,.2));
-   growth.rgb=vec3(1.,.961,.84)*l*(.72+.45*grain);
- }
- return growth+(1.-growth.a)*former;
-}
-`

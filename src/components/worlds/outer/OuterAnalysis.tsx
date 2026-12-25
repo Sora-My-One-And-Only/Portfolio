@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useInView } from 'motion/react';
 import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
+import { phrase } from '../../../lib/phrase';
 import type { AnalysisProps } from '../props';
 
 /** 航行記録の、記事ごとの場所（板の幅と高さを 100 とした、札の真ん中）と、つながる記事。記事は GAME_ANALYSES の並び順 */
@@ -48,7 +49,7 @@ export const OuterAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
             >
               <small>{article.game[locale]}</small>
               <img src={assetUrl(article.cover)} alt="" loading="lazy" />
-              <strong>{article.title[locale]}</strong>
+              <strong>{phrase(article.title[locale])}</strong>
             </button>
           ))}
         </div>

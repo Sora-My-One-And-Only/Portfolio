@@ -24,7 +24,7 @@ const PairSite: FC<WorldSiteProps> = props => {
     <WorldShell {...props} id="pair" spec={PAIR_PATCHWORK} still={1.5} header={<WorldHeader {...props} className="pr-header"><span className="pr-zip" aria-hidden="true"><i /></span></WorldHeader>}>
       <PairCover locale={locale} />
       <PairAbout locale={locale} onOpenProfile={nav.openProfilePage} />
-      <PairWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={() => nav.openIdeaBookPage('main')} />
+      <PairWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />
       <PairAnalysis locale={locale} onOpen={nav.openAnalysisPage} />
       <PairContact locale={locale} />
       <PairEnding locale={locale} onTop={scroll.returnToTop} onLeave={onLeave} />

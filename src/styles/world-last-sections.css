@@ -1,0 +1,226 @@
+/* The Last of Us の世界の章。広い画面では、画面いっぱいに留まり、章の間は真っ暗になって、季節の名前だけが出る */
+
+.lt-screen, .lt-cover, .lt-ending { position: relative; }
+.lt-stage { position: relative; }
+:is(.lt-screen, .lt-ending) h2 { font-family: var(--font-display); font-size: clamp(30px, 2.5vw, 50px); font-weight: 300; line-height: 1.3; letter-spacing: 0.08em; color: #fff; }
+.lt-season { display: grid; place-items: center; height: 46svh; background: linear-gradient(transparent, #000 22% 78%, transparent); color: #fff; font-size: clamp(30px, 4vw, 76px); font-weight: 300; letter-spacing: 0.42em; }
+.lt-season span { margin-right: -0.42em; }
+
+/* ---- 表紙：窓辺の、暗い壁の側 ---- */
+.lt-cover { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 0 0 15vh clamp(22px, 6vw, 130px); }
+/* 縦長の画面では窓の上に文字が来るので、下から暗くして読ませる */
+.lt-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(6 8 6 / 0) 20%, rgb(6 8 6 / 0.62) 48%, rgb(6 8 6 / 0.86)); pointer-events: none; }
+.lt-cover > * { position: relative; }
+.lt-cover-mark { width: min(50vh, 72vw); margin: 0 0 1vh -4vh; }
+.lt-cover > p { font-size: clamp(16px, 1.2vw, 22px); letter-spacing: 0.1em; text-shadow: 0 0 14px #000; }
+.lt-cover ul { margin-top: 2.8vh; }
+.lt-cover li button { padding: 7px 0; font-size: clamp(17px, 1.2vw, 23px); font-weight: 300; letter-spacing: 0.1em; color: #dcdcd2; text-shadow: 0 0 12px #000; cursor: pointer; transition: color 260ms, letter-spacing 520ms cubic-bezier(0.16, 1, 0.3, 1); }
+.lt-cover li button:is(:hover, :focus-visible) { color: #fff; letter-spacing: 0.22em; }
+
+/* ---- 夏：大通り ---- */
+.lt-self { padding: 30px 22px; background: rgb(8 10 8 / 0.74); }
+.lt-self > p { margin-top: 12px; font-size: 16px; line-height: 1.8; color: var(--c-ink-2); }
+.lt-self dl { margin-top: 20px; }
+.lt-self dl > div { padding: 11px 0; border-top: 1px solid rgb(255 255 255 / 0.26); }
+.lt-self dt { font-size: 14px; color: var(--c-ink-2); }
+.lt-self dd { margin-top: 2px; font-size: 18px; line-height: 1.5; }
+.lt-self dd small { display: block; font-size: 14px; color: var(--c-ink-2); }
+.lt-prompts { display: grid; gap: 2px; margin-top: 2px; }
+.lt-prompts > li > button { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 2px 14px; width: 100%; padding: 15px 22px; text-align: left; background: rgb(8 10 8 / 0.74); cursor: pointer; }
+/* 近づくと出る、三角の印 */
+.lt-prompts > li > button i { grid-row: 1 / 3; position: relative; display: block; width: 34px; height: 34px; border-radius: 50%; background: rgb(8 10 8 / 0.7); box-shadow: inset 0 0 0 1.5px #fff; transition: background 240ms, scale 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.lt-prompts > li > button i::after { content: ''; position: absolute; left: 50%; top: 46%; width: 15px; height: 13px; background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%); translate: -50% -50%; }
+.lt-prompts > li > button strong { font-size: 18px; font-weight: 400; letter-spacing: 0.06em; }
+.lt-prompts > li > button span { font-size: 14px; line-height: 1.6; color: var(--c-ink-2); }
+.lt-prompts > li > div { display: none; }
+
+/* ---- 秋：紅葉の壁 ---- */
+.lt-bench { overflow-x: auto; scroll-snap-type: x proximity; background: linear-gradient(rgb(12 8 5 / 0.35), rgb(12 8 5 / 0.72) 46%); }
+.lt-track { display: flex; gap: 34px; width: max-content; padding: 26px 22px 100px; }
+.lt-track > header { width: min(78vw, 420px); padding-top: 8px; scroll-snap-align: start; scroll-margin-left: 22px; }
+.lt-track > header p { margin-top: 12px; font-size: 16px; line-height: 1.8; color: #ece6d8; }
+.lt-onward { width: 44px; height: 44px; margin-top: 18px; stroke-width: 1; animation: lt-onward 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+@keyframes lt-onward { from { opacity: 0; translate: -14px 0; } 45%, 70% { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 10px 0; } }
+.lt-track article { scroll-snap-align: center; width: min(82vw, 520px); text-shadow: 0 1px 5px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.7); }
+.lt-print { position: relative; display: block; width: 100%; padding: 9px; background: #e9e3d2; box-shadow: 0 2px 2px rgb(0 0 0 / 0.5), 0 16px 26px rgb(0 0 0 / 0.55); rotate: -0.7deg; cursor: pointer; transition: rotate 420ms cubic-bezier(0.16, 1, 0.3, 1), translate 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 420ms; }
+.lt-track article:nth-of-type(even) .lt-print { rotate: 0.9deg; }
+.lt-print:hover { rotate: 0deg; translate: 0 -5px; box-shadow: 0 2px 2px rgb(0 0 0 / 0.4), 0 28px 38px rgb(0 0 0 / 0.6); }
+.lt-print img { display: block; width: 100%; height: auto; }
+/* 角を留める、紙のテープ */
+.lt-print::before, .lt-print::after { content: ''; position: absolute; z-index: 1; top: -11px; width: 74px; height: 24px; background: linear-gradient(90deg, #cdbb8c, #ddcda0 30%, #c8b684); clip-path: polygon(0 8%, 3% 40%, 0 70%, 2% 100%, 98% 100%, 100% 64%, 97% 34%, 100% 0); opacity: 0.94; }
+.lt-print::before { left: -26px; rotate: -38deg; }
+.lt-print::after { right: -26px; rotate: 36deg; }
+.lt-track article > div:not(.world-actions) { margin-top: 20px; }
+.lt-track article > div > p:first-child { font-size: 14px; color: var(--c-accent); }
+.lt-track h3 { margin-top: 3px; font-size: clamp(22px, 1.7vw, 34px); font-weight: 400; line-height: 1.3; letter-spacing: 0.03em; }
+.lt-track h3 small { display: block; font-size: 0.6em; color: #e4dfd2; }
+.lt-track h3 + p { margin-top: 8px; font-size: 15px; line-height: 1.7; color: #ece6d8; }
+.lt-track dl { margin: 14px 0; }
+.lt-track dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; border-top: 1px solid rgb(255 255 255 / 0.34); }
+.lt-track dt { flex: none; font-size: 13px; color: #d9d2c0; }
+.lt-track dd { text-align: right; font-size: 15px; }
+.lt-track .world-more { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 20px; }
+.lt-track .world-more button { padding: 8px 0; font-size: clamp(16px, 1.65vh, 23px); border-bottom: 1px solid rgb(255 255 255 / 0.6); }
+
+/* ---- 冬：吹雪。白い中では、字を墨の色にする ---- */
+.lt-leaf, .lt-leaf-right { --c-ink: #14181c; --c-ink-2: #2b3238; --c-ink-3: #454e56; --c-accent: #7a2a18; color: var(--c-ink); }
+.lt-leaf { padding: 34px 22px 24px; background: rgb(236 240 243 / 0.88); }
+.lt-screen .lt-leaf h2 { color: inherit; }
+.lt-leaf > p { margin-top: 8px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
+.lt-leaf ol { margin-top: 14px; }
+.lt-leaf li button { position: relative; display: block; width: 100%; padding: 10px 0; text-align: left; border-bottom: 1px solid rgb(20 24 28 / 0.24); cursor: pointer; transition: opacity 260ms, translate 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.lt-leaf li span { display: block; font-size: 17px; line-height: 1.5; }
+.lt-leaf li small { font-size: 14px; color: var(--c-ink-3); }
+.lt-leaf-right { padding: 0 22px 34px; background: rgb(236 240 243 / 0.88); }
+.lt-leaf-right > button:first-child { display: none; }
+.lt-all { padding: 10px 0; font-size: 17px; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; cursor: pointer; }
+.lt-all:hover { color: var(--c-accent); }
+
+/* ---- 春：無線機 ---- */
+.lt-call { padding: 34px 22px 60px; background: rgb(8 10 8 / 0.7); }
+.lt-call > p { margin-top: 12px; font-size: clamp(16px, 1.05vw, 21px); line-height: 1.8; color: #ecebe2; }
+.lt-dial { position: relative; height: 46px; margin-top: 26px; border-bottom: 1px solid #fff; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.9) 0 1px, transparent 1px 10%) 0 100% / 100% 26px no-repeat, repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 1px, transparent 1px 2%) 0 100% / 100% 13px no-repeat; }
+.lt-dial i { position: absolute; left: 63%; bottom: 0; width: 2px; height: 46px; background: #ff7a45; box-shadow: 0 0 12px rgb(255 122 69 / 0.8); }
+.lt-call > a { display: inline-block; margin-top: 18px; font-size: clamp(18px, 1.5vw, 30px); letter-spacing: 0.04em; word-break: break-all; }
+.lt-call .world-actions { margin-top: 14px; }
+
+/* ---- お礼：夕暮れの通りとギター ---- */
+.lt-ending { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100svh; padding: 13vh 20px 74px; text-align: center; background: linear-gradient(transparent, rgb(214 166 120 / var(--bare, 0)) 16vh, rgb(92 58 40 / var(--bare, 0)) 82%); }
+/* 題名のうしろは、夕日の光をひろげて、建物の上でも読めるようにする */
+.lt-ending::before { content: ''; position: absolute; left: 50%; top: 0; width: min(1500px, 128vw); height: 62vh; translate: -50% -8%; background: radial-gradient(closest-side, rgb(255 233 208 / 0.92) 30%, rgb(255 226 194 / 0.6) 62%, transparent); pointer-events: none; }
+.lt-ending > * { position: relative; }
+.lt-ending h2 { max-width: 11em; font-size: clamp(30px, 3.6vw, 72px); line-height: 1.4; color: #2a1a10; }
+.lt-ending h2 span { display: inline-block; }
+@media (max-width: 600px) { .lt-ending h2 { max-width: 11em; font-size: min(28px, 7.4vw); letter-spacing: 0; } }
+.lt-ending .world-actions { justify-content: center; margin-top: 2.4vh; }
+.lt-ending :is(.btn-3d-primary, .btn-3d-secondary) { color: #2a1a10; font-weight: 500; }
+.lt-ending :is(.btn-3d-primary, .btn-3d-secondary):hover { color: #000; }
+.lt-strings { position: absolute; inset: auto 0 19vh; }
+.lt-strings canvas { display: block; width: 100%; height: 25vh; touch-action: pan-y; cursor: crosshair; }
+.lt-strings figcaption { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; white-space: nowrap; padding: 3px 14px; font-size: 14px; color: #fff; background: rgb(30 18 8 / 0.62); pointer-events: none; }
+/* 下の端の章の帯と、左の隅のうさぎの上に置く */
+.lt-ending .world-colophon { --ink: #fff; --halo: #180e08; margin-top: auto; }
+@media (min-width: 1024px) { .lt-ending .world-colophon { position: absolute; bottom: 84px; } }
+
+/* 縦に積む画面でも、幅があるときは、行を長くしすぎない */
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  @media (min-width: 900px) { :is(.lt-self, .lt-prompts > li > button, .lt-leaf, .lt-leaf-right, .lt-call) { padding-inline: calc(50vw - 430px); } }
+}
+
+/*
+ * 広い画面では、うしろの通りに、じかに文字を重ねる。
+ */
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  .lt-cover::before { display: none; }
+  /* 留める動きのない所（動きを減らす設定と、まだ対応していないブラウザ）では、1 章を 1 画面で並べる。季節の名前は、下の目盛りに出ている */
+  .lt-stage { height: 100vh; container-type: size; }
+  .lt-stage > * { position: absolute; }
+  .lt-season { display: none; }
+  .lt-walk .lt-stage { height: auto; min-height: 100vh; container-type: inline-size; }
+  .lt-walk .lt-stage > * { position: relative; }
+  .lt-bench { min-height: 100vh; }
+  .lt-track { padding: 12vh 7vw 17vh; }
+
+  .lt-self { right: 0; top: 0; bottom: 0; width: calc(min(27cqw, 50cqh) + 16cqw); padding: 13cqh 4cqw 0 12cqw; background: linear-gradient(90deg, transparent, rgb(9 14 11 / 0.8) 40%); }
+  .lt-self > p { font-size: clamp(14px, 1.9cqh, 22px); }
+  .lt-self dl { margin-top: 2.6cqh; }
+  .lt-self dl > div { padding: 1.2cqh 0; }
+  .lt-self dt { font-size: clamp(13px, 1.6cqh, 19px); }
+  .lt-self dd { font-size: clamp(16px, 2.2cqh, 27px); }
+  .lt-self dd small { font-size: clamp(13px, 1.7cqh, 20px); }
+  .lt-prompts { inset: 0; display: block; margin: 0; }
+  .lt-prompts > li { position: absolute; left: -19px; top: -19px; translate: var(--pin, var(--rest)); }
+  /* 街が届くまでの置き場所。印の付く物のある所と、ほぼ同じ */
+  .lt-prompts > li:nth-child(1) { --rest: 44px 72.3cqh; }
+  .lt-prompts > li:nth-child(2) { --rest: calc(50cqw - 32.4cqh) 34.4cqh; }
+  .lt-prompts > li:nth-child(3) { --rest: 50cqw 17.3cqh; }
+  .lt-prompts > li:nth-child(4) { --rest: calc(50cqw + 5.7cqh) 49.3cqh; }
+  .lt-prompts > li > button { grid-template-columns: 38px auto; width: auto; max-width: 24cqw; padding: 0; background: none; }
+  .lt-prompts > li > button i { width: 38px; height: 38px; }
+  .lt-prompts > li > button strong { padding: 5px 14px 6px; font-size: clamp(16px, 2.2cqh, 26px); white-space: nowrap; background: linear-gradient(90deg, rgb(8 10 8 / 0.84), rgb(8 10 8 / 0.5)); }
+  .lt-prompts > li > button span { position: absolute; left: 52px; top: 100%; width: min(21cqw, 38cqh); padding: 8px 14px 12px; font-size: clamp(14px, 1.75cqh, 20px); background: rgb(8 10 8 / 0.84); opacity: 0; pointer-events: none; transition: opacity 240ms; }
+  .lt-prompts > li > button :is(i, strong) { grid-row: 1; }
+  .lt-prompts > li > div { position: absolute; left: 52px; bottom: calc(100% + 10px); display: block; width: min(17cqw, 30cqh); padding: 12px; background: rgb(8 10 8 / 0.88); opacity: 0; visibility: hidden; translate: 0 10px; pointer-events: none; transition: opacity 260ms, translate 420ms cubic-bezier(0.16, 1, 0.3, 1), visibility 260ms; }
+  .lt-prompts > li:nth-child(3) > div { bottom: auto; top: calc(100% + 92px); }
+  .lt-prompts > li:is(:hover, :focus-within) { z-index: 2; }
+  .lt-prompts > li:is(:hover, :focus-within) > button i { background: #fff; scale: 1.14; }
+  .lt-prompts > li:is(:hover, :focus-within) > button i::after { background: #000; }
+  .lt-prompts > li:is(:hover, :focus-within) > div, .lt-prompts > li:is(:hover, :focus-within) > button span { opacity: 1; visibility: visible; translate: 0 0; }
+
+  .lt-leaf { left: 7cqw; top: 9cqh; width: min(40cqw, 78cqh); padding: 0; background: none; }
+  /* 吹雪の白さを、題名の並ぶ所へ寄せて、うしろの暗い石の上でも読ませる */
+  .lt-leaf::before { content: ''; position: absolute; z-index: -1; inset: -9cqh -7cqw; background: radial-gradient(closest-side, rgb(233 238 242 / 0.62) 45%, transparent); pointer-events: none; }
+  /* 吹雪が届くまでは、画面いっぱいを雪の色にしておく */
+  .lt-leaf::after { content: ''; position: absolute; z-index: -2; left: -7cqw; top: -9cqh; width: 100cqw; height: 100cqh; background: #dbe3e8; opacity: 0; pointer-events: none; transition: opacity 900ms; }
+  :root:not([data-scene='on']) .lt-leaf::after { opacity: 1; }
+  .lt-leaf > p { margin-top: 0.6cqh; font-size: clamp(14px, 1.9cqh, 22px); }
+  .lt-leaf ol { margin-top: 1.8cqh; }
+  .lt-leaf li button { height: 5.05cqh; padding: 0; }
+  .lt-leaf li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(15px, 2.1cqh, 25px); line-height: 5.05cqh; }
+  .lt-leaf li small { display: none; }
+  .lt-leaf-right { right: 7cqw; top: 15cqh; width: min(38cqw, 72cqh); padding: 0; background: none; }
+  .lt-leaf-right > button:first-child { display: block; width: 100%; text-align: left; cursor: pointer; }
+  .lt-leaf-right img { display: block; width: 100%; height: auto; box-shadow: 0 18px 40px rgb(30 40 50 / 0.3); }
+  .lt-leaf-right small { display: block; margin-top: 2.6cqh; font-size: clamp(14px, 1.8cqh, 21px); color: var(--c-accent); }
+  .lt-leaf-right strong { display: block; margin-top: 0.5cqh; font-size: clamp(21px, 3cqh, 37px); font-weight: 400; line-height: 1.45; }
+  .lt-leaf-right button span { display: block; margin-top: 1.4cqh; font-size: clamp(15px, 2cqh, 24px); line-height: 1.85; color: var(--c-ink-2); }
+  .lt-all { margin-top: 1.6cqh; font-size: clamp(15px, 2cqh, 23px); }
+
+  .lt-call { right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; width: 46cqw; padding: 0 6cqw 12cqh 10cqw; background: linear-gradient(90deg, transparent, rgb(8 13 16 / 0.72) 34%); }
+  .lt-call > a { align-self: start; }
+}
+
+/* 留まっている間だけ中身を見せる。流れていく分を打ち消して、その場で消える・現れる */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+    .lt-screen, .lt-cover, .lt-ending { --pinned: 1; view-timeline-name: --lt; }
+    .lt-screen { height: 200vh; }
+    .lt-screen#contact { height: 190vh; }
+    .lt-stage, .lt-walk .lt-stage { position: sticky; top: 0; height: 100vh; container-type: size; }
+    .lt-walk .lt-stage > * { position: absolute; }
+    .lt-season { display: grid; inset: 0; height: auto; background: none; pointer-events: none; }
+    /* 1s は、スクロールに合わせて伸び縮みするので、長さの意味は持たない。書かないと、ビルドで 0 秒に書き直され、公開したときだけ、動かずに一瞬で切り替わる */
+    .lt-stage > :not(.lt-season), .lt-ending > * { animation: lt-come 1s linear both, lt-go 1s linear forwards; animation-timeline: --lt; animation-range: entry 78% entry 100%, exit 0% exit 20%; }
+    .lt-cover > * { animation: lt-go 1s linear forwards; animation-timeline: --lt; animation-range: exit 0% exit 20%; }
+    .lt-season { animation: lt-season 1s linear both; animation-timeline: --lt; animation-range: entry 30% entry 78%; }
+
+    /* 壁は、スクロールした分だけ、横へ歩く。帯の長さと高さは、背景のカメラ（lib/stage/last/street.ts の WALL）と合わせてある */
+    .lt-walk { height: 400vh; }
+    .lt-bench { inset: 0; overflow: clip; background: linear-gradient(rgb(12 8 5 / 0) 40%, rgb(12 8 5 / 0.72) 64%, rgb(12 8 5 / 0.8)); }
+    .lt-track { display: block; width: 520cqh; height: 100cqh; padding: 0; animation: lt-walk 1s linear both; animation-timeline: --lt; animation-range: contain 0% contain 100%; }
+    .lt-track > * { position: absolute; }
+    .lt-track > header { left: 9cqh; top: 17cqh; width: 50cqh; text-shadow: 0 0 14px #000, 0 0 4px #000; }
+    .lt-track > header p { font-size: clamp(15px, 2cqh, 23px); }
+    .lt-track article { left: calc(var(--x) * 520cqh); top: 7.5cqh; width: 66cqh; translate: -50% 0; display: grid; grid-template-columns: 1fr 21cqh; gap: 0 3.4cqh; }
+    .lt-print { grid-column: 1 / -1; justify-self: center; width: 62cqh; padding: 1cqh; }
+    .lt-track article > div:not(.world-actions) { margin-top: 2.6cqh; }
+    .lt-track article > div > p:first-child { font-size: clamp(13px, 1.65cqh, 19px); }
+    .lt-track h3 { font-size: clamp(20px, 3cqh, 36px); }
+    .lt-track h3 + p { margin-top: 0.7cqh; font-size: clamp(13px, 1.72cqh, 20px); line-height: 1.6; }
+    .lt-track dl { margin: 3cqh 0 0; }
+    .lt-track dl > div { display: block; padding: 0.7cqh 0; }
+    .lt-track dt { font-size: clamp(12px, 1.45cqh, 17px); }
+    .lt-track dd { text-align: left; font-size: clamp(14px, 1.75cqh, 20px); line-height: 1.4; }
+    .lt-track .world-actions { grid-column: 1 / -1; margin-top: 0.6cqh; }
+    .lt-track .world-actions > * { min-height: 40px; }
+  }
+}
+/* 現れていない章は、透かして、押せなくするだけにする（visibility で隠すと、Tab でも読み上げでも、たどり着けなくなる） */
+@keyframes lt-come { from { pointer-events: none; opacity: 0; translate: 0 -22vh; } to { opacity: 1; translate: 0 0; } }
+@keyframes lt-go { from { opacity: 1; translate: 0 0; } to { pointer-events: none; opacity: 0; translate: 0 20vh; } }
+@keyframes lt-season { from { opacity: 0; translate: 0 -70vh; letter-spacing: 0.3em; } 22%, 74% { opacity: 1; } to { opacity: 0; translate: 0 -22vh; letter-spacing: 0.48em; } }
+@keyframes lt-walk { to { transform: translateX(calc(100cqw - 100%)); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 指した 1 本は、吹雪の切れ間から見えてくる */
+  .lt-leaf-right > button:first-child { mask: linear-gradient(100deg, #000 34%, transparent 66%) 0 0 / 300% 100%; animation: lt-drawn 760ms cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+  .lt-dial i { animation: none; left: 8%; transition: left 1400ms cubic-bezier(0.5, -0.3, 0.3, 1.25); }
+  .lt-call[data-tuned] .lt-dial i { left: 63%; }
+}
+@keyframes lt-drawn { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+
+@media (hover: hover) {
+  /* 指していない題名は、雪の向こうへ薄れる */
+  .lt-leaf ol:hover li button:not([data-on]) { opacity: 0.74; }
+  .lt-leaf li button[data-on] { translate: 14px 0; border-color: currentcolor; }
+}

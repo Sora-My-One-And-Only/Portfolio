@@ -1,0 +1,192 @@
+/* リーグ・オブ・レジェンドの世界：トップページの章の版面 */
+
+.rf-section { position: relative; width: min(100% - 48px, var(--u) * 92); margin-inline: auto; }
+.rf-title { position: relative; width: fit-content; padding-bottom: 0.22em; font-family: var(--font-display); font-weight: 700; font-size: max(34px, calc(var(--u) * 3.7)); line-height: 1.2; color: transparent; background: linear-gradient(180deg, #fffaf0 24%, #e8c97f 82%); background-clip: text; filter: drop-shadow(0 3px 8px rgb(0 5 12 / 0.95)); }
+.rf-title::before { content: ''; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: linear-gradient(90deg, #e3c27c, transparent); transform-origin: 0 50%; scale: 0 1; transition: scale 1000ms 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rf-title::after { content: ''; position: absolute; left: 0; bottom: 1px; width: 10px; height: 10px; rotate: 45deg; background: #ffe9ac; opacity: 0; transition: opacity 300ms; }
+.rf-title[data-seen]::before { scale: 1; }
+.rf-title[data-seen]::after { opacity: 1; }
+.rf-lead { font-size: var(--rf-text); line-height: 1.8; color: var(--c-ink); text-shadow: 0 0 10px #020b15, 0 1px 4px #020b15; }
+:is(.rf-works, .rf-dial) .rf-title { margin-inline: auto; }
+:is(.rf-works, .rf-dial) .rf-title::before { background: linear-gradient(90deg, transparent, #e3c27c, transparent); transform-origin: 50% 50%; }
+:is(.rf-works, .rf-dial) .rf-title::after { left: calc(50% - 5px); }
+
+/* ---- 表紙と、実況の帯（真ん中から左右へ開く） ---- */
+.rf-cover { position: relative; height: 100svh; min-height: 560px; }
+.rf-cover-mark { position: absolute; left: 50%; top: 47%; translate: -50% -50%; width: min(78svh, 94vw); filter: drop-shadow(0 10px 22px rgb(0 8 18 / 0.8)); }
+.rf-ribbon { position: relative; background: linear-gradient(90deg, transparent, rgb(3 16 30 / 0.94) 20% 80%, transparent); animation: rf-open 1100ms 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rf-ribbon::before, .rf-ribbon::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #e3c27c 30% 70%, transparent); }
+.rf-ribbon::after { top: auto; bottom: 0; }
+.rf-cover .rf-ribbon { position: absolute; left: 50%; bottom: 5svh; translate: -50% 0; padding: calc(var(--u) * 0.8) calc(var(--u) * 8); font-family: var(--font-display); font-weight: 700; font-size: max(20px, calc(var(--u) * 2.1)); white-space: nowrap; color: #fff4d6; }
+@keyframes rf-open { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+
+/* ---- 01 プロフィール：召喚士の垂れ幕と、4 つのスキル ---- */
+.rf-about { min-height: 100svh; padding: calc(var(--u) * 6) 0 calc(var(--u) * 2); display: grid; grid-template-columns: calc(var(--u) * 27) minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 4); }
+.rf-banner { position: relative; align-self: start; margin-top: calc(var(--u) * -2.6); aspect-ratio: 720 / 1232; background: url('../assets/textures/rift/banner.webp') center top / 100% no-repeat; filter: drop-shadow(0 18px 24px rgb(0 6 14 / 0.7)); transform-origin: 50% 5%; animation: rf-sway 9s ease-in-out infinite alternate; }
+@keyframes rf-sway { from { transform: perspective(1400px) rotateY(-2.4deg) rotateX(0.6deg); } to { transform: perspective(1400px) rotateY(2.4deg) rotateX(-0.6deg); } }
+.rf-crest { position: absolute; left: 50%; top: 11%; translate: -50% 0; width: 44%; aspect-ratio: 1; display: grid; place-items: center; color: #f6e3b0; background: url('../assets/textures/rift/hoop.webp') center / 100% no-repeat, radial-gradient(circle, #14556a, #051c2b 40%, transparent 41%); }
+.rf-crest svg { width: 44%; height: 44%; }
+.rf-banner dl { position: absolute; inset: 39% 21% 12%; display: grid; align-content: start; gap: calc(var(--u) * 1.15); text-align: center; }
+.rf-banner dt { font-size: var(--rf-small); color: #f0cd84; }
+.rf-banner dd { font-size: max(16px, calc(var(--u) * 1.14)); line-height: 1.5; font-weight: 700; text-wrap: balance; }
+.rf-banner dd small { display: block; font-size: var(--rf-small); font-weight: 400; color: var(--c-ink-2); }
+.rf-who .rf-lead { margin-top: calc(var(--u) * 0.9); max-width: 38em; }
+.rf-tooltip { margin-top: calc(var(--u) * 2.4); min-height: calc(var(--u) * 17.5); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.2); background: var(--rf-plate); animation: rf-rise 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes rf-rise { from { opacity: 0; translate: 0 14px; } }
+.rf-tooltip h3 { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-display); font-size: max(23px, calc(var(--u) * 1.75)); font-weight: 700; color: #f6e3b0; }
+.world-rift kbd { font-family: var(--font-display); font-weight: 700; color: #fff; }
+.rf-tooltip kbd { padding: 0 0.6em; border: 1px solid #9c7d3f; background: #020b15; font-size: 0.72em; line-height: 1.7; }
+.rf-tooltip > p { margin: calc(var(--u) * 0.3) 0 calc(var(--u) * 0.9); font-size: var(--rf-text); line-height: 1.7; }
+.rf-tooltip > div { padding-top: calc(var(--u) * 0.9); border-top: 1px solid #6b5629; }
+.rf-tooltip > div :is(p, span, div):not(.text-3xl) { font-size: var(--rf-small); }
+.rf-skills { margin-top: calc(var(--u) * 2.2); width: fit-content; display: grid; grid-template-columns: repeat(4, calc(var(--u) * 7.4)); gap: calc(var(--u) * 0.7) calc(var(--u) * 1.5); }
+.rf-skills button { display: grid; justify-items: center; align-content: start; gap: calc(var(--u) * 0.5); cursor: pointer; font-size: var(--rf-small); font-weight: 700; color: var(--c-ink-2); }
+.rf-skills b { position: relative; display: block; width: 100%; aspect-ratio: 1; box-shadow: 0 0 0 1px #020b15, 0 8px 20px rgb(0 5 12 / 0.7); transition: translate 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms; }
+.rf-skills img { display: block; width: 100%; height: 100%; filter: brightness(0.62) saturate(0.75); transition: filter 260ms; }
+.rf-skills kbd { position: absolute; left: 7%; bottom: 7%; padding: 0 0.5em; background: rgb(2 11 21 / 0.92); font-size: var(--rf-text); line-height: 1.5; }
+/* 選ぶと、時計回りに影が晴れて、使えるようになる */
+@property --rf-cool { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.rf-skills b::after { content: ''; position: absolute; inset: 5%; background: conic-gradient(transparent var(--rf-cool), rgb(2 9 18 / 0.76) 0); }
+.rf-skills button[data-on] { color: #fff; }
+.rf-skills button[data-on] b { translate: 0 calc(var(--u) * -0.5); box-shadow: 0 0 0 1px #ffeeb9, 0 0 26px rgb(255 224 150 / 0.55); }
+.rf-skills button[data-on] img { filter: brightness(1.12); }
+.rf-skills button[data-on] b::after { animation: rf-cool 700ms linear; }
+@keyframes rf-cool { from { --rf-cool: 0deg; } to { --rf-cool: 360deg; } }
+.rf-bar { grid-column: 1 / -1; height: calc(var(--u) * 0.9); border: 1px solid #a5823f; outline: 1px solid #020b15; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 1.9), rgb(0 0 0 / 0.55) 0 calc(var(--u) * 1.9 + 1px)), linear-gradient(180deg, #64e48a, #1e9448 60%, #147236); }
+.rf-mana { height: calc(var(--u) * 0.6); margin-top: calc(var(--u) * -0.5); background: linear-gradient(180deg, #62b9ff, #2166c4); }
+
+/* ---- 02 作品：チャンピオン選び ---- */
+.rf-works { min-height: 100svh; padding: calc(var(--u) * 5.6) 0 calc(var(--u) * 2); display: grid; grid-template: 'head head head' auto 'team stage brief' auto / calc(var(--u) * 16) minmax(0, 1fr) calc(var(--u) * 21); align-content: center; gap: calc(var(--u) * 2) calc(var(--u) * 3); }
+/* うしろは、選んだ作品の絵の色だけ。ぼかして暗くし、文字のじゃまをさせない */
+.rf-splash { position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; overflow: hidden; mask-image: linear-gradient(transparent, #000 16% 84%, transparent); }
+.rf-splash img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(42px) brightness(0.40) saturate(0.9); opacity: 0; visibility: hidden; transition: opacity 900ms, visibility 0s 900ms; }
+.rf-splash img[data-on] { opacity: 0.82; visibility: visible; transition: opacity 900ms; }
+.rf-works > header { grid-area: head; text-align: center; }
+.rf-works > header .rf-lead { margin-top: 4px; }
+.rf-team { grid-area: team; display: grid; align-content: center; gap: calc(var(--u) * 0.5); }
+.rf-team button { position: relative; display: grid; grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr); align-items: center; gap: calc(var(--u) * 0.8); text-align: left; cursor: pointer; color: var(--c-ink-2); transition: translate 420ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms; }
+.rf-team button::before { content: ''; position: absolute; inset: 8% 0 8% calc(var(--u) * 2.5); z-index: -1; background: linear-gradient(90deg, rgb(11 74 92 / 0.95), transparent); clip-path: inset(0 100% 0 0); transition: clip-path 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rf-team button[aria-current]::before { clip-path: inset(0); }
+.rf-team i { position: relative; display: block; aspect-ratio: 1; }
+.rf-team i img { position: absolute; inset: 14%; width: 72%; height: 72%; border-radius: 50%; object-fit: cover; filter: brightness(0.6) saturate(0.7); transition: filter 300ms; }
+.rf-team i::after { content: ''; position: absolute; inset: 0; background: url('../assets/textures/rift/hoop.webp') center / 100% no-repeat; filter: brightness(0.62) saturate(0.7); transition: filter 300ms; }
+.rf-team span { font-family: var(--font-display); font-weight: 700; font-size: max(15px, calc(var(--u) * 1)); line-height: 1.35; }
+.rf-team small { display: block; margin-top: 2px; font-family: var(--font-sans); font-weight: 400; font-size: max(13px, calc(var(--u) * 0.82)); line-height: 1.4; color: var(--c-ink-2); }
+.rf-team button:hover { color: #fff; }
+.rf-team button:is(:hover, [aria-current]) :is(i img, i::after) { filter: none; }
+.rf-team button[aria-current] { color: #fff4d6; translate: calc(var(--u) * 0.8) 0; }
+.rf-team button[aria-current] small { color: #bfe9ea; }
+.rf-stage { grid-area: stage; display: grid; justify-items: center; align-content: center; gap: calc(var(--u) * 2.2); }
+.rf-stage .rf-frame { width: 100%; background: #020b15; box-shadow: 0 24px 60px rgb(0 5 12 / 0.7); animation: rf-pick 620ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rf-stage .rf-frame > img { display: block; width: 100%; height: auto; }
+.rf-stage .rf-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 42%, rgb(210 250 255 / 0.34) 50%, transparent 58%) 130% 0 / 260% 100% no-repeat; animation: rf-sheen 900ms 120ms cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes rf-pick { from { opacity: 0; scale: 1.035; } }
+@keyframes rf-sheen { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+.rf-stage .world-actions { justify-content: center; align-items: center; gap: calc(var(--u) * 1); }
+.rf-stage .btn-3d-primary { --tall: max(58px, calc(var(--u) * 4.2)); font-family: var(--font-display); font-size: max(18px, calc(var(--u) * 1.3)); }
+.rf-works > article { grid-area: brief; align-self: center; padding-left: calc(var(--u) * 1.8); border-left: 1px solid; border-image: linear-gradient(180deg, transparent, #a5823f 18% 82%, transparent) 1; animation: rf-rise 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rf-role { font-size: var(--rf-small); color: #7be5ec; }
+.rf-works h3 { margin: 4px 0 calc(var(--u) * 0.9); font-family: var(--font-display); font-weight: 700; font-size: max(24px, calc(var(--u) * 2)); line-height: 1.25; color: #fff4d6; text-wrap: balance; }
+.rf-works h3 small { display: block; margin-top: 4px; font-size: 0.62em; color: #ecd9ab; }
+.rf-works article > p:not(.rf-role) { font-size: var(--rf-text); line-height: 1.8; }
+.rf-works article dl { margin: calc(var(--u) * 1.1) 0; border-top: 1px solid #57462a; }
+.rf-works article dl > div { display: grid; grid-template-columns: 6.4em 1fr; padding: calc(var(--u) * 0.42) 0; border-bottom: 1px solid #57462a; font-size: var(--rf-small); }
+.rf-works article dt { color: #f0cd84; }
+.rf-works .world-more { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.rf-works .world-more button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: var(--rf-small); font-weight: 700; color: var(--c-accent); cursor: pointer; }
+.rf-works .world-more button:hover { color: #fff; }
+
+/* ---- 03 分析：読みこみ画面 ---- */
+.rf-analysis { min-height: 100svh; padding: calc(var(--u) * 5.9) 0 calc(var(--u) * 1.4); display: grid; align-content: center; gap: calc(var(--u) * 1.4); }
+.rf-analysis .rf-title { font-size: max(32px, calc(var(--u) * 3.2)); }
+.rf-analysis > header { display: flex; align-items: center; gap: calc(var(--u) * 1.8); }
+.rf-analysis > header > * { flex: none; }
+.rf-analysis > header .rf-lead { flex: 1; }
+.rf-analysis > header .btn-3d-secondary { cursor: pointer; }
+.rf-loading { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 0.8) calc(var(--u) * 1.4); }
+.rf-loading button { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 2px 2px calc(var(--u) * 0.9 + 2px); text-align: left; cursor: pointer; background: linear-gradient(180deg, #e2bf74, #7d5d26 74%, #d9b468); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--u) * 0.9), 55% calc(100% - var(--u) * 0.9), 50% 100%, 45% calc(100% - var(--u) * 0.9), 0 calc(100% - var(--u) * 0.9)); transition: translate 460ms cubic-bezier(0.16, 1, 0.3, 1), filter 300ms; }
+.rf-loading li:nth-child(n + 7) button { background: linear-gradient(180deg, #57bfcb, #1b5a68 74%, #6fd6df); }
+.rf-loading button:is(:hover, :focus-visible) { translate: 0 -6px; filter: brightness(1.16); }
+.rf-loading img { display: block; width: 100%; aspect-ratio: 1920 / 620; }
+.rf-loading button > span { flex: 1; display: grid; align-content: center; gap: 3px; padding: calc(var(--u) * 0.6) calc(var(--u) * 1) calc(var(--u) * 0.7); background: linear-gradient(180deg, #0a1b2a, #040f1b); }
+.rf-loading small { font-size: max(13px, calc(var(--u) * 0.82)); line-height: 1.35; color: #f0cd84; }
+.rf-loading li:nth-child(n + 7) small { color: #7be5ec; }
+.rf-loading strong { font-size: max(15px, calc(var(--u) * 0.98)); line-height: 1.45; font-weight: 700; color: #fff; text-wrap: balance; }
+@property --rf-load { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+/* 右上の、読みこみの輪 */
+.rf-loading i { position: absolute; right: calc(var(--u) * 0.6); top: calc(var(--u) * 0.6); width: max(28px, calc(var(--u) * 1.9)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #03121f 56%, transparent 59%), conic-gradient(#ffe39a var(--rf-load), rgb(3 18 31 / 0.85) 0); opacity: 0; transition: opacity 200ms; }
+.rf-loading button:is(:hover, :focus-visible) i { opacity: 1; animation: rf-load 1300ms cubic-bezier(0.3, 0.1, 0.2, 1) forwards; }
+@keyframes rf-load { to { --rf-load: 360deg; } }
+
+/* ---- 04 連絡先：承諾の円盤。--d は、金の輪の直径。翼と水晶は、その外へ張り出す ---- */
+.rf-contact { min-height: 100svh; display: grid; place-items: center; overflow: clip; }
+.rf-dial { --d: min(72svh, 56vw); position: relative; width: var(--d); aspect-ratio: 1; margin-top: calc(var(--u) * 6.4); display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgb(6 32 49 / 0.96) 20%, rgb(2 11 21 / 0.97) 62%); }
+.rf-dial::before { content: ''; position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1400 / 1186; translate: -50% -53.8%; background: url('../assets/textures/rift/dial.webp') center / 100% no-repeat; pointer-events: none; }
+@property --rf-wait { syntax: '<angle>'; inherits: false; initial-value: 300deg; }
+.rf-dial > i { position: absolute; inset: 5%; border-radius: 50%; background: conic-gradient(#8ff6f4, #1fb5c4 calc(var(--rf-wait) * 0.6), #0f7f8f var(--rf-wait), transparent 0); mask: radial-gradient(closest-side, transparent 89.5%, #000 90% 97%, transparent 97.5%); animation: rf-wait 14s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px rgb(70 226 232 / 0.7)); }
+@keyframes rf-wait { from { --rf-wait: 40deg; } to { --rf-wait: 352deg; } }
+.rf-dial > div { position: relative; width: 64%; display: grid; justify-items: center; text-align: center; }
+.rf-dial p { margin-top: calc(var(--u) * 0.9); font-size: var(--rf-text); line-height: 1.8; text-wrap: balance; }
+.rf-dial a:not(.btn-3d-primary) { margin: calc(var(--u) * 1) 0 calc(var(--u) * 1.6); font-size: max(19px, calc(var(--u) * 1.75)); font-weight: 700; color: #9cf5f4; text-shadow: 0 0 18px rgb(60 220 228 / 0.6); }
+.rf-dial a:not(.btn-3d-primary):hover { color: #fff; }
+.rf-dial .world-actions { flex-direction: column; align-items: center; gap: calc(var(--u) * 0.9); }
+.rf-dial .btn-3d-primary { --tall: max(60px, calc(var(--u) * 4.6)); justify-content: center; min-width: calc(var(--u) * 21); font-family: var(--font-display); font-size: max(20px, calc(var(--u) * 1.5)); }
+
+/* ---- お礼：勝利の画面 ---- */
+.rf-ending { position: relative; min-height: 100svh; display: grid; justify-items: center; align-content: end; gap: calc(var(--u) * 2); padding-bottom: calc(var(--u) * 3 + 78px); text-align: center; }
+.rf-ending .rf-ribbon { width: 100%; margin-bottom: 9svh; padding: calc(var(--u) * 1.6) 0; animation: none; }
+.rf-ending h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(29px, 5vw, var(--u) * 5.4); line-height: 1.25; color: transparent; background: linear-gradient(180deg, #ffffff 12%, #ffe9ac 46%, #d59f3f 60%, #fff0c4 92%); background-clip: text; filter: drop-shadow(0 4px 0 #3d2a0c) drop-shadow(0 8px 18px rgb(0 8 20 / 0.95)); }
+.rf-ending h2 span { display: inline-block; }
+.rf-ending .world-actions { justify-content: center; align-items: center; }
+
+@media (max-width: 1023px) {
+  .rf-section { width: calc(100% - 32px); }
+  .rf-cover-mark { top: 44%; }
+  /* 縦に長い画面では、高さに合わせた文字が、横に入りきらない。幅に合わせて小さくする */
+  .rf-title { font-size: min(max(34px, calc(var(--u) * 3.7)), 12vw); }
+  .rf-analysis .rf-title { font-size: min(max(32px, calc(var(--u) * 3.2)), 10.4vw); }
+  .rf-cover .rf-ribbon { bottom: 100px; padding: 12px 44px; font-size: min(max(20px, calc(var(--u) * 2.1)), 6.4vw); }
+  .rf-about { grid-template-columns: minmax(0, 1fr); padding: 64px 0 50px; gap: 30px; }
+  /* 題名と紹介を先に読ませてから、垂れ幕を下ろす */
+  .rf-about { padding-top: 92px; }
+  .rf-who { display: contents; }
+  .rf-who > .rf-lead { margin-top: -16px; }
+  .rf-banner { order: 1; width: min(100%, 380px); margin: 0 auto; }
+  .rf-tooltip, .rf-skills { order: 2; }
+  .rf-tooltip { min-height: 0; padding: 22px 20px; }
+  .rf-skills { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .rf-skills button { font-size: 13px; }
+  .rf-works { grid-template: 'head' auto 'team' auto 'stage' auto 'brief' auto / minmax(0, 1fr); padding: 88px 0 40px; gap: 20px; }
+  .rf-team { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .rf-team button { grid-template-columns: minmax(0, 1fr); }
+  .rf-team button[aria-current] { translate: 0 0; }
+  .rf-team button::before, .rf-team span { display: none; }
+  .rf-works > article { padding: 0; border: 0; }
+  .rf-analysis { padding: 88px 0 50px; gap: 20px; }
+  .rf-analysis > header { display: grid; justify-items: start; gap: 10px; }
+  .rf-loading { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rf-dial { --d: 86vw; margin-top: 40px; }
+  .rf-dial::before { width: 158%; translate: -50% -53.8%; }
+  /* 盤の内側の円に、題名の角まで収める */
+  .rf-dial > div { width: 72%; padding-top: 20px; }
+  .rf-dial .rf-title { font-size: 25px; }
+  .rf-dial p { margin-top: 6px; padding-inline: 5%; font-size: 13px; line-height: 1.6; }
+  .rf-dial a:not(.btn-3d-primary) { margin: 4px 0 8px; font-size: 16px; }
+  .rf-dial .world-actions { gap: 8px; }
+  .rf-dial .btn-3d-primary { --tall: 48px; min-width: 200px; font-size: 16px; }
+  .rf-dial .btn-3d-secondary { min-height: 44px; }
+  .rf-ending { padding-bottom: 74px; gap: 24px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rf-loading { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rf-dial { --d: min(70vw, 560px); }
+  .rf-dial > div { width: 66%; padding-top: 0; }
+  .rf-dial .rf-title { font-size: 42px; }
+  .rf-dial p { margin-top: 12px; padding: 0; font-size: 17px; }
+  .rf-dial a:not(.btn-3d-primary) { margin: 12px 0 18px; font-size: 24px; }
+  .rf-dial .btn-3d-primary { --tall: 60px; font-size: 19px; }
+  .rf-dial .world-actions { gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-ribbon, .rf-banner, .rf-tooltip, .rf-dial > i, .rf-works > article, .rf-stage .rf-frame, .rf-stage .rf-frame::after { animation: none; }
+}

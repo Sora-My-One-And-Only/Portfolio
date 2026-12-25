@@ -18,6 +18,7 @@ export const ZELDA_OPENWORLD: GameAnalysis = {
     en: 'Open World & Emergence',
   },
   cover: 'analysis/hero-zelda.webp',
+  focus: '31%',
   credit: '© Nintendo',
   summary: {
     zh: '站在坡脚，后面的风景只露出一半，于是就想爬上去。火在哪里都能点着干草，金属在哪里都会导电。常被抱怨的下雨和武器耐久，其实也各有用处。',

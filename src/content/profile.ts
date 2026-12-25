@@ -8,7 +8,6 @@ export const PROFILE_COPY: Record<
     cards: Record<ProfileTopic, { code: string; title: string; lead: string }>;
     openCard: string;
     detailHeading: string;
-    back: string;
     totalHours: string;
     playedGames: string;
     completed: string;
@@ -36,7 +35,6 @@ export const PROFILE_COPY: Record<
     },
     openCard: '詳しく見る',
     detailHeading: 'プロフィール',
-    back: 'トップへ戻る',
     totalHours: '合計プレイ時間',
     playedGames: '遊んだ作品',
     completed: 'コンプリート',
@@ -63,7 +61,6 @@ export const PROFILE_COPY: Record<
     },
     openCard: '查看详情',
     detailHeading: '个人档案',
-    back: '返回首页',
     totalHours: '总游玩时间',
     playedGames: '玩过的作品',
     completed: '全成就',
@@ -90,7 +87,6 @@ export const PROFILE_COPY: Record<
     },
     openCard: 'View details',
     detailHeading: 'Profile',
-    back: 'Back to portfolio',
     totalHours: 'Total play time',
     playedGames: 'Games played',
     completed: 'Completed',

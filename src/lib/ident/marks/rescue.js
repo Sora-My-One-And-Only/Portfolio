@@ -1,7 +1,7 @@
 // One line, two readings. The upward stroke starts in R and breaks out
 // in the torn ear. The thin extremities are negatives cut in the ink.
 export const notes={
- idea:'从走线开裂到纽扣特写，硬切回整枚兔子。红色 R 先落印，两旁的字晚一步咬合。负形里的黑枝倒长，退场时红墨和白墨分离。',
+ idea:'从走线开裂到纽扣特写，镜头后退，占满画面的红叉缩成兔子的右眼。红色 R 先落印，两旁的字晚一步咬合。负形里的黑枝倒长，退场时红墨和白墨分离。',
  research:'取重制版主视觉的枯林剪影、标题的窄长字面和局部红色。按 SORA 四个字的重心重新切字，画面只保留兔子、领结和字标。',
  sources:['https://www.capcom.co.jp/ir/english/news/pdf/e220603.pdf#page=2','https://www.playstation.com/en-us/games/resident-evil-4-remake/','https://blog.playstation.com/2023/03/22/ps5-creators-how-resident-evil-4-harnesses-ps5s-power/','https://store.steampowered.com/app/2050650/']
 }
@@ -14,8 +14,9 @@ const letters=[
  'M480 601H600L623 628V707L603 730L637 819H578L551 737H533V819H480ZM533 635V701H561L571 692V643L562 635Z',
  'M649 819L697 600H779L820 819H758L752 777H715L707 819ZM720 743H748L735 637Z'
 ]
-// A branching fracture separates the two printed halves. There is then
-// a dedicated close shot of the stitch before a hard cut back to the head.
+// A branching fracture separates the two printed halves. There is then a
+// dedicated close shot of the stitch. The camera pulls back from it, and the
+// red cross that filled the frame turns out to be the right eye.
 export const overlap=.163
 export const legibleAt=.578
 export function enter2d(c,prior,next,k){
@@ -41,18 +42,21 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
  const scale=c.canvas.width/960
  c.setTransform(scale,0,0,scale,0,0)
  c.lineJoin='miter';c.miterLimit=3
- const {sin,cos}=Math
- const hit=s(t,.212,.257),cutBack=1-hit
+ const {sin,cos}=Math,mix=(x,y,k)=>x+(y-x)*k
+ const hit=s(t,.158,.272),cutBack=1-hit
  const second=s(t,.766,.797)-s(t,.802,.858)
  const splitOpen=s(t,.34,.48)-.47*s(t,.51,.8)
  const recoil=s(t,.239,.271)-s(t,.271,.346)
  const tilt=-.145-.054*splitOpen+.21*recoil+.064*second
  const release=s(t,.862,.991)
- if(cutBack>0){
+ // The close shot shares its centre, turn and scale with the right eye.
+ const close=1-s(t,.108,.236),settle=s(hit,.6,1)
+ const eye=[487+72*cos(tilt)-3*sin(tilt),309+72*sin(tilt)+3*cos(tilt)]
+ const zoom=1+cutBack*(2.5+.93*close)
+ const stitch=()=>at(eye[0]-75*close,eye[1]+145*close,mix(-.16-.13*(1-close),tilt-.17,settle),()=>{
    // Ragged emulsion fills only the broken outer ring, preserving a
    // transparent negative between it and the red cross.
-   const close=1-s(t,.136,.227)
-   at(561-78*close,296+150*close,-.29+.13*close,()=>{
+   fade(1-settle,()=>{
      fill('M-64-32Q-37-84 25-71L39-67L54-74L49-63Q86-44 84 1L81 18L98 3Q94 23 59 43L51 58L61 54Q32 80-17 70L-21 64L-35 76L-32 68Q-86 45-80-14L-69-33ZM-49-9C-53 25-19 59 15 48C62 33 58-23 30-41Q-22-69-49-9Z',chalk)
      cut(()=>fill('M-84 40L-66 29L-62-7L-76-24L-63-15L-59-26L-60 0L-50-2L-55-10L-42-16L-59 15L-60 39ZM40-86L35-57L13-41L14-50L-17-58L4-58L-4-67L21-56L29-65L19-77L31-72Z'))
      for(let n=0;n<12;n++){
@@ -64,16 +68,18 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
        const x=cos(a)*r,y=sin(a)*r
        seg(x,y,x*1.31+y*.24,y*1.3-x*.21,chalk,.78)
      }
-     at(0,0,.09,()=>fill(buttonX,red),1.34)
+   })
+   at(0,0,.09,()=>fill(buttonX,red),1.34-.34*settle)
+   fade(1-settle,()=>{
      fade(.71,()=>stroke('M-41-31Q-55-2 -12 16Q11 24 43 77L77 84M-47-26Q-61-3-16 18M34-36Q55-73 82-72L101-91',red,1.22))
      stroke('M-38 38Q-11 31-4 46T38 42M-39-26Q-50-37-56-29',chalk,.89)
      at(.5,-.3,.008,()=>stroke('M-38-33L32 31M38-35L-31 37M-26-38L33 21',umber,1.3))
-   },1+cutBack*(2.5+.93*close))
- }
- if(t<.215)return
+   })
+ },zoom)
+ if(t<.158){stitch();return}
  const snap=1-s(t,.217,.314)
  c.translate(484+6*second,372+7*second)
- c.scale(1+.22*snap-.042*recoil,1+.12*snap)
+ c.scale(1-.042*recoil,1)
  c.translate(-484,-372)
  const thorn=s(t,.392,.704),whip=s(t,.302,.417)-s(t,.417,.57)
  // The broken perimeter has the weight of two scratches, never scenery.
@@ -91,8 +97,27 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
    const x=700+z*181*cos(a)*f,y=137+z*202*sin(a)*f+52*z*z
    fade((1-z)*.89,()=>at(x,y,a+z*4,()=>fill('M-17-1L-6-4L13 1L8 4Z',i%7?red:chalk),.22+.95*f))
  }
+ // The paper around the eye is printed outwards from the ring while the camera backs off.
+ const spread=s(t,.158,.262)
+ const bare=()=>at(eye[0],eye[1],0,()=>{
+   c.translate(-eye[0],-eye[1])
+   head()
+ },zoom)
+ if(spread<1){
+   const torn=new Path2D()
+   for(let j=0;j<64;j++){
+     const a=j*.0981748,r=(66*zoom+760*spread*spread)*(1+.13*sin(j*2.4)*sin(j*.71+3)-(j%7===3?.09:0))
+     torn[j?'lineTo':'moveTo'](eye[0]-75*close+r*cos(a),eye[1]+145*close+r*sin(a)*.9)
+   }
+   torn.closePath()
+   clip(torn,bare)
+   stitch()
+ }else{
+   bare()
+   if(cutBack>0)stitch()
+ }
  // Left descender. Its lower edge is torn into a handful of fibres.
- at(487,309,tilt,()=>{
+ function head(){at(487,309,tilt,()=>{
    at(-96,-65,-.057*splitOpen+.51*snap-.177*whip-.12*second,()=>{
      const drop='M11-34C-21-142-105-170-161-103L-171-84L-169-99C-224-31-183 109-237 206L-215 187L-218 213L-175 170L-188 198L-150 163L-152 183Q-103 147-96 39C-95 14-83-28-40-1Z'
      fill(drop,chalk)
@@ -118,7 +143,8 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
    for(const j of [-1,1])at(j*72,3,-.08*j,()=>{
      cut(()=>{oval(0,0,48,48);oval(0,0,55,55,chalk,3.4)})
      const color=j===1?red:chalk
-     at(0,0,j>0?.43*second:0,()=>fill(buttonX,color),j===1?1+.41*second:hit)
+     // The close shot supplies the right cross until it has come to rest here.
+     at(0,0,j>0?.43*second:0,()=>fill(buttonX,color),j===1?(cutBack>0?0:1+.41*second):s(t,.225,.29))
    })
    // Bow turns into a ripped ribbon with two wisps coming unstuck.
    at(-25,188,.105-.4*whip,()=>{
@@ -126,7 +152,7 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
      fill('M-22-19L-1-23L17-14L17 14L-8 22L-22 9Z',red)
      fill('M-15 17L-69 78L-36 59L-39 72L-2 24Z',umber)
    })
- })
+ })}
  // Individually cut capitals leave three cold gaps in the word.
  letters.forEach((d,i)=>{
    const delay=[.311,.321,.217,.331][i]
@@ -134,7 +160,7 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
    const z=1-s(t,delay,delay+.093)
    const register=second*(i===2?-22:3)
    const rise=s(t,delay+.053,delay+.267)
-   at((i-1.73)*24*z+register,[-52,45,-68,54][i]*z,0,()=>{
+   fade(s(t,delay,delay+.032),()=>at((i-1.73)*24*z+register,[-52,45,-68,54][i]*z,0,()=>{
    if(z>0){
      fade(.42*z,()=>at(5*z,-30*z,0,()=>fill(d,umber)))
    }
@@ -146,7 +172,7 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
    clip(d,()=>cut(()=>crop(72,826-272*rise,794,317,()=>at([184,392,522,753][i],818,[-.06,.17,-.105,.1][i],()=>{
      fill('M-22 42L-17-37L-39-61L-54-62L-74-101L-52-68L-34-63L-17-48L-17-77L-3-100L-26-132L-27-171L-16-136L1-113L12-169L3-180L-5-218L14-180L19-203L62-256L26-191L24-162L44-181L68-186L35-166L15-139L12-106L0-78L-4-39L26-79L57-90L78-130L62-84L34-70L8-22L31-33L-1-2L1 49Z')
    },i===2?1.14:i===0?-.54:.63,[.39,.77,1.06,.46][i]))))
-   })
+   }))
  })
  crop(480-218*s(t,.442,.595),842,436*s(t,.442,.595),77,()=>type('S T U D I O',480,898,'bold 44px Arial',chalk,416,15.7))
  // These hairline forks start from the counters of O and R, then sink

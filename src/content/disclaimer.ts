@@ -14,7 +14,15 @@ const WORLD_OWNERS: Record<WorldId, string> = {
   cyber: 'CD PROJEKT RED',
   portal: 'Valve',
   outer: 'Mobius Digital / Annapurna Interactive',
+  well: 'Shared Memory / Bigmode',
+  ring: 'FromSoftware / Bandai Namco Entertainment',
+  sky: 'Cygames',
+  kratos: 'Sony Interactive Entertainment',
   pair: 'Hazelight / Electronic Arts',
+  rift: 'Riot Games',
+  rebirth: 'SQUARE ENIX',
+  rescue: 'CAPCOM',
+  last: 'Sony Interactive Entertainment / Naughty Dog',
 };
 
 const UNOFFICIAL: Record<Locale, (owner: string) => string> = {
@@ -23,5 +31,8 @@ const UNOFFICIAL: Record<Locale, (owner: string) => string> = {
   en: owner => `This is an unofficial fan work and is not approved or endorsed by ${owner}.`,
 };
 
+/** Riot Games は、ファン作品に載せる文を英語で決めている（https://www.riotgames.com/en/legal）。訳さずに、そのまま添える */
+const RIOT_NOTICE = 'This page was created under Riot Games\' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.';
+
 export const worldNotice = (world: WorldId, locale: Locale) =>
-  UNOFFICIAL[locale](WORLD_OWNERS[world]);
+  UNOFFICIAL[locale](WORLD_OWNERS[world]) + (world === 'rift' ? ` ${RIOT_NOTICE}` : '');

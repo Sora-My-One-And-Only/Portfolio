@@ -5,6 +5,7 @@ export const GS_PARTICLE_STUDIO: ProjectSpec = {
   code: 'GS PARTICLE STUDIO',
   span: 'normal',
   image: new URL('../../assets/illustrations/boss-behavior.jpg', import.meta.url).href,
+  focus: '50% 50%',
   roleTag: {
     ja: 'エフェクト制作ツール',
     zh: '特效制作工具',

@@ -1,0 +1,98 @@
+/* ファイナルファンタジー VII の世界：リメイクとリバースの画面に合わせた、色・書体・面・マテリアのヘッダーと、専用ページの版面。トップページの章は world-rebirth-sections.css */
+
+html[data-world="rebirth"] {
+  --c-bg: #eef8f3;
+  --c-surface: #ffffff;
+  --c-inset: #dff0e8;
+  --c-ink: #14272c;
+  --c-ink-2: #30494e;
+  --c-ink-3: #4b6468;
+  --c-rule: #a9cbbf;
+  --c-accent: #0a6e4f;
+  --c-accent-2: #0d5a78;
+  /* 面：夜の海のような濃い青緑。枠で囲まず、上の端の光る線だけで区切る */
+  --rb-deep: linear-gradient(180deg, rgb(9 33 45 / 0.93), rgb(5 18 28 / 0.95));
+  --rb-line: linear-gradient(90deg, transparent, #7fe9dc 12%, #e9fffb 50%, #7fe9dc 88%, transparent);
+  /* 選んでいる行：左から光が差す帯 */
+  --rb-lit: linear-gradient(90deg, #0f6680, #0b7a72 45%, rgb(11 122 114 / 0));
+  --font-display: 'Encode Sans Semi Condensed', 'Noto Sans JP', sans-serif;
+  --font-sans: 'Encode Sans Semi Condensed', 'Noto Sans JP', sans-serif;
+  --font-mono: var(--font-sans);
+}
+html[data-world="rebirth"]:lang(zh) {
+  --font-display: 'Encode Sans Semi Condensed', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Encode Sans Semi Condensed', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+}
+
+.world-rebirth { background: var(--c-bg); }
+.world-rebirth ::selection { background: #16a273; color: #fff; }
+
+/* 面の中だけは、暗い地の色に替える。共通の部品の文字も、ここで明るくなる */
+.rb-window, .world-rebirth .sub-page-head {
+  --c-bg: #0a2733;
+  --c-ink: #ffffff;
+  --c-ink-2: #d6e8ea;
+  --c-ink-3: #a9c6ca;
+  --c-rule: #2f6470;
+  --c-accent: #7cecd9;
+  --c-accent-2: #f3d58c;
+  position: relative;
+  background: var(--rb-line) no-repeat 0 0 / 100% 1px, var(--rb-deep);
+  box-shadow: 0 20px 50px rgb(4 26 34 / 0.34);
+  color: var(--c-ink);
+}
+
+/* ---- ボタン：左に光る縦線を持つ、薄い板。指すと、左から光が満ちる ---- */
+.world-rebirth :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, #12808f, #17a68f) no-repeat 0 0 / 0 100%, linear-gradient(90deg, #0d4456, #0b2f3d);
+  box-shadow: inset 3px 0 0 #7fe9dc, inset 0 0 0 1px rgb(127 233 220 / 0.35);
+  color: #fff;
+  font-weight: 600;
+  transition: background-size 420ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms;
+}
+.world-rebirth .btn-3d-primary { background-image: linear-gradient(90deg, #0f7480, #118672), linear-gradient(90deg, #0d707a, #0d5668); }
+.world-rebirth :is(.btn-3d-primary, .btn-3d-secondary):hover { background-size: 100% 100%, auto; color: #fff; transform: none; box-shadow: inset 3px 0 0 #fff, inset 0 0 0 1px #aef7ec, 0 0 22px rgb(60 222 200 / 0.5); }
+.world-rebirth .btn-3d-secondary:hover svg { color: inherit; }
+.world-rebirth .card-3d-console { --mat: 20px; border: 0; border-radius: 0; background: linear-gradient(90deg, #14936c, #9fdccb 60%, transparent) no-repeat 0 0 / 100% 2px, rgb(255 255 255 / 0.92); box-shadow: 0 10px 24px rgb(12 60 48 / 0.1); }
+.world-rebirth .card-3d-console:hover { transform: none; box-shadow: inset 4px 0 0 #14936c, 0 12px 30px rgb(12 110 80 / 0.24); }
+
+/* ---- マテリア：ガラスの玉。上に光の映りこみ、下に、底から返る明かり ---- */
+.rb-orb { --orb: #1fbf77; --deep: #04402a; display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(ellipse 42% 26% at 38% 24%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 60%, transparent), radial-gradient(circle at 58% 82%, color-mix(in srgb, var(--orb) 45%, #fff), transparent 44%), radial-gradient(circle at 42% 38%, var(--orb), var(--deep) 86%); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), 0 2px 5px rgb(4 14 30 / 0.45); transition: box-shadow 300ms, filter 300ms; }
+.rb-orb[data-kind='1'] { --orb: #f2b81c; --deep: #6b3b02; }
+.rb-orb[data-kind='2'] { --orb: #e2433b; --deep: #57070c; }
+.rb-orb[data-kind='3'] { --orb: #a65be0; --deep: #33105f; }
+.rb-orb[data-kind='4'] { --orb: #3d8df0; --deep: #0a2465; }
+
+/* ---- ヘッダー：武器の穴にはめたマテリア。細い線でつながる ---- */
+.rb-header { --c-bg: #0a2733; --c-ink: #fff; --c-ink-2: #d6e8ea; --c-ink-3: #a9c6ca; --c-rule: #4d8490; --c-accent: #7cecd9; height: 66px; padding: 0 26px; background: linear-gradient(90deg, transparent, #7fe9dc 20% 80%, transparent) no-repeat 0 100% / 100% 1px, linear-gradient(180deg, rgb(5 20 30 / 0.96), rgb(7 30 41 / 0.88)); }
+.rb-header .wh-home { width: 44px; height: 44px; color: #fff; }
+.rb-header > nav { gap: 0; }
+.rb-header > nav button { position: relative; gap: 12px; height: 56px; padding: 0 clamp(16px, 2.4vw, 40px) 0 6px; font-size: 16px; font-weight: 400; letter-spacing: 0.04em; color: #c5dade; transition: color 200ms; }
+/* 穴と穴をつなぐ、細い 2 本線 */
+.rb-header > nav button:not(:last-child)::after { content: ''; position: absolute; right: -1px; top: 50%; width: clamp(10px, 1.5vw, 26px); height: 5px; translate: 0 -50%; border-block: 1px solid #7fb7bd; }
+.rb-header > nav i { width: 34px; height: 34px; padding: 4px; border-radius: 50%; background: #03090f; box-shadow: 0 0 0 1px #9fd3d6, 0 0 0 4px rgb(127 233 220 / 0.12); }
+.rb-header > nav .rb-orb { filter: grayscale(0.8) brightness(0.55); }
+.rb-header > nav button:is([data-state='passed'], :hover) .rb-orb { filter: none; }
+.rb-header > nav button[data-state='here'] .rb-orb { filter: none; box-shadow: 0 0 18px 3px var(--orb), 0 0 4px #fff; }
+.rb-header > nav button:is([data-state='here'], :hover) { color: #fff; }
+.rb-header > nav button[data-state='here']::before { content: ''; position: absolute; inset: auto 12% -5px 0; height: 3px; background: linear-gradient(90deg, #aef7ec, transparent); }
+.rb-header .world-tool, .rb-header .world-tools > :is(button, div) { border-color: #4d8490; background: #0a2733; color: #fff; }
+@media (max-width: 1023px) {
+  .rb-header { height: 60px; padding: 0 14px; }
+  .rb-header > nav { position: fixed; height: calc(58px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, #0a2733, #05141d); border-top: 1px solid #7fe9dc; }
+  /* 横に並べると「プロフィール」が入りきらないので、マテリアの下に名前を置く */
+  .rb-header > nav button { height: 58px; padding: 0; flex-direction: column; justify-content: center; gap: 4px; font-size: 12.5px; line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
+  .rb-header > nav button:not(:last-child)::after, .rb-header > nav button[data-state='here']::before { display: none; }
+  .rb-header > nav i { width: 24px; height: 24px; padding: 3px; }
+  .world-rebirth { padding-bottom: 58px; }
+}
+
+/* ---- 専用ページ ---- */
+.world-rebirth > .relative.z-10:not(main) { background: linear-gradient(180deg, rgb(238 248 243 / 0.72), rgb(238 248 243 / 0.95) 340px); padding-top: 42px; }
+.world-rebirth .sub-page-bar { border-bottom: 2px solid #9cc5b5; }
+.world-rebirth .sub-page-head { padding: 34px 40px; }
+.world-rebirth .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; color: var(--c-accent-2); }
+.world-rebirth .sub-page-head h1 { font-family: var(--font-display); font-size: clamp(30px, 4.4vw, 66px); font-weight: 300; line-height: 1.25; letter-spacing: 0; color: #fff; }
+.world-rebirth .relative.z-10:not(main) .max-w-6xl { max-width: 1220px; }

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FC } from 'react';
+import { useEffect, type FC } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Gamepad2 } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
@@ -21,12 +21,13 @@ import { InterestEntryGrid } from './InterestEntryGrid';
  */
 export const InterestDetailPage: FC<{
   locale: Locale;
-  initialId: InterestIconId;
+  id: InterestIconId;
+  onSelect: (id: InterestIconId) => void;
+  backLabel: string;
   onBack: () => void;
   onOpenPlaylog: () => void;
-}> = ({ locale, initialId, onBack, onOpenPlaylog }) => {
+}> = ({ locale, id, onSelect, backLabel, onBack, onOpenPlaylog }) => {
   const t = INTEREST_PAGE_COPY[locale];
-  const [id, setId] = useState<InterestIconId>(initialId);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -39,7 +40,7 @@ export const InterestDetailPage: FC<{
 
   return (
     <SubPageFrame
-      backLabel={t.back}
+      backLabel={backLabel}
       onBack={onBack}
       tag={`${t.tag} // ${t.count(entries.length)}`}
       title={interest.label[locale]}
@@ -59,7 +60,7 @@ export const InterestDetailPage: FC<{
                 onClick={() => {
                   if (active) return;
                   soundFX.playSelect();
-                  setId(it.id);
+                  onSelect(it.id);
                 }}
                 className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-mono tracking-wider cursor-pointer ${
                   active ? 'btn-3d-primary' : 'btn-3d-secondary'

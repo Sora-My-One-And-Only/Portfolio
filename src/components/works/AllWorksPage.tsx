@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { ArrowRight, ArrowUpRight, FileText, Play } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
+import { useStartAtTop } from '../../hooks/useStartAtTop';
 import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { soundFX } from '../../lib/sound';
 import { SubPageFrame } from '../common/SubPageFrame';
@@ -10,17 +11,20 @@ import { ALL_WORKS_COPY } from '../../content/works/copy';
 
 export const AllWorksPage: FC<{
   locale: Locale;
-  onBackToMain: () => void;
+  backLabel: string;
+  onBack: () => void;
   onOpenSpec: (proj: ProjectSpec, play?: boolean) => void;
   onOpenIdeaBook: () => void;
-}> = ({ locale, onBackToMain, onOpenSpec, onOpenIdeaBook }) => {
+}> = ({ locale, backLabel, onBack, onOpenSpec, onOpenIdeaBook }) => {
   const t = ALL_WORKS_COPY[locale];
+  // 前のページが消えきってから先頭へ戻す（先に戻すと、消えていく途中のページが、表紙まで飛んで見える）
+  useStartAtTop('works-list');
   const shelf = useShelf(locale, PROJECTS_DATA, p => `work:${p.id}`);
 
   return (
     <SubPageFrame
-      backLabel={t.back}
-      onBack={onBackToMain}
+      backLabel={backLabel}
+      onBack={onBack}
       tag={`${t.tag} // ${t.count(PROJECTS_DATA.length)}`}
       title={t.title}
       lead={t.lead}
@@ -44,6 +48,7 @@ export const AllWorksPage: FC<{
             >
               <img
                 src={project.image}
+                style={{ objectPosition: project.focus }}
                 alt={project.title[locale]}
                 loading="lazy"
                 className="w-full aspect-video object-cover group-hover:scale-[1.03] transition-transform duration-500"

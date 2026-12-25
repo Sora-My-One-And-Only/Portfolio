@@ -4,6 +4,7 @@ import { SCAN_SECONDS } from '../../../lib/scene/strand-scan';
 import { STRAND_TERRAIN } from '../../../lib/scene/strand-terrain';
 import type { Runner } from '../../../lib/scene/runner';
 import { soundFX } from '../../../lib/sound';
+import { chapterOf } from '../../../lib/navigation';
 import { PageStage, type StageViews } from '../../layout/PageStage';
 import { SceneBackdrop } from '../SceneBackdrop';
 import type { WorldSiteProps } from '../sites';
@@ -16,9 +17,10 @@ import { StrandCover } from './StrandCover';
 import { StrandEnding } from './StrandEnding';
 import { StrandRoute } from './StrandRoute';
 import { StrandWorkPage } from './StrandWorkPage';
+import { StrandProfilePage } from './profile/StrandProfilePage';
 import { StrandWorks } from './StrandWorks';
 
-const VIEWS: StageViews = { Work: StrandWorkPage, Article: StrandArticlePage };
+const VIEWS: StageViews = { Work: StrandWorkPage, Article: StrandArticlePage, Profile: StrandProfilePage };
 
 /**
  * DEATH STRANDING の世界。ページ全体が 1 本の配達の道のりで、スクロールすると、曇った谷を奥へ歩いていく。
@@ -42,7 +44,8 @@ const StrandSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
       <SceneBackdrop spec={STRAND_TERRAIN} still={page.kind === 'main' ? null : 1.6} runner={runner} onPulse={() => { noted(); setScans(count => count + 1); }} />
       <StrandRoute
         locale={locale}
-        current={page.kind === 'main' ? scroll.activeNavSection : ''}
+        current={page.kind === 'main' ? scroll.activeNavSection : chapterOf(page)}
+        away={page.kind !== 'main'}
         onTop={scroll.handleLogoClick}
         onNavigate={scroll.scrollToSection}
       />
@@ -54,7 +57,7 @@ const StrandSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
           locale={locale}
           onOpen={nav.openSpecPage}
           onOpenList={nav.openWorksListPage}
-          onOpenIdeas={() => nav.openIdeaBookPage('main')}
+          onOpenIdeas={nav.openIdeaBookPage}
         />
         <StrandAnalysis locale={locale} onOpen={nav.openAnalysisPage} />
         <StrandContact locale={locale} />

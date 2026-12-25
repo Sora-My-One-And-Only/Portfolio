@@ -37,6 +37,7 @@ export const WorkPlayStage: React.FC<{
           <>
             <img
               src={project.image}
+              style={{ objectPosition: project.focus }}
               alt={project.title[locale]}
               className="absolute inset-0 w-full h-full object-cover"
             />

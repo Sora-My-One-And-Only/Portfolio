@@ -51,7 +51,7 @@ export const SoundSettings: FC<{ locale: Locale }> = ({ locale }) => {
       <p className="mb-2.5 text-[10px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{t.sound}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <Switch on={bgmEnabled} label={t.bgm} note={world ? WORLD_TRACKS[world][locale] : repeatOne ? t.repeatOne : t.playlist} icon={<Music size={16} />} onToggle={toggleBgm} />
-        <Switch on={sfxEnabled} label={t.sfx} note={t.sfxNote} icon={<Volume2 size={16} />} onToggle={toggleSfx} />
+        <Switch on={sfxEnabled} label={t.sfx} note={world ? t.worldSfxNote : t.sfxNote} icon={<Volume2 size={16} />} onToggle={toggleSfx} />
       </div>
       <div className="mt-2 border border-[var(--c-rule)] px-2 py-1.5">
         {/* ゲームの世界の曲は、世界ごとに決まっているので、選ばせない */}

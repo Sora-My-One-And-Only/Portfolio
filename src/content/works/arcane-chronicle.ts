@@ -5,6 +5,7 @@ export const ARCANE_CHRONICLE: ProjectSpec = {
   code: 'ARCANE CHRONICLE',
   span: 'wide',
   image: new URL('../../assets/illustrations/arcane-chronicle.jpg', import.meta.url).href,
+  focus: '50% 30%',
   roleTag: {
     ja: 'ゲーム企画書・チーム制作',
     zh: '游戏企划书 · 团队制作',

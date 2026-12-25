@@ -181,7 +181,8 @@ class SoundEngine {
   /** アドレスを写せた */
   playDone() { if (!this.worlds.play('done')) this.effects.playSelect(); }
   /** その世界だけの音。いつものサイトでは鳴らない */
-  playWorld(cue: 'special' | 'chapter' | 'ending') { this.worlds.play(cue); }
+  playWorld(cue: 'special' | 'chapter') { this.worlds.play(cue); }
+  playString(hz: number, force: number, pan: number) { this.worlds.pluck(hz, force, pan); }
   setWorld(world: WorldId | null) {
     this.state.world = world;
     this.state.bgmPlaying = false;
@@ -204,6 +205,7 @@ class SoundEngine {
   playBreath(signal: AbortSignal) { this.effects.playBreath(signal); }
   playKey(erasing: boolean) { this.effects.playKey(erasing); }
   playLock(pan: number) { this.effects.playLock(pan); }
+  playSwitch() { this.effects.playSwitch(); }
   playCry(near: number, signal: AbortSignal) { this.effects.playCry(near, signal); }
   playDrip(pan: number, size: number) { this.effects.playDrip(pan, size); }
   playLaugh(sure = false) { return this.effects.playLaugh(sure); }

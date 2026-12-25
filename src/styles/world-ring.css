@@ -1,0 +1,119 @@
+/* ELDEN RING の世界：色・書体・部品の形・祝福を結ぶ線のような章の一覧と、専用ページの版面。トップページの章は world-ring-sections.css */
+
+html[data-world="ring"] {
+  --c-bg: #12130d;
+  --c-surface: #1b1a12;
+  --c-inset: #14130d;
+  --c-ink: #f3ead3;
+  --c-ink-2: #d9ceb2;
+  --c-ink-3: #b3a784;
+  --c-rule: #6a5a34;
+  --c-accent: #f0cf7e;
+  --c-accent-2: #e2b356;
+  --rg-red: #a3261d;
+  /* 地図の紙と、その上の墨 */
+  --rg-paper: #c9b07c;
+  --rg-sepia: #2b1c0d;
+  --rg-sepia-2: #4d3517;
+  /* 広い画面の大きさは、すべてこの 1 目もりの何倍かで書く。画面が大きいほど、文字も飾りも一緒に大きくなる */
+  --u: max(12.8px, min(1vw, 1.7778svh));
+  --rg-text: max(16px, calc(var(--u) * 1.12));
+  --rg-small: max(14px, calc(var(--u) * 0.94));
+  --font-display: 'Cormorant Garamond', 'Shippori Mincho', 'Noto Serif JP', serif;
+  --font-sans: 'Shippori Mincho', 'Noto Serif JP', serif;
+  --font-mono: 'Cormorant Garamond', 'Shippori Mincho', serif;
+}
+html[data-world="ring"]:lang(zh) {
+  --font-display: 'Cormorant Garamond', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Serif SC', 'Shippori Mincho', serif;
+  --font-mono: 'Cormorant Garamond', 'Noto Serif SC', serif;
+}
+html[data-world="ring"]:lang(en) { --font-sans: 'Cormorant Garamond', 'Shippori Mincho', serif; }
+
+.world-ring { background: var(--c-bg); }
+.world-ring ::selection { background: #7a5c1e; color: #fff6dc; }
+
+/* 絵の隅に留めてあるボタン（absolute）は、動かさない */
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary):not(.absolute) { position: relative; }
+/* ---- ボタン：箱を描かず、選ばれた行のように、金の光が横へ伸びる ---- */
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary) {
+  min-height: max(46px, calc(var(--u) * 2.9));
+  padding-inline: max(28px, calc(var(--u) * 2.2));
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, rgb(104 76 24 / 0.94) 22%, rgb(104 76 24 / 0.94) 78%, transparent);
+  color: #fff4d4;
+  font-size: var(--rg-text);
+  box-shadow: none;
+  transition: background 260ms, color 260ms, filter 260ms;
+}
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary)::before,
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary)::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--c-accent) 30%, var(--c-accent) 70%, transparent); transition: scale 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary)::before { top: 0; }
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary)::after { bottom: 0; }
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary):hover::before, .world-ring :is(.btn-3d-primary, .btn-3d-secondary):hover::after { scale: 1.12 1; }
+.world-ring .btn-3d-secondary { background: linear-gradient(90deg, transparent, rgb(20 19 13 / 0.80) 22%, rgb(20 19 13 / 0.80) 78%, transparent); color: var(--c-ink); }
+.world-ring .btn-3d-secondary::before, .world-ring .btn-3d-secondary::after { opacity: 0.45; }
+.world-ring :is(.btn-3d-primary, .btn-3d-secondary):hover { transform: none; box-shadow: none; color: #fff; background: linear-gradient(90deg, transparent, rgb(142 104 34 / 0.96) 22%, rgb(142 104 34 / 0.96) 78%, transparent); }
+.world-ring .btn-3d-secondary:hover svg { color: inherit; }
+.world-ring .card-3d-console { --mat: 20px; border-radius: 0; border: 1px solid rgb(178 142 70 / 0.42); background: linear-gradient(180deg, rgb(30 28 19 / 0.94), rgb(18 17 12 / 0.94)); box-shadow: inset 0 0 0 4px rgb(18 17 12 / 0.9), inset 0 0 0 5px rgb(178 142 70 / 0.22); }
+.world-ring .card-3d-console:hover { transform: none; border-color: var(--c-accent); box-shadow: inset 0 0 0 4px rgb(18 17 12 / 0.9), inset 0 0 0 5px rgb(240 207 126 / 0.5); }
+
+/* ---- 上端：1 本の金の線の上に、章が祝福のように並ぶ ---- */
+.rg-header { padding: calc(var(--u) * 1.1) calc(var(--u) * 2.5) calc(var(--u) * 1.9); background: linear-gradient(180deg, rgb(12 12 8 / 0.90), rgb(12 12 8 / 0.62) 55%, transparent); }
+.rg-header .wh-home { color: var(--c-accent); width: max(44px, calc(var(--u) * 2.9)); height: max(44px, calc(var(--u) * 2.9)); }
+.rg-header .wh-home svg { width: 76%; height: 76%; }
+.rg-header > nav { position: relative; display: flex; gap: 0; }
+.rg-header > nav::before { content: ''; position: absolute; left: -2vw; right: -2vw; bottom: 5px; height: 1px; background: linear-gradient(90deg, transparent, rgb(240 207 126 / 0.55) 12%, rgb(240 207 126 / 0.55) 88%, transparent); }
+.rg-header > nav button { position: relative; min-width: max(132px, calc(var(--u) * 9.4)); justify-content: center; padding: 6px 12px 18px; font-size: max(17px, calc(var(--u) * 1.16)); letter-spacing: 0.06em; color: var(--c-ink-2); text-shadow: 0 0 10px #0d0c08; transition: color 200ms; }
+.rg-header > nav i { position: absolute; left: 50%; bottom: 2px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #8d7540; transition: background 300ms, box-shadow 300ms; }
+.rg-header > nav button:hover { color: #fff; }
+.rg-header > nav button:hover i { box-shadow: 0 0 12px 4px rgb(240 190 90 / 0.6); }
+.rg-header > nav button[data-state='passed'] i { background: var(--c-accent); }
+.rg-header > nav button[data-state='here'] { color: var(--c-accent); }
+.rg-header > nav button[data-state='here'] i { background: #fff3cf; box-shadow: 0 0 0 3px rgb(240 207 126 / 0.25), 0 0 22px 7px rgb(240 190 90 / 0.75); }
+.rg-header .world-tool, .rg-header .world-tools > :is(button, div) { border-color: rgb(178 142 70 / 0.6); background: rgb(18 17 12 / 0.8); border-radius: 0; }
+
+/* ---- ページの入れ替わり：霧の壁をくぐる。明るさを抜かず、くすんだ金のまま覆う ---- */
+.rg-mist { position: fixed; inset: 0; z-index: 55; overflow: hidden; pointer-events: none; }
+.rg-mist::before { content: ''; position: absolute; inset: 0 0 auto; height: 280vh; background: linear-gradient(180deg, transparent, #33240d 27%, #4a3413 50%, #33240d 73%, transparent); animation: rg-pass 1150ms both; }
+.rg-mist i { position: absolute; left: -10vw; width: 220vw; height: 280vh; background: url('../assets/textures/ring/mist.webp') 0 0 / 90vw 100% repeat-x; animation: rg-pass 1150ms both; }
+.rg-mist i:first-child { top: -8vh; opacity: 0.85; }
+.rg-mist i:last-child { top: 14vh; left: -60vw; opacity: 0.7; animation-duration: 1050ms; }
+@keyframes rg-pass {
+  0% { translate: 0 100vh; animation-timing-function: cubic-bezier(0.3, 0.1, 0.5, 1); }
+  38% { translate: 0 -84vh; animation-timing-function: linear; }
+  50% { translate: 0 -98vh; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.9); }
+  100% { translate: 0 -285vh; }
+}
+
+@media (max-width: 1023px), (max-aspect-ratio: 11/10) {
+  html[data-world="ring"] { --u: 15px; }
+  .rg-header { padding: 12px 14px 20px; }
+}
+@media (max-width: 1023px) {
+  .rg-header > nav { position: fixed; background: linear-gradient(0deg, rgb(12 12 8 / 0.96) 65%, transparent); padding-top: 14px; }
+  .rg-header > nav::before { left: 0; right: 0; bottom: calc(13px + env(safe-area-inset-bottom)); }
+  .rg-header > nav button { min-width: 0; padding: 8px 2px 28px; font-size: 14px; letter-spacing: 0; }
+  .rg-header > nav i { bottom: 10px; }
+  .world-ring { padding-bottom: 56px; }
+}
+@media (min-width: 1024px) {
+  /* 章の並びを、いつも画面の真ん中に置く */
+  .rg-header { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .rg-header .wh-home { justify-self: start; }
+  .rg-header .world-tools { justify-self: end; }
+}
+/* 大きな画面では、右上の道具も、章の名前とつり合う大きさにする */
+@media (min-width: 2000px) { .rg-header .world-tools { zoom: 1.35; } }
+@media (prefers-reduced-motion: reduce) { .rg-mist { display: none; } }
+
+/* ---- 専用ページ ---- */
+.world-ring > .relative.z-10:not(main) { background: rgb(15 14 10 / 0.88); padding-top: 34px; }
+.world-ring .sub-page-bar { border-bottom: 1px solid rgb(178 142 70 / 0.5); }
+.world-ring .sub-page-head { position: relative; padding: 44px 0 34px; text-align: center; border: 0; }
+.world-ring .sub-page-head::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--c-accent) 30%, var(--c-accent) 70%, transparent); }
+.world-ring .sub-page-head > * { margin-inline: auto; }
+.world-ring .sub-page-head > :first-child { justify-content: center; font-size: 16px; letter-spacing: 0.1em; color: var(--c-accent-2); }
+.world-ring .sub-page-head h1 { font-size: clamp(38px, 6vw, 96px); font-weight: 400; line-height: 1.2; letter-spacing: 0.06em; color: #fbefcf; text-shadow: 0 0 40px rgb(240 190 90 / 0.5); }
+.world-ring .relative.z-10:not(main) .max-w-6xl { max-width: 1200px; }

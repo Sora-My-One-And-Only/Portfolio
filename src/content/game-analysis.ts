@@ -42,13 +42,11 @@ export const ANALYSIS_COPY: Record<
     pageTag: string;
     pageTitle: string;
     pageLead: string;
-    allPosts: string;
     prevPost: string;
     nextPost: string;
     closeZoom: string;
     /** 画像の出どころ。うしろに権利者の表示が続く */
     imageSource: (game: string) => string;
-    back: string;
   }
 > = {
   ja: {
@@ -60,12 +58,10 @@ export const ANALYSIS_COPY: Record<
     pageTag: 'ANALYSIS BLOG',
     pageTitle: 'ゲーム分析・研究',
     pageLead: '遊び込んだゲームを取り上げ、面白さの理由と惜しい点を設計の面から考えています。',
-    allPosts: '記事一覧',
     prevPost: '前の記事',
     nextPost: '次の記事',
     closeZoom: '閉じる',
     imageSource: (game) => `画像の出典：『${game}』`,
-    back: 'トップへ戻る',
   },
   zh: {
     chapter: 'CHAPTER 03 // ANALYSIS',
@@ -76,12 +72,10 @@ export const ANALYSIS_COPY: Record<
     pageTag: 'ANALYSIS BLOG',
     pageTitle: '游戏分析研究',
     pageLead: '挑一些玩得比较深入的游戏，从设计的角度分析它们为什么好玩，又有哪些遗憾。',
-    allPosts: '全部文章',
     prevPost: '上一篇',
     nextPost: '下一篇',
     closeZoom: '关闭',
     imageSource: (game) => `图片出处：《${game}》`,
-    back: '返回首页',
   },
   en: {
     chapter: 'CHAPTER 03 // ANALYSIS',
@@ -92,11 +86,9 @@ export const ANALYSIS_COPY: Record<
     pageTag: 'ANALYSIS BLOG',
     pageTitle: 'Game Analysis',
     pageLead: 'Games I’ve spent real time with: why they work, and where they fall short, from a design point of view.',
-    allPosts: 'All articles',
     prevPost: 'Previous',
     nextPost: 'Next',
     closeZoom: 'Close',
     imageSource: (game) => `Image: ${game}.`,
-    back: 'Back to portfolio',
   },
 };

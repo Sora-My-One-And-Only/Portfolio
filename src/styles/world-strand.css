@@ -31,9 +31,9 @@ html[data-world="strand"]:lang(zh) {
 }
 
 .world-strand { background: linear-gradient(#aebbc2, #d6dee1 46%, #87949a); }
-/* 景色が描けない端末でも、最後の海だけは黒くする */
-[data-scene="off"] .st-shore { background: linear-gradient(transparent 47%, var(--strand-tar) 47%); }
-[data-scene="off"] .st-ending { background: var(--strand-tar); }
+/* 景色がない間も、最後の海だけは黒くする（白い文字を読ませるため） */
+.st-shore { background: linear-gradient(transparent 47%, rgb(10 13 16 / var(--bare, 0)) 47%); }
+.st-ending { background: rgb(10 13 16 / var(--bare, 0)); }
 
 .world-strand :is(h1, h2) { font-weight: 300; }
 .world-strand > .world-tools { position: fixed; top: 22px; right: 26px; z-index: 60; }
@@ -67,7 +67,7 @@ html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--stra
 /* 日の暮れた海の上でも見えるように、右上のボタンと同じ明るい札に載せる */
 .st-route-home { cursor: pointer; }
 @media (min-width: 1024px) { .st-route-home { padding: 4px; border-radius: 3px; background: rgb(234 238 240 / 0.9); } }
-.st-route ol {
+:is(.st-stations, .st-way) {
   position: relative;
   flex: 1;
   margin: 20px 0;
@@ -75,7 +75,7 @@ html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--stra
   flex-direction: column;
   justify-content: space-between;
 }
-.st-route ol::before, .st-route ol::after {
+:is(.st-stations, .st-way)::before, :is(.st-stations, .st-way)::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -85,13 +85,24 @@ html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--stra
   background: var(--c-ink);
   box-shadow: 0 0 0 1px rgb(234 238 240 / 0.4);
 }
-.st-route ol::after {
+:is(.st-stations, .st-way)::after {
   width: 3px;
   margin-left: -1px;
   background: var(--strand-cargo);
   transform-origin: top;
   transform: scaleY(var(--walked));
   transition: transform 900ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+/* 線は、いつも 1 本だけにする：専用ページでは、章の印を引っこめて、そのページの道にする */
+.st-way { display: none; }
+@media (min-width: 1024px) {
+  .st-route[data-away] { pointer-events: none; }
+  .st-route[data-away] > button, .st-stops button { pointer-events: auto; }
+  .st-route[data-away] .st-stations { display: none; }
+  .st-route[data-away] .st-way { display: flex; width: 28px; }
+  .st-way::after { transform: scaleY(var(--gone)); transition: none; }
+  /* 記事では、見出しの区切りごとに、読んだ割合で伸ばす */
+  .st-way:has(.st-stops)::after { top: 14px; transform: scaleY(calc(var(--at, 0) / var(--count, 1))); }
 }
 /* 出発点も 1 区間に数えるので、章の印は、区間の終わりに置く */
 .st-route li { flex: 1; display: flex; align-items: flex-end; justify-content: center; }
@@ -121,6 +132,13 @@ html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--stra
 }
 .st-route li b { margin-right: 8px; font-weight: 400; color: #ffb26b; }
 .st-route li button:is(:hover, :focus-visible) span { opacity: 1; transform: none; }
+/* 記事の見出し：印は区間の頭に置く。読んでいる間は、言葉を札に載せず、霧の上に直に出しておく */
+.st-stops { flex: 1; display: grid; grid-auto-rows: 1fr; }
+.st-stops li { align-items: flex-start; }
+.st-stops li span { top: 0; width: max-content; max-width: 22em; white-space: normal; text-align: left; }
+.st-stops[data-reading] li span { width: clamp(212px, 19vw, 360px); max-width: none; padding: 3px 0; background: none; color: var(--c-ink-2); font-size: clamp(14px, 0.9vw, 18px); line-height: 1.5; opacity: 1; transform: none; pointer-events: auto; }
+.st-stops[data-reading] li :is([aria-current], :hover) span { color: var(--c-ink); }
+.st-stops[data-reading] li [aria-current] span { font-weight: 500; }
 /* 明るい霧にも、暗い山や黒い海にも重なるので、札に載せる */
 .st-route-left { min-width: 76px; padding: 5px 8px 7px; border-radius: 3px; background: rgb(234 238 240 / 0.9); font-family: var(--font-mono); font-size: 19px; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: center; }
 .st-route-left small { display: block; font-size: 12px; }
@@ -141,9 +159,9 @@ html[data-world="strand"] .world-dialog-panel { border-top: 5px solid var(--stra
     background: rgb(226 232 235 / 0.95);
     border-top: 1px solid var(--c-rule);
   }
-  .st-route ol { flex-direction: row; margin: 0; }
-  .st-route ol::before, .st-route ol::after { left: 0; right: 14px; top: 14px; bottom: auto; width: auto; height: 1px; margin: 0; }
-  .st-route ol::after { height: 3px; top: 13px; transform-origin: left; transform: scaleX(var(--walked)); }
+  .st-stations { flex-direction: row; margin: 0; }
+  .st-stations::before, .st-stations::after { left: 0; right: 14px; top: 14px; bottom: auto; width: auto; height: 1px; margin: 0; }
+  .st-stations::after { height: 3px; top: 13px; transform-origin: left; transform: scaleX(var(--walked)); }
   .st-route li { justify-content: flex-end; }
   .st-route li button { width: 74px; height: auto; margin-right: -23px; padding-top: 0; }
   .st-route li i { margin: 7px 0; }

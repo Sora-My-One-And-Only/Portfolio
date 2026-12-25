@@ -25,7 +25,7 @@ export const WorkSheet: FC<{ work: ProjectSpec; locale: Locale; backLabel: strin
     <TwoSides words={workOtherWords(work.id, locale)} page={work.id}>
       <SubPageFrame backLabel={backLabel} onBack={onBack} tag={[work.code, work.roleTag[locale], work.engineTag].join(' · ')}
         title={title} lead={work.summary[locale]}>
-        <img src={work.image} alt={title} className="omote-fades w-full aspect-[16/8] object-cover border border-[var(--c-rule)]" />
+        <img src={work.image} alt={title} style={{ objectPosition: work.focus }} className="omote-fades w-full aspect-[16/9] object-cover border border-[var(--c-rule)]" />
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
           <div className="lg:col-span-7 p-4 h-fit bg-[var(--c-inset)] border-l-2 border-l-[var(--c-accent)]">

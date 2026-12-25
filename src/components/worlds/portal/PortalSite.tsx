@@ -3,6 +3,7 @@ import { PORTAL_CHAMBERS } from '../../../lib/stage/portal/world';
 import '../../../styles/world-portal.css';
 import '../../../styles/world-portal-sections.css';
 import type { WorldSiteProps } from '../sites';
+import { useFocusedChapter } from '../useFocusedChapter';
 import { WorldShell } from '../WorldShell';
 import { PortalAbout } from './PortalAbout';
 import { PortalAnalysis } from './PortalAnalysis';
@@ -19,11 +20,12 @@ import { PortalWorks } from './PortalWorks';
 const PortalSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
+  useFocusedChapter();
   return (
     <WorldShell {...props} id="portal" spec={PORTAL_CHAMBERS} still={2} header={<PortalNav {...props} />}>
       <PortalCover locale={locale} />
       <PortalAbout locale={locale} onOpenProfile={nav.openProfilePage} />
-      <PortalWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={() => nav.openIdeaBookPage('main')} />
+      <PortalWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />
       <PortalAnalysis locale={locale} onOpen={nav.openAnalysisPage} />
       <PortalContact locale={locale} />
       <PortalEnding locale={locale} onTop={scroll.returnToTop} onLeave={onLeave} />

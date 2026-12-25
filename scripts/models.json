@@ -1,4 +1,21 @@
 {
+  "last": {
+    "west": {"from": "own/last-west.glb"},
+    "east": {"from": "own/last-east.glb"},
+    "ruin": {"from": "own/last-ruin.glb"},
+    "far": {"from": "own/last-far.glb"},
+    "cinema": {"from": "own/last-cinema.glb"},
+    "ground": {"from": "own/last-ground.glb"},
+    "gear": {"from": "own/last-gear.glb"},
+    "kerb": {"from": "own/last-kerb.glb"},
+    "ivy": {"from": "own/last-ivy.glb"},
+    "wagon": {"from": "own/last-wagon.glb", "size": 2048},
+    "bus": {"from": "own/last-bus.glb", "size": 2048},
+    "song": {"from": "own/last-song.glb", "size": 2048},
+    "radio": {"from": "own/last-radio.glb", "size": 1024},
+    "reed": {"from": "own/last-reed.glb", "merge": false, "quality": 95},
+    "bloom": {"from": "own/last-bloom.glb", "merge": false, "quality": 95}
+  },
   "plants": {
     "meadow": {"from": "own/meadow.glb", "merge": false, "quality": 95},
     "frond": {"from": "own/frond.glb", "merge": false, "quality": 95},
@@ -7,6 +24,38 @@
     "rosette": {"from": "own/rosette.glb", "merge": false, "quality": 95},
     "wheat": {"from": "own/wheat.glb", "merge": false, "quality": 95},
     "wheat_far": {"from": "own/wheat_far.glb", "merge": false, "quality": 95}
+  },
+  "trees": {
+    "bare": {"from": "own/bare.glb"},
+    "twisted": {"from": "own/twisted.glb"},
+    "street": {"from": "own/street.glb"},
+    "young": {"from": "own/young.glb"},
+    "vines": {"from": "own/vines.glb"},
+    "trail": {"from": "own/trail.glb"},
+    "litter": {"from": "own/litter.glb", "merge": false, "quality": 95}
+  },
+  "rescue": {
+    "farmhouse": {"from": "own/farmhouse.glb"},
+    "yard": {"from": "own/yard.glb"},
+    "firepit": {"from": "own/firepit.glb"},
+    "stall": {"from": "own/stall.glb"},
+    "church": {"from": "own/re-church.glb"},
+    "pier": {"from": "own/re-pier.glb"},
+    "crag": {"from": "own/re-crag.glb"},
+    "shoal": {"from": "own/re-shoal.glb"},
+    "pistol": {"from": "own/re-pistol.glb", "size": 1024},
+    "rifle": {"from": "own/re-rifle.glb", "size": 1024},
+    "knife": {"from": "own/re-knife.glb", "size": 512},
+    "flash": {"from": "own/re-flash.glb", "size": 512},
+    "shells": {"from": "own/re-shells.glb", "size": 512},
+    "medkit": {"from": "own/re-medkit.glb", "size": 512},
+    "tray": {"from": "own/re-tray.glb", "size": 1024},
+    "lid": {"from": "own/re-lid.glb", "size": 1024},
+    "typewriter": {"from": "own/re-typewriter.glb", "size": 2048},
+    "candle": {"from": "own/re-candle.glb", "size": 512},
+    "lamp": {"from": "own/re-lamp.glb", "size": 512, "merge": true},
+    "bottles": {"from": "own/re-bottles.glb", "size": 1024},
+    "strongbox": {"from": "own/re-strongbox.glb", "size": 1024}
   },
   "portal": {
     "crate": {"from": "own/crate.glb"},

@@ -7,7 +7,7 @@ import { speakLine, type Line } from './girl-voice';
 import { strikeKey } from './key-sounds';
 import { OMOTE_VOLUME } from './levels';
 import { outlet } from './master';
-import { rattleLock } from './lock-sounds';
+import { flipSwitch, rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
 import { crackle, flip, scratchPaper } from './pencil-sounds';
 import { playSample } from './samples';
@@ -15,8 +15,8 @@ import { createFinaleSounds, type FinaleSounds } from './finale-sounds';
 import { welcome } from './welcome';
 import { angleOf, placeAround, somewhere } from './space';
 
-type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body' | 'pencil' | 'crackle';
-const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000, pencil: 120, crackle: 160 };
+type Cue = 'hover' | 'select' | 'page' | 'theme' | 'door' | 'knock' | 'thump' | 'pound' | 'step' | 'key' | 'lock' | 'switch' | 'laugh' | 'snicker' | 'voice' | 'cry' | 'drip' | 'lamp' | 'body' | 'pencil' | 'crackle';
+const COOLDOWN_MS: Record<Cue, number> = { hover: 165, select: 90, page: 230, theme: 280, door: 350, knock: 60, thump: 60, pound: 500, step: 120, key: 30, lock: 320, switch: 60, laugh: 45_000, snicker: 3000, voice: 5000, cry: 1000, drip: 650, lamp: 300, body: 2000, pencil: 120, crackle: 160 };
 /** 押さなくても鳴る音。操作する前の分を溜めて、最初のクリックでまとめて鳴らさない */
 const UNPROMPTED: readonly Cue[] = ['hover', 'thump', 'pound', 'step', 'key', 'snicker', 'voice', 'cry', 'drip', 'lamp', 'body', 'pencil', 'crackle'];
 
@@ -226,6 +226,11 @@ export class PaperSounds {
   /** 表版で、鍵のかかった項目を押したとき。pan は押した所（-1〜1） */
   playLock(pan: number) {
     this.play('lock', ({ ctx, noise, bare }) => rattleLock(ctx, noise, placeAround(ctx, bare, angleOf(pan)).input));
+  }
+
+  /** 表版のフッターに隠したスイッチを、1 つ切ったとき */
+  playSwitch() {
+    this.play('switch', ({ ctx, noise, bare }) => flipSwitch(ctx, noise, bare));
   }
 
   /** 鍵のかかった項目に、だれかが鉛筆で描く。長さは、線を引く動きに合わせる */

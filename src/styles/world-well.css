@@ -1,0 +1,83 @@
+/* ANIMAL WELL の世界：色・書体・部品の形・地図の形の章の一覧と、専用ページの版面。トップページの章は world-well-sections.css */
+
+html[data-world="well"] {
+  --c-bg: #0b0718;
+  --c-surface: #171029;
+  --c-inset: #0e091d;
+  --c-ink: #f4ecff;
+  --c-ink-2: #d2c6e8;
+  --c-ink-3: #a99bc8;
+  --c-rule: #4a3a78;
+  --c-accent: #ffe27a;
+  --c-accent-2: #6fe3c4;
+  --wl-pink: #ff7fc4;
+  /* 1 ドットの大きさ */
+  --dot: 4px;
+  /* ドットの階段で落とした角 */
+  --wl-notch: polygon(0 calc(var(--dot) * 2), var(--dot) calc(var(--dot) * 2), var(--dot) var(--dot), calc(var(--dot) * 2) var(--dot), calc(var(--dot) * 2) 0, calc(100% - var(--dot) * 2) 0, calc(100% - var(--dot) * 2) var(--dot), calc(100% - var(--dot)) var(--dot), calc(100% - var(--dot)) calc(var(--dot) * 2), 100% calc(var(--dot) * 2), 100% calc(100% - var(--dot) * 2), calc(100% - var(--dot)) calc(100% - var(--dot) * 2), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot) * 2) calc(100% - var(--dot)), calc(100% - var(--dot) * 2) 100%, calc(var(--dot) * 2) 100%, calc(var(--dot) * 2) calc(100% - var(--dot)), var(--dot) calc(100% - var(--dot)), var(--dot) calc(100% - var(--dot) * 2), 0 calc(100% - var(--dot) * 2));
+  --font-display: 'Jersey 10', 'DotGothic16', 'Noto Sans JP', sans-serif;
+  --font-sans: 'DotGothic16', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+  --font-mono: 'DotGothic16', 'Noto Sans JP', 'Noto Sans SC', sans-serif;
+}
+html[data-world="well"]:lang(zh) {
+  --font-display: 'Jersey 10', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --font-mono: 'DotGothic16', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+}
+
+.world-well { background: var(--c-bg); }
+.world-well ::selection { background: var(--wl-pink); color: #1a0f2c; }
+.wl-art, .wl-text, .wl-image { image-rendering: pixelated; display: block; }
+
+/* ---- ボタン：ドットの角を落とした板。押すと 1 ドット沈む ---- */
+.world-well :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  clip-path: var(--wl-notch);
+  background: var(--c-accent);
+  color: #1b1030;
+  font-weight: 700;
+  box-shadow: inset 0 calc(var(--dot) * -1) 0 #d08a3a;
+  transition: none;
+}
+.world-well .btn-3d-secondary { background: #3a2a66; color: var(--c-ink); box-shadow: inset 0 calc(var(--dot) * -1) 0 #251a47; }
+.world-well .btn-3d-primary:hover { background: #fff3b8; color: #1b1030; transform: none; box-shadow: inset 0 calc(var(--dot) * -1) 0 #d08a3a; }
+.world-well .btn-3d-secondary:hover { background: #5b43a0; color: #fff; transform: none; box-shadow: inset 0 calc(var(--dot) * -1) 0 #35266a; }
+.world-well :is(.btn-3d-primary, .btn-3d-secondary):active { transform: translateY(var(--dot)); }
+.world-well .btn-3d-secondary:hover svg { color: inherit; }
+.world-well .card-3d-console { --mat: 20px; border: 0; border-radius: 0; clip-path: var(--wl-notch); background: rgb(23 16 41 / 0.95); box-shadow: inset 0 0 0 var(--dot) #3a2a66; }
+.world-well .card-3d-console:hover { transform: none; box-shadow: inset 0 0 0 var(--dot) var(--c-accent-2); }
+
+/* ---- 上端：地図。入った部屋だけに色が付き、いまいる部屋が点滅せずに白く縁取られる ---- */
+.wl-header { padding: 16px 28px 0; align-items: flex-start; pointer-events: none; }
+.wl-header > * { pointer-events: auto; }
+.wl-header .wh-home { width: 48px; height: 48px; color: var(--c-ink); background: #0b0718; clip-path: var(--wl-notch); }
+.wl-header > nav { gap: var(--dot); padding: var(--dot); background: #2a1e4d; clip-path: var(--wl-notch); }
+.wl-header > nav button { position: relative; min-width: 122px; height: 40px; padding: 0 14px; justify-content: center; font-size: 15px; color: var(--c-ink-2); background: #0b0718; transition: background 120ms, color 120ms; }
+/* 部屋と部屋の間の、通り道 */
+.wl-header > nav button + button::before { content: ''; position: absolute; left: calc(var(--dot) * -1); top: 16px; width: var(--dot); height: calc(var(--dot) * 2); background: #6f58b3; }
+.wl-header > nav button[data-state='passed'] { background: #34265f; color: var(--c-ink); }
+.wl-header > nav button[data-state='here'] { background: #6d4fc0; color: #fff; box-shadow: inset 0 0 0 var(--dot) #f4ecff; }
+.wl-header > nav button:hover { background: #4a3690; color: #fff; }
+.wl-header > nav i { display: none; }
+.wl-count { display: flex; align-items: center; gap: 10px; margin-left: auto; height: 48px; padding: 0 14px; font-family: var(--font-mono); font-size: 17px; background: #0b0718; clip-path: var(--wl-notch); }
+.wl-count .wl-art { width: 23px; }
+.wl-count[data-all] { color: var(--c-accent); }
+.wl-header .world-tools { padding: 8px; background: #0b0718; clip-path: var(--wl-notch); }
+.wl-header .world-tool, .wl-header .world-tools > :is(button, div) { border-color: #4a3a78; background: #171029; }
+@media (max-width: 1023px) {
+  .wl-header { padding: 10px 12px 0; gap: 10px; }
+  .wl-header .wh-home, .wl-count { height: 44px; }
+  .wl-header .wh-home { width: 44px; }
+  .wl-header .world-tools { padding: 6px; }
+  .wl-header > nav { clip-path: none; padding: var(--dot) var(--dot) calc(var(--dot) + env(safe-area-inset-bottom)); }
+  .wl-header > nav button { min-width: 0; height: 48px; padding: 0 4px; font-size: 13px; }
+  .world-well { padding-bottom: 56px; }
+}
+
+/* ---- 専用ページ：棚の間の、暗い部屋 ---- */
+.world-well > .relative.z-10:not(main) { background: rgb(11 7 24 / 0.87); padding-top: 40px; }
+.world-well .sub-page-bar { border-bottom: var(--dot) solid #3a2a66; }
+.world-well .sub-page-head { padding: 30px 34px 34px; background: #2a1c52; clip-path: var(--wl-notch); }
+.world-well .sub-page-head > :first-child { font-size: 14px; letter-spacing: 0; color: var(--c-accent-2); }
+.world-well .sub-page-head h1 { font-size: clamp(34px, 5vw, 76px); font-weight: 700; line-height: 1.2; letter-spacing: 0; color: var(--c-accent); }
+.world-well .relative.z-10:not(main) .max-w-6xl { max-width: 1240px; }

@@ -81,6 +81,8 @@ export default defineConfig(({ mode }) => ({
     outDir: 'build/reader',
     rolldownOptions: { output: { codeSplitting: false } },
   } : {
+    // 小さな絵とモデルも、data: の URL にしない。fetch で読むと、上の CSP（connect-src）に止められて、世界の場面がまるごと出なくなる
+    assetsInlineLimit: file => (/\.(pack|webp)$/.test(file) ? false : undefined),
     // 毎日同期する履歴と、変更頻度の低い記事・作品を別々にキャッシュする。
     rolldownOptions: {
       output: {

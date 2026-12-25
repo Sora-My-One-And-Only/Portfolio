@@ -28,7 +28,7 @@ const WorkCard: FC<{
 }> = ({ work, plate, title, summary, badge, footer, className, shut, stained, onClick }) => (
   <article data-shut={shut} data-stained={stained || undefined} onClick={onClick} className={`omote-work group cursor-pointer ${className}`}>
     {/* 絵の説明は、すぐ下の題名と紹介文が兼ねる */}
-    <div className="omote-work-photo"><img src={work.image} alt="" loading="lazy" /></div>
+    <div className="omote-work-photo"><img src={work.image} alt="" style={{ objectPosition: work.focus }} loading="lazy" /></div>
     <div className="omote-work-text">
       <div className="flex items-center justify-between flex-wrap gap-x-3 text-[11px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{plate}{badge}</div>
       <h3 className="omote-work-title mt-1.5 flex items-start font-editorial text-base sm:text-lg font-semibold tracking-tight leading-snug">{title}</h3>

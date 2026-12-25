@@ -18,6 +18,7 @@ export const FF16_REVIEW: GameAnalysis = {
     en: 'Action & Full Review',
   },
   cover: 'analysis/hero-ff16.webp',
+  focus: '88%',
   credit: '© SQUARE ENIX',
   summary: {
     zh: '白金、二周目、DLC，加起来一百七十多个小时。召唤兽战里，演出、操作和音乐配合得严丝合缝。两场大战之间的跑腿和探索，就差了一大截。',

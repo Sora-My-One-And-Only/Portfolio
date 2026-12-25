@@ -85,18 +85,30 @@
 .pt-ending .pt-stage { width: auto; min-height: 100svh; padding: 15vh 5vw 74px; justify-items: center; align-content: start; text-align: center; gap: 30px; }
 .pt-ending h2 { font-size: clamp(30px, 8.2vw, 128px); font-weight: 300; font-stretch: 84%; line-height: 1.14; letter-spacing: -0.03em; text-shadow: 0 0 40px rgb(255 255 255 / 0.7); }
 .pt-ending h2 span { display: inline-block; }
-.pt-ending .world-colophon { position: absolute; left: 50%; bottom: 84px; translate: -50% 0; width: max-content; max-width: 92vw; padding: 9px 20px; background: rgb(255 247 226 / 0.9); }
+/* 幅がせまいと、下の真ん中の案内板に隠れるので、その上へ逃がす */
+.pt-ending .world-colophon { --ink: #fff; --halo: #3a2608; }
+@media (max-width: 1399px) { .pt-ending .world-colophon { position: absolute; left: 28px; bottom: 84px; } }
 
-/* ---- 広い画面：部屋の中に貼る。背景が描けない端末（data-room がない）では、上の並びのまま ---- */
+/* 縦長の画面では、題名が空の濃い所に来るので、白くする */
+@media (max-width: 1023px), (max-aspect-ratio: 7/5) { .pt-ending h2 { color: #fff; font-weight: 500; text-shadow: 0 2px 24px rgb(14 42 88 / 0.7); } }
+
+/* ---- 広い画面：部屋の中に貼る。部屋が届くまでと、背景が描けない端末では（data-room がない）、上の並びのまま ---- */
 @media (min-width: 1024px) and (min-aspect-ratio: 7/5) {
+  /* 表紙だけは、はじめから部屋の中と同じ所に置いておく（部屋が届いたときに、標志が動いて見えないように） */
+  .pt-cover .pt-stage { display: block; width: auto; margin: 0; padding: 0; }
+  .pt-cover-mark { --v: min(1vw, 1.7778vh); position: absolute; left: calc(50vw - var(--v) * 18.95); top: calc(50vh - var(--v) * 6.25); width: calc(var(--v) * 29.5); margin: 0; translate: -50% -50%; }
+  .pt-cover-role { position: absolute; left: 3.4vw; bottom: 20px; margin: 0; height: 54px; line-height: 28px; }
+  /* 幅がせまいと、下の真ん中の案内板に隠れるので、その上へ逃がす */
+  @media (max-width: 1399px) { .pt-cover-role { bottom: 92px; } }
   html[data-room] {
+    .pt-room-section, .pt-cover, .pt-ending { --pinned: 1; }
     .pt-room-section { height: 300vh; scroll-margin-top: -42vh; }
     .pt-cover { height: 190vh; }
     .pt-ending { height: 170vh; scroll-margin-top: -60vh; }
-    .pt-stage, .pt-cover .pt-stage, .pt-ending .pt-stage { position: fixed; inset: 0; display: block; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; visibility: hidden; pointer-events: none; }
-    [data-sheet] { position: absolute; left: 0; top: 0; margin: 0; background: none; box-shadow: none; border-radius: 0; transform: var(--sheet, translateX(-300vw)); transform-origin: 0 0; opacity: var(--near, 0); pointer-events: auto; }
+    /* ほかの部屋の版面は、透かして、押せなくするだけにする（visibility で隠すと、Tab でも読み上げでも、たどり着けなくなる） */
+    .pt-stage, .pt-cover .pt-stage, .pt-ending .pt-stage { --hit: none; position: fixed; inset: 0; display: block; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+    [data-sheet] { position: absolute; left: 0; top: 0; margin: 0; translate: none; background: none; box-shadow: none; border-radius: 0; transform: var(--sheet, translateX(-300vw)); transform-origin: 0 0; opacity: var(--near, 0); pointer-events: var(--hit); }
     .pt-cover-mark { width: 500px; height: 500px; }
-    .pt-cover-role { position: absolute; left: 3.4vw; bottom: 20px; margin: 0; height: 54px; line-height: 28px; }
     .pt-plate-about { width: 600px; height: 569px; padding: 26px 32px; }
     .pt-plate-about .pt-sign-num { font-size: 96px; }
     .pt-plate-about .pt-sign-icons { display: none; }
@@ -128,10 +140,10 @@
     .pt-record p { font-size: 18px; line-height: 1.7; color: var(--amber-2); }
     .pt-ascii { grid-area: 1 / 2; display: block; overflow: hidden; align-self: end; font: 8.55px/10.4px 'IBM Plex Mono', monospace; letter-spacing: 0; white-space: pre; color: var(--amber); }
     .pt-ending .pt-stage { display: grid; justify-items: center; align-content: start; gap: 30px; padding-top: 13vh; }
-    .pt-ending .pt-stage > * { pointer-events: auto; }
-    .pt-cover-role { pointer-events: auto; }
+    .pt-ending .pt-stage > * { pointer-events: var(--hit); }
+    .pt-cover-role { pointer-events: var(--hit); }
   }
-  html[data-room='0'] #top .pt-stage, html[data-room='1'] #about .pt-stage, html[data-room='2'] #works .pt-stage, html[data-room='3'] #analysis .pt-stage, html[data-room='4'] #contact .pt-stage, html[data-room='5'] #ending .pt-stage { visibility: visible; }
+  html[data-room='0'] #top .pt-stage, html[data-room='1'] #about .pt-stage, html[data-room='2'] #works .pt-stage, html[data-room='3'] #analysis .pt-stage, html[data-room='4'] #contact .pt-stage, html[data-room='5'] #ending .pt-stage { --hit: auto; opacity: 1; }
 }
 @keyframes pt-type { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 

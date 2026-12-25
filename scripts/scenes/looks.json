@@ -1,0 +1,19 @@
+{
+  "last": {
+    "cloak0": {
+      "exposure": 0.8,
+      "clear": true,
+      "mark": "order0"
+    },
+    "cloak1": {
+      "exposure": 0.8,
+      "clear": true,
+      "mark": "order1"
+    },
+    "cloak2": {
+      "exposure": 0.8,
+      "clear": true,
+      "mark": "order2"
+    }
+  }
+}

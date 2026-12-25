@@ -1,0 +1,115 @@
+/* バイオハザード RE:4 の世界：夜の青灰と、灯油の明かりと、古い紙の色・書体・持ち替えの枠と、専用ページの版面。トップページの章は world-rescue-sections.css */
+
+html[data-world="rescue"] {
+  --c-bg: #0f1214;
+  --c-surface: #1b1c1b;
+  --c-inset: #121313;
+  --c-ink: #f2ede2;
+  --c-ink-2: #d3ccbd;
+  --c-ink-3: #aaa496;
+  --c-rule: #5a564c;
+  --c-accent: #eab05f;
+  --c-accent-2: #d9b27a;
+  /* 選んでいる物の地：血の色が、右へかすれて消える */
+  --rs-mark: linear-gradient(90deg, rgb(134 28 20 / 0.95), rgb(120 26 19 / 0.72) 55%, rgb(110 24 18 / 0));
+  --font-display: 'Roboto Condensed', 'Shippori Mincho', serif;
+  --font-sans: 'Roboto Condensed', 'Noto Sans JP', sans-serif;
+  --font-mono: var(--font-sans);
+  /* タイプライターの文字。漢字は明朝でそろえる */
+  --rs-type: 'Special Elite', 'Shippori Mincho', serif;
+}
+html[data-world="rescue"]:lang(zh) {
+  --font-display: 'Roboto Condensed', 'Noto Serif SC', serif;
+  --font-sans: 'Roboto Condensed', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+  --rs-type: 'Special Elite', 'Noto Serif SC', serif;
+}
+.world-rescue { background: #0b0d0f; }
+.world-rescue ::selection { background: #861c14; color: #fff; }
+
+/* 紙の上だけは、墨の色に替える。共通の部品の文字も、ここで暗くなる */
+.rs-file, .rs-page, .rs-photo, .world-rescue .sub-page-head {
+  --c-bg: #cfc3a8;
+  --c-surface: #d8cdb4;
+  --c-inset: #c2b596;
+  --c-ink: #211a12;
+  --c-ink-2: #3a3024;
+  --c-ink-3: #453923;
+  --c-rule: #85765a;
+  --c-accent: #7d1a12;
+  --c-accent-2: #6b3a12;
+  color: var(--c-ink);
+}
+
+/* ---- ボタン：地のない文字の左に、赤い印。指すと、血の色が左から差す ---- */
+.world-rescue :is(.btn-3d-primary, .btn-3d-secondary) {
+  border: 0;
+  border-radius: 0;
+  background: var(--rs-mark) no-repeat 0 0 / 0 100%, linear-gradient(90deg, rgb(12 12 12 / 0.86), rgb(12 12 12 / 0.62));
+  box-shadow: inset 2px 0 0 #b9ab8c, inset 0 -1px 0 rgb(185 171 140 / 0.35);
+  color: #f2ede2;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 300ms;
+}
+.world-rescue .btn-3d-primary { background-image: var(--rs-mark), linear-gradient(90deg, rgb(74 20 14 / 0.94), rgb(28 14 12 / 0.86)); box-shadow: inset 2px 0 0 #eab05f, inset 0 -1px 0 rgb(234 176 95 / 0.4); }
+.world-rescue :is(.btn-3d-primary, .btn-3d-secondary):hover { transform: none; background-size: 160% 100%, auto; box-shadow: inset 4px 0 0 #eab05f, inset 0 -1px 0 #eab05f; color: #fff; }
+.world-rescue .btn-3d-secondary:hover svg { color: inherit; }
+/* 大きな画面では、ほかの文字と一緒に、ボタンも大きくする */
+@media (min-width: 1100px) and (min-height: 1000px) { .world-rescue .world-actions > * { min-height: 4.3vh; padding-inline: 2vh; font-size: clamp(14px, 1.5vh, 21px); } }
+.world-rescue .card-3d-console { --mat: 20px; border: 0; border-radius: 0; background: linear-gradient(180deg, rgb(34 34 32 / 0.92), rgb(20 20 19 / 0.94)); box-shadow: inset 0 1px 0 rgb(201 187 155 / 0.45), 0 14px 30px rgb(0 0 0 / 0.4); }
+.world-rescue .card-3d-console:hover { transform: none; box-shadow: inset 0 1px 0 #eab05f, inset 3px 0 0 #a8261b, 0 16px 34px rgb(0 0 0 / 0.5); }
+.world-rescue :focus-visible:not([tabindex='-1']) { outline: 2px solid #eab05f; outline-offset: 3px; }
+
+/* ---- 持ち替えの枠。右下の十字と、それを囲む体力の弧 ---- */
+.rs-hud > nav { position: fixed; z-index: 60; right: 30px; bottom: 26px; width: 158px; height: 158px; }
+.rs-hud > nav::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: conic-gradient(from 215deg, #7fc26a calc(var(--walked) * 290deg), rgb(255 255 255 / 0.22) 0 290deg, transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  pointer-events: none;
+}
+.rs-hud > nav button { position: absolute; display: grid; place-items: center; width: 50px; height: 50px; cursor: pointer; }
+.rs-hud > nav button[data-slot] { background: radial-gradient(circle, rgb(38 38 36 / 0.92), rgb(12 12 12 / 0.9)); box-shadow: inset 0 0 0 1px rgb(201 187 155 / 0.45); transition: box-shadow 200ms, background 200ms; }
+.rs-hud > nav img { max-width: 40px; max-height: 40px; filter: saturate(0.6); transition: filter 200ms, scale 200ms; }
+.rs-hud > nav button[data-slot='0'] { left: 54px; top: 2px; }
+.rs-hud > nav button[data-slot='1'] { right: 2px; top: 54px; }
+.rs-hud > nav button[data-slot='2'] { left: 54px; bottom: 2px; }
+.rs-hud > nav button[data-slot='3'] { left: 2px; top: 54px; }
+.rs-hud > nav .rs-home { left: 54px; top: 54px; color: #f2ede2; }
+.rs-hud > nav button:is(:hover, [aria-current]) img { filter: none; scale: 1.12; }
+.rs-hud > nav button[aria-current] { background: radial-gradient(circle, #6a1c13, #240b08); box-shadow: inset 0 0 0 2px #eab05f; }
+/* いまの章の名前と、指した章の名前は、弧の左に出す */
+.rs-hud > nav button span { position: absolute; right: calc(100% + 18px); bottom: 0; padding: 4px 12px 5px; white-space: nowrap; font-size: 15px; color: #fff; background: rgb(12 12 12 / 0.88); opacity: 0; pointer-events: none; transition: opacity 160ms; }
+.rs-hud > nav button:is(:hover, :focus-visible) span { opacity: 1; }
+.rs-hud .world-tools { position: fixed; z-index: 60; top: 18px; right: 24px; }
+.rs-hud .world-tool, .rs-hud .world-tools > :is(button, div) { border-color: #6d675a; background: rgb(14 14 14 / 0.82); color: #f2ede2; }
+
+/* 低い画面では、作品の欄のボタンに重なるので、小さくする */
+@media (max-height: 860px) { .rs-hud > nav { right: 18px; bottom: 14px; scale: 0.8; transform-origin: 100% 100%; } }
+
+/* 章を縦に積む画面（狭い・縦に長い・横に長すぎる）では、下の帯にする */
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  .rs-hud > nav { inset: auto 0 0; scale: none; display: flex; width: auto; height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: linear-gradient(180deg, #1a1a18, #0b0b0b); }
+  .rs-hud > nav::before { inset: 0 0 auto; height: 3px; border-radius: 0; mask: none; background: linear-gradient(90deg, #7fc26a calc(var(--walked) * 100%), rgb(255 255 255 / 0.18) 0); }
+  .rs-hud > nav button[data-slot] { position: relative; inset: auto; flex: 1; width: auto; min-width: 0; height: 62px; background: none; box-shadow: none; grid-template-rows: 32px 18px; align-content: center; }
+  .rs-hud > nav button[data-slot][aria-current] { background: linear-gradient(180deg, transparent, rgb(134 28 20 / 0.75)); }
+  .rs-hud > nav img { max-width: 30px; max-height: 28px; }
+  .rs-hud > nav button span { position: static; padding: 0; background: none; opacity: 1; font-size: 12px; color: #e7e0d1; }
+  .rs-hud > nav .rs-home { position: fixed; left: 14px; top: 12px; width: 40px; height: 40px; background: rgb(14 14 14 / 0.6); }
+  .rs-hud .world-tools { top: 14px; right: 14px; }
+  .world-rescue { padding-bottom: 62px; }
+}
+
+/* ---- 専用ページ：机の上に広げた書類 ---- */
+.world-rescue > .relative.z-10:not(main) { padding-top: 34px; }
+.world-rescue .sub-page-bar { border-bottom: 1px solid #6d675a; }
+/* 中くらいの幅の画面では、右下の十字キーが本文にかからないよう、本文を左へ寄せる */
+@media (min-width: 1100px) and (max-width: 1599px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) { .world-rescue > .relative.z-10:not(main) { padding-right: 150px; } }
+.world-rescue .sub-page-head { position: relative; padding: 52px 7% 48px; background: url('../assets/scenes/rescue/sheet.webp') 50% 40% / 104% 190%; box-shadow: 0 24px 50px rgb(0 0 0 / 0.5); }
+.world-rescue .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; color: var(--c-accent); }
+.world-rescue .sub-page-head h1 { font-family: var(--rs-type); font-size: clamp(28px, 3.9vw, 58px); font-weight: 500; line-height: 1.32; letter-spacing: 0; color: var(--c-ink); }
+.world-rescue .sub-page-head p { color: var(--c-ink-2); }
+.world-rescue .relative.z-10:not(main) .max-w-6xl { max-width: 1180px; }

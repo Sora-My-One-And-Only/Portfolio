@@ -17,6 +17,8 @@ export const SETTINGS_COPY: Record<
     volume: string;
     sfx: string;
     sfxNote: string;
+    /** ゲームの世界のページでの、効果音の説明 */
+    worldSfxNote: string;
     theme: string;
     themeNote: string;
     day: string;
@@ -40,6 +42,7 @@ export const SETTINGS_COPY: Record<
     volume: 'BGM 音量',
     sfx: '効果音',
     sfxNote: 'ページをめくる音',
+    worldSfxNote: 'この世界だけの効果音',
     theme: '配色テーマ',
     themeNote: '昼と夜で、それぞれ別のテーマを選べます',
     day: '昼',
@@ -62,6 +65,7 @@ export const SETTINGS_COPY: Record<
     volume: '音乐音量',
     sfx: '音效',
     sfxNote: '翻页的声音',
+    worldSfxNote: '这个主题专属的音效',
     theme: '配色主题',
     themeNote: '白天和晚上可以选不同的颜色',
     day: '日间',
@@ -84,6 +88,7 @@ export const SETTINGS_COPY: Record<
     volume: 'Music volume',
     sfx: 'Sound effects',
     sfxNote: 'The sound of turning pages',
+    worldSfxNote: 'Sounds made for this world',
     theme: 'Colour theme',
     themeNote: 'You can pick a different one for day and night',
     day: 'Day',

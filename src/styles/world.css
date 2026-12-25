@@ -11,6 +11,19 @@ html[data-world] { transition: none; }
   color: var(--c-ink);
 }
 .world section { scroll-margin-top: 0; }
+/* 景色がまだ届いていない間と、描けない端末では、景色の明るさを当てにした文字が読めなくなる。
+   そういう章は、--bare（景色がない間だけ 1。景色が現れるのに合わせて 0 へ）を濃さにして、文字のうしろに仮の地を敷く */
+@property --bare { syntax: '<number>'; inherits: false; initial-value: 0; }
+:where(.world section) { transition: --bare 900ms ease; }
+:root:not([data-scene='on']) .world section { --bare: 1; }
+/* 日本語は、言葉の途中で行を変えない（「物／語」「乗れな／い」のように切れて、読みにくいため）。専用ページは、本文が長いので、題名だけにする。
+   対応していないブラウザーでは、ふつうの折り返しになる。pair と well は、いまの見た目で決まりなので、変えない */
+.world:not(.world-pair, .world-well) > :is(main, .relative.z-10):lang(ja) :is(h1, h2, h3, strong),
+.world:not(.world-pair, .world-well) > main:lang(ja) { word-break: auto-phrase; }
+/* 最後の行に、ひと言だけ残さない */
+.world:not(.world-pair, .world-well) > :is(main, .relative.z-10) { text-wrap-style: pretty; }
+/* 狭い画面の表は、ふつうに折り返す（学校名のような長い名前が 1 つの言葉として扱われ、枠からはみ出すため） */
+@media (max-width: 1023px) { .world > main dl { word-break: normal; } }
 
 .world-scene {
   position: fixed;
@@ -22,7 +35,15 @@ html[data-world] { transition: none; }
   pointer-events: none;
   transition: opacity 900ms ease;
 }
-.world-mark { display: block; aspect-ratio: 1; }
+/* 企画書の題名は、「企画書」の途中で折らない（英語と中国語の画面では、日本語の折り返しの決まりが効かないため） */
+.world .proposal-head h2 { word-break: keep-all; overflow-wrap: anywhere; }
+/* 縁を、札の内側に描いている世界がある。写真を端まで広げると、縁が隠れるので、内側に収める（どれだけ内側かは、その世界の --mat） */
+.world .card-3d-console > .cursor-zoom-in { width: calc(100% - var(--mat, 0px) * 2); margin: var(--mat, 0px) var(--mat, 0px) 0; }
+/* 専用ページの題名の上の短い線は、となりの字と同じ色にする（題名の板だけ、地の色が違う世界があるため） */
+.world .sub-page-head .editorial-callout-line::before { background-color: currentColor; }
+
+/* 標志は、見せるだけで、押せない */
+.world-mark { display: block; aspect-ratio: 1; pointer-events: none; }
 
 .world-tools { display: flex; align-items: center; gap: 8px; }
 .world-tool {
@@ -68,12 +89,17 @@ html[data-world] { transition: none; }
   cursor: pointer;
 }
 
-/* 並べずに文章として流し、真ん中に寄せる。左寄せの世界は、その世界の CSS で戻す */
-.world-colophon { max-width: min(92vw, 760px); font-size: 13px; line-height: 1.6; text-align: center; }
+/* 署名と断り書き。お礼より目立たないよう、箱に入れず、画面の左下の隅に、小さな文字だけで置く。読めるように、文字のまわりにだけ、地の色をにじませる。
+   文字と地の色（--ink・--halo）だけを、その世界の CSS で、うしろの絵に合わせる */
+.world .world-colophon { --ink: var(--c-ink); --halo: var(--c-bg); align-self: start; justify-self: start; max-width: min(100%, 34em); font-size: 12px; font-weight: 400; line-height: 1.6; text-align: left; color: color-mix(in srgb, var(--ink) 86%, transparent); text-shadow: 0 0 2px var(--halo), 0 0 5px var(--halo), 0 0 5px var(--halo), 0 0 16px var(--halo), 0 0 26px var(--halo); }
 .world-colophon > * { display: inline-block; }
-.world-colophon > * + * { margin-left: 28px; }
-/* 非公式だという断り書き。名前とリンクの下に、行を分けて出す */
-.world-colophon > .world-notice { display: block; margin: 4px 0 0; text-wrap: balance; }
+.world-colophon > * + * { margin-left: 16px; }
+.world-colophon > .world-notice { display: block; margin: 0; text-wrap: pretty; }
+/* 章に両脇の余白がない世界でも、端に付かないようにする */
+@media (max-width: 1023px) { .world :is(.rf-ending, .rg-ending) .world-colophon { margin-inline: 18px; } }
+@media (min-width: 1024px) {
+  .world .world-colophon { position: absolute; left: 28px; bottom: 20px; max-width: min(25vw, 34em); font-size: clamp(12px, 0.66vw, 16px); }
+}
 .world-colophon :is(a, button) { cursor: pointer; text-underline-offset: 5px; }
 .world-colophon :is(a, button):hover { text-decoration: underline; }
 

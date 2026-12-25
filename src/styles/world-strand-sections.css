@@ -2,7 +2,7 @@
 
 /* 景色の上に直に置く文字は、専用ページの紙の上より、濃く、大きくする */
 :is(.st-section, .st-shore, .st-ending) { --c-ink-2: #2a353b; }
-:is(.st-section, .st-shore, .st-ending) :is(.world-actions > *, .world-colophon) { font-size: var(--st-small); }
+:is(.st-section, .st-shore, .st-ending) .world-actions > * { font-size: var(--st-small); }
 :is(.st-section, .st-shore, .st-ending) .world-actions > * { min-height: calc(var(--st-small) * 2.6 + 8px); }
 
 /* ---- 表紙 ---- */
@@ -14,13 +14,14 @@
   flex-direction: column;
   justify-content: space-between;
 }
-/* 霧が流れてきても、下の白い文字が読めるように、足もとだけ暗くする */
+/* 霧が流れてきても、下の白い文字が読めるように、足もとだけ暗くする。
+   表紙の下の端で切ると、暗がりがまっすぐな線で終わるので、文字の高さをいちばん濃くして、次の章へ入ってから、ゆっくり消す */
 .st-cover::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
-  height: 34%;
-  background: linear-gradient(transparent, rgb(8 14 18 / 0.42) 45%, rgb(8 14 18 / 0.78));
+  inset: auto 0 -24vh;
+  height: 62vh;
+  background: linear-gradient(transparent, rgb(8 14 18 / 0.08) 12%, rgb(8 14 18 / 0.3) 27%, rgb(8 14 18 / 0.58) 41%, rgb(8 14 18 / 0.7) 52%, rgb(8 14 18 / 0.62) 62%, rgb(8 14 18 / 0.36) 75%, rgb(8 14 18 / 0.12) 88%, transparent);
   pointer-events: none;
 }
 .st-cover > * { position: relative; z-index: 1; }
@@ -45,7 +46,7 @@
 }
 .st-scan:not([aria-disabled='true']):hover { background: #fff; color: #10161a; text-shadow: none; }
 /* 前の走査が済むまでは押せない。左から満ちて、いつ押せるかが分かる */
-.st-scan[aria-disabled='true'] { cursor: default; color: rgb(255 255 255 / 0.72); }
+.st-scan[aria-disabled='true'] { cursor: default; color: rgb(255 255 255 / 0.84); }
 .st-scan[aria-disabled='true']::before { content: ''; position: absolute; inset: 0; background: rgb(120 190 235 / 0.34); transform-origin: left; animation: st-rest var(--rest) linear both; }
 .st-scan > * { position: relative; }
 @keyframes st-rest { from { transform: scaleX(0); } }
@@ -53,7 +54,8 @@
 /* ---- 章の枠と見出し ---- */
 .st-section { position: relative; padding: 18vh 5vw 12vh calc(var(--strand-rail) + 3vw); }
 .st-head { position: relative; max-width: 780px; margin-bottom: 64px; }
-.st-head h2 { font-size: clamp(42px, 6.4vw, 104px); font-weight: 400; letter-spacing: 0.05em; line-height: 1.12; }
+/* 題名は、前置きの幅で折り返さない（最後の 1 文字だけが、次の行へ落ちるため） */
+.st-head h2 { width: max-content; max-width: 82vw; text-wrap: balance; font-size: clamp(42px, 6.4vw, 104px); font-weight: 400; letter-spacing: 0.05em; line-height: 1.12; }
 .st-head p { margin-top: 20px; max-width: 36em; font-size: var(--st-text); line-height: 1.85; color: var(--c-ink); }
 .st-head-num { display: none; }
 @media (min-width: 1024px) {
@@ -90,6 +92,15 @@
 .st-cast strong svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform 400ms ease; }
 .st-cast button:hover svg { transform: translateX(4px); }
 .st-cast span { display: block; margin-top: 6px; font-size: var(--st-small); line-height: 1.6; }
+/* 1 行に 7 文字ほどしか入らない幅では、言葉で折り返すと 5 行になり、画面の下へ切れる */
+@media (min-width: 1024px) and (max-width: 1439px) { .st-cast span { word-break: normal; } }
+/* 横向きのタブレットでは、4 つ並べると説明が縦に長くなるので、2 つずつにし、その分、立体映像を低くする */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .st-figure { height: min(54vh, 640px); }
+  .st-cast ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; }
+  .st-cast button { padding: 10px 6px 8px 0; }
+  .st-cast span { margin-top: 2px; }
+}
 @media (min-width: 1024px) {
   .st-about { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 100vh; align-items: center; padding-top: 12vh; padding-bottom: 8vh; }
   .st-about .st-head { margin-bottom: 40px; }
@@ -141,6 +152,11 @@
   .st-log li button { flex-direction: column; align-items: stretch; gap: 14px; }
   .st-log-thumb { width: 100%; }
 }
+/* 絵の入れ替わる枠。専用ページの「好きなゲーム」でも使うので、幅の条件の外に置く */
+.st-log-frame { position: relative; aspect-ratio: 1920 / 620; overflow: hidden; background: var(--strand-tar); }
+.st-log-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s 720ms; }
+.st-log-frame img[data-on] { z-index: 1; opacity: 1; transition: none; animation: st-reveal 720ms cubic-bezier(0.5, 0, 0.1, 1); }
+.st-log-frame i { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 90px; margin-top: -88px; background: linear-gradient(transparent, rgb(92 200 255 / 0.4) 94%, #e8faff); animation: st-line 720ms cubic-bezier(0.5, 0, 0.1, 1) both; }
 @media (max-width: 1359px) {
   .st-log li { position: relative; }
   .st-log li::before { content: ''; position: absolute; inset: -2px 0 auto; height: 3px; background: var(--strand-cargo); transform: scaleX(0); transform-origin: left; transition: transform 600ms cubic-bezier(0.19, 1, 0.22, 1); }
@@ -154,10 +170,6 @@
   .st-log li[data-on] button { padding-left: 34px; }
   .st-log li[data-on] button::before { scale: 1; }
   .st-log-view { display: block; position: sticky; top: 16vh; align-self: start; margin-right: -5vw; }
-  .st-log-frame { position: relative; aspect-ratio: 1920 / 620; overflow: hidden; background: var(--strand-tar); }
-  .st-log-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s 720ms; }
-  .st-log-frame img[data-on] { z-index: 1; opacity: 1; transition: none; animation: st-reveal 720ms cubic-bezier(0.5, 0, 0.1, 1); }
-  .st-log-frame i { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 90px; margin-top: -88px; background: linear-gradient(transparent, rgb(92 200 255 / 0.4) 94%, #e8faff); animation: st-line 720ms cubic-bezier(0.5, 0, 0.1, 1) both; }
   .st-log-view p { margin: 20px 5vw 0 0; font-size: var(--st-text); line-height: 1.85; color: var(--c-ink); }
 }
 
@@ -186,8 +198,9 @@
 .st-ending h2 span { display: inline-block; }
 .st-ending .world-actions { justify-content: center; margin: 30px 0; }
 .st-ending .btn-3d-secondary { color: #eef3f5; border-color: #91a0a8; }
-/* 足もとの赤い印に文字が埋もれないよう、うしろだけ、海の闇を濃くする */
-.st-ending .world-colophon { margin-top: auto; padding: 14px 56px; color: #c6d1d6; background: radial-gradient(closest-side, rgb(5 9 12 / 0.92) 62%, transparent); }
+/* 左の端の道のりの線を避ける */
+.st-ending .world-colophon { --ink: #eef3f5; --halo: #05090c; margin-top: auto; }
+@media (min-width: 1024px) { .st-ending .world-colophon { left: calc(var(--strand-rail) + 28px); } }
 
 @media (max-width: 1023px) {
   /* 下の道のりの帯（62px）に隠れないようにする */
@@ -196,6 +209,7 @@
   .st-cover-mark { margin: 0 auto auto; width: min(100%, 52svh); }
   .st-section { padding: 96px 22px 64px; }
   .st-head { margin-bottom: 40px; }
+  .st-head h2 { max-width: none; font-size: min(42px, 9.7vw); }
   .st-figure { height: 52vh; }
   .st-cast ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
   .st-order { display: block; margin-bottom: 72px; }

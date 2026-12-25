@@ -45,7 +45,11 @@ html[data-world="pair"]:lang(zh) {
 .world-pair :is(.btn-3d-primary, .btn-3d-secondary):active { transform: translateY(4px); box-shadow: inset 0 3px 8px rgb(60 10 5 / 0.35), 0 1px 0 #6d1a13; }
 .world-pair .btn-3d-secondary:hover svg { color: inherit; }
 .world-pair .card-3d-console { border: 0; border-radius: 20px 26px 19px 28px; background: var(--c-surface); outline: 2px dashed #d6a86f; outline-offset: -9px; box-shadow: 0 8px 0 #e6cfa5, 0 14px 22px rgb(90 50 20 / 0.24); }
+/* 縫い目の内側に絵を収める。端まで広げると、縫い目が絵の下に隠れてしまう */
+.world-pair .card-3d-console > :is(button, div):first-child:has(> img, > picture) { width: calc(100% - 40px); margin: 20px 20px 0; border-radius: 12px; overflow: hidden; }
 .world-pair .card-3d-console:hover { transform: rotate(-0.6deg) scale(1.01); }
+/* 縫い目も枠線で描いているので、Tab で来た所は、濃い 1 本の線に替えて見分けさせる */
+.world-pair :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 4px solid #17303a; outline-offset: 4px; }
 
 /* ---- ヘッダー：布の帯の下を、画面いっぱいのファスナーが走る。読み進めた所までが閉じている ---- */
 .pr-header { height: 62px; padding: 0 22px 8px; background: linear-gradient(180deg, #fff6e2, #f8e6c4); }

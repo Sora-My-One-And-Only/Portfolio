@@ -23,6 +23,7 @@ export const RESIDENT_EVIL_DDA: GameAnalysis = {
     en: 'Systems Design',
   },
   cover: 'analysis/hero-re.webp',
+  focus: '4%',
   coverGame: RE4,
   credit: '© CAPCOM',
   summary: {

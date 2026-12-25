@@ -38,7 +38,6 @@ export const INTEREST_PAGE_COPY: Record<
   Locale,
   {
     tag: string;
-    back: string;
     count: (n: number) => string;
     favorite: string;
     empty: string;
@@ -48,7 +47,6 @@ export const INTEREST_PAGE_COPY: Record<
 > = {
   ja: {
     tag: 'INTERESTS',
-    back: 'プロフィールへ戻る',
     count: (n) => `${n} 件`,
     favorite: 'お気に入り',
     empty: '準備中',
@@ -57,7 +55,6 @@ export const INTEREST_PAGE_COPY: Record<
   },
   zh: {
     tag: 'INTERESTS',
-    back: '返回个人档案',
     count: (n) => `${n} 项`,
     favorite: '最爱',
     empty: '准备中',
@@ -66,7 +63,6 @@ export const INTEREST_PAGE_COPY: Record<
   },
   en: {
     tag: 'INTERESTS',
-    back: 'Back to profile',
     count: (n) => `${n} ${n === 1 ? 'entry' : 'entries'}`,
     favorite: 'Favorite',
     empty: 'Coming soon',

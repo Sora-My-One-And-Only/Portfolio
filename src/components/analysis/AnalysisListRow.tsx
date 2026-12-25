@@ -6,6 +6,7 @@ import type { GameAnalysis } from '../../content/game-analysis';
 import { soundFX } from '../../lib/sound';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import { assetUrl } from '../../lib/asset-url';
+import { phrase } from '../../lib/phrase';
 
 /**
  * 記事一覧の 1 行（番号・主視覚・ゲーム名・題名・要約）。
@@ -57,7 +58,7 @@ export const AnalysisListRow: FC<{
           <span className="truncate">{g.game[locale]}</span>
         </div>
         <Heading className="mt-1.5 font-editorial text-lg sm:text-xl lg:text-2xl font-semibold tracking-tight leading-snug group-hover:text-[var(--c-accent)] transition-colors">
-          {g.title[locale]}
+          {phrase(g.title[locale])}
         </Heading>
         <p className="mt-2 text-sm text-[var(--c-ink-2)] leading-relaxed line-clamp-3">
           {g.summary[locale]}

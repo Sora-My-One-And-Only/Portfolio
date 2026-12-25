@@ -75,17 +75,11 @@ export function projector(canvas) {
 // faster as a whole: no added hold, no added motion.
 const COVER_MS = 2500
 const STUDIO = 6
-const same = (a,b) => a === b || (a === 0 && b === STUDIO) || (a === STUDIO && b === 0)
-// The cover deals its editions in rounds. A round holds every edition once, the studio
-// logo included, in a new random order. The same logo never follows itself.
-export function deal(palette = '', after = 0) {
-  const round = [...new Set(programme(palette))].filter(i => i !== 0)
-  for (let n = round.length-1; n > 0; n--) {
-    const pick = Math.floor(Math.random()*(n+1))
-    ;[round[n],round[pick]] = [round[pick],round[n]]
-  }
-  if (same(round[0],after)) round.push(round.shift())
-  return round
+// The cover is one fixed loop: it opens on the studio logo, runs through every world in
+// the order of the programme, returns to the studio logo and starts over with the first world.
+export function loop() {
+  const round = [...new Set(programme())].filter(i => i !== 0 && i !== STUDIO)
+  return [0, ...round, STUDIO]
 }
 // `night` keeps the night colours, for a cover that is dark in either theme.
 export function playCover(canvas, onChange, fail, night = false) {
@@ -93,13 +87,10 @@ export function playCover(canvas, onChange, fail, night = false) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const project = projector(canvas)
   const isDay = () => !night && !root.classList.contains('dark')
-  const selected = () => root.dataset[isDay() ? 'light' : 'dark'] || ''
   let day = isDay()
-  let palette = selected()
-  // It opens on the studio logo; everything after that is dealt.
-  let reel = [0, ...deal(palette)]
-  // With reduced motion the reel never moves on, so it stays on the studio logo:
-  // a dealt one may have no page yet, which would leave the visitor stuck here.
+  const reel = loop()
+  const following = () => pos+1 < reel.length ? pos+1 : 1
+  // With reduced motion the reel never moves on, so it stays on the studio logo.
   let pos = 0
   let previous = 0
   let time = motion.matches ? .7 : 0
@@ -116,7 +107,7 @@ export function playCover(canvas, onChange, fail, night = false) {
     if (disposed || !opened) return
     const index = reel[pos]
     try {
-      project(index, time, previous, day)
+      project(index, Math.min(1,time), previous, day)
       if (changed) {
         canvas.dataset.edition = worlds[index].key
         onChange(worlds[index].name)
@@ -128,14 +119,7 @@ export function playCover(canvas, onChange, fail, night = false) {
   }
   function advance() {
     previous = reel[pos]
-    if (++pos >= reel.length) {
-      reel = deal(palette,previous)
-      pos = 0
-    }
-    // One that is still being built would stop the page: another of this round goes first.
-    if (project.ready(reel[pos])) return
-    const other = reel.findIndex((i,n) => n > pos && project.ready(i) && !same(i,previous))
-    if (other > 0) [reel[pos],reel[other]] = [reel[other],reel[pos]]
+    pos = following()
   }
   function prepare() {
     try {
@@ -165,7 +149,9 @@ export function playCover(canvas, onChange, fail, night = false) {
     const delta = last ? Math.min(82, now-last) : 0
     last = now
     time += delta / COVER_MS
-    const changed = time >= 1
+    // One that is still being built would stop the page: the finished logo stays a little
+    // longer instead, so that the order holds. It never waits for more than one more turn.
+    const changed = time >= 1 && (project.ready(reel[following()]) || time >= 2)
     if (changed) {advance(); time = 0}
     draw(changed)
   }
@@ -181,21 +167,15 @@ export function playCover(canvas, onChange, fail, night = false) {
     resume()
   }
   function select() {
-    if (day === isDay() && palette === selected()) return
+    if (day === isDay()) return
     day = isDay()
-    palette = selected()
     previous = reel[pos]
-    // A new colour theme shows its own logo first.
-    const own = worlds.findIndex(w => palette && w.palette === palette && (w.index < STUDIO || editions[w.key]))
-    reel = deal(palette,previous)
-    if (own > 0) reel = [own, ...reel.filter(i => i !== own)]
-    pos = 0
     time = paused ? .7 : .01
     draw(true)
     resume()
   }
   const watcher = new MutationObserver(select)
-  watcher.observe(root, {attributes:true,attributeFilter:['class','data-light','data-dark']})
+  watcher.observe(root, {attributes:true,attributeFilter:['class']})
   const view = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     resume()
