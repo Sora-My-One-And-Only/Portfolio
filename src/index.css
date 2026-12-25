@@ -20,6 +20,7 @@
  *   omote-rabbit.css       表紙のうさぎの故障と、左目に隠れた文字
  *   omote-gaze.css         表紙のうさぎの目が、マウスを追う動き
  *   omote-tempers.css      鍵のかかった項目の、性子ごとの反応（鉛筆・信号の裂け目・裏返り）
+ *   omote-page-fx.css      明かりが割れたあと、ページぜんたいに起きる故障（描きかけ・裏から押すもの・裂け目）
  *   omote-voice.css        本文を読んでいるあいだに飛び出す、うさぎの台詞
  *   omote-title.css        表版の章の見出し（もうひとつの名前への入れ替わり）
  *   omote-sheet.css        表版の 2 階層目の枠
@@ -92,5 +93,6 @@
 @import "./styles/omote-selected.css";
 @import "./styles/omote-pokes.css";
 @import "./styles/omote-talk.css";
+@import "./styles/omote-page-fx.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

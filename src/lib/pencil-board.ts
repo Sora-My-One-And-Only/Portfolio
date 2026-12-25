@@ -6,13 +6,14 @@ export interface Stroke {
   ms?: number;
   /** 引き始めるまで */
   after?: number;
-  colour?: 'ink' | 'red';
+  /** paper は、地の色。下のものを塗りつぶして消す */
+  colour?: 'ink' | 'red' | 'paper';
   width?: number;
   alpha?: number;
   /** この線だけを、引いたあとにずらす（目が、見ている先へ動く） */
   shift?: { x: number; y: number };
 }
-interface Drawn extends Required<Omit<Stroke, 'shift'>> { from: number; seed: number; shift?: { x: number; y: number }; gone: number; fade: number }
+interface Drawn extends Required<Omit<Stroke, 'shift'>> { from: number; seed: number; shift?: { x: number; y: number }; gone: number; fade: number; /** 消えるとき、薄れずに、引いた線を手繰り寄せるように縮む */ reeled?: boolean }
 
 /** 同じ種からは、いつも同じ並びの乱数 */
 function seeded(seed: number) {
@@ -35,7 +36,7 @@ export function createBoard(item: HTMLElement, bleed = 18) {
   const ctx = canvas.getContext('2d');
   let strokes: Drawn[] = [];
   let [frame, boiling, width, height] = [0, 0, item.offsetWidth, item.offsetHeight];
-  let colours = { ink: '', red: '' };
+  let colours = { ink: '', red: '', paper: '' };
 
   function fit() {
     const [w, h] = [item.offsetWidth, item.offsetHeight];
@@ -93,10 +94,12 @@ export function createBoard(item: HTMLElement, bleed = 18) {
     strokes = strokes.filter(({ gone, fade }) => now < gone + fade);
     let busy = now < boiling;
     for (const stroke of strokes) {
-      const share = stroke.ms ? Math.min(1, (now - stroke.from) / stroke.ms) : Number(now >= stroke.from);
+      const left = now > stroke.gone ? 1 - (now - stroke.gone) / stroke.fade : 1;
+      const drawn = stroke.ms ? Math.min(1, ((stroke.reeled ? Math.min(now, stroke.gone) : now) - stroke.from) / stroke.ms) : Number(now >= stroke.from);
+      const share = stroke.reeled ? drawn * left ** 2 : drawn;
       if (share < 1 || now > stroke.gone) busy = true;
       if (share <= 0) continue;
-      ctx.globalAlpha = stroke.alpha * (now > stroke.gone ? 1 - (now - stroke.gone) / stroke.fade : 1);
+      ctx.globalAlpha = stroke.alpha * (stroke.reeled ? 1 : left);
       trace(stroke, share, now);
     }
     if (busy || strokes.some(({ gone }) => Number.isFinite(gone))) wake();
@@ -106,14 +109,14 @@ export function createBoard(item: HTMLElement, bleed = 18) {
   const watcher = new ResizeObserver(() => { fit(); wake(); });
   const dress = () => {
     const style = getComputedStyle(item);
-    colours = { ink: style.getPropertyValue('--c-ink').trim() || style.color, red: style.getPropertyValue('--glitch-red').trim() };
+    colours = { ink: style.getPropertyValue('--c-ink').trim() || style.color, red: style.getPropertyValue('--glitch-red').trim(), paper: style.getPropertyValue('--c-bg').trim() };
   };
   dress();
   fit();
   watcher.observe(item);
 
   return {
-    /** 線を足す。戻り値を呼ぶと、ms かけて薄れて消える */
+    /** 線を足す。戻り値を呼ぶと、ms かけて薄れて消える。reeled なら、薄れずに、引き始めた所へ縮んで戻る */
     draw(more: readonly Stroke[]) {
       const now = performance.now();
       const added = more.map(({ ms = 0, after = 0, colour = 'ink', width: w = 1.7, alpha = 0.9, points, shift }) => (
@@ -121,9 +124,9 @@ export function createBoard(item: HTMLElement, bleed = 18) {
       strokes = [...strokes, ...added];
       wake();
       const marks = new Set(added.map(({ seed }) => seed));
-      return (ms: number, wait = 0) => {
+      return (ms: number, wait = 0, reeled = false) => {
         const at = performance.now() + wait;
-        strokes = strokes.map(stroke => (marks.has(stroke.seed) ? { ...stroke, gone: at, fade: Math.max(1, ms) } : stroke));
+        strokes = strokes.map(stroke => (marks.has(stroke.seed) ? { ...stroke, gone: at, fade: Math.max(1, ms), reeled } : stroke));
         wake();
       };
     },

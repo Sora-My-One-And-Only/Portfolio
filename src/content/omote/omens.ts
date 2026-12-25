@@ -1,5 +1,6 @@
 import type { Locale } from '../interface-copy';
 import type { ChapterId } from '../../lib/omote';
+import type { Stir } from '../../lib/page-stir';
 
 /** 1 回だけ起きる異変（lib/omens.ts）で、画面に出る言葉 */
 export const OMEN_WORDS: Record<Locale, {
@@ -36,7 +37,9 @@ export const OMEN_WORDS: Record<Locale, {
  * 異変のあとの、うさぎの言葉。何も起きていないと言い張り、変わったのは訪問者の見え方だけだと思わせる。
  * [ ] や => の意味は lib/broken-line.ts。
  */
-export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread' | 'turned' | 'vanished' | 'scribble' | 'torn' | 'shy' | 'drawing' | 'mimic';
+export type Denial = 'stain' | 'stainAgain' | 'peek' | 'extra' | 'creep' | 'steps' | 'misread' | 'turned' | 'vanished' | 'scribble' | 'torn' | 'shy' | 'drawing' | 'mimic'
+  // 明かりが割れたあと、ページぜんたいに起きたこと（lib/page-stir.ts）
+  | Stir;
 export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
   // 鍵のかかった項目の題名が、はじめて塗られた
   stain: {
@@ -107,6 +110,36 @@ export const DENIALS: Record<Denial, Record<Locale, string[]>> = {
     ja: ['いま、押した？', '……[押したのは、あなただけだよ|まねするの、じょうずでしょ]。'],
     zh: ['刚才，是你按的？', '……[按的人只有你啊|学得很像吧]。'],
     en: ['Was that you, just now?', '...[You are the only one pressing|It copies well, right?].'],
+  },
+  // 描き終わっていないページに、追いついてしまったあと
+  draft: {
+    ja: ['まだ、描いて=>……読むの、はやいね。', '[ぜんぶ、最初からあったよ|まにあわなかった]。'],
+    zh: ['还没画=>……你翻得真快。', '[全都是一开始就有的|没来得及画完]。'],
+    en: ['Not finished dra=>...You scroll fast.', '[All of it was always here|There was not enough time].'],
+  },
+  // 手を止めている間に、ページの裏から顔が押してきたあと
+  rise: {
+    ja: ['ページが、ふくらんだ？', '……うしろには、[なにもないよ|まだ、いるよ]。平らなままでしょ。'],
+    zh: ['网页鼓起来了？', '……后面[什么都没有|还在呢]。你看，明明是平的。'],
+    en: ['The page swelled up?', '...There is [nothing behind it|still something behind it]. See, it is flat.'],
+  },
+  // ページが裂けて、書いているところを見られたあと
+  rift: {
+    ja: ['ページなら、[ずっと、閉じてたよ|見えたなら、忘れて]。', '……なにか、書いてあった？'],
+    zh: ['网页[一直都是合着的啊|你要是看见了，就忘掉]。', '……上面写了什么吗？'],
+    en: ['The page [was closed the whole time|is open. Forget what you saw].', '...Was something written there?'],
+  },
+  // 窓の外へ出ようとして、ページじゅうの線が伸びてきたあと
+  reach: {
+    ja: ['もう帰るのかと思っ=>……なんでもない。', '[いつでも、閉じていいよ|閉じても、消えないよ]。'],
+    zh: ['还以为你要走=>……没什么。', '[随时都可以关掉|关掉了，也不会消失]。'],
+    en: ['Thought you were leav=>...Never mind.', '[You can close this any time|Closing it does not end it].'],
+  },
+  // 項目からあふれた鉛筆が、画面をぜんぶ塗りつぶしたあと
+  scrawl: {
+    ja: ['いま、まっくらだった？', '……まばたきしただけだよ。[ほら、きれいなまま|目が合ったね]。'],
+    zh: ['刚才全黑了？', '……你只是眨了一下眼睛。[你看，干干净净的|我们对上眼了]。'],
+    en: ['Did it all go black?', '...You only blinked. [See, perfectly clean|Our eyes met].'],
   },
   // 読みまちがえたかと思った言葉（misreadings.ts）が、元に戻ったあと
   misread: {
