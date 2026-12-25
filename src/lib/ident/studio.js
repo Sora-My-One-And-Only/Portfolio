@@ -93,18 +93,23 @@ export function loop() {
   return [0, ...round, STUDIO]
 }
 // `night` keeps the night colours, for a cover that is dark in either theme.
-export function playCover(canvas, onChange, fail, night = false) {
+// `formed` opens on the finished studio logo: it has already formed above this canvas.
+export function playCover(canvas, onChange, fail, night = false, formed = false) {
   const root = document.documentElement
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const project = projector(canvas)
   const isDay = () => !night && !root.classList.contains('dark')
   let day = isDay()
   const reel = loop()
+  // The place on the reel that was asked for, or -1 while the reel simply runs.
+  let wanted = -1
+  // The first and the last place are the same studio logo.
+  const there = () => wanted === pos || (pos === 0 && wanted === reel.length-1)
   const following = () => pos+1 < reel.length ? pos+1 : 1
   // With reduced motion the reel never moves on, so it stays on the studio logo.
   let pos = 0
   let previous = 0
-  let time = motion.matches ? .7 : 0
+  let time = motion.matches || formed ? .7 : 0
   let idle = 0
   let paused = motion.matches
   let held = false
@@ -135,7 +140,8 @@ export function playCover(canvas, onChange, fail, night = false) {
   }
   function prepare() {
     try {
-      project.prepare(opened ? reel.slice(pos+1) : reel)
+      const ahead = opened ? reel.slice(pos+1) : reel
+      project.prepare(wanted >= 0 ? [reel[wanted], ...ahead] : ahead)
     } catch (error) {
       dispose()
       fail(error)
@@ -160,16 +166,26 @@ export function playCover(canvas, onChange, fail, night = false) {
     if (last && now-last < 1000/30-1) return
     const delta = last ? Math.min(82, now-last) : 0
     last = now
+    // A logo that was asked for takes its place finished: the galaxy map hides the cover meanwhile.
+    if (wanted >= 0 && !there() && project.ready(reel[wanted])) return stand()
     // One that is still being built would stop the page: until it is done the logo lives on at
     // rest, so that the order holds. It never waits for more than one more turn.
     const step = delta / COVER_MS, rest = restOf(reel[pos])
-    if (time <= rest && time+step > rest && idle < 1 && !project.ready(reel[following()])) {
+    if (wanted >= 0 && time > rest) time = Math.max(rest, time-step*2)
+    else if (time <= rest && time+step > rest && (wanted >= 0 || idle < 1 && !project.ready(reel[following()]))) {
       idle += time+step-rest
       time = rest
     } else time += step
     const changed = time >= 1
     if (changed) {advance(); time = idle = 0}
     draw(changed)
+  }
+  function stand() {
+    pos = wanted
+    previous = reel[pos]
+    time = restOf(previous)
+    idle = 0
+    draw(true)
   }
   function resume() {
     cancelAnimationFrame(raf)
@@ -217,6 +233,13 @@ export function playCover(canvas, onChange, fail, night = false) {
     hold(on) {
       held = on
       resume()
+    },
+    // Show one finished logo and keep it, for someone who is choosing a world. null lets the
+    // reel run on from it.
+    show(key) {
+      wanted = key === null ? -1 : key === 'sora' ? reel.length-1 : reel.findIndex(i => worlds[i].key === key)
+      // With reduced motion no frame comes by to do it.
+      if (paused && wanted >= 0 && !there()) stand()
     },
     // The finished drawing of one edition, for the passage that leads into its world.
     portrait(key) {

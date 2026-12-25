@@ -64,7 +64,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
     let turn = 0;
     const loop = (now: number) => {
       raf = 0;
-      if (gone || !visible || document.hidden) return;
+      if (gone || !visible || document.hidden || sky.held) return;
       const delta = last ? now - last : 0;
       last = now;
       try {
@@ -92,6 +92,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
       last = 0;
       if (!raf) raf = requestAnimationFrame(loop);
     };
+    sky.wake = wake;
     /** 標志の場所を、画面の高さの半分を 1 として伝える */
     const locate = () => {
       const logo = stage.current?.querySelector('canvas[data-edition]');
@@ -136,6 +137,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
 
     return () => {
       gone = true;
+      if (sky.wake === wake) sky.wake = null;
       forget();
       window.clearTimeout(retry);
       cancelAnimationFrame(raf);

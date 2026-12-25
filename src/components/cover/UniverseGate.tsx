@@ -1,16 +1,18 @@
-import { useRef, type FC } from 'react';
+import { useRef, useState, type FC } from 'react';
 import { motion } from 'motion/react';
 import type { Locale } from '../../content/interface-copy';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import type { Emblem } from '../../lib/passage/run';
 import type { Place } from '../../lib/worlds';
 import { MultiverseBackdrop } from './MultiverseBackdrop';
-import { StudioIdent } from './StudioIdent';
+import { StudioIdent, type IdentControl } from './StudioIdent';
+import { StarMap, type StarMapControl } from './starmap/StarMap';
 
 /**
  * 宇宙の入口：里版がはじめに開く、1 画面だけの独立したページ。どのサイトの表紙でもなく、ここから、それぞれの世界へ分かれる。
  * 映画の会社ロゴの冒頭のように、標志を真ん中に留め、うしろの宇宙へ、いくつものゲームの世界のかけらが流れ出ていく。
- * まわりには何も置かない（説明の文字も、枠も出さない）。流れている標志を押すと、その世界へ入る：原版の標志は、自分の表紙を持ついつものサイトへ、ほかは、そのゲームの世界のページへ。
+ * 標志のまわりには、説明の文字も、枠も出さない。流れている標志を押すと、その世界へ入る：原版の標志は、自分の表紙を持ついつものサイトへ、ほかは、そのゲームの世界のページへ。
+ * 待たずに行き先を選びたい人のために、下に小さな銀河が浮かび、押すと、この宇宙から外へ引いて、すべての世界を抱えた銀河を、外から眺められる（starmap/）。
  */
 export const UniverseGate: FC<{
   locale: Locale;
@@ -18,6 +20,9 @@ export const UniverseGate: FC<{
   onEnter: (world: Place, emblem: Emblem) => void;
 }> = ({ locale, onEnter }) => {
   const stage = useRef<HTMLDivElement>(null);
+  const ident = useRef<IdentControl>(null);
+  const map = useRef<StarMapControl>(null);
+  const [showing, setShowing] = useState<Place | null>(null);
   return (
     <main className="cover-space cover-locked relative isolate flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[var(--cover-bg)] pointer-events-none">
       <div className="absolute inset-0"><MultiverseBackdrop stage={stage} /></div>
@@ -27,9 +32,11 @@ export const UniverseGate: FC<{
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.3, ease: EASE_OUT_EXPO }}
         >
-          <StudioIdent locale={locale} onEnter={onEnter} />
+          <StudioIdent ref={ident} locale={locale} onShow={setShowing} onEnter={(world, emblem) => { if (!map.current?.open()) onEnter(world, emblem); }} />
         </motion.div>
       </div>
+      <StarMap ref={map} locale={locale} stage={stage} showing={showing} onPreview={place => ident.current?.show(place)}
+        onEnter={place => { const emblem = ident.current?.emblem(place); if (emblem) onEnter(place, emblem); }} />
       <div className="cover-dark z-10" aria-hidden="true" />
     </main>
   );

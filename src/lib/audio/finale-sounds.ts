@@ -11,9 +11,10 @@ import { angleOf } from './space';
 const LAUGH = 'ghost-girl-02';
 const HANDS = ['finale-hand-01', 'finale-hand-02', 'finale-hand-03'] as const;
 const SLAPS = ['finale-slap-01', 'finale-slap-02'] as const;
+const FLIPS = ['finale-flip-01', 'finale-flip-02'] as const;
 const CRACKS = ['finale-crack-01', 'finale-crack-02', 'finale-crack-03', 'finale-crack-04'] as const;
 const [PRESS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG, ARRIVE] = ['finale-press', 'finale-strain', 'finale-break', 'finale-rush', 'finale-hole', 'finale-debris', 'finale-bang', 'finale-arrive'];
-export const finaleFiles = (locale: Locale) => [LAUGH, ...HANDS, ...SLAPS, PRESS, ...CRACKS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG, ARRIVE, voiceFile('found', locale)];
+export const finaleFiles = (locale: Locale) => [LAUGH, ...HANDS, ...SLAPS, PRESS, ...CRACKS, STRAIN, BREAK, RUSH, HOLE, DEBRIS, BANG, ...FLIPS, ARRIVE, voiceFile('found', locale)];
 
 /** 手形 1 つの大きさ。ほかの音は、これに対する比で決めてある */
 const LEVEL = 0.62;
@@ -34,7 +35,7 @@ export function createFinaleSounds(ctx: BaseAudioContext, out: AudioNode, locale
   dull.type = 'lowpass';
   dull.frequency.value = CLEAR_HZ;
   dull.connect(out);
-  const play = (name: string, level: number, angle: number, height = 0) => void playSample(ctx, out, name, { level, angle, height, signal });
+  const play = (name: string, level: number, angle: number, height = 0, rate = 1) => void playSample(ctx, out, name, { level, angle, height, rate, signal });
 
   // 手形が増えるにつれて、低いうなりが、足もとからせり上がる。
   const low = ctx.createOscillator();
@@ -99,7 +100,12 @@ export function createFinaleSounds(ctx: BaseAudioContext, out: AudioNode, locale
     },
     /** しんとしたあとの、大爆発と、飛び散っていく世界 */
     bang() { play(BANG, LEVEL, 0); },
-    /** 残った光が、標志になって落ち着く。幕切れの絵が片づいたあとも、余韻は最後まで鳴らす */
+    /** 標志が 1 枚めくれる。share は、どこまで進んだか（0〜1）。大きくなるにつれて、音も近く、高くなり、最後の 1 枚は低く止まる */
+    flip(share: number, order: number) {
+      const last = share >= 1;
+      play(FLIPS[order % FLIPS.length], LEVEL * (0.45 + 0.55 * share), last ? 0 : (order % 2 ? 1 : -1) * (6 + 14 * share), 0, last ? 0.72 : 0.92 + 0.3 * share);
+    },
+    /** 最後の標志だけが残って、低く落ち着く。幕切れの絵が片づいたあとも、余韻は最後まで鳴らす */
     arrive() { void playSample(ctx, out, ARRIVE, { level: LEVEL, angle: 0 }); },
   };
 }
