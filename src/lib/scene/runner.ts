@@ -1,5 +1,7 @@
 import { link, SCREEN_VERTEX, type Uniforms } from '../finale/gl';
 import { SECTIONS } from '../navigation';
+import { CUE } from '../stage/cue';
+import { pinDown } from './pins';
 
 /** 1 コマ分の材料 */
 export interface Moment {
@@ -36,6 +38,8 @@ export interface SceneSpec {
   bake?: (gl: WebGL2RenderingContext) => Baker;
   /** 景色の上に、絵を何枚も重ねて描く。組み立ては 1 回だけ */
   paint?: (gl: WebGL2RenderingContext) => Painter;
+  /** 景色の中の物が、画面のどこに見えるか（左上が 0、右下が 1）。その物を指す印（data-pin。彩蛋の押す所など）が、そこに重なる */
+  pins?: (now: Moment) => Record<string, readonly [number, number]>;
 }
 
 /** 景色の材料の描き手。size は、景色の画素数。返した絵は、load で読んだ絵と一緒に、景色へ渡る */
@@ -128,6 +132,8 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
   let slow = 0;
   let stopped = false;
   let shown = false;
+  let turns = CUE.turns;
+  const root = document.documentElement;
   const pointer: [number, number] = [0, 0];
   let aimed = [0, 0];
   const aim = (event: PointerEvent) => {
@@ -194,6 +200,12 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     gl.uniform1i(end('view'), 0);
     common(end);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // いまの章。彩蛋の押す所を、その章が見えている間だけ出すのに使う（なめらかに近づく値なので、着ききる前に数える）
+    const room = String(Math.floor(chapter + 0.02));
+    if (root.dataset.room !== room) root.dataset.room = room;
+    const spots = spec.pins?.(now);
+    if (spots) pinDown(canvas, name => spots[name] && [spots[name][0] * canvas.clientWidth, spots[name][1] * canvas.clientHeight]);
   }
 
   function loop(time: number) {
@@ -214,8 +226,11 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
       if (led !== null) goal = led;
       const moving = Math.abs(goal - chapter) > 0.0005;
       if (restsUntil === Infinity) { restsUntil = 0; pulse(); }
+      // 彩蛋（lib/stage/egg.ts）が動いている間は、間引かずに描く
+      const stirred = CUE.turns !== turns;
+      turns = CUE.turns;
       // 文章のうしろの霧は画面と一緒に動くので、少しでもスクロールしたら描く。動きを減らす設定でも、景色はいまの章に合わせる
-      if (shown && !moving && !turned && (calm || time - drawnAt < REST_MS)) return;
+      if (shown && !moving && !turned && !stirred && (calm || time - drawnAt < REST_MS)) return;
       const delta = last ? Math.min(100, time - last) : 16;
       last = drawnAt = time;
       if (!calm) clock += delta / 1000;
@@ -256,6 +271,7 @@ export function runScene(canvas: HTMLCanvasElement, spec: SceneSpec, still: () =
     canvas.removeEventListener('webglcontextlost', lost);
     document.removeEventListener('visibilitychange', wake);
     removeEventListener('pointermove', aim);
+    delete root.dataset.room;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 

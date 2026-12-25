@@ -64,29 +64,37 @@ function depthOf(mask: Uint8Array, { cols, rows }: Grid) {
   return near.map(Math.sqrt);
 }
 
-interface Part { draw: (c: CanvasRenderingContext2D) => void; /** 真ん中の奥行き */ z: number; /** ふくらむ厚み */ thick: number; warm?: boolean; /** 表の面だけに出す（目など） */ front?: boolean }
+export interface Part { draw: (c: CanvasRenderingContext2D) => void; /** 真ん中の奥行き */ z: number; /** ふくらむ厚み */ thick: number; warm?: boolean; /** 表の面だけに出す（目など） */ front?: boolean; /** 向こうが透ける、うすい面（ガラスや水）の明るさ。暖かい色でも、縁だけが光る */ clear?: number; /** ほかの形の中に入っている物。表の面だけを描き、まわりの面とつなぐ線も消す（重なって、白くつぶれるため） */ inner?: boolean }
 
-/** 平たい形を、ぬいぐるみのようにふくらませる。偶数の線が表、奇数の線が裏の面を通る */
-function inflate(grid: Grid, parts: Part[]): Shape {
+/** 平たい形を、ぬいぐるみのようにふくらませる。偶数の線が表、奇数の線が裏の面を通る。部品を 1 つ作るごとに、ひと息つける */
+export function* inflating(grid: Grid, parts: Part[]): Generator<void, Shape> {
   const shape = blank(grid);
   const { cols, rows } = grid;
   const across = (i: number) => (i % cols / (cols - 1) - 0.5) * 2;
   const up = (i: number) => 1 - Math.floor(i / cols) / (rows - 1) * 2;
   // 光らない点も、自分の場所に置く。真ん中に集めておくと、縁から中心へ、余計な線が伸びる
   for (let i = 0; i < cols * rows; i++) dot(shape, i, across(i), up(i), 0, 0, COLD);
-  for (const { draw, z, thick, warm, front } of parts) {
+  for (const { draw, z, thick, warm, front, clear, inner } of parts) {
     const depth = depthOf(stencil(grid, draw), grid);
     for (let i = 0; i < depth.length; i++) {
       const back = Math.floor(i / cols) % 2 === 1;
-      if (depth[i] <= 0 || (front && back)) continue;
+      if (inner && back && depth[i] > 0) shape.at[i * 4 + 3] = 0;
+      if (depth[i] <= 0 || ((front || inner) && back)) continue;
       const rise = Math.min(1, depth[i] / thick);
       const round = Math.sqrt(1 - (1 - rise) ** 2);
       // 縁ほど明るく、正面を向いた所ほど透ける
       const rim = 0.2 + 0.8 * (1 - round) ** 1.5;
-      dot(shape, i, across(i), up(i), z + (back ? -1 : 1) * thick * round * 0.92, warm ? 1.5 : back ? rim * 0.6 : rim, warm ? WARM : COLD);
+      dot(shape, i, across(i), up(i), z + (back ? -1 : 1) * thick * round * 0.92, clear ? clear * rim * (back ? 0.6 : 1) : warm ? 1.5 : back ? rim * 0.6 : rim, warm ? WARM : COLD);
     }
+    if (inner) for (let i = 0; i < depth.length - 1; i++) if (i % cols < cols - 1 && depth[i] > 0 !== depth[i + 1] > 0) shape.at[i * 4 + 3] = shape.at[i * 4 + 7] = 0;
+    yield;
   }
   return shape;
+}
+/** ひと息に作る */
+export function inflate(grid: Grid, parts: Part[]): Shape {
+  const work = inflating(grid, parts);
+  for (;;) { const step = work.next(); if (step.done) return step.value; }
 }
 
 /** スタジオのうさぎ */

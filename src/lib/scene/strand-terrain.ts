@@ -1,8 +1,11 @@
 import rock from '../../assets/textures/strand-rock.webp';
 import { ramp, tile, type SceneSpec } from './runner';
 import { gatherFog } from './strand-fog';
+import { prowl } from './strand-hands';
 import { SCAN_SECONDS } from './strand-scan';
 import { STRAND_FINISH, STRAND_SCENE, STRIDE } from './strand-shader';
+import { paintSign, signAt } from './strand-sign';
+import { sighted, viewOf } from './strand-view';
 
 const SIZE = 512;
 
@@ -72,16 +75,26 @@ export const STRAND_TERRAIN: SceneSpec = {
   load: async gl => ({ relief: relief(gl), ground: await tile(gl, rock) }),
   uniforms(put, gl, { chapter, pulse, aspect, aside }) {
     const beach = ramp(chapter, 3.35, 4);
+    const view = viewOf(chapter, aspect);
+    const stir = prowl(view, chapter > 3.95 && chapter < 4.88 && aside < 0.5);
     gl.uniform1f(put('travel'), 6 + chapter * STRIDE);
     gl.uniform1f(put('pulse'), pulse);
-    // 表紙では標志を左に置くので、谷の奥を右へずらす。海では、水平線を画面の真ん中あたりに置く
-    gl.uniform1f(put('side'), aspect > 1.1 ? 0.3 * (1 - ramp(chapter, 0.2, 0.9)) : 0);
-    gl.uniform1f(put('tilt'), 0.1 * (1 - ramp(chapter, 0, 1)) + 0.06 * beach);
+    gl.uniform1f(put('side'), view.side);
+    gl.uniform1f(put('tilt'), view.tilt);
+    gl.uniform1f(put('stirred'), stir ? 1 : 0);
+    gl.uniform1f(put('sink'), (stir?.held ?? 0) * 0.9);
+    gl.uniform1f(put('drag'), stir?.held ?? 0);
+    if (stir) gl.uniform4fv(put('prints'), stir.packed);
     gl.uniform1f(put('open'), aspect > 1.1 ? 0.92 * ramp(chapter, 0.35, 0.9) * (1 - ramp(chapter, 1.35, 1.8)) : 0.5);
     gl.uniform1f(put('dusk'), ramp(chapter, 4.5, 4.95));
     // 文章を読む章では、全体をうすくかすませ、文章のうしろにだけ、濃い霧を集める。専用ページでは、紙のまわりが騒がしくならないよう、全体をかすませる
     gl.uniform1f(put('veil'), (0.22 + 0.38 * aside) * ramp(chapter, 0.35, 0.95) * (1 - beach));
     const banks = put('banks');
     if (banks) gl.uniform4fv(banks, gatherFog(gl.canvas as HTMLCanvasElement));
+  },
+  paint: paintSign,
+  pins({ chapter, aspect }) {
+    const [x, y] = sighted(viewOf(chapter, aspect), signAt(aspect));
+    return { sign: [(x + 1) / 2, (1 - y) / 2], sea: [aspect > 1.1 ? 0.72 : 0.5, 0.82] };
   },
 };

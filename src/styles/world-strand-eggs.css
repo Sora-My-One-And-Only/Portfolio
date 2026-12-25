@@ -1,0 +1,23 @@
+/* DEATH STRANDING に隠した彩蛋のうち、画面の部品で見せるもの（お礼の、あやせる立体映像。components/worlds/strand/StrandCradle.tsx） */
+.st-cradle { position: relative; display: flex; flex: 0 1 58vh; width: 100%; min-height: 0; }
+.st-cradle .st-figure { flex: 1; min-height: 0; height: 100%; }
+/* 画布は横に広いので、焦点の印は、立体映像のまわりにだけ出す */
+.st-cradle .st-figure:focus-visible { outline: none; }
+.st-cradle:has(:focus-visible)::after { content: ''; position: absolute; left: 50%; top: 5%; height: 82%; aspect-ratio: 0.86; transform: translateX(-50%); border: 2px solid #ffb26b; border-radius: 50%; pointer-events: none; }
+
+/* 標志は押すものではないので、うしろの道しるべに、押す手を渡す */
+.st-cover-mark { pointer-events: none; }
+
+/* 「いいね」が、足もとから順に昇って消える */
+.st-likes { position: absolute; left: 50%; top: 46%; pointer-events: none; }
+.st-likes > svg { position: absolute; left: var(--x); width: 26px; height: 26px; margin: -13px; color: #ffb04d; opacity: 0; animation: st-like 1.7s calc(0.5s + var(--i) * 0.11s) cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+@keyframes st-like {
+  0% { opacity: 0; transform: translateY(20px) scale(0.3); }
+  14% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-24vh) scale(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-likes > svg { animation-name: st-like-calm; }
+  @keyframes st-like-calm { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+}

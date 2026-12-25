@@ -1,4 +1,6 @@
 import { BANKS } from './strand-fog';
+import { GRASP } from './strand-grasp';
+import { PRESSED } from './strand-prints';
 import { SCAN } from './strand-scan';
 
 /** 1 つの章で進む距離と、陸が終わって黒い海になる所 */
@@ -14,7 +16,7 @@ export const STRAND_SCENE = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 color;
 uniform sampler2D ground, relief;
-uniform float clock, aspect, pixel, travel, pulse, tilt, veil, side, open, dusk;
+uniform float clock, aspect, pixel, travel, pulse, tilt, veil, side, open, dusk, stirred, sink;
 uniform vec4 banks[${BANKS}];
 const float SHORE = ${SHORE}.0;
 const float WATER = -1.25;
@@ -45,6 +47,7 @@ vec3 sky(vec3 rd) {
 }
 
 ${SCAN}
+${PRESSED}
 
 /** 文章のうしろに集まる霧の濃さ。縁はむらに合わせて崩し、ゆっくり流す（まっすぐな縁だと、板に見える） */
 float bank(vec2 p) {
@@ -66,7 +69,7 @@ float bank(vec2 p) {
 
 void main() {
   vec2 screen = uv * 2.0 - 1.0;
-  vec3 eye = vec3(path(travel) * 0.72, 5.6, travel);
+  vec3 eye = vec3(path(travel) * 0.72, 5.6 - sink, travel);
   float ahead = (path(travel + 60.0) * 0.72 - eye.x) / 60.0;
   vec3 rd = normalize(vec3((screen.x - side) * aspect * 0.6 + ahead, (screen.y - tilt) * 0.6, 1.0));
 
@@ -104,10 +107,13 @@ void main() {
     float swell = mix(0.16, 0.05, sea) / (1.0 + t * 0.02);
     vec3 n = normalize(vec3((bump(q + slide, lod) - bump(q + slide + vec2(0.012, 0), lod)) * swell * 26.0, 1.0,
                             (bump(q - slide, lod) - bump(q - slide + vec2(0, 0.012), lod)) * swell * 26.0));
+    // 手の跡：へこんだ縁が、空を映して光る
+    vec3 mark = stirred > 0.0 ? pressed(p.xz, t * pixel * 1.2 / HAND) : vec3(0.0);
+    n = normalize(vec3(n.x - mark.x, n.y, n.z - mark.y));
     vec3 back = reflect(rd, n);
     float graze = pow(1.0 - max(dot(-rd, n), 0.0), 4.0);
     vec3 bed = mix(vec3(0.12, 0.17, 0.17), vec3(0.006, 0.008, 0.011), sea);
-    c = mix(bed, sky(vec3(back.x, abs(back.y), back.z)), mix(0.14 + 0.7 * graze, 0.012 + 0.5 * graze * graze, sea));
+    c = mix(bed, sky(vec3(back.x, abs(back.y), back.z)), mix(0.14 + 0.7 * graze, 0.012 + 0.5 * graze * graze, sea) * (1.0 - 0.8 * mark.z) + min(0.62, dot(mark.xy, mark.xy) * 0.9));
     // 雨粒の輪
     vec2 cell = floor(p.xz * 0.8), f = fract(p.xz * 0.8) - 0.5;
     float seed = fract(sin(dot(cell, vec2(12.7, 78.2))) * 43758.5);
@@ -175,7 +181,8 @@ export const STRAND_FINISH = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 color;
 uniform sampler2D view;
-uniform float clock, aspect, veil;
+uniform float clock, aspect, veil, drag;
+${GRASP}
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float rain(vec2 p, float size, float speed) {
   p.x += p.y * 0.055;
@@ -190,6 +197,7 @@ void main() {
   vec3 c = texture(view, uv).rgb;
   vec3 soft = textureLod(view, uv, 4.5).rgb;
   c = mix(c, max(c, soft), 0.16);
+  if (drag > 0.0) c = grasp(c, vec2((uv.x - 0.5) * aspect, uv.y), 1.0 / float(textureSize(view, 0).y));
   vec2 p = vec2(uv.x * aspect, uv.y);
   float drops = rain(p, 46.0, 3.0) * 0.16 + rain(p + 3.7, 88.0, 4.4) * 0.10;
   c = mix(c, vec3(0.94, 0.97, 0.98), drops * (1.0 - veil));
