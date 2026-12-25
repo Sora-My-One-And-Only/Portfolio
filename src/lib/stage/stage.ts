@@ -6,6 +6,7 @@ import { EffectComposer, type Pass } from 'postprocessing';
 import { SEAMS, whereAmI, type Moment, type Runner, type Staged } from '../scene/runner';
 import { cancelActiveSmoothScroll } from '../smooth-scroll';
 import { breathe, setAir, type Air } from './air';
+import { CUE } from './cue';
 import { GradeEffect, type Grade } from './grade';
 import { SMALL } from './leaves';
 import { surroundings } from './load';
@@ -66,6 +67,8 @@ const PIXELS_LIGHT = 1_000_000;
 const SLOWER = 0.84;
 const LOWEST = 0.42;
 const HEAVY_MS = 22;
+/** 動きを減らす設定で、合図（cue.ts）のあとに描き続ける長さ。明かりが移りきるまで（ミリ秒） */
+const NUDGED_MS = 900;
 
 /** いまの章。お礼の章の中でも、端まで進むほど 1 まで増える */
 function reached() {
@@ -110,6 +113,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   const [eye, aim, side, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   let [raf, last, drawnAt, clock, chapter, scrolled, goal, aside, quality, slow, shut] = [0, 0, 0, 0, -1, -1, 0, -1, 1, 0, 0];
   let [ready, shown, stopped] = [false, false, false];
+  let [turns, nudged] = [CUE.turns, -NUDGED_MS];
   let mood: typeof moods[number] | undefined;
   let place: Furnished;
   let size = '';
@@ -249,7 +253,9 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
         goal = still() ?? reached() ?? goal;
         if (chapter < 0 || calm) chapter = goal;
       } else goal = still() ?? goal;
-      if (shown && calm && !turned && Math.abs(goal - chapter) < 0.0005) return;
+      if (CUE.turns !== turns) [turns, nudged] = [CUE.turns, time];
+      // 幕が閉じている間（まだ組み立てている場所へ来たとき）は、開ききるまで描く
+      if (shown && calm && !turned && !shut && time - nudged > NUDGED_MS && Math.abs(goal - chapter) < 0.0005) return;
       // 専用ページを読んでいる間は、うしろの景色を間引く
       if (still() !== null && aside > 0.98 && time - drawnAt < 60) return;
       const delta = last ? Math.min(100, time - last) : 16;

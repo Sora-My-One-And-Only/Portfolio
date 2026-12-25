@@ -22,6 +22,14 @@ CUES = {
     'turn': (0.9, 0.3, -24), 'done': (1.6, 0.6, -23), 'special': (1.6, 0.5, -21), 'chapter': (2.4, 1.0, -27),
     'enter': (4.6, 1.2, -20), 'arrive': (3.4, 1.0, -19), 'air': (16, 0, -33),
 }
+# 彩蛋（押すと何か起きる物）の音。世界ごとに別のもので、eggs/<名前>.mp3 に書き出す。元の音は <世界>-egg-<名前>.mp3
+EGGS = {
+    'rescue': {
+        'egg-hen': (1.0, 0.25, -22), 'egg-cluck': (0.5, 0.12, -27), 'egg-pick': (0.4, 0.14, -24), 'egg-gold': (1.8, 0.8, -22), 'egg-bell': (5.0, 2.4, -19),
+        'egg-crowd': (1.6, 0.7, -21), 'egg-spin': (1.3, 0.08, -25), 'egg-flare': (1.2, 0.5, -21), 'egg-heh': (1.4, 0.2, -21), 'egg-key': (0.2, 0.09, -26),
+        'egg-return': (1.2, 0.4, -24), 'egg-plop': (0.7, 0.3, -23), 'egg-wake': (4.1, 0.6, -21), 'egg-breach': (1.6, 0.7, -16), 'egg-gulp': (1.9, 0.25, -17),
+    },
+}
 STEREO = {'enter', 'arrive', 'air'}
 # 背景の音の、つなぎ目を重ねる長さと、前後に付ける余り（秒）。余りは lib/audio/world-sounds.ts の AIR_EDGE とそろえる
 JOIN, EDGE = 1.2, 0.25
@@ -41,6 +49,9 @@ CUTS = {
     'pair-chapter': (2.2, 1.6, 1), 'rescue-chapter': (0.0, 3.0, 1), 'last-chapter': (1.1, 2.0, 1), 'cyber-chapter': (0.24, 1.9, 1),
     'kratos-chapter': (0.2, 3.2, 1), 'sky-chapter': (0.4, 2.8, 1), 'strand-chapter': (0.4, 3.0, 1), 'rebirth-chapter': (0.8, 2.4, 1),
     'pair-arrive': (1.0, 2.6, 1), 'strand-enter': (0.75, 3.4, 1), 'rebirth-enter': (1.0, 3.4, 1), 'rescue-enter': (0.3, 4.4, 1), 'sora-enter': (1.0, 2.6, 1), 'sora-arrive': (0.36, 0.8, 1),
+    'rescue-egg-hen': (0.44, 0.75, 1), 'rescue-egg-cluck': (0.42, 0.36, 1), 'rescue-egg-pick': (0.12, 0.34, 1), 'rescue-egg-gold': (0.1, 1.8, 1), 'rescue-egg-bell': (0.0, 4.9, 1),
+    'rescue-egg-crowd': (0.36, 1.6, 1), 'rescue-egg-spin': (0.19, 1.16, 1), 'rescue-egg-flare': (0.24, 1.2, 1), 'rescue-egg-heh': (0.28, 1.12, 0.9), 'rescue-egg-key': (0.06, 0.18, 1),
+    'rescue-egg-return': (0.16, 1.16, 1), 'rescue-egg-plop': (0.12, 0.7, 1), 'rescue-egg-wake': (0.0, 3.3, 0.82), 'rescue-egg-breach': (0.0, 1.5, 1), 'rescue-egg-gulp': (0.13, 1.72, 1),
 }
 # 使わない音（lib/audio/world-sounds.ts の HUSHED）
 UNUSED = {'strand-arrive'}
@@ -98,7 +109,7 @@ def loop(x):
 
 def make(world, cue):
     name = f'{world}-{cue}'
-    longest, fade, target = CUES[cue]
+    longest, fade, target = CUES.get(cue) or EGGS[world][cue]
     if name in MIXES:
         x = np.zeros((int(1.4 * RATE), 2))
         for part, start, length, speed, level, at in MIXES[name]:
@@ -127,14 +138,15 @@ def make(world, cue):
         x *= 0.9 / peak
     if cue not in STEREO:
         x = x[:, :1]
-    folder = OUT / world
-    folder.mkdir(parents=True, exist_ok=True)
-    subprocess.run([FFMPEG, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', str(x.shape[1]), '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k' if cue in STEREO else '80k', str(folder / f'{cue}.mp3')], input=x.astype(np.float32).tobytes(), check=True)
+    # egg-hen → eggs/hen.mp3
+    file = OUT / world / f"{cue.replace('egg-', 'eggs/')}.mp3"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([FFMPEG, '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', str(x.shape[1]), '-i', '-', '-c:a', 'libmp3lame', '-b:a', '96k' if cue in STEREO else '80k', str(file)], input=x.astype(np.float32).tobytes(), check=True)
     return f'{name:16} {len(x) / RATE:5.2f}s  loud {loudness(np.repeat(x, 2, 1) if x.shape[1] == 1 else x, cue == "air"):6.1f}  peak {20 * np.log10(np.abs(x).max()):6.1f}'
 
 
 for world in ONLY or [*WORLDS, 'sora']:
     # いつものサイトへの出入りだけは、sora の 2 つの音を使う
-    for cue in ('enter', 'arrive') if world == 'sora' else CUES:
+    for cue in ('enter', 'arrive') if world == 'sora' else [*CUES, *EGGS.get(world, {})]:
         if f'{world}-{cue}' not in UNUSED:
             print(make(world, cue))

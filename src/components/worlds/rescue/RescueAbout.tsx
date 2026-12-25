@@ -3,8 +3,10 @@ import sheet from '../../../assets/scenes/rescue/sheet.webp';
 import { getSummaryRows } from '../../../content/personal-rows';
 import { PROFILE_COPY, PROFILE_TOPICS, type ProfileTopic } from '../../../content/profile';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
+import { RESCUE_WORDS } from '../../../content/world-words/rescue';
 import { cue } from '../../../lib/stage/cue';
 import { CardPreview } from '../../profile/ProfileCards';
+import { Egg } from '../Egg';
 import type { AboutProps } from '../props';
 
 /** プロフィール：村の教会。拾った 1 枚の書類に本人の記録、祭壇の 4 枚の色ガラスに 4 つの項目。指した窓の光だけが、強く床へ落ちる */
@@ -33,6 +35,7 @@ export const RescueAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
           ))}
         </ul>
         {topic && <div key={topic} className="rs-photo" aria-hidden="true"><div><CardPreview topic={topic} locale={locale} /></div></div>}
+        <Egg name="rope" label={RESCUE_WORDS[locale].rope} room={1} size={150} wide />
       </div>
     </section>
   );

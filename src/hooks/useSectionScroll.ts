@@ -51,14 +51,13 @@ export function useSectionScroll(isMain: boolean, showMain: () => void) {
     // ヘッダーで強調する章を、スクロールに合わせて更新する
     if (isMain) {
       const probeY = latestY + vh * 0.32;
-      for (const secId of bottomFirst) {
+      const here = bottomFirst.find(secId => {
         const el = document.getElementById(secId);
         // 大きな画面で章をまるごと拡大する世界（CSS の zoom）では、offsetTop が拡大する前の値になるので、掛け直す
-        if (el && probeY >= el.offsetTop * (el.currentCSSZoom ?? 1)) {
-          setActiveNavSection((prev) => (prev === secId ? prev : secId));
-          break;
-        }
-      }
+        return el && probeY >= el.offsetTop * (el.currentCSSZoom ?? 1);
+      });
+      // どの章よりも上なら、表紙。前の章を強調したままにしない（専用ページから戻る途中で、章がまだないときは、変えない）
+      if (here || document.getElementById(SECTIONS[0])) setActiveNavSection(here ?? '');
     }
   });
 

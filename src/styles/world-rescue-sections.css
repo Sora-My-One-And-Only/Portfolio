@@ -8,7 +8,8 @@
 .rs-cover { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 0 0 9vh clamp(20px, 7vw, 150px); }
 .rs-cover-mark { width: min(56vh, 74vw); margin: 0 0 1.4vh -5vh; }
 .rs-cover > p { font-size: clamp(17px, 1.3vw, 24px); letter-spacing: 0.08em; text-shadow: 0 1px 10px #0b0d0f; }
-.rs-cover ul { width: min(360px, 78vw); margin-top: 2.6vh; }
+/* スマホでは、右側の、めんどりのいる所にかからない幅にする */
+.rs-cover ul { width: min(360px, 52vw); margin-top: 2.6vh; }
 .rs-cover li button { position: relative; width: 100%; padding: 9px 18px 10px; text-align: left; font-size: clamp(17px, 1.2vw, 22px); letter-spacing: 0.06em; color: #ddd6c7; text-shadow: 0 1px 8px #0b0d0f; background: var(--rs-mark) no-repeat 0 0 / 0 100%; cursor: pointer; transition: background-size 320ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms, padding 320ms; }
 .rs-cover li button:is(:hover, :focus-visible) { background-size: 100% 100%; color: #fff; padding-left: 28px; }
 
@@ -174,7 +175,7 @@
   /* かばんとタイプライターが届くまでと、描けない端末では、ほぼ同じ所に、升目と紙だけを置く */
   :root:not([data-scene='on']) {
     .rs-case ul { left: calc(34.93cqw - 52.3cqh); top: 21.5cqh; width: 103.1cqh; height: 61.8cqh; transform: none; }
-    .rs-page { left: calc(50cqw - 21.3cqh); top: 19.9cqh; width: 40.9cqh; height: 53.8cqh; padding: 3.9cqh 3cqh 0; transform: none; }
+    .rs-page { left: calc(50cqw - 21.3cqh); top: 14.4cqh; width: 40.9cqh; height: 53.8cqh; padding: 3.9cqh 3cqh 0; transform: none; }
     .rs-page::before { opacity: 1; }
     .rs-page h2 { font-size: 3.2cqh; }
     .rs-page :is(p, a) { font-size: 1.96cqh; }

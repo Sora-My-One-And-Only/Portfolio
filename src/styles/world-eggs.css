@@ -1,0 +1,22 @@
+/* 世界の場面に隠した物（彩蛋）の、見えない押す所（components/worlds/Egg.tsx）。場所は、背景が毎コマ --pin で渡す */
+
+/* 章の中で、いちばん奥に置く。文章やボタンと重なったら、いつも、そちらが先に押せる */
+:where(:has(> .egg-seat)) { isolation: isolate; }
+.world .egg-seat { position: absolute; z-index: -1; inset: 0; margin: 0; pointer-events: none; }
+.world .egg { position: absolute; left: 0; top: 0; translate: var(--pin); pointer-events: var(--hit, auto); border-radius: 50%; background: none; cursor: pointer; }
+/* 指す所が、その物の真ん中に来るように、大きさの半分だけ戻す */
+.world .egg { transform: translate(-50%, -50%); }
+/* 景色がまだ届いていない間と、描けない端末では、押す物がないので出さない */
+:root:not([data-scene='on']) .world .egg { display: none; }
+
+/* 章を縦に積む画面では、景色は画面に留まり、文章だけが流れる。その場所が見えている間だけ、景色と一緒に留める */
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  .world .egg { position: fixed; }
+  .world .egg[data-wide] { display: none; }
+  :root:not([data-room='0']) .egg[data-in='0'],
+  :root:not([data-room='1']) .egg[data-in='1'],
+  :root:not([data-room='2']) .egg[data-in='2'],
+  :root:not([data-room='3']) .egg[data-in='3'],
+  :root:not([data-room='4']) .egg[data-in='4'],
+  :root:not([data-room='5']) .egg[data-in='5'] { display: none; }
+}

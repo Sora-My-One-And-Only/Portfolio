@@ -1,8 +1,11 @@
 import { useState, type FC } from 'react';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { PROJECTS_DATA } from '../../../content/works';
+import { RESCUE_WORDS } from '../../../content/world-words/rescue';
 import { soundFX } from '../../../lib/sound';
+import { point, poke } from '../../../lib/stage/egg';
 import type { WorksProps } from '../props';
+import { useTold } from '../useTold';
 import { WorkActions } from '../WorkActions';
 import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
@@ -14,6 +17,7 @@ export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
   const c = EDITORIAL_COPY[locale];
   const [at, setAt] = useState(0);
   const project = PROJECTS_DATA[at];
+  const golden = useTold('gold') === 'yes';
   const pick = (i: number) => {
     if (i === at) return;
     soundFX.playTurn();
@@ -30,6 +34,12 @@ export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
                 <button type="button" aria-pressed={i === at} aria-label={one.title[locale]} onClick={() => pick(i)}><img src={one.image} alt="" /></button>
               </li>
             ))}
+            {/* 背景の拳銃の上に重ねた、見えないボタン。押すと、指にかけたように回る（lib/stage/rescue/case.ts） */}
+            <li className="rs-gun" style={{ gridArea: '8 / 8 / 10 / 12' }}>
+              <button type="button" data-quiet aria-label={RESCUE_WORDS[locale].pistol} onClick={() => poke('pistol')} onPointerEnter={() => point('pistol', true)} onPointerLeave={() => point('pistol', false)} />
+            </li>
+            {/* 表紙で拾った金のたまご。広い画面では、背景のかばんに実物が入る */}
+            {golden && <li className="rs-gem" aria-hidden="true" />}
           </ul>
         </div>
         <article key={at} aria-live="polite">

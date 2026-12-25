@@ -1,0 +1,54 @@
+/* バイオハザード RE:4 の世界に隠した物の、画面に出るところ：字幕・タイプライターで打った紙・キー。景色の中で動くものは lib/stage/rescue/ */
+
+/* ---- 字幕：拾った物と、武器商人のせりふ ---- */
+.rs-caption { position: absolute; z-index: 3; left: 50%; bottom: 6vh; width: max-content; max-width: min(86vw, 40em); transform: translateX(-50%); pointer-events: none; text-align: center; font-size: clamp(16px, 2.1vh, 25px); line-height: 1.6; color: #f3ead6; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 2px 12px rgb(0 0 0 / 0.9); }
+.rs-caption span { display: inline-block; padding: 0.3em 1.6em; background: linear-gradient(90deg, transparent, rgb(6 7 9 / 0.72) 18% 82%, transparent); animation: rs-caption 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes rs-caption { from { opacity: 0; translate: 0 10px; } }
+/* 字幕の帯は、はじめて描くときに、GPU の側の組み立てで 0.2 秒ほど止まる。表紙を開く間に、見えないほど薄い、同じ形の帯を描いて、済ませておく（位置の端数まで同じでないと、別の組み立てになる） */
+.rs-cover .rs-caption:empty::after { content: '\2003'; display: inline-block; padding: 0.3em 1.6em; background: linear-gradient(90deg, transparent, rgb(6 7 9 / 0.01) 18% 82%, transparent); }
+
+/* ---- タイプライター ---- */
+.rs-note, .rs-keys { position: absolute; left: 0; top: 0; transform: var(--sheet); transform-origin: 0 0; }
+.rs-note { width: 460px; height: 640px; font-family: var(--rs-type); color: #2b2119; pointer-events: none; }
+/* いま打っている行は、紙おさえのすぐ上。前の行は、紙と一緒に、上へ送られていく */
+.rs-note > div { position: absolute; left: 34px; right: 12px; bottom: 46px; }
+.rs-note p { height: 34px; font-size: 23px; line-height: 34px; white-space: pre; }
+.rs-note p[data-red] { color: #96210f; }
+.rs-note p:nth-last-child(4) { opacity: 0.8; }
+.rs-note p:nth-last-child(5) { opacity: 0.55; }
+/* 次の文字が出る所。ゆっくり息をするように光って、打てることを知らせる */
+.rs-note i { display: inline-block; width: 0.56em; height: 1px; margin-left: 2px; border-bottom: 4px solid currentcolor; vertical-align: -3px; animation: rs-caret 1.8s ease-in-out infinite alternate; }
+@keyframes rs-caret { from { opacity: 0.85; } to { opacity: 0.12; } }
+.rs-keys { pointer-events: none; }
+.rs-keys button { position: absolute; width: 44px; height: 54px; translate: -50% -50%; border-radius: 50%; background: none; pointer-events: var(--hit, auto); cursor: pointer; }
+.rs-keys button[data-space] { left: 50%; bottom: 0; width: 290px; height: 38px; translate: -50% 0; border-radius: 6px; }
+:root:not([data-scene='on']) :is(.rs-note, .rs-keys) { display: none; }
+
+/* ---- かばんの中の、拳銃と金のたまご。景色が見えている広い画面では実物が入っているので、拳銃は押す所だけを、たまごは何も出さない ---- */
+.rs-case .rs-gun { display: none; }
+.rs-case .rs-gem { grid-area: 10 / 11 / 11 / 12; place-self: center; width: 62%; aspect-ratio: 0.74; rotate: 34deg; border-radius: 50% / 58% 58% 42% 42%; background: radial-gradient(circle at 36% 30%, #fff3c4 0 6%, #f6c14e 26%, #b87414 62%, #5c3205 100%); box-shadow: 0 3px 6px rgb(0 0 0 / 0.7), 0 0 14px rgb(255 190 80 / 0.28); }
+
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  :root[data-scene='on'] .rs-case .rs-gun { display: block; }
+  :root[data-scene='on'] .rs-case .rs-gem { display: none; }
+  .rs-case .rs-gun button { box-shadow: none; background: none; }
+  .rs-stall .rs-caption { left: 71cqw; bottom: 5cqh; max-width: 46cqw; }
+}
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  .rs-note, .rs-keys { position: fixed; }
+  :root:not([data-room='4']) :is(.rs-note, .rs-keys) { display: none; }
+  /* 左には目次が並んでいるので、たまごが落ちている右側に寄せる */
+  .rs-caption { position: fixed; left: auto; right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: min(58vw, 24em); transform: none; }
+  :root:not([data-room='0']) .rs-cover .rs-caption { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-caption span, .rs-note i { animation: none; }
+}
+
+/* ---- 湖の主に、のみこまれた画面 ---- */
+.rs-swallowed { position: fixed; z-index: 60; inset: -80px 0; display: grid; place-items: center; background: #050303; opacity: 0; pointer-events: none; transition: opacity 1100ms ease; }
+.rs-swallowed[data-on] { opacity: 1; transition-duration: 110ms; }
+.rs-swallowed p { font-family: var(--rs-type); font-size: clamp(38px, 6.6vw, 128px); letter-spacing: 0.06em; color: #9c2214; animation: rs-eaten 2400ms 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rs-eaten { from { opacity: 0; scale: 0.94; } 35% { opacity: 1; } to { scale: 1.02; } }
+/* 途中でほかの章へ移ったら、黒い画面を残さない */
+:root:not([data-room='5']) .rs-swallowed { display: none; }

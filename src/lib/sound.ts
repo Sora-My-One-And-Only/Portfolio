@@ -7,7 +7,7 @@ import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
 import type { MapCue } from './audio/star-map';
 import { WorldMusic } from './audio/world-music';
-import { WorldSounds } from './audio/world-sounds';
+import { WorldSounds, type EggSound } from './audio/world-sounds';
 import type { Place, WorldId } from './worlds';
 
 const keys = {
@@ -184,6 +184,9 @@ class SoundEngine {
   /** その世界だけの音。いつものサイトでは鳴らない */
   playWorld(cue: 'special' | 'chapter') { this.worlds.play(cue); }
   playString(hz: number, force: number, pan: number) { this.worlds.pluck(hz, force, pan); }
+  /** その世界の、彩蛋の音（public/audio/worlds/<世界>/eggs/） */
+  playEgg(name: string, how?: EggSound) { this.worlds.egg(name, how); }
+  prepareEggs(names: readonly string[]) { this.worlds.prepareEggs(names); }
   setWorld(world: WorldId | null) {
     this.state.world = world;
     this.state.bgmPlaying = false;

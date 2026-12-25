@@ -1,9 +1,11 @@
 import { SKIES } from '../skies';
 import { staged, type Mood } from '../stage';
 import { CASE } from './case';
-import { CHURCH } from './church';
+import { AMBIENT, CHURCH } from './church';
 import { DESK } from './desk';
+import { approach } from './merchant';
 import { SEA } from './sea';
+import { leanIn } from './typist';
 import { VILLAGE } from './village';
 
 const NIGHT: Pick<Mood, 'air' | 'sky' | 'light' | 'seen' | 'haze' | 'disc' | 'sun' | 'grade'> = {
@@ -23,13 +25,13 @@ export const RESCUE_NIGHT = staged({
   moods: [
     { from: 0, room: VILLAGE, ...NIGHT, shots: [{ chapter: 0, at: [-10.5, 1.5, 10], to: [-3, 2.1, 0], fov: 42, shift: 0.24 }] },
     {
-      from: 1, room: CHURCH, ...inside('#15171c', 0.012), light: 0.16,
+      from: 1, room: CHURCH, ...inside('#15171c', 0.012), light: AMBIENT,
       shots: [{ chapter: 1, at: [0.6, 1.95, 0], to: [0, 6.75, -22], fov: 46, shift: 0.36 }, { chapter: 2, at: [0.4, 1.95, -2], to: [0, 6.75, -22], fov: 46, shift: 0.36 }],
       grade: { exposure: 1.5, colour: 1.05, contrast: 0.14, corner: 0.5 },
     },
     { from: 2, room: CASE, ...inside('#0d0b0a', 0), sway: 0.012, shots: [{ chapter: 2, at: [0, 1.02, 0.44], to: [0, -0.08, 0.27], fov: 40, shift: -0.3 }], grade: { exposure: 1.3, contrast: 0.12, corner: 0.6 } },
-    { from: 3, room: VILLAGE, ...NIGHT, shots: [{ chapter: 3, at: [7.2, 1.75, -9.7], to: [0.7, 2.3, 0], fov: 42, shift: 0.3 }] },
-    { from: 4, room: DESK, ...inside('#0e0b09', 0), sway: 0.04, shots: [{ chapter: 4, at: [0, 0.46, 0.92], to: [0, 0.325, 0], fov: 36 }], grade: { exposure: 1.35, contrast: 0.14, corner: 0.6 } },
+    { from: 3, room: VILLAGE, ...NIGHT, steer: (_now, _seconds, eye, aim) => approach(eye, aim), shots: [{ chapter: 3, at: [7.2, 1.75, -9.7], to: [0.7, 2.3, 0], fov: 42, shift: 0.3 }] },
+    { from: 4, room: DESK, ...inside('#0e0b09', 0), sway: 0.04, steer: (_now, _seconds, eye, aim) => leanIn(eye, aim), shots: [{ chapter: 4, at: [0, 0.46, 0.92], to: [0, 0.288, 0], fov: 36 }], grade: { exposure: 1.35, contrast: 0.14, corner: 0.6 } },
     {
       from: 5, room: SEA,
       shots: [{ chapter: 5, at: [0.4, 1.25, 5], to: [0, 1.75, -20], fov: 46 }],

@@ -1,4 +1,4 @@
-import { Group, PointLight } from 'three';
+import { Group, PointLight, type Vector3Tuple } from 'three';
 import meadow from '../../../assets/models/plants/meadow.pack?url';
 import sprig from '../../../assets/models/plants/sprig.pack?url';
 import bottles from '../../../assets/models/rescue/bottles.pack?url';
@@ -25,9 +25,17 @@ import { model } from '../load';
 import { put } from '../put';
 import type { Room } from '../room';
 import { torch } from '../torch';
+import { henhouse } from './hen';
+import { merchant } from './merchant';
+
+/** 隠した物（彩蛋）の場所。動く物は、動かす側が書きかえる */
+const PINS: NonNullable<Room['pins']> = {};
+/** たき火 */
+const CAMP: Vector3Tuple = [-5.3, 0.14, 6.1];
 
 /** 村の外れ：石と板の納屋、外階段、庭先の荷車と薪、葉の落ちた木。マウスの懐中電灯で照らして見る（モデルは scripts/scenes/make_village.py と make_trees.py） */
 export const VILLAGE: Room = {
+  pins: PINS,
   shadow: { around: [0, 0, -4], reach: 24 },
   async build(stage) {
     const { scene, each } = stage;
@@ -38,7 +46,6 @@ export const VILLAGE: Room = {
     const height = (x: number, z: number) => 0.10 * Math.sin(x * 0.7 + z * 0.4) + 0.06 * Math.sin(z * 1.3 - x * 0.5) + 0.02 * Math.max(0, Math.abs(x) - 9) ** 1.6;
     scene.add(ground(mud, { size: [90, 90], cells: 200, tile: 2.6, height }), put(house, [0, 0, 0]), put(tools, [0, 0, 0]),
       put(house, [15, -0.3, -22], 0.9), put(house, [-13, -0.2, -24], -0.5, 0.92), put(pit, [-5.3, 0.05, 6.1]),
-     
       ...([[-9.5, -9, 0.4, 0.9], [11.5, -3.5, 2, 0.85], [-5, -19, 1.2, 1.1], [2, -24, 4.4, 1.2], [-15, -3, 5, 0.95], [19, -14, 2.6, 1.1]] as const).map(([x, z, turn, size]) => put(tall, [x, height(x, z), z], turn, size)),
       ...([[-13, 6.5, 2.4, 0.95], [8.6, -11.5, 0.5, 0.95], [-19, -11, 1.2, 1.15]] as const).map(([x, z, turn, size]) => put(bent, [x, height(x, z), z], turn, size)));
     // 武器商人の台。品物は、台と一緒に向きを変える
@@ -62,13 +69,16 @@ export const VILLAGE: Room = {
     const dry = dye('#a39271', 0.85);
     scene.add(...plant(lawn, spots(2600, 1.5, 0.10), random, { skin: dry }), ...plant(weeds, spots(420, 1.9, 0.05), random, { skin: dry }),
       ...plant(leaves, spots(3200, 1.05, 0.7).map(one => ({ ...one, y: one.y + 0.015, lean: 0.5 })), random, { sway: 0, upright: 0.3 }));
-    const camp = flame({ at: [-5.3, 0.14, 6.1], size: [0.62, 0.95], core: '#ffd28a', edge: '#ff6a1c', power: 34, reach: 16, sparks: 50, shadow: true });
+    const camp = flame({ at: CAMP, size: [0.62, 0.95], core: '#ffd28a', edge: '#ff6a1c', power: 34, reach: 16, sparks: 50, shadow: true });
     // 武器商人のしるしの、青い火。台の上の鉢で燃えて、品物を照らす。縁の明かりは、ふつうの火の色
     const blue = flame({ at: [4.13, 1.0, -5.52], size: [0.15, 0.36], core: '#c4e6ff', edge: '#2a6cff', power: 15, reach: 9, sparks: 16, shadow: true });
     const hung = new PointLight('#ffab5c', 6, 6, 1.8);
     hung.position.set(5.59, 1.62, -5.42);
     scene.add(camp.fire, blue.fire, hung, drift({ count: 500, size: 0.02, box: [14, 6, 14], flow: [0.12, -0.02, 0.06], stray: 0.5, color: '#cfe0f0', power: 0.6, opacity: 0.5, glow: true }));
     torch(stage, { power: 190 });
+    await henhouse(stage, { height, fire: CAMP, pins: PINS });
     each(now => { wind.value = now.clock; camp.flicker(now.clock); blue.flicker(now.clock); });
+    // 青い火の明かりを、さらに強めるので、火のあとに動かす
+    await merchant(stage, stall, blue, PINS);
   },
 };

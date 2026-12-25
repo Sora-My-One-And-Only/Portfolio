@@ -1,4 +1,4 @@
-import { FrontSide, Mesh, SRGBColorSpace, Texture, type Group, type MeshStandardMaterial, type Object3D } from 'three';
+import { BufferAttribute, FrontSide, Mesh, SRGBColorSpace, Texture, type Group, type MeshStandardMaterial, type Object3D } from 'three';
 import { GLTFLoader, type GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
@@ -57,6 +57,18 @@ export async function model(url: string): Promise<Group> {
 }
 
 export const isMesh = (one: Object3D): one is Mesh<Mesh['geometry'], MeshStandardMaterial> => one instanceof Mesh && !Array.isArray(one.material);
+
+/** 縮めたモデルの形は、整数に丸めてある。頂点をシェーダーで動かす物と、たくさん並べる物は、置いてある向きと大きさも掛けて、ふつうの数（m）に戻してから使う */
+export function solid(one: Mesh) {
+  one.updateWorldMatrix(true, false);
+  const shape = one.geometry.clone();
+  for (const name of ['position', 'normal']) {
+    const from = shape.getAttribute(name), flat = new Float32Array(from.count * 3);
+    for (let i = 0; i < from.count; i++) flat.set([from.getX(i), from.getY(i), from.getZ(i)], i * 3);
+    shape.setAttribute(name, new BufferAttribute(flat, 3));
+  }
+  return shape.applyMatrix4(one.matrixWorld);
+}
 
 /** まわりを照らす光 */
 export const surroundings = (url: string) => new HDRLoader().loadAsync(url);
