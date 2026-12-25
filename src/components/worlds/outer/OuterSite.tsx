@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { OUTER_WORLD } from '../../../lib/stage/outer/world';
 import '../../../styles/world-outer.css';
 import '../../../styles/world-outer-sections.css';
+import '../../../styles/world-outer-eggs.css';
 import type { WorldSiteProps } from '../sites';
 import { WorldHeader } from '../WorldHeader';
 import { WorldShell } from '../WorldShell';
@@ -22,7 +23,7 @@ const OuterSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
   return (
-    <WorldShell {...props} id="outer" spec={OUTER_WORLD} still={1.6} header={<WorldHeader {...props} className="ow-header" glyph={i => <img src={CHAPTER_STARS[i]} alt="" />}><LoopClock /></WorldHeader>}>
+    <WorldShell {...props} id="outer" spec={OUTER_WORLD} still={1.6} flows header={<WorldHeader {...props} className="ow-header" glyph={i => <img src={CHAPTER_STARS[i]} alt="" />}><LoopClock locale={locale} /></WorldHeader>}>
       <OuterCover locale={locale} />
       <OuterAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <OuterWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

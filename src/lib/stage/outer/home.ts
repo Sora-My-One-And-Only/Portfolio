@@ -12,7 +12,7 @@ import { ashore, CAMP } from './voyage';
 const R = 10;
 
 /** 森の星：2 段の丘と大きな湖。ずんぐりした針葉樹が一面に立ち、たき火と、高い足の小屋がある */
-export async function home(light: boolean): Promise<Planet & { moon: Object3D }> {
+export async function home(light: boolean): Promise<Planet & { moon: Object3D; camp: Vector3 }> {
   const [land, house, ring] = await Promise.all([carved(source, R), model(cabin), model(hearth)]);
   const sun = new Vector3(0, 0, 1), random = seeded(21), spots = skin(land), body = new Group().add(land);
   body.add(new Mesh(new SphereGeometry(R * 0.945, 72, 48), new MeshStandardMaterial({ color: '#3f9fc4', roughness: 0.22, emissive: '#0e3f58', emissiveIntensity: 0.4 })));
@@ -55,5 +55,5 @@ export async function home(light: boolean): Promise<Planet & { moon: Object3D }>
   moon.scale.setScalar(1.25);
   moon.position.set(16, 2.4, 0);
   const sky = halo(R, '#86c8e8', sun, { thick: 1.10, power: 0.95 });
-  return { body: new Group().add(body, orbit, sky), radius: R, sun, air: sky.material.uniforms.power, moon, act: clock => { orbit.rotation.y = 2.4 + clock * 0.07; moon.rotation.y = clock * 0.1; flicker(clock); } };
+  return { body: new Group().add(body, orbit, sky), radius: R, sun, air: sky.material.uniforms.power, moon, camp: near(CAMP).at, act: clock => { orbit.rotation.y = 2.4 + clock * 0.07; moon.rotation.y = clock * 0.1; flicker(clock); } };
 }

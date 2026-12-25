@@ -6,6 +6,7 @@ import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
 import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
+import { OuterEggs } from './OuterEggs';
 
 const COUNT = PROJECTS_DATA.length;
 
@@ -46,6 +47,7 @@ export const OuterWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
           </button>
         ))}
       </div>
+      <OuterEggs locale={locale} room={2} names={['drums']} />
     </section>
   );
 };

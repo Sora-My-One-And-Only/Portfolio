@@ -3,6 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
+import { OuterEggs } from './OuterEggs';
 
 /** 連絡先：左に、旅してきた 5 つの星の太陽系儀（うしろの 3D の場面が、.ow-chart の枠に合わせて置く）、右に宛先 */
 export const OuterContact: FC<{ locale: Locale }> = ({ locale }) => {
@@ -16,6 +17,7 @@ export const OuterContact: FC<{ locale: Locale }> = ({ locale }) => {
         {hasContact && <a className="ow-mail" href={`mailto:${PERSONAL.email}`}>{PERSONAL.email}</a>}
         {hasContact && <ContactActions locale={locale} />}
       </div>
+      <OuterEggs locale={locale} room={4} names={['flute', 'harmonica']} />
     </section>
   );
 };

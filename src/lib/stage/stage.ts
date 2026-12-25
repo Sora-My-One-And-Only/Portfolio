@@ -51,6 +51,8 @@ export interface Set3D extends Partial<Room> {
   moods: Mood[];
   /** 章の変わり目を、真っ暗にはさむか。章の番号と色を書くと、その章へ入るときだけ、その色の幕になる */
   cut?: boolean | Partial<Record<number, string>>;
+  /** 天気の数に関わらず、いま見えている章の番号を CSS に渡す（data-room）。場所が 1 つだけの世界で、章ごとに彩蛋を出し入れするため */
+  counted?: boolean;
   /** 横幅の足りない画面でも、両端に置いた物が切れないよう、横の画角を 16:9 のときのまま保つ */
   steady?: boolean;
   /** ドット絵のように、縦をこの数だけの粗い升目で描く */
@@ -281,6 +283,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
       // 画面に留めた版面を、章の進み具合（4 分の 1 きざみ）で出し入れするための札
       const leg = String(Math.floor(chapter * 4) / 4);
       if (root.dataset.leg !== leg) root.dataset.leg = leg;
+      if (set.counted) { const room = String(Math.floor(chapter + 0.02)); if (root.dataset.room !== room) root.dataset.room = room; }
       look(now, delta / 1000);
       for (const act of place.acts) act(now, delta / 1000);
       extra?.act(now);
