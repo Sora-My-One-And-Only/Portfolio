@@ -55,7 +55,7 @@ vec4 lastLayer(sampler2D tex,vec2 uv,float t){
  g+=clamp(vec2(-dFdx(tooth),dFdy(tooth))*res/640.,-1.,1.)*.62;
  g*=min(1.,2.3/max(.001,length(g)));
  vec3 n=normalize(vec3(g,1.));
- vec3 l=normalize(vec3(-.62+.42*sin(t*5.4-.8),-.8,.86));
+ vec3 l=normalize(vec3(-.62+.42*sin(now*5.4-.8),-.8,.86));
  float high=raise(uv,.6)*TALL;
  // The lip of one shelf darkens the shelf below it.
  vec2 way=normalize(l.xy);

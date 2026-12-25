@@ -18,10 +18,10 @@ function flatPlayer(canvas, mask, drawMask) {
  outgoing.width=outgoing.height=w
  const hold=outgoing.getContext('2d')
  let cached=''
- return Object.assign((index,u,previous=0,light=false,exposure=null)=>{
+ return Object.assign((index,u,previous=0,light=false,idle=0,spent=0)=>{
    const k=index===0 ? 1 : Math.min(1,u/overlap(index))
-   function paint(i,phase){
-     drawMask(i,phase,light,true)
+   function paint(i,phase,rest){
+     drawMask(i,phase,light,true,phase+rest)
      if(i===1){
        ctx.fillStyle='#90a7b7'
        ctx.beginPath();ctx.arc(w*.5,w*.375,w*.29,0,2*Math.PI);ctx.fill()
@@ -29,25 +29,24 @@ function flatPlayer(canvas, mask, drawMask) {
      ctx.drawImage(mask,0,0)
    }
    ctx.clearRect(0,0,w,w)
-   if(k===1){paint(index,u);return}
+   if(k===1){paint(index,u,idle);return}
    const enter=editions[worlds[index].key]?.enter2d
    if(enter) {
-     const key=previous+'-'+light
-     if(!exposure && cached!==key){
-       paint(previous,1)
+     const key=[previous,light,spent].join()
+     if(cached!==key){
+       paint(previous,1,spent)
        hold.clearRect(0,0,w,w)
        hold.drawImage(canvas,0,0)
        ctx.clearRect(0,0,w,w)
        cached=key
      }
-     drawMask(index,u,light,true)
+     drawMask(index,u,light,true,u+idle)
      ctx.save()
-     enter(ctx,exposure||outgoing,mask,k,light)
+     enter(ctx,outgoing,mask,k,light)
      ctx.restore()
      return
    }
-   if(exposure)ctx.drawImage(exposure,0,0)
-   else paint(previous,1)
+   paint(previous,1,spent)
    ctx.save()
    ctx.translate(w*.5,w*.5)
    const edge=(k-.5)*w*1.62
@@ -61,7 +60,7 @@ function flatPlayer(canvas, mask, drawMask) {
    ctx.clip(path)
    ctx.resetTransform()
    ctx.clearRect(0,0,w,w)
-   paint(index,u);ctx.restore()
+   paint(index,u,idle);ctx.restore()
  },{ready:()=>true,prepare(){},dispose(){}})
 }
 
@@ -79,7 +78,8 @@ export function makeRenderer(canvas) {
  precision highp sampler2D;
  uniform sampler2D liveMap,prevMap;
  uniform int scene;
- uniform float phase;
+ // The pose of the logo, and the living clock that goes on while the pose rests.
+ uniform float phase,now;
  out vec4 result;
  uniform float res;
  uniform int before;
@@ -88,6 +88,10 @@ export function makeRenderer(canvas) {
  const vec3 flame=vec3(1.,.47,.075);
  float sat(float v){return clamp(v,0.,1.);}
  float sq(float v){return v*v;}
+ // The living clock, started over (at the first value) while what it moves is out of sight.
+ float lap(float from,float span){return mod(now-from,span)+from;}
+ // For light that must not leave the logo: it runs with the pose, then swings to and fro.
+ float swing(float reach){return phase+reach*sin((now-phase)/reach);}
  float hash(vec2 p){
    vec3 p3=fract(p.xyx*vec3(.1031,.1030,.0973));
    p3+=dot(p3,p3.yzx+33.33);
@@ -120,12 +124,12 @@ export function makeRenderer(canvas) {
    vec2 center=(p-vec2(60.,60.))/vec2(23.,21.);
    float head=1.-smoothstep(.83,1.17,length(center));
    vec3 n=normalize(vec3(g+head*.42*center,1.));
-   vec3 l=normalize(vec3(-.57+.45*sin(t*6.),-.84,.72));
+   vec3 l=normalize(vec3(-.57+.45*sin(now*6.),-.84,.72));
    float illum=dot(n,l)*.5+.5;
    float edge=sat(length(g));
    float grit=hash(floor(p*5.));
    float line=p.x+.5*p.y;
-   float flash=streak(line-(-27.+240.*t),.15);
+   float flash=streak(line-(-27.+240.*lap(-.3,1.9)),.15);
    float spec=pow(max(0.,dot(n,normalize(l+vec3(0.,0.,1.)))),18.);
    float albedo=max(rgb.r,max(rgb.g,rgb.b));
    if(m==1){
@@ -133,12 +137,12 @@ export function makeRenderer(canvas) {
      if(p.y>122.)return rgb*(.88+.16*illum);
      float slow=smoothstep(.14,.49,t),back=smoothstep(.69,1.,t);
      float threshold=105.-100.*slow+4.*back;
-     float flow=noise(vec2(p.x*.13,p.y*.068+2.*t));
-     float level=p.y-threshold+flow*14.-6.+4.*sin(p.x*.18+5.*t);
+     float flow=noise(vec2(p.x*.13,p.y*.068+2.*now));
+     float level=p.y-threshold+flow*14.-6.+4.*sin(p.x*.18+5.*now);
      float wet=max(smoothstep(-.5,.5,level),smoothstep(88.,95.,p.y));
-     float ripple=noise(vec2(p.x*.128,p.y*.43+3.4*t));
+     float ripple=noise(vec2(p.x*.128,p.y*.43+3.4*now));
      float ridges=.39*n.x+n.y+.14*flow+.075*ripple+.09*sin(.38*p.x+4.*flow);
-     float stripe=streak(ridges+.32+.08*sin(6.*t+.12*p.x),39.);
+     float stripe=streak(ridges+.32+.08*sin(6.*now+.12*p.x),39.);
      float contact=streak(level-.93,1.75);
      float varnish=.63*stripe+.32*streak(ridges-.61,43.)+.34*contact+.24*streak(ridges+.1,29.)*smoothstep(.42,.67,flow);
      vec3 black=vec3(.009,.015,.02)+vec3(.68,.83,.91)*(varnish+.055*edge*illum+.015*flow);
@@ -152,7 +156,7 @@ export function makeRenderer(canvas) {
      float dust=noise(p*1.4)+.42*grit;
      float scratch=step(1.19,dust)*step(.45,edge);
      float machining=noise(p*vec2(.16,4.));
-     float specBand=streak(.5*n.y+.017*line-1.9*t-.44,16.);
+     float specBand=streak(.5*n.y+.017*line-1.9*lap(-1.1,3.4)-.44,16.);
      vec3 coat=rgb*(.62+.5*illum+.07*machining-.08*grit);
      coat.g*=.74+.21*illum;
      coat=mix(coat,vec3(.18,.22,.27)+.6*illum,.82*scratch);
@@ -162,7 +166,7 @@ export function makeRenderer(canvas) {
      if(abs(rgb.r-rgb.b)>.28)return rgb*1.14+vec3(.26)*spec+.1;
      vec3 side=mix(vec3(.03,.54,1.),vec3(1.,.38,.09),smoothstep(36.,84.,p.x));
      float sideLight=abs(n.x)*.52+.43*smoothstep(20.,57.,abs(p.x-60.));
-     float softBox=smoothstep(.2,.34,-n.y+.14*sin(6.*t)+center.y*.005);
+     float softBox=smoothstep(.2,.34,-n.y+.14*sin(6.*now)+center.y*.005);
      vec3 shell=mix(vec3(.39,.49,.62),vec3(.96,.985,1.),smoothstep(.27,.87,illum));
      shell*=.94-.11*smoothstep(0.,.7,n.y);
      return (mix(shell,side,sideLight*.77)+.16*spec+.14*softBox+.09*flash)*albedo;
@@ -171,7 +175,7 @@ export function makeRenderer(canvas) {
      // A moving horizon in hammered gold, with dark pitting in the recesses.
      float rough=noise(p*.91)*.5+.28*noise(p*2.8)+.22*grit;
      float marbling=noise(p*.3)*.17+rough*.35;
-     float h=.6*n.x+.83*n.y+.0075*line-.92*t+marbling-.68;
+     float h=.6*n.x+.83*n.y+.0075*line-.92*swing(.42)+marbling-.68;
      float refl=.36+.21*sin(h*10.)+.43*streak(h+.21,16.)+.51*streak(h-.44,10.)+.13*illum;
      float shade=refl+.31*edge+.34*(rough-.5)+.26*flash+.16*spec;
      vec3 au=mix(vec3(.34,.13,.025),vec3(.99,.69,.23),smoothstep(.03,.65,shade));
@@ -181,8 +185,8 @@ export function makeRenderer(canvas) {
    // Watercolour on white paper: pigment settles along the edge of every wash, and
    // clean water dropped into it pushes out pale blooms with a dark tide line.
    float white=step(.77,rgb.r),low=step(118.,p.y);
-   float pool=.62*noise(p*.047+vec2(.35*t,2.))+.38*noise(p*.12+9.);
-   float bloom=.8*noise(p*.071+vec2(4.,-.3*t))+.2*noise(p*.31);
+   float pool=.62*noise(p*.047+vec2(.35*now,2.))+.38*noise(p*.12+9.);
+   float bloom=.8*noise(p*.071+vec2(4.,-.3*now))+.2*noise(p*.31);
    float tide=streak(bloom-.55,30.),clear=smoothstep(.55,.72,bloom);
    // Eight taps round the point: one blurred tap would show its texels as a dashed rim.
    float inside=0.;
@@ -229,8 +233,8 @@ export function makeRenderer(canvas) {
    if(m==1){
      // Cool negative space around the inky black silhouette. Keep the title strands separate.
      vec2 q=p-vec2(60.,60.);
-     float cloud=noise(.032*p+vec2(t*.27,0.));
-     float bank=noise(vec2(p.x*.117,p.y*.37-.47*t));
+     float cloud=noise(.032*p+vec2(now*.27,0.));
+     float bank=noise(vec2(p.x*.117,p.y*.37-.47*now));
      float rad=length(q*vec2(.91,1.))-3.*cloud-1.4*bank;
      float fog=1.-smoothstep(48.,61.,rad);
      fog*=1.-smoothstep(108.,119.,p.y+2.*bank);
@@ -240,7 +244,7 @@ export function makeRenderer(canvas) {
      // A streaked horizon behind the spreading surface.
      float sea=106.-11.*sin(3.141593*smoothstep(.06,.82,t));
      float band=smoothstep(sea-3.,sea+1.,p.y);
-     pale=mix(pale,vec3(.12,.19,.215)+vec3(.56)*noise(vec2(p.x*.05,p.y*1.63-t*5.)),band);
+     pale=mix(pale,vec3(.12,.19,.215)+vec3(.56)*noise(vec2(p.x*.05,p.y*1.63-now*5.)),band);
      fog=max(fog,band*(1.-smoothstep(45.,68.,abs(q.x)))*(1.-smoothstep(112.,121.,p.y+bank*4.))*.77);
      vec3 scan=flame*max(0.,d.r-d.b)*.68;
      return vec4(f+((1.-a.a)*fog)*pale+scan,a.a+(1.-a.a)*fog);
@@ -254,18 +258,18 @@ export function makeRenderer(canvas) {
      float bb=smoothstep(.7,1.,t);
      vec2 q=(p-(left?vec2(7.,63.):vec2(113.,43.)))/vec2(12.*(.25+.75*aa-.53*bb),42.*(.64+.36*aa-.35*bb));
      float rad=length(q),ang=atan(q.y,q.x);
-     float spiral=fract(rad*2.+t*3.+ang*.31831);
+     float spiral=fract(rad*2.+now*3.+ang*.31831);
      float swirl=smoothstep(.7,.1+1.,spiral)*.28;
      vec3 hue=left?vec3(.035,.55,1.):vec3(1.,.39,.07);
      halo+=hue*(1.-smoothstep(.74,1.,rad))*(swirl+.14)*rad;
    }
-   if(m==4)halo=vec3(1.,.5,.05)*(.21*b.a+.24*d.a)*(.75+.3*sin(p.x*.07+11.*t));
+   if(m==4)halo=vec3(1.,.5,.05)*(.21*b.a+.24*d.a)*(.75+.3*sin(p.x*.07+11.*now));
    if(m==5)halo=vec3(.3,.66,.98)*(.09*b.a+.13*d.a)*(.3+1.2*noise(p*.045));
    if(m==5){
      // One loaded brush drawn under the lettering: soaked in the middle, running dry at both ends.
      float span=(p.x-57.)/88.,wet=1.-pow(max(0.,1.-t*2.1),3.);
      float path=141.+3.*sin(p.x*.052+.6)-15.*smoothstep(78.,158.,p.x);
-     float broad=noise(p*vec2(.041,.07)+vec2(3.,.4*t)),fine=noise(p*.19+5.);
+     float broad=noise(p*vec2(.041,.07)+vec2(3.,.4*now)),fine=noise(p*.19+5.);
      float hairs=noise(vec2(p.x*.045,(p.y-path)*.95)+11.);
      float depth=16.*(1.-.55*span*span)-abs(p.y-path)+16.*(broad-.5)+5.*(fine-.5);
      depth-=34.*hairs*smoothstep(.5,1.05,abs(span))+9.*smoothstep(.72,1.08,abs(span));
@@ -352,17 +356,17 @@ export function makeRenderer(canvas) {
    }
    if(scene==4||scene==5){
      // Tiny pieces of the material are shed outwards along the transition front.
-     vec2 cell=floor(vec2(theta*19.,r*.115-t*6.));
+     vec2 cell=floor(vec2(theta*19.,r*.115-now*6.));
      float seed=hash(cell);
-     vec2 shard=fract(vec2(theta*19.,r*.115-t*6.))-.5;
+     vec2 shard=fract(vec2(theta*19.,r*.115-now*6.))-.5;
      float depth=length(shard*vec2(1.,.72));
      float wake=smoothstep(.75,.96,seed)*(1.-smoothstep(.026,.14,depth))*smoothstep(29.,56.,r)*(1.-smoothstep(63.,82.,r))*smoothstep(-10.,0.,p.y);
      col=energy(col,scene==4?vec3(1.,.75,.22):frost,wake*sin(3.141593*t));
    }
    if(scene==5){
      // Airflow under the wingtips.
-     float dist=p.y-103.+.14*v.x+4.*sin(.055*v.x+t*6.);
-     float wind=streak(dist,1.75)*streak(p.x+62.-245.*t,.032);
+     float dist=p.y-103.+.14*v.x+4.*sin(.055*v.x+now*6.);
+     float wind=streak(dist,1.75)*streak(p.x+62.-245.*lap(-1.,3.),.032);
      col=energy(col,frost,wind*smoothstep(.2,.4,t)*(1.-smoothstep(68.,94.,abs(v.x))));
    }
    // Premultiplied transparent output.
@@ -424,7 +428,7 @@ export function makeRenderer(canvas) {
    const uniform=name=>gl.getUniformLocation(prog,name)
    gl.uniform1f(uniform('res'),canvas.width)
    gl.uniform1i(uniform('liveMap'),0);gl.uniform1i(uniform('prevMap'),1);gl.uniform1i(uniform('heightMap'),2)
-   const pipe={prog,scene:uniform('scene'),phase:uniform('phase'),before:uniform('before'),day:uniform('light')}
+   const pipe={prog,scene:uniform('scene'),phase:uniform('phase'),now:uniform('now'),before:uniform('before'),day:uniform('light')}
    cache.set(key,pipe)
    return pipe
  }
@@ -455,7 +459,7 @@ export function makeRenderer(canvas) {
  addMap(0);addMap(1)
  // Editions with a `relief` drawing are lit as solid objects: their height goes into a third map.
  let heights=null,drawHeights
- function raise(i,t){
+ function raise(i,t,now){
    if(!editions[keyOf(i)]?.relief)return
    if(!heights){
      heights=document.createElement('canvas')
@@ -464,24 +468,24 @@ export function makeRenderer(canvas) {
      drawHeights=makePlates(heights,'relief')
      addMap(2,heights.width)
    }
-   drawHeights(i,t)
+   drawHeights(i,t,false,false,now)
    gl.activeTexture(gl.TEXTURE2)
    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,heights)
    gl.generateMipmap(gl.TEXTURE_2D)
  }
- function upload(index,which,t,exposure=null){
-   if(!exposure)drawMask(which,t)
+ function upload(index,which,t,now,exposure=null){
+   if(!exposure)drawMask(which,t,false,false,now)
    gl.activeTexture(gl.TEXTURE0+index)
    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,exposure||mask)
    gl.generateMipmap(gl.TEXTURE_2D)
  }
 
- function expose(i,u,light) {
-   const {prog,scene,phase,before,day}=pipeline(i)
+ function expose(i,u,light,idle) {
+   const {prog,scene,phase,now,before,day}=pipeline(i)
    gl.useProgram(prog)
-   upload(0,i,u)
-   raise(i,u)
-   gl.uniform1i(scene,i);gl.uniform1f(phase,u)
+   upload(0,i,u,u+idle)
+   raise(i,u,u+idle)
+   gl.uniform1i(scene,i);gl.uniform1f(phase,u);gl.uniform1f(now,u+idle)
    gl.uniform1i(before,-1)
    gl.uniform1i(day,light?1:0)
    gl.drawArrays(gl.TRIANGLES,0,3)
@@ -490,18 +494,19 @@ export function makeRenderer(canvas) {
  frozen.width=frozen.height=canvas.width
  const still=frozen.getContext('2d')
  let last=''
- function draw(i,u,previous=0,light=false) {
+ // `idle` is how long this logo has been living at rest, `spent` how long the outgoing one had.
+ function draw(i,u,previous=0,light=false,idle=0,spent=0) {
    if(i>0 && u<overlap(i)){
-     const key=previous+'-'+light
+     const key=[previous,light,spent].join()
      if(last!==key){
-       expose(previous,1,light)
+       expose(previous,1,light,spent)
        still.clearRect(0,0,canvas.width,canvas.height)
        still.drawImage(canvas,0,0)
-       upload(1,previous,1,frozen)
+       upload(1,previous,1,1,frozen)
        last=key
      }
    }
-   expose(i,u,light)
+   expose(i,u,light,idle)
  }
  // Whether drawing this one would go through without waiting for a build.
  return Object.assign(draw,{prepare,ready:i=>!quick||cache.has(keyOf(i)),dispose(){

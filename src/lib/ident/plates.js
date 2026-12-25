@@ -33,8 +33,10 @@ function stroke(q,col,w=1){if(w<=0)return;c.lineWidth=w;c.strokeStyle=color(col)
 function fill(q,col=W){c.fillStyle=color(col);c.fill(typeof q==='string'?new Path2D(q):q,'evenodd')}
 function seg(x,y,X,Y,col,w=1){let p=new Path2D();p.moveTo(x,y);p.lineTo(X,Y);stroke(p,col,w)}
 function oval(x,y,rx,ry,col=W,w=0,r=0){if(rx<=0||ry<=0)return;let p=new Path2D();p.ellipse(x,y,rx,ry,r,0,TAU);if(w)stroke(p,col,w);else fill(p,col)}
-function arc(x,y,r,a,b,col,w){if(b<=a)return;let p=new Path2D();p.arc(x,y,r,a,b);stroke(p,col,w)}
+function arc(x,y,r,a,b,col,w){if(b<=a||r<=0)return;let p=new Path2D();p.arc(x,y,r,a,b);stroke(p,col,w)}
 function both(fn){fn(1);at(120,0,0,()=>fn(-1),-1,1)}
+// Runs with the living clock, and starts over from `from` while its motion is out of sight.
+const lap=(now,from,span)=>((now-from)%span+span)%span+from
 function shine(x,y,r,col){if(r>0)at(x,y,0,()=>fill('M0 -1Q.1 -.12 .65 0Q.1 .1 0 1Q-.1 .1 -.65 0Q-.1 -.12 0 -1Z',col),r)}
 function dash(path,l,k,col,w,offset=0){if(k<=0)return;withState(()=>{c.setLineDash([l*k,l*2]);c.lineDashOffset=-offset;stroke(path,col,w)})}
 function type(text,x,y,font,col,width,tracking=0){
@@ -53,14 +55,15 @@ function eyes(x=9.5,y=0,r=5.6,w=2.2,acc=[]){
 }
 function face(col){cut(()=>oval(60,62,23.5,21.5));oval(60,62,20.5,18.5,col);at(60,60,0,()=>eyes())}
 function tie(col){cut(()=>fill(bow));stroke(bow,col,2.2);oval(60,87,3.6,3.6,col)}
-function standard(u,ending){
+function standard(u,now,ending){
+  const stir=.07*sin(5*(now-u))
   let k=ending?1:1-.18*sin(u*PI)
   at(60,60,0,()=>{
     c.translate(-60,-60)
     let a=ending?ease(u*3.6):1
     both(()=>dash('M60 7L107 33.5V86.5L60 113',163,a,W,3.2))
     if(ending&&u<.42)fade((1-u/.42)*.8,()=>at(60,60,0,()=>{c.translate(-60,-60);stroke(hex,W,1)},1+u*.48))
-    both(()=>at(46,40,ending?.15*sin(u*15)*(1-s(u,0,.4)):.21*(1-k),()=>{c.translate(-46,-40);fill(ear)}))
+    both(()=>at(46,40,stir+(ending?.15*sin(u*15)*(1-s(u,0,.4)):.21*(1-k)),()=>{c.translate(-46,-40);fill(ear)}))
     face(W);tie(W)
   },.85+.15*k)
   let join=ending?ease(u*3):k
@@ -69,10 +72,11 @@ function standard(u,ending){
   both(()=>seg(29-10*join,155.8,30,155.8,ice,.6))
 }
 // Strands. The top of the frame unspools into rain and the type continues the threads.
-function strands(u){
-  let a=ease(u*3),f=s(u,.76,1),b=sin(u*PI),bob=2.1*sin(u*5-1)+4*sin(PI*s(u,.2,.9))
+function strands(u,now){
+  const idle=now-u
+  let a=ease(u*3),f=s(u,.76,1),b=sin(u*PI),bob=2.1*sin(now*5-1)+4*sin(PI*s(u,.2,.9))
   for(let j=0;j<35;j++){
-    const x=-9+138*fract(j*.618),y=-10+125*fract(.084*j*j+u*(.92+.08*(j%4)))
+    const x=-9+138*fract(j*.618),y=-10+125*fract(.084*j*j+now*(.92+.08*(j%4)))
     if(x>19&&x<101&&y>20&&y<100)continue
     fade(.65*s(y,-8,8)*s(y,116,99),()=>seg(x,y,x,y+3+(j%5)*1.35,ice,.34+(j%3)*.13))
   }
@@ -84,15 +88,15 @@ function strands(u){
       let k=ease((u-d-(sign<0?.05:0))*2.2)
       let yy=y+k*(l+(sign<0?-5:1))
       if(k>0){seg(x,y+f*(yy-y),x,yy,ice,w);oval(x,yy,.45+w/2,1.3+w*.5,ice)}
-      let ripple=fract(u*1.6+d*7)
+      let ripple=fract(now*1.6+d*7)
       if(x===8||x===27)fade((1-ripple)*a,()=>oval(x,y+l+5,12*ripple,2.2*ripple,ice,.62))
     }
   })
   // Each strand swells at the contact point, thins, then detaches.
   function pull(x,y,length,w,offset){
-    const v=fract(u*1.15+offset)
-    const d=length*(.25+.75*s(v,0,.8)), neck=1-s(v,.59,.81)
-    const h=d*(1-.82*s(v,.7,.985)), r=w*(.66+.53*neck)
+    const v=fract(now*1.15+offset)
+    const d=length*(.18+.82*s(v,0,.8)), neck=1-s(v,.59,.81)
+    const h=d*(1-.82*s(v,.7,.985)), r=w*(.66+.53*neck)*s(v,0,.1)*(1-s(v,.95,1))
     at(x,y,0,()=>{
       fill('M-3 0 C-.34 2 -.25 4 -.25 '+h+' L.25 '+h+' C.25 4 .34 2 3 0Z',ice)
       oval(0,h,.62,1.18,ice)
@@ -106,48 +110,48 @@ function strands(u){
   at(60,water,0,()=>{
     oval(0,0,56,4.1,ice)
     for(let j=0;j<8;j++){
-      let x=46*sin(31*j),y=1.6*sin(8*j+u*17)
-      oval(x,y,9+6*cos(j*14),1.8+.6*sin(j*83+u*25),ice)
+      let x=46*sin(31*j),y=1.6*sin(8*j+now*17)
+      oval(x,y,9+6*cos(j*14),1.8+.6*sin(j*83+now*25),ice)
     }
     for(let j=0;j<15;j++){
-      let x=(j-7)*6.8, k=fract(u*1.24+.618*j),h=(5+14*fract(j*1.79))*4*k*(1-k)
+      let x=(j-7)*6.8, k=fract(now*1.24+.618*j),h=(5+14*fract(j*1.79))*4*k*(1-k)
       if(abs(x)<16||x>25&&x<46)continue
       at(x,-1,0,()=>{
         
         fill('M-4 1Q-.6 .3 -.4 '+(-h)+'H.4Q.6 .3 4 1Z',ice)
         oval(0,-h,1.1,1.5,ice)
-        if(k>.39)oval(0,-h-(k-.39)*12,.62,1.1,ice)
+        if(k>.39){const drop=1-s(k,.84,1);oval(0,-h-(k-.39)*12,.62*drop,1.1*drop,ice)}
       },.7+.9*fract(j*.86),1)
     }
-    cut(()=>{for(let j=0;j<7;j++)seg(-45+j*13,sin(j+u*14),-40+j*13+3*sin(j*14+u*17),sin(j+u*14),W,.5)})
+    cut(()=>{for(let j=0;j<7;j++)seg(-45+j*13,sin(j+now*14),-40+j*13+3*sin(j*14+now*17),sin(j+now*14),W,.5)})
   },pool,pool)
   // Soft slumped profile, one ear catching the wind.
-  crop(-10,0,140,water+1,()=>at(60,61+bob,-.18+.085*sin(u*6),()=>{
+  crop(-10,0,140,water+1,()=>at(60,61+bob,-.18+.085*sin(now*6),()=>{
     cut(()=>oval(-2,3,39,32))
     fill('M-11 -14C-15 -30 -29 -32 -35 -17C-41 -3 -31 15 -40 35C-45 51 -25 45 -22 27C-18 8 -23 -3 -11 -14Z',ice)
-    at(16,-13,.23*sin(u*6),()=>fill('M-5 0C8 -19 21 -11 21 2C21 25 28 31 37 35C29 48 9 38 7 21Q5 8 -5 0Z',ice))
+    at(16,-13,.23*sin(now*6),()=>fill('M-5 0C8 -19 21 -11 21 2C21 25 28 31 37 35C29 48 9 38 7 21Q5 8 -5 0Z',ice))
     let p='M0 -17C16 -17 22 -7 23 6C24 26 -22 26 -23 8C-24 -6 -14 -17 0 -17Z'
     cut(()=>stroke(p,W,6));fill(p,ice)
-    const angle=-.18+.085*sin(u*6)
+    const angle=-.18+.085*sin(now*6)
     at(-7,17,-angle,()=>pull(0,0,11,.82,.07))
     at(15,15,-angle,()=>pull(0,0,16,.7,.22))
     at(1,26,-angle,()=>pull(0,0,17,1.22,.88))
-    at(16,-13,.23*sin(u*6),()=>at(25,35,-angle-.23*sin(u*6),()=>{
+    at(16,-13,.23*sin(now*6),()=>at(25,35,-angle-.23*sin(now*6),()=>{
       pull(0,-2,24,1.53,.94);pull(6,-1,17,.84,.12);pull(-7,-4,16,1.01,.77)
     }))
     eyes(10.3,3,5.3,2.1)
     at(1,26,.07,()=>{cut(()=>oval(0,0,14,6));stroke('M-2 -1L-13 -5L-11 5L0 1L12 6L14 -4L2 0',ice,2);oval(0,0,3,3,ice)})
   }))
   // A single ink hand climbs out of the tar under the windward ear.
-  const reach=s(u,.21,.56)*(1-s(u,.65,.98))
+  const grasp=lap(now,0,1.45),reach=s(grasp,.21,.56)*(1-s(grasp,.65,.98))
   crop(74,58,43,water-57,()=>at(93.5,water+15-21*reach,.21-.37*reach,()=>{
     fill('M-3 15L-3 2Q-3 0 -6 -3L-9 -7Q-9.5 -9 -8 -8L-4 -5Q-3 -5 -3.6 -7L-6 -14Q-6 -16 -4.7 -15L-1.6 -8L-2 -18Q-1.6 -19.8 -.6 -18L.5 -8.5L1.9 -17Q3 -18 3.1 -16L2.35 -7L5 -13Q6.5 -14 6.4 -12L4 -3Q3 0 2 2L3 15Z',ice)
     seg(-5,-12,-5,10,ice,.48);seg(5,-9,5,12,ice,.34)
   },1.11,1))
   // An amber articulated scan fan folds open at the arc break.
-  at(100,28,-.5+.8*u+3.1*s(u,.28,.76),()=>{
+  at(100,28,-.5+.8*u+3.1*s(u,.28,.76)+.62*sin(1.3*idle),()=>{
     cut(()=>oval(0,0,14,14))
-    for(let j=-2;j<=2;j++)at(0,0,j*1.19*(.28+.72*a-.24*f),()=>{
+    for(let j=-2;j<=2;j++)at(0,0,j*1.19*(.28+.72*a-.24*f-.2*(1-cos(3*idle))),()=>{
       fill('M-1.5 -3L-2.6 -11L0 -14L2.6 -11L1.5 -3Z',amber)
     })
     oval(0,0,2,2,ice)
@@ -172,7 +176,7 @@ const blades=[
 'M29 3L50 0L53 4L43 17L21 20L20 15ZM32 7L27 14L40 12L45 5Z',
 'M55 1L79 -1L78 4L68 10L73 20L60 12L55 12L49 18L42 23ZM59 5L57 8L66 6.8L70 4Z',
 'M72 17L94 -4L99 -6L98 11L114 9L99 15L102 24L92 17L92 15L82 16L77 19L70 20ZM85 12L92 11L93 4Z']
-function cyberArt(u,ghost){
+function cyberArt(u,now,ghost){
   let a=ease(4*u),z=sin(PI*u),d=(1-a)*14,f=s(u,.78,1)
   let main=ghost?C:Y
   c.lineCap='butt';c.lineJoin='miter';c.miterLimit=3
@@ -184,19 +188,19 @@ function cyberArt(u,ghost){
       if(sign<0){c.translate(120,0);c.scale(-1,1)}
       fill('M-4 62V32L13 15H45L51 20H15L1 34V56Z M-4 68L1 62V77L-4 82Z M-4 84L1 79V89L-4 94Z',main)
       stroke('M-9 54V31L11 11H28 M51 15H74L78 19H89',main,1.1)
-      for(let j=0;j<4;j++)at(27+j*5,23,0,()=>fill('M-2 3L1 -1H4L1 3Z',j===Math.floor(u*9)%4?C:main))
-      let t=fract(u*1.42)
-      seg(-9,38+42*t,-9,44+42*t,C,2.5)
+      for(let j=0;j<4;j++)at(27+j*5,23,0,()=>fill('M-2 3L1 -1H4L1 3Z',j===Math.floor(now*9)%4?C:main))
+      let t=fract(now*1.42)
+      seg(-9,38+42*t,-9,44+42*t,C,2.5*min(1,9*t,9*(1-t)))
     }))},1+d/80+f*.06,1-d/70)
   // Separate right-side brackets to break the symmetry.
   fill('M97 15H119L123 19V37L118 33V21H103Z M-4 102H18L24 108H2Z',main)
   if(!ghost)for(let j=0;j<9;j++){
-    let x=-17+155*fract(.32*j+u*(j%2?1.6:-1.35)),y=13+(j*37)%98
-    if(x<16||x>99)seg(x,y,x+3+(j%4)*2,y,j%2?C:main,.72+(j%3)*.5)
+    let v=fract(.32*j+now*(j%2?1.6:-1.35)),x=-17+155*v,y=13+(j*37)%98
+    if(x<16||x>99)seg(x,y,x+3+(j%4)*2,y,j%2?C:main,(.72+(j%3)*.5)*min(1,20*v,20*(1-v)))
   }
   at(60,61,-.08-.05*z,()=>{
     // One articulated ear kicks up. Slotted plating on the other ear.
-    at(-13,-8,-.24+.24*a+.095*sin(u*10),()=>{
+    at(-13,-8,-.24+.24*a+.095*sin(now*10),()=>{
       fill('M6 -4L-11 -19L-36 -38L-25 -13L-31 -16L-24 -4L-11 2L-8 9Z',main)
       cut(()=>fill('M-36 -25L-15 -11L-31 -17Z'))
       fill('M-34 -34L-18 -17L-29 -24Z',C)
@@ -222,29 +226,36 @@ function cyberArt(u,ghost){
   at(60,157,0,()=>{c.transform(1,0,-.27,1,0,0);type('STUDIO',0,0,'bold 8px Consolas,monospace',C,48,3)})
   seg(12,154,32,154,C,.82);seg(88,154,107,154,C,.82)
 }
-function cyber(u){
+// Slices that slip while it holds: a stutter, a rest, then one hard tear.
+const slips=[4,0,2,...Array(41).fill(0),3,9,5,1,0,0,2]
+function cyber(u,now){
   let k=Math.floor(u*25),v=[11,6,9,2,0,0,0,0,1,4,0,0,0,0,0,0,0,0,3,0,0,0,3,8,14][k]||0
-  if(!v){withState(()=>cyberArt(u,false));return}
+  if(now>u){
+    // Counted in frames of its own, so that the slips stay sharp however slow the clock is.
+    const beat=Math.floor((now-u)*100)-62
+    if(beat>=0){k=25+beat;v=max(v,slips[beat%118]||0)}
+  }
+  if(!v){withState(()=>cyberArt(u,now,false));return}
   let slices=[-11,24,30,49,54,69,73,98,102,133,137,147,182]
   for(let j=1;j<slices.length;j++)crop(-36,slices[j-1],192,slices[j]-slices[j-1],()=>{
     let dx=v*sin(j*17+k*3)*(j%2?.17:1)
     c.translate(dx,0)
-    if(j%2===0)at(-dx*.65-2,0,0,()=>cyberArt(u,true))
-    cyberArt(u,false)
+    if(j%2===0)at(-dx*.65-2,0,0,()=>cyberArt(u,now,true))
+    cyberArt(u,now,false)
   })
 }
 // Portals. One continuous ear is clipped on entry, then translated into the exit.
-function portals(u){
-  let a=ease(u*4.4),b=s(u,.7,1),k=.53+.5*s(u,0,.4)-.45*b,hop=sin(u*PI)
+function portals(u,now){
+  let a=ease(u*4.4),b=s(u,.7,1),k=.53+.5*s(u,0,.4)-.45*b,hop=sin(now*PI)
   let col=[B,O]
   const gate=(x,y,hue,front)=>at(x,y,0,()=>{
     let rx=12*(.25+.75*a-.53*b),ry=42*(.64+.36*a-.35*b)
     if(!front){
       oval(0,0,rx,ry,hue,3.6)
       for(let j=0;j<12;j++){
-        let f=fract(.618*j+u*1.85),t=j*2.4+u*1.3
+        let f=fract(.618*j+now*1.85),t=j*2.4+now*1.3
         let X=cos(t)*(rx+4+f*6),Y=sin(t)*(ry+2+f*9)
-        fade(1-f,()=>seg(X,Y,X+2.6*cos(t),Y+4*sin(t),hue,1.1))
+        fade(min(1-f,f*7),()=>seg(X,Y,X+2.6*cos(t),Y+4*sin(t),hue,1.1))
       }
     }else{
       let p=new Path2D()
@@ -255,10 +266,13 @@ function portals(u){
   gate(7,63,B,false);gate(113,43,O,false)
   // Test-chamber trajectory and travelling block.
   const point=t=>[mix(7,113,t),85+34*sin(PI*t)-20*t]
-  let q=clamp((u-.05)*1.14)
+  const trip=lap(now,0,1.32)
+  let q=clamp((trip-.05)*1.14)
+  // Once the block is through, its trail goes out behind it, from the first portal on.
+  const spent=ramp(trip,.95,1.3)
   for(let j=0;j<=22;j++){
     let t=j/22,[x,y]=point(t)
-    if(abs(t-q)>.078)oval(x,y,1.05,1.05,t<q?(q<.5?B:O):ice)
+    if(abs(t-q)>.078)oval(x,y,1.05,1.05,t<q&&t>=spent?(q<.5?B:O):ice)
   }
   let [x,y]=point(q)
   at(x,y,PI*q*1.5,()=>{
@@ -266,9 +280,9 @@ function portals(u){
     fill('M-5 -6H5L6 -5V5L5 6H-5L-6 5V-5Z',W)
     cut(()=>oval(0,0,4,4))
     oval(0,0,2.4,2.4,q<.5?B:O)
-  },.4+.6*sin(q*PI))
+  },(.4+.6*sin(q*PI))*s(trip,0,.07)*(1-s(trip,.93,1)))
   for(let j=0;j<3;j++)at(30+j*8,19-3*sin(j*PI/2),-.22,()=>{
-    stroke('M-1.5 -3L1.5 0L-1.5 3',fract(2*u-j/3)<.45?B:W,1.8)
+    stroke('M-1.5 -3L1.5 0L-1.5 3',fract(2*now-j/3)<.45?B:W,1.8)
   })
   let flowing='M57 47C41 20 23 34 6 46C-5 54 -18 47 -26 39C-39 22 -44 43 -32 57C-15 78 12 70 29 57C38 50 44 54 46 60Z'
   const ribbon=()=>at(50,0,0,()=>{c.translate(-50,0);fill(flowing)},k,1)
@@ -276,8 +290,8 @@ function portals(u){
   entry.moveTo(62,0);entry.lineTo(17,0);entry.bezierCurveTo(1,32,1,66,14,94);entry.lineTo(62,94);entry.closePath()
   clip(entry,ribbon)
   clip('M57 -10H105Q123 22 110 59H57Z',()=>at(106,-35,0,ribbon))
-  at(60,62-hop*4,-.28+.13*cos(u*TAU),()=>{
-    at(14,-10,.21*sin(u*TAU),()=>{
+  at(60,62-hop*4,-.28+.13*cos(now*TAU),()=>{
+    at(14,-10,.21*sin(now*TAU),()=>{
       let p='M-9 3C-3 -8 14 -6 18 7C23 22 15 36 5 29C-3 22 14 17 -9 3Z'
       cut(()=>stroke(p,W,5));fill(p)
     })
@@ -298,7 +312,7 @@ function portals(u){
     c.lineCap='butt'
     let spread=7*(1-a)
     at(-34-spread,0,0,()=>stroke('M7 -4.1C7 -7.3 4.9 -8.1 .2 -8.1C-4.9 -8.1 -6.9 -7 -6.9 -3.9C-6.9 -1.1 -4.7 -.6 0 0C4.9 .6 7.1 1.4 7.1 4.2C7.1 7.2 4.9 8.1 0 8.1C-5 8.1 -7.3 7 -7.3 3.8',W,6))
-    at(-10.4,-3*sin(TAU*u)*(1-hop),u*PI,()=>{
+    at(-10.4,-3*sin(TAU*now)*(1-abs(hop)),now*PI,()=>{
       arc(0,0,8.1,.17,PI-.17,B,6)
       arc(0,0,8.1,PI+.17,TAU-.17,O,6)
     })
@@ -314,11 +328,11 @@ const roman=[
 'M10 -.25C23 -.25 23 19.25 10 19.25C-3 19.25 -3 -.25 10 -.25ZM9.2 .9C1.6 1.1 3.1 18.1 10.7 18.1C18.2 18.1 16.8 .9 9.2 .9Z',
 'M0 .2H10C18 .2 19 8 11.5 9.5C14 13 16.4 18 20 18.5V19H16C12.6 19 10.2 12.6 8 10.1H6V16Q6 18.4 9.4 18.4V19H0V18.4Q2.7 18.4 2.7 16V3Q2.7 .8 0 .8ZM6 1.4V9C14.5 10.2 15.4 .3 6 1.4Z',
 'M-1 19V18.4Q1.4 18.2 2.4 16L9.4 -.7H10.3L17.6 16Q18.6 18.4 21 18.4V19H11.4V18.4Q15 18.5 13.8 16L12 11.8H5.6L4 16Q3.1 18.3 6.3 18.4V19ZM6.1 10.6H11.5L8.7 4Z']
-function ring(u){
-  let a=ease(u*2.45),f=s(u,.76,1),t=TAU*u
+function ring(u,now){
+  let a=ease(u*2.45),f=s(u,.76,1),t=TAU*now
   // Binding rings. The three moving endpoints flare, then shear apart.
   for(let [x,y,r,phi,dir] of [[60,48,43,-PI/2,1],[41,71,38,2.51,-1],[79,71,38,.63,1]]){
-    let start=phi+dir*(u*.44+f*4),end=phi+dir*(u*.44+a*6.1)
+    let start=phi+dir*(now*.44+f*4),end=phi+dir*(now*.44+a*6.1)
     arc(x,y,r,min(start,end),max(start,end),G,1.57)
     arc(x,y,r+2.5,min(start,end),mix(min(start,end),max(start,end),.34),G,.52)
     shine(x+r*cos(end),y+r*sin(end),5.3*(1-f),GP)
@@ -329,7 +343,7 @@ function ring(u){
   arc(60,-51,70,1.05,2.09,G,1.75)
   arc(60,8,100,1.19,1.95,G,1.15)
   for(let y of [7,18,108,115])fill('M60 '+(y-5)+'l2 5l-2 5l-2 -5Z',GP)
-  at(60,61-2*sin(PI*u),0,()=>{
+  at(60,61-2*sin(PI*now),0,()=>{
     bothLocal(sign=>at(-13,-9,-.19*(1-a)+.04*sin(t),()=>{
       let p='M5 -4C-11 -17 -13 -34 -25 -27C-37 -20 -35 3 -29 17C-24 31 -11 30 -13 17C-16 4 -18 -2 -7 4Z'
       cut(()=>stroke(p,W,4.4));fill(p,G)
@@ -345,14 +359,15 @@ function ring(u){
     fill('M0 21L3 26L0 32L-3 26Z',GP)
   })
   for(let j=0;j<29;j++){
-    let v=fract(j*.618+u*.76),x=-16+151*fract(j*.792+u*.18)+sin(j+u*7)*6,y=118-119*v
+    let v=fract(j*.618+now*.76),w=fract(j*.792+now*.18),x=-16+151*w+sin(j+now*7)*6,y=118-119*v
     if(x>19&&x<101&&y>28&&y<97)continue
-    let r=(.65+(j%6)*.31)*sin(v*PI)
-    at(x,y,j+u*5,()=>fill('M0 -1Q1.2 0 0 1Q-1.2 0 0 -1Z',j%2?G:GP),r)
+    let r=(.65+(j%6)*.31)*sin(v*PI)*min(1,14*w,14*(1-w))
+    at(x,y,j+now*5,()=>fill('M0 -1Q1.2 0 0 1Q-1.2 0 0 -1Z',j%2?G:GP),r)
   }
   let spread=(1-a)*9
   for(let j=0;j<4;j++)at(11+j*25+(j-1.5)*spread,126,0,()=>fill(roman[j],G))
-  shine(11+94*u,126,4.6*sin(PI*u),GP)
+  const glint=lap(now,0,1.7)
+  shine(11+94*glint,126,4.6*sin(PI*glint),GP)
   type('STUDIO',60,159,'8px Georgia,serif',GP,51,3.7)
   both(()=>{seg(12,156.3,29,156.3,G,.52);shine(24,156.3,2.8,G)})
 }
@@ -364,8 +379,8 @@ const quill=[
 'M-49-46L-40-51L-14-50C18-55 38-43 38-25C38-9 25 1 11 4C21 18 32 34 51 41L47 49C24 53 11 34-5 7L-9 7V34L2 45L-3 51L-20 46L-42 51L-46 46L-31 35V-37L-46-40ZM-9-42V-3C8-4 16-12 16-25C16-39 6-44-9-42Z',
 'M-30-60C-20-49-12-55-4-55L11-51L41 34L54 43L50 50L29 46L7 51L4 46L17 38L10 19H-17L-24 37L-13 45L-17 51L-33 47L-51 51L-54 46L-39 38L-10-34C-14-46-26-44-30-60ZM-4-20L-14 10H7Z']
 // Skies. A compass opens into a pair of wings and streams of wind.
-function sky(u){
-  let a=ease(u*3),f=s(u,.72,1),wave=sin(TAU*u),lift=sin(PI*u)
+function sky(u,now){
+  let a=ease(u*3),f=s(u,.72,1),wave=sin(TAU*now),lift=sin(PI*now)
   let sail='M-20 0C-8 0 -7 -6 0 -4C5 -14 14 -10 17 -5Q21 -7 25 -3L40 -2L16 0Z'
   both(sign=>{
     at(60,61,.6*(1-a)+f*.42,()=>{
@@ -383,17 +398,17 @@ function sky(u){
   fill('M60 3L62 11L60 18L58 11Z',A)
   fill('M60 100L64 111L60 118L56 111Z',A)
   for(let j=0;j<3;j++){
-    let x=-36+192*fract(u+j*.37)
+    let x=-36+192*fract(now+j*.37)
     fade(s(x,-36,-11)*s(x,146,110),()=>at(x,[34,102,113][j],-.11,()=>fill(sail,j===0?W:A),[.68,1,.54][j]))
   }
   // The head banks into the wind. Both ears climb with different delays.
   at(59+wave*3,63-4*lift,.19+.085*wave,()=>{
     cut(()=>oval(0,0,35,31))
-    at(-13,-10,-.17+.32*sin(u*6-2),()=>{
+    at(-13,-10,-.17+.32*sin(now*6-2),()=>{
       let p='M4 -1C-9 -19 -22 -5 -40 -15C-55 -22 -57 -5 -43 1C-24 10 -16 2 0 11Z'
       cut(()=>stroke(p,W,5.5));fill(p,A)
     })
-    at(13,-11,-.22+.17*sin(u*6),()=>{
+    at(13,-11,-.22+.17*sin(now*6),()=>{
       let p='M-4 1C-2 -15 6 -17 13 -29C20 -47 36 -39 30 -24C24 -9 12 -10 8 5Z'
       cut(()=>stroke(p,W,5));fill(p,A)
     })
@@ -411,11 +426,11 @@ function sky(u){
     })
   })
   for(let j=0;j<11;j++){
-    let x=-30+181*fract(.38*j+u*.74),y=11+(j*31)%104+5*sin(j+TAU*u)
-    if(x<16||x>105)shine(x,y,(.5+.5*cos(10*u+j))*4.8,W)
+    let v=fract(.38*j+now*.74),x=-30+181*v,y=11+(j*31)%104+5*sin(j+TAU*now)
+    if(x<16||x>105)shine(x,y,(.5+.5*cos(10*now+j))*4.8*min(1,16*v,16*(1-v)),W)
   }
   for(let j=0;j<3;j++){
-    let x=-36+192*fract(u*1.13+j*.4),y=101+j*3
+    let x=-36+192*fract(now*1.13+j*.4),y=101+j*3
     fade(s(x,-23,10)*s(x,145,110),()=>at(x,y,-.085,()=>fill('M-32 0Q-6 1 22 -5Q1 2 -32 0',W)))
   }
   // Tall initial, three smaller capitals on one line, the last with a drawn-out thorn.
@@ -425,17 +440,19 @@ function sky(u){
   both(()=>fill('M12 158L31 157L23 159.4Z',W))
 }
 
-const specials=[u=>standard(u,false),strands,cyber,portals,ring,sky,u=>standard(u,true)]
-const tools={c,at,fade,cut,clip,crop,withState,fill,stroke,seg,oval,arc,shine,dash,type,s,ease,fract}
-return (index,u,flatDay=false,isFlat=false)=>{
+const specials=[(u,now)=>standard(u,now,false),strands,cyber,portals,ring,sky,(u,now)=>standard(u,now,true)]
+const tools={c,at,fade,cut,clip,crop,withState,fill,stroke,seg,oval,arc,shine,dash,type,s,ease,fract,lap}
+// `u` is the pose: how far the logo has formed (and, past its rest, come loose again).
+// `now` is the living clock: the same as the pose, plus however long it has been resting.
+return (index,u,flatDay=false,isFlat=false,now=u)=>{
   flatLight=flatDay;tar=isFlat&&index===1
   c.resetTransform(); c.clearRect(0,0,mask.width,mask.height)
   const scale=mask.width/192
   c.setTransform(scale,0,0,scale,36*scale,11*scale)
   c.lineCap=c.lineJoin='round'
   withState(()=>{
-    if (specials[index]) specials[index](u)
-    else editions[worlds[index].key][act](tools,u)
+    if (specials[index]) specials[index](u,now)
+    else editions[worlds[index].key][act](tools,u,now)
   })
 }
 }

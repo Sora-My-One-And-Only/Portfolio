@@ -10,19 +10,23 @@ const foundry=[
  'M0 0H16L21 4V11L15 14L24 23H16L8 13L15 9V5L6 3V20L8 23H0L1 19V4Z',
  'M-1 23L8 2L6 0H16L15 3L24 23H15L17 21L15 16H6L5 20L6 23ZM7 13H14L11 5Z'
 ]
-export function paint({at,oval,seg,fill,stroke,arc,cut,clip,shine,fade,s,fract,type},t){
- const {sin,cos,PI}=Math
+// The frost has to reach the last letter and the splinters have to land first.
+export const rest=.84
+export function paint({at,oval,seg,fill,stroke,arc,cut,clip,shine,fade,s,fract,type,lap},t,now){
+ const {sin,cos,PI}=Math,idle=now-t
  const inFlight=1-s(t,.11,.405),recoil=s(t,.39,.42)*(1-s(t,.42,.74))*sin(41*(t-.4))
- const snow=s(t,.36,.74),bounce=sin(PI*t)
+ const snow=s(t,.36,.74),bounce=sin(PI*lap(now,0,1.7))
+ // At rest the blade keeps tugging at its pin, and the strap answers a little later.
+ const pull=.05*sin(4*idle),answer=.05*sin(4*idle-1)+.05*sin(1)
  // Broken stave border. Each side carries an interwoven pair of straps.
- for(const j of [-1,1])at(60,58,j*.021*recoil,()=>{
+ for(const j of [-1,1])at(60,58,j*(.021*recoil+.12*pull),()=>{
    fill('M3-49L32-42L53-22L58-1L54-5L49-22L30-38L8-45ZM58 3L54 25L37 42L17 52L21 46L35 39L51 23Z',rim)
    stroke('M7-53L35-45L57-23L61-9M59 16L55 29L37 46L21 54',frost,.78)
    stroke('M21-50L18-44L24-41L29-48L25-52L21-50L22-39M47 29L57 34L55 38L43 33L42 39L46 41L57 30',braid,.94)
    for(let i=0;i<5;i++)seg(52+i*.8,-16+i*3,54+i*.9,-17+i*3,frost,.9)
  },j,1)
  // The grip is pulled a few frames behind the impact.
- at(73,46,.11+.18*sin(8*t)+.36*recoil,()=>{
+ at(73,46,.11+.18*sin(8*now)+.36*recoil,()=>{
    const leather='M-8 3Q14-35 25-5L34 34L32 48L23 54L16 47L12 18L5 6Z'
    cut(()=>stroke(leather,rim,6));fill(leather,hide)
    clip(leather,()=>{
@@ -39,7 +43,7 @@ export function paint({at,oval,seg,fill,stroke,arc,cut,clip,shine,fade,s,fract,t
  })
  // The cutting edge is the ear itself and hinges on the same pin as the bow.
  const x=42-69*inFlight, y=53-24*sin(inFlight*PI)
- at(x,y,-.2+inFlight*5.7-.18*recoil,()=>{
+ at(x,y,-.2+inFlight*5.7-.18*recoil+pull,()=>{
    const bit='M9 7L-2-14L-11-17L-34-30C-24-9-25 15-40 30L-28 30L-31 32C-9 34-16 9 3 9Z'
    cut(()=>stroke(bit,rim,5.5));fill(bit,rim)
    fill('M-34-30C-24-9-25 15-40 30L-28 25Q-12 3-29-24Z',frost)
@@ -48,7 +52,7 @@ export function paint({at,oval,seg,fill,stroke,arc,cut,clip,shine,fade,s,fract,t
    fill('M-10-16L-6-14L2 8L-2 10Z',braid)
    shine(-29,17-28*inFlight,7*bounce,rim)
  })
- at(60-4.4*recoil,60+2*recoil,.125-.27*inFlight+.082*recoil,()=>{
+ at(60-4.4*recoil,60+2*recoil,.125-.27*inFlight+.082*recoil+.35*answer,()=>{
    const p='M-24 0Q-21-21-5-22L12-19L23-9L24 5Q23 15 8 21L-7 21Q-23 17-24 0'
    cut(()=>{stroke(p,rim,5);fill(p,rim)});fill(p,rim)
    clip(p,()=>{
@@ -61,7 +65,7 @@ export function paint({at,oval,seg,fill,stroke,arc,cut,clip,shine,fade,s,fract,t
      cut(()=>oval(0,0,7.19,7.19));oval(0,0,5.93,5.93,j===1?hide:frost,1.1)
      stroke('M-3-3L3 3M3-3L-3 3',j===1?braid:frost,2.38)
    })
-   at(1,30,-.08+.069*recoil,()=>{
+   at(1,30,-.08+.069*recoil-answer,()=>{
      cut(()=>oval(0,1,19,10))
      for(let j of [-1,1])at(0,0,0,()=>{
        fill('M3-2L15-8L20-6L14-1L18 8L7 5Z',hide)
@@ -80,8 +84,8 @@ export function paint({at,oval,seg,fill,stroke,arc,cut,clip,shine,fade,s,fract,t
    fade(1-life,()=>at(x,y,i-life*5,()=>fill('M0-3L1 1L-1 3Z',i%2?frost:rim),.43+fract(i*.35)))
  }
  for(let i=0;i<48;i++){
-   const x=-13+145*fract(i*.618), y=2+109*fract(i*.31+t*(.2+.1*(i%3)))
-   if(Math.hypot(x-60,y-60)>48)oval(x,y,.4,.67,rim,0,.27)
+   const x=-13+145*fract(i*.618), v=fract(i*.31+now*(.2+.1*(i%3))),y=2+109*v,flake=Math.min(1,14*v,14*(1-v))
+   if(Math.hypot(x-60,y-60)>48)oval(x,y,.4*flake,.67*flake,rim,0,.27)
  }
  for(let j=0;j<4;j++)at([6,33,61,89][j],125+3*recoil*sin(j*5),0,()=>{
    fill(foundry[j],rim)
@@ -103,11 +107,13 @@ export const shader=`
    float seed=noise(p*.43)+.31*grain;
    float front=r+11.*seed-134.*smoothstep(.32,.79,t);
    vec3 blue=vec3(.12,.71,1.);
+   // At rest the cold sets out from the blade again and again.
+   float chill=r+9.*seed-205.*mod(.62*(now-t),1.)+6.;
    if(a.a>.001){
      vec2 b=slope(tex,uv,2.)*1.45+slope(tex,uv,3.75)*.82;
      vec3 n=normalize(vec3(b,1.));
      float fac=dot(n,normalize(vec3(-.6,-.95,.33)))+.16*(seed-.55);
-     float sheen=streak(fac-.31+.21*sin(.072*p.y+5.*t),13.);
+     float sheen=streak(fac-.31+.21*sin(.072*p.y+5.*now),13.);
      float hit=streak(t-.425,41.);
      if(base.r>base.b+.15){
        float hide=noise(vec2(.33*p.x,1.48*p.y))*.28+grain*.12;
@@ -120,8 +126,8 @@ export const shader=`
        vec3 glaze=mix(vec3(.055,.32,.48),vec3(.68,1.,1.),sat(frost+.23*fac));
        if(base.r<.52)rgb=glaze+.44*sheen;
        else rgb=mix(iron,glaze,(1.-smoothstep(-7.,4.,front))*(.17+.63*sat(length(b))));
-       rgb+=blue*streak(front,1.)*.81+hit*vec3(.47,.69,.86)*exp(-r*.032);
-       rgb+=streak(p.x+p.y*.64-240.*t+36.,.23)*.55;
+       rgb+=blue*(streak(front,1.)*.81+streak(chill,.3)*.42)+hit*vec3(.47,.69,.86)*exp(-r*.032);
+       rgb+=streak(p.x+p.y*.64-240.*lap(-.2,1.9)+36.,.23)*.55;
      }
      if(light)rgb*=vec3(.51,.56,.61);
    }

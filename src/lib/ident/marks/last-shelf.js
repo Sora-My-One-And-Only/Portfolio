@@ -14,14 +14,14 @@ const PAINT=TINTS.map(tint=>RINGS.map(([,hex])=>'#'+hex.match(/../g)
   .map((v,j)=>Math.min(255,Math.round(parseInt(v,16)*tint[j])).toString(16).padStart(2,'0')).join('')))
 const POINTS=64,FROM=-1.27,SPAN=2.55
 
-export function shelf({at,clip,fill,stroke,fade,s},t,[x,y,angle,r,w,id,delay],root,{raised,flinch,pulse}){
+export function shelf({at,clip,fill,stroke,fade,s},t,now,[x,y,angle,r,w,id,delay],root,{raised,flinch,pulse}){
   const begin=.212+delay*.663
   if(t<begin)return
   const {sin,cos,abs,PI}=Math
   const age=s(t,begin,begin+.138+.046*(id%3))
   const curl=1-s(t,begin+.01,begin+.213)
   const lift=.05+age*(.95+.14*sin(age*PI))
-  const gill=1+.036*sin(t*12+id)+.074*flinch
+  const gill=1+.036*sin(now*12+id)+.074*flinch
   // The outline once; every copy inside it is the same outline, drawn in.
   const lip=[]
   for(let i=0;i<=POINTS;i++){
@@ -44,7 +44,7 @@ export function shelf({at,clip,fill,stroke,fade,s},t,[x,y,angle,r,w,id,delay],ro
     p.bezierCurveTo(bx*.84,1,r*.17*k,r*.08*k,0,3)
     return p
   }
-  at(x,y,angle+curl*.42*sin(id*11)+.051*sin(10*t+id),()=>{
+  at(x,y,angle+curl*.42*sin(id*11)+.051*sin(10*now+id),()=>{
     const whole=copy(1)
     RINGS.forEach(([k,,rise],j)=>{
       const p=j?copy(k):whole

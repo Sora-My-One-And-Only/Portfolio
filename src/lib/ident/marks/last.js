@@ -14,6 +14,7 @@ const spore='#f4e4c7', skin='#c7c4a5', print='#f1eee4', lichen='#798057', under=
 // between the old impression and the new one.
 export const overlap=.327
 export const legibleAt=.627
+export const rest=.8
 export function enter2d(c,from,to,k){
  if(k<.97){
    c.save()
@@ -109,18 +110,18 @@ function grow({c,fill,oval,fade,s,stroke},t){
 
 // Relief is painted in light: red is height, green is fungus, blue is polish.
 const level=(h,polish=0)=>`rgb(${Math.round(h*255)},0,${Math.round(polish*255)})`
-export const paint=(tools,t)=>compose(tools,t,false)
-export const relief=(tools,t)=>compose(tools,t,true)
-function compose(tools,t,raised){
+export const paint=(tools,t,now)=>compose(tools,t,now,false)
+export const relief=(tools,t,now)=>compose(tools,t,now,true)
+function compose(tools,t,now,raised){
  const {c,at,seg,stroke,fill,clip,cut,fade,oval,s,fract,type}=tools
  const tone=(colour,h,polish)=>raised?level(h,polish):colour
  // A line pressed into the felt, or the ink of the same line.
  const press=(depth,draw)=>raised?fade(depth,()=>draw('#000000')):draw(under)
  const unit=c.canvas.width/640
  c.setTransform(unit,0,0,unit,0,0)
- const {sin,cos,PI}=Math
+ const {sin,cos,PI}=Math,idle=now-t
  const tension=s(t,.231,.303)-s(t,.303,.43),flinch=s(t,.575,.609)-s(t,.617,.712)
- const pulse=1+.015*sin(8*t)+.04*tension
+ const pulse=1+.015*sin(8*now)+.04*tension
  // A row of stitches just inside the hem.
  const sew=(outline,colour,inset)=>{
    if(raised)return
@@ -128,7 +129,7 @@ function compose(tools,t,raised){
      c.setLineDash([5,5.5]);stroke(outline,colour,inset*2+1.6);c.setLineDash([])
    }))
  }
- const cap=(root,...form)=>shelf(tools,t,form,root,{raised,flinch,pulse})
+ const cap=(root,...form)=>shelf(tools,t,now,form,root,{raised,flinch,pulse})
  function fiber(x,y,a,n,seed,h){
    if(n<1||raised)return
    const len=h*(1+.27*sin(20*seed))
@@ -149,7 +150,7 @@ function compose(tools,t,raised){
    fiber(140,291,2.8,8,.85,20);fiber(486,109,-.31,7,2.6,20)
    fiber(405,308,.89,6,.41,17);fiber(195,164,3.46,7,.46,20)
  })
- at(311+10*tension,220+3*sin(t*6)-9*flinch,-.138+.187*flinch-.167*tension+.2*(1-emerging),()=>{
+ at(311+10*tension,220+3*sin(now*6)-9*flinch,-.138+.187*flinch-.167*tension+.2*(1-emerging),()=>{
    const fan='M51-41Q123-174 177-60Q186-39 194-7L188-15L193 33L185 28Q174 70 215 91Q176 107 150 71L155 91Q125 70 130 14L120 25Q132-22 84-20Z'
    at(70,-36,-.414*tension+.12*flinch,()=>{
    c.translate(-70,36)
@@ -209,6 +210,7 @@ function compose(tools,t,raised){
    const yank=s(t,.287,.342),slip=s(t,.329,.426),hanging=s(t,.414,.532)
    const loose=s(t,.849,.902),fall=s(t,.887,1.)
    const theta=-1.46*yank+1.21*slip-.27*hanging+.22*Math.sin(43*(t-.443))*hanging*Math.exp(-6.7*Math.max(0,t-.442))-.56*flinch
+     +.075*sin(15*idle)*s(idle,0,.2)
    const len=13*yank+60*slip-7*hanging
    const dx=57+8*yank-len*sin(theta)+fall*63,dy=-7+12*yank+len*cos(theta)+fall*119
    if(t>.284){
@@ -218,7 +220,7 @@ function compose(tools,t,raised){
      stroke(thread,tone(skin,.5),2.6)
      if(t<.355)stroke('M46-12L39-28L47-30L35-45M60-32L72-47L67-58',tone(print,.55),2)
    }
-   at(dx,dy,-.1+theta*.71+2.16*slip+.44*sin(33*t)*hanging+2.8*fall,()=>{
+   at(dx,dy,-.1+theta*.71+2.16*slip+.44*sin(33*t)*hanging+.1*(sin(15*idle-.8)+sin(.8))*s(idle,0,.2)+2.8*fall,()=>{
       button(22,'#5b6450','#414937',skin,4.2,.5)
       if(loose>0)stroke('M-2-18Q-23-30-9-41L-13-55',tone(skin,.5),1.7)
    },1.38-.38*slip)
@@ -246,8 +248,12 @@ function compose(tools,t,raised){
  })
  // Swarms detach from the outer lip in two breaths. There are no
  // uniform flecks in the margins during the first half.
- if(!raised)for(const [start,side,n] of [[.384,-1,61],[.606,1,98],[.857,1,145]]){
-   const ms=(t-start)*4.1
+ // The first two run out on the living clock, the last one belongs to the way out. At rest
+ // the caps breathe out a little more, now on one side, now on the other.
+ const breath=Math.floor(idle/.7)
+ if(!raised)for(const [start,side,n,clock] of [[.384,-1,61,now],[.606,1,98,now],[.857,1,145,t],
+   [.2+(breath%5)*.13,breath%2?1:-1,idle?54:0,.2+(breath%5)*.13+idle%.7]]){
+   const ms=(clock-start)*4.1
    if(ms<0||ms>1.18)continue
    for(let j=0;j<n;j++){
      const mass=fract(.592427*j+start),delay=fract(j*.893)*.19

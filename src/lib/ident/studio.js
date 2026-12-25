@@ -3,6 +3,12 @@ import { worlds } from './catalog.js'
 import { playlist } from './sequence.js'
 import { editions } from './editions.js'
 
+// A logo has three parts. It forms (its pose runs from 0 to its rest), it lives on at rest
+// for as long as it is shown (the pose stands still, only the living clock goes on), and it
+// comes loose (from its rest to 1) while the next one takes over from it.
+const RESTS = [.7,.76,.76,.7,.76,.72,.7]
+export const restOf = i => RESTS[i] ?? editions[worlds[i].key].rest
+
 // Import these only after the inner cover mounts. Editions own their whole image
 // and transition. The projector deals only in transparent, registered exposures.
 export function programme(palette = '') {
@@ -31,14 +37,17 @@ export function projector(canvas) {
   // Endings can register details to the studio emblem itself. Store both
   // exposures for the duration of this cut only, in either rendering mode.
   let ends
+  // How long each logo had been living at rest when it was last drawn: the next one has to
+  // take over from that picture, not from one it never showed.
+  const lived = new Map()
   function expose(which,day) {
     const c = document.createElement('canvas')
     c.width = c.height = canvas.width
-    project(which,1,0,day)
+    project(which,1,0,day,lived.get(which) ?? 0)
     c.getContext('2d').drawImage(buffer,0,0)
     return c
   }
-  return Object.assign(function draw(i,time,prev=0,day=false) {
+  return Object.assign(function draw(i,time,prev=0,day=false,idle=0) {
     screen.clearRect(0,0,canvas.width,canvas.height)
     const departure = i===6 && editions[worlds[prev].key]
     const span=departure?.returnSpan ?? .4
@@ -53,7 +62,9 @@ export function projector(canvas) {
       return
     }
     ends=undefined
-    project(i,time,prev,day)
+    const spent = prev === i ? 0 : lived.get(prev) ?? 0
+    project(i,time,prev,day,idle,spent)
+    lived.set(i,idle)
     screen.drawImage(buffer,0,0)
     drawn = true
   }, {
@@ -94,6 +105,7 @@ export function playCover(canvas, onChange, fail, night = false) {
   let pos = 0
   let previous = 0
   let time = motion.matches ? .7 : 0
+  let idle = 0
   let paused = motion.matches
   let held = false
   let visible = true
@@ -107,7 +119,7 @@ export function playCover(canvas, onChange, fail, night = false) {
     if (disposed || !opened) return
     const index = reel[pos]
     try {
-      project(index, Math.min(1,time), previous, day)
+      project(index, Math.min(1,time), previous, day, idle)
       if (changed) {
         canvas.dataset.edition = worlds[index].key
         onChange(worlds[index].name)
@@ -148,11 +160,15 @@ export function playCover(canvas, onChange, fail, night = false) {
     if (last && now-last < 1000/30-1) return
     const delta = last ? Math.min(82, now-last) : 0
     last = now
-    time += delta / COVER_MS
-    // One that is still being built would stop the page: the finished logo stays a little
-    // longer instead, so that the order holds. It never waits for more than one more turn.
-    const changed = time >= 1 && (project.ready(reel[following()]) || time >= 2)
-    if (changed) {advance(); time = 0}
+    // One that is still being built would stop the page: until it is done the logo lives on at
+    // rest, so that the order holds. It never waits for more than one more turn.
+    const step = delta / COVER_MS, rest = restOf(reel[pos])
+    if (time <= rest && time+step > rest && idle < 1 && !project.ready(reel[following()])) {
+      idle += time+step-rest
+      time = rest
+    } else time += step
+    const changed = time >= 1
+    if (changed) {advance(); time = idle = 0}
     draw(changed)
   }
   function resume() {

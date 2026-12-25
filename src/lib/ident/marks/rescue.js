@@ -19,6 +19,7 @@ const letters=[
 // red cross that filled the frame turns out to be the right eye.
 export const overlap=.163
 export const legibleAt=.578
+export const rest=.75
 export function enter2d(c,prior,next,k){
  const w=c.canvas.width
  const seam=new Path2D('M632 0L574 184L601 260L477 397L442 530L491 562L420 792L313 960')
@@ -38,14 +39,17 @@ export function enter2d(c,prior,next,k){
  }
 }
 const buttonX='M-31 -23L-22-28L-3-9L22-31L31-24L9 0L30 22L23 29L0 8L-31 32L-27 20L-10 0Z'
-export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop,dash},t){
+export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop,dash},t,now){
  const scale=c.canvas.width/960
  c.setTransform(scale,0,0,scale,0,0)
  c.lineJoin='miter';c.miterLimit=3
  const {sin,cos}=Math,mix=(x,y,k)=>x+(y-x)*k
  const hit=s(t,.158,.272),cutBack=1-hit
- const second=s(t,.766,.797)-s(t,.802,.858)
- const splitOpen=s(t,.34,.48)-.47*s(t,.51,.8)
+ // At rest the second jolt comes back after every pause, and the crack goes on breathing.
+ // The shader keeps the same count.
+ const idle=now-t,jolt=t+Math.min(.25,Math.max(0,2.4*(idle%1.7)-2.6))
+ const second=(s(jolt,.766,.797)-s(jolt,.802,.858))*(idle?.6:1)
+ const splitOpen=s(t,.34,.48)-.47*s(t,.51,.8)+.24*sin(4.6*idle)
  const recoil=s(t,.239,.271)-s(t,.271,.346)
  const tilt=-.145-.054*splitOpen+.21*recoil+.064*second
  const release=s(t,.862,.991)
@@ -89,7 +93,7 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
  fill('M573 559L682 534L744 492L811 390L826 313L829 383L851 356L823 403L798 429L777 469L714 520L743 510L678 545Z',red)
  })
  // Broken branch tips shed splinters with the second jolt, never a particle halo.
- const debris=s(t,.31,.49)+s(t,.784,.944)
+ const debris=s(t,.31,.49)+s(jolt,.784,.944)
  for(let i=0;i<43;i++){
    const z=i<25?debris:debris-1
    if(z<=0||z>=1) continue
@@ -118,13 +122,13 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
  }
  // Left descender. Its lower edge is torn into a handful of fibres.
  function head(){at(487,309,tilt,()=>{
-   at(-96,-65,-.057*splitOpen+.51*snap-.177*whip-.12*second,()=>{
+   at(-96,-65,-.057*splitOpen+.045*sin(5.2*idle)+.51*snap-.177*whip-.12*second,()=>{
      const drop='M11-34C-21-142-105-170-161-103L-171-84L-169-99C-224-31-183 109-237 206L-215 187L-218 213L-175 170L-188 198L-150 163L-152 183Q-103 147-96 39C-95 14-83-28-40-1Z'
      fill(drop,chalk)
      cut(()=>fill('M-203 205L-162 113L-162 55L-178 21L-175-28L-167 17L-150 30L-128-62L-147 74L-141 66L-139 33L-136 58L-110 17L-134 78L-168 151Z'))
      stroke('M-174 136L-179 62L-172 11M-225 166L-202 91',chalk,2.6)
    })
-   at(94,-72,.114*splitOpen-.10+.77*(1-s(t,.214,.356))-.21*whip+.06*second+.16*release,()=>{
+   at(94,-72,.114*splitOpen+.075*sin(3.7*idle)-.10+.77*(1-s(t,.214,.356))-.21*whip+.06*second+.16*release,()=>{
      const lash='M7 2Q46-91 121-87C197-83 234-78 287-136L264-91L281-100C264-28 216-1 164 3L198 9L97 19Q56 24 22 59Z'
      fill(lash,red)
      cut(()=>fill('M35 20L87-31L114 -33L164 -57L131-34L201-36L257-68L203-28L164-23L182-12L139-23L104-18L84-19Z'))
@@ -185,9 +189,9 @@ export function paint({c,at,fill,stroke,seg,oval,clip,cut,fade,s,fract,type,crop
    seg(381,624,321,559,umber,1.6)
  })
  for(let i=0;i<51;i++){
-   let y=81+728*fract(i*.179-t*.15),x=102+750*fract(i*.693)+15*sin(2*t+i)
+   const v=fract(i*.179-now*.15),y=81+728*v,x=102+750*fract(i*.693)+15*sin(2*now+i)
    if(x>199&&x<777&&y>520)continue
-   fade(.11+.27*fract(i*.754),()=>seg(x,y,x+cos(i)*2,y-2.3,i%5?chalk:red,1.5))
+   fade((.11+.27*fract(i*.754))*Math.min(1,14*v,14*(1-v)),()=>seg(x,y,x+cos(i)*2,y-2.3,i%5?chalk:red,1.5))
  }
 }
 export const shader=`
@@ -203,11 +207,12 @@ vec4 rescueLayer(sampler2D tex,vec2 uv,float t){
  float tear=smoothstep(.69,.88,.34*salt+.24*grain+.28*lichen+.14*split);
  float paper=.83+.16*noise(p*.019)+.11*salt+.09*grain-.19*lichen;
  vec3 white=light?vec3(.072,.105,.121):vec3(.9,.942,.947);
- vec3 carmine=vec3(.73,.036,.025)*(.78+.34*salt+.27*lichen+.23*sin(t*4.));
+ vec3 carmine=vec3(.73,.036,.025)*(.78+.34*salt+.27*lichen+.23*sin(now*4.));
  vec3 ink=mix(white,carmine,blood)*paper;
  // Silver emulsion blisters on impact. It burns back at the end leaving
  // a second carmine impression wherever the inks have separated.
- float bite=streak(t-.253,28.)+.2*streak(t-.803,58.);
+ float jolt=t+clamp(2.4*mod(now-t,1.7)-2.6,0.,.25);
+ float bite=streak(t-.253,28.)+.2*streak(jolt-.803,58.);
  float bleach=smoothstep(.85,1.,t);
  float rev=smoothstep(.115,.18,t)*(1.-smoothstep(.205,.269,t));
  ink=mix(ink,mix(vec3(.31,.035,.018),vec3(1.,.029,.009),blood),.59*rev);
@@ -217,7 +222,7 @@ vec4 rescueLayer(sampler2D tex,vec2 uv,float t){
  vec2 skew=vec2(11.+23.*split,-9.-17.*lichen)/960.;
  float ghost=textureLod(tex,uv+skew*(bite-1.52*bleach),1.4).a;
  float ghostInk=ghost*(bite*.67+.62*bleach)*(1.-a.a);
- float gust=noise(p*vec2(.011,.032)+vec2(-t*3.97,1.7*t));
+ float gust=noise(p*vec2(.011,.032)+vec2(-now*3.97,1.7*now));
  float mist=textureLod(tex,uv,5.1).a*(.055+.32*gust+.45*bite)*(1.-a.a-ghostInk);
  vec3 hue=light?vec3(.18,.23,.25):vec3(.32,.42,.47);
  return vec4(ink*a.a+mist*hue+ghostInk*vec3(.61,.018,.005),a.a+mist+ghostInk);

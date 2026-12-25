@@ -1,5 +1,5 @@
 import { test } from 'node:test'
-import { programme } from '../src/lib/ident/studio.js'
+import { loop, programme, restOf } from '../src/lib/ident/studio.js'
 import { editions } from '../src/lib/ident/editions.js'
 import assert from 'node:assert/strict'
 import history from '../src/content/generated/play-history.json' with {type:'json'}
@@ -101,4 +101,15 @@ test('The three new treatments stage the transfer and supply their own canvas en
   }
   // Every mark stays itself to the end of its turn, whichever one follows it.
   assert.equal(editions.rift.returnToStudio,undefined)
+})
+
+test('Every logo has a rest to live on at, between forming and coming loose', () => {
+  for (const i of loop()) {
+    const {key} = worlds[i], rest = restOf(i), edition = editions[key]
+    assert.ok(rest > .4 && rest < .9, key)
+    // It has let go of the logo before it before it settles.
+    if (edition) assert.ok((edition.overlap ?? .3) < rest && (edition.legibleAt ?? 0) < rest, key)
+    // The part that lives on runs on the clock that never stops, in the drawing and in the light.
+    if (edition) assert.ok(/\bnow\b/.test(String(edition.paint)) && /\b(now|lap)\b/.test(edition.shader), key)
+  }
 })

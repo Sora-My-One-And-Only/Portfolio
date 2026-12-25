@@ -27,6 +27,7 @@ const small=[
 // the entry for browsers with Canvas only.
 export const overlap=.281
 export const legibleAt=.6
+export const rest=.85
 export function enter2d(c,from,to,k){
  const w=c.canvas.width
  const fold=Math.pow(1-k,1.53)
@@ -47,7 +48,7 @@ export function enter2d(c,from,to,k){
  c.restore()
  c.drawImage(to,0,0)
 }
-export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s,type,dash},t){
+export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s,type,dash},t,now){
  const unit=c.canvas.width/800
  c.setTransform(unit,0,0,unit,0,0)
  c.lineJoin='miter';c.miterLimit=3.5
@@ -88,20 +89,20 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
  }
  // Blue currents keep flowing through negative space after the
  // metal has seated. Torsion stops first at the tip and then at the base.
- if(t>.15)at(400,241,-.53*t+1.29*(1-swing),()=>{
+ if(t>.15)at(400,241,-.53*now+1.29*(1-swing),()=>{
    for(let j=0;j<3;j++)at(0,0,2.094*j,()=>{
-     at(0,0,.11*sin(t*11+j*2.094),()=>{
+     at(0,0,.11*sin(now*11+j*2.094),()=>{
        const tail='M40-189Q189-157 191-6Q179-120 64-143L85-153Q14-169-50-144Q-15-177 76-173Z'
        fill(tail,sea)
        fill('M56-175Q151-157 175-73Q146-129 104-135L122-134Z',azure)
        stroke('M-23-171Q99-207 168-102',azure,2.6)
        arc(0,0,196,-1.17,-.47,sea,2.3)
        stroke('M-55-144Q6-186 64-169L38-162Q102-169 153-106',azure,1.8)
-     },.91+.11*sin(16*t+j)+.35*bounce,.93+.04*cos(11*t+j))
+     },.91+.11*sin(16*now+j)+.35*bounce,.93+.04*cos(11*now+j))
    })
  },.12+.88*s(t,.15,.391))
  // Build the two large gold plates along different arcs.
- at(399,241+9*bounce,.027*sin(4.4*t),()=>{
+ at(399,241+9*bounce,.027*sin(4.4*now),()=>{
    if(t>.097){
    const left=s(t,.097,.346),right=s(t,.152,.384)
    at(-56-151*(1-left),-64+92*(1-left),-2.67*(1-left)+.23*bounce,()=>{
@@ -264,7 +265,7 @@ export function paint({c,fill,stroke,seg,at,cut,oval,arc,clip,fade,shine,fract,s
  // Escape velocity of the shards depends on their position on each plate.
  for(let i=0;i<76;i++){
    const side=i%2?-1:1
-   const phase=(t-.34-.22*fract(.618*i))/.386
+   const phase=(now-.34-.22*fract(.618*i))/.386
    if(phase<=0||phase>=1)continue
    const a=-1.86+fract(i*.716)*3.59,r=(116+172*fract(i*.258))*(1-(1-phase)**3)
    const dx=cos(a)*r+76
@@ -309,8 +310,9 @@ vec4 riftLayer(sampler2D tex,vec2 uv,float t){
  float chase=streak(focus-(t-.354)*1550.,.023)*smoothstep(.35,.55,t);
  // After the word has set, one long reflection crosses the metal from the left.
  float line=p.x+.46*p.y;
- float gleam=streak(line-mix(60.,1330.,smoothstep(.6,.97,t)),.017)+.4*streak(line-90.-mix(60.,1330.,smoothstep(.6,.97,t)),.035);
- gleam*=smoothstep(.6,.66,t)*(1.-smoothstep(.93,.98,t));
+ float round_=lap(0.,1.7),sweep=mix(60.,1330.,smoothstep(.6,.97,round_));
+ float gleam=streak(line-sweep,.017)+.4*streak(line-90.-sweep,.035);
+ gleam*=smoothstep(.6,.66,round_)*(1.-smoothstep(.93,.98,round_));
  // Lettering: open sky above, a dark horizon low in the letter, floor light under it.
  float v=mix((p.y-481.)/153.,(p.y-680.)/52.,low);
  float dusk=v+.09*(stroke-.5)-.035*sin(p.x*.012);
@@ -318,7 +320,7 @@ vec4 riftLayer(sampler2D tex,vec2 uv,float t){
  float front=mix(.9,.5,smoothstep(.0,.7,dusk))-.17*smoothstep(.6,.7,dusk)+.3*smoothstep(.76,1.06,dusk);
  // Emblem: the painted planes set the tone, the swell bends the same horizon around them.
  float plane=smoothstep(.34,.86,c.g);
- float h=dot(swell,vec2(-.34,-1.))+.0011*(241.-p.y)+.1*(stroke-.5)+.035*sin(5.*t+p.x*.011);
+ float h=dot(swell,vec2(-.34,-1.))+.0011*(241.-p.y)+.1*(stroke-.5)+.035*sin(5.*now+p.x*.011);
  float body=.13+.62*plane+.24*smoothstep(-.1,.5,h)-.12*streak(h+.13,8.)+.12*smoothstep(-.3,-.62,h);
  float tone=mix(body,front,word);
  tone+=.13*(stroke-.5)+.05*(hair-.5)-.1*smoothstep(.6,.86,wear);
@@ -328,7 +330,7 @@ vec4 riftLayer(sampler2D tex,vec2 uv,float t){
  vec3 facet=gilt(.46+.62*rake+.1*(hair-.5)+.35*gleam+.3*chase);
  metal=mix(metal,facet,bevel*(.94-.7*depth));
  metal=mix(metal,gilt(tone+.3),nick*(1.-bevel)*.55);
- float flame=sin(atan(p.y-241.,p.x-400.)*5.+t*9.+4.*noise(p*.032));
+ float flame=sin(atan(p.y-241.,p.x-400.)*5.+now*9.+4.*noise(p*.032));
  vec3 blue=mix(vec3(.006,.095,.23),vec3(.04,.87,1.),sat(c.g*1.15+.18*flame+.33*bevel));
  blue+=vec3(.5,.42,.3)*smoothstep(.55,1.,rake)*bevel;
  vec3 fire=textureLod(tex,uv,4.82).rgb;
