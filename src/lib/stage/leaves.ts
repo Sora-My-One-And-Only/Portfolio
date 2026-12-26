@@ -11,6 +11,10 @@ export const dye = (colour = '#ffffff', much = 0): Dye => ({ colour: { value: ne
 /** 葉の見た目。through は、光の透け方。pull は、1 点へ吸いよせる風（場所の x と z・強さ・届く広さ（m）。強さが負なら、押しのける） */
 export interface Look { through?: number; sway?: number; upright?: number; skin?: Dye; pull?: { value: Vector4 } }
 
+/** うすい物を透けて、裏から抜けてくる光を足す。tint は、透けた光の色と強さ（GLSL の vec3） */
+export const letThrough = (fragment: string, tint: string) => fragment.replace('#include <lights_fragment_begin>', ShaderChunk.lights_fragment_begin.replaceAll(/RE_Direct\( directLight[^;]+;/g,
+  `$& reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * ${tint} * saturate(0.35 - 0.65 * dot(geometryNormal, directLight.direction));`));
+
 /** 光を透かす葉にする。逆光で、葉が内側から光って見える。sway は、根もとから 1 m 上での揺れ幅（m）。0 なら揺らさない */
 export function leafy(material: MeshStandardMaterial, { through = 0.7, sway = 0.12, upright = 0.55, skin = dye(), pull }: Look = {}) {
   material.roughness = 1;
@@ -39,11 +43,9 @@ export function leafy(material: MeshStandardMaterial, { through = 0.7, sway = 0.
   stand.xz += draw / max(away, 0.4) * bent; stand.y -= abs(bent) * 0.35;` : ''}
   vec4 mvPosition = viewMatrix * stand;
   gl_Position = projectionMatrix * mvPosition;`);
-    shader.fragmentShader = shader.fragmentShader
+    shader.fragmentShader = letThrough(shader.fragmentShader, `vec3(0.95, 1.0, 0.45) * ${(through / Math.PI).toFixed(4)}`)
       .replace('#include <common>', '#include <common>\nuniform vec3 leafDye; uniform float leafMuch;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * 3.2, leafMuch) * leafDye;')
-      .replace('#include <lights_fragment_begin>', ShaderChunk.lights_fragment_begin.replaceAll(/RE_Direct\( directLight[^;]+;/g,
-        `$& reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(0.95, 1.0, 0.45) * ${(through / Math.PI).toFixed(4)} * saturate(0.35 - 0.65 * dot(geometryNormal, directLight.direction));`));
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))) * 3.2, leafMuch) * leafDye;');
   };
   // 影の大きさは、揺らさない形のままでよい（影は描き直さないため）
   material.customProgramCacheKey = () => `leafy ${through} ${sway} ${upright}${pull ? ' pull' : ''}`;

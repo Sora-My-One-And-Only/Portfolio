@@ -1,0 +1,27 @@
+/* The Last of Us の世界に隠した物（彩蛋）の、押す所と字幕。何が起きるかは lib/stage/last/ */
+
+/* ---- 表紙：だじゃれの本を読むうさぎ ---- */
+.world .egg.lt-reader { width: 27vh !important; height: 32vh !important; border-radius: 40%; }
+/* 字幕。問いの下に、少し遅れて、答えが出る */
+.lt-cover > .lt-line { position: absolute; z-index: 2; left: 50%; bottom: 13vh; width: max-content; max-width: min(88vw, 40em); translate: -50% 0; pointer-events: none; text-align: center; font-size: clamp(17px, 2.3vh, 28px); line-height: 1.6; letter-spacing: 0.04em; color: #fff; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 2px 12px rgb(0 0 0 / 0.9); }
+.lt-line > * { display: block; font-weight: 400; animation: lt-line 380ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.lt-line > b { color: #ffe3a8; }
+@keyframes lt-line { from { opacity: 0; translate: 0 8px; } }
+/* スマホでは、目次の下と、章の帯の間。右の端は、耳のボタンの分を空ける */
+@media (max-width: 700px) {
+  .lt-cover { padding-bottom: max(15vh, 140px); }
+  .lt-cover > .lt-line { left: 22px; right: 62px; bottom: calc(70px + env(safe-area-inset-bottom)); width: auto; max-width: none; translate: none; text-align: left; font-size: 15px; line-height: 1.42; letter-spacing: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .lt-line > * { animation: none; } }
+
+/* ---- お礼：キリン ---- */
+/* 題名のうしろに広げた夕日の光は、キリンの顔にかかると、白くかすむ。顔を出している間は、題名のまわりだけに残す */
+/* いつも別の層にしておく。そうしないと、薄くなりきった瞬間に描き直しが入って、画面が 0.15 秒ほど止まる */
+.lt-ending::before, .lt-ending::after { transition: opacity 1400ms ease; will-change: opacity; }
+.lt-ending[data-guest]::before { opacity: 0.7; }
+.lt-ending[data-guest]::after { opacity: 0; }
+@media (max-aspect-ratio: 1/1) { .lt-ending[data-guest]::before { opacity: 0.5; } }
+
+/* 右上に垂れたつた。キリンが顔を出したら、顔の大きさにする */
+.world .egg.lt-leaves { width: 26vh !important; height: 44vh !important; border-radius: 40%; }
+.world .egg.lt-face { width: 36vh !important; height: 25vh !important; border-radius: 46%; }

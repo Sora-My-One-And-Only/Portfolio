@@ -35,12 +35,18 @@ void main() {
   });
   private mix_ = new ShaderMaterial({
     depthTest: false, depthWrite: false, vertexShader: VERTEX,
-    uniforms: { art: { value: null }, rays: { value: null }, power: { value: 1 }, tone: AIR.airGlow },
-    fragmentShader: `varying vec2 q; uniform sampler2D art, rays; uniform float power; uniform vec3 tone;
-void main() { vec4 c = texture2D(art, q); gl_FragColor = vec4(c.rgb + tone * power * texture2D(rays, q).r, c.a); }`,
+    uniforms: { art: { value: null }, rays: { value: null }, depth: this.mask.uniforms.depth, power: { value: 1 }, clear: { value: 0 }, lens: { value: new Vector2() }, tone: AIR.airGlow },
+    fragmentShader: `varying vec2 q; uniform sampler2D art, rays, depth; uniform float power, clear; uniform vec2 lens; uniform vec3 tone;
+void main() {
+  vec4 c = texture2D(art, q);
+  float away = lens.x * lens.y / max(1e-4, lens.y - texture2D(depth, q).r * (lens.y - lens.x));
+  gl_FragColor = vec4(c.rgb + tone * power * (clear > 0.0 ? smoothstep(0.3, 1.7, away / clear) : 1.0) * texture2D(rays, q).r, c.a);
+}`,
   });
 
   power = 0;
+  /** この近さ（m）までの物には、筋をほとんどかけない。0 なら、近さを見ない */
+  clear = 0;
 
   constructor(private eye: PerspectiveCamera) { super('RaysPass'); }
 
@@ -77,6 +83,8 @@ void main() { vec4 c = texture2D(art, q); gl_FragColor = vec4(c.rgb + tone * pow
     uniforms.art.value = input.texture;
     uniforms.rays.value = small[1].texture;
     uniforms.power.value = power;
+    uniforms.clear.value = this.clear;
+    uniforms.lens.value.set(eye.near, eye.far);
     this.draw(renderer, this.mix_, this.renderToScreen ? null : output);
   }
 

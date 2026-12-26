@@ -1,5 +1,6 @@
 import type { Object3D } from 'three';
 import { dye } from '../leaves';
+import type { Shot } from '../road';
 import { SKIES } from '../skies';
 import type { Mood } from '../stage';
 
@@ -28,11 +29,15 @@ function season(on: Kind[], [grass, crown, vine]: [Tone, Tone, Tone], white = 0)
 /** 秋の壁：左の建物に沿って、まっすぐ横へ歩く。場所は、章の写真の帯（520cqh）と同じ割合で決まるので、写真は壁に貼ってあるように見える */
 const WALL = { x: 0.25, start: 2.6, see: 5.2, away: 8.4 };
 
+/** 表紙のカメラ。右手前で本を読むうさぎの場所も、ここから決める（reader.ts） */
+export const ARRIVAL = { chapter: 0, at: [3.7, 0.85, 3.2], to: [7.4, 3.1, -20], fov: 44 } satisfies Shot;
+
 const summer: Mood = {
   from: 0,
   shots: [
-    { chapter: 0, at: [3.7, 0.85, 3.2], to: [7.4, 3.1, -20], fov: 44 },
-    { chapter: 0.55, at: [5.4, 0.9, 1], to: [8, 2.8, -20], fov: 43 },
+    ARRIVAL,
+    // うさぎの左を、すり抜ける
+    { chapter: 0.55, at: [3.95, 0.92, 0.5], to: [7.7, 2.9, -20], fov: 43 },
     { chapter: 1.0, at: [6.3, 1.05, -1.4], to: [9.2, 2.5, -20], fov: 42 },
     { chapter: 2, at: [7.2, 1.1, -5], to: [9.4, 2.4, -24], fov: 42 },
   ],
@@ -83,12 +88,15 @@ const spring: Mood = {
   enter: () => season(['water', 'crown', 'bloom', 'pollen', 'radio', 'kerb'], [['#f2ffc8', 0], ['#f4ffb4', 0], ['#e4f4b4', 0]]),
 };
 
+/** お礼の章のカメラ。手前に垂れたつたと、キリンの場所も、ここから決める（visit.ts） */
+export const PARTING = { chapter: 5, at: [7.1, 0.95, 3.0], to: [6.3, 1.5, -5], fov: 44 } satisfies Shot;
+
 const farewell: Mood = {
   from: 5,
-  shots: [{ chapter: 5, at: [7.1, 0.95, 3.0], to: [6.3, 1.5, -5], fov: 44 }],
+  shots: [PARTING],
   // 日は、通りのすき間へ沈む
   air: { color: '#a8837a', glow: '#ffb070', sun: [-0.07, 0.15, -0.985], tight: 4, dense: 0.010, fall: 18, most: 0.92 },
-  sky: SKIES.dusk, light: 1.5, seen: 1.1, haze: 0.9, rays: 0.8,
+  sky: SKIES.dusk, light: 1.5, seen: 1.1, haze: 0.9, rays: 0.8, clear: 4,
   sun: { color: '#ff9a52', power: 8 },
   grade: { exposure: 1.35, colour: 1.1, contrast: 0.12, corner: 0.35 },
   enter: () => season(['water', 'crown', 'bloom', 'pollen', 'song', 'kerb'], [['#fff0c0', 0], ['#ffe9b0', 0], ['#e6e0a8', 0]]),

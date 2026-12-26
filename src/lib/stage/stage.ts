@@ -34,8 +34,9 @@ export interface Mood {
   /** 地平の空が、空気の色に沈む濃さと、太陽のまわりの光の強さ（0〜1） */
   haze?: number;
   disc?: number;
-  /** 太陽からさす光の筋の強さ */
+  /** 太陽からさす光の筋の強さと、筋で白くかすませない、手前の物の近さ（m） */
   rays?: number;
+  clear?: number;
   sun?: { color: string; power: number };
   grade?: Grade;
   /** マウスでカメラが動く幅（m） */
@@ -162,7 +163,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     dress(next);
     setAir(next.air);
     grade.dress(next.grade ?? {});
-    if (rays) rays.power = next.rays ?? 0;
+    if (rays) [rays.power, rays.clear] = [next.rays ?? 0, next.clear ?? 0];
     next.enter?.();
   }
 

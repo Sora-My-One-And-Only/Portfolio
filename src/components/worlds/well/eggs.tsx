@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, useState, type FC, type ReactNode }
 import type { Locale } from '../../../content/interface-copy';
 import { WORLD_COPY } from '../../../content/worlds';
 import { soundFX } from '../../../lib/sound';
+import { useTold } from '../useTold';
 import { EGG, EGG_COLORS } from './art';
 import { PixelArt } from './PixelArt';
 
@@ -21,9 +22,9 @@ export const EggBasket: FC<{ children: ReactNode }> = ({ children }) => {
 /** 暗がりに隠れた卵。場所は、番号ごとに CSS で決める。明かりを近づけると、はっきり見える */
 export const HiddenEgg: FC<{ n: number; locale: Locale }> = ({ n, locale }) => {
   const { found, take } = useContext(Basket);
-  const taken = found.includes(n);
+  const taken = found.includes(n), lit = useTold('blacklight') === 'on';
   return (
-    <button type="button" className="wl-egg" data-n={n} data-taken={taken || undefined} aria-label={WORLD_COPY[locale].egg} disabled={taken}
+    <button type="button" className="wl-egg" data-n={n} data-taken={taken || undefined} data-lit={lit || undefined} aria-label={WORLD_COPY[locale].egg} disabled={taken}
       onClick={() => { soundFX.playWorld('special'); take(n); }}>
       <PixelArt rows={EGG} colors={paint[n]} />
     </button>

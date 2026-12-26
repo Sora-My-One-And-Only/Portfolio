@@ -7,6 +7,7 @@ import { PHONE } from './art';
 import { HiddenEgg } from './eggs';
 import { PixelArt } from './PixelArt';
 import { PixelText } from './PixelText';
+import { Candles } from './WellSecrets';
 
 const INK = { '#': '#1a0d16', o: '#ffb74a', x: '#e8483c', w: '#ffe9c2' };
 
@@ -22,6 +23,7 @@ export const WellContact: FC<{ locale: Locale }> = ({ locale }) => {
         {hasContact && <a className="wl-mail" href={`mailto:${PERSONAL.email}`}>{PERSONAL.email}</a>}
         {hasContact && <ContactActions locale={locale} />}
       </div>
+      <Candles room={4} locale={locale} />
       <HiddenEgg n={4} locale={locale} />
     </section>
   );

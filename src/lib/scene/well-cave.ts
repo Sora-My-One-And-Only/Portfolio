@@ -1,17 +1,26 @@
-import { bare, finishOf, SCENE_HEAD } from './kit';
-import { ramp, type SceneSpec } from './runner';
+import { finishOf, lattice, SCENE_HEAD, sharedNoise } from './kit';
+import type { SceneSpec } from './runner';
+import { depthOf, wellSecret } from './well-secret';
 
 /**
  * ANIMAL WELL の景色：ドットで描かれた、暗い井戸の底の洞窟。1 章が 1 つの部屋で、読み進めると、下の部屋へ降りていく。
  * 縦 180 ドットの升目にそろえてから計算するので、輪郭はどこもくっきりしたドットになる。光だけがなめらかに広がる。
- * マウスのまわりは、持っている明かりで照らされる。
+ * マウスのまわりは、持っている明かりで照らされる。ろうそくの火が青くなると、見えない塗料の絵と、うさぎが見える（well-secret.ts）。
  */
 const SCENE = `${SCENE_HEAD}
 /** 降りた部屋の数 */
 uniform float depth;
 uniform vec2 torch;
+/** 青い明かり：強さ・ろうそくごとの炎の高さと青さ・うさぎのいる部屋・うさぎの花火の照り返し。壁の絵と、動く物は、1 ドットずつ書いた絵で届く */
+uniform float black, stage;
+uniform vec3 wick, blue, flare;
+uniform sampler2D paint, actors;
+const vec3 VIOLET = vec3(0.32, 0.17, 1.0);
 const float ROWS = 180.0, T = 8.0;
 float wide;
+/** ろうそくの青い光が、壁の塗料を光らせる強さと、花火の照り返し */
+float seep = 0.0;
+vec3 lit = vec3(0.0);
 
 vec3 stone(float n) { return n < 0.5 ? vec3(0.23, 0.14, 0.40) : n < 1.5 ? vec3(0.08, 0.24, 0.23) : n < 2.5 ? vec3(0.08, 0.16, 0.42) : n < 3.5 ? vec3(0.32, 0.10, 0.37) : n < 4.5 ? vec3(0.31, 0.11, 0.13) : vec3(0.10, 0.15, 0.30); }
 vec3 trim(float n) { return n < 0.5 ? vec3(0.56, 0.33, 0.86) : n < 1.5 ? vec3(0.24, 0.66, 0.50) : n < 2.5 ? vec3(0.24, 0.52, 0.95) : n < 3.5 ? vec3(0.86, 0.32, 0.80) : n < 4.5 ? vec3(0.86, 0.38, 0.27) : vec3(0.27, 0.42, 0.72); }
@@ -93,12 +102,15 @@ vec3 room(vec2 a, float n) {
     if (n > 4.5 || (n < 0.5 && i > 1.5) || (wide < 180.0 && i > 1.5)) break;
     vec2 at = lampAt(i, n);
     float d = length((a - at) * vec2(1.0, 1.1));
-    float w = waver(i + n * 3.0);
-    vec3 hue = flame(n);
-    light += hue * (2.4 / (1.0 + d * d * 0.0014) - 0.12) * w * step(d, 160.0) * (solid > 0.5 ? 0.85 : 0.72);
+    vec3 which = vec3(equal(vec3(i), vec3(0.0, 1.0, 2.0)));
+    float high = dot(wick, which), cold = dot(blue, which);
+    float w = waver(i + n * 3.0) * high;
+    vec3 hue = mix(flame(n), VIOLET, cold);
+    light += hue * (2.4 / (1.0 + d * d * 0.0014) - 0.12) * w * step(d, 160.0) * (solid > 0.5 ? 0.85 : 0.72) * (1.0 - 0.20 * cold);
+    seep += cold * w * 1.15 / (1.0 + d * d * 0.0017);
     vec2 s = floor(a - at);
-    if (abs(s.x) < 1.5 && s.y < 0.0 && s.y > -7.0) { c = vec3(0.90, 0.84, 0.78); shine = 0.0; }
-    float lick = 3.0 + floor(2.5 * noise(vec2(clock * 9.0, i * 7.0)));
+    if (abs(s.x) < 1.5 && s.y < 0.0 && s.y > -7.0) { c = mix(vec3(0.90, 0.84, 0.78), vec3(0.56, 0.60, 1.0), cold); shine = 0.0; }
+    float lick = (3.0 + floor(2.5 * noise(vec2(clock * 9.0, i * 7.0)))) * high;
     if (s.y >= 0.0 && s.y < lick && abs(s.x) < (s.y < 2.0 ? 1.5 : 0.5)) { c = mix(hue, vec3(1.0), s.y < 2.0 ? 0.75 : 0.2) * 1.3; shine = 0.0; }
   }
   // 狭い画面では、2 つの明かりが重なって、文字のうしろが明るくなりすぎる
@@ -123,6 +135,8 @@ vec3 room(vec2 a, float n) {
     if (row < 1.5) c = mix(edge, vec3(1.0), 0.35);
     for (float i = 0.0; i < 2.0; i++) c += flame(n) * 0.55 * step(abs(a.x - lampAt(i, n).x + floor(3.0 * sin(row * 0.8 + clock * 2.0))), 5.0 - row * 0.1) * step(0.4, noise(vec2(a.x * 0.2, row * 0.6 + clock)));
   }
+  // 青い明かりの下では、ふつうの色は沈む
+  if (black > 0.0) c = mix(c, vec3(0.44, 0.28, 1.12) * dot(c, vec3(0.42, 0.5, 0.24)), 0.78 * black * shine);
   return c;
 }
 
@@ -132,7 +146,7 @@ vec3 sky(vec2 a) {
   c = mix(vec3(0.15, 0.07, 0.25), vec3(0.03, 0.03, 0.11), floor(a.y / 18.0) / 10.0);
   if (hash(a) > 0.9965) c = vec3(0.86, 0.86, 1.0) * (0.45 + 0.55 * step(0.5, fract(clock * 0.3 + hash(a + 3.0))));
   float hill = 30.0 + floor(9.0 * noise(vec2(a.x * 0.03, 2.0)) + 7.0 * noise(vec2(a.x * 0.11, 5.0)));
-  vec3 lit = vec3(0.0);
+  lit = flare;
   for (float i = 0.0; i < 6.0; i++) {
     float span = 3.2, now = clock / span + i / 6.0, turn_ = floor(now), life = fract(now);
     vec2 at = floor(vec2(wide * (0.10 + 0.80 * hash(vec2(i, turn_))), 92.0 + 62.0 * hash(vec2(i + 9.0, turn_))));
@@ -169,22 +183,36 @@ void main() {
   vec2 at = vec2(a.x, mod(y, ROWS));
   vec3 c = n > 4.5 ? sky(at) : room(at, max(n, 0.0));
   float near = length((uv - 0.5 - torch * 0.5) * vec2(aspect, 1.0));
-  c *= 1.0 + 1.6 * smoothstep(0.34, 0.0, near) * step(n, 4.5);
+  c *= 1.0 + mix(vec3(1.6), vec3(1.0, 0.5, 2.6), black) * (1.0 - smoothstep(0.0, 0.34, near)) * step(n, 4.5);
+  // 見えない塗料と、うさぎ。明かりの中でだけ見える（暗い所でも、ごくかすかに）
+  float seen = clamp(black * (0.08 + 1.1 * (1.0 - smoothstep(0.11, 0.42, near))) + seep, 0.0, 1.0);
+  if (seen > 0.0) { vec4 ink = texelFetch(paint, ivec2(a.x, clamp(n, 0.0, 5.0) * ROWS + at.y), 0); c += ink.rgb * step(0.1, ink.a) * seen * (0.72 + 0.28 * hash(a)); }
+  if (abs(n - stage) < 0.5) {
+    vec4 who = texelFetch(actors, ivec2(at), 0);
+    if (who.a > 0.9) c += who.rgb;
+    else if (who.a > 0.5) c = mix(c, who.rgb * (n > 4.5 ? 0.55 : 0.94), n > 4.5 ? max(seen, clamp(0.16 + 0.8 * max(lit.r, max(lit.g, lit.b)), 0.0, 1.0)) : seen);
+    else if (who.a > 0.0) c += who.rgb * seen;
+  }
   color = vec4(c, 1.0);
 }`;
+
+let secret: ReturnType<typeof wellSecret> | null = null;
+const shared = sharedNoise();
 
 export const WELL_CAVE: SceneSpec = {
   scene: SCENE,
   // ドットの角を保つため、にじみは弱くする
   finish: finishOf({ glow: 0.42, corner: 0.34, needs: 'uniform float dim;', more: 'c *= 1.0 - dim;' }),
-  load: bare,
+  load: async gl => ({ lattice: lattice(gl, shared.grid) }),
+  bake: gl => (secret = wellSecret(gl, shared.noise)),
+  pins: () => secret?.pins() ?? {},
   uniforms(put, gl, { chapter, aside, pointer }) {
-    // 部屋の中では止まり、章の変わり目で、次の部屋へ一気に降りる
-    const trip = Math.max(0, chapter - 0.45);
-    const step = Math.min(1, Math.max(0, (trip % 1 - 0.2) / 0.6));
-    // お礼の章は、いちばん下でも途中までしか進まないので、そこで降りきるようにする
-    gl.uniform1f(put('depth'), chapter > 4.4 ? 4 + ramp(chapter, 4.68, 4.97) : Math.floor(trip) + step * step * (3 - 2 * step));
-    gl.uniform2f(put('torch'), pointer[0], pointer[1]);
+    const { black, stage, torch, wick, blue, flare } = secret!.uniforms();
+    gl.uniform1f(put('depth'), depthOf(chapter));
+    gl.uniform2fv(put('torch'), black > 0 ? torch : pointer);
     gl.uniform1f(put('dim'), 0.5 * aside);
+    gl.uniform1f(put('black'), black);
+    gl.uniform1f(put('stage'), stage);
+    for (const [name, value] of Object.entries({ wick, blue, flare })) gl.uniform3fv(put(name), value);
   },
 };

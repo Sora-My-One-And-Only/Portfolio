@@ -9,6 +9,7 @@ import { WorkTitle } from '../WorkTitle';
 import { HiddenEgg } from './eggs';
 import { PixelImage } from './PixelImage';
 import { PixelText } from './PixelText';
+import { Candles } from './WellSecrets';
 
 /** 作品：部屋の壁画。隣の部屋へ移ると、絵が粗いドットから組み上がる */
 export const WellWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
@@ -38,6 +39,7 @@ export const WellWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
         <WorkActions project={project} locale={locale} onOpen={onOpen} />
         <WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />
       </article>
+      <Candles room={2} locale={locale} />
       <HiddenEgg n={2} locale={locale} />
     </section>
   );

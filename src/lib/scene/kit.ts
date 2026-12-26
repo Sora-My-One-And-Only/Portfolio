@@ -50,9 +50,15 @@ void main() {
 }`;
 
 
+const numbers = () => new Float32Array(LATTICE * LATTICE).map(() => Math.random());
+/** 乱数の表と、シェーダーの noise と同じ値を返す計算。景色のむらの上に、物を置きたいときに使う（y は整数だけ） */
+export function sharedNoise() {
+  const grid = numbers(), at = (x: number, y: number) => grid[(y & (LATTICE - 1)) * LATTICE + (x & (LATTICE - 1))];
+  return { grid, noise(x: number, y: number) { const i = Math.floor(x), f = x - i, k = f * f * (3 - 2 * f); return at(i, y) * (1 - k) + at(i + 1, y) * k; } };
+}
+
 /** noise と fbm が引く、乱数の表。景色の load で、かならず一緒に渡す */
-export function lattice(gl: WebGL2RenderingContext) {
-  const grid = new Float32Array(LATTICE * LATTICE).map(() => Math.random());
+export function lattice(gl: WebGL2RenderingContext, grid = numbers()) {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   // 8 ビットだと、引き伸ばしたときに濃淡が段になる
