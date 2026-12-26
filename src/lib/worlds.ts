@@ -47,8 +47,7 @@ export const WORLD_DARK: Record<WorldId, boolean> = {
 
 /** 音（効果音・曲・彩蛋の音）が、まだできていない世界。ほかの世界の音で代わりにせず、静かなままにする。できたら、ここから外す */
 const SILENT: ReadonlySet<Place> = new Set<Place>([
-  'ghost', 'astro', 'persona', 'nier', 'zelda', 'xvi', 'dive', 'arc', 'scarlet', 'ryza',
-  'walk', 'gta6', 'rdr2', 'wilds', 'siege', 'sifu', 'ori', 'doctor', 'dmc',
+  'xvi', 'dive', 'arc', 'scarlet', 'ryza', 'walk', 'gta6', 'rdr2', 'wilds', 'siege', 'sifu', 'ori', 'doctor', 'dmc',
 ]);
 export const hasSound = (place: Place) => !SILENT.has(place);
 
