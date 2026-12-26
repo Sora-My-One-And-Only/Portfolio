@@ -6,6 +6,7 @@ import { peek } from '../../walk/peek';
 import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { ramp } from '../maths';
+import { compiled } from '../practice';
 import { dress, undress } from '../skins';
 import { lay, seenAt, type View } from '../views';
 import { breeze, grass, trees } from './bush';
@@ -35,7 +36,7 @@ export const WALK_WORLD: Staged = {
     for (const one of [headland(-150, -330, 200, 76, 44, 2), headland(-262, -52, 130, 60, 24, 7), headland(-300, -330, 220, 90, 58, 11)]) scene.add(one); await rest();
     const granite = await dress('boulder-lichen', 0.40), rock = stones(granite); scene.add(rock.mesh); await rest(); scene.add(grass(small ? 1500 : 4200)); await rest(); const wood = trees(small ? 0.55 : 1); scene.add(wood.wood, wood.leaves); await rest();
     const paint = lacquer(), limbs = noodles(24, paint), crew = cast(scene, limbs, paint, rock.top), stage = sets(scene, paint), play = eggs(scene, limbs, paint, rock.top, crew, calm); scene.add(limbs.mesh); await rest();
-    if (!gone()) { hour(0); await renderer.compileAsync(scene, camera); }
+    if (!gone()) { hour(0); await compiled(renderer, [[scene, camera]]); }
 
     const broad = matchMedia(WIDE), mouse = { x: -1, y: -1, idle: 99 }, focus = new Vector3(), v = new Vector3(); let [wide, high, planes, aim, chat, lines]: [number, number, Plane[], HTMLElement | null, number, number] = [2, 2, [], null, -1, 0];
     const move = ({ clientX, clientY, pointerType }: PointerEvent) => { if (pointerType === 'mouse') { mouse.x = clientX; mouse.y = clientY; mouse.idle = 0; } }, over = (event: Event) => { const one = (event.target as Element).closest?.<HTMLElement>(`${HERE} :is(a, button, [role='tab'])`); aim = one && !one.dataset.spot ? one : null; }, out = () => { mouse.idle = 99; aim = null; };

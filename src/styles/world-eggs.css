@@ -18,10 +18,9 @@
 :root:not([data-room='4']) .world-flows .egg[data-in='4'],
 :root:not([data-room='5']) .world-flows .egg[data-in='5'] { display: none; }
 
-/* 章を画面に留める世界（rescue など）も、縦に積む画面では、同じようにする */
+/* 章を画面に留める世界（kratos など）も、縦に積む画面では、同じようにする */
 @media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
   .world .egg { position: fixed; }
-  .world .egg[data-wide] { display: none; }
   :root:not([data-room='0']) .egg[data-in='0'],
   :root:not([data-room='1']) .egg[data-in='1'],
   :root:not([data-room='2']) .egg[data-in='2'],

@@ -1,0 +1,22 @@
+/* It Takes Two の世界の彩蛋（components/worlds/pair/PairEggs.tsx）の、押す所と、本の吹き出し。絵は、うしろの景色（lib/scene/pair-*.ts）が描く */
+
+/* --m は、それぞれの絵の 1 m（lib/scene/ の metreOf などと同じ長さ） */
+.world-pair .egg.pr-doll { --m: min(27vh, 12vh + 12vw); width: max(52px, var(--m) * 0.56) !important; height: max(60px, var(--m) * 0.66) !important; border-radius: 40% 40% 30% 30%; }
+.world-pair .egg.pr-lecturer { --m: min(30vh, 13vh + 12vw); width: calc(var(--m) * 0.76) !important; height: calc(var(--m) * 0.48) !important; border-radius: 24px; }
+.world-pair .egg.pr-family { --m: min(21.7vh, 21.7vw); width: calc(var(--m) * 1.7) !important; height: calc(var(--m) * 0.95) !important; border-radius: 40px; }
+
+/* 章いっぱいに広がる箱が、うしろの物をふさがないように */
+.pr-cover, .pr-cover-mark, .pr-contact, .pr-contact > header, .pr-thread, .pr-ending { pointer-events: none; }
+.pr-cover .pr-title, .pr-contact > header > *, .pr-contact > .pr-label, .pr-contact .world-actions > *, .pr-ending :is(h2 span, .world-actions > *, .world-colophon) { pointer-events: auto; }
+
+/* ---- 本の吹き出し：縫い付けた、布の名札 ---- */
+.pr-advice { position: fixed; z-index: 3; left: 0; top: 0; margin: 0; translate: var(--pin); pointer-events: none; }
+.pr-advice > span { position: absolute; left: 14px; top: 0; width: max-content; max-width: min(23em, 100vw - var(--pin-x, 40vw)); padding: 15px 22px; border-radius: 18px 24px 17px 26px; background: #fff9ec; outline: 2px dashed #d6a86f; outline-offset: -7px; box-shadow: 0 6px 0 #dcbf96, 0 14px 20px rgb(60 25 10 / 0.35); font-size: 17px; font-weight: 700; line-height: 1.6; color: var(--c-ink); transform: translateY(-50%); transform-origin: -12px 60%; animation: pr-advice 420ms cubic-bezier(0.34, 1.6, 0.5, 1) both; }
+.pr-advice > span::before { content: ''; position: absolute; left: -15px; top: calc(56% - 11px); width: 18px; height: 22px; background: #fff9ec; clip-path: polygon(100% 0, 100% 100%, 0 62%); }
+@keyframes pr-advice { from { opacity: 0; scale: 0.5; rotate: -4deg; } }
+:root:not([data-scene='on'][data-room='4']) .pr-advice { display: none; }
+@media (max-width: 1023px) {
+  .pr-advice > span { max-width: 13.5em; padding: 12px 16px; font-size: 15px; transform: translateY(-28%); }
+  .pr-advice > span::before { top: calc(30% - 11px); }
+}
+@media (prefers-reduced-motion: reduce) { .pr-advice > span { animation: none; } }

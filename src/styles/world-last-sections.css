@@ -106,15 +106,18 @@
 .lt-ending .world-colophon { --ink: #fff; --halo: #180e08; margin-top: auto; }
 @media (min-width: 1024px) { .lt-ending .world-colophon { position: absolute; bottom: 84px; } }
 
+/* 中国語は、言葉の途中ではなく、読点の後ろで折る */
+:is(.lt-prompts span, .lt-leaf-right strong):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
+
 /* 縦に積む画面でも、幅があるときは、行を長くしすぎない */
-@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   @media (min-width: 900px) { :is(.lt-self, .lt-prompts > li > button, .lt-leaf, .lt-leaf-right, .lt-call) { padding-inline: calc(50vw - 430px); } }
 }
 
 /*
  * 広い画面では、うしろの通りに、じかに文字を重ねる。
  */
-@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   .lt-cover::before { display: none; }
   /* 留める動きのない所（動きを減らす設定と、まだ対応していないブラウザ）では、1 章を 1 画面で並べる。季節の名前は、下の目盛りに出ている */
   .lt-stage { height: 100vh; container-type: size; }
@@ -142,10 +145,16 @@
   .lt-prompts > li > button { grid-template-columns: 38px auto; width: auto; max-width: 24cqw; padding: 0; background: none; }
   .lt-prompts > li > button i { width: 38px; height: 38px; }
   .lt-prompts > li > button strong { padding: 5px 14px 6px; font-size: clamp(16px, 2.2cqh, 26px); white-space: nowrap; background: linear-gradient(90deg, rgb(8 10 8 / 0.84), rgb(8 10 8 / 0.5)); }
-  .lt-prompts > li > button span { position: absolute; left: 52px; top: 100%; width: min(21cqw, 38cqh); padding: 8px 14px 12px; font-size: clamp(14px, 1.75cqh, 20px); background: rgb(8 10 8 / 0.84); opacity: 0; pointer-events: none; transition: opacity 240ms; }
+  .lt-prompts > li > button span { position: absolute; left: 52px; top: 100%; width: min(21cqw, 38cqh); padding: 8px 14px 12px; font-size: clamp(14px, 1.75cqh, 20px); text-wrap: balance; background: rgb(8 10 8 / 0.84); opacity: 0; pointer-events: none; transition: opacity 240ms; }
   .lt-prompts > li > button :is(i, strong) { grid-row: 1; }
-  .lt-prompts > li > div { position: absolute; left: 52px; bottom: calc(100% + 10px); display: block; width: min(17cqw, 30cqh); padding: 12px; background: rgb(8 10 8 / 0.88); opacity: 0; visibility: hidden; translate: 0 10px; pointer-events: none; transition: opacity 260ms, translate 420ms cubic-bezier(0.16, 1, 0.3, 1), visibility 260ms; }
+  .lt-prompts > li > div { position: absolute; left: 52px; bottom: calc(100% + 10px); display: block; width: max(min(17cqw, 30cqh), 216px); padding: 12px; background: rgb(8 10 8 / 0.88); opacity: 0; visibility: hidden; translate: 0 10px; pointer-events: none; transition: opacity 260ms, translate 420ms cubic-bezier(0.16, 1, 0.3, 1), visibility 260ms; }
   .lt-prompts > li:nth-child(3) > div { bottom: auto; top: calc(100% + 92px); }
+  /* 右の 2 つは、右の文章にかぶらないように、左へ開く */
+  .lt-prompts > li:nth-child(n + 3) > button span, .lt-prompts > li:nth-child(n + 3) > div { left: auto; right: 0; }
+  .lt-prompts > li:nth-child(2) > div { left: 14px; }
+  /* 3 つめの写真は、4 つめの印の上まで届くので、その間だけ、4 つめを引っこめる */
+  .lt-prompts > li:nth-child(4) { transition: opacity 200ms; }
+  .lt-prompts > li:nth-child(3):is(:hover, :focus-within) + li:not(:hover, :focus-within) { opacity: 0; }
   .lt-prompts > li:is(:hover, :focus-within) { z-index: 2; }
   .lt-prompts > li:is(:hover, :focus-within) > button i { background: #fff; scale: 1.14; }
   .lt-prompts > li:is(:hover, :focus-within) > button i::after { background: #000; }
@@ -160,23 +169,27 @@
   .lt-leaf > p { margin-top: 0.6cqh; font-size: clamp(14px, 1.9cqh, 22px); }
   .lt-leaf ol { margin-top: 1.8cqh; }
   .lt-leaf li button { height: 5.05cqh; padding: 0; }
-  .lt-leaf li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(15px, 2.1cqh, 25px); line-height: 5.05cqh; }
+  /* --fit は、その言葉でいちばん長い題名が、横に収まる大きさ */
+  .lt-leaf li span { --fit: 1.75cqw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(15px, min(2.1cqh, var(--fit)), 25px); line-height: 5.05cqh; }
+  .lt-leaf li span:lang(ja) { --fit: 1.42cqw; }
+  .lt-leaf li span:lang(en) { --fit: 1.47cqw; }
   .lt-leaf li small { display: none; }
   .lt-leaf-right { right: 7cqw; top: 15cqh; width: min(38cqw, 72cqh); padding: 0; background: none; }
   .lt-leaf-right > button:first-child { display: block; width: 100%; text-align: left; cursor: pointer; }
   .lt-leaf-right img { display: block; width: 100%; height: auto; box-shadow: 0 18px 40px rgb(30 40 50 / 0.3); }
   .lt-leaf-right small { display: block; margin-top: 2.6cqh; font-size: clamp(14px, 1.8cqh, 21px); color: var(--c-accent); }
-  .lt-leaf-right strong { display: block; margin-top: 0.5cqh; font-size: clamp(21px, 3cqh, 37px); font-weight: 400; line-height: 1.45; }
+  .lt-leaf-right strong { display: block; margin-top: 0.5cqh; text-wrap: balance; font-size: clamp(21px, 3cqh, 37px); font-weight: 400; line-height: 1.45; }
   .lt-leaf-right button span { display: block; margin-top: 1.4cqh; font-size: clamp(15px, 2cqh, 24px); line-height: 1.85; color: var(--c-ink-2); }
   .lt-all { margin-top: 1.6cqh; font-size: clamp(15px, 2cqh, 23px); }
 
   .lt-call { right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: stretch; width: 46cqw; padding: 0 6cqw 12cqh 10cqw; background: linear-gradient(90deg, transparent, rgb(8 13 16 / 0.72) 34%); }
+  .lt-call > p { text-wrap: balance; }
   .lt-call > a { align-self: start; }
 }
 
 /* 留まっている間だけ中身を見せる。流れていく分を打ち消して、その場で消える・現れる */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
     .lt-screen, .lt-cover, .lt-ending { --pinned: 1; view-timeline-name: --lt; }
     .lt-screen { height: 200vh; }
     .lt-screen#contact { height: 190vh; }
@@ -188,12 +201,13 @@
     .lt-cover > :not(.egg-seat) { animation: lt-go 1s linear forwards; animation-timeline: --lt; animation-range: exit 0% exit 20%; }
     .lt-season { animation: lt-season 1s linear both; animation-timeline: --lt; animation-range: entry 30% entry 78%; }
 
-    /* 壁は、スクロールした分だけ、横へ歩く。帯の長さと高さは、背景のカメラ（lib/stage/last/street.ts の WALL）と合わせてある */
+    /* 壁は、スクロールした分だけ、横へ歩く。帯の長さと高さは、背景のカメラ（lib/stage/last/year.ts の WALL）と合わせてある。
+     * --skip は、横幅の足りない窓で、はじめから進んでおく分（year.ts の skipped と同じ）。1 枚目の写真を、右の端で切らないため */
     .lt-walk { height: 400vh; }
     .lt-bench { inset: 0; overflow: clip; background: linear-gradient(rgb(12 8 5 / 0) 40%, rgb(12 8 5 / 0.72) 64%, rgb(12 8 5 / 0.8)); }
-    .lt-track { display: block; width: 520cqh; height: 100cqh; padding: 0; animation: lt-walk 1s linear both; animation-timeline: --lt; animation-range: contain 0% contain 100%; }
+    .lt-track { --skip: max(0cqh, 142cqh - 100cqw); display: block; width: 520cqh; height: 100cqh; padding: 0; animation: lt-walk 1s linear both; animation-timeline: --lt; animation-range: contain 0% contain 100%; }
     .lt-track > * { position: absolute; }
-    .lt-track > header { left: 9cqh; top: 17cqh; width: 50cqh; text-shadow: 0 0 14px #000, 0 0 4px #000; }
+    .lt-track > header { left: calc(9cqh + var(--skip) * 0.8); top: 17cqh; width: calc(50cqh - var(--skip) * 1.2); text-shadow: 0 0 14px #000, 0 0 4px #000; }
     .lt-track > header p { font-size: clamp(15px, 2cqh, 23px); }
     .lt-track article { left: calc(var(--x) * 520cqh); top: 7.5cqh; width: 66cqh; translate: -50% 0; display: grid; grid-template-columns: 1fr 21cqh; gap: 0 3.4cqh; }
     .lt-print { grid-column: 1 / -1; justify-self: center; width: 62cqh; padding: 1cqh; }
@@ -213,7 +227,7 @@
 @keyframes lt-come { from { pointer-events: none; opacity: 0; translate: 0 -22vh; } to { opacity: 1; translate: 0 0; } }
 @keyframes lt-go { from { opacity: 1; translate: 0 0; } to { pointer-events: none; opacity: 0; translate: 0 20vh; } }
 @keyframes lt-season { from { opacity: 0; translate: 0 -70vh; letter-spacing: 0.3em; } 22%, 74% { opacity: 1; } to { opacity: 0; translate: 0 -22vh; letter-spacing: 0.48em; } }
-@keyframes lt-walk { to { transform: translateX(calc(100cqw - 100%)); } }
+@keyframes lt-walk { from { transform: translateX(calc(var(--skip) * -1)); } to { transform: translateX(calc(100cqw - 100%)); } }
 
 @media (prefers-reduced-motion: no-preference) {
   /* 指した 1 本は、吹雪の切れ間から見えてくる */

@@ -33,7 +33,7 @@ export const CASE: Room = {
     scene.add(ground(wood, { at: [0, -0.133, 0.2], size: [4, 4], cells: 1, tile: 1.3 }));
     // ふたは、奥の縁を軸に開く
     const hinge = new Group().add(lid);
-    hinge.rotation.x = -1.9;
+    hinge.rotation.x = -2.3;
     scene.add(tray, hinge);
     // 底に敷いた布
     const lining = new Mesh(new PlaneGeometry(GRID.right - GRID.left + 0.03, GRID.near - GRID.far + 0.03).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: '#15110e', roughness: 1 }));

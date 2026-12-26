@@ -12,6 +12,8 @@ export interface Shot {
   tall?: number;
   /** 横長の画面で、奥の一点を、画面の真ん中からずらす量（右の端が 1）。向きを変えずに、文字の場所を空ける */
   shift?: number;
+  /** 横長の版面（Set3D の wide）を使う間だけの、画角とずらす量。書いた所では、横幅が足りなくても、横の画角を 16:9 のときのまま保つ（となりに文字が来る物を、文字の下まで広がらせない） */
+  wide?: Pick<Shot, 'fov' | 'shift'>;
 }
 
 /** 章の数字から、カメラの道の上の場所へ。撮る場所の間は、なめらかに加速して、なめらかに止まる */
@@ -20,15 +22,16 @@ export function road(shots: Shot[]) {
   const curve = (pick: (shot: Shot) => Vector3Tuple) => new CatmullRomCurve3(shots.map(shot => new Vector3(...pick(shot))), false, 'centripetal');
   const [eye, aim] = [curve(shot => shot.at), curve(shot => shot.to)];
   const last = shots.length - 1;
-  return (chapter: number, at: Vector3, to: Vector3) => {
+  const broad = shots.map(shot => ({ ...shot, ...shot.wide }));
+  return (chapter: number, at: Vector3, to: Vector3, wide = false) => {
     let i = 0;
     while (i < last - 1 && chapter >= shots[i + 1].chapter) i++;
-    const [a, b] = [shots[i], shots[i + 1]];
+    const [a, b] = (wide ? broad : shots).slice(i, i + 2);
     const t = MathUtils.clamp((chapter - a.chapter) / (b.chapter - a.chapter), 0, 1);
     const eased = MathUtils.lerp(t, MathUtils.smootherstep(t, 0, 1), 0.72);
     eye.getPoint((i + eased) / last, at);
     aim.getPoint((i + eased) / last, to);
-    return { fov: MathUtils.lerp(a.fov ?? 40, b.fov ?? 40, eased), tall: MathUtils.lerp(a.tall ?? 0, b.tall ?? 0, eased), shift: MathUtils.lerp(a.shift ?? 0, b.shift ?? 0, eased) };
+    return { fov: MathUtils.lerp(a.fov ?? 40, b.fov ?? 40, eased), tall: MathUtils.lerp(a.tall ?? 0, b.tall ?? 0, eased), shift: MathUtils.lerp(a.shift ?? 0, b.shift ?? 0, eased), steady: wide && !!a.wide };
   };
 }
 

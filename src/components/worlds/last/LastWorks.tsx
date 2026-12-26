@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type FC, type FocusEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { PROJECTS_DATA } from '../../../content/works';
+import { skipped } from '../../../lib/stage/last/year';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
 import { WorksMore } from '../WorksMore';
@@ -20,8 +21,8 @@ export const LastWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
     const box = section.current!;
     const walk = box.offsetHeight - innerHeight;
     if (walk < innerHeight || !event.target.matches(':focus-visible')) return;
-    const wide = 5.2 * innerHeight;
-    const go = Math.min(1, Math.max(0, (SLOTS[i] * wide - innerWidth / 2) / (wide - innerWidth)));
+    const [wide, start] = [5.2 * innerHeight, skipped(innerWidth / innerHeight) * innerHeight];
+    const go = Math.min(1, Math.max(0, (SLOTS[i] * wide - innerWidth / 2 - start) / (wide - innerWidth - start)));
     scrollTo({ top: box.getBoundingClientRect().top + scrollY + walk * go });
   };
   return (

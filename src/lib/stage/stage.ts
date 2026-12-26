@@ -57,6 +57,8 @@ export interface Set3D extends Partial<Room> {
   counted?: boolean;
   /** 横幅の足りない画面でも、両端に置いた物が切れないよう、横の画角を 16:9 のときのまま保つ */
   steady?: boolean;
+  /** 横長の版面を使う窓の条件（CSS の @media と同じもの）。当てはまる間は、いつも横長の構図のまま描く。書かないと、幅 ÷ 高さが 1.45 を切ったところから、少しずつ縦長の構図へ寄せる */
+  wide?: string;
   /** ドット絵のように、縦をこの数だけの粗い升目で描く */
   dots?: number;
   /** 仕上げの前に、もう 1 枚かける絵の処理（世界ごとのもの） */
@@ -66,11 +68,8 @@ export interface Set3D extends Partial<Room> {
 }
 
 /** 画素数の上限。力の弱い端末では、さらに下げる */
-const PIXELS = 2_300_000;
-const PIXELS_LIGHT = 1_000_000;
-const SLOWER = 0.84;
-const LOWEST = 0.42;
-const HEAVY_MS = 22;
+const [PIXELS, PIXELS_LIGHT] = [2_300_000, 1_000_000];
+const [SLOWER, LOWEST, HEAVY_MS] = [0.84, 0.42, 22];
 /** 動きを減らす設定で、合図（cue.ts）のあとに描き続ける長さ。明かりが移りきるまで（ミリ秒） */
 const NUDGED_MS = 900;
 
@@ -122,6 +121,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   let place: Furnished;
   let size = '';
   let shade: ReturnType<typeof layer>;
+  const broad = set.wide ? matchMedia(set.wide) : null;
   const pointer: [number, number] = [0, 0];
   let aimed = [0, 0];
   const point = (event: PointerEvent) => {
@@ -195,8 +195,8 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
 
   function look(now: Moment, seconds: number) {
     const { ride, follow, steer, sway = 0.35 } = mood!;
-    const portrait = 1 - MathUtils.smoothstep(camera.aspect, 0.8, 1.45);
-    let { fov, tall, shift } = follow(now.chapter, eye, aim);
+    const portrait = broad?.matches ? 0 : 1 - MathUtils.smoothstep(camera.aspect, 0.8, 1.45);
+    let { fov, tall, shift, steady } = follow(now.chapter, eye, aim, broad?.matches);
     const box = ride && !light && document.getElementById(ride.section);
     const walk = box ? box.offsetHeight - innerHeight : 0;
     const riding = box && walk > innerHeight * 0.5;
@@ -204,7 +204,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     const held = import.meta.env.DEV && (window as unknown as { eye?: { at: number[]; to: number[]; fov?: number } }).eye;
     if (held) { eye.fromArray(held.at); aim.fromArray(held.to); fov = held.fov ?? 40; tall = shift = 0; }
     camera.fov = riding ? fov : MathUtils.lerp(fov, Math.min(74, fov * 1.32), portrait);
-    if (set.steady && portrait < 0.2 && camera.aspect < 16 / 9) camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fov / 2)) * 16 / 9 / camera.aspect));
+    if ((steady || set.steady) && portrait < 0.2 && camera.aspect < 16 / 9) camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fov / 2)) * 16 / 9 / camera.aspect));
     if (!held) steer?.(now, seconds, eye, aim);
     side.subVectors(aim, eye).cross(camera.up).normalize();
     aim.addScaledVector(side, tall * portrait);

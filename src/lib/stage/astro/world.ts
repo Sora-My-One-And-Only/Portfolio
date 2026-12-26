@@ -1,6 +1,8 @@
 import { NeutralToneMapping, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
+import { rest } from '../../rest';
 import type { Staged } from '../../scene/runner';
 import { soundFX } from '../../sound';
+import { compiled } from '../practice';
 import { bits } from './bits';
 import { cable } from './cable';
 import { crew } from './crew';
@@ -195,7 +197,6 @@ export const ASTRO_WORLD: Staged = {
 
     async function build() {
       // 入った瞬間に止まらないように、1 つずつ、休みながら組み立てる
-      const rest = () => new Promise(next => { setTimeout(next, 0); });
       scene.environment = await reflections(renderer); if (stopped) return;
       scene.environmentIntensity = 0.9;
       scene.add(back.quad, lamp.all, ball);
@@ -208,7 +209,7 @@ export const ASTRO_WORLD: Staged = {
       const cord = cable(); scene.add(cord.all);
       await rest(); if (stopped) return;
       fit(); eye.set({ x: 0, y: 0, r: 500 }, 1000, 1000);
-      await renderer.compileAsync(scene, camera);
+      await compiled(renderer, [[scene, camera]]);
       if (stopped) return;
       parts.cord = cord;
       raf = requestAnimationFrame(frame);

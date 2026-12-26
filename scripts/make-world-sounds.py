@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from egg_sounds import kratos, last, rebirth, well
+from egg_sounds import kratos, last, pair, rebirth, well
 
 SOURCE, FFMPEG, ONLY = Path(sys.argv[1]), sys.argv[2], sys.argv[3:]
 OUT = Path(__file__).parent.parent / 'public/audio/worlds'
@@ -69,6 +69,7 @@ EGGS = {
     'rebirth': rebirth.EGGS,
     'last': last.EGGS,
     'well': well.EGGS,
+    'pair': pair.EGGS,
 }
 STEREO = {'enter', 'arrive', 'air'}
 # 目安からの上げ下げ（dB）。曲と重ねて聴いて、前に出すぎたもの・埋もれたもの
@@ -149,7 +150,7 @@ CUTS = {
 UNUSED = {'strand-arrive'}
 # いくつか重ねて作るもの：全体の長さと、[(音, 始まり, 長さ, 速さ, 大きさ, 鳴り始め, 残す高さ, 消える長さ), ...]。速さが負なら逆向き。残す高さ（下, 上）は、低い音や高い音を落とすときだけ書く
 MIXES = {
-    **kratos.MIXES, **rebirth.MIXES, **last.MIXES, **well.MIXES,
+    **kratos.MIXES, **rebirth.MIXES, **last.MIXES, **well.MIXES, **pair.MIXES,
     # 斧が回りながら戻ってくる音は、振る音を 3 つ重ね、最後に、つかむ音を合わせる
     'kratos-special': (1.4, [('旧版/rebirth-turn', 0.0, 0.5, 1.9, 0.18, 0.0), ('旧版/rebirth-turn', 0.0, 0.5, 2.0, 0.3, 0.17), ('旧版/rebirth-turn', 0.0, 0.5, 2.1, 0.46, 0.33), ('kratos-special', 0.52, 0.5, 1, 1, 0.5)]),
     # 録音は 1 つの高さだけなので、曲の調（ハ長調）に合わせて、ソからドへ上がる 2 つの音にする

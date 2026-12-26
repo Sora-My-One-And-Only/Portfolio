@@ -1,6 +1,7 @@
 import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OrthographicCamera, Scene, type ShaderMaterial, WebGLRenderer } from 'three';
 import type { Staged } from '../../scene/runner';
 import { unit } from '../../nier/unit';
+import { compiled } from '../practice';
 import { crowd } from './crowd';
 import { field, type Field, type Press, type Stand } from './field';
 import { cityLook } from './look';
@@ -147,7 +148,7 @@ export const NIER_WORLD: Staged = {
     }
     // シェーダーは、裏で組み立て終わるのを待ってから描き始める（入った瞬間に止まらないように）
     fit();
-    renderer.compileAsync(scene, camera).then(() => { if (!stopped) raf = requestAnimationFrame(frame); }).catch(error => { if (!stopped) { stop(); onFail(error); } });
+    compiled(renderer, [[scene, camera]]).then(() => { if (!stopped) raf = requestAnimationFrame(frame); }).catch(error => { if (!stopped) { stop(); onFail(error); } });
     return { pulse: () => false, stop };
   },
 };

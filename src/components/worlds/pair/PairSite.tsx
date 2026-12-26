@@ -21,7 +21,7 @@ const PairSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
   return (
-    <WorldShell {...props} id="pair" spec={PAIR_PATCHWORK} still={1.5} header={<WorldHeader {...props} className="pr-header"><span className="pr-zip" aria-hidden="true"><i /></span></WorldHeader>}>
+    <WorldShell {...props} id="pair" flows spec={PAIR_PATCHWORK} still={1.5} header={<WorldHeader {...props} className="pr-header"><span className="pr-zip" aria-hidden="true"><i /></span></WorldHeader>}>
       <PairCover locale={locale} />
       <PairAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <PairWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

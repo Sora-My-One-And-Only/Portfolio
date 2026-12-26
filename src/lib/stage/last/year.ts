@@ -28,6 +28,8 @@ function season(on: Kind[], [grass, crown, vine]: [Tone, Tone, Tone], white = 0)
 
 /** 秋の壁：左の建物に沿って、まっすぐ横へ歩く。場所は、章の写真の帯（520cqh）と同じ割合で決まるので、写真は壁に貼ってあるように見える */
 const WALL = { x: 0.25, start: 2.6, see: 5.2, away: 8.4 };
+/** 横幅の足りない窓で、はじめから進んでおく分（窓の高さが 1）。1 枚目の写真が、右の端で切れないように。写真の帯（world-last-sections.css の --skip）も、同じだけ進める */
+export const skipped = (aspect: number) => Math.max(0, 1.42 - aspect);
 
 /** 表紙のカメラ。右手前で本を読むうさぎの場所も、ここから決める（reader.ts） */
 export const ARRIVAL = { chapter: 0, at: [3.7, 0.85, 3.2], to: [7.4, 3.1, -20], fov: 44 } satisfies Shot;
@@ -54,7 +56,8 @@ const autumn: Mood = {
   ride: {
     section: 'works',
     go: (t, aspect, eye, aim) => {
-      const z = WALL.start - (aspect / 2 + t * (5.2 - aspect)) * WALL.see;
+      const skip = skipped(aspect);
+      const z = WALL.start - (aspect / 2 + skip + t * (5.2 - aspect - skip)) * WALL.see;
       eye.set(WALL.x + WALL.away, 1.95, z);
       aim.set(WALL.x, 1.95, z);
       return 2 * Math.atan(WALL.see / 2 / WALL.away) * 180 / Math.PI;

@@ -69,9 +69,10 @@ export async function clay(lumps: Lump[], cell: number, rest: () => Promise<void
   }
   await rest();
   const spots: number[] = [], normals: number[] = [], paint: number[] = [], index: number[] = [], at = new Int32Array(nx * ny * nz).fill(-1), e = cell * 0.4;
-  const steps = [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1], sides = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const steps = [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1], sides = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], d = new Float64Array(8);
   for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    const here = id(x, y, z), d = steps.map(step => map[here + step]), inside = d.filter(one => one < 0).length;
+    // 面をまたがない升がほとんどなので、配列を作らずに調べる
+    const here = id(x, y, z); let inside = 0; for (let i = 0; i < 8; i++) if ((d[i] = map[here + steps[i]]) < 0) inside++;
     if (!inside || inside === 8) continue;
     let [px, py, pz, many] = [0, 0, 0, 0];
     for (const [i, j] of sides) if (d[i] < 0 !== d[j] < 0) { const t = d[i] / (d[i] - d[j]); px += (i & 1) + t * ((j & 1) - (i & 1)); py += (i >> 1 & 1) + t * ((j >> 1 & 1) - (i >> 1 & 1)); pz += (i >> 2) + t * ((j >> 2) - (i >> 2)); many++; }

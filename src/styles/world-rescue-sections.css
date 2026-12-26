@@ -83,8 +83,11 @@
 .rs-ending h2 span { display: inline-block; }
 .rs-ending .world-actions { justify-content: center; margin-top: 4vh; }
 .rs-ending .world-colophon { --ink: #fff; --halo: #17110f; margin-top: auto; }
+/* 中国語は、言葉の途中ではなく、読点の後ろで折る */
+:is(.rs-windows span, .rs-ware strong):lang(zh) { word-break: keep-all; overflow-wrap: anywhere; }
+
 /* 狭い画面では、下に並ぶ持ち物の欄に隠れない分を空ける */
-@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   .rs-ending { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .rs-ending .world-colophon { position: static; max-width: min(100%, 34em); }
   /* 横に広くても、行が長くなりすぎないように、真ん中へ寄せる */
@@ -110,7 +113,7 @@
  * 広い画面では、文字と升目を、うしろの 3D の物（色ガラス・かばんの底・タイプライターの紙）に重ねる。
  * 場所は、カメラに合わせて背景が毎コマ渡す（--pin は画面の位置、--sheet は板にぴったり重ねる変形）。
  */
-@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   .rs-screen { height: 190vh; }
   .rs-hud > nav { transition: opacity 400ms, visibility 400ms; }
   .rs-hud[data-title] > nav { opacity: 0; visibility: hidden; }
@@ -133,11 +136,14 @@
   .rs-windows li:nth-child(4) { --rest: calc(68.8cqw - 3.4cqh) 86cqh; }
   .rs-windows li button { position: relative; width: max-content; padding: 0.7cqh 1.1cqw 0.8cqh; text-align: center; translate: -50% 0; pointer-events: var(--hit, auto); background-color: rgb(8 9 12 / 0.78); box-shadow: inset 0 1px 0 rgb(234 176 95 / 0.65); }
   .rs-windows strong { font-size: clamp(16px, 2.3cqh, 28px); white-space: nowrap; }
-  .rs-windows span { position: absolute; left: 50%; top: 100%; width: min(17cqw, 31cqh); margin: 0; padding: 0.9cqh 1cqw 1.2cqh; translate: -50% 0; font-size: clamp(14px, 1.75cqh, 21px); background: rgb(8 9 12 / 0.86); opacity: 0; transition: opacity 220ms; }
+  .rs-windows span { position: absolute; left: 50%; top: 100%; width: min(17cqw, 31cqh); margin: 0; padding: 0.9cqh 1cqw 1.2cqh; translate: -50% 0; font-size: clamp(14px, 1.75cqh, 21px); text-wrap: balance; background: rgb(8 9 12 / 0.86); opacity: 0; transition: opacity 220ms; }
   .rs-windows li button:is(:hover, :focus-visible) { z-index: 2; }
   .rs-windows li button:is(:hover, :focus-visible) span { opacity: 1; }
   .rs-photo { display: block; left: 41cqw; bottom: 9cqh; width: min(20cqw, 36cqh); padding: 1cqw 1cqw 3cqh; background: linear-gradient(160deg, #e9e0c9, #cfc2a4); box-shadow: 0 16px 30px rgb(0 0 0 / 0.6); rotate: -2.4deg; pointer-events: none; }
   .rs-photo > div { overflow: hidden; padding: 12px; background: var(--c-surface); zoom: 1.2; }
+  /* 幅のせまい窓では、写真の中の文字が切れないように、拡大をやめる */
+  @media (max-width: 1399px) { .rs-photo > div { zoom: 1; } }
+  @media (max-width: 1279px) { .rs-photo { left: 38.6cqw; width: min(22cqw, 40cqh); } }
 
   .rs-case { inset: 0; width: auto; aspect-ratio: auto; background: none; box-shadow: none; pointer-events: none; }
   .rs-case ul { left: 0; top: 0; width: 1152px; height: 711px; transform: var(--sheet); transform-origin: 0 0; pointer-events: var(--hit, auto); }
@@ -152,6 +158,8 @@
   .rs-works .world-actions { gap: 8px; }
   .rs-works .world-actions > * { min-height: max(42px, 4cqh); padding: 0 1.55cqh; }
   .rs-works .world-more { bottom: 3.4cqh; right: 220px; flex-direction: column; align-items: flex-start; }
+  /* 右の列に、持ち物の十字と並べて置けない幅では、かばんの下へ */
+  @media (max-width: 1259px) { .rs-works .world-more { left: 4cqw; right: auto; flex-direction: row; gap: 28px; } }
 
   .rs-wares { left: 0; top: 0; bottom: 0; width: 45cqw; padding: 7cqh 5cqw 0 4.6cqw; background: linear-gradient(90deg, rgb(9 10 12 / 0.95) 72%, rgb(9 10 12 / 0)); }
   .rs-wares > p { font-size: clamp(14px, 1.8cqh, 19px); }
@@ -159,7 +167,11 @@
   .rs-wares li button { display: block; height: 5.2cqh; padding: 0 14px; }
   /* ゲームの名前は、右の、手に取っている 1 本のほうに出す */
   .rs-wares li :is(img, small) { display: none; }
-  .rs-wares li span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(14px, 1.95cqh, 21px); }
+  /* --fit は、その言葉でいちばん長い題名が、横に収まる大きさ */
+  .rs-wares li span { --fit: 1.48cqw; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(14px, min(1.95cqh, var(--fit)), 21px); }
+  .rs-wares li span:lang(ja) { --fit: 1.18cqw; }
+  .rs-wares li span:lang(en) { --fit: 1.34cqw; }
+  @media (max-width: 1279px) { .rs-wares { padding-right: 1.5cqw; background: linear-gradient(90deg, rgb(9 10 12 / 0.95) 82%, rgb(9 10 12 / 0)); } }
   .rs-ware em { display: block; padding: 2.2cqh 28px 0; font-style: normal; font-size: clamp(14px, 1.75cqh, 19px); color: var(--c-accent); }
   .rs-ware { display: block; left: 49cqw; right: 4cqw; top: 13cqh; text-align: left; background: rgb(9 10 12 / 0.88); cursor: pointer; box-shadow: 0 24px 50px rgb(0 0 0 / 0.6); }
   .rs-ware img { display: block; width: 100%; height: auto; }
@@ -174,19 +186,19 @@
   .rs-page a { font-size: 22px; }
   /* かばんとタイプライターが届くまでと、描けない端末では、ほぼ同じ所に、升目と紙だけを置く */
   :root:not([data-scene='on']) {
-    .rs-case ul { left: calc(34.93cqw - 52.3cqh); top: 21.5cqh; width: 103.1cqh; height: 61.8cqh; transform: none; }
+    .rs-case ul { --u: min(1cqh, 0.5625cqw); left: calc(34cqw - 46.7 * var(--u)); top: calc(50cqh - 26.3 * var(--u)); width: calc(93.4 * var(--u)); height: calc(57.1 * var(--u)); transform: none; }
     .rs-page { left: calc(50cqw - 21.3cqh); top: 14.4cqh; width: 40.9cqh; height: 53.8cqh; padding: 3.9cqh 3cqh 0; transform: none; }
     .rs-page::before { opacity: 1; }
     .rs-page h2 { font-size: 3.2cqh; }
     .rs-page :is(p, a) { font-size: 1.96cqh; }
   }
-  .rs-desk .world-actions { left: 64cqw; top: 46cqh; width: min(20cqw, 34cqh); flex-direction: column; }
+  .rs-desk .world-actions { left: max(64cqw, 50cqw + 24.8cqh); top: 46cqh; width: min(20cqw, 34cqh); flex-direction: column; }
   .rs-desk .world-actions > * { justify-content: center; }
 }
 
 /* 留まっている間だけ中身を見せ、入れ替わる間は、流れていく分を打ち消して、その場で消える・現れる */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
     .rs-screen, .rs-cover, .rs-ending { --pinned: 1; view-timeline-name: --rs; }
     /* 1s は、スクロールに合わせて伸び縮みするので、長さの意味は持たない。書かないと、ビルドで 0 秒に書き直され、公開したときだけ、動かずに一瞬で切り替わる */
     .rs-stage > *, .rs-ending > * { animation: rs-come 1s linear both, rs-go 1s linear forwards; animation-timeline: --rs; animation-range: entry 62% entry 100%, exit 0% exit 36%; }

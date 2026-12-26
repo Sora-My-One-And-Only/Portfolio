@@ -115,7 +115,7 @@ html:lang(en) .pr-cloth strong { font-size: clamp(14px, 1vw, 17px); line-height:
 
 /* ---- 04 連絡先：糸でつながった 2 つのボタン ---- */
 .pr-contact { position: relative; min-height: 100svh; padding: 100px 40px 70px; display: grid; grid-template: 'a head b' auto 'a label b' auto / minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); align-content: center; align-items: center; justify-items: center; gap: 40px 20px; max-width: 1560px; margin-inline: auto; }
-.pr-contact > :not(.pr-thread) { position: relative; }
+.pr-contact > :not(.pr-thread, .egg-seat, .pr-advice) { position: relative; }
 .pr-contact > header { grid-area: head; display: grid; justify-items: center; gap: 18px; text-align: center; }
 .pr-contact .pr-lead { padding: 8px 22px; background: rgb(255 246 226 / 0.94); border-radius: 14px; }
 .pr-thread { position: absolute; inset: 50% 0 auto; height: 60vh; width: 100%; translate: 0 -50%; overflow: visible; }

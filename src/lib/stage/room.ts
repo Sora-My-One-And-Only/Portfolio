@@ -1,8 +1,10 @@
 import { DirectionalLight, FogExp2, HalfFloatType, Light, Mesh, Object3D, PointLight, Scene, Texture, WebGLRenderTarget, type LightShadow, type Material, type PerspectiveCamera, type Vector3Tuple, type WebGLRenderer } from 'three';
+import { rest } from '../rest';
 import type { Moment } from '../scene/runner';
 import { fillAir } from './air';
 import { hole, type Gate, type Hole } from './gate';
 import { SMALL } from './leaves';
+import { settled } from './practice';
 import type { Sheet } from './sheet';
 import { skyDome } from './sky';
 
@@ -95,8 +97,6 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
   return { scene, dome, sun, acts, hole: door };
 }
 
-const pause = () => new Promise(done => setTimeout(done, 0));
-
 /** 下見のときだけ使う層。ふつうのカメラには写らない */
 const REHEARSAL = 30;
 const BATCH = 40;
@@ -105,12 +105,12 @@ const BATCH = 40;
 async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, target: WebGLRenderTarget) {
   const probe = camera.clone();
   probe.layers.set(REHEARSAL);
-  const [first, rest]: Object3D[][] = [[], []], lamps: (Light & { shadow?: LightShadow })[] = [], met = new Set<unknown>();
+  const [first, others]: Object3D[][] = [[], []], lamps: (Light & { shadow?: LightShadow })[] = [], met = new Set<unknown>();
   scene.traverse(one => {
     if (one instanceof Light) lamps.push(one);
-    else if ('material' in one) { (met.has(one.material) ? rest : first).push(one); met.add(one.material); }
+    else if ('material' in one) { (met.has(one.material) ? others : first).push(one); met.add(one.material); }
   });
-  const batches = [...first.map(one => [one]), ...Array.from({ length: Math.ceil(rest.length / BATCH) }, (_, i) => rest.slice(i * BATCH, (i + 1) * BATCH))];
+  const batches = [...first.map(one => [one]), ...Array.from({ length: Math.ceil(others.length / BATCH) }, (_, i) => others.slice(i * BATCH, (i + 1) * BATCH))];
   for (const lamp of lamps) lamp.layers.enable(REHEARSAL);
   let since = performance.now();
   for (const batch of batches) {
@@ -124,7 +124,7 @@ async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Perspecti
     renderer.setRenderTarget(before);
     for (const one of batch) one.layers.disable(REHEARSAL);
     for (const one of culled) one.frustumCulled = true;
-    if (performance.now() - since > 5) { await pause(); since = performance.now(); }
+    if (performance.now() - since > 5) { await rest(); since = performance.now(); }
   }
   // 影は、入ったときに、全部の物で描き直す
   for (const lamp of lamps) { lamp.layers.disable(REHEARSAL); if (lamp.shadow) lamp.shadow.needsUpdate = true; }
@@ -136,13 +136,13 @@ export async function warm(renderer: WebGLRenderer, { scene }: Furnished, camera
   scene.traverse(one => {
     if (one instanceof Mesh) for (const skin of [one.material].flat() as Material[]) for (const value of Object.values(skin)) if (value instanceof Texture && value.image) pictures.add(value);
   });
-  for (const one of pictures) { renderer.initTexture(one); await pause(); }
+  for (const one of pictures) { renderer.initTexture(one); await rest(); }
   // 描く先が画面か、仕上げ前の絵かで、別のプログラムになる。実際に描くのと同じ種類の先を選んでから頼む
   const [target, before] = [new WebGLRenderTarget(4, 4, { type: HalfFloatType }), renderer.getRenderTarget()];
   renderer.setRenderTarget(target);
-  const built = renderer.compileAsync(scene, camera);
+  renderer.compile(scene, camera);
   renderer.setRenderTarget(before);
-  await built;
+  await settled(renderer);
   await rehearse(renderer, scene, camera, target);
   target.dispose();
 }

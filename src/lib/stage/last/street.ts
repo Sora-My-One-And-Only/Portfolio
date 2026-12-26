@@ -71,6 +71,8 @@ const PINS: Record<string, Vector3Tuple> = { intro: [4.2, 0.62, -8], qa: [4.5, 5
 export const LAST_STREET = staged({
   moods: YEAR,
   cut: true,
+  // world-last-sections.css の、横長の版面の条件とそろえる
+  wide: '(min-width: 1100px) and (min-aspect-ratio: 5/4)',
   shadow: { around: [7, 0, -14], reach: 30 },
   // 建物には、陰りを焼きこんである。ここでは、草や車の足もとを沈めるだけ
   shade: { radius: 1.1, power: 2.2, least: 0.62 },
