@@ -7,6 +7,7 @@ import { WorldHeader } from '../WorldHeader';
 import { WorldShell } from '../WorldShell';
 import { RiftAbout } from './RiftAbout';
 import { RiftAnalysis } from './RiftAnalysis';
+import { RiftBattle } from './RiftBattle';
 import { RiftContact } from './RiftContact';
 import { RiftCover } from './RiftCover';
 import { RiftEnding } from './RiftEnding';
@@ -22,7 +23,7 @@ const RiftSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
   return (
-    <WorldShell {...props} id="rift" spec={RIFT_HALL} still={1.5} cut={RIFT_CUT} header={<><WorldHeader {...props} className="rf-header" /><RiftGate page={nav.page} /></>}>
+    <WorldShell {...props} id="rift" spec={RIFT_HALL} still={1.5} flows cut={RIFT_CUT} header={<><WorldHeader {...props} className="rf-header" /><RiftGate page={nav.page} /><RiftBattle locale={locale} /></>}>
       <RiftCover locale={locale} />
       <RiftAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <RiftWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

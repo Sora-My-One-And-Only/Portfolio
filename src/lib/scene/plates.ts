@@ -1,5 +1,6 @@
+import { keepDrawing } from '../stage/egg';
 import { finishOf, lattice, SCENE_HEAD } from './kit';
-import { ramp, type Moment, type SceneSpec } from './runner';
+import { ramp, type Moment, type Painter, type SceneSpec } from './runner';
 
 /**
  * Blender で作った場面を背景にする。1 つの場面は、色の絵と、奥行きの絵（手前ほど明るい）の 2 枚。
@@ -26,6 +27,28 @@ export interface Stop {
   dark?: boolean;
 }
 
+/** 1 つの場面が、いま画面にどう写っているか。場面の中の場所に、物（彩蛋など）を重ねるのに使う */
+export interface Framing {
+  plate: number;
+  /** 画面の真ん中に見えている所と、画面いっぱいに入る広さ（どちらも絵の割合。左下が 0） */
+  mid: [number, number];
+  span: [number, number];
+  /** 奥へ入りこんだ分と、手前の物ほど大きくずれる分 */
+  push: number;
+  lean: [number, number];
+}
+/** 絵の上の場所 q が、画面のどこに見えるか（左下が 0）と、絵の高さが、画面の高さの何倍に見えるか。near は、その物の近さ */
+export function seenAt({ mid, span, push, lean }: Framing, q: readonly number[], near: number) {
+  const grow = 1 + push * (0.35 + 1.3 * near);
+  const [x, y] = [0, 1].map(k => 0.5 + (q[k] - lean[k] * (near - 0.22) - mid[k]) * grow / span[k]);
+  return { at: [x, y] as [number, number], scale: grow / span[1] };
+}
+/** seenAt の逆：画面の場所に見えているのは、絵のどこか */
+export function behind({ mid, span, push, lean }: Framing, at: readonly number[], near: number) {
+  const grow = 1 + push * (0.35 + 1.3 * near);
+  return [0, 1].map(k => mid[k] + (at[k] - 0.5) * span[k] / grow + lean[k] * (near - 0.22)) as [number, number];
+}
+
 export interface PlateScene {
   plates: Plate[];
   /** 表紙からお礼まで、章の順に 1 つずつ */
@@ -49,6 +72,9 @@ export interface PlateScene {
   finish?: Parameters<typeof finishOf>[0];
   uniforms?: SceneSpec['uniforms'];
   rest?: number;
+  /** 場面の上に重ねて描く物と、画面の部品を重ねる所（SceneSpec の paint・pins）。framings は、前後 2 つの場面の写り方で、描くたびに新しくなる */
+  paint?: (gl: WebGL2RenderingContext, framings: readonly Framing[]) => Painter;
+  pins?: (now: Moment, framings: readonly Framing[]) => Record<string, readonly [number, number]>;
 }
 
 const sceneOf = ({ live = '', bend = '', cut, over = '', needs = '', extras = {} }: PlateScene) => `${SCENE_HEAD}
@@ -116,6 +142,7 @@ function empty(gl: WebGL2RenderingContext) {
   return texture;
 }
 
+const WIDE = 16 / 9;
 /** 描く画素数の上限。絵を読むだけで軽いので、計算で描く景色より細かく描く */
 const PIXELS = 3_700_000;
 /** 場面が届いてから、見えきるまで（ミリ秒） */
@@ -130,6 +157,7 @@ const swayOf = ({ pointer, clock }: Moment) => [
 export function plates(recipe: PlateScene): SceneSpec {
   const { plates: list, stops, turn: [from, to] = [0.8, 1.25], extras = {}, aside: [r, g, b, much] = [0, 0, 0, 0.55] } = recipe;
   let hung: { art: WebGLTexture; deep: WebGLTexture; at: number }[] = [];
+  const framings = [0, 1].map((): Framing => ({ plate: 0, mid: [0.5, 0.5], span: [1, 1], push: 0, lean: [0, 0] }));
   /** いま見えている章の前後。章の境目では、2 つの場面が混ざる */
   const between = (chapter: number) => {
     const last = stops.length - 1;
@@ -146,12 +174,16 @@ export function plates(recipe: PlateScene): SceneSpec {
     finish: finishOf(recipe.finish ?? {}),
     rest: recipe.rest,
     pixels: PIXELS,
+    paint: recipe.paint && (gl => recipe.paint!(gl, framings)),
+    pins: recipe.pins && (now => recipe.pins!(now, framings)),
     async load(gl) {
       hung = list.map(() => ({ art: empty(gl), deep: empty(gl), at: Infinity }));
       const mine = hung;
       const bring = async (i: number) => {
         await Promise.all([hang(gl, mine[i].art, list[i].art), hang(gl, mine[i].deep, list[i].depth)]);
         mine[i].at = performance.now();
+        // 動きを減らす設定では、頼まないと、届いた場面が描かれない
+        keepDrawing();
       };
       const more = Object.fromEntries(Object.keys(extras).map(name => [name, empty(gl)]));
       await bring(stops[0].plate);
@@ -167,7 +199,8 @@ export function plates(recipe: PlateScene): SceneSpec {
       const { chapter, aspect, aside } = now;
       const { i, t } = between(chapter);
       const portrait = 1 - ramp(aspect, 0.9, 1.5);
-      const show = (stop: Stop, name: string, unit: number, inside: number) => {
+      const sway = swayOf(now);
+      const show = (stop: Stop, name: string, unit: number, inside: number, push: number) => {
         const { art, deep, at } = hung[stop.plate];
         const { focus = 0.5, relief = 1 } = list[stop.plate];
         [art, deep].forEach((texture, k) => {
@@ -177,9 +210,16 @@ export function plates(recipe: PlateScene): SceneSpec {
         const [x, y] = stop.at ?? [0.5, 0.5];
         // 動く場面は、ずれた分だけ絵の外が見えないよう、少し大きく敷く。章の中を進む間も、ゆっくり寄る
         const zoom = (stop.zoom ?? 1) * (relief ? 1.035 + 0.05 * inside : 1);
-        gl.uniform4f(put(`view${name}`), x + (focus - x) * portrait, y, zoom, relief);
+        const view = [x + (focus - x) * portrait, y];
+        gl.uniform4f(put(`view${name}`), view[0], view[1], zoom, relief);
+        // シェーダーの onto・look と同じ写し方
+        const span = (aspect > WIDE ? [1, WIDE / aspect] : [aspect / WIDE, 1]).map(v => v / zoom) as [number, number];
+        const mid = view.map((v, k) => Math.min(1 - span[k] / 2, Math.max(span[k] / 2, v))) as [number, number];
+        Object.assign(framings[unit / 2], { plate: stop.plate, mid, span, push, lean: sway.map(v => v * relief) });
         gl.uniform1i(put(`plate${name}`), stop.plate);
-        return stop.dark ? 0 : ramp(performance.now() - at, 0, APPEARS_MS);
+        const since = performance.now() - at;
+        if (since > 0 && since < APPEARS_MS) keepDrawing();
+        return stop.dark ? 0 : ramp(since, 0, APPEARS_MS);
       };
       const next = Math.min(stops.length - 1, i + 1);
       const inside = Math.min(1, Math.max(0, chapter - i));
@@ -190,10 +230,11 @@ export function plates(recipe: PlateScene): SceneSpec {
         return of(stops[i]) + (of(stops[next]) - of(stops[i])) * t;
       };
       const here: Stop = same ? { plate: stops[i].plate, zoom: glide('zoom'), at: [glide(0), glide(1)] } : stops[i];
-      const a = show(here, 'A', 0, same ? 0 : inside), b2 = show(stops[next], 'B', 2, same ? 0 : Math.max(0, chapter - next));
+      const mixing = same ? 0 : t;
+      const a = show(here, 'A', 0, same ? 0 : inside, 0.55 * mixing * mixing), b2 = show(stops[next], 'B', 2, same ? 0 : Math.max(0, chapter - next), -0.16 * (1 - mixing) ** 2);
       gl.uniform2f(put('seen'), a, b2);
-      gl.uniform1f(put('mixing'), same ? 0 : t);
-      gl.uniform2f(put('lean'), ...(swayOf(now) as [number, number]));
+      gl.uniform1f(put('mixing'), mixing);
+      gl.uniform2f(put('lean'), ...(sway as [number, number]));
       gl.uniform4f(put('shade'), r, g, b, much * aside);
     },
   };

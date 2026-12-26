@@ -1,0 +1,40 @@
+/* リーグ・オブ・レジェンドに隠した彩蛋の、画面の部品（絵の側は lib/scene/rift-eggs.ts）。
+   共通の world-eggs.css は、公開用に組み立てると、この後に読まれることがある。負けないように、.egg も並べて書く */
+
+/* ---- 地面：画面いっぱいで受ける。帯や標志の上でも、うしろの地面を押せるようにする ---- */
+.world-rift .egg.rf-ground { left: 0; top: 0; width: 100vw; height: 100svh; border-radius: 0; translate: 0; transform: none; cursor: default; outline-offset: -8px; }
+.rf-cover > *, .rf-ending > .rf-ribbon { pointer-events: none; }
+
+/* ---- 手前の茂み。--clump は、絵の 1 m（lib/scene/rift-bush.ts の size）と同じ長さ ---- */
+.world-rift .egg.rf-bush { --clump: 18.5svh; left: auto; right: 0; top: auto; bottom: 0; width: calc(var(--clump) * 1.62) !important; height: calc(var(--clump) * 1.12) !important; border-radius: 0; translate: 0; transform: none; clip-path: ellipse(100% 100% at 72% 100%); }
+@media (max-aspect-ratio: 4/5) { .world-rift .egg.rf-bush { --clump: 15svh; } }
+@media (max-width: 1023px) { .world-rift .egg.rf-bush { bottom: 56px; } }
+
+/* ---- 雪うさぎ ---- */
+.world-rift .egg.rf-snow { width: clamp(64px, 11svh, 150px) !important; height: clamp(64px, 11svh, 150px) !important; }
+/* 縦長の画面のお礼には、どちらもいない（rift-ground.ts の crowded） */
+@media (max-aspect-ratio: 7/10) { .rf-ending :is(.egg.rf-snow, .egg.rf-bush) { display: none; } }
+
+/* ---- 毒の数字 ---- */
+.rf-venom { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.rf-venom b { position: absolute; font-family: var(--font-display); font-size: max(21px, calc(var(--u) * 1.5)); font-style: italic; font-weight: 700; line-height: 1; color: #d79bff; text-shadow: 0 0 3px #1c0630, 0 0 3px #1c0630, 0 2px 4px #1c0630; animation: rf-bite 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes rf-bite {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+  16% { opacity: 1; transform: translate(-50%, -16px) scale(1.25); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -58px) scale(0.9); }
+}
+
+/* ---- チームのチャット：左下に、1 行ずつ増える ---- */
+.rf-chat { position: fixed; left: max(14px, calc(var(--u) * 1.6)); bottom: 30svh; z-index: 40; max-width: min(24em, 74vw); padding: 0.7em 1em 0.75em; background: linear-gradient(90deg, rgb(2 11 21 / 0.86) 62%, rgb(2 11 21 / 0.62)); border-left: 2px solid #80662f; font-size: var(--rf-small); line-height: 1.75; color: #eee6d3; pointer-events: none; }
+.rf-chat p { animation: rf-said 180ms ease-out both; }
+.rf-chat b { margin-right: 0.7em; font-weight: 700; color: #62d5df; }
+.rf-chat b::after { content: ':'; }
+.rf-chat [data-hush] { color: #f2c56a; }
+/* スマホでは、標志を隠さないように、ヘッダーの下の空に出す */
+@media (max-width: 767px) { .rf-chat { top: 84px; bottom: auto; } }
+@keyframes rf-said { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .rf-venom b { animation: none; transform: translate(-50%, -16px); }
+  .rf-chat p { animation: none; }
+}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'vite';
 
@@ -27,6 +28,18 @@ test('スクロールに合わせた動きが、ビルドで 0 秒に書き直�
   for (const file of await production) {
     if (!file.fileName.endsWith('.css')) continue;
     for (const [rule] of String(file.source).matchAll(/[^{}]*\{[^{}]*animation-timeline:[^{}]*\}/g)) assert.doesNotMatch(rule, /animation-duration:[^;}]*\b0s/, file.fileName);
+  }
+});
+
+test('彩蛋の押す所の見た目を、CSS の読まれる順番に頼らない', () => {
+  // 共通の world-eggs.css は、公開用に組み立てると、世界の CSS より後に読まれることがある。同じ強さの決まりだと、公開したときだけ負けて、押す所がずれる
+  const read = (folder, end) => readdirSync(folder, { recursive: true }).map(String).filter(name => name.endsWith(end)).map(name => [name, readFileSync(`${folder}/${name}`, 'utf8')]);
+  const own = new Set(read('src/components/worlds', '.tsx').flatMap(([, code]) => [...code.matchAll(/className="egg ([\w-]+)"|<Egg\b[^>]*className="([\w-]+)"/g)].map(([, a, b]) => a ?? b)));
+  assert.ok(own.size);
+  for (const [file, css] of read('src/styles', '.css')) {
+    for (const [selector] of css.replace(/\/\*[^]*?\*\//g, '').matchAll(/[^{};]+(?=\{)/g)) {
+      for (const name of own) assert.doesNotMatch(selector, new RegExp(`(?<!\\.egg)\\.${name}(?![\\w-])`), `${file}: .egg.${name} と書く`);
+    }
   }
 });
 

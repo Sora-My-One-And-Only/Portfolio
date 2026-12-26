@@ -1,0 +1,95 @@
+/* Cyberpunk 2077 に隠した彩蛋の、画面の部品（通りの広告と停電の場面の側は lib/scene/cyber-ads.ts） */
+
+/* ---- 通りの広告：画面いっぱいで受けて、広告の上にいるときだけ、押せる形のマウスにする。
+   共通の world-eggs.css は、公開用に組み立てると、この後に読まれることがある。負けないように、.egg も並べて書く ---- */
+.world-cyber .egg.cy-ads { left: 0; top: 0; width: 100vw; height: 100svh; border-radius: 0; translate: 0; transform: none; cursor: default; outline-offset: -8px; }
+html[data-ad] .egg.cy-ads { cursor: pointer; }
+/* 絵や題名の上でも、うしろの広告を押せるようにする */
+.cy-cover-mark, .cy-slab-words, .cy-slab-role, .cy-ending > h2 { pointer-events: none; }
+
+/* ---- 停電 ---- */
+/* 黄色い板は、灯りの消えた看板になる。文字は、消えたネオン管のように、うっすら残す */
+.cy-slab { isolation: isolate; }
+.cy-slab::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #0c0d08; opacity: 0; transition: opacity 420ms; }
+.cy-slab-words, .cy-slab-role, .cy-ending h2, .cy-ticker > div { transition: color 420ms, opacity 420ms; }
+[data-power='out'] .cy-slab::before { opacity: 1; transition-duration: 70ms; }
+[data-power='out'] :is(.cy-slab-words, .cy-slab-role, .cy-ending h2) { color: #6f6a14; transition-duration: 70ms; }
+[data-power='out'] :is(.cy-slab-words, .cy-ending h2) span::after { visibility: hidden; }
+[data-power='out'] .cy-ticker { border-color: #43141b; }
+[data-power='out'] .cy-ticker > div { opacity: 0.2; animation-play-state: paused; transition-duration: 70ms; }
+
+/* ---- 看板に腰かけているうさぎ（CyberGhost）。--h は絵の高さ、--seat は、絵の中の、尻が板に触れる所 ---- */
+.cy-ghost { --h: min((100svh - 106px) * 0.355, 21vw); --ratio: 0.3868; --seat-x: 0.4257; --seat-y: 0.7243; position: absolute; z-index: 2; left: calc(var(--x) - var(--h) * var(--ratio) * var(--seat-x)); top: calc(var(--y) - var(--h) * var(--seat-y)); width: calc(var(--h) * var(--ratio)); height: var(--h); pointer-events: none; }
+.cy-ghost[data-spot='ledge'] { --x: 60.4%; --y: calc(60px + (100svh - 106px) * 0.27); }
+.cy-ghost[data-spot='step'] { --h: min((100svh - 106px) * 0.3, 18vw); --ratio: 0.48; --seat-x: 0.4803; --seat-y: 0.9263; --x: 52.1%; --y: calc(60px + (100svh - 106px) * 0.81); }
+.cy-ghost > button { position: absolute; inset: 0; border-radius: 40% 40% 0 0; cursor: pointer; }
+.cy-ghost[data-here] > button { pointer-events: var(--hit, auto); }
+/* 乱れて横へはみ出す分だけ、画布は絵より広い（lib/scene/cyber-ghost.ts の SPILL） */
+.cy-ghost canvas { position: absolute; left: -40%; top: 0; width: 180%; height: 100%; }
+
+/* ひとこと：斜めに切った黒い札 */
+.cy-say { position: absolute; pointer-events: none; }
+.cy-say > span { display: block; width: max-content; max-width: min(23em, 38vw); padding: 13px 30px 14px 24px; background: #050609; border-left: 4px solid var(--cyber-red); color: #f1f6f5; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%); font-size: 17px; font-weight: 600; line-height: 1.6; white-space: pre-line; animation: cy-say 240ms steps(4) both; }
+@keyframes cy-say { from { opacity: 0.2; transform: translateX(-22px) skewX(-14deg); } }
+.cy-ghost .cy-say > span { max-width: min(100%, 23em); }
+/* 札の幅は、うさぎの右から、画面の端まで */
+.cy-ghost[data-spot='ledge'] .cy-say { left: calc(100% + 26px); top: 6%; width: calc(39.6vw - var(--h) * 0.2221 - 50px); }
+.cy-ghost[data-spot='step'] .cy-say { left: calc(100% + 14px); top: 88%; width: 391px; }
+
+/* お礼の題名の、文字の上に座る。題名と同じ大きさの字（world-cyber-sections.css の h2）で、置き場所を決める。足は、文字を隠さないように、語のすきまか、行の終わりに垂らす */
+.cy-ending-seat { position: relative; width: 100%; height: 0; font-family: var(--font-display); font-size: min(10vw, 30svh); }
+.cy-ending-seat:lang(ja) { font-size: min(8.6vw, 24svh); }
+.cy-ending-seat:lang(zh) { font-size: min(22vw, 48svh); }
+.cy-ghost[data-spot='title'] { --h: clamp(190px, 33svh, 330px); --x: 3.62em; --y: 0.17em; }
+.cy-ghost[data-spot='title']:lang(ja) { --x: 6.12em; --y: 0em; }
+.cy-ghost[data-spot='title']:lang(zh) { --x: 1.62em; --y: 0.04em; }
+.cy-ghost[data-spot='title'] .cy-say { left: calc(100% + 26px); top: 4%; width: calc(95.6vw - var(--x) - var(--h) * 0.2221 - 40px); }
+.cy-ghost[data-spot='title'] .cy-say > span { font-family: var(--font-sans); }
+
+@media (max-width: 1023px) {
+  .cy-cover .cy-ghost { display: none; }
+  .cy-ghost[data-spot='title'] { --h: min(24svh, 47vw); }
+  .cy-ending-seat:lang(en) { font-size: 17vw; }
+  .cy-ending-seat:lang(ja) { font-size: 8.2vw; }
+}
+@media (max-width: 639px) {
+  .cy-say > span { padding: 10px 18px 11px 12px; font-size: 14.5px; white-space: normal; }
+  /* 札は、題名を隠さないように、上へ伸ばす。うさぎの左右の、広いほうに出す */
+  .cy-ghost[data-spot='title'] .cy-say { left: calc(100% + 8px); top: auto; bottom: 32%; width: calc(100vw - 38px - var(--x) - var(--h) * 0.2221); }
+  .cy-ghost[data-spot='title']:not(:lang(zh)) .cy-say { left: auto; right: calc(100% + 8px); width: calc(var(--x) - var(--h) * 0.1647 + 2px); }
+  .cy-ghost[data-spot='title']:not(:lang(zh)) .cy-say > span { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .cy-say > span { animation: none; } }
+
+/* ---- 宛先の文字の上に立っている自動販売機（CyberVendor）。大きさは、宛先の上の空きに合わせる。0.892em は、文字の下の線の高さ ---- */
+.cy-vendor { --h: min(24.5vw + 4vh - 2px, 46svh, 500px); position: absolute; right: 0.62em; bottom: calc(100% - 0.892em + 1ex - 2px); width: calc(var(--h) * 0.5373); height: var(--h); }
+.cy-vendor > button { position: absolute; inset: 0; cursor: pointer; }
+.cy-vendor > button > img { display: block; width: 100%; height: 100%; }
+/* 絵の中の、黒いガラスの画面の場所（scripts/make-cyber-eggs.py が書き出す） */
+.cy-vendor canvas { position: absolute; left: 18.86%; top: 27.63%; width: 66.04%; height: 17.14%; }
+.cy-vendor .cy-say { right: calc(100% + 18px); top: 20%; letter-spacing: 0; }
+.cy-say i { opacity: 0; font-style: normal; }
+/* 缶は、取り出し口から落ちて、文字の上を転がる。底だけが回る */
+.cy-can { position: absolute; left: 34%; bottom: -1px; width: calc(var(--h) * 0.113); aspect-ratio: 154 / 150; pointer-events: none; animation: cy-can-drop 340ms cubic-bezier(0.5, 0, 0.8, 0.4) both; }
+.cy-can > i { position: absolute; inset: 0; transform: translateX(var(--far)); animation: cy-can-roll 1560ms 300ms cubic-bezier(0.2, 0.5, 0.45, 1) both; }
+.cy-can img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cy-can img + img { transform-origin: 55.84% 54.33%; transform: rotate(var(--spin)); animation: cy-can-spin 1560ms 300ms cubic-bezier(0.2, 0.5, 0.45, 1) both; }
+@keyframes cy-can-drop { from { opacity: 0; transform: translateY(calc(var(--h) * -0.13)); } 30% { opacity: 1; } }
+@keyframes cy-can-roll { from { transform: none; } 92% { transform: translateX(var(--far)); } 96% { transform: translateX(calc(var(--far) + 5px)); } }
+@keyframes cy-can-spin { from { transform: none; } }
+@media (max-width: 1023px) {
+  /* 宛先の上に空きがないので、板のいちばん下に立たせる */
+  .cy-contact-address { display: contents; }
+  .cy-contact-mail { margin: 4vh 0 34px; }
+  .cy-vendor { --h: min(44svh, 330px); position: relative; right: auto; bottom: auto; order: 1; flex: none; align-self: flex-end; margin: auto 5vw 0 0; }
+  .cy-vendor .cy-say { right: calc(100% + 8px); }
+}
+@media (prefers-reduced-motion: reduce) { .cy-can, .cy-can > i, .cy-can img + img { animation: none; } }
+/* スマホ：札が左で切れないように、機械を小さくして、残った幅に札を収める */
+@media (max-width: 639px) {
+  .cy-vendor { --h: min(38svh, 270px); }
+  .cy-vendor .cy-say { top: 4%; }
+  .cy-vendor .cy-say > span { max-width: calc(95vw - var(--h) * 0.5373 - 36px); }
+}
+/* いちばん狭いスマホでは、語の終わりの 1 文字だけが、次の行へ落ちないように、少し小さくする */
+@media (max-width: 379px) { .cy-say > span { font-size: 13.5px; } }

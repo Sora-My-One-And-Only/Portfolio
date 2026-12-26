@@ -4,6 +4,10 @@ import { GAME_ANALYSES } from '../../../content/game-analysis';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { PROJECTS_DATA } from '../../../content/works';
 import { WorldMark } from '../WorldMark';
+import { CyberAds } from './CyberAds';
+import { CyberGhost } from './CyberGhost';
+
+const SEATS = ['ledge', 'step'] as const;
 
 const WORDS = ['GAME', 'DESIGN', 'PORTFOLIO'];
 
@@ -25,6 +29,8 @@ export const CyberCover: FC<{ locale: Locale }> = ({ locale }) => {
         {/* 同じ並びを 2 つつなげて、切れ目なく流す */}
         <div>{[0, 1].map(copy => <p key={copy}>{names.map(name => <span key={name}>{name}</span>)}</p>)}</div>
       </div>
+      <CyberGhost locale={locale} spots={SEATS} />
+      <CyberAds locale={locale} room={0} />
     </section>
   );
 };

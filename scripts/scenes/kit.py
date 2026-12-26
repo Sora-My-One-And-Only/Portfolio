@@ -432,13 +432,14 @@ def film(raw, size, where, aim, lens=35, samples=96, blur=None, shift=(0, 0), ro
     print('FILMED', raw)
 
 
-def shoot(out, size, where, turn, lens=38, exposure=0.0, samples=64, blur=None):
-    """背景を透明にして撮り、そのまま png にする（切り抜いて置く物に使う）。turn は度、blur は（ピントの距離, 絞り）"""
+def shoot(out, size, where, turn, lens=38, exposure=0.0, samples=64, blur=None, shift=(0, 0)):
+    """背景を透明にして撮り、そのまま png にする（切り抜いて置く物に使う）。turn は度、blur は（ピントの距離, 絞り）、shift は、あおり（正面を画面と平行にしたまま、横や上から撮る）"""
     scene = bpy.context.scene
     camera = bpy.data.objects.new('camera', bpy.data.cameras.new('camera'))
     scene.collection.objects.link(camera)
     camera.location, camera.rotation_euler = where, tuple(math.radians(a) for a in turn)
     camera.data.lens, camera.data.sensor_width = lens, 36
+    camera.data.shift_x, camera.data.shift_y = shift
     if blur:
         camera.data.dof.use_dof, camera.data.dof.focus_distance, camera.data.dof.aperture_fstop = True, *blur
     scene.camera = camera

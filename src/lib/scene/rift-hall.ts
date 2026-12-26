@@ -4,6 +4,8 @@ import hall from '../../assets/textures/rift/hall.webp';
 import lights from '../../assets/textures/rift/lights.webp';
 import wheel from '../../assets/textures/rift/wheel.webp';
 import { plates } from './plates';
+import { riftPins, riftPainter } from './rift-eggs';
+import { RIFT_FOG } from './rift-fog';
 import type { SceneSpec } from './runner';
 
 /**
@@ -12,7 +14,7 @@ import type { SceneSpec } from './runner';
  * それが、魔法工学の大きな輪の軸になって、クライアントの深い青の画面に変わる。輪は、章ごとに居場所と大きさを変えながら回り続け、
  * お礼の章で真ん中から開いて、同じ広場の、勝利の朝が見える。
  */
-const NEEDS = `
+const NEEDS = `${RIFT_FOG}
 uniform vec2 hand;
 const vec3 GOLD = vec3(0.90, 0.68, 0.34), HEX = vec3(0.18, 0.78, 0.92);
 /** 章ごとの、輪の軸の場所（横は画面の幅に合わせる）と半径 */
@@ -71,16 +73,13 @@ const BEND = `
   q += s * vec2(sin(clock * 1.3 + q.x * 34.0 + q.y * 21.0), 0.4 * cos(clock * 1.1 + q.x * 27.0)) * 0.0012;`;
 
 const OVER = `
-  float into = smoothstep(0.32, 1.26, chapter), won = smoothstep(4.62, 5.0, chapter);
-  float reach = aspect + 0.9, near = length(p - SEATS[0].xy), gap = (1.0 - into) * reach;
-  float open = won * reach * 1.1, mid = length(p);
-  float room = smoothstep(gap - 0.42, gap + 0.10, near) * step(0.0005, into) * (1.0 - smoothstep(open + 0.04, open - 0.30, mid) * step(0.0005, won));
-  // 閉じていく穴の中は、上を通る文字が読めるよう、だんだん暗くする
-  c *= 1.0 - 0.72 * smoothstep(0.35, 0.95, into) * (1.0 - won);
-  if (room > 0.0) {
-    c = mix(c, client(p), room);
-    c += HEX * 0.30 * exp(-abs(near - gap + 0.12) * 7.0) * into * (1.0 - into) * 4.0;
-    c += GOLD * 0.42 * exp(-abs(mid - open) * 6.0) * won * (1.0 - won) * 4.0;
+  vec4 f = fog(p);
+  c *= f.w;
+  if (f.x > 0.0) {
+    float into = smoothstep(0.32, 1.26, chapter), won = smoothstep(4.62, 5.0, chapter);
+    c = mix(c, client(p), f.x);
+    c += HEX * 0.30 * exp(-abs(f.y + 0.12) * 7.0) * into * (1.0 - into) * 4.0;
+    c += GOLD * 0.42 * exp(-abs(f.z) * 6.0) * won * (1.0 - won) * 4.0;
   }`;
 
 export const RIFT_HALL: SceneSpec = plates({
@@ -99,4 +98,6 @@ export const RIFT_HALL: SceneSpec = plates({
   uniforms(put, gl, { pointer, aspect }) {
     gl.uniform2f(put('hand'), pointer[0] * aspect, pointer[1]);
   },
+  paint: riftPainter,
+  pins: riftPins,
 });
