@@ -21,9 +21,15 @@ const REST_MS: Record<WorldCue, number> = { hover: 130, select: 80, open: 220, b
 const UNPROMPTED: readonly WorldCue[] = ['hover', 'chapter'];
 /** 1 回の操作で、ほかの音が鳴ったばかりなら、「押した」の音は重ねない（ミリ秒） */
 const SAME_PRESS_MS = 160;
+/** 押さずに、指しただけで替わる一覧（記事など）の「切り替えた」の音。一覧の上をなでただけで騒がしくならないよう、小さく、間を空けて鳴らす。after は、押してからこの長さ（ミリ秒）を過ぎたら、押していないと見る */
+const GLANCE = { after: 1200, rest: 260, level: 0.55 };
+/** 指して替わったときは、「指した」の音を重ねない（ミリ秒） */
+const SAME_GLANCE_MS = 60;
 /** すぐ鳴らしたいので、着いたら先に読みこむ音。残りは、手が空いてから読む */
 const FIRST: readonly WorldCue[] = ['hover', 'select', 'open', 'turn'];
-const LATER: readonly WorldCue[] = ['back', 'done', 'special', 'chapter'];
+const LATER: readonly WorldCue[] = ['back', 'done', 'chapter'];
+/** special を鳴らす仕掛けのある世界。ほかの世界では、使わない音を読みこまない */
+const TRICKS: ReadonlySet<Place> = new Set(['strand', 'well', 'last', 'arcane']);
 
 /** 鳴らさないと決めた音。DEATH STRANDING は、黒い水から浮き上がったあとの、金具と吸いこむ息の音が、便器の水を流す音に聞こえた */
 const HUSHED: ReadonlySet<string> = new Set(['strand/arrive']);
@@ -39,6 +45,8 @@ export class WorldSounds {
   private world: WorldId | null = null;
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private readonly last = new Map<WorldCue, number>();
+  /** 最後に押した（離した）時刻 */
+  private pressedAt = -Infinity;
   private air?: { source: AudioBufferSourceNode; gain: GainNode };
   /** 背景の音を頼んだ回数。読みこみ終わる前に世界が替わったら、鳴らさない */
   private asked = 0;
@@ -48,6 +56,7 @@ export class WorldSounds {
     document.addEventListener('visibilitychange', () => this.breathe());
     // 自動再生が許されない端末では、最初の操作を待つ
     for (const kind of ['pointerdown', 'keydown'] as const) window.addEventListener(kind, () => { if (this.world && !this.air) this.breathe(); }, { passive: true });
+    for (const kind of ['pointerdown', 'pointerup', 'keydown'] as const) window.addEventListener(kind, () => { this.pressedAt = performance.now(); }, { passive: true, capture: true });
   }
 
   /** いまいる世界。null なら、いつものサイトなので、紙の音に任せる */
@@ -60,7 +69,7 @@ export class WorldSounds {
     this.breathe();
     if (!world || !this.isEnabled()) return;
     if (this.ready()) for (const cue of FIRST) void this.load(world, cue);
-    window.setTimeout(() => { if (this.world === world && this.ready()) for (const cue of LATER) void this.load(world, cue); }, 2500);
+    window.setTimeout(() => { if (this.world === world && this.ready()) for (const cue of TRICKS.has(world) ? [...LATER, 'special'] as const : LATER) void this.load(world, cue); }, 2500);
   }
 
   /** 世界の中なら、その世界の音に置き換えて true を返す */
@@ -68,7 +77,9 @@ export class WorldSounds {
     if (!this.world) return false;
     const now = performance.now();
     const pressed = [...this.last].some(([other, at]) => other !== 'hover' && other !== 'chapter' && now - at < SAME_PRESS_MS);
-    if (!(cue === 'select' && pressed)) this.sound(this.world, cue);
+    const glance = cue === 'turn' && now - this.pressedAt > GLANCE.after, turned = now - (this.last.get('turn') ?? -Infinity);
+    if (cue === 'select' && pressed || cue === 'hover' && turned < SAME_GLANCE_MS || glance && turned < GLANCE.rest) return true;
+    this.sound(this.world, cue, glance ? GLANCE.level : 1);
     return true;
   }
 

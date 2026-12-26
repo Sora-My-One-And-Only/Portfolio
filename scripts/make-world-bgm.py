@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+from cue_sounds import WORLDS
+
 FFMPEG = 'D:/Tools/ffmpeg/ffmpeg.exe'
 MUSIC = Path('E:/AI Project/AI Music')
 SOURCE, DONE = MUSIC / 'work/ElevenLabs/world-bgm', MUSIC / '输出成品/主题页BGM'
@@ -109,7 +111,8 @@ def make(world):
     power = 0.5 + 0.5 * np.clip(wave, 0, 1)
     loop[-n:] = loop[-n:] * (1 - t) ** power + x[s - n:s] * t ** power
     whole, blocks = loudness(np.concatenate([loop, loop[:RATE]]))
-    loop *= 10 ** ((LOUD - whole) / 20)
+    # 読みながら聴いてもらって、前に出すぎると言われた曲は、少し下げる（cue_sounds/ の SONG）
+    loop *= 10 ** ((LOUD + getattr(WORLDS.get(world), 'SONG', 0) - whole) / 20)
     peak = np.abs(loop).max()
     # 飛び出した所だけを、なめらかに抑える
     if peak > 0.8:

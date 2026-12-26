@@ -26,7 +26,9 @@ export const Byobu: FC<{ works: readonly ProjectSpec[]; glide: Glide; doors: rea
       raf = requestAnimationFrame(step);
       const dt = Math.min(0.05, (now - last) / 1000), top = box.getBoundingClientRect().top;
       last = now;
-      width ||= leaves.current[0]!.offsetWidth;
+      // 片付けられた直後に、もう 1 コマだけ回ることがある
+      if (!leaves.current[0]) return;
+      width ||= leaves.current[0].offsetWidth;
       const goal = calm ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.94 - top) / (innerHeight * 0.56)));
       open += (goal - open) * (1 - Math.exp(-dt * 7));
       give.forEach((v, i) => { give[i] = v + ((i === pointed.current && Math.abs(i - at.get()) > 0.5 ? 13 : 0) - v) * (1 - Math.exp(-dt * 9)); });
