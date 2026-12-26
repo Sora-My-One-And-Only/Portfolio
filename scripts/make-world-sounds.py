@@ -54,6 +54,10 @@ EGGS = {
         'egg-grow': (0.14, 0.05, -36), 'egg-burst': (1.24, 0.4, -28), 'egg-squeak': (0.35, 0.08, -30), 'egg-ask': (0.11, 0.04, -30),
         'egg-mute': (0.42, 0.2, -25),
     },
+    'ring': {
+        'egg-read': (1.20, 0.6, -28), 'egg-praise': (0.80, 0.6, -28.5), 'egg-wall-hit': (0.48, 0.2, -20), 'egg-wall-gone': (1.62, 1, -28.5),
+        'egg-jar-knock': (0.42, 0.18, -26), 'egg-jar-free': (1.14, 0.3, -32), 'egg-jar-hum': (0.87, 0.35, -25),
+    },
 }
 STEREO = {'enter', 'arrive', 'air'}
 # 目安からの上げ下げ（dB）。曲と重ねて聴いて、前に出すぎたもの・埋もれたもの
@@ -125,7 +129,9 @@ CUTS = {
     'strand-air': (8.3, 11.6, 1), 'ring-air': (4.6, 9.6, 1), 'cyber-egg-out': (0.0687, 2.389, 1), 'cyber-egg-say': (0, 0.1449, 1.12), 'cyber-egg-drop': (0.352, 0.4563, 0.841),
     'cyber-egg-roll': (0.203, 1.361, 1.12, 0.48),
     'rift-egg-rustle': (0.081, 0.472, 1), 'rift-egg-puff': (0.18, 0.7, 1), 'rift-egg-snicker': (0.395, 0.524, 1), 'rift-egg-munch': (0.061, 0.139, 1), 'rift-egg-grow': (0.008, 0.151, 1.06),
-    'rift-egg-squeak': (0.094, 0.311, 0.891), 'rift-egg-ask': (0.059, 0.116, 1.06), 'rift-egg-mute': (0.007, 0.3744, 0.891),
+    'rift-egg-squeak': (0.094, 0.311, 0.891), 'rift-egg-ask': (0.059, 0.116, 1.06), 'rift-egg-mute': (0.007, 0.3744, 0.891), 'ring-egg-read': (0, 1.07, 0.891),
+    'ring-egg-praise': (0.0648, 0.71, 0.891), 'ring-egg-wall-gone': (0.912, 1.018, 0.63), 'ring-egg-jar-knock': (0.004, 0.396, 0.944), 'ring-egg-jar-free': (0, 1.14, 1),
+    'ring-egg-jar-hum': (0.0032, 0.978, 1.12),
 }
 # 使わない音（lib/audio/world-sounds.ts の HUSHED）
 UNUSED = {'strand-arrive'}
@@ -180,6 +186,8 @@ MIXES = {
         ('rift-egg-pop', 0.13, 0.135, 0.891, 0.9, 0),
         ('rift-egg-cheer', 0.0508, 1.16, 1, 0.34, 0.08),
     ]),
+    # 手のひらの乾いた音の下に、石の重さを足す
+    'ring-egg-wall-hit': (0.48, [('ring-egg-wall-thud', 0, 0.48, 1, 0.667, 0), ('ring-egg-wall-hit', 0.148, 0.36, 0.944, 1, 0)]),
 }
 
 

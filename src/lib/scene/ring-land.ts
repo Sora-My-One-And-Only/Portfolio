@@ -1,3 +1,4 @@
+import den from '../../assets/textures/ring/den.webp';
 import floorDeep from '../../assets/textures/ring/floor-deep.webp';
 import floor from '../../assets/textures/ring/floor.webp';
 import gateDeep from '../../assets/textures/ring/gate-deep.webp';
@@ -11,22 +12,24 @@ import vistaDeep from '../../assets/textures/ring/vista-deep.webp';
 import vistaTallDeep from '../../assets/textures/ring/vista-tall-deep.webp';
 import vistaTall from '../../assets/textures/ring/vista-tall.webp';
 import vista from '../../assets/textures/ring/vista.webp';
-import { plates } from './plates';
+import { plates, type Framing } from './plates';
+import { ringPainter, ringPins } from './ring-eggs';
+import { TALL } from './ring-ground';
+import { RING_GAP } from './ring-mist';
+import { WALL_BEND, WALL_LIGHT, WALL_LIVE, WALL_NEEDS, wallUniforms } from './ring-wall';
 import type { SceneSpec } from './runner';
 
 /**
  * ELDEN RING の世界の背景。どこにいても、金色の大樹の光が届く。
  * 表紙は大樹を望む崖、プロフィールは崩れた聖堂の祝福、作品は上に地図の紙が重なり、記事は霧でふさがれた広間の入口、
  * 連絡先は石畳に書かれた金のサイン、お礼は大樹の足もと。場面から場面へは、金色の霧が通りすぎて替わる。
- * 絵の作り方は scripts/scenes/ring_land.py と ring_paint.py、まとめ方は scripts/make-ring-art.py
+ * 絵の作り方は scripts/scenes/ring_land.py と ring_paint.py、まとめ方は scripts/make-ring-art.py。隠してある物は ring-eggs.ts
  */
 
 /** 連絡先のサインに手をかざしている間は 1。石畳のサインが強く光る */
 export const summon = { near: 0 };
 let called = 0;
-
-/** 縦長の画面では、表紙の場面だけ、標志のために上の空を広く取った絵にする（版面の切り替わりと同じ幅） */
-const TALL = matchMedia('(max-aspect-ratio: 11/10)').matches;
+let framings: readonly Framing[] = [];
 
 const NEEDS = `
 uniform float called;
@@ -64,7 +67,9 @@ vec3 falling(vec2 p) {
     c += mix(vec3(0.55, 0.27, 0.05), vec3(1.0, 0.80, 0.38), 0.5 + 0.5 * flip) * leaf * (0.95 - 0.2 * k);
   }
   return c;
-}`;
+}
+${RING_GAP}
+${WALL_NEEDS}`;
 
 const LIVE = `
   float g = lit(i, q, 0.0);
@@ -72,6 +77,7 @@ const LIVE = `
   if (i != 2) c += c * g * (0.03 + 0.09 * (0.5 + 0.5 * sin(clock * 0.9 + q.x * 5.0 - q.y * 3.0)));
   if (i == 0) c += grace((q - ${TALL ? 'vec2(0.450, 0.170)' : 'vec2(0.543, 0.030)'}) * vec2(WIDE, 1.0) / ${TALL ? '0.09' : '0.17'});
   if (i == 1) c += grace((q - vec2(0.5, 0.115)) * vec2(WIDE, 1.0) / 0.19);
+  ${WALL_LIVE}
   if (i == 2 && g > 0.01) {
     // 入口をふさぐ、金色の霧。下から上へ、絶えず流れる
     vec2 m = vec2(q.x * WIDE, q.y);
@@ -87,6 +93,7 @@ const LIVE = `
   if (i == 3) c += c * g * called * 0.3 + c * called * 0.5 * exp(-dot((q - vec2(0.5, 0.45)) * vec2(WIDE, 1.5), (q - vec2(0.5, 0.45)) * vec2(WIDE, 1.5)) * 11.0);`;
 
 const BEND = `
+  ${WALL_BEND}
   // 草と木だけが、風で揺れる
   q += lit(i, q, 1.0) * vec2(sin(clock * 1.2 + q.x * 38.0 + q.y * 17.0), 0.35 * cos(clock * 1.0 + q.x * 27.0)) * 0.0011;
   // 大樹の葉は、もっとゆっくり
@@ -96,8 +103,7 @@ const BEND = `
 
 /** 金色の霧の切れ目が、絵の上を通りすぎて、次の場面に替わる */
 const CUT = `
-  float front = fbm(vec2(p.x * 1.1 + clock * 0.03, p.y * 1.7 - clock * 0.05)) * 0.62 + 0.38 * uv.y;
-  float gap = t * 1.36 - 0.18 - front;
+  float gap = gapAt(uv, t);
   c = mix(a.rgb, b.rgb, smoothstep(-0.09, 0.09, gap));
   c += GOLD * 0.20 * exp(-gap * gap * 80.0) * smoothstep(0.0, 0.2, t) * smoothstep(1.0, 0.8, t);`;
 
@@ -106,7 +112,9 @@ const OVER = `
   float x = p.x / aspect, tall = smoothstep(1.25, 0.85, aspect);
   float about = part(0.55, 1.0) * (1.0 - part(2.5, 2.8)), foes = part(2.5, 2.9) * (1.0 - part(3.5, 4.0)), call = part(3.6, 4.1) * (1.0 - part(4.55, 4.95)), last = part(4.6, 5.0);
   c *= 1.0 - about * max(0.66 * smoothstep(0.24, 0.46, abs(x)), 0.62 * tall);
-  c *= 1.0 - foes * max(0.60 * smoothstep(0.10, -0.22, p.y), mix(0.58 * smoothstep(-0.20, -0.46, x), 0.66, tall));
+  // まぼろしの壁の奥が見えている間は、そこだけ明るい
+  float inside = foes > 0.0 ? ${WALL_LIGHT} : 0.0;
+  c *= 1.0 - foes * max(0.60 * smoothstep(0.10, -0.22, p.y) * (1.0 - 0.5 * inside), mix(0.58 * smoothstep(-0.20, -0.46, x) * (1.0 - 0.85 * inside), 0.66, tall));
   c *= 1.0 - call * (0.56 * smoothstep(0.12, 0.62, p.y) + 0.50 * smoothstep(-0.28, -0.62, p.y));
   c *= 1.0 - last * 0.62 * smoothstep(-0.20, -0.56, p.y);
   float many = max(1.0 - part(0.2, 0.9), last);
@@ -128,11 +136,17 @@ export const RING_LAND: SceneSpec = plates({
   cut: CUT,
   over: OVER,
   needs: NEEDS,
-  extras: { lights },
+  extras: { lights, den },
   aside: [0.030, 0.027, 0.018, 0.55],
   finish: { glow: 0.20, corner: 0.22 },
   uniforms(put, gl) {
     called += (summon.near - called) * 0.07;
     gl.uniform1f(put('called'), called);
+    wallUniforms(put, gl, framings.find(({ plate }) => plate === 2));
   },
+  paint(gl, views) {
+    framings = views;
+    return ringPainter(gl, views);
+  },
+  pins: ringPins,
 });

@@ -2,7 +2,7 @@
 ELDEN RING の世界の絵をまとめる。絵の元は、どれも Blender の自作：
   scripts/scenes/ring_land.py → ring_paint.py（場面。vista rest gate floor tree vista-tall の png と -map.png）
   scripts/scenes/ring_map.py（地図。map.png と map-ink.png）・ring_runes.py（大きな輪の印。rune-*.png）
-使い方: python -X utf8 scripts/make-ring-art.py 元の絵のフォルダ
+使い方: python -X utf8 scripts/make-ring-art.py 元の絵のフォルダ [den（まぼろしの壁の奥だけを作り直す）]
 """
 import sys
 from pathlib import Path
@@ -53,6 +53,13 @@ def step(x, lo, hi):
 def picture(rgb, alpha):
     return Image.fromarray((np.clip(np.dstack([rgb, alpha]), 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA')
 
+
+# ---- まぼろしの壁の奥（ring_den.py）：入口の場面に重ねる所だけを切り取る。場所は src/lib/scene/ring-wall.ts の DEN とそろえる ----
+DEN = (0.17, 0.10, 0.40, 0.60)
+den = Image.open(source / 'den.png').convert('RGB').resize((2560, 1440), Image.LANCZOS)
+save('den', den.crop([round(v * size) for v, size in zip(DEN, (2560, 1440) * 2)]), 90)
+if 'den' in sys.argv[2:]:
+    sys.exit()
 
 # ---- 場面：色と、奥行き（手前ほど明るい）。光る所と風で揺れる所は、横に 2 枚、場面の順に縦へ並べる ----
 sheet = Image.new('L', (1280, 360 * len(SHOTS)))

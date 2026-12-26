@@ -1,7 +1,7 @@
 """
 ELDEN RING の世界の場面。崩れた聖堂の立つ丘から、湖の向こうの黄金の大樹を望む。ほかの人の素材は使わず、ぜんぶ式と手で組む。
 使い方: blender -b --factory-startup -P scripts/scenes/ring_land.py -- 場面 横の画素数 書き出し先.exr [サンプル数]
-場面は、vista（表紙：丘の上の旅人と大樹。vista-tall は縦長の画面の分）・rest（聖堂の中の祝福。奥のアーチから大樹が見える）・gate（霧のかかった大きなアーチ）・floor（石畳）・tree（お礼：大樹の足もと）
+場面は、vista（表紙：丘の上の旅人と大樹。vista-tall は縦長の画面の分）・rest（聖堂の中の祝福。奥のアーチから大樹が見える）・gate（霧のかかった大きなアーチ）・den（gate の、左の壁が消えたところ。組み方は ring_den.py）・floor（石畳）・tree（お礼：大樹の足もと）
 仕上げは ring_paint.py
 """
 import math
@@ -222,7 +222,7 @@ elif shot == 'rest':
         lamp('AREA', 210, (1.0, 0.68, 0.30), (0, 13, 5.2), (0, -4, 0.5), 4)
         lamp('AREA', 330, (0.20, 0.30, 0.42), (-3, -15, 15), (0, -3, 0), 9)
         kit.sky(((0.0, (0.16, 0.13, 0.07)), (0.3, (0.030, 0.040, 0.050)), (1.0, (0.010, 0.018, 0.030))), 0.5)
-elif shot == 'gate':
+elif shot in ('gate', 'den'):
     # 強敵の広間の入口。横に広い口を、金色の霧がふさぐ
     ragged = lambda u: 6.7 + 1.0 * float(two(np.array(u * 0.4 + 2), np.array(4.4))) + 0.5 * float(one(np.array(u * 1.4), np.array(2.0)))
     wall((0, 5.0, -0.1), 0.0, 17, 8.4, OLD, [(0, 0.0, 5.1, 2.55, 1.05)], (1.05, 0.52), 1.2, ragged, 'front')
@@ -246,6 +246,9 @@ elif shot == 'gate':
     lamp('AREA', 1050, (1.0, 0.64, 0.24), (0, 4.5, 2.0), (0, -4, 0.8), 6.0)
     lamp('AREA', 260, (0.20, 0.28, 0.38), (-3, -10, 13), (0, 0, 0), 9)
     kit.sky(((0.0, (0.05, 0.05, 0.045)), (1.0, (0.012, 0.018, 0.026))), 0.45)
+    if shot == 'den':
+        from ring_den import den
+        den(STONE, OLD, DARK)
 elif shot == 'floor':
     # 石畳に書かれた、金色のサイン
     eye, aim, mm = (0, -6.2, 5.2), (0, 0.55, 0.0), 27
@@ -270,7 +273,7 @@ ink.lens(eye, aim, mm, size)
 import bpy
 bpy.context.scene.camera.data.clip_end = 4000
 # 霧の入口は、右へ寄せる。左の壁に、章の題名を置くため
-bpy.context.scene.camera.data.shift_x = -0.115 if shot == 'gate' else 0
+bpy.context.scene.camera.data.shift_x = -0.115 if shot in ('gate', 'den') else 0
 bpy.context.scene.camera.data.shift_y = 0.082 if shot == 'vista-tall' else 0
 ink.film(out, int(rest[0]) if rest else 48)
 print('SHOT', shot)

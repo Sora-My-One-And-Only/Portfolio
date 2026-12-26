@@ -241,8 +241,8 @@ def stud(x, y, z, r, mat, sides=4, turn=0.0, long_=1.0, part=GLOW):
     return tag(mesh('stud', outer + table, faces, [mat]), part)
 
 
-def finish(raw, out, wide, brush=4, gain=1.0, glow=0.35):
-    """背景の透けた 1 枚に仕上げる。光る所は、まわりへ少しにじませ、色を絵筆のかたまりにまとめる"""
+def finish(raw, out, wide, brush=4, gain=1.0, glow=0.35, dye=((-0.030, 0.008, 0.045), (0.035, 0.018, -0.035))):
+    """背景の透けた 1 枚に仕上げる。光る所は、まわりへ少しにじませ、色を絵筆のかたまりにまとめる。dye は、暗い所と明るい所に足す色"""
     import OpenImageIO as oiio
 
     import ink
@@ -256,7 +256,7 @@ def finish(raw, out, wide, brush=4, gain=1.0, glow=0.35):
         c = c + ink.blur(lit, r) * k * glow * 2
     c = ink.tone(c, gain)
     y = (c @ np.array([0.3, 0.59, 0.11], np.float32))[..., None]
-    c = c + (np.array((-0.030, 0.008, 0.045), np.float32) * (1 - y) ** 2 + np.array((0.035, 0.018, -0.035), np.float32) * y ** 2)
+    c = c + (np.array(dye[0], np.float32) * (1 - y) ** 2 + np.array(dye[1], np.float32) * y ** 2)
     c = ink.kuwahara(np.clip(c, 0, 1), brush)
     c = np.clip(c + (c - ink.blur(c, 2)) * 0.5, 0, 1)
     h, w = alpha.shape[:2]

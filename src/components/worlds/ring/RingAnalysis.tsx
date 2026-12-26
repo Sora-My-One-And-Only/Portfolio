@@ -4,6 +4,7 @@ import { assetUrl } from '../../../lib/asset-url';
 import { phrase } from '../../../lib/phrase';
 import type { AnalysisProps } from '../props';
 import { Discovered } from './Discovered';
+import { RingWall, RingWallSign } from './RingEggs';
 
 /** はじめに霧の中に見えている記事（ELDEN RING の地下墓の記事） */
 const FIRST = Math.max(0, GAME_ANALYSES.findIndex(article => article.id.startsWith('elden-ring')));
@@ -22,6 +23,8 @@ export const RingAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <p className="rg-lead">{t.lead}</p>
         <button type="button" className="btn-3d-secondary" onClick={() => onOpen()}>{t.readAll}</button>
       </header>
+      <RingWall locale={locale} />
+      <RingWallSign locale={locale} />
       <ul className="rg-foes">
         {GAME_ANALYSES.map((article, i) => (
           <li key={article.id}>

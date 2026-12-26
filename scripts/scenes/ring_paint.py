@@ -38,6 +38,7 @@ LOOKS = {
     'tree': dict(sun=(0.5, 0.36), reach=1.0, sky=((0, (0.86, 0.55, 0.165)), (0.28, (0.48, 0.305, 0.092)), (0.55, (0.185, 0.128, 0.048)), (0.9, (0.060, 0.054, 0.032)), (1.3, (0.018, 0.024, 0.022))), start=60, thick=470, most=0.86, warm=(0.44, 0.288, 0.096), cool=(0.070, 0.066, 0.040), cloud=0.85, gain=0.98),
 }
 LOOKS['vista-tall'] = {**LOOKS['vista'], 'sun': (0.5, 0.55), 'reach': 0.52}
+LOOKS['den'] = LOOKS['gate']
 look = LOOKS[shot]
 sx, sy = look['sun']
 round_ = np.hypot((across - sx) * w / h, down - sy) / look['reach']

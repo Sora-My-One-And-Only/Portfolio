@@ -1,15 +1,8 @@
 /** むらの表の、1 辺の升の数 */
 const LATTICE = 256;
 
-/** どの世界の景色のシェーダーも、これで始める。uv は左下が 0。chapter は、いまいる章（表紙が 0、お礼が 5） */
-export const SCENE_HEAD = `#version 300 es
-precision highp float;
-in vec2 uv; out vec4 color;
-uniform float clock, aspect, pixel, chapter;
-const float PI = 3.14159265, TAU = 6.2831853;
-uniform sampler2D lattice;
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-vec3 hash3(float n) { return fract(sin(vec3(n * 91.7, n * 47.3 + 1.7, n * 73.1 + 4.1)) * vec3(43758.5, 22578.1, 19642.3)); }
+/** むら（noise と fbm）だけ。景色の上に重ねる絵のシェーダーでも使う */
+export const NOISE = `uniform sampler2D lattice;
 /** むら。計算で作ると、シェーダーの組み立てに何秒もかかるので、乱数の表を 1 回引いて済ませる */
 float noise(vec2 p) { vec2 i = floor(p), f = p - i; return textureLod(lattice, (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${LATTICE}.0, 0.0).r; }
 float fbm(vec2 p) {
@@ -19,6 +12,16 @@ float fbm(vec2 p) {
   v += noise(p) * 0.125; p = M * p;
   return (v + noise(p) * 0.0625) / 0.9375;
 }
+`;
+
+/** どの世界の景色のシェーダーも、これで始める。uv は左下が 0。chapter は、いまいる章（表紙が 0、お礼が 5） */
+export const SCENE_HEAD = `#version 300 es
+precision highp float;
+in vec2 uv; out vec4 color;
+uniform float clock, aspect, pixel, chapter;
+const float PI = 3.14159265, TAU = 6.2831853;
+${NOISE}float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 hash3(float n) { return fract(sin(vec3(n * 91.7, n * 47.3 + 1.7, n * 73.1 + 4.1)) * vec3(43758.5, 22578.1, 19642.3)); }
 mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 float line(float d, float w) { return smoothstep(w + pixel, w - pixel, abs(d)); }
 /** 章 from から to へ進む間に、0 から 1 へ */
