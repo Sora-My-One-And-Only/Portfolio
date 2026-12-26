@@ -79,6 +79,8 @@
 /* ---- 04 連絡先 ---- */
 .pt-address { display: block; margin: 20px 0; padding: 14px 0; border-block: 3px solid var(--c-ink); font-size: clamp(21px, 5.6vw, 40px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .pt-address:hover { color: var(--c-accent); }
+/* 縦に積む画面では、札を読み終えたあと、出口まで歩く間に、うしろの部屋（立方体と、出口の番人）が見える */
+@media (max-width: 1023px), (max-aspect-ratio: 7/5) { .pt-contact { padding-bottom: 46svh; } }
 
 /* ---- お礼：外の麦畑 ---- */
 .pt-ending { --c-ink: #10233a; color: #10233a; }

@@ -242,19 +242,66 @@ def manipulator():
         pipe('finger', [tuple(p) for p in path], [0.032, 0.030, 0.024, 0.012], metal, 10)
 
 
-def cake():
-    """約束のケーキ：チョコレートとクリームの層に、さくらんぼと、1 本のろうそく"""
+def sweets():
+    """ケーキの質感：スポンジ・上がけのチョコレート・クリーム・さくらんぼ"""
     sponge = Skin('sponge', (0.075, 0.030, 0.016), 0.9)
     sponge.paint((0.030, 0.012, 0.007), sponge.ramp(sponge.noise(160, 4), 0.45, 0.62)).raise_(sponge.noise(190, 4), 0.0016)
-    sponge = sponge.done()
-    gloss = Skin('gloss', (0.040, 0.015, 0.009), 0.22).done()
     cream = Skin('cream', (0.86, 0.80, 0.70), 0.5)
-    cream = cream.raise_(cream.noise(60, 3), 0.0008).done()
-    cherry = Skin('cherry', (0.50, 0.010, 0.014), 0.12).done()
+    return sponge.done(), Skin('gloss', (0.040, 0.015, 0.009), 0.22).done(), cream.raise_(cream.noise(60, 3), 0.0008).done(), Skin('cherry', (0.50, 0.010, 0.014), 0.12).done()
+
+
+def topping(x, y, sponge, cream, cherry):
+    """しぼったクリームと、さくらんぼ 1 つ"""
+    swirl = [(x + math.cos(t * 2.6 * TAU) * 0.0145 * (1 - t), y + math.sin(t * 2.6 * TAU) * 0.0145 * (1 - t), 0.088 + 0.019 * t) for t in (k / 26 for k in range(27))]
+    pipe('dollop', swirl, [0.0080 * (1 - 0.72 * k / 26) for k in range(27)], cream, 8)
+    lathe('cherry', [(0.0125 * math.sin(k / 10 * math.pi) * (1 - 0.10 * (k > 7)), 0.0125 - 0.0125 * math.cos(k / 10 * math.pi)) for k in range(11)], cherry, 20, (x, y, 0.103))
+    lean = RANDOM.uniform(-0.01, 0.01)
+    pipe('stalk', [(x, y, 0.126), (x + lean * 0.5, y + 0.003, 0.139), (x + lean, y + 0.010, 0.150)], 0.0010, sponge, 6)
+
+
+def curl(at, turn, size, sponge):
+    """削ったチョコレート"""
+    place(slab('curl', (-0.006, -0.0014, 0), (0.006, 0.0014, 0.0014), sponge, 0), at, turn, size)
+
+
+LAYERS = ((0.005, 0.022, 0.118, 0), (0.027, 0.007, 0.120, 2), (0.034, 0.020, 0.118, 0), (0.054, 0.007, 0.120, 2), (0.061, 0.018, 0.118, 0))
+
+
+def cakeslice():
+    """約束のケーキの、8 つに切った 1 つ。真ん中を原点にして、+x へ向ける（8 つ並べると、まるごとになる）"""
+    skins = sweets()
+    sponge, gloss, cream, cherry = skins
+    half, parts = TAU / 16 - 0.006, 30
+
+    def wedge(name, outline, mat):
+        """outline(u) は、向き u（0〜1）での断面（輪になった、半径と高さの列）"""
+        rows = [outline(k / parts) for k in range(parts + 1)]
+        n = len(rows[0])
+        verts = [(r * math.cos(-half + 2 * half * k / parts), r * math.sin(-half + 2 * half * k / parts), z) for k, row in enumerate(rows) for r, z in row]
+        faces = [(k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n) for k in range(parts) for i in range(n)]
+        mesh(name, verts, [*faces, tuple(range(n)), tuple(reversed(range(parts * n, parts * n + n)))], [mat])
+
+    for z, thick, r, mat in LAYERS:
+        wedge('layer', lambda u: [(0.001, z), (r - 0.002, z), (r, z + 0.002), (r, z + thick - 0.002), (r - 0.002, z + thick), (0.001, z + thick)], skins[mat])
+
+    def icing(u):
+        drop = 0.010 + 0.019 * max(0, math.sin(u * TAU * 2 - 1.1)) ** 1.4 * (0.62 if u < 0.5 else 1.0)
+        return [(0.001, 0.0790), (0.1185, 0.0790), (0.1185, 0.079 - drop * 1.05), (0.1235, 0.080 - drop * 0.8), (0.1225, 0.077), (0.116, 0.0825), (0.100, 0.0835), (0.001, 0.0835)]
+    wedge('icing', icing, gloss)
+    topping(0.088, 0, sponge, cream, cherry)
+    for _ in range(10):
+        a, r = RANDOM.uniform(-0.26, 0.26), RANDOM.uniform(0.024, 0.062)
+        curl((math.cos(a) * r, math.sin(a) * r, 0.0845 + RANDOM.random() * 0.003), (RANDOM.uniform(-30, 30), RANDOM.uniform(-25, 25), RANDOM.random() * 360), RANDOM.uniform(0.6, 1.0), sponge)
+
+
+def cake():
+    """約束のケーキ：チョコレートとクリームの層に、さくらんぼと、1 本のろうそく"""
+    skins = sweets()
+    sponge, gloss, cream, cherry = skins
     dish = Skin('dish', (0.74, 0.75, 0.75), 0.2).done()
     lathe('dish', [(0, 0), (0.090, 0), (0.150, 0.007), (0.153, 0.010), (0.148, 0.011), (0.090, 0.005), (0, 0.005)], dish, 64)
-    for z, thick, r, mat in ((0.005, 0.022, 0.118, sponge), (0.027, 0.007, 0.120, cream), (0.034, 0.020, 0.118, sponge), (0.054, 0.007, 0.120, cream), (0.061, 0.018, 0.118, sponge)):
-        lathe('layer', [(0, z), (r - 0.002, z), (r, z + 0.002), (r, z + thick - 0.002), (r - 0.002, z + thick), (0, z + thick)], mat, 72)
+    for z, thick, r, mat in LAYERS:
+        lathe('layer', [(0, z), (r - 0.002, z), (r, z + 0.002), (r, z + thick - 0.002), (r - 0.002, z + thick), (0, z + thick)], skins[mat], 72)
     # 上から垂れるチョコレート
     n = 144
     drop = [0.010 + 0.019 * max(0, math.sin(i / n * TAU * 11 + math.sin(i / n * TAU * 3) * 1.4)) ** 1.4 * (0.6 + 0.4 * math.sin(i / n * TAU * 4 + 1)) for i in range(n)]
@@ -263,16 +310,10 @@ def cake():
     mesh('icing', verts, [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(rows) - 1) for i in range(n)], [gloss], smooth=True)
     for i in range(8):
         a = i / 8 * TAU
-        x, y = math.cos(a) * 0.088, math.sin(a) * 0.088
-        swirl = [(x + math.cos(t * 2.6 * TAU) * 0.0145 * (1 - t), y + math.sin(t * 2.6 * TAU) * 0.0145 * (1 - t), 0.088 + 0.019 * t) for t in (k / 26 for k in range(27))]
-        pipe('dollop', swirl, [0.0080 * (1 - 0.72 * k / 26) for k in range(27)], cream, 8)
-        lathe('cherry', [(0.0125 * math.sin(k / 10 * math.pi) * (1 - 0.10 * (k > 7)), 0.0125 - 0.0125 * math.cos(k / 10 * math.pi)) for k in range(11)], cherry, 20, (x, y, 0.103))
-        lean = RANDOM.uniform(-0.01, 0.01)
-        pipe('stalk', [(x, y, 0.126), (x + lean * 0.5, y + 0.003, 0.139), (x + lean, y + 0.010, 0.150)], 0.0010, sponge, 6)
+        topping(math.cos(a) * 0.088, math.sin(a) * 0.088, sponge, cream, cherry)
     for _ in range(70):
         a, r = RANDOM.random() * TAU, RANDOM.random() ** 0.5 * 0.062
-        one = slab('curl', (-0.006, -0.0014, 0), (0.006, 0.0014, 0.0014), sponge, 0)
-        place(one, (math.cos(a) * r, math.sin(a) * r, 0.0845 + RANDOM.random() * 0.004), (RANDOM.uniform(-30, 30), RANDOM.uniform(-25, 25), RANDOM.random() * 360), RANDOM.uniform(0.7, 1.4))
+        curl((math.cos(a) * r, math.sin(a) * r, 0.0845 + RANDOM.random() * 0.004), (RANDOM.uniform(-30, 30), RANDOM.uniform(-25, 25), RANDOM.random() * 360), RANDOM.uniform(0.7, 1.4), sponge)
     lathe('candle', [(0, 0.082), (0.0042, 0.082), (0.0042, 0.140), (0.003, 0.142), (0, 0.142)], cream, 16)
     lathe('CandleFlame', [(0, 0.144), (0.0036, 0.150), (0.0042, 0.155), (0.0026, 0.163), (0, 0.172)], plain('CandleFlame', (1.0, 0.55, 0.15), 0.5, glow=(1.0, 0.55, 0.15)), 14)
 
@@ -315,7 +356,7 @@ def ducts():
 
 MAKERS = {
     'crate': (crate, 1024, ((28, 16), (215, 24))), 'opener': (opener, 1024, ((165, 34), (40, 18))), 'radio': (radio, 512, ((28, 18), (205, 24))),
-    'manipulator': (manipulator, 1024, ((40, 12), (220, 16))), 'cake': (cake, 1024, ((20, 28), (20, 60))), 'ducts': (ducts, 1024, ((25, 14), (335, 20))),
+    'manipulator': (manipulator, 1024, ((40, 12), (220, 16))), 'cake': (cake, 1024, ((20, 28), (20, 60))), 'cakeslice': (cakeslice, 512, ((60, 24), (240, 24))), 'ducts': (ducts, 1024, ((25, 14), (335, 20))),
 }
 if __name__ == '__main__':
     for name in arguments() or MAKERS:

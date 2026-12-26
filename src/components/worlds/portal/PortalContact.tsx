@@ -3,7 +3,9 @@ import type { Locale } from '../../../content/interface-copy';
 import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
+import { PortalEggs } from './PortalEggs';
 import { PortalSign } from './PortalSign';
+import { TurretSay } from './TurretSay';
 
 /** 連絡先：最後の試験室。立方体がボタンに落ちると、出口への印が点く。宛先は、左の札に */
 export const PortalContact: FC<{ locale: Locale }> = ({ locale }) => {
@@ -17,6 +19,8 @@ export const PortalContact: FC<{ locale: Locale }> = ({ locale }) => {
           {hasContact && <ContactActions locale={locale} />}
         </div>
       </div>
+      <PortalEggs locale={locale} room={4} names={['turret']} />
+      <TurretSay locale={locale} />
     </section>
   );
 };

@@ -71,7 +71,15 @@
     "radio": {"from": "own/radio.glb", "size": 512},
     "manipulator": {"from": "own/manipulator.glb"},
     "cake": {"from": "own/cake.glb"},
-    "ducts": {"from": "own/ducts.glb"}
+    "ducts": {"from": "own/ducts.glb"},
+    "turret": {"from": "own/turret.glb"},
+    "turret_ear": {"from": "own/turret_ear.glb", "size": 384},
+    "turret_leg": {"from": "own/turret_leg.glb", "size": 256},
+    "moonhare": {"from": "own/ow-moonhare.glb", "size": 512},
+    "mochi": {"from": "own/mochi.glb", "size": 512},
+    "cakeslice": {"from": "own/cakeslice.glb", "size": 512},
+    "den": {"from": "own/den.glb", "size": 2048, "rest": 1024, "keep": 0.55},
+    "flap": {"from": "own/flap.glb", "size": 512}
   },
   "outer": {
     "home": {"from": "own/home.glb", "size": 2048},

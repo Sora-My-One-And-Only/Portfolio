@@ -22,7 +22,7 @@ const PortalSite: FC<WorldSiteProps> = props => {
   const { locale } = nav;
   useFocusedChapter();
   return (
-    <WorldShell {...props} id="portal" spec={PORTAL_CHAMBERS} still={2} header={<PortalNav {...props} />}>
+    <WorldShell {...props} id="portal" spec={PORTAL_CHAMBERS} still={2} flows header={<PortalNav {...props} />}>
       <PortalCover locale={locale} />
       <PortalAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <PortalWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

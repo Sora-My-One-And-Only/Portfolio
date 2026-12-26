@@ -1,4 +1,4 @@
-import { Color, InstancedMesh, Matrix4, Quaternion, ShaderChunk, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three';
+import { Color, InstancedMesh, Matrix4, Quaternion, ShaderChunk, Vector3, type Vector4, type BufferGeometry, type MeshStandardMaterial, type Object3D } from 'three';
 import { isMesh } from './load';
 
 /** 風の時計。1 コマごとに wind.value を進めると、草も葉もいっしょに揺れる */
@@ -8,18 +8,18 @@ export const wind = { value: 0 };
 export interface Dye { colour: { value: Color }; much: { value: number } }
 export const dye = (colour = '#ffffff', much = 0): Dye => ({ colour: { value: new Color(colour) }, much: { value: much } });
 
-/** 葉の見た目。through は、光の透け方 */
-export interface Look { through?: number; sway?: number; upright?: number; skin?: Dye }
+/** 葉の見た目。through は、光の透け方。pull は、1 点へ吸いよせる風（場所の x と z・強さ・届く広さ（m）。強さが負なら、押しのける） */
+export interface Look { through?: number; sway?: number; upright?: number; skin?: Dye; pull?: { value: Vector4 } }
 
 /** 光を透かす葉にする。逆光で、葉が内側から光って見える。sway は、根もとから 1 m 上での揺れ幅（m）。0 なら揺らさない */
-export function leafy(material: MeshStandardMaterial, { through = 0.7, sway = 0.12, upright = 0.55, skin = dye() }: Look = {}) {
+export function leafy(material: MeshStandardMaterial, { through = 0.7, sway = 0.12, upright = 0.55, skin = dye(), pull }: Look = {}) {
   material.roughness = 1;
   material.metalness = 0;
   material.roughnessMap = material.metalnessMap = null;
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, { wind, leafDye: skin.colour, leafMuch: skin.much });
+    Object.assign(shader.uniforms, { wind, leafDye: skin.colour, leafMuch: skin.much, ...(pull && { leafPull: pull }) });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float wind;')
+      .replace('#include <common>', `#include <common>\nuniform float wind;${pull ? ' uniform vec4 leafPull;' : ''}`)
       // 法線を少し上へ起こすと、薄い葉でも、群れとして、なめらかに日を受ける
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nobjectNormal = normalize(mix(objectNormal, vec3(0.0, 1.0, 0.0), ${upright.toFixed(2)}));`)
       .replace('#include <project_vertex>', `vec4 grown = vec4(transformed, 1.0);
@@ -33,7 +33,10 @@ export function leafy(material: MeshStandardMaterial, { through = 0.7, sway = 0.
   float lift = 0.6;
 #endif
   float gust = 0.55 + 0.45 * sin(wind * 0.7 - stand.x * 0.35 + stand.z * 0.22);
-  stand.xz += ${sway.toFixed(3)} * lift * lift / (0.35 + lift) * gust * vec2(sin(wind * 2.1 + stand.x * 1.9 + stand.z * 1.3), 0.6 * sin(wind * 1.7 + stand.z * 2.3));
+  stand.xz += ${sway.toFixed(3)} * lift * lift / (0.35 + lift) * gust * vec2(sin(wind * 2.1 + stand.x * 1.9 + stand.z * 1.3), 0.6 * sin(wind * 1.7 + stand.z * 2.3));${pull ? `
+  vec2 draw = leafPull.xy - stand.xz; float away = length(draw);
+  float bent = leafPull.z * exp(-away * away / (leafPull.w * leafPull.w)) * (1.0 + 0.3 * sin(wind * 13.0 - away * 2.6)) * lift * lift / (0.35 + lift);
+  stand.xz += draw / max(away, 0.4) * bent; stand.y -= abs(bent) * 0.35;` : ''}
   vec4 mvPosition = viewMatrix * stand;
   gl_Position = projectionMatrix * mvPosition;`);
     shader.fragmentShader = shader.fragmentShader
@@ -43,7 +46,7 @@ export function leafy(material: MeshStandardMaterial, { through = 0.7, sway = 0.
         `$& reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3(0.95, 1.0, 0.45) * ${(through / Math.PI).toFixed(4)} * saturate(0.35 - 0.65 * dot(geometryNormal, directLight.direction));`));
   };
   // 影の大きさは、揺らさない形のままでよい（影は描き直さないため）
-  material.customProgramCacheKey = () => `leafy ${through} ${sway} ${upright}`;
+  material.customProgramCacheKey = () => `leafy ${through} ${sway} ${upright}${pull ? ' pull' : ''}`;
   return material;
 }
 

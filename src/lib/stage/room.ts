@@ -23,6 +23,8 @@ export interface Room {
 export interface Stage {
   scene: Scene;
   camera: PerspectiveCamera;
+  /** 空の丸天井。空に浮かべる物が、雲の場所を知るために見る */
+  dome: ReturnType<typeof skyDome>;
   /** この場所にいる間、1 コマごとに呼ぶもの */
   each: (act: (now: Moment, seconds: number) => void) => void;
   /** 太陽の影を描き直す（影を落とす物を動かしたとき） */
@@ -85,7 +87,7 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
     sun.shadow.radius = 2.2;
     sun.shadow.camera.layers.enable(SMALL);
   }
-  await room.build({ scene, camera, light, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
+  await room.build({ scene, camera, dome, light, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
   acts.push(settle(scene));
   const door = room.exit && hole(room.exit);
   if (door) { scene.add(door.group); door.group.updateMatrixWorld(true); }

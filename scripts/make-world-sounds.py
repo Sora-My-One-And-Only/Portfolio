@@ -35,6 +35,11 @@ EGGS = {
         'egg-puff': (0.6, 0.3, -23), 'egg-munch': (1.0, 0.14, -24), 'egg-crunch': (1.2, 0.12, -22), 'egg-shift': (0.86, 0.02, -23),
         'egg-nova': (5.2, 1.6, -18), 'egg-ignite': (0.35, 0.2, -27), 'egg-sizzle': (1.3, 0.7, -30),
     },
+    'portal': {
+        'egg-open': (1.5, 0.5, -21), 'egg-shut': (0.7, 0.35, -24), 'egg-scamper': (1.7, 0.2, -30), 'egg-ask': (0.7, 0.3, -25), 'egg-again': (0.8, 0.35, -25),
+        'egg-sorry': (0.88, 0.1, -25), 'egg-step': (0.2, 0.1, -27), 'egg-fall': (0.85, 0.25, -21), 'egg-rise': (1.2, 0.15, -28), 'egg-shot': (1.1, 0.5, -19),
+        'egg-glint': (1.0, 0.6, -29), 'egg-slab': (1.2, 0.3, -21), 'egg-wind': (3.7, 1.3, -21), 'egg-close': (0.6, 0.1, -21), 'egg-cake': (0.7, 0.35, -21),
+    },
     'rescue': {
         'egg-hen': (1.0, 0.25, -22), 'egg-cluck': (0.5, 0.12, -27), 'egg-pick': (0.4, 0.14, -24), 'egg-gold': (1.8, 0.8, -22), 'egg-bell': (5.0, 2.4, -19),
         'egg-crowd': (1.6, 0.7, -21), 'egg-spin': (1.3, 0.08, -25), 'egg-flare': (1.2, 0.5, -21), 'egg-heh': (1.4, 0.2, -21), 'egg-key': (0.2, 0.09, -26),
@@ -86,6 +91,9 @@ CUTS = {
     'strand-egg-holo': (0.0, 1.0, 1), 'strand-egg-giggle': (0.09, 1.3, 1),
     'outer-egg-crunch': (0.5, 1.2, 1),
     'outer-egg-nova': (0.55, 5.2, 1),
+    'portal-egg-open': (0.101, 1.46, 0.944), 'portal-egg-shut': (0.0, 0.7, 1), 'portal-egg-scamper': (0.25, 1.7, 1), 'portal-egg-ask': (0.0, 0.7, 1), 'portal-egg-again': (0.0, 0.8, 1),
+    'portal-egg-sorry': (0.1, 0.87, 1), 'portal-egg-step': (0.45, 0.2, 1), 'portal-egg-fall': (0.11, 0.85, 1), 'portal-egg-rise': (0.15, 1.2, 1), 'portal-egg-shot': (0.0, 1.1, 1),
+    'portal-egg-glint': (0.0, 1.0, 1), 'portal-egg-slab': (0.3, 1.2, 1), 'portal-egg-wind': (0.6, 3.7, 1), 'portal-egg-close': (0.3, 0.6, 1),
     'rescue-egg-hen': (0.44, 0.75, 1), 'rescue-egg-cluck': (0.42, 0.36, 1), 'rescue-egg-pick': (0.12, 0.34, 1), 'rescue-egg-gold': (0.1, 1.8, 1), 'rescue-egg-bell': (0.0, 4.9, 1),
     'rescue-egg-spin': (0.19, 1.16, 1), 'rescue-egg-flare': (0.24, 1.2, 1), 'rescue-egg-heh': (0.28, 1.12, 0.9), 'rescue-egg-key': (0.06, 0.18, 1),
     'rescue-egg-return': (0.16, 1.16, 1),
@@ -156,6 +164,8 @@ MIXES = {
     'rescue-egg-breach': (1.4, [('rescue-egg-breach', 0.0, 1.6, 0.84, 1, 0.0), ('rescue-egg-breach-splash', 0.3, 1.3, 0.84, 0.7, 0.32), ('rescue-egg-breach', 0.0, 0.6, 0.6, 0.45, 0.0, (1, 300))]),
     # 巨きな影が、水の下を近づいてくる。最後まで水を隔てて聞かせ、次に破れる水面との差を大きくする
     'rescue-egg-wake': (4.02, [('rescue-egg-wake', 0.0, 3.3, 0.82, 1, 0.0, (1, 900))]),
+    # ケーキが、やわらかく置かれる。あとに続く、空気の抜ける音は使わない
+    'portal-egg-cake': (0.34, [('portal-egg-cake', 0.107, 0.3, 0.891, 1, 0.0, (1, 2600))]),
     # 噛みつく音のあとに、喉が閉じる
     'rescue-egg-gulp': (1.05, [('rescue-egg-gulp', 0.13, 0.5, 1, 1, 0.0), ('rescue-egg-swallow', 0.74, 0.34, 0.8, 0.7, 0.42)]),
     # 落ちていく間、絵の中で穴をくぐるたびに（1.49・2.07・2.66 秒）、はじめの風を、少しずつ高く、遠くして重ねる
