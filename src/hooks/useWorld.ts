@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { loadWorldFonts } from '../lib/fonts';
 import type { Locale } from '../content/interface-copy';
 import { loadBackdrop } from '../components/home/CoverSection';
@@ -13,7 +13,7 @@ const WARM_MS = 900;
 /** 入れ替えたページが、もう見せられるか。背景の景色が描けるまで待つ（描けない端末では待たない） */
 function ready(place: Place | null) {
   if (place === 'sora') return !!document.getElementById('about');
-  if (place) return document.documentElement.dataset.scene === 'off' || document.querySelector<HTMLElement>('.world-scene')?.style.opacity === '1';
+  if (place) return !!document.documentElement.dataset.scene;
   const dark = document.querySelector('.cover-dark');
   // 飛んできたうさぎは、標志のうさぎに重なって降りるので、標志が描けるまで待つ
   return !!dark && getComputedStyle(dark).visibility === 'hidden' && !!document.querySelector('canvas[data-edition]');
@@ -46,14 +46,22 @@ export function useWorld(locale: Locale, { sealed, direct, showMain }: {
 
   useEffect(() => { if (shown) loadWorldFonts(shown, locale); }, [shown, locale]);
 
+  /** これから通りそうな所。入口では、いまの標志と次の標志（cover/UniverseGate が伝える）。ページの中では、入口へ帰る道 */
+  const near = useRef<Place[]>([world ?? 'sora']);
+  const settled = useRef(false);
+  const prepare = useCallback((...places: (Place | null)[]) => {
+    near.current = places.filter(place => place !== null);
+    if (settled.current) void passages().then(({ warm }) => warm(...near.current));
+  }, []);
   useEffect(() => {
     if (sealed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setTimeout(() => {
-      void passages().then(({ warm }) => warm());
+      settled.current = true;
+      prepare(...near.current);
       void loadBackdrop().catch(() => {});
     }, WARM_MS);
     return () => window.clearTimeout(timer);
-  }, [sealed]);
+  }, [sealed, prepare]);
 
   useEffect(() => {
     const onPop = () => {
@@ -106,6 +114,8 @@ export function useWorld(locale: Locale, { sealed, direct, showMain }: {
     /** いまいる所。入口にいるときは null */
     place,
     enter: (id: Place, emblem: Emblem) => void pass(id, id, emblem),
+    /** 入口で、これから入るかもしれない世界の、入るときの絵を用意しておく */
+    prepare,
     leave: () => { if (place) void pass(place, null, null); },
     /** 表版へ戻す。次に里版が開いたとき、また入口から始まるようにする */
     forget() {

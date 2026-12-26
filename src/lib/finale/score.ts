@@ -137,14 +137,15 @@ export function flips(count: number): Flip[] {
   const total = early.reduce((sum, gap) => sum + gap, 0);
   gaps.unshift(...early.map(gap => gap * (1 + left / total)));
   let at = FLIP_FROM;
-  // 標志のほうが多いときは、とばしながら、端まで見せる
-  const stride = Math.max(1, count / gaps.length);
   return [...gaps, 0].map((gap, i) => {
-    const flip = { at, mark: i < gaps.length ? Math.floor(i * stride) % count : count };
+    const flip = { at, mark: i < gaps.length ? i % count : count };
     at += gap;
     return flip;
   });
 }
+
+/** めくれる枚数（最後の SORA STUDIO を除く）。標志がこれより多いときは、この数だけ選んで渡す */
+export const MOST_FLIPS = flips(1).length - 1;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const easeIn = (value: number, power = 2) => clamp(value) ** power;

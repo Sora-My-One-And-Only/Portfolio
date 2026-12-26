@@ -1,6 +1,12 @@
 import { makePlates } from './plates.js'
 import { editions } from './editions.js'
 import { worlds } from './catalog.js'
+import { picturesOf } from './pictures.js'
+import { onOneSheet } from './onesheet.js'
+
+const pictured = i => picturesOf(worlds[i].key).done
+// Only what comes next is fetched; a reel of thirty logos would otherwise ask for everything at once.
+const fetchAhead = tape => tape.slice(0,3).every(pictured)
 
 // How long the incoming artwork needs the outgoing exposure. Each director
 // controls the timing of the actual reveal in its own drawing and shader.
@@ -61,7 +67,7 @@ function flatPlayer(canvas, mask, drawMask) {
    ctx.resetTransform()
    ctx.clearRect(0,0,w,w)
    paint(index,u,idle);ctx.restore()
- },{ready:()=>true,prepare(){},dispose(){}})
+ },{ready:pictured,prepare:fetchAhead,dispose(){}})
 }
 
 export function makeRenderer(canvas) {
@@ -135,15 +141,18 @@ export function makeRenderer(canvas) {
    if(m==1){
      if(rgb.r>rgb.b+.2)return rgb*(.93+.27*illum)+spec*.63;
      if(p.y>122.)return rgb*(.88+.16*illum);
-     float slow=smoothstep(.14,.49,t),back=smoothstep(.69,1.,t);
-     float threshold=105.-100.*slow+4.*back;
-     float flow=noise(vec2(p.x*.13,p.y*.068+2.*now));
-     float level=p.y-threshold+flow*14.-6.+4.*sin(p.x*.18+5.*now);
-     float wet=max(smoothstep(-.5,.5,level),smoothstep(88.,95.,p.y));
-     float ripple=noise(vec2(p.x*.128,p.y*.43+3.4*now));
+     // Tar is heavy: it is poured over the head, runs down in tongues and never flows back up.
+     float front=mix(-26.,132.,smoothstep(.1,.5,t)),drained=9.*smoothstep(.69,1.,t)-6.;
+     float flow=noise(vec2(p.x*.13,p.y*.068-1.25*now));
+     // Runs of different width and length, each with a round, heavy end.
+     float lane=p.x/7.5+.5*sin(p.x*.13),run=floor(lane),off=2.*fract(lane)-1.;
+     float tongues=6.*noise(vec2(p.x*.09,7.))+(7.+19.*hash(vec2(run,3.)))*sqrt(max(0.,1.-off*off));
+     float level=min(front-p.y+tongues,p.y-drained+flow*8.);
+     float wet=max(smoothstep(-.5,.5,level),smoothstep(-1.,1.,p.y-96.+5.*noise(vec2(p.x*.17,5.))));
+     float ripple=noise(vec2(p.x*.128,p.y*.43-2.5*now));
      float ridges=.39*n.x+n.y+.14*flow+.075*ripple+.09*sin(.38*p.x+4.*flow);
      float stripe=streak(ridges+.32+.08*sin(6.*now+.12*p.x),39.);
-     float contact=streak(level-.93,1.75);
+     float contact=streak(level-.93,1.75)*(1.-smoothstep(86.,96.,p.y));
      float varnish=.63*stripe+.32*streak(ridges-.61,43.)+.34*contact+.24*streak(ridges+.1,29.)*smoothstep(.42,.67,flow);
      vec3 black=vec3(.009,.015,.02)+vec3(.68,.83,.91)*(varnish+.055*edge*illum+.015*flow);
      vec3 dry=vec3(.22,.30,.36)*(.7+.23*illum+.06*grit);
@@ -242,7 +251,7 @@ export function makeRenderer(canvas) {
      float sky=.51+.35*cloud+.055*bank+.02*hash(floor(p*5.));
      vec3 pale=vec3(.81,.9,.95)*sky;
      // A streaked horizon behind the spreading surface.
-     float sea=106.-11.*sin(3.141593*smoothstep(.06,.82,t));
+     float sea=106.-3.*sin(3.141593*smoothstep(.06,.82,t));
      float band=smoothstep(sea-3.,sea+1.,p.y);
      pale=mix(pale,vec3(.12,.19,.215)+vec3(.56)*noise(vec2(p.x*.05,p.y*1.63-now*5.)),band);
      fog=max(fog,band*(1.-smoothstep(45.,68.,abs(q.x)))*(1.-smoothstep(112.,121.,p.y+bank*4.))*.77);
@@ -436,6 +445,7 @@ export function makeRenderer(canvas) {
  // Builds what the tape needs next, one program at a time, so that the page and its
  // background keep the graphics process to themselves. Call it on every frame.
  function prepare(tape) {
+   fetchAhead(tape)
    if(!quick||performance.now()-asked<50)return
    asked=performance.now()
    const [now]=building.values()
@@ -473,8 +483,8 @@ export function makeRenderer(canvas) {
    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,heights)
    gl.generateMipmap(gl.TEXTURE_2D)
  }
- function upload(index,which,t,now,exposure=null){
-   if(!exposure)drawMask(which,t,false,false,now)
+ function upload(index,which,t,now,exposure=null,light=false){
+   if(!exposure)drawMask(which,t,false,false,now,false,light)
    gl.activeTexture(gl.TEXTURE0+index)
    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,exposure||mask)
    gl.generateMipmap(gl.TEXTURE_2D)
@@ -483,7 +493,7 @@ export function makeRenderer(canvas) {
  function expose(i,u,light,idle) {
    const {prog,scene,phase,now,before,day}=pipeline(i)
    gl.useProgram(prog)
-   upload(0,i,u,u+idle)
+   upload(0,i,u,u+idle,null,light)
    raise(i,u,u+idle)
    gl.uniform1i(scene,i);gl.uniform1f(phase,u);gl.uniform1f(now,u+idle)
    gl.uniform1i(before,-1)
@@ -494,11 +504,33 @@ export function makeRenderer(canvas) {
  frozen.width=frozen.height=canvas.width
  const still=frozen.getContext('2d')
  let last=''
+ // The browser prepares each new way of drawing (a gradient, a blend, a clip) when it first meets
+ // it, and the picture stands still meanwhile. Drawn once beforehand, on top of each other and
+ // unseen, all of them are prepared side by side. `moments`: [logo, pose, living clock].
+ // The pictures of the logos are not there yet; an empty one of the same kind stands in for them.
+ function rehearse(moments) {
+   const empty=new OffscreenCanvas(2048,2048);empty.getContext('2d').clearRect(0,0,1,1)
+   const blank=empty.transferToImageBitmap(),standIn=new Proxy({},{get:()=>blank})
+   const sheet=onOneSheet(mask,blank,()=>moments.forEach(([i,t,now],n)=>drawMask(i,t,false,false,now,n>0,false,standIn)))
+   // Looking at both of them is what makes the browser draw them.
+   still.drawImage(sheet,0,0)
+   upload(0,0,0,0,mask)
+   still.drawImage(canvas,0,0)
+   blank.close()
+ }
+ // The picture that has just been drawn becomes the outgoing one as it is, half formed or not:
+ // for a visitor who asks for another logo in the middle. Then draw with -1 for `previous`.
+ function hold() {
+   still.clearRect(0,0,canvas.width,canvas.height)
+   still.drawImage(canvas,0,0)
+   upload(1,0,1,1,frozen)
+   last='held'
+ }
  // `idle` is how long this logo has been living at rest, `spent` how long the outgoing one had.
  function draw(i,u,previous=0,light=false,idle=0,spent=0) {
    if(i>0 && u<overlap(i)){
      const key=[previous,light,spent].join()
-     if(last!==key){
+     if(last!==key && previous>=0){
        expose(previous,1,light,spent)
        still.clearRect(0,0,canvas.width,canvas.height)
        still.drawImage(canvas,0,0)
@@ -509,7 +541,7 @@ export function makeRenderer(canvas) {
    expose(i,u,light,idle)
  }
  // Whether drawing this one would go through without waiting for a build.
- return Object.assign(draw,{prepare,ready:i=>!quick||cache.has(keyOf(i)),dispose(){
+ return Object.assign(draw,{hold,rehearse,prepare,ready:i=>pictured(i)&&(!quick||cache.has(keyOf(i))),dispose(){
    maps.forEach(texture=>gl.deleteTexture(texture))
    gl.useProgram(null)
    for(const all of [cache,building]){

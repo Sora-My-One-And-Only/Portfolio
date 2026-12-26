@@ -54,7 +54,7 @@ void main() { vec4 c = texture2D(art, q); gl_FragColor = vec4(c.rgb + tone * pow
     renderer.render(this.scene, this.camera);
   }
 
-  /** 太陽が画面の外にあるうちは使わないものも、1 回描いてみる（polish.ts の practice で、先に組み立てておくため） */
+  /** 太陽が画面の外にあるうちは使わないものも、1 回描いてみる（practice.ts で、先に組み立てておくため） */
   rehearse(renderer: WebGLRenderer) { for (const one of [this.mask, this.blur]) this.draw(renderer, one, this.small[0]); }
 
   render(renderer: WebGLRenderer, input: WebGLRenderTarget, output: WebGLRenderTarget) {

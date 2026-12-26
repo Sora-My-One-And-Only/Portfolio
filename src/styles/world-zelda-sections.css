@@ -1,0 +1,76 @@
+/* ゼルダの世界：章の版面（広い画面）。板・鉄・壁の上の文字は、場面が変形（--sheet）を渡して、面にぴったり重ねる */
+
+.world-zelda main > section { position: relative; min-height: 100lvh; pointer-events: none; } .world-zelda main > section :is(a, button) { pointer-events: auto; } .world-zelda main [data-away] :is(a, button), .world-zelda main button[data-away] { pointer-events: none; }
+/* 章と章の間は、飛んでいく景色だけを見せる */
+@media (prefers-reduced-motion: no-preference) { .world-zelda main > section:not(#ending) { margin-bottom: 72vh; } }
+:where(.world-zelda main) :where(p, dl, dd, ul, ol) { margin: 0; padding: 0; list-style: none; }
+.ze-about-words, .ze-work, .ze-contact-words, .ze-thanks, .ze-ending .world-actions { z-index: 3; } .ze-about-words, .ze-contact-words, .ze-thanks, .ze-ending .world-actions { position: relative; }
+
+/* ---- 表紙 ---- */
+.ze-cover-words { position: absolute; left: var(--ze-x); top: calc(var(--ze-top) + var(--u) * 0.6); width: calc(var(--u) * 34); } .ze-mark { width: 100%; }
+.ze-intro { position: relative; isolation: isolate; width: fit-content; margin: calc(var(--u) * 0.2) auto 0; padding: 0.7em 3.6em 0.9em 1.6em; } .ze-intro::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ze-deep); mask: url("../assets/scenes/zelda/stroke-b.webp") 0 0 / 100% 100% no-repeat; }
+.ze-job { font-family: var(--font-display); font-size: calc(var(--u) * 1.7); font-weight: 800; letter-spacing: 0.1em; color: #fbf4da; line-height: 1.5; } .ze-job:lang(en) { letter-spacing: 0.02em; font-weight: 600; }
+.ze-tagline { font-size: var(--ze-text); font-weight: 500; }
+/* 遠くの場所から立ち上がる、細い線と名前 */
+.ze-names { position: fixed; z-index: 3; inset: 0; } .ze-names > li { --rise: calc(var(--u) * 4.4); position: absolute; left: 0; top: 0; } .ze-names > li:nth-child(4) { --rise: calc(var(--u) * 7.4); } .ze-names > li:nth-child(3) { --rise: calc(var(--u) * 3.2); }
+.ze-name { position: absolute; left: 0; bottom: 0; display: block; min-width: 48px; height: calc(var(--rise) + 2.6em); padding: 0; border: 0; background: none; color: #fbf4da; font-family: var(--font-display); font-size: calc(var(--u) * 1.28); font-weight: 800; white-space: nowrap; cursor: pointer; translate: -1px 0; } .ze-name:lang(en) { font-weight: 600; }
+/* となりの印に重ならないよう、ゲーム分析だけ、左へ出す */
+.ze-names > li:nth-child(3) .ze-name > span { left: auto; right: calc(100% - 2px); padding: 0.4em 0.9em 0.5em 2.2em; } .ze-names > li:nth-child(3) .ze-name { min-width: 0; width: 2px; } .ze-names > li:nth-child(3) .ze-name > span::before { transform: scaleX(-1); transform-origin: center; }
+/* 英語は語が長く、標志の裾に届いてしまうので、棒の上へ寄せる */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) { .ze-names > li:nth-child(3) .ze-name:lang(en) > span { right: calc(100% - 1.6em); } }
+.ze-name > span { position: absolute; left: 0; top: 0; isolation: isolate; padding: 0.4em 2.4em 0.5em 0.9em; line-height: 1.4; } .ze-name > span::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ze-deep); mask: url("../assets/scenes/zelda/stroke-b.webp") 0 0 / 100% 100% no-repeat; transition: background 300ms, scale 500ms var(--ze-ease); transform-origin: left; }
+.ze-name::before { content: ""; position: absolute; left: 0; top: 2em; bottom: 0; width: 2px; background: linear-gradient(180deg, #fbf4da, rgb(251 244 218 / 0.5)); } .ze-name::after { content: ""; position: absolute; left: -5px; bottom: -5px; width: 12px; height: 12px; rotate: 45deg; background: var(--ze-amber); box-shadow: 0 0 0 3px rgb(15 53 64 / 0.7); transition: background 300ms, scale 400ms var(--ze-ease); }
+.world-zelda .ze-name:focus-visible { outline: 0; box-shadow: none; } .ze-name:focus-visible > span { outline: 3px solid var(--ze-amber); outline-offset: 2px; } .ze-name:is(:hover, :focus-visible) > span::before { background: #2b8fa6; scale: 1.12 1.05; } .ze-name:is(:hover, :focus-visible)::after { background: var(--ze-blue); scale: 1.5; }
+
+/* ---- プロフィール ---- */
+.ze-about { padding: calc(var(--ze-top) + var(--u) * 3) var(--ze-x) 0; } .ze-about-words { width: min(47vw, calc(var(--u) * 50)); } .ze-about .ze-slate { margin-top: calc(var(--u) * 0.9); }
+.ze-about dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7em 1.6em; margin-top: 1.1em; } .ze-about dt { font-size: var(--ze-small); color: var(--ze-amber); line-height: 1.4; } .ze-about dd { font-weight: 700; line-height: 1.5; } .ze-about dd small { display: block; font-size: var(--ze-small); font-weight: 400; color: var(--c-ink-2); }
+/* 札：ふだんは木の板を縦に並べる。場面の道しるべがあるときだけ、その板の面に重ねる（下の「場面の面に重ねる」） */
+.ze-boards { display: grid; gap: calc(var(--u) * 1.2); position: relative; z-index: 3; }
+.ze-board { display: flex; align-items: center; justify-content: space-between; gap: 0.8em; width: 100%; height: calc(var(--u) * 4.88); min-height: 54px; padding: 0 2.4em 0 1.3em; border: 0; background: linear-gradient(180deg, #dca25e, #bd7f40 88%, #96602c 88%); clip-path: polygon(0 0, calc(100% - 1.6em) 0, 100% 50%, calc(100% - 1.6em) 100%, 0 100%, 0.7em 50%); color: #231407; font-family: var(--font-display); text-align: left; cursor: pointer; } .ze-boards > li:nth-child(even) > .ze-board { padding: 0 1.3em 0 2.4em; clip-path: polygon(1.6em 0, 100% 0, calc(100% - 0.7em) 50%, 100% 100%, 1.6em 100%, 0 50%); }
+.ze-board > b { font-size: calc(var(--u) * 1.86); font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; } .ze-board:lang(en) > b { font-weight: 700; letter-spacing: 0; font-size: calc(var(--u) * 1.7); } .ze-board > span { font-family: var(--font-sans); font-size: calc(var(--u) * 1.24); font-weight: 700; white-space: nowrap; } .ze-board:is(:hover, :focus-visible) { color: #fff6dc; text-shadow: 0 1px 3px rgb(44 28 14 / 0.7); }
+
+/* ---- 作品 ---- */
+.ze-works[data-pinned] { height: 460vh; } .ze-works-view { position: relative; height: 100vh; min-height: 560px; } .ze-works[data-pinned] .ze-works-view { position: sticky; top: 0; }
+.ze-works-head { position: absolute; left: var(--ze-x); top: calc(var(--ze-top) + var(--u) * 1.6); } .ze-works-head > p { margin-top: 0.5em; }
+.ze-work { position: absolute; left: var(--ze-x); top: calc(50% - var(--u) * 13); width: min(33vw, calc(var(--u) * 35)); animation: ze-arrive 700ms var(--ze-ease) both; } .ze-work h3 { margin: 0.15em 0 0; font-family: var(--font-display); font-size: calc(var(--u) * 2.5); font-weight: 800; line-height: 1.32; } .ze-work h3:lang(en) { font-weight: 700; font-size: calc(var(--u) * 2.2); } .ze-summary { margin-top: 0.7em !important; }
+.ze-work dl { display: flex; flex-wrap: wrap; gap: 0.5em 1.8em; margin: 1em 0 !important; } .ze-work .world-actions { margin-top: 1.5em; } .ze-work dt { font-size: var(--ze-small); color: var(--c-ink-2); line-height: 1.4; } .ze-work dd { font-weight: 700; line-height: 1.5; }
+@keyframes ze-arrive { from { opacity: 0; translate: -1.6em 0; } }
+.ze-more { position: absolute; z-index: 3; left: var(--ze-x); bottom: calc(var(--u) * 2.6); }
+.ze-plates { position: absolute; z-index: 3; right: var(--ze-x); top: 19%; width: min(46vw, calc(var(--u) * 48)); touch-action: pan-y; } .ze-plate { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: #17191c; box-shadow: 0 0 0 10px #6a3a54, 0 0 0 12px #b0647f; cursor: grab; } .ze-plate[aria-hidden] { display: none; } .ze-plate:active { cursor: grabbing; } .ze-plate > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ze-plate::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px rgb(255 110 120 / 0); transition: box-shadow 300ms; } .ze-plate:is(:hover, :focus-visible)::after { box-shadow: inset 0 0 0 5px rgb(255 174 92 / 0.95); }
+.ze-steps { position: absolute; right: var(--ze-x); bottom: calc(var(--u) * 3); display: flex; align-items: center; gap: 0.6em; } .ze-steps > button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgb(14 20 24 / 0.7); color: var(--c-ink); cursor: pointer; } .ze-steps > button:disabled { opacity: 0.4; cursor: default; } .ze-steps > button:not(:disabled):hover { background: #f6eed4; color: #17323a; }
+.ze-steps ol { display: flex; } .ze-steps li button { display: grid; place-items: center; width: 32px; height: 44px; border: 0; background: none; cursor: pointer; } .ze-steps li button::before { content: ""; width: 11px; height: 11px; rotate: 45deg; background: var(--ze-amber); opacity: 0.75; transition: scale 300ms var(--ze-ease), background 300ms; } .ze-steps li button:is(:hover, [aria-current])::before { background: #fff; opacity: 1; scale: 1.5; }
+
+/* ---- ゲーム分析：石の壁 ---- */
+.ze-analysis { display: grid; align-items: center; justify-items: end; padding: calc(var(--ze-top) + 12px) var(--ze-x) 24px; } .ze-wall-layer { position: relative; z-index: 3; }
+.ze-wall { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; width: calc(var(--u) * 66); height: calc(var(--u) * 37.08); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.5) calc(var(--u) * 1); background: #1a2129; box-shadow: 0 0 0 2px rgb(127 227 247 / 0.45), 0 0 0 calc(var(--u) * 1.2) #232c36; }
+.ze-wall header { display: flex; align-items: baseline; gap: calc(var(--u) * 1.6); } .ze-carved { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 2.7); font-weight: 800; line-height: 1.3; letter-spacing: 0.04em; white-space: nowrap; } .ze-carved:lang(en) { font-weight: 700; letter-spacing: 0; } .ze-wall header p { font-size: var(--ze-small); color: var(--c-ink-2); line-height: 1.5; }
+.ze-all { display: inline-flex; align-items: center; gap: 0.5em; flex: none; margin-left: auto; min-height: 40px; border: 0; background: none; color: var(--ze-blue); font: inherit; font-size: var(--ze-small); font-weight: 700; white-space: nowrap; cursor: pointer; } .ze-all svg { width: 1.1em; height: 1.1em; } .ze-all:hover { color: #fff; }
+.ze-window { display: block; width: 100%; aspect-ratio: 1920 / 620; margin-top: calc(var(--u) * 0.5); padding: 0; border: 0; background: #0c1013; box-shadow: 0 0 0 2px rgb(127 227 247 / 0.5); overflow: hidden; cursor: pointer; } .ze-window img { display: block; width: 100%; height: 100%; object-fit: cover; animation: ze-lens 520ms var(--ze-ease) both; } @keyframes ze-lens { from { clip-path: inset(50% 0); } to { clip-path: inset(0); } }
+.ze-now { display: flex; align-items: center; justify-content: space-between; gap: 1.4em; min-height: 0; padding: calc(var(--u) * 0.5) 0; } .ze-now h3 { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 1.62); font-weight: 800; line-height: 1.4; } .ze-now h3:lang(en) { font-weight: 600; font-size: calc(var(--u) * 1.45); } .ze-now .ze-kind { line-height: 1.4; } .ze-now .btn-3d-primary { flex: none; }
+.ze-wall > ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: calc(var(--u) * 0.45); } .ze-wall li button { position: relative; display: block; width: 100%; height: calc(var(--u) * 4.5); padding: 0; border: 0; background: #0c1013; cursor: pointer; } .ze-wall li img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(0.75) brightness(0.8); transition: filter 300ms; } .ze-wall li button:is(:hover, [aria-current]) img { filter: none; }
+.ze-wall li button::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--ze-amber); clip-path: polygon(0 0, 14px 0, 14px 14px, 0 14px, 0 0, 100% 0, 100% 14px, calc(100% - 14px) 14px, calc(100% - 14px) 0, 100% 0, 100% 100%, calc(100% - 14px) 100%, calc(100% - 14px) calc(100% - 14px), 100% calc(100% - 14px), 100% 100%, 0 100%, 0 calc(100% - 14px), 14px calc(100% - 14px), 14px 100%, 0 100%); opacity: 0; scale: 1.25; transition: opacity 200ms, scale 380ms var(--ze-ease); } .ze-wall li button[aria-current]::after { opacity: 1; scale: 1; border-color: var(--ze-blue); }
+
+/* ---- 連絡先 ---- */
+.ze-contact { display: flex; align-items: center; padding: var(--ze-top) var(--ze-x) 8vh; } .ze-contact-words { width: min(46vw, calc(var(--u) * 47)); } .ze-contact .ze-slate { margin-top: calc(var(--u) * 0.9); padding-right: 16%; } .ze-contact .ze-slate > p { margin-bottom: 0.9em; }
+.ze-address { display: block; width: fit-content; margin-bottom: 1em; font-size: calc(var(--u) * 1.9); font-weight: 700; color: #fff; text-decoration: none; border-bottom: 2px solid var(--ze-amber); overflow-wrap: anywhere; transition: border-color 500ms; } .ze-address:hover { border-color: var(--ze-blue); }
+
+/* ---- お礼 ---- */
+.ze-ending { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(var(--u) * 2.2); padding: var(--ze-top) var(--ze-x) 20vh; } .ze-thanks { filter: drop-shadow(0 1px 9px rgb(4 24 32 / 0.65)); } .ze-thanks h2 { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 3.5); font-weight: 800; line-height: 1.4; letter-spacing: 0.04em; mask: url("../assets/scenes/zelda/wear.webp") 0 0 / 11em auto; } .ze-thanks h2:lang(en) { font-weight: 700; letter-spacing: 0; } .ze-ending .world-colophon { --ink: #cfe6e2; --halo: #06222b; }
+
+/* ---- 場面の面に重ねる（条件は lib/zelda/wide.ts と同じ） ---- */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  /* 札や壁は画面に固定してあるので、Tab で入ったときは、その章まで送ってもらう（useFocusedChapter） */
+  :root[data-scene='on'] .world-zelda main > section { --pinned: 1; }
+  :root[data-scene='on'] :is(.ze-boards, .ze-wall-layer) { position: fixed; inset: 0; display: block; } :root[data-scene='on'] .ze-plates { position: absolute; inset: 0; width: auto; pointer-events: none; }
+  :root[data-scene='on'] :is(.ze-board, .ze-plate, .ze-wall) { position: absolute; left: 0; top: 0; transform: var(--sheet); transform-origin: 0 0; opacity: var(--near, 0); clip-path: none; background: none; box-shadow: none; }
+  :root[data-scene='on'] .ze-boards > li > .ze-board { width: calc(var(--u) * 23); min-height: 0; padding: 0 1.1em; }
+  :root[data-scene='on'] .ze-plate { display: block; width: calc(var(--u) * 48); background: #17191c; } :root[data-scene='on'] .ze-plate[aria-hidden] { filter: brightness(0.55) saturate(0.7); }
+}
+/* 横向きのタブレット：標志を小さくして、遠くの名前と離す。壁は、下の並びを低くして、題名の場所を空ける */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) { .ze-cover-words { width: calc(var(--u) * 28); } }
+@media (min-width: 1024px) and (max-width: 1200px) and (min-aspect-ratio: 11/10) { .ze-now { padding: 2px 0 4px; } .ze-wall li button { height: calc(var(--u) * 3.7); } .ze-wall header p { line-height: 1.3; } }
+/* 場面がない広い画面：札は、文章の右に並べる */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) { :root:not([data-scene='on']) .ze-about { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 28); align-items: center; gap: 4vw; } }
+:root:not([data-scene='on']) .ze-names { position: absolute; inset: auto var(--ze-x) 12% auto; display: grid; gap: 12px; } :root:not([data-scene='on']) .ze-names > li { position: relative; } :root:not([data-scene='on']) .ze-names .ze-name { position: relative; width: 16em; height: 3em; translate: none; } :root:not([data-scene='on']) .ze-names .ze-name::before { display: none; }

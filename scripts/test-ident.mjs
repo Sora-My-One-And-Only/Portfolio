@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+// Some logos cut their outlines as soon as they load. Node has no Path2D: one that takes anything will do.
+import 'data:text/javascript,globalThis.Path2D ??= class { constructor() { return new Proxy(this, { get: () => () => {} }) } }'
 import { deal, lineup, programme, restOf } from '../src/lib/ident/studio.js'
 import { editions } from '../src/lib/ident/editions.js'
 import assert from 'node:assert/strict'
@@ -59,7 +61,7 @@ test('The catalogue includes each palette and the ten personal picks are playabl
   assert.equal(games.length,10)
   for (const game of games) assert.ok(programme().some(i=>worlds[i].name.toLowerCase()===game),game)
   assert.equal(variants.filter(w=>/^[cmt]/.test(w.palette)).length,24)
-  assert.equal(choice.size,85)
+  assert.equal(choice.size,94)
   assert.equal(choice.size,variants.length)
 })
 
@@ -126,6 +128,7 @@ test('Every logo has a rest to live on at, between forming and coming loose', ()
     // It has let go of the logo before it before it settles.
     if (edition) assert.ok((edition.overlap ?? .3) < rest && (edition.legibleAt ?? 0) < rest, key)
     // The part that lives on runs on the clock that never stops, in the drawing and in the light.
-    if (edition) assert.ok(/\bnow\b/.test(String(edition.paint)) && /\b(now|lap)\b/.test(edition.shader), key)
+    // A logo painted with pictures may leave the light alone: its shader only hands the drawing on.
+    if (edition) assert.ok(/\bnow\b/.test(String(edition.paint)) && (edition.maps || /\b(now|lap)\b/.test(edition.shader)), key)
   }
 })

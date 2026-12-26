@@ -1,0 +1,58 @@
+/* Persona 5 の世界：章の版面。透けている章（ps-stage）は画面に留め、白い紙の章（ps-sheet）が、下からかぶさっては、上へ抜けていく */
+.world-persona > main > section { position: relative; }
+.ps-stage { z-index: 1; } .ps-sheet { z-index: 3; }
+.ps-hold { position: relative; min-height: 100svh; }
+
+.ps-cover-mark { position: absolute; left: 5vw; top: 13vh; width: min(46vw, 66vh); }
+.ps-job { position: absolute; left: 6vw; top: 80vh; font-size: calc(var(--u) * 4.1); transform: rotate(-4deg); white-space: nowrap; --late: 500ms; }
+.ps-cover-words { position: absolute; left: 53vw; top: 16vh; width: 43vw; height: 72vh; }
+.ps-cover-words .ps-word { font-size: calc(var(--u) * 7); }
+.ps-cover-words [data-id="about"] { left: 13%; top: -3%; --tilt: -9deg; }
+.ps-cover-words [data-id="works"] { left: 1%; top: 17%; font-size: calc(var(--u) * 15.4); --tilt: -5deg; }
+.ps-cover-words [data-id="analysis"] { left: 8%; top: 60%; font-size: calc(var(--u) * 7.6); --tilt: -8deg; }
+.ps-cover-words [data-id="contact"] { left: 26%; top: 82%; --tilt: -3deg; }
+.ps-cover-words:lang(en) .ps-word { font-size: calc(var(--u) * 6.6); }
+.ps-cover-words:lang(en) [data-id="works"] { font-size: calc(var(--u) * 13); top: 20%; } .ps-cover-words:lang(en) [data-id="analysis"] { font-size: calc(var(--u) * 5.7); left: 3%; top: 62%; }
+.ps-job:lang(en) { font-size: calc(var(--u) * 3.3); }
+/* 選んだ項目の番号と、ひとこと */
+.ps-cover-note { position: absolute; left: 20%; top: 101%; display: flex; align-items: center; gap: 0.9em; margin: 0; font-size: max(13px, calc(var(--u) * 0.98)); font-weight: 700; line-height: 1.5; }
+.ps-cover-note > .ps-cut { flex: none; font-size: 2.9em; } .ps-cover-note > span:last-child { padding: 0.3em 1.1em; background: #070607; clip-path: polygon(1% 0, 100% 10%, 98% 100%, 0 92%); }
+
+@media (min-width: 1024px) {
+  #top.ps-stage { height: 100svh; }
+  .ps-stage > .ps-rail { position: absolute; inset: 0 0 -100svh; }
+  .ps-stage > .ps-rail > .ps-hold { position: sticky; top: 0; height: 100svh; overflow: clip; }
+}
+.ps-sheet { min-height: 100svh; background: #fff; color: #070607; }
+
+/* 紙の上の端：斜めに切った、大きなぎざぎざ。前の章にかぶさってくる */
+.ps-sheet { view-timeline: --sheet block; }
+@supports (animation-timeline: --sheet) { @media (prefers-reduced-motion: no-preference) { .ps-tear { transform-origin: bottom; animation: ps-rise 1s linear both; animation-timeline: --sheet; animation-range: entry 0% entry 42%; } } }
+/* 前の章を見ている間は、縁だけが、下からのぞいている */
+@keyframes ps-rise { from { transform: scaleY(0.2); } }
+.ps-tear { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 17vh; background: #fff; clip-path: polygon(0 100%, 0 66%, 7% 44%, 10% 60%, 24% 22%, 27% 48%, 46% 8%, 49% 36%, 66% 0, 70% 30%, 84% 12%, 87% 40%, 100% 24%, 100% 100%); pointer-events: none; }
+
+/* ---- プロフィール */
+.ps-about { --back: #fff; display: grid; grid-template-columns: 35vw 1fr; column-gap: 3vw; align-items: center; padding: 13vh 3vw 8vh 6vw; }
+.ps-about h2 { min-height: 1em; font-size: calc(var(--u) * 7.4); transform: rotate(-5deg); white-space: nowrap; } .ps-about h2:lang(ja) { font-size: calc(var(--u) * 6.2); }
+.ps-about-me > p { max-width: 31em; margin: calc(var(--u) * 2.6) 0 calc(var(--u) * 2.2); font-size: max(15px, calc(var(--u) * 1.12)); line-height: 1.95; }
+.ps-about dl { display: grid; gap: calc(var(--u) * 0.65); margin: 0; }
+.ps-about dl > div { display: grid; grid-template-columns: 8em 1fr; align-items: baseline; gap: 1.2em; font-size: max(14px, calc(var(--u) * 1.05)); }
+.ps-about dt { padding: 0.28em 0.9em; background: #070607; color: #fff; font-weight: 700; font-size: 0.88em; clip-path: polygon(0 8%, 100% 0, 94% 100%, 3% 92%); }
+.ps-about dd { margin: 0; font-weight: 700; } .ps-about dd small { display: block; font-size: 0.88em; font-weight: 500; }
+.ps-star { position: relative; justify-self: center; width: calc(var(--u) * 55); height: calc(var(--u) * 43); }
+.ps-star-black { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: #070607; }
+.ps-star-words { position: absolute; inset: 0; }
+.ps-star-words .ps-word { font-size: calc(var(--u) * 4.4); --back: #070607; translate: -50% -50%; } .ps-star-words:lang(en) .ps-word { font-size: calc(var(--u) * 3.3); }
+.ps-star-words .ps-l { vertical-align: middle; margin-block: 0 !important; }
+.ps-star-words [data-id="intro"] { left: 24.5%; top: 35.5%; --tilt: 20deg; } .ps-star-words [data-id="qa"] { left: 76.5%; top: 32%; --tilt: -22deg; }
+.ps-star-words [data-id="playlog"] { left: 24.5%; top: 68%; --tilt: -22deg; } .ps-star-words [data-id="skills"] { left: 74%; top: 67%; --tilt: 21deg; }
+.ps-star-core { position: absolute; left: 50%; top: 51%; display: grid; place-items: center; align-content: center; gap: 0.3em; width: calc(var(--u) * 15); height: calc(var(--u) * 13); translate: -50% -50%; color: #070607; font-weight: 900; font-size: max(13px, calc(var(--u) * 1.1)); }
+.ps-star-core::before { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(6% 22%, 38% 14%, 47% 0, 60% 15%, 93% 9%, 88% 44%, 100% 60%, 84% 70%, 88% 96%, 56% 86%, 43% 100%, 34% 84%, 4% 90%, 12% 58%, 0 46%); }
+.ps-star-core > * { position: relative; } .ps-star-core .ps-cut { font-size: calc(var(--u) * 5); }
+.ps-star-note { position: absolute; left: 50%; bottom: calc(var(--u) * -4.2); display: flex; align-items: center; gap: 1.2em; margin: 0; translate: -50% 0; font-size: max(14px, calc(var(--u) * 1)); font-weight: 700; white-space: nowrap; }
+/* 選択枠が目を回すと、メニューぜんたいが、ふらふら揺れる */
+@media (prefers-reduced-motion: no-preference) { .ps-dizzy { animation: ps-dizzy 1162ms steps(1, end); } }
+@keyframes ps-dizzy { 0% { transform: rotate(-9deg) scale(1.08); } 14% { transform: rotate(11deg); } 28% { transform: rotate(-8deg) scale(0.94); } 42% { transform: rotate(6deg) scale(1.04); } 56% { transform: rotate(-4deg); } 70% { transform: rotate(2.4deg); } 84% { transform: rotate(-1deg); } 100% { transform: none; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .ps-star-note { gap: 0.6em; font-size: 13px; } }
+.ps-star-note button { display: inline-flex; align-items: center; gap: 0.5em; min-height: 44px; padding: 0 1.4em; border: 0; background: #070607; color: #fff; font: inherit; clip-path: polygon(0 8%, 100% 0, 96% 100%, 3% 90%); cursor: pointer; } .ps-star-note svg { width: 1.1em; }

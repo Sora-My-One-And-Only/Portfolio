@@ -1,0 +1,27 @@
+/* SCARLET NEXUS の世界：専用ページ。白い板の、右上と左下の角が 60 度に切れていて、切り口を赤い線が通る */
+
+/* ページの切り替え：黒い面が 2 枚、60 度の切れ目に沿って、下と上から閉じ、暗い中で X の目が開く */
+.sc-slit { position: fixed; z-index: 80; inset: 0; overflow: hidden; pointer-events: none; } .sc-slit > b { position: absolute; top: -2px; bottom: -2px; width: calc(50vw + 40vh); background: #0d0a0e; } .sc-slit > b:first-child { left: -10vh; clip-path: polygon(0 0, calc(50vw + 10vh + 28.9vh) 0, calc(50vw + 10vh - 28.9vh) 100%, 0 100%); } .sc-slit > b + b { right: -10vh; clip-path: polygon(calc(40vh - 10vh + 28.8vh) 0, 100% 0, 100% 100%, calc(40vh - 10vh - 28.9vh) 100%); }
+.sc-slit > p { position: absolute; left: 50%; top: 50%; display: flex; gap: 15vh; margin: 0; translate: -50% -50%; } .sc-slit i { position: relative; width: 11vh; height: 15vh; } .sc-slit i::before, .sc-slit i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent calc(50% - 1.1vh), #ff7a1c 0 calc(50% - 0.45vh), #ffe9bd 0 calc(50% + 0.45vh), #ff7a1c 0 calc(50% + 1.1vh), transparent 0); } .sc-slit i::after { transform: scaleX(-1); }
+
+.world-scarlet > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--sc-bar) + 46px) 0 110px; background: none; }
+.world-scarlet > .relative.z-10:not(main) > :first-child { --c: clamp(40px, 6vw, 110px); position: relative; width: min(1340px, 100% - var(--sc-x) * 1.5); margin: 0 auto; padding: clamp(34px, 4vw, 78px) clamp(20px, 4.2vw, 80px) clamp(56px, 6vw, 110px); background: linear-gradient(120deg, transparent calc(50% - 2px), var(--sc-r) 0 50%, transparent 0) 100% 0 / calc(var(--c) * 0.57735) var(--c) no-repeat; } .world-scarlet > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #ffffff; clip-path: polygon(0 0, calc(100% - var(--c) * 0.57735 - 6px) 0, calc(100% - 6px) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c) * 0.57735) 100%, 0 100%); }
+body:has(> .sc-slit) .world-scarlet > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+.world-scarlet > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-scarlet .sub-page { background: none; } .world-scarlet .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-scarlet > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-weight: 300; line-height: 1.24; } .world-scarlet > .relative.z-10:not(main) h1:lang(en) { font-stretch: 112%; line-height: 1.08; letter-spacing: -0.02em; }
+.world-scarlet > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-display); font-weight: 500; } .world-scarlet > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
+/* 札：うすい灰色の板。指すと、赤い切れ目が左の端で開いて、縁を黒い線がかこむ */
+.world-scarlet > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 0; background: #eef2f7; box-shadow: none; --mat: clamp(8px, 0.8vw, 14px); transition: background-color 160ms, box-shadow 220ms cubic-bezier(0.62, 0, 0.08, 1); }
+.world-scarlet > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; background: #fff; box-shadow: inset 0 0 0 1.5px var(--sc-k), -5px 0 0 0 var(--sc-r); }
+.world-scarlet > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; } .world-scarlet .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-scarlet [role='tab'][aria-selected='true'] { background: var(--sc-k) !important; color: #fff !important; }
+/* 読み進めると、上の帯は引っこみ、赤い線だけが残る */
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .sc-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: sc-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 130px; } }
+  @supports not (animation-timeline: scroll()) { .sc-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes sc-tuck { to { transform: translateY(-100%); } }
+html[data-world='scarlet'] .world-dialog { background: rgb(13 10 14 / 0.72); } html[data-world='scarlet'] .world-dialog-panel { border: 0; border-radius: 0; background: #fff; color: var(--c-ink); box-shadow: -6px 0 0 0 var(--sc-r); }
+/* 絵を持って移る間は、目を出さない（絵のうしろから、半分だけのぞいてしまう） */
+body:has(.sc-carried) .sc-slit p { display: none; }

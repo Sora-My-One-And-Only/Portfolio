@@ -1,0 +1,78 @@
+/* Persona 5 の世界：黒と白の紙と、赤いインク。土台の色・書体・切り抜いた字・ヘッダー。章の版面は world-persona-sections.css */
+.world-persona {
+  --c-bg: #070607; --c-surface: #0b0a0b; --c-inset: #1a1718; --c-ink: #ffffff; --c-ink-2: #e4dfdc; --c-ink-3: #b9b2af; --c-rule: rgb(255 255 255 / 0.34);
+  --c-accent: #ff4a4f; --c-accent-2: #ffffff; --red: #ee1f1f; --paper: #ffffff; --black: #070607;
+  --u: min(1vw, 1.7778vh);
+  /* 止まりながら進み、行きすぎてから戻る、12 コマの動き */
+  --snap: linear(0 0% 17%, 0.55 17% 34%, 1.16 34% 52%, 0.93 52% 74%, 1 74% 100%);
+  --cut: linear(0 0% 24%, 0.4 24% 49%, 0.85 49% 74%, 1 74% 100%);
+  --font-sans: "Noto Sans JP", sans-serif; --font-display: "Noto Sans JP", sans-serif; --font-mono: "Noto Sans JP", sans-serif;
+  background: #070607; color: var(--c-ink); font-family: var(--font-sans); font-weight: 500;
+}
+.world-persona:lang(zh) { --font-sans: "Noto Sans SC", sans-serif; --font-display: "Noto Sans SC", sans-serif; --font-mono: "Noto Sans SC", sans-serif; }
+.world-persona:lang(en) { --font-sans: "Schibsted Grotesk", sans-serif; --font-display: "Schibsted Grotesk", sans-serif; --font-mono: "Schibsted Grotesk", sans-serif; }
+
+/* ---- 切り抜いた字 */
+.ps-cut { display: block; font-size: inherit; line-height: 1; }
+.ps-cut > span[aria-hidden] { display: block; }
+.ps-cut b { display: inline-block; font-weight: inherit; white-space: nowrap; }
+.ps-cut:is(:lang(ja), :lang(zh)) b:not([data-latin]) { white-space: inherit; display: inline; }
+.ps-space { display: inline-block; width: 0.26em; }
+.ps-l { position: relative; display: inline-block; vertical-align: top; transform: translateY(var(--y)) rotate(var(--r)) scale(var(--s)); }
+.ps-l svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ps-face { fill: currentColor; }
+.ps-back { fill: var(--back, #070607); stroke: var(--back, #070607); stroke-width: 15; stroke-linejoin: miter; stroke-miterlimit: 2.6; }
+.ps-scrap { stroke: var(--back, #070607); stroke-width: 5; stroke-linejoin: miter; }
+.ps-l[data-scrap="white"] { color: #070607; } .ps-l[data-scrap="white"] .ps-scrap { fill: #fff; }
+.ps-l[data-scrap="black"] { color: #fff; } .ps-l[data-scrap="black"] .ps-scrap { fill: #070607; stroke: #fff; stroke-width: 4; }
+.ps-l[data-scrap="red"] { color: #fff; } .ps-l[data-scrap="red"] .ps-scrap { fill: var(--red); }
+/* 1 字ずつ、手前から貼りつける。大きく、小さく、ぴたり */
+@media (prefers-reduced-motion: no-preference) {
+  .ps-cut:not([data-quiet]) .ps-l { animation: ps-slap 420ms calc(var(--late, 0ms) + var(--n) * 42ms) both; }
+}
+@keyframes ps-slap {
+  0% { opacity: 0; transform: translateY(var(--y)) rotate(calc(var(--r) - 24deg)) scale(2.4); animation-timing-function: steps(1, end); }
+  1% { opacity: 1; transform: translateY(var(--y)) rotate(calc(var(--r) - 24deg)) scale(2.4); animation-timing-function: steps(1, end); }
+  25% { transform: translateY(var(--y)) rotate(calc(var(--r) + 9deg)) scale(0.82); animation-timing-function: steps(1, end); }
+  50% { transform: translateY(var(--y)) rotate(calc(var(--r) - 4deg)) scale(1.12); animation-timing-function: steps(1, end); }
+  75%, 100% { opacity: 1; transform: translateY(var(--y)) rotate(var(--r)) scale(var(--s)); }
+}
+
+/* ---- 大きなメニュー：同じ言葉を 2 枚重ね、上の赤い 1 枚を、かけらの形に切り抜く */
+.ps-words { position: relative; }
+.ps-word { position: absolute; display: block; padding: 0; border: 0; background: none; color: #fff; text-align: left; white-space: nowrap; cursor: pointer; transform: rotate(var(--tilt)); }
+.ps-words-red, .ps-words-rim { position: absolute; inset: 0; pointer-events: none; }
+.ps-words-red { background: none; }
+/* 切り抜く前の色の面は、言葉の外まではみ出せるように、ずっと広く取る（切り抜きの座標は、はみ出さない箱のまま） */
+.ps-words-red::before, .ps-words-rim::before { content: ""; position: absolute; inset: -40vh -40vw; }
+.ps-words-red::before { background: var(--red); } .ps-words-rim::before { background: #fff; }
+.ps-words .ps-words-red .ps-word { --back: transparent; color: #070607; }
+.ps-word:focus-visible { outline: none; }
+
+/* ---- ヘッダー */
+.ps-header { position: fixed; inset: 0 0 auto; z-index: 60; height: 0; font-family: var(--font-display); }
+.ps-date { position: absolute; left: calc(var(--u) * 1.8); top: calc(var(--u) * 1.3); display: flex; align-items: center; gap: calc(var(--u) * 0.8); height: calc(var(--u) * 7); padding: 0 calc(var(--u) * 1.5) calc(var(--u) * 0.5) calc(var(--u) * 1.1); border: 0; background: none; color: #fff; text-align: left; cursor: pointer; }
+.ps-date::before { content: ""; position: absolute; inset: calc(var(--u) * -0.5); background: #fff; clip-path: polygon(3% 14%, 62% 0, 100% 9%, 95% 78%, 70% 86%, 66% 100%, 0 92%); }
+.ps-date::after { content: ""; position: absolute; inset: 0; background: #070607; clip-path: polygon(4% 13%, 62% 1%, 99% 10%, 94% 77%, 68% 86%, 65% 98%, 1% 91%); }
+.ps-date > span { position: relative; z-index: 1; }
+.ps-date-day { display: flex; align-items: flex-end; font-size: calc(var(--u) * 4.7); transform: rotate(-5deg); }
+.ps-date-day > .ps-cut:first-child { font-size: 0.6em; }
+.ps-date-day > i { font: 900 0.7em/1 var(--font-display); margin: 0 -0.02em; transform: skewX(-14deg); }
+.ps-date-side { display: grid; justify-items: start; gap: 0.2em; font-weight: 900; font-size: max(12px, calc(var(--u) * 1.15)); line-height: 1.4; white-space: nowrap; }
+.ps-date-side b { padding: 0 0.42em; background: #fff; color: #070607; font-weight: 900; font-size: 1.2em; line-height: 1.35; transform: rotate(6deg); }
+.ps-date-side b[data-sunday] { background: var(--red); }
+.ps-date-side small { font-size: 1em; transform: rotate(-4deg); }
+
+.ps-nav { position: absolute; right: calc(var(--u) * 14.4); top: calc(var(--u) * 1.7); display: flex; gap: calc(var(--u) * 1.1); padding: 0 calc(var(--u) * 2.4); height: max(44px, calc(var(--u) * 3)); align-items: center; }
+@media (min-width: 1024px) and (max-width: 1360px) { .ps-nav { right: 214px; gap: 6px; padding: 0 18px; } .ps-nav button { padding: 0 9px; } }
+.ps-nav::before { content: ""; position: absolute; inset: 0; background: #070607; box-shadow: none; clip-path: polygon(2.5% 0, 100% 8%, 97% 100%, 0 90%); }
+/* 表紙では、大きなメニューがあるので出さない。読み始めると、上から落ちてくる */
+.ps-nav { transition: transform 330ms var(--snap); }
+.ps-header[data-cover] .ps-nav { transform: translateY(-160%) rotate(-4deg); visibility: hidden; }
+.ps-nav button { position: relative; height: 100%; padding: 0 calc(var(--u) * 1.1); border: 0; background: none; color: #fff; font: 900 max(14px, calc(var(--u) * 0.98))/1 var(--font-display); cursor: pointer; }
+.ps-nav button > span { display: inline-block; transform: skewX(-10deg); }
+.ps-nav button[aria-current] { color: #070607; }
+.ps-nav-red { position: absolute; inset: 0; } .ps-nav-red::before { content: ""; position: absolute; inset: -30px -46px; background: var(--red); }
+.ps-nav-red[hidden] { display: none; }
+.ps-header .world-tools { position: absolute; right: calc(var(--u) * 1.8); top: calc(var(--u) * 1.7); height: max(44px, calc(var(--u) * 3)); padding: 0 calc(var(--u) * 1.1); gap: 2px; background: #070607; clip-path: polygon(3% 4%, 98% 0, 100% 94%, 0 100%); }
+.ps-header .world-tool { border: 0; background: none; color: #fff; }

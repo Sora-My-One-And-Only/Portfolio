@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FC, type RefObject } from 'react';
 import { curtain } from '../../lib/curtain';
 import { sky } from '../../lib/passage/sky';
 import { createMultiverse, type Multiverse } from './multiverse/engine';
-import { SPACE, WORLDS } from './multiverse/worlds';
+import { MARKS, SPACE, WORLDS } from './multiverse/worlds';
 
 /** 標志が動いていないとき（描けない端末など）に、自分で切り替える間隔 */
 const ALONE_MS = 2500;
@@ -81,7 +81,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
         if (drawn && (ran += delta) > STEADY_MS) failures.current = 0;
         if (!heard && (alone += delta) > ALONE_MS) {
           alone = 0;
-          engine.follow(WORLDS[turn++ % WORLDS.length]);
+          engine.follow(WORLDS[turn % MARKS], WORLDS[++turn % MARKS]);
         }
         if (!look.calm || !drawn || !engine.settled) raf = requestAnimationFrame(loop);
       } catch (error) {
@@ -114,7 +114,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
       if (!logo?.dataset.edition) return;
       heard = true;
       locate();
-      engine.follow(logo.dataset.edition, logo);
+      engine.follow(logo.dataset.edition, logo.dataset.next ?? '', logo);
       if (!look.calm) logo.animate(MELT, { duration: MELT_MS, easing: 'ease-in-out' });
       wake();
     };

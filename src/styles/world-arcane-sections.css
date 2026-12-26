@@ -1,0 +1,181 @@
+/* ARCANE CHRONICLE の世界：章の版面 */
+
+.ac-chapter { position: relative; }
+.ac-stage { position: relative; }
+
+/* 広い画面では、章はどれも、紙の上の決まった場所に書いてあって、紙ごと動く（動かすのは useSheet.ts。条件と長さは lib/scene/arcane-sheet.ts の WIDE・TURN・LEAVE とそろえる）。
+   section は、スクロールの長さだけを受け持つ */
+@media (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  .ac-page { --turn: 130vh; --leave: 170vh; --stay: 42vh; }
+  .ac-chapter { --pinned: 1; height: calc(var(--stay) + var(--turn)); }
+  .ac-cover { --stay: 10vh; }
+  #contact { height: calc(var(--stay) + var(--leave)); }
+  .ac-ending { height: 100vh; }
+  /* 右の端には、呪文の帯が来る（内側の線は、画面の右の端から、高さの 0.36 倍の所）。--top は、ヘッダーの下の空き。低い窓では、つめる */
+  .ac-stage { --top: clamp(74px, 22vh - 66px, 92px); position: fixed; inset: 0; width: 100%; height: 100vh; min-height: 0; transform-origin: 0 0; padding: var(--top) calc(37vh + 2vw) 54px max(6vw, calc(100vw - 168vh)); pointer-events: none; }
+  .ac-stage[data-here] { pointer-events: auto; }
+}
+
+/* ---- 題名 ---- */
+.ac-head { display: flex; align-items: center; gap: 1.5vw; }
+.ac-head h2 { font-family: var(--font-voice); font-size: clamp(34px, 6.6vh, 92px); font-weight: 700; line-height: 1.15; color: var(--c-ink); }
+.ac-head h2:lang(en) { font-weight: 400; }
+.ac-sign { flex: none; width: clamp(56px, 9.4vh, 130px); aspect-ratio: 1; }
+.ac-lead { font-size: clamp(16px, 2.2vh, 30px); line-height: 2; text-wrap: pretty; }
+
+/* ---- 表紙 ---- */
+.ac-cover .ac-stage { padding: 0; }
+.ac-mark { position: absolute; left: 50%; top: 47.8%; width: 66vh; translate: -50% -50%; }
+.ac-mark .world-mark { width: 100%; }
+.ac-job { position: absolute; left: 50%; top: 79.6%; translate: -50% 0; font-family: var(--font-voice); font-size: clamp(16px, 2.2vh, 30px); letter-spacing: 0.06em; white-space: nowrap; }
+.ac-index { position: absolute; left: 5.2vw; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: flex-start; gap: 2.4vh; }
+.ac-index button { padding: 0.5vh 1.2vw; font-family: var(--font-voice); font-size: clamp(18px, 3vh, 42px); font-weight: 700; color: var(--own); cursor: pointer; }
+.ac-index button:lang(en) { font-weight: 400; }
+.ac-motto { position: absolute; right: 6vw; top: 50%; translate: 0 -50%; font-size: clamp(15px, 2.1vh, 28px); line-height: 2; writing-mode: vertical-rl; letter-spacing: 0.12em; color: var(--c-ink-2); }
+.ac-motto > span { display: block; }
+.ac-motto > span + span { margin-top: 2.4em; }
+.ac-motto:lang(en) { writing-mode: horizontal-tb; font-family: var(--font-voice); line-height: 1.5; letter-spacing: 0; }
+.ac-motto:lang(en) > span + span { margin: 0 0 0 1em; }
+/* 横幅の狭い窓では、陣にかからない所で折り返す */
+@media (min-width: 1240px) and (min-aspect-ratio: 8/5) { .ac-motto:lang(en) > span { max-width: max(118px, calc(44vw - 46vh - 40px)); } }
+
+/* ---- プロフィール ---- */
+.ac-about .ac-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); column-gap: 4.5vw; align-items: start; }
+.ac-about .ac-head { grid-column: 1 / -1; }
+.ac-about .ac-lead { margin-top: 3.4vh; }
+.ac-facts { margin-top: 2.4vh; font-size: clamp(15px, 2.06vh, 28px); line-height: 1.5; }
+.ac-facts > div { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 0 1em; padding: 1.15vh 2px; }
+.ac-facts dt { color: var(--own); }
+.ac-facts dd small { margin-left: 0.8em; font-size: 0.86em; color: var(--c-ink-3); }
+.ac-topics { grid-column: 1 / -1; align-self: end; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.2vw; }
+.ac-topics button { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; cursor: pointer; }
+.ac-topics i { width: 23vh; max-width: 100%; aspect-ratio: 1; }
+.ac-topics strong { margin-top: 1.4vh; font-family: var(--font-voice); font-size: clamp(18px, 2.7vh, 38px); font-weight: 700; line-height: 1.3; transition: color 260ms; }
+.ac-topics strong:lang(en) { font-weight: 400; }
+.ac-topics span { margin-top: 0.5vh; max-width: 17em; font-size: clamp(15px, 1.72vh, 24px); line-height: 1.55; color: var(--c-ink-2); text-wrap: balance; }
+.ac-topics button:is(:hover, :focus-visible) strong { color: var(--own); }
+
+/* ---- 作品 ----
+   輪は、呪文の帯の内側に接する。文章は、輪の丸みにそって折り返す（.ac-bay は、そのための、見えない置き物） */
+.ac-works { --d: min(108vw, 86vh); }
+.ac-dial { position: relative; width: var(--d); height: var(--d); }
+.ac-dial i { position: absolute; }
+.ac-round { inset: 0; border-radius: 50%; }
+.ac-dial:not([data-held]) .ac-round { cursor: grab; }
+.ac-dial[data-held] * { cursor: grabbing; }
+.ac-top { left: 31%; right: 31%; top: -0.4%; height: 10.5%; pointer-events: none; }
+.ac-plate { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 74.4%; cursor: pointer; }
+.ac-plate img { display: block; width: 100%; height: auto; user-select: none; }
+/* 紙のほうに絵を描いている間は、もとの絵を透かしておく（作品のページへ運ぶときの、出発点になる） */
+[data-scene='on'] .ac-plate img { opacity: 0; }
+.ac-steps { position: absolute; left: 50%; top: 80.4%; translate: -50% -50%; display: flex; align-items: center; gap: calc(var(--d) * 0.018); }
+.ac-steps ol { display: flex; gap: calc(var(--d) * 0.02); }
+.ac-steps li button { display: grid; place-items: center; width: clamp(30px, 3.9vh, 54px); aspect-ratio: 1; font-family: var(--font-voice); font-size: clamp(15px, 1.95vh, 28px); line-height: 1; color: var(--c-ink); cursor: pointer; }
+.ac-steps li button[aria-current] { font-size: clamp(18px, 2.5vh, 36px); font-weight: 700; }
+.ac-arrow { width: clamp(44px, 6vh, 84px); height: clamp(30px, 3.9vh, 54px); cursor: pointer; }
+.ac-kind { font-size: clamp(15px, 1.95vh, 27px); line-height: 1.5; color: var(--own); }
+.ac-work h3 { font-family: var(--font-voice); font-size: clamp(27px, 4.1vh, 58px); font-weight: 700; line-height: 1.25; }
+.ac-work h3:lang(en) { font-weight: 400; }
+.ac-work h3 small { display: block; font-size: 0.56em; line-height: 1.6; color: var(--c-ink-2); }
+.ac-summary { font-size: clamp(15px, 2.02vh, 28px); line-height: 1.85; text-wrap: pretty; }
+.ac-metrics { font-size: clamp(15px, 1.8vh, 25px); line-height: 1.5; }
+.ac-metrics > div { display: inline-block; width: 10.6em; padding: 0.55vh 0.8em 0.55vh 0; vertical-align: top; }
+.ac-metrics dt { font-size: 0.9em; color: var(--own); }
+.ac-more button { font-family: var(--font-voice); font-size: clamp(15px, 1.95vh, 27px); color: var(--c-ink-2); transition: color 240ms; }
+.ac-more button svg { transition: translate 300ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.ac-more button:is(:hover, :focus-visible) { color: var(--own); }
+.ac-more button:is(:hover, :focus-visible) svg { translate: 5px 0; }
+/* 作品が替わると、新しい文章も、墨がしみて現れる */
+@keyframes ac-soak { from { --soak: 0%; } }
+.ac-work .ac-ink { animation: ac-soak 900ms cubic-bezier(0.3, 0.1, 0.4, 1) calc(var(--n, 0) * 90ms) backwards; }
+@media (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  /* 小さな窓では、文章の列が細くなりすぎないように、輪のほうを小さくする */
+  .ac-works { --stay: 210vh; --tall: 85vh; --d: min(var(--tall), 47vw, 78vw - 400px, 120vh - 250px); }
+  /* 英語の題名は長くて、下線の巻きひげが輪に届くので、ほんの少しだけ小さくする */
+  .ac-works:lang(en) { --tall: 82.5vh; }
+  .ac-dial { position: absolute; right: 31.6vh; top: calc(52.6vh - var(--d) / 2); }
+  .ac-bay { float: right; width: var(--d); height: calc(100vh - 146px); margin-right: calc(-5.4vh - 2vw); shape-outside: circle(calc(var(--d) / 2) at calc(var(--d) / 2) calc(52.6vh - var(--top))); shape-margin: 2.4vh; pointer-events: none; }
+  .ac-works .ac-head { display: inline-flex; }
+  .ac-works .ac-head h2:lang(en) { font-size: clamp(34px, min(6.6vh, 3.75vw), 92px); }
+  .ac-work { margin-top: 3.2vh; }
+  .ac-summary { margin-top: 1.4vh; }
+  .ac-metrics { margin-top: 1.8vh; }
+  .ac-work .world-actions { display: block; margin-top: 2.2vh; }
+  .ac-work .world-actions > * { display: inline-flex; margin: 1vh 26px 1vh 0; }
+  .ac-more { display: block; margin-top: 1.6vh; }
+  .ac-more button { margin-right: 26px; }
+  /* 低い窓では、行の間をつめて、1 画面に収める */
+  @media (max-height: 700px) {
+    .ac-work { margin-top: 2vh; }
+    .ac-stage .ac-summary { line-height: 1.66; }
+    .ac-metrics { line-height: 1.4; }
+    .ac-work .world-actions { margin-top: 1.4vh; }
+    .ac-work .world-actions > * { margin-block: 0.4vh; }
+  }
+}
+
+/* ---- ゲーム分析 ---- */
+.ac-analysis .ac-lead { margin-top: 1.6vh; }
+.ac-games > li > button { width: 100%; text-align: left; cursor: pointer; }
+.ac-games > li > button > span { display: inline-block; padding: 0.3vh 0.5em 0.3vh 0; font-family: var(--font-voice); font-size: clamp(15px, 2.05vh, 28px); line-height: 1.3; color: var(--c-ink-2); transition: --soak 1300ms cubic-bezier(0.3, 0.1, 0.4, 1) calc(260ms + var(--n, 0) * 60ms), color 260ms, translate 420ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.ac-games > li > button:is(:hover, :focus-visible, [aria-current]) > span { color: var(--own); }
+.ac-games > li > button[aria-current] > span { translate: 6px 0; }
+.ac-cover-art { display: block; width: 100%; cursor: pointer; }
+.ac-cover-art img { display: block; width: 100%; height: auto; }
+[data-scene='on'] .ac-cover-art img { opacity: 0; }
+.ac-article .ac-kind { margin-top: 2.4vh; }
+.ac-article h3 { margin-top: 0.4vh; font-family: var(--font-voice); font-size: clamp(22px, 3.3vh, 46px); font-weight: 700; line-height: 1.38; text-wrap: balance; }
+.ac-article h3:lang(en) { font-weight: 400; }
+.ac-article .ac-summary { margin-top: 1vh; }
+.ac-article .world-actions { margin-top: 2.6vh; gap: 34px; }
+.ac-texts { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ac-texts > div { grid-area: 1 / 1; }
+.ac-texts > div:not([data-now]) { visibility: hidden; }
+.ac-texts > [data-now] .ac-ink { animation: ac-soak 900ms cubic-bezier(0.3, 0.1, 0.4, 1) calc(220ms + var(--n, 0) * 90ms) backwards; }
+@media (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  .ac-analysis { --stay: 170vh; }
+  .ac-analysis .ac-stage { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 0.62fr) 8vw minmax(0, 1fr); padding-right: 35vh; }
+  .ac-analysis .ac-head { grid-area: 1 / 1 / 2 / -1; }
+  .ac-analysis .ac-lead { grid-area: 2 / 1 / 3 / -1; margin-top: 2.2vh; }
+  .ac-games { grid-area: 3 / 1; display: flex; flex-direction: column; justify-content: space-between; margin: 1.6vh 0 0; }
+  /* 稲妻の右の折れ目が、題名の文字にかからないように、少し左へ寄せる */
+  .ac-bolt { grid-area: 3 / 2; margin: 0 1.5vw -9vh -1.7vw; }
+  .ac-article { grid-area: 3 / 3; margin-top: 2.6vh; }
+  @media (max-height: 700px) {
+    .ac-article { margin-top: 1vh; }
+    .ac-article .world-actions { margin-top: 1.6vh; }
+    .ac-games { margin-top: 0.8vh; }
+  }
+}
+
+/* ---- 連絡先 ---- */
+.ac-address { font-family: var(--font-voice); font-size: clamp(20px, 3.9vh, 56px); line-height: 1.4; user-select: text; }
+.ac-address a { display: inline-block; color: var(--own); overflow-wrap: anywhere; }
+.ac-whirl i { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 31%; aspect-ratio: 100 / 66; }
+.ac-whirl { position: relative; aspect-ratio: 1; }
+@media (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  /* 横が狭い窓では、メールアドレスの終わりにかからない大きさまで、小さくする */
+  .ac-whirl { --w: min(83vh, 101vw - 91vh); position: absolute; right: 35.5vh; top: calc(52vh - var(--w) / 2); width: var(--w); }
+  .ac-words { position: relative; width: min(46vw, 78vh); pointer-events: none; }
+  .ac-stage[data-here] .ac-words :is(a, button, p) { pointer-events: auto; }
+  .ac-words .ac-lead { max-width: 22em; margin-top: 7.4vh; }
+  .ac-address { margin-top: 7vh; }
+  .ac-words .world-actions { margin-top: 6.4vh; gap: 34px; }
+}
+
+/* ---- お礼 ---- */
+.ac-ending .ac-stage { display: grid; align-items: center; padding: 0 calc(100vh + 5vw) 4vh 6vw; }
+.ac-thanks h2 { font-family: var(--font-voice); font-size: clamp(28px, 4.4vh, 62px); font-weight: 700; line-height: 1.5; }
+.ac-thanks h2:lang(en) { font-weight: 400; }
+.ac-thanks h2 > span { display: block; }
+.ac-thanks .world-actions { margin-top: 4vh; gap: 38px; }
+/* 書き終えた陣の場所。紙のほう（lib/scene/arcane-sheet.ts の home(5)）とそろえる */
+@media (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) { .ac-disc { position: absolute; top: 3vh; right: calc(3.5% + 3vh); width: 94vh; aspect-ratio: 1; } }
+/* 放たれた呪文の色の上では、章の文字も、ろうで書いたように白く残す。標志のまわりだけは、紙のまま */
+.ac-page[data-free] .ac-chapter:not(.ac-ending) > .ac-stage { --c-ink: #fdf8ec; --c-ink-2: #fdf8ec; --c-ink-3: #fdf8ec; --own: #fdf8ec; color: #fdf8ec; }
+.ac-page[data-free] .ac-index button { --own: #fdf8ec; }
+.ac-page[data-free] .ac-job { color: #252e2e; }
+
+/* 大きな画面では、上の端とボタンも、章と同じ割合で大きくする */
+@media (min-width: 1700px) and (min-height: 1040px) { .ac-header, .ac-stage .world-actions, .ac-stage .world-colophon { zoom: 1.2; } }
+@media (min-width: 2200px) and (min-height: 1240px) { .ac-header, .ac-stage .world-actions, .ac-stage .world-colophon { zoom: 1.5; } }

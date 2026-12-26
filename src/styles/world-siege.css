@@ -1,0 +1,67 @@
+/* レインボーシックス シージの世界：暗い室内と、穴から射す、だいだい色の日。色・書体・題名・ボタン・ヘッダー。部品の形は world-siege-sections.css、広い版面は world-siege-wide.css、狭い版面は world-siege-phone.css */
+
+html[data-world="siege"] {
+  --c-bg: #0c141c;
+  --c-surface: #14202b;
+  --c-inset: #1c2b3980;
+  --c-ink: #f3f7fa;
+  --c-ink-2: #c6d3dd;
+  --c-ink-3: #9bafbe;
+  --c-rule: rgb(150 182 206 / 0.30);
+  --c-accent: #ff9a48;
+  --c-accent-2: #86b9e2;
+  --sg-night: #0a1118;
+  --sg-room: #111c26;
+  --sg-white: #f3f7fa;
+  --sg-dark: #0c151e;
+  --sg-sun: #ff8b2e;
+  --sg-glow: #ffc27a;
+  --sg-wall: #8ea6b8;
+  --u: min(1vw, 1.72vh);
+  --sg-bar: max(56px, 7vh);
+  --sg-text: clamp(15.5px, calc(var(--u) * 1.02), 26px);
+  --sg-small: clamp(13px, calc(var(--u) * 0.86), 22px);
+  --font-display: 'Sofia Sans Extra Condensed', sans-serif;
+  --font-sans: 'Sofia Sans Semi Condensed', sans-serif;
+  --font-mono: 'Sofia Sans Semi Condensed', sans-serif;
+}
+html[data-world="siege"]:lang(ja) { --font-display: 'Noto Sans JP', sans-serif; --font-sans: 'Noto Sans JP', sans-serif; --font-mono: 'Noto Sans JP', sans-serif; }
+html[data-world="siege"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="siege"], html[data-world="siege"] body { background: var(--sg-night); }
+.world-siege { background: #0e1720; font-family: var(--font-sans); font-size: var(--sg-text); font-weight: 500; line-height: 1.75; color: var(--c-ink); } .world-siege:lang(en) { font-size: calc(var(--sg-text) * 1.12); line-height: 1.45; }
+.world-siege ::selection { background: var(--sg-sun); color: var(--sg-dark); }
+.world-siege :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid #ffd08c; outline-offset: 3px; box-shadow: 0 0 0 3px var(--sg-night); }
+
+/* 題名：右へ傾いた太い字を、斜めの切り口で、上と下に割る（標志の SORA と同じ切り方） */
+.sg-title, .sg-bye h2 { width: fit-content; margin: 0; color: var(--sg-white); font-family: var(--font-display); font-size: calc(var(--u) * 4.7); font-weight: 900; line-height: 1.12; letter-spacing: -0.01em; transform: skewX(-8deg); transform-origin: 0 100%; } :is(.sg-title, .sg-bye h2):lang(en) { font-size: calc(var(--u) * 6.3); font-style: italic; line-height: 0.92; letter-spacing: 0; text-transform: uppercase; transform: none; } :is(.sg-title, .sg-bye h2):lang(zh) { letter-spacing: 0.02em; }
+.sg-title > span { position: relative; display: block; color: transparent; } .sg-title > span::before, .sg-title > span::after { content: attr(data-text); content: attr(data-text) / ""; position: absolute; inset: 0; color: var(--sg-white); pointer-events: none; }
+.sg-title > span::before { clip-path: polygon(-8% -30%, 108% -30%, 108% 47%, -8% 61%); } .sg-title > span::after { clip-path: polygon(-8% 65%, 108% 51%, 108% 140%, -8% 140%); }
+.sg-bye h2 { background: linear-gradient(175deg, var(--sg-white) 55%, transparent 55.4% 58.6%, var(--sg-white) 59%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sg-lead { margin: 0; line-height: 1.7; } .sg-lead:lang(en) { line-height: 1.42; }
+.world-siege h3 { font-family: var(--font-display); font-weight: 900; } .world-siege h3:lang(en) { font-style: italic; letter-spacing: 0.005em; }
+
+/* ボタン：斜めの板。右の端のかけらは、割れて、すきまから光がもれている。指すと、かけらが外れて、光が広がる */
+.world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --face: var(--sg-white); --type: var(--sg-dark); --chip: var(--sg-sun); position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(44px, calc(var(--u) * 2.9)); padding: 0.35em calc(1.1em + 24px) 0.35em 1.5em; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(102deg, transparent calc(100% - 32px), var(--sg-glow) calc(100% - 31px) calc(100% - 9px), transparent calc(100% - 8px)); color: var(--type); font-family: var(--font-sans); font-size: var(--sg-small); font-weight: 700; line-height: 1.3; transform: none; }
+.world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; transform: skewX(-12deg); pointer-events: none; }
+.world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { left: 4px; right: 22px; background: var(--face); } .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { right: 4px; width: 15px; background: var(--chip); }
+.world-siege :is(.btn-3d-secondary, .world-more button) { --face: #24384a; --type: var(--sg-white); --chip: #7797ae; }
+.world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { background-color: transparent; color: var(--type); transform: none; --chip: var(--sg-sun); } .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::before { translate: -4px 0; } .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::after { translate: 9px 0; rotate: 7deg; }
+@media (prefers-reduced-motion: no-preference) { .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: translate 140ms; } .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { transition: translate 200ms cubic-bezier(0.2, 0.9, 0.3, 1); } .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { transition: translate 260ms cubic-bezier(0.2, 1.6, 0.4, 1), rotate 260ms cubic-bezier(0.2, 1.6, 0.4, 1), background-color 160ms; } .world-siege :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 2px; } }
+.world-siege .world-actions, .world-siege .world-more { gap: 10px 8px; }
+
+/* ---- ヘッダー：家の間取り図。章が部屋、縦の線が壁 ---- */
+.sg-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--sg-bar); padding: 0 14px; background: linear-gradient(rgb(10 17 24 / 0.96), rgb(10 17 24 / 0.88)); color: var(--sg-white); }
+.sg-home { display: grid; place-items: center; flex: none; width: 60px; height: 100%; border: 0; background: none; color: var(--sg-white); cursor: pointer; }
+.sg-plan { --lane: 14px; position: relative; display: flex; align-self: stretch; margin: 8px 0 8px auto; border-block: 2px solid var(--sg-wall); } .sg-plan > button { position: relative; min-width: 8.2em; padding: 0 1.3em 9px; border: 0; background: none; color: #dbe5ec; font-family: var(--font-sans); font-size: var(--sg-small); font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; } .sg-plan > button:is(:hover, :focus-visible) { color: var(--sg-glow); background: linear-gradient(rgb(255 139 46 / 0), rgb(255 139 46 / 0.22)); } .sg-plan > button[aria-current='true'] { color: #ffb165; }
+/* 壁：上の部分は残り、下の戸口は、通り抜けると、奥へ倒れる */
+.sg-plan > button::before, .sg-last::before { content: ""; position: absolute; left: -1px; top: 0; bottom: var(--lane); width: 2px; background: var(--sg-wall); } .sg-plan > button::after, .sg-last::after { content: ""; position: absolute; left: -1px; bottom: 0; width: 2px; height: var(--lane); background: var(--sg-wall); transform-origin: 50% 100%; } .sg-plan > [data-open]::after { transform: rotate(82deg); background: #5d7485; } .sg-last { position: absolute; right: 0; top: 0; bottom: 0; width: 0; }
+.sg-plan > u { position: absolute; left: clamp(-17px, calc((var(--at) + 0.5) * 25%), calc(100% + 13px)); bottom: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--sg-sun); box-shadow: 0 0 10px 2px rgb(255 139 46 / 0.65); pointer-events: none; } .sg-plan[data-away] > u { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .sg-plan > button::after, .sg-last::after { transition: transform 420ms cubic-bezier(0.5, 0, 0.8, 0.5); } .sg-plan > u { transition: left 760ms cubic-bezier(0.5, 0, 0.2, 1), opacity 200ms; } .sg-plan > button { transition: color 180ms; } .sg-home > * { transition: rotate 240ms cubic-bezier(0.2, 1.8, 0.4, 1); } .sg-home:hover > * { rotate: -10deg; } }
+.sg-header .world-tools { gap: 2px; margin-left: 30px; padding: 0; border: 0; background: none; align-items: center; color: var(--sg-white); } .sg-header .world-tool { border: 0; background: none; color: var(--sg-white); } .sg-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .sg-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: var(--sg-sun); transform: skewX(-12deg); } .sg-header .world-tools button { color: var(--sg-white); } .sg-header .world-tools button:hover { color: var(--sg-glow); } .sg-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: var(--sg-dark) !important; }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声 */
+.sg-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .sg-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .sg-spot { display: none; }
+.sg-carried { z-index: 85; } .sg-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: cover; }
+.sg-voice { position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(22em, 86vw); margin: 0; translate: -50% -50%; color: var(--sg-dark); font-size: clamp(16px, calc(var(--u) * 1.4), 34px); font-weight: 700; line-height: 1.4; text-align: center; pointer-events: none; } .sg-voice span { display: block; padding: 0.42em 1.3em 0.48em; background: var(--sg-white); box-shadow: -0.36em 0 0 var(--sg-sun), 0 8px 22px rgb(4 9 14 / 0.5); transform: skewX(-10deg); } .sg-voice b { display: block; font-weight: 700; transform: skewX(10deg); }
+@media (prefers-reduced-motion: no-preference) { .sg-voice span { animation: sg-say 240ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; transform-origin: 0 50%; } } @keyframes sg-say { from { transform: skewX(-10deg) scaleX(0.02); } }

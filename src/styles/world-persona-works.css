@@ -1,0 +1,65 @@
+/* Persona 5 の世界：作品の章。裂けたページの絵・黒い説明の板・手札の予告状 */
+.ps-works { --card: calc(var(--u) * 9.6); }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ps-works { --pinned: 1; height: 320svh; }
+  .ps-works > .ps-rail { inset: -100svh 0; }
+}
+.ps-works-name { position: absolute; left: calc(var(--u) * 18); top: calc(var(--u) * 2.4); margin: 0; font-size: calc(var(--u) * 3.6); transform: rotate(-3deg); white-space: nowrap; z-index: 2; } /* 英語は長くて、日付と章の帯の間に入らないので、絵の下に置く */ @media (min-width: 1024px) { .ps-works-name:lang(en) { left: 5vw; top: calc(14.5vh + min(55vw, 97vh) * 0.5625 + var(--u) * 2.4); } }
+.ps-view { position: absolute; left: 4.6vw; top: 14.5vh; width: min(55vw, 97vh); aspect-ratio: 16 / 9; transform: rotate(-1.2deg); }
+.ps-torn { position: absolute; inset: 0; }
+.ps-torn > i { position: absolute; inset: -16px; background: #fff; filter: none; }
+.ps-torn > div { position: absolute; inset: 0; } .ps-torn img { width: 100%; height: 100%; object-fit: cover; }
+/* 裂ける間は、前の絵が下に残って見えるように、章の地の色で隠さない */
+.ps-bit { position: absolute; z-index: 9; clip-path: polygon(8% 0, 100% 22%, 78% 100%, 0 70%); pointer-events: none; }
+
+/* 説明の板：黒い紙。題名だけが、板の外へはみ出す */
+.ps-info { position: absolute; right: 3vw; top: 14.5vh; width: min(34.5vw, calc(var(--u) * 36)); padding: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 2.4) calc(var(--u) * 3); color: #fff; }
+.ps-info::before, .ps-info::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #070607; clip-path: polygon(5% 1.5%, 99% 0, 96% 98%, 1% 100%); }
+.ps-info::before { inset: -5px -7px; background: #fff; clip-path: polygon(4.4% 1%, 100% 0, 96.6% 98.6%, 0 100%); }
+.ps-info-kind { display: inline-block; padding: 0.3em 1em; background: #fff; color: #070607; font-weight: 900; font-size: max(12px, calc(var(--u) * 0.86)); clip-path: polygon(0 10%, 100% 0, 96% 100%, 3% 90%); }
+.ps-info h3 { margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.2) calc(var(--u) * -4.6); font-size: calc(var(--u) * min(4.8, 50 / var(--many))); transform: rotate(-3deg); }
+.ps-info h3 small { display: block; margin: 0.5em 0 0 calc(var(--u) * 4.6); font-size: max(14px, calc(var(--u) * 1.2)); font-weight: 700; }
+.ps-info p { margin: 0; font-size: max(14px, calc(var(--u) * 1)); line-height: 1.85; }
+.ps-info dl { display: grid; gap: 0.35em; margin: calc(var(--u) * 1.3) 0 calc(var(--u) * 1.7); font-size: max(13px, calc(var(--u) * 0.94)); }
+.ps-info dl > div { display: grid; grid-template-columns: 7.4em 1fr; gap: 1em; border-bottom: 2px solid rgb(255 255 255 / 0.22); padding-bottom: 0.32em; } .ps-info dt { font-weight: 900; } .ps-info dd { margin: 0; }
+
+@media (min-width: 1024px) and (max-width: 1279px) { .ps-info p { line-height: 1.6; } .ps-info dl { margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.2); } }
+/* 手札：下の縁から、扇に開いて、6 割だけ見えている */
+.ps-hand { position: absolute; left: 32vw; bottom: 0; width: 0; height: 0; }
+.ps-card { position: absolute; left: calc(var(--card) * -0.5); bottom: calc(var(--card) * -0.5); width: var(--card); aspect-ratio: 0.68; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; perspective: 900px;
+  transform: translate(calc(var(--i) * var(--card) * 0.92 + var(--dx, 0px)), calc(var(--i) * var(--i) * var(--card) * 0.05 + var(--dy, 0px))) rotate(calc(var(--i) * 6deg)); transition: transform 330ms var(--snap); }
+.ps-card:is(:hover, :focus-visible):not([data-sent]) { --dy: calc(var(--card) * -0.42); z-index: 3; } .ps-card[data-held] { transition: none; cursor: grabbing; z-index: 5; }
+.ps-card-turn { position: absolute; inset: 0; transform-style: preserve-3d; } .ps-card-turn > span { position: absolute; inset: 0; backface-visibility: hidden; clip-path: polygon(0 1%, 99% 0, 100% 99%, 1.5% 100%); }
+.ps-card-face { display: grid; place-items: center; padding: 12% 9%; background: #070607; border: calc(var(--card) * 0.035) solid #fff; font-size: calc(var(--card) * min(0.17, 0.98 / var(--many))); text-align: center; }
+.ps-card-face > i { position: absolute; inset: 14% 4%; background: var(--red); clip-path: polygon(50% 0, 60% 30%, 88% 12%, 74% 42%, 100% 52%, 74% 62%, 86% 90%, 58% 72%, 48% 100%, 40% 72%, 12% 88%, 27% 60%, 0 50%, 26% 40%, 14% 12%, 41% 30%); }
+.ps-card-face .ps-cut { position: relative; }
+.ps-card-back { transform: rotateY(180deg); display: grid; place-items: center; background: var(--red); border: calc(var(--card) * 0.035) solid #fff; } .ps-card-back svg { width: 62%; }
+[data-kind="1"] > .ps-card-face { background: #fff; border-color: #070607; } [data-kind="1"] > .ps-card-face > i { background: #070607; clip-path: polygon(8% 6%, 58% 0, 46% 38%, 96% 22%, 62% 54%, 100% 78%, 52% 70%, 44% 100%, 34% 62%, 0 74%, 24% 46%); }
+[data-kind="2"] > .ps-card-face { background: var(--red); } [data-kind="2"] > .ps-card-face > i { background: repeating-conic-gradient(#070607 0 11.25deg, transparent 0 22.5deg); clip-path: none; inset: 0; }
+[data-kind="3"] > .ps-card-face { background: #fff; border-color: #070607; } [data-kind="3"] > .ps-card-face > i { background: none; border: calc(var(--card) * 0.06) solid #070607; outline: calc(var(--card) * 0.02) solid #070607; outline-offset: calc(var(--card) * 0.04); clip-path: none; inset: 18% 16%; }
+[data-kind="4"] > .ps-card-face > i { background: repeating-radial-gradient(circle at 50% 50%, #fff 0 5%, #070607 0 12%); clip-path: none; inset: 0; opacity: 0.94; }
+/* 送った札：絵の右下の、白い縁に刺さる */
+.ps-card[data-sent] { left: calc(25.4vw - var(--card) * 0.4); bottom: calc(100vh - 14.5vh - min(55vw, 97vh) * 0.5625 - var(--card) * 1.02); width: calc(var(--card) * 0.8); transform: rotate(9deg); transition: none; z-index: 4; cursor: default; }
+.ps-step { position: absolute; bottom: calc(var(--u) * 2); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: #070607; color: #fff; clip-path: polygon(8% 0, 100% 10%, 92% 100%, 0 90%); cursor: pointer; z-index: 6; }
+.ps-step[data-way="prev"] { right: calc(var(--card) * 2.7); } .ps-step[data-way="next"] { left: calc(var(--card) * 2.7); } .ps-step:disabled { opacity: 0.35; cursor: default; }
+.ps-more { position: absolute; right: 3.6vw; bottom: 4vh; display: flex; gap: 8px; }
+.ps-more button { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; padding: 0 1.2em; border: 0; background: #070607; color: #fff; font: 700 max(13px, calc(var(--u) * 0.9))/1 var(--font-sans); clip-path: polygon(3% 0, 100% 8%, 97% 100%, 0 92%); cursor: pointer; }
+
+/* 5 枚とも送ると、手札の真ん中から跳び出す、6 枚目 */
+.ps-card[data-joker] { cursor: pointer; z-index: 2; } .ps-card[data-joker]:not([data-sent]) { --dy: calc(var(--card) * -0.86); animation: ps-joker 498ms steps(1, end) backwards; } .ps-card[data-joker]:is(:hover, :focus-visible):not([data-sent]) { --dy: calc(var(--card) * -1.04); }
+.ps-card[data-joker] .ps-card-face { background: var(--red); padding: 0; } .ps-card[data-joker] .ps-card-face svg { width: 96%; overflow: visible; } .ps-card[data-joker][data-sent] { z-index: 5; }
+@keyframes ps-joker { 0% { translate: 0 90%; rotate: -30deg; } 18% { translate: 0 20%; rotate: 16deg; } 36% { translate: 0 -34%; rotate: -9deg; } 54% { translate: 0 -14%; rotate: 5deg; } 72% { translate: 0 4%; rotate: -2deg; } 90%, 100% { translate: none; rotate: none; } }
+.ps-all { position: absolute; inset: 0; overflow: hidden; background: var(--red); }
+.ps-all button { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 18.4% - 3.4%); width: 33%; padding: 0; border: 0; background: #fff; clip-path: polygon(41% 0, 100% 0, 59% 100%, 0 100%); cursor: pointer; animation: ps-slot-a 332ms calc(var(--i) * 83ms) steps(1, end) backwards; } .ps-all button:nth-child(even) { animation-name: ps-slot-b; }
+.ps-all button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: polygon(43% 0, 98% 0, 57% 100%, 2% 100%); } .ps-all button:is(:hover, :focus-visible) { z-index: 1; background: #070607; translate: 0 -1.5%; scale: 1.05; }
+.ps-all .ps-rabbit { position: absolute; left: 50%; bottom: -9%; width: 29%; translate: -50% 0; overflow: visible; pointer-events: none; z-index: 2; animation: ps-peep 498ms 415ms steps(1, end) backwards; }
+@keyframes ps-slot-a { 0% { transform: translateY(-101%); } 25% { transform: translateY(-46%); } 50% { transform: translateY(5%); } 75% { transform: translateY(-2%); } }
+@keyframes ps-slot-b { 0% { transform: translateY(101%); } 25% { transform: translateY(46%); } 50% { transform: translateY(-5%); } 75% { transform: translateY(2%); } }
+@keyframes ps-peep { 0% { transform: translateY(110%); } 20% { transform: translateY(60%) rotate(8deg); } 40% { transform: translateY(-14%) rotate(-7deg); } 60% { transform: translateY(5%) rotate(4deg); } 80% { transform: translateY(-3%); } }
+
+/* どの章でも使う、紙のボタン */
+.world-persona .world-actions { gap: 10px; }
+.world-persona :is(.btn-3d-primary, .btn-3d-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: 48px; padding: 0 1.4em; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #070607; font: 900 max(14px, calc(var(--u) * 0.98))/1.2 var(--font-sans); clip-path: polygon(2.5% 0, 100% 7%, 97% 100%, 0 93%); transform: none; }
+.world-persona .btn-3d-secondary { background: #070607; color: #fff; }
+.ps-info .btn-3d-secondary { background: #2a2526; }
+.world-persona :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { background: var(--red); color: #070607; clip-path: polygon(0 12%, 38% 5%, 41% 0, 100% 4%, 96% 40%, 100% 90%, 62% 95%, 60% 100%, 2% 94%, 4% 52%); }

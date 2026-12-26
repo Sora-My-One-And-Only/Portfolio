@@ -1,0 +1,24 @@
+/* ARC Raiders の世界：専用ページ。左上の角を、4 本の帯が同じ中心の丸みでかこむ、生成りの紙 */
+
+/* ページの切り替え：4 本の帯を先頭にした面が、28 度のまま渡る */
+.ar-sweep { position: fixed; z-index: 80; inset: 0 -34vh; display: flex; pointer-events: none; } .ar-sweep u { flex: 1; background: #1a0e2b; margin: 0 -1px; } .ar-sweep i { display: flex; } .ar-sweep b { width: 3.4vh; } .ar-sweep > * { transform: skewX(-28deg); }
+
+.world-arc > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--ar-bar) + 64px) 0 110px; background: none; }
+.world-arc > .relative.z-10:not(main) > :first-child { --s: clamp(7px, 0.72vw, 13px); position: relative; width: min(1340px, 100% - var(--ar-x) * 1.7); margin: 0 auto; padding: clamp(34px, 4vw, 78px) clamp(20px, 4.2vw, 80px) clamp(46px, 5vw, 96px); border-radius: clamp(22px, 2.6vw, 46px); background: var(--c-bg); box-shadow: calc(var(--s) * -0.4) calc(var(--s) * -0.4) 0 0 var(--ar-n), calc(var(--s) * -1.4) calc(var(--s) * -1.4) 0 0 var(--ar-3), calc(var(--s) * -1.8) calc(var(--s) * -1.8) 0 0 var(--ar-n), calc(var(--s) * -2.8) calc(var(--s) * -2.8) 0 0 var(--ar-2), calc(var(--s) * -3.2) calc(var(--s) * -3.2) 0 0 var(--ar-n), calc(var(--s) * -4.2) calc(var(--s) * -4.2) 0 0 var(--ar-1), calc(var(--s) * -4.6) calc(var(--s) * -4.6) 0 0 var(--ar-n), calc(var(--s) * -5.6) calc(var(--s) * -5.6) 0 0 var(--ar-0); }
+body:has(> .ar-sweep) .world-arc > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+.world-arc > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-arc .sub-page { background: none; } .world-arc .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-arc > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-weight: 900; line-height: 1.18; letter-spacing: -0.035em; } .world-arc > .relative.z-10:not(main) h1:lang(en) { font-weight: 800; line-height: 1.02; }
+.world-arc > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.02em; } .world-arc > .relative.z-10:not(main) :is(h2, h3):lang(en) { font-weight: 700; } .world-arc > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); letter-spacing: 0; }
+/* 札：角の丸い板。指すと、左の角に 4 本の帯が差し、地が夜の色に返る */
+.world-arc > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 22px; background: #f8f1e4; box-shadow: none; --mat: clamp(8px, 0.8vw, 14px); transition: background-color 180ms, color 180ms, box-shadow 260ms; }
+.world-arc > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; background: #1a0e2b; box-shadow: -3px -3px 0 0 var(--ar-3), -6px -6px 0 0 var(--ar-2), -9px -9px 0 0 var(--ar-1), -12px -12px 0 0 var(--ar-0); --c-ink: #f3ead9; --c-ink-2: #ddd0de; --c-ink-3: #bfb0ca; --c-accent: #f9cf05; --c-accent-2: #74f3f2; --c-rule: rgb(243 234 217 / 0.3); --c-surface: #2a1840; --c-inset: #120a1f; color: #f3ead9; }
+.world-arc > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 22px; overflow: hidden; } .world-arc .work-stage .btn-3d-primary.absolute { position: absolute; --btn: var(--ar-2); --btn-ink: var(--ar-n); --over: var(--ar-w); }
+.world-arc [role='tab'][aria-selected='true'] { background: var(--ar-n) !important; color: var(--ar-w) !important; }
+/* 読み進めると、上の帯は引っこみ、4 本の細い線だけが残る */
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .ar-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: ar-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 130px; } }
+  @supports not (animation-timeline: scroll()) { .ar-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes ar-tuck { to { transform: translateY(-100%); } }
+html[data-world='arc'] .world-dialog { background: rgb(10 4 18 / 0.80); } html[data-world='arc'] .world-dialog-panel { border: 0; border-radius: 26px; background: #221338; color: var(--c-ink); box-shadow: -4px -4px 0 0 var(--ar-3), -8px -8px 0 0 var(--ar-2), -12px -12px 0 0 var(--ar-1), -16px -16px 0 0 var(--ar-0); }

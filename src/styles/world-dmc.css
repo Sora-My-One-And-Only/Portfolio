@@ -1,0 +1,68 @@
+/* Devil May Cry 5 の世界：黒と鋼と、血の赤。色・書体・題名・ボタン・ヘッダー。部品の形は world-dmc-sections.css、広い版面は world-dmc-wide.css、狭い版面は world-dmc-phone.css。鋼の字は lib/dmc/steel.ts が刻む */
+
+html[data-world="dmc"] {
+  --c-bg: #0c1018;
+  --c-surface: #151c28;
+  --c-inset: #05070c9c;
+  --c-ink: #eff3f9;
+  --c-ink-2: #cad3e0;
+  --c-ink-3: #9dabbf;
+  --c-rule: rgb(166 188 220 / 0.26);
+  --c-accent: #ff5a63;
+  --c-accent-2: #43d3ca;
+  --dm-red: #c4152a;
+  --dm-hot: #ff4a4f;
+  --dm-gold: #ffb83d;
+  --dm-black: #06080d;
+  --u: min(1vw, 1.72vh);
+  --dm-bar: max(56px, 7vh);
+  --dm-text: clamp(15.5px, calc(var(--u) * 1.04), 26px);
+  --dm-small: clamp(13px, calc(var(--u) * 0.88), 22px);
+  --font-display: 'New Rocker', serif;
+  --font-sans: 'Grenze', serif;
+  --font-mono: 'Grenze', serif;
+}
+html[data-world="dmc"]:lang(ja) { --font-display: 'Noto Serif JP', serif; --font-sans: 'Noto Sans JP', sans-serif; --font-mono: 'Noto Sans JP', sans-serif; }
+html[data-world="dmc"]:lang(zh) { --font-display: 'Noto Serif SC', serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+html[data-world="dmc"]:lang(en) { font-variant-numeric: lining-nums; --dm-text: clamp(17.5px, calc(var(--u) * 1.20), 30px); --dm-small: clamp(15px, calc(var(--u) * 1.02), 25px); }
+
+html[data-world="dmc"], html[data-world="dmc"] body { background: var(--dm-black); }
+.world-dmc { background: var(--dm-black); font-family: var(--font-sans); font-size: var(--dm-text); font-weight: 500; line-height: 1.78; color: var(--c-ink); } .world-dmc:lang(en) { line-height: 1.42; }
+.world-dmc ::selection { background: var(--dm-red); color: #fff; }
+.world-dmc :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--dm-gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--dm-black); }
+
+/* 題名：刻んだ鋼。絵ができるまでは、ふつうの字のまま読める */
+.dm-title { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 4.1); font-weight: 900; line-height: 1.24; letter-spacing: 0.02em; } .dm-title:lang(en) { font-size: calc(var(--u) * 5.4); font-weight: 400; line-height: 1.1; letter-spacing: 0.01em; } .dm-title h2 { margin: 0; font: inherit; letter-spacing: inherit; }
+.dm-steel { position: relative; display: inline-block; color: #cdd7e5; white-space: nowrap; } .dm-steel[data-done] { color: transparent; }
+.dm-steel[data-done]::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--sw); height: var(--sh); translate: -50% -50%; background: var(--steel) 50% / 100% 100% no-repeat; pointer-events: none; }
+.dm-rank { display: block; width: fit-content; font-family: 'New Rocker', serif; font-size: calc(var(--u) * 9.4); font-style: normal; font-weight: 400; line-height: 1; letter-spacing: 0; } .dm-rank[data-long] { font-size: calc(var(--u) * 8.2); letter-spacing: -0.10em; }
+.dm-lead { margin: 0; color: var(--c-ink-2); line-height: 1.75; } .dm-lead:lang(en) { line-height: 1.4; }
+.world-dmc h3 { font-family: var(--font-display); font-weight: 900; } .world-dmc h3:lang(en) { font-weight: 400; }
+
+/* ボタン：斜めに切った鋼の札。指すと、札がすぱっと 2 つに切れて、切り口が赤く焼ける */
+.world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --plate: linear-gradient(178deg, #e23145 0%, #b41328 46%, #7c0a1b 54%, #a01026 100%); --lip: rgb(255 176 176 / 0.75); position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3)); padding: 0.4em 1.9em 0.45em; border: 0; border-radius: 0; box-shadow: none; background: none; color: #fff; font-family: var(--font-sans); font-size: var(--dm-small); font-weight: 700; line-height: 1.3; text-shadow: 0 1px 2px rgb(0 0 0 / 0.7); transform: none; }
+.world-dmc :is(.btn-3d-secondary, .world-more button) { --plate: linear-gradient(178deg, #56657c 0%, #333f52 46%, #1a212d 54%, #2a3444 100%); --lip: rgb(214 228 248 / 0.7); }
+.world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(115deg, transparent calc(50% - 9px), rgb(255 90 60 / var(--burn, 0)) calc(50% - 1px), rgb(255 226 190 / var(--burn, 0)) 50%, rgb(255 90 60 / var(--burn, 0)) calc(50% + 1px), transparent calc(50% + 9px)), linear-gradient(var(--lip), var(--lip)) 0 0 / 100% 1.5px no-repeat, linear-gradient(rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.7)) 0 100% / 100% 2px no-repeat, var(--plate); pointer-events: none; }
+.world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { clip-path: polygon(0.85em 0, calc(50% + 0.7em) 0, calc(50% - 0.7em) 100%, 0 100%); }
+.world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { clip-path: polygon(calc(50% + 0.66em) 0, 100% 0, calc(100% - 0.85em) 100%, calc(50% - 0.74em) 100%); }
+.world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { background: none; color: #fff; transform: none; --burn: 1; }
+.world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::before { translate: -2.5px 3px; } .world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::after { translate: 2.5px -3px; }
+@media (prefers-reduced-motion: no-preference) { .world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: translate 110ms; } .world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { transition: translate 170ms cubic-bezier(0.1, 0.9, 0.2, 1.3); } .world-dmc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 2px; } }
+.world-dmc .world-actions, .world-dmc .world-more { gap: 10px 12px; }
+
+/* ---- ヘッダー：斜めに切った、黒い鋼の帯 ---- */
+.dm-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--dm-bar); padding: 0 14px 0 6px; } .dm-header::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#0a0d14f2, #10151ff2); box-shadow: inset 0 -1px 0 rgb(190 208 234 / 0.42), inset 0 -3px 0 rgb(0 0 0 / 0.8), 0 6px 18px rgb(0 0 0 / 0.5); pointer-events: none; }
+.dm-home { position: relative; display: grid; place-items: center; flex: none; width: 60px; height: 100%; border: 0; background: none; color: #dbe4f0; cursor: pointer; }
+.dm-nav { display: flex; align-self: stretch; margin-left: auto; } .dm-nav > button { position: relative; z-index: 0; display: flex; align-items: center; gap: 0.5em; padding: 0 1.25em 0 1em; border: 0; background: none; color: #d5deea; font-family: var(--font-sans); font-size: var(--dm-small); font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; } .dm-nav i { color: #8a99ae; font-family: 'New Rocker', serif; font-size: 1.5em; font-style: normal; font-weight: 400; line-height: 1; }
+.dm-nav > button::before { content: ""; position: absolute; z-index: -1; inset: 0 0.1em; background: linear-gradient(178deg, #d42339, #8d0c1f 60%, #6a0716); clip-path: polygon(0.9em 0, 0.9em 0, 0 100%, 0 100%); } .dm-nav > button[aria-current='true'] { color: #fff; } .dm-nav > button[aria-current='true'] i { color: var(--dm-gold); } .dm-nav > button[aria-current='true']::before { clip-path: polygon(0.9em 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%); } .dm-nav > button:is(:hover, :focus-visible):not([aria-current='true']) :is(i, span) { color: #ff8a8f; }
+@media (prefers-reduced-motion: no-preference) { .dm-nav > button::before { transition: clip-path 260ms cubic-bezier(0.2, 0.9, 0.2, 1); } .dm-nav :is(i, span) { transition: color 140ms; } }
+.dm-header .world-tools { gap: 2px; margin-left: 20px; padding: 0; border: 0; background: none; align-items: center; color: #d5deea; } .dm-header .world-tool { border: 0; background: none; color: #d5deea; } .dm-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .dm-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: linear-gradient(178deg, #d42339, #7c0a1b); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); } .dm-header .world-tools button { color: #d5deea; } .dm-header .world-tools button:hover { color: #ff8a8f; } .dm-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: #fff !important; }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声 */
+.dm-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .dm-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .dm-spot { display: none; }
+.dm-carried { z-index: 85; } .dm-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: cover; }
+.dm-voice { position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(23em, 88vw); margin: 0; translate: -50% -50%; color: #fff; font-size: clamp(16px, calc(var(--u) * 1.4), 34px); font-weight: 700; line-height: 1.45; text-align: center; pointer-events: none; } .dm-voice span { display: block; padding: 0.55em 1.7em 0.6em; background: linear-gradient(90deg, var(--dm-red) 6px, #0a0d14 6px); clip-path: polygon(0.9em 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%); }
+@media (prefers-reduced-motion: no-preference) { .dm-voice span { animation: dm-draw 210ms cubic-bezier(0.1, 0.8, 0.2, 1) backwards; } } @keyframes dm-draw { from { clip-path: polygon(0.9em 0, 0.9em 0, 0 100%, 0 100%); } to { clip-path: polygon(0.9em 0, 100% 0, calc(100% - 0.9em) 100%, 0 100%); } }
+
+/* 切られた章の写し（lib/dmc/shards.ts）。片の形に切り抜いて、うしろの絵の片と一緒に動く */
+.dm-shards { position: fixed; z-index: 20; inset: 0; overflow: hidden; pointer-events: none; } .dm-shards .dm-shard { position: absolute; inset: 0; height: auto !important; margin: 0; } .dm-shards .dm-stage { position: absolute !important; inset: 0; height: 100% !important; min-height: 0; } .dm-shards * { animation: none !important; transition: none !important; } .dm-shards :is([data-old], .dm-cut > span) { visibility: hidden !important; }

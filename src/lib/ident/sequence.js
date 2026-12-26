@@ -18,6 +18,8 @@ const reels = [
  'puff pocket dance paper nordic walk',
  'anno origins rembrandt morandi quiet diner',
  'chaos zelda reef lavender impression rothko',
+ 'rdr2 gta6 dmc persona',
+ 'wilds ori arcane doctor nier',
 ].map(reel => reel.split(' '))
 
 export function playlist(palette = '') {

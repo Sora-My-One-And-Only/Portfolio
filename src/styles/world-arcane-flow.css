@@ -1,0 +1,167 @@
+/* ARCANE CHRONICLE の世界：縦に流れる画面の版面（スマホ・タブレット・縦長の窓・動きを減らす設定）。条件は、紙を回して読む画面（world-arcane-sections.css）の、ちょうど裏返し。
+   下へ続く 1 枚の長い紙で、章の頭ごとに、その章の呪文を書いた帯が、アーチになってかかる（描くのは lib/scene/arcane-sheet.ts の arch）。文章は、いつもその下の、何も描いていない紙に置く */
+
+@media not all and (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  .world-arcane { overflow: clip; }
+  /* 画布は、画面に留めず、紙に貼る（場所は arcane-sheet.ts の glue。上下に 120px ずつ余らせる） */
+  .world-arcane .world-scene { position: absolute; height: calc(100lvh + 240px); }
+  /* --arch は、章の頭から、アーチの下の端まで */
+  .ac-page { --side: max(24px, (100vw - 1000px) / 2); --arch: calc(32.5vw + 34px); }
+  .ac-stage { padding: var(--arch) var(--side) 96px; }
+  .ac-head h2 { font-size: clamp(33px, 9.4vw, 60px); }
+  .ac-head h2:lang(en) { font-size: clamp(29px, 8.3vw, 60px); }
+  .ac-sign { width: clamp(66px, 19vw, 104px); }
+  .ac-head { gap: 12px; }
+  .ac-lead { margin-top: 26px; font-size: 18px; line-height: 1.95; }
+  /* 専用ページも、アーチの下から始める */
+  .world-arcane > .pt-16 { padding-top: calc(var(--arch) - 44px); }
+
+  /* ---- 表紙：陣と標志が真ん中。上に、ひとこと。下に、目次 ---- */
+  .ac-cover { --u: min(83vw, 54svh); }
+  /* 目次の下に、小さなうさぎも並ぶ画面 */
+  @media (max-aspect-ratio: 5/4) { .ac-cover { --u: min(83vw, 50svh); } }
+  .ac-cover .ac-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: max(100svh, 500px); padding: 66px 14px calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+  .ac-mark { position: relative; left: auto; top: auto; width: calc(var(--u) * 0.825); margin: calc(var(--u) * 0.15) 0 calc(var(--u) * 0.22); translate: none; }
+  .ac-job { position: static; translate: none; font-size: clamp(17px, 2.3svh, 24px); }
+  .ac-index { position: static; translate: none; flex-flow: row wrap; justify-content: center; gap: 4px; margin-top: 1.4svh; }
+  .ac-index button { padding: 10px clamp(5px, 1.9vw, 12px); font-size: clamp(16px, 4.4vw, 21px); }
+  .ac-motto { position: static; order: -1; translate: none; writing-mode: horizontal-tb; font-family: var(--font-voice); font-size: clamp(17px, 2.2svh, 24px); line-height: 1.5; letter-spacing: 0.04em; }
+  .ac-motto > span { display: inline-block; }
+  .ac-motto > span + span, .ac-motto:lang(en) > span + span { margin: 0 0 0 0.5em; }
+
+  /* ---- プロフィール ---- */
+  .ac-about .ac-stage { display: block; }
+  .ac-facts { margin-top: 20px; font-size: 17px; }
+  .ac-facts > div { grid-template-columns: 5.4em minmax(0, 1fr); padding: 13px 2px; }
+  .ac-facts dd small { display: inline-block; }
+  .ac-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 18px; margin-top: 46px; }
+  .ac-topics i { width: min(100%, 132px); }
+  .ac-topics strong { margin-top: 14px; font-size: 22px; }
+  .ac-topics span { margin-top: 6px; font-size: 16px; }
+
+  /* ---- 作品：輪は、画面の幅いっぱい ---- */
+  .ac-works { --d: min(97vw, max(58svh, 360px), 620px); }
+  .ac-bay { display: none; }
+  /* 番号は、輪の中に置くと、作品の名前にかかるので、輪の下に並べる */
+  .ac-dial { margin: 22px calc((100% - var(--d)) / 2) 76px; }
+  .ac-steps { top: calc(100% + 34px); gap: 10px; }
+  .ac-steps ol { gap: 7px; }
+  .ac-steps li button { width: 42px; font-size: 19px; }
+  .ac-steps li button[aria-current] { font-size: 22px; }
+  .ac-arrow { width: 46px; height: 42px; }
+  .ac-work { margin-top: 22px; }
+  .ac-kind { font-size: 16px; }
+  .ac-work h3 { font-size: clamp(29px, 8vw, 44px); }
+  .ac-summary { margin-top: 10px; font-size: 17px; }
+  .ac-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin-top: 16px; font-size: 17px; }
+  .ac-metrics > div { width: auto; padding: 8px 0; }
+  .ac-stage .world-actions { gap: 20px 34px; margin: 24px 0 0 6px; }
+  .ac-more { margin-top: 26px; gap: 10px 30px; }
+  .ac-more button { min-height: 40px; font-size: 17px; }
+
+  /* ---- ゲーム分析：選んだ行の下に、記事がひらく（幅のある窓では、下のほうで、左右に並べ直す） ---- */
+  .ac-bolt { display: none; }
+  .ac-games { margin-top: 18px; }
+  .ac-games li { position: relative; }
+  .ac-games li:not(:last-child)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 7px; background: var(--c-ink-3); mask: var(--ink-dash2) 0 0 / 100% 100% no-repeat; opacity: 0.4; }
+  .ac-games > li > button > span { padding: 11px 0.5em 11px 4px; font-size: 19px; }
+  .ac-article { padding: 6px 0 34px; }
+  .ac-article .ac-kind { margin-top: 18px; }
+  .ac-article h3 { font-size: 25px; }
+
+  /* ---- 連絡先 ---- */
+  .ac-contact .ac-stage { display: flex; flex-direction: column; align-items: stretch; }
+  .ac-words { display: contents; }
+  .ac-words > * { order: 2; }
+  .ac-words > :is(.ac-head, .ac-lead) { order: 0; }
+  .ac-whirl { order: 1; align-self: center; width: min(88vw, 460px); margin-top: 20px; }
+  /* アドレスは、狭い画面でも 1 行に収める */
+  .ac-address { margin-top: 24px; font-size: clamp(20px, 6.3vw, 40px); }
+  .ac-address a { display: inline; }
+  .ac-stage .ac-words .world-actions { margin-top: 44px; }
+
+  /* ---- お礼：書き終えた陣が、まるごと見える ---- */
+  .ac-ending .ac-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100svh; padding: 70px 22px 40px; text-align: center; }
+  /* 輪の外を、うさぎが走る分だけ、画面の端から離す */
+  .ac-disc { position: relative; width: min(84vw, 58svh); aspect-ratio: 1; }
+  /* 真ん中の輪の中の標志。大きさは、表紙で標志が陣に占める割合（arcane-sheet.ts の MARK）と同じ */
+  .ac-core { position: absolute; left: 50%; top: 49.4%; width: 17.1%; translate: -50% -50%; }
+  .ac-core .world-mark { width: 100%; }
+  .ac-thanks { margin-top: 26px; }
+  .ac-thanks h2 { font-size: clamp(27px, 7.6vw, 40px); }
+  .ac-thanks h2 > span { display: inline-block; }
+  .ac-ending .ac-stage .world-actions { justify-content: center; margin: 22px 0 0; }
+  .world-arcane .world-colophon { align-self: flex-start; margin-top: 40px; }
+}
+
+/* 章の名前が上に並ぶ幅。題名は、アーチの真下に置く */
+@media not all and (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 700px) {
+    /* 縦に流す版面では、右の帯がない。写真や文章が下を通るので、端から端まで、紙の色をかける */
+    .ac-header::before { right: 0; background: linear-gradient(#f7f2e8f7 58%, #f7f2e800); mask-image: none; }
+    .ac-page { --side: max(48px, (100vw - 1120px) / 2); --arch: calc(0.36 * min(52vw, 560px, max(56svh, 36vw)) + 82px); }
+    .ac-stage { padding-bottom: 130px; }
+    .ac-head { justify-content: center; }
+    .ac-lead { width: fit-content; max-width: 34em; margin-inline: auto; font-size: 19px; }
+    .ac-about .ac-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 54px; }
+    .ac-about :is(.ac-head, .ac-topics) { grid-column: 1 / -1; }
+    .ac-topics { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 64px; }
+    .ac-topics i { width: min(100%, 170px); }
+    .ac-work { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 54px; margin-top: 40px; }
+    .ac-work > * { grid-column: 1; }
+    .ac-work > .ac-metrics { grid-area: 1 / 2 / span 4; align-self: center; margin: 0; }
+    .ac-games { max-width: 860px; margin-inline: auto; }
+    .ac-article { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .ac-contact .ac-stage { display: grid; grid-template: auto auto auto auto minmax(0, 1fr) / minmax(0, 1fr) min(44vw, 440px); gap: 0 40px; }
+    .ac-words > * { grid-column: 1; }
+    .ac-words > .ac-head { grid-column: 1 / -1; }
+    .ac-words > .ac-lead { margin: 60px 0 0; }
+    .ac-whirl { grid-area: 2 / 2 / span 4; width: 100%; }
+    .ac-address { font-size: clamp(24px, 3.4vw, 40px); }
+  }
+  /* 横に広いと、アーチの両端が、戻るボタンの高さまで下りてくる。右上の道具と同じ、ちぎった紙切れの上に書いて、文字どうしが重ならないようにする */
+  @media (min-width: 900px) {
+    .world-arcane > .pt-16 .sub-page-bar > * { filter: drop-shadow(0 1px 1px rgb(74 58 32 / 0.34)) drop-shadow(0 4px 9px rgb(74 58 32 / 0.16)); }
+    .world-arcane > .pt-16 .sub-page-bar > .btn-3d-secondary::after { z-index: -2; inset: -3px -6px; background: linear-gradient(100deg, #fdfaf2, #f6efdf); mask: none; clip-path: polygon(0.8% 9%, 9% 3%, 22% 8%, 36% 2%, 50% 6%, 66% 1%, 82% 7%, 99% 4%, 97.8% 29%, 99.6% 52%, 98% 74%, 99.2% 94%, 84% 98%, 68% 93%, 52% 99%, 35% 94%, 18% 98%, 1.4% 95%, 0 71%, 1.4% 48%, 0.2% 27%); opacity: 1; }
+  }
+  /* 横長の窓では、作品の輪を左に、文章を右に置いて、一緒に見えるようにする */
+  @media (min-width: 800px) and (min-aspect-ratio: 1/1) {
+    .ac-works { --d: min(47vw, max(60svh, 340px), 540px); }
+    .ac-works .ac-stage { display: grid; grid-template-columns: var(--d) minmax(0, 1fr); gap: 0 min(5vw, 60px); }
+    .ac-works .ac-head { grid-column: 1 / -1; }
+    .ac-dial { grid-area: 2 / 1 / span 2; margin: 22px 0 76px; }
+    .ac-work { grid-area: 2 / 2; display: block; align-self: end; margin-top: 30px; }
+    .ac-work > .ac-metrics { margin-top: 16px; }
+    .ac-more { grid-area: 3 / 2; align-content: start; }
+  }
+  /* 記事も、紙を回して読む画面と同じに、名前・稲妻・記事の順に、横へ並べる。記事が替わっても、行がずれない（ArcaneAnalysis.tsx の BESIDE と、同じ条件にする） */
+  @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+    .ac-analysis .ac-stage { display: grid; grid-template-columns: minmax(0, 0.62fr) clamp(66px, 7vw, 100px) minmax(0, 1fr); }
+    .ac-analysis :is(.ac-head, .ac-lead) { grid-column: 1 / -1; }
+    .ac-games { grid-area: 3 / 1; max-width: none; margin: 30px 0 0; }
+    .ac-games li:not(:last-child)::after { content: none; }
+    .ac-bolt { grid-area: 3 / 2; display: block; margin: 34px 24px 0 -12px; }
+    .ac-article { grid-area: 3 / 3; align-self: start; margin-top: 34px; padding: 0; }
+    .ac-article h3 { font-size: clamp(25px, 2.3vw, 34px); }
+    .ac-article .ac-summary { font-size: clamp(17px, 1.3vw, 19px); }
+  }
+}
+
+/* ---- スマホの上と下の端 ---- */
+@media (max-width: 699px) {
+  .ac-header { height: 58px; padding: 0 14px; gap: 0; }
+  .ac-header::before { content: none; }
+  .ac-home { position: relative; padding: 6px 10px; filter: drop-shadow(0 1px 1px rgb(74 58 32 / 0.34)) drop-shadow(0 4px 9px rgb(74 58 32 / 0.16)); }
+  .ac-home::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(100deg, #fdfaf2, #f6efdf); clip-path: polygon(2% 8%, 14% 2%, 31% 7%, 52% 1%, 70% 6%, 88% 2%, 98% 9%, 95% 31%, 99% 52%, 96% 75%, 98% 94%, 80% 98%, 61% 93%, 42% 99%, 23% 94%, 4% 98%, 0 72%, 4% 48%, 1% 26%); }
+  .ac-header .world-tools { gap: 2px; margin-right: -6px; padding: 3px 8px; }
+  /* 章の名前は、下の端に留めた、ちぎった紙の帯に書く */
+  .ac-header nav { position: fixed; inset: auto 0 0; justify-content: space-around; gap: 0; padding: 7px 6px calc(3px + env(safe-area-inset-bottom)); filter: drop-shadow(0 -1px 1px rgb(74 58 32 / 0.26)) drop-shadow(0 -5px 10px rgb(74 58 32 / 0.12)); }
+  .ac-header nav::before { content: ''; position: absolute; z-index: -1; inset: 0 -4px -30px; background: linear-gradient(#fdfaf2, #f6efdf); clip-path: polygon(0 5px, 6% 1px, 13% 6px, 22% 2px, 31% 5px, 40% 0, 52% 4px, 61% 1px, 70% 6px, 79% 2px, 88% 5px, 95% 1px, 100% 5px, 100% 100%, 0 100%); }
+  .ac-header:not([data-shown], :has(:focus-visible)) nav { translate: 0 60px; }
+  .ac-header nav button { min-height: 44px; padding: 6px 4px; font-size: 17px; }
+  .ac-header nav button > span::after { bottom: 5px; }
+  /* 2 行になる題名は、下線の終わりの巻きひげが、窓の外へ出ない幅で折る */
+  .ac-analysis .ac-head h2:lang(ja) { max-width: 6.04em; }
+  /* いちばん下の署名が、帯に隠れないようにする */
+  .ac-ending .ac-stage { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}

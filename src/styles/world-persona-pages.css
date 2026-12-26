@@ -1,0 +1,30 @@
+/* Persona 5 の世界：専用ページ。黒い星の井戸の上に、上の端をちぎった白い紙を 1 枚置く。札は、太い黒枠と、ずらした影 */
+
+.world-persona > .relative.z-10:not(main) {
+  --c-bg: #ffffff; --c-surface: #ffffff; --c-inset: #efebe8; --c-ink: #070607; --c-ink-2: #2a2526; --c-ink-3: #554c4e; --c-rule: rgb(7 6 7 / 0.36); --c-accent: #c01015; --c-accent-2: #070607;
+  min-height: 100vh; padding: calc(var(--u) * 13) 0 calc(var(--u) * 7); color: var(--c-ink);
+}
+.world-persona > .relative.z-10:not(main) > :first-child { position: relative; width: min(1380px, 100% - 7vw); margin: 0 auto; padding: clamp(20px, 2.6vw, 52px) clamp(20px, 4.4vw, 84px) clamp(40px, 5vw, 90px); background: #fff; }
+.world-persona > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: calc(var(--u) * 5); background: #fff; clip-path: polygon(0 100%, 0 58%, 8% 34%, 10% 62%, 27% 12%, 30% 48%, 52% 4%, 54% 40%, 73% 0, 76% 44%, 91% 16%, 93% 46%, 100% 30%, 100% 100%); pointer-events: none; }
+/* かけらが合わさるまでは、去るページを薄くしない（作品のページは、共通の部品が、自分で先に消えていく） */
+body:has(> .ps-wipe) .world-persona > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+.world-persona > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-persona .sub-page { background: none; } .world-persona .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-persona .sub-page-head h1, .world-persona .sub-page h1 { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.01em; } .world-persona .sub-page-head h1 { display: inline-block; transform: rotate(-2deg); font-size: clamp(34px, 5vw, 84px); line-height: 1.15; }
+.world-persona .sub-page :is(h2, h3) { font-family: var(--font-display); font-weight: 900; }
+.world-persona > .relative.z-10:not(main) .card-3d-console { border: 4px solid #070607; border-radius: 0; background: #fff; box-shadow: 8px 8px 0 #070607; --mat: 8px; transition: translate 166ms steps(2, end), box-shadow 166ms steps(2, end); }
+.world-persona > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> a, > button)):hover { transform: none; translate: -4px -4px; box-shadow: 14px 14px 0 var(--red); }
+.world-persona > .relative.z-10:not(main) :is(button, a.inline-flex, [role='tab'], img, .rounded-full, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-md) { border-radius: 0; }
+.world-persona > .relative.z-10:not(main) [role='tab'] { font-weight: 900; } .world-persona > .relative.z-10:not(main) [role='tab'][aria-selected='true'] { background: var(--red) !important; border-color: #070607 !important; color: #070607; }
+.world-persona > .relative.z-10:not(main) .btn-3d-primary { background: #070607; color: #fff; } .world-persona > .relative.z-10:not(main) .btn-3d-secondary { background: #fff; color: #070607; clip-path: none; outline: 3px solid #070607; outline-offset: -3px; } .world-persona > .relative.z-10:not(main) :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { background: var(--red); color: #070607; clip-path: none; }
+.world-persona .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-persona > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; outline: 5px solid #070607; box-shadow: 14px 14px 0 5px var(--red); width: calc(100% - 26px); margin: 6px 20px 22px 6px; }
+/* 読み進めると、日付・章の帯・道具は、上へ引っこむ（白い紙の文字に、かぶさるため） */
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .ps-header:has(~ .relative.z-10:not(main)) :is(.ps-nav, .world-tools, .ps-date):not(:focus-within) { animation: ps-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 120px; } }
+  @supports not (animation-timeline: scroll()) { .ps-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes ps-tuck { to { transform: translateY(-170px) rotate(-4deg); visibility: hidden; } }
+html[data-world='persona'] .world-dialog { background: rgb(7 6 7 / 0.82); } html[data-world='persona'] .world-dialog-panel { border: 5px solid #070607; outline: 5px solid #fff; border-radius: 0; background: #fff; box-shadow: 16px 16px 0 5px #ee1f1f; --c-bg: #fff; --c-surface: #fff; --c-inset: #efebe8; --c-ink: #070607; --c-ink-2: #2a2526; --c-ink-3: #554c4e; --c-rule: rgb(7 6 7 / 0.36); --c-accent: #c01015; color: #070607; }
+.world-persona :focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 9px #070607; } .world-persona .ps-word:focus-visible, .ps-card:focus-visible { outline: none; box-shadow: none; }
+.ps-card:focus-visible .ps-card-face { border-color: var(--red); }

@@ -1,0 +1,80 @@
+/* HELLDIVERS 2 の世界：黒・安全色の黄・古い紙の白。角を 45 度に落とした、重い字と板。色・書体・題名・ボタン・ヘッダー。章の版面は world-dive-sections.css */
+
+html[data-world="dive"] {
+  --c-bg: #0b0d11;
+  --c-surface: #171b20;
+  --c-inset: #0f1216;
+  --c-ink: #f3eede;
+  --c-ink-2: #d6d0be;
+  --c-ink-3: #b0ab9b;
+  --c-rule: rgb(243 238 222 / 0.26);
+  --c-accent: #ffd21a;
+  --c-accent-2: #8fd0e0;
+  --dv-k: #0d0e10;
+  --dv-y: #ffd21a;
+  --dv-w: #f3eede;
+  --dv-r: #c42a12;
+  /* 版面の長さ。横長の窓では画面の高さ、縦長の窓では幅から決める */
+  --u: min(1vw, 1.72vh);
+  --dv-x: clamp(24px, 5.4vw, 170px);
+  --dv-bar: max(52px, calc(var(--u) * 3.5));
+  --dv-top: calc(var(--dv-bar) + max(12px, var(--u) * 0.9));
+  --dv-text: clamp(16px, calc(var(--u) * 1.08), 27px);
+  --dv-small: clamp(13.5px, calc(var(--u) * 0.90), 22px);
+  /* ボタンの色。海報の地に合わせて、章ごとに替える */
+  --btn: var(--dv-k); --btn-ink: var(--dv-w); --over: var(--dv-y); --over-ink: var(--dv-k);
+  --cut: max(8px, calc(var(--u) * 0.7));
+  --chip: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --font-display: 'Goldman', 'Barlow', sans-serif;
+  --font-sans: 'Barlow', sans-serif;
+  --font-mono: 'Goldman', sans-serif;
+}
+html[data-world="dive"]:lang(ja) { --font-display: 'Goldman', 'M PLUS 1p', sans-serif; --font-sans: 'M PLUS 1p', sans-serif; --font-mono: 'Goldman', 'M PLUS 1p', sans-serif; }
+html[data-world="dive"]:lang(zh) { --font-display: 'Goldman', 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Goldman', 'Noto Sans SC', sans-serif; }
+
+.world-dive { background: var(--c-bg); font-family: var(--font-sans); font-size: var(--dv-text); font-weight: 500; line-height: 1.75; color: var(--c-ink); }
+.world-dive ::selection { background: var(--dv-y); color: var(--dv-k); }
+/* 角を落とした板は、外側の枠が切れるので、焦点の印は内側に引く */
+.world-dive :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid #1177d8; outline-offset: -4px; box-shadow: none; }
+
+/* 支援を呼ぶ矢印：指すと、左から 1 つずつ灯る */
+.dv-code { display: inline-flex; flex: none; gap: 0.30em; font-size: 12px; font-style: normal; } .dv-code b { width: 1em; height: 1em; background: currentColor; opacity: 0.42; clip-path: polygon(50% 0, 100% 52%, 71% 52%, 71% 100%, 29% 100%, 29% 52%, 0 52%); }
+.dv-code [data-way='d'] { rotate: 180deg; } .dv-code [data-way='l'] { rotate: -90deg; } .dv-code [data-way='r'] { rotate: 90deg; }
+.world-dive :is(a, button):is(:hover, :focus-visible, [aria-current='true']) .dv-code b { opacity: 1; transition: opacity 40ms linear calc(var(--n) * 55ms); }
+
+/* 題名：真上から落ちてきて止まる。横に、翼のような 3 本の線 */
+.dv-title { display: flex; align-items: flex-end; gap: calc(var(--u) * 1.5); margin: 0; font-family: var(--font-display); font-weight: 900; line-height: 1.04; } .dv-title > span { font-size: calc(var(--u) * 6.4); letter-spacing: -0.02em; } .dv-title:lang(en) > span { font-weight: 700; letter-spacing: -0.03em; }
+.dv-title > i { display: grid; gap: calc(var(--u) * 0.42); padding-bottom: 0.55em; font-size: calc(var(--u) * 1.6); } .dv-title > i > b { width: calc(var(--u) * 6.4); height: calc(var(--u) * 0.62); background: var(--bars, var(--dv-y)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--u) * 0.62) 100%, 0 100%); } .dv-title > i > b:nth-child(2) { width: calc(var(--u) * 4.4); } .dv-title > i > b:nth-child(3) { width: calc(var(--u) * 2.4); }
+.dv-lead { margin: 0; font-weight: 700; line-height: 1.7; } .dv-lead:lang(en) { font-weight: 600; }
+.dv-kind { width: fit-content; margin: 0; padding: 0.16em 0.9em 0.20em 0.7em; background: var(--dv-k); color: var(--dv-y); font-size: var(--dv-small); font-weight: 700; line-height: 1.55; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dv-drop { opacity: 0; } .dv-drop[data-in] { opacity: 1; animation: dv-land 640ms var(--wait, 0ms) backwards; }
+  .dv-drop[data-in] .dv-title > i > b, .dv-works-head .dv-title > i > b { animation: dv-shoot 420ms calc(300ms + var(--wait, 0ms)) cubic-bezier(0.1, 0.9, 0.2, 1) backwards; } .dv-drop[data-in] .dv-title > i > b:nth-child(2) { animation-delay: 360ms; } .dv-drop[data-in] .dv-title > i > b:nth-child(3) { animation-delay: 420ms; }
+}
+@keyframes dv-land { 0% { transform: translateY(-52vh); opacity: 0; animation-timing-function: cubic-bezier(0.55, 0, 0.95, 0.6); } 5% { opacity: 1; } 42% { transform: none; animation-timing-function: ease-out; } 56% { transform: translateY(-10px); animation-timing-function: ease-in; } 70% { transform: none; animation-timing-function: ease-out; } 82% { transform: translateY(-3px); animation-timing-function: ease-in; } 100% { transform: none; } }
+@keyframes dv-shoot { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } }
+
+/* 境目の、注意の縞 */
+.dv-tape { position: absolute; z-index: 1; left: -5vw; right: -5vw; top: 0; height: calc(var(--u) * 2); translate: 0 -50%; background: repeating-linear-gradient(-45deg, var(--dv-y) 0 calc(var(--u) * 1.5), var(--dv-k) 0 calc(var(--u) * 3)); pointer-events: none; }
+
+/* ボタン：角を落とした板。指すと、左から 4 段で、かちかちと塗り替わる */
+.world-dive :is(.btn-3d-primary, .btn-3d-secondary) { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: max(46px, calc(var(--u) * 3.1)); padding: 0.3em 1.5em 0.35em 1.2em; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(90deg, var(--over) 50%, var(--btn) 0) 100% 0 / 200.5% 100%; color: var(--btn-ink); font-family: var(--font-sans); font-size: var(--dv-small); font-weight: 700; line-height: 1.35; text-align: left; clip-path: var(--chip); transition: background-position 190ms steps(4), color 0ms 110ms; }
+.world-dive .btn-3d-secondary { --btn: transparent; background-color: transparent; }
+.world-dive :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { transform: none; background-position: 0 0; color: var(--over-ink); }
+.world-dive .world-more { gap: 6px; } .world-dive .world-more button { min-height: 44px; border: 0; border-radius: 0; background: linear-gradient(90deg, var(--over) 50%, var(--btn) 0) 100% 0 / 200.5% 100%; color: var(--btn-ink); font: inherit; font-size: var(--dv-small); font-weight: 700; transition: background-position 190ms steps(4), color 0ms 110ms; } .world-dive .world-more button:is(:hover, :focus-visible) { background-position: 0 0; color: var(--over-ink); }
+
+/* ---- ヘッダー ---- */
+.dv-header { position: fixed; z-index: 40; top: max(10px, calc(var(--u) * 0.8)); left: calc(var(--dv-x) * 0.62); right: calc(var(--dv-x) * 0.62); display: flex; align-items: stretch; height: var(--dv-bar); background: #15181c; color: var(--dv-w); clip-path: var(--chip); }
+.dv-home { display: grid; place-items: center; flex: none; width: calc(var(--dv-bar) * 1.5); border: 0; background: var(--dv-y); color: var(--dv-k); cursor: pointer; clip-path: polygon(0 0, 100% 0, calc(100% - var(--dv-bar) * 0.42) 100%, 0 100%); padding-right: calc(var(--dv-bar) * 0.3); } .dv-home:hover { background: #fff6cf; }
+.dv-way { display: flex; margin-left: auto; } .dv-way > button { display: flex; align-items: center; gap: 0.85em; padding: 0 1.35em; border: 0; background: none; color: inherit; font-family: var(--font-sans); font-size: var(--dv-small); font-weight: 700; white-space: nowrap; cursor: pointer; } .dv-way .dv-code { font-size: 11px; color: var(--dv-y); }
+.dv-way > button:is(:hover, :focus-visible) { background: #2a2f35; } .dv-way > button[aria-current='true'] { background: var(--dv-y); color: var(--dv-k); } .dv-way > button[aria-current='true'] .dv-code { color: var(--dv-k); }
+.dv-header .world-tools { gap: 0; padding: 0 10px; background: none; align-items: center; } .dv-header .world-tool { border: 0; background: none; color: inherit; } .dv-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .dv-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: var(--dv-w); } .dv-header .world-tools button { border-radius: 0; color: inherit; } .dv-header .world-tools [aria-pressed='true'], .dv-header .world-tools [aria-checked='true'], .dv-header .world-tools [aria-current='true'] { color: var(--dv-k) !important; }
+
+/* 場面の中のものを押すための、見えないボタン */
+.dv-spot { position: fixed; z-index: 2; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .dv-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .dv-spot { display: none; } .world-dive .dv-spot:focus-visible { outline-offset: 0; }
+.dv-carried { z-index: 85; } .dv-carried img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 場面で何か起きたときの、広報の放送 */
+.dv-line { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--u) * 3.4); translate: -50%; display: flex; align-items: center; gap: 0.9em; margin: 0; padding: 0.55em 1.5em 0.6em 0; background: var(--dv-k); color: var(--dv-w); font-size: calc(var(--u) * 1.25 + 2px); font-weight: 700; line-height: 1.4; white-space: nowrap; clip-path: var(--chip); pointer-events: none; animation: dv-say 260ms steps(5) both; } .dv-line > i { align-self: stretch; width: 2.6em; margin: -0.55em 0 -0.6em; background: repeating-linear-gradient(-45deg, var(--dv-y) 0 0.5em, var(--dv-k) 0 1em); }
+@keyframes dv-say { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%, 0 100%, 0 0); } }

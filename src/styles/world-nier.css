@@ -1,0 +1,83 @@
+/* NieR:Automata の世界：紙色の界面と、方形。色・書体・題名・行とボタン・ヘッダー・途中の結末。章の版面は world-nier-sections.css */
+
+html[data-world="nier"] {
+  --c-bg: #d8d3be;
+  --c-surface: #e3dec9;
+  --c-inset: #c9c4ae;
+  --c-ink: #3f3c33;
+  --c-ink-2: #45413a;
+  --c-ink-3: #46423a;
+  --c-rule: rgb(69 65 58 / 0.42);
+  --c-accent: #45413a;
+  --c-accent-2: #45413a;
+  /* 塗りつぶした行の字と、火花の色 */
+  --ni-pale: #ece7d3;
+  --ni-tile: #c6c0aa;
+  --ni-ember: #ce664f;
+  /* 版面の長さ。横長の窓では画面の高さ、縦長の窓では幅から決める */
+  --u: min(1vw, 1.72vh);
+  --ni-x: clamp(22px, 5.2vw, 150px);
+  --ni-top: max(56px, calc(var(--u) * 3.8));
+  --ni-text: clamp(15.5px, calc(var(--u) * 1.08), 27px);
+  --ni-small: clamp(13.5px, calc(var(--u) * 0.92), 23px);
+  /* 機械の動き：段々に進んで、ぴたりと止まる */
+  --ni-steps: 240ms steps(6);
+  --font-display: 'Figtree', 'Murecho', sans-serif;
+  --font-sans: 'Figtree', 'Murecho', sans-serif;
+  --font-mono: 'Figtree', 'Murecho', sans-serif;
+}
+html[data-world="nier"]:lang(ja) { --font-display: 'Murecho', sans-serif; --font-sans: 'Murecho', sans-serif; --font-mono: 'Murecho', sans-serif; }
+html[data-world="nier"]:lang(zh) { --font-display: 'Figtree', 'Noto Sans SC', sans-serif; --font-sans: 'Figtree', 'Noto Sans SC', sans-serif; --font-mono: 'Figtree', 'Noto Sans SC', sans-serif; }
+
+/* 景色が描けない間は、街路の網目だけを敷く */
+.world-nier { background: var(--c-bg) linear-gradient(90deg, rgb(69 65 58 / 0.13) 1px, transparent 1px) 0 0 / calc(var(--u) * 7) 100%; font-size: var(--ni-text); line-height: 1.75; color: var(--c-ink); }
+.world-nier ::selection { background: var(--c-ink); color: var(--ni-pale); }
+.world-nier :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid var(--c-ink); outline-offset: 4px; box-shadow: 0 0 0 4px var(--c-surface); }
+
+/* 題名：細い字に、ずらした影 */
+.ni-heading { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 4.3); font-weight: 300; line-height: 1.2; letter-spacing: 0.1em; text-shadow: 0.055em 0.055em 0 rgb(69 65 58 / 0.26); }
+.ni-heading:lang(en) { letter-spacing: 0.05em; }
+.ni-lead { margin: calc(var(--u) * 0.9) 0 0; max-width: 34em; }
+.ni-kind { margin: 0; font-size: var(--ni-small); color: var(--c-ink-3); }
+
+/* 一覧の行：小さな方形と、名前。指すと、濃い色が左から 6 段で埋まり、上下に線が引かれ、左にカーソルが出る */
+.ni-row { --fill: 0; --on: var(--ni-pale); position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.8em; width: 100%; min-height: calc(var(--u) * 2.5); padding: 0.32em 0.9em; border: 0; background: var(--ni-tile); color: var(--c-ink); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; transition: color var(--ni-steps); }
+.ni-row > i { flex: none; width: 0.62em; height: 0.62em; background: currentColor; } .ni-row > span { flex: 0 1 auto; min-width: 0; } .ni-row > b { flex: 1; height: 1px; background: linear-gradient(90deg, currentColor 34%, transparent 0) 0 0 / 7px 1px; opacity: 0.7; } .ni-row > small { font-size: var(--ni-small); }
+.ni-row::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--c-ink); transform: scaleX(var(--fill)); transform-origin: left; transition: transform var(--ni-steps); }
+.ni-row::after { content: ""; position: absolute; inset: -4px 0; border-block: 1px solid var(--c-ink); transform: scaleX(var(--fill)); transform-origin: left; transition: transform var(--ni-steps); pointer-events: none; }
+.ni-row:is(:hover, :focus-visible, [aria-current]) { --fill: 1; color: var(--on); }
+
+.world-nier :is(.btn-3d-primary, .btn-3d-secondary) { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; min-height: max(44px, calc(var(--u) * 2.9)); padding: 0.3em 1.3em; border: 0; border-radius: 0; background: var(--ni-tile); color: var(--c-ink); box-shadow: none; font-size: var(--ni-small); font-weight: 400; line-height: 1.3; transform: none; transition: color var(--ni-steps); }
+.world-nier .btn-3d-primary { background: var(--c-ink); color: var(--ni-pale); }
+.world-nier :is(.btn-3d-primary, .btn-3d-secondary)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--c-ink); transform: scaleX(0); transform-origin: left; transition: transform var(--ni-steps); } .world-nier .btn-3d-primary::before { background: var(--ni-pale); }
+.world-nier :is(.btn-3d-primary, .btn-3d-secondary)::after { content: ""; position: absolute; inset: -4px 0; border-block: 1px solid var(--c-ink); transform: scaleX(0); transform-origin: left; transition: transform var(--ni-steps); pointer-events: none; }
+.world-nier :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { transform: none; color: var(--ni-pale); } .world-nier .btn-3d-primary:is(:hover, :focus-visible) { color: var(--c-ink); }
+.world-nier :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible)::before, .world-nier :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible)::after { transform: none; }
+.world-nier .world-more { gap: 0 1.6em; } .world-nier .world-more button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--ni-small); border-bottom: 1px solid var(--c-rule); } .world-nier .world-more button:hover { border-color: var(--c-ink); }
+
+/* ---- ヘッダー：画面の上の端に並ぶ札 ---- */
+.ni-header { position: fixed; z-index: 40; inset: 0 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; gap: calc(var(--u) * 1.4); height: var(--ni-top); padding: 0 var(--ni-x) 0 calc(var(--ni-x) - var(--ni-top)); background: linear-gradient(180deg, #d8d3be 78%, rgb(216 211 190 / 0)); }
+.ni-home { display: grid; place-items: center; width: var(--ni-top); border: 0; background: none; color: var(--c-ink); cursor: pointer; } .ni-home:hover { background: var(--c-ink); color: var(--ni-pale); }
+.ni-tabs { display: flex; gap: 4px; padding-top: calc(var(--ni-top) * 0.16); } .ni-tabs > button { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 0.7em; width: min(15vw, calc(var(--u) * 13)); height: calc(var(--ni-top) * 0.62); padding: 0 0.9em; border: 0; background: var(--ni-tile); color: var(--c-ink); font-size: var(--ni-small); white-space: nowrap; cursor: pointer; transition: height var(--ni-steps), background var(--ni-steps), color var(--ni-steps); }
+.ni-tabs > button::after { content: ""; position: absolute; inset: auto 0 -5px; border-bottom: 1px solid var(--c-rule); }
+.ni-tabs > button:is(:hover, :focus-visible, [aria-current]) { background: var(--c-ink); color: var(--ni-pale); } .ni-tabs > button[aria-current] { height: calc(var(--ni-top) * 0.78); }
+.ni-icon { flex: none; width: 1em; height: 1em; }
+.ni-header .world-tools { align-self: center; gap: 4px; } .ni-header .world-tool { border: 0; background: none; color: var(--c-ink); } .ni-header .world-tool:hover { background: var(--c-ink); color: var(--ni-pale); }
+.ni-header .world-tools > *, .ni-header .world-tools button { border-radius: 0; } .ni-header .world-tools > :is(:first-child, div) { border: 0; background: var(--ni-tile); } .ni-header .world-tools [aria-pressed='true'], .ni-header .world-tools [aria-current='true'] { background: var(--c-ink); color: var(--ni-pale); }
+
+/* 場面の中のものを押すための、見えないボタン。景色が描けない間は出さない */
+.ni-spot, .ni-mate, .ni-tower { position: absolute; border: 0; padding: 0; background: none; pointer-events: none; } .ni-spot { z-index: 1; cursor: pointer; } :root[data-scene='on'] .ni-spot { pointer-events: auto; } :root:not([data-scene='on']) .ni-spot { visibility: hidden; } :root .ni-spot[data-away] { pointer-events: none; }
+
+/* ---- 抜いた芯片：その部品だけが、ほんとうに消える ---- */
+html[data-out~='lines'] .world-nier { --c-rule: transparent; } html[data-out~='lines'] .world-nier :is(.ni-row, .btn-3d-primary, .btn-3d-secondary)::after, html[data-out~='lines'] .ni-tabs > button::after, html[data-out~='lines'] .ni-row > b { display: none; } html[data-out~='lines'] .world-nier *, html[data-out~='lines'] .world-nier { border-color: transparent !important; }
+html[data-out~='shade'] .ni-heading { text-shadow: none; }
+html[data-out~='motion'] .world-nier *, html[data-out~='motion'] .world-nier ::before, html[data-out~='motion'] .world-nier ::after { transition: none !important; animation: none !important; }
+.ni-grey { position: fixed; inset: 0; z-index: 70; backdrop-filter: grayscale(1) contrast(1.06); pointer-events: none; }
+.ni-last { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 2.4em; padding: 8vw; background: #0d0c0a; color: #d8d3be; text-align: center; } .ni-last p { margin: 0; max-width: 30em; font-size: calc(var(--u) * 1.5 + 4px); letter-spacing: 0.06em; } .ni-last small { font-size: var(--ni-small); color: #a29c88; }
+.ni-last p { clip-path: inset(0 100% 0 0); animation: ni-type 1500ms 500ms steps(30) forwards; } .ni-last small { opacity: 0; animation: ni-on 1ms 3300ms forwards; }
+@media (prefers-reduced-motion: reduce) { .ni-last p { clip-path: none; animation: none; } .ni-last small { opacity: 1; animation: none; } }
+@keyframes ni-type { to { clip-path: inset(0 0 0 0); } }
+@keyframes ni-on { to { opacity: 1; } }
+
+.ni-swarm { position: fixed; inset: 0; z-index: 80; width: 100%; height: 100%; pointer-events: none; }
+.ni-carried { z-index: 85; } .ni-carried img { width: 100%; height: 100%; object-fit: cover; }

@@ -1,0 +1,56 @@
+/* ASTRO BOT の世界：タブレットの縦とスマホ。衛星は、下の白い受け皿に並べ、星球は、章の下のほうで転がる */
+
+@media (max-width: 1023px) {
+  html[data-world="astro"] { --as-x: clamp(20px, 5vw, 48px); --low: calc(74px + env(safe-area-inset-bottom)); --as-text: clamp(16px, 2.3vw, 21px); --as-small: clamp(14px, 2vw, 18px); }
+
+  /* ---- 下の受け皿：4 つの衛星 ---- */
+  .as-orbit { position: fixed; left: 0; right: 0; top: auto; bottom: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; height: var(--low); padding: 0 6px env(safe-area-inset-bottom); translate: none; border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #fff, #dfe6ff); box-shadow: inset 0 3px 0 #fff, 0 -8px 24px rgb(6 12 90 / 0.35); }
+  .as-orbit::before { display: none; }
+  .as-orbit > button { position: static; align-content: center; gap: 3px; min-width: 0; translate: none; rotate: none; font-size: clamp(11.5px, 3vw, 15px); letter-spacing: -0.03em; color: var(--as-navy); } .as-orbit > button > span { text-shadow: none; } @media (max-width: 480px) { .as-orbit > button:lang(en) > span { display: grid; align-content: center; min-height: 2.1em; line-height: 1.05; white-space: normal; text-align: center; } }
+  .as-orbit > button > i { width: 36px; height: 32px; box-shadow: inset 0 -3px 5px rgb(30 60 220 / 0.25), 0 0 0 5px #c3cdf6, 0 0 0 6px #aab8f0; } .as-orbit > button > i::before, .as-orbit > button > i::after { display: none; }
+  .as-orbit > button[aria-current] > i { translate: 0 -6px; box-shadow: inset 0 -3px 5px rgb(30 60 220 / 0.25), 0 5px 0 var(--as-orange), 0 10px 10px rgb(6 12 90 / 0.3); }
+  .as-home { left: 14px; top: 12px; width: 48px; height: 48px; border-radius: 16px; }
+  .as-header .world-tools { top: 14px; right: 12px; } .as-header .world-tool { width: 44px; height: 44px; } .as-header .world-tools > button:first-child:not(.world-tool) { width: 44px; height: 44px; border-radius: 14px; background: rgb(255 255 255 / 0.2); font-size: 14px; font-weight: 700; }
+  /* 上の 2 つは、読み進めると上へ引っこむ */
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .as-home, .as-header .world-tools:not(:focus-within) { animation: as-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 30px 180px; } } }
+  .as-secret { bottom: calc(var(--low) + 20px); }
+
+  /* ---- 章 ---- */
+  .world-astro main > section { min-height: 100svh; }
+  .as-cover { --r: 104vw; --top: 63svh; } .as-cover, .world-astro main > .as-cover { min-height: 100svh; }
+  .as-cover-mark { width: min(60vw, 34svh); height: min(60vw, 34svh); top: 9svh; } .as-job { top: 47svh; font-size: 10vw; }
+  .as-title { font-size: clamp(38px, 11.4vw, 88px); }
+
+  .as-about { --x: 50%; --r: min(38vw, 30svh); display: block; padding: 76px var(--as-x) calc(var(--r) * 2 + 150px); } .as-about .as-ball { top: auto; bottom: 40px; }
+  .as-about-words, .as-contact-words { justify-self: stretch; width: auto; } .as-keys { gap: 18px 14px; } .as-keys button { padding: 0.8em 0.9em 0.9em; } .as-facts { gap: 0.8em 1em; } .as-tug { right: 14px; bottom: 26px; }
+
+  .as-works { --r: 150vw; --hor: calc(228px + 56vw); } .as-works-view { height: auto; min-height: 100svh; }
+  .as-works .as-head { left: var(--as-x); right: var(--as-x); top: 76px; width: auto; } .as-works .as-title { font-size: clamp(36px, 10.6vw, 80px); } .as-works .as-lead { margin-top: 0.5em; } .as-works .world-more { display: flex; gap: 0 20px; margin-top: 0.3em; }
+  .as-names { display: none; }
+  .as-belt { inset: calc(var(--hor) - 46vw) 0 auto; height: calc(46vw + 36px); touch-action: pan-y; } .as-pane { --py: 22vw; --pw: 64vw; } .as-arrow { width: 50px; height: 50px; bottom: 4px; } .as-arrow[data-way='prev'] { left: 12px; } .as-arrow[data-way='next'] { right: 12px; }
+  .as-ground { position: relative; inset: auto; display: grid; padding: calc(var(--hor) + 3vw + 24px) 0 calc(var(--low) + 34px); } .as-ground { --size: var(--as-text); }
+  .as-ground article { position: relative; grid-area: 1 / 1; left: auto; top: auto; justify-self: center; align-content: start; grid-template-columns: minmax(0, 1fr); width: min(84vw, 620px); translate: none; transform-origin: 50% calc(var(--r) - 30px); }
+  .as-ground .as-kind, .as-ground h3 { max-width: 72vw; justify-self: center; } .as-summary { margin-top: 0.6em; } .as-ground dl { margin-top: 0.7em; gap: 0.25em; }
+
+  .as-analysis { --x: 50%; --r: 92vw; --top: calc(200px + 71vw); padding: 76px 0 calc(var(--low) + 40px); }
+  .as-shelf { position: static; display: block; width: auto; height: calc(var(--top) - 76px); padding: 0 var(--as-x); } .as-shelf .as-title { font-size: clamp(32px, 9.4vw, 76px); }
+  .as-games { display: flex; gap: 6px; width: auto; margin: 8px calc(var(--as-x) * -1) 0; padding: 4px var(--as-x) 10px; overflow-x: auto; scrollbar-width: none; } .as-games li { flex: none; } .as-games button { width: auto; min-height: 44px; padding: 0 12px 0 28px; white-space: nowrap; font-size: 15px; } .as-games button::before { left: 8px; } .as-games button[aria-current] { translate: none; }
+  .as-shelf > .btn-3d-secondary { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--low) + 34px); translate: -50%; white-space: nowrap; }
+  .as-visor { --px: 50%; --py: calc(var(--top) - 20.8vw); --pw: 77vw; }
+  .as-caption { position: relative; left: auto; top: auto; width: min(78vw, 560px); margin: 26px auto 0; padding-bottom: 86px; min-height: 330px; align-content: start; translate: none; animation-name: as-print-narrow; } .as-caption h3 { max-width: none; }
+
+  .as-contact { --x: 50%; --r: min(38vw, 28svh); display: block; padding: 84px var(--as-x) calc(var(--r) * 2 + 150px); } .as-contact .as-ball { top: auto; bottom: 40px; }
+  @media (max-width: 480px) { .as-socket { padding: 16px 14px 23px 58px !important; } .as-socket::before { left: 13px !important; } .as-socket .world-actions { gap: 10px; } .as-socket :is(.btn-3d-primary, .btn-3d-secondary) { padding-inline: 0.95em; } }
+  .as-address { margin-top: 0.5em; padding-block: 9px 5px; }
+  .as-socket { margin: 2em 0 0 34px; width: max-content; max-width: calc(100% - 34px); padding: 18px 16px 24px 66px; } .as-socket::before { left: 16px; } .as-socket > i { left: -54px; }
+
+  .as-ending { --r: 104vw; --top: 54svh; } .as-thanks { top: 84px; width: 88vw; } .as-thanks h2 { font-size: clamp(34px, 9.6vw, 78px); } .as-ending .world-actions { top: calc(54svh + 15vw); flex-direction: column; align-items: center; }
+  .world-astro .world-colophon { --ink: #061a5c; position: absolute; left: 20px; right: 20px; bottom: calc(var(--low) + 18px); }
+
+
+  /* ---- 専用ページ ---- */
+  .world-astro > .relative.z-10:not(main) { padding: 76px 0 calc(var(--low) + 30px); } .world-astro > .relative.z-10:not(main) > :first-child { width: calc(100% - 16px); padding: 16px 14px 34px; }
+  .world-astro > .relative.z-10:not(main) .work-stage > .relative { width: calc(100% - 28px); margin: 14px; box-shadow: 0 0 0 6px #05070f, 0 0 0 13px #eef2ff, 0 8px 0 13px var(--as-side); }
+}
+@keyframes as-tuck { to { opacity: 0; translate: 0 -80px; pointer-events: none; } }
+@keyframes as-print-narrow { from { scale: 1.05 0.86; } }

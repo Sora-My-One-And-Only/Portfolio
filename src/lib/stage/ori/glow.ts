@@ -1,0 +1,58 @@
+import { link, NOISE } from '../../finale/gl';
+import type { Rgb } from './air';
+import type { Fit } from './wood';
+
+/** 小さな光と、光るもの。場所は、森の座標。leaf より後ろのものは、a が傾き */
+export const LIGHT = { halo: 0, spark: 1, lantern: 2, flower: 3, pad: 4, ripple: 5, frame: 6, seed: 7, rune: 8, veil: 9, leaf: 10, plume: 11, carrot: 12, fruit: 13, arrow: 14 } as const;
+export interface Glow { kind: number; x: number; y: number; r: number; tint: Rgb; see: number; /** 開き具合・灯り具合など、形ごとの値 */ a?: number; b?: number; seed?: number }
+
+const VERTEX = `#version 300 es
+in vec4 i0, i1, i2; uniform vec3 fit; uniform vec2 cam; out vec2 p; flat out vec4 g0, g1, g2; void main() { p = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0; g0 = i0; g1 = i1; g2 = i2; vec2 r = i0.w > 5.5 && i0.w < 6.5 ? i2.xy + i0.z : vec2(i0.z); vec2 s = i0.xy - cam + p * r; if (i0.w > 5.5 && i0.w < 6.5) p *= r; gl_Position = vec4(s.x / fit.x, (s.y - fit.z) / fit.y, 0.0, 1.0); }`;
+const FRAGMENT = `#version 300 es
+precision highp float; in vec2 p; flat in vec4 g0, g1, g2; out vec4 o; uniform float time;
+${NOISE}
+// 花びら 1 枚：根もとが (0, 0)、下へ伸びる
+vec2 petal(vec2 q, float a, float l, float w) { float c = cos(a), s = sin(a); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y); float t = -q.y / l; return vec2(t < 0.0 || t > 1.0 ? 1.0 : abs(q.x) - w * pow(sin(3.1416 * pow(clamp(t, 0.0, 1.0), 0.78)), 0.8), t); }
+void main() { float kind = g0.w, r = length(p), see = g1.w; vec3 tint = g1.rgb; float w = fwidth(p.x) * 1.2;
+  if (kind < 0.5) { o = vec4(tint * see * (exp(-r * r * 5.0) * 0.55 + exp(-r * r * 26.0) * 0.55) * smoothstep(1.0, 0.6, r), 0.0); }
+  else if (kind < 1.5) { float a = exp(-r * r * 90.0) + 0.16 * exp(-r * r * 9.0) * smoothstep(1.0, 0.5, r); o = vec4(mix(tint, vec3(1.0), exp(-r * r * 160.0)) * a * see, 0.0); }
+  else if (kind < 2.5) { // 果灯：枝からさがった、透ける実
+    vec2 q = p; float sway = 0.10 * sin(time * 1.1 + g2.w * 9.0); q.x += (1.0 - q.y) * sway * 0.5; float body = length(vec2(q.x * (1.18 + 0.22 * q.y), q.y + 0.18)) - 0.44, stem = max(abs(q.x + 0.02 * sin(q.y * 9.0)) - 0.018, abs(q.y - 0.62) - 0.40), a = smoothstep(w, -w, body), ribs = abs(sin(acos(clamp(q.x * 1.15 / 0.46, -1.0, 1.0)) * 3.0)), lit = g2.x;
+    vec3 glass = mix(tint * 0.24, tint * 0.86, lit) * (0.45 + 0.70 * smoothstep(0.34, -0.45, body)) + vec3(1.0, 0.98, 0.88) * lit * exp(-dot(q + vec2(0.0, 0.24), q + vec2(0.0, 0.24)) * 26.0) * 0.85; glass *= mix(1.0, 0.72 + 0.28 * smoothstep(0.0, 0.30, ribs), 0.85); glass += tint * 0.5 * smoothstep(-0.10, -0.01, body);
+    vec2 cap = petal(vec2(abs(q.x), q.y - 0.32), 0.95, 0.42, 0.10), cap2 = petal(q - vec2(0.0, 0.34), 0.0, 0.34, 0.09); float c = max(max(smoothstep(w, -w, cap.x), smoothstep(w, -w, cap2.x)), smoothstep(w, -w, stem)); vec3 leaf = mix(vec3(0.03, 0.10, 0.11), tint * 0.42, 0.35 + 0.4 * lit); vec3 k = mix(glass, leaf, c); a = max(a, c); o = vec4(k * a + tint * lit * (1.0 - a) * (0.50 * exp(-max(body, 0.0) * 9.0) + 0.10) * smoothstep(1.0, 0.55, r), a) * see; }
+  else if (kind < 3.5) { // つぼみ：指すと、花びらが開く
+    vec2 q = p - vec2(0.0, 0.42); float open = g2.x, a = 0.0; vec3 k = vec3(0.0); q.x += 0.05 * sin(time * 1.3 + g2.w * 8.0) * (0.6 - q.y); float core = exp(-dot(q + vec2(0.0, 0.34), q + vec2(0.0, 0.34)) * mix(30.0, 9.0, open)); 
+    for (int i = 0; i < 5; i++) { int j = i == 0 ? 0 : i == 1 ? 4 : i == 2 ? 1 : i == 3 ? 3 : 2; float f = float(j) - 2.0; vec2 s = petal(q, f * mix(0.115, 0.56, open) + 0.03 * sin(time + f), mix(0.98, 0.92, open) * (1.0 - 0.05 * abs(f)), mix(0.20, 0.215, open)); float e = smoothstep(w, -w, s.x); vec3 c = mix(tint * 1.05 + 0.10, tint * vec3(0.62, 0.40, 0.42), smoothstep(0.05, 0.95, s.y)) * mix(0.52, 1.0, open) * (0.72 + 0.14 * float(i)); c += vec3(1.0, 0.92, 0.72) * smoothstep(0.62, 0.0, s.y) * (0.16 + 0.65 * open); c *= 0.80 + 0.20 * smoothstep(0.0, -0.09, s.x); c += tint * 0.55 * smoothstep(-0.030, -0.004, s.x); k = mix(k, c, e); a = max(a, e); }
+    float stem = max(abs(q.x) - 0.022, abs(q.y - 0.30) - 0.34), cup = length(vec2(q.x, (q.y + 0.03) * 1.25)) - 0.115, g = max(smoothstep(w, -w, stem), smoothstep(w, -w, cup)); k = mix(k, vec3(0.10, 0.11, 0.05) + tint * 0.10, g); a = max(a, g); k += vec3(1.0, 0.90, 0.62) * core * mix(0.15, 0.95, open);
+    o = vec4(k * a + tint * (0.18 + 0.60 * open) * (1.0 - a) * exp(-dot(q + vec2(0.0, 0.38), q + vec2(0.0, 0.38)) * 3.2) * smoothstep(1.0, 0.6, r), a) * see; }
+  else if (kind < 4.5) { // 睡蓮の葉：斜めから見た、切れこみのある円
+    vec2 q = vec2(p.x, p.y / 0.36); float a0 = atan(q.y, q.x) - g2.w * 6.2832, l = length(q) * (1.0 + 0.030 * sin(a0 * 5.0)), notch = abs(mod(a0 + 3.1416, 6.2832) - 3.1416), d = max(l - 0.90, (0.20 - notch) * l), a = smoothstep(0.035, -0.035, d), vein = smoothstep(0.90, 1.0, abs(cos(a0 * 6.5))) * smoothstep(0.1, 0.5, l), lit = g2.x; vec3 k = mix(vec3(0.05, 0.17, 0.24), vec3(0.10, 0.40, 0.42), 0.5 + 0.5 * p.y / 0.36) * (1.0 + 0.5 * vein) + tint * (0.10 + 0.85 * lit) * smoothstep(0.62, 0.90, l) + tint * lit * 0.45 * exp(-l * 1.6); k *= 1.0 - 0.4 * smoothstep(0.30, 0.20, notch); o = vec4(k * a + tint * lit * 0.55 * (1.0 - a) * exp(-max(d, 0.0) * 5.0) * smoothstep(1.0, 0.6, r), a) * see; }
+  else if (kind < 5.5) { vec2 q = vec2(p.x, p.y / 0.32); float l = length(q), t = g2.x, a = 0.0; for (int i = 0; i < 3; i++) { float u = t - float(i) * 0.16; if (u > 0.0) a += exp(-pow((l - u * 0.95) * (16.0 - 8.0 * u), 2.0)) * (1.0 - u) * (1.0 - 0.25 * float(i)); } o = vec4(tint * a * see * smoothstep(1.0, 0.8, r), 0.0); }
+  else if (kind < 6.5) { vec2 q = abs(p) - g2.xy; float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), f = noise(p * 3.0 + time * 0.12) * 0.5 + 0.6, u = max(d, 0.0) / g0.z; o = vec4(tint * see * f * (0.70 * exp(-u * 9.0) + 0.30 * exp(-u * 2.6)) * smoothstep(1.0, 0.5, u), 0.0) * step(-0.004, d); }
+  else if (kind < 8.5 && kind > 7.5) { // 門の石に彫られた、読めない文字
+    vec2 q = p * 1.55; float d = 9.0; for (int i = 0; i < 7; i++) { float h = hash(vec2(g2.w * 13.0, float(i) + 1.0)); if (h < 0.42) continue; vec2 a = i < 3 ? vec2(-0.5 + float(i) * 0.5, 0.62) : i < 5 ? vec2(float(i) - 3.5, 0.0) : vec2(-0.5, -0.62), b = i < 3 ? vec2(-0.5 + float(i) * 0.5, -0.1 * h) : i < 5 ? vec2(0.0, i == 3 ? -0.62 : 0.62) : i == 5 ? vec2(0.5, -0.62) : vec2(0.5, 0.1); vec2 v = b - a; d = min(d, length(q - a - v * clamp(dot(q - a, v) / dot(v, v), 0.0, 1.0))); } d = min(d, abs(length(q - vec2(0.0, 0.05)) - 0.22 - 0.2 * hash(vec2(g2.w, 5.0)))); float lit = g2.x;
+    o = vec4(mix(tint, vec3(1.0), 0.7 * lit) * smoothstep(0.105, 0.045, d) * (0.16 + 0.9 * lit) + tint * exp(-d * 6.0) * (0.10 + 0.75 * lit) * smoothstep(1.0, 0.6, r), 0.0) * see; }
+  else if (kind < 9.5 && kind > 8.5) { float a0 = r * 2.4 - time * 0.16; vec2 u = mat2(cos(a0), sin(a0), -sin(a0), cos(a0)) * p / max(r, 0.001); float f = fbm(u * 1.9 + vec2(r * 2.6 - time * 0.12, 7.0)), g = fbm(p * 3.0 + vec2(time * 0.1, -time * 0.2)); float edge0 = smoothstep(1.0, 0.86, r); o = vec4(tint * edge0 * (0.16 + 0.85 * pow(f * 1.35, 2.0) + 0.35 * smoothstep(0.55, 1.0, r) * g) * see, 0.10 * edge0 * see); }
+  else if (kind > 9.5) { vec2 q = mat2(cos(g2.x), -sin(g2.x), sin(g2.x), cos(g2.x)) * p; vec3 k; float a;
+    if (kind < 10.5) { float t = q.y * 0.5 / 0.86 + 0.5, bend = 0.16 * sin(t * 3.0), x = q.x - bend, wide = 0.40 * pow(max(sin(3.1416 * pow(clamp(t, 0.0, 1.0), 0.80)), 0.0), 0.9), d = abs(x) - wide; a = smoothstep(w, -w, d) * step(0.0, t) * step(t, 1.0); a = max(a, smoothstep(w, -w, max(abs(x) - 0.018, abs(q.y + 0.86) - 0.12))); float rib = smoothstep(0.035, 0.0, abs(x)) + 0.5 * smoothstep(0.05, 0.0, abs(fract(t * 6.0 - abs(x) * 1.4) - 0.5) * 0.12) * step(abs(x), wide); k = mix(tint * 0.78, tint * 1.05 + 0.16, step(0.0, x)) + rib * 0.30 + 0.25 * smoothstep(-0.06, 0.0, d); }
+    else if (kind < 11.5) { float t = q.y * 0.5 / 0.94 + 0.5, bend = 0.20 * t * t, x = q.x - bend + 0.08, side = sign(x), wide = (side > 0.0 ? 0.20 : 0.28) * pow(max(sin(3.1416 * pow(clamp(t, 0.0, 1.0), 0.72)), 0.0), 0.6) * step(0.12, t), split = smoothstep(0.55, 0.95, noise(vec2(t * 15.0 - abs(x) * 5.0, side * 3.0 + 9.0))), d = abs(x) - wide * (1.0 - 0.75 * split); a = smoothstep(w, -w, d); float rib = smoothstep(0.026, 0.010, abs(x)) * step(0.0, t) * step(t, 0.97); a = max(a, rib); float hair = noise(vec2((t * 26.0 - abs(x) * 9.0), side * 2.0)); k = mix(tint * 0.55, tint * 1.25, hair * 0.5 + 0.35 * smoothstep(-0.10, 0.0, d)); k = mix(k, vec3(0.78, 0.84, 1.0), 0.7 * rib + 0.55 * smoothstep(-0.045, -0.004, d) * step(d, 0.0)); }
+    else if (kind < 12.5) { float t = -q.y / 0.80, wide = 0.27 * sqrt(max(0.0, 1.0 - pow(clamp(t * 0.5 + 0.42, 0.0, 1.0), 1.5))), d = abs(q.x) - wide; a = smoothstep(w, -w, d) * smoothstep(-0.52, -0.44, t) * step(t, 1.0); k = mix(vec3(1.0, 0.62, 0.22), vec3(0.95, 0.36, 0.10), smoothstep(-0.1, 0.24, q.x)) * (0.92 + 0.16 * step(0.86, abs(sin(q.y * 11.0 + q.x * 3.0)))); vec2 h = q - vec2(0.0, 0.36); float leaf = 9.0; for (int i = -1; i < 2; i++) { vec2 z = petal(vec2(h.x, -h.y), float(i) * 0.42, 0.56, 0.075); leaf = min(leaf, z.x); } float e = smoothstep(w, -w, leaf); k = mix(k, vec3(0.42, 0.90, 0.52), e); a = max(a, e); }
+    else if (kind < 13.5) { float d = length(vec2(q.x, q.y * 1.06)) - 0.60, e = smoothstep(w, -w, d); vec2 g = q - vec2(-0.20, 0.22); k = mix(tint * 0.62, tint * 1.12, smoothstep(0.62, -0.25, length(q - vec2(-0.12, 0.16)) - 0.1)) + vec3(1.0, 0.92, 0.75) * 0.75 * exp(-dot(g, g) * 26.0) + tint * 0.4 * smoothstep(-0.14, -0.01, d); vec2 z = petal(vec2(q.x - 0.02, -(q.y - 0.52)), 0.75, 0.46, 0.10); float l = max(smoothstep(w, -w, z.x), smoothstep(w, -w, max(abs(q.x) - 0.030, abs(q.y - 0.70) - 0.14))); k = mix(k, vec3(0.40, 0.55, 0.16) + tint * 0.12, l); a = max(e, l); }
+    else { q.x += 0.30; float head = max(abs(q.y) - (0.96 - q.x) * 0.62, 0.42 - q.x), tail = max(abs(q.y) - 0.11 * smoothstep(-0.75, 0.42, q.x) - 0.02, max(q.x - 0.44, -0.70 - q.x)), d = min(head, tail); a = smoothstep(w, -w, d) * smoothstep(-0.72, 0.10, q.x); k = mix(tint, vec3(1.0), smoothstep(0.0, -0.14, d)); }
+    o = vec4(k * a + tint * (1.0 - a) * exp(-r * r * 4.5) * g2.y * smoothstep(1.0, 0.45, r), a) * see; }
+  else { // 火種：しずくの形の、橙色の炎
+    vec2 q = p; q.y -= 0.05; q.x += 0.05 * sin(time * 7.0 + q.y * 6.0) * smoothstep(-0.2, 0.5, q.y); float h = q.y < 0.0 ? length(q) : length(vec2(q.x * (1.0 + 2.6 * q.y * q.y), q.y * 0.52)), a = smoothstep(0.30, 0.20, h); vec3 k = mix(tint, vec3(1.0, 0.96, 0.80), smoothstep(0.24, 0.02, h)); o = vec4(k * a + tint * exp(-r * r * 7.0) * 0.55 * (1.0 - a) * smoothstep(1.0, 0.6, r), a * 0.9) * see; }
+}`;
+
+export function glows(gl: WebGL2RenderingContext) {
+  const program = link(gl, VERTEX, FRAGMENT), buffer = gl.createBuffer(), array = gl.createVertexArray(), room = 160, data = new Float32Array(room * 12); let bound = false;
+  return {
+    ready: program.ready,
+    draw(list: Glow[], fit: Fit, cam: [number, number], time: number) {
+      const at = program.use(), many = Math.min(room, list.length); if (!many) return; gl.bindVertexArray(array); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      if (!bound) { bound = true; gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW); ['i0', 'i1', 'i2'].forEach((name, k) => { const spot = gl.getAttribLocation(program.id, name); if (spot < 0) return; gl.enableVertexAttribArray(spot); gl.vertexAttribPointer(spot, 4, gl.FLOAT, false, 48, k * 16); gl.vertexAttribDivisor(spot, 1); }); }
+      for (let i = 0; i < many; i++) { const g = list[i]; data.set([g.x, g.y, g.r, g.kind, ...g.tint, g.see, g.a ?? 0, g.b ?? 0, 0, g.seed ?? 0], i * 12); }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, many * 12)); gl.uniform3f(at('fit'), ...fit); gl.uniform2f(at('cam'), ...cam); gl.uniform1f(at('time'), time); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, many); gl.bindVertexArray(null);
+    },
+  };
+}

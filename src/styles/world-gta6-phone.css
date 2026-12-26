@@ -1,0 +1,27 @@
+/* GTA6 の世界：スマホ・タブレット・縦に長い窓。文章の升を上から並べ、絵の升は、小さな拼貼にまとめる */
+
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .world-gta6 { --u: min(2.05vw, 1.15vh); --vi-tab: 0px; } .vi-chapter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 1px; } .vi-chapter + .vi-chapter { padding-top: calc(var(--vi-bar) + 10px); } .vi-board > .vi-tile, .vi-board > div > .vi-tile { position: absolute; } .vi-chapter > .vi-tile { margin: 5px 4px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 0 100%); }
+  .vi-title { font-size: clamp(38px, 10.4vw, 78px); } .vi-title:lang(en) { font-size: clamp(31px, 8.6vw, 66px); } .vi-wall { padding: 26px 22px 34px; } .vi-lead { margin-top: 10px; }
+
+  .vi-top { grid-template-rows: minmax(0, 1fr) auto; height: calc(100svh - var(--vi-tab)); padding-top: var(--vi-bar); } .vi-mark { position: absolute; z-index: 3; left: 48.5%; top: 51.4%; width: min(76vw, 40svh); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; } .vi-mark canvas { width: 100%; }
+  .vi-words { padding: 15px 22px 24px; text-align: center; } .vi-job { font-size: clamp(18px, 4.9vw, 34px); } .vi-job:lang(en) { font-size: clamp(16px, 4.2vw, 30px); } .vi-tagline { margin-top: 3px; }
+
+  .vi-about .vi-board { height: min(118vw, 92svh); } .vi-door > span { padding: 14px 16px; } .vi-door b { font-size: clamp(18px, 4.9vw, 36px); } .vi-door b:lang(en) { font-size: clamp(16px, 4.2vw, 32px); }
+  .vi-licence { display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: 14px 18px; padding: 20px 22px 32px; position: relative; } .vi-licence > p { grid-column: 1 / -1; } .vi-licence canvas { width: 100%; height: 100%; min-height: 200px; } .vi-licence dl { display: grid; gap: 9px; } .vi-licence dl > div { padding-top: 5px; }
+
+  .vi-works .vi-board { height: calc(56.25vw / 0.71); } .vi-shot b { display: none; } @media (prefers-reduced-motion: no-preference) { .vi-shot { transition: 560ms cubic-bezier(0.3, 0.85, 0.25, 1); transition-property: left, top, width, height, clip-path; } }
+  .vi-story > article { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 22px 38px; } .vi-story h3 { font-size: clamp(23px, 6.2vw, 42px); } .vi-story h3:lang(en) { font-size: clamp(20px, 5.4vw, 38px); } .vi-facts { display: flex; flex-wrap: wrap; gap: 10px 24px; } .vi-more { padding: 22px 22px 8px; }
+
+  .vi-reads > button { margin-top: 18px; } .vi-analysis .vi-board { height: calc(6 * min(41vw, 300px)); } .vi-post b { min-height: calc(2.7em + 0.97em + 6px); }
+  .vi-contact .vi-board { height: min(104vw, 80svh); } .vi-address { margin: 20px 0 18px; font-size: clamp(16px, 4.5vw, 32px); overflow-wrap: anywhere; }
+  .vi-ending .vi-board { height: calc(100svh - var(--vi-bar) - 10px - var(--vi-tab)); min-height: 520px; } .vi-ending .world-colophon { position: absolute; left: 14px; right: auto; top: auto; bottom: 12px; } .vi-bye { position: absolute; z-index: 2; left: 16px; right: 16px; top: 13%; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; } .vi-bye h2 { font-size: clamp(32px, 9vw, 74px); } .vi-bye h2:lang(en) { font-size: clamp(28px, 7.6vw, 64px); }
+}
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 640px) and (max-aspect-ratio: 11/10) { .vi-wall { padding: 34px 44px 46px; } .vi-licence { padding: 30px 44px 46px; grid-template-columns: 26% minmax(0, 1fr); gap: 20px 34px; } .vi-licence dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 30px; } .vi-story > article { padding: 34px 44px 50px; } .vi-more { padding: 26px 44px 8px; } }
+
+/* 狭い画面のヘッダー：章の札は、画面の下の端へ移す */
+@media (max-width: 1023px) {
+  .world-gta6 { --vi-tab: 60px; padding-bottom: 60px; } .vi-header { padding: 5px 4px; } .vi-header .world-tools { margin-left: auto; } .vi-home { width: 54px; }
+  .vi-way { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(60px + env(safe-area-inset-bottom)); margin: 0; padding: 6px 3px calc(4px + env(safe-area-inset-bottom)); background: var(--vi-plum); } .vi-way > button { flex: 1 1 0; min-width: 0; padding: 0 0.5em; font-size: clamp(12px, 3.3vw, 17px); } .vi-way > button + button { margin-left: -5px; } .vi-way > button::before { clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+}
+@media (max-width: 1023px) { .vi-address { display: inline-block; padding-block: 9px; } }

@@ -11,7 +11,7 @@ import { read, write } from '../reader-storage';
 import { takeChapterPictures } from './chapter-picture';
 import { takePagePicture } from './page-picture';
 import { FACE } from './reel';
-import { ARRIVES, BANG, BREAK, CLOSING, COOLING, CRACKS, END, FIRST_HAND, flips, LAUGH_AT, LOGO, OPEN, PRESS, REVEAL, RUSH, STRAIN, SUCK, VOICE } from './score';
+import { ARRIVES, BANG, BREAK, CLOSING, COOLING, CRACKS, END, FIRST_HAND, flips, LAUGH_AT, LOGO, MOST_FLIPS, OPEN, PRESS, REVEAL, RUSH, STRAIN, SUCK, VOICE } from './score';
 import { createStage } from './stage';
 
 /** 一度最後まで見た人は、押すととばせる（Esc は、はじめての人でもとばせる） */
@@ -31,6 +31,8 @@ const MOST_PASSED = 0.3;
 const WAKES = 0.9;
 /** 標志の組み立てを待つ、いちばん長い時間（ミリ秒） */
 const WARM_MS = 2500;
+/** 入口の標志の画布の、いちばん大きい 1 辺（components/cover/StudioIdent.tsx） */
+const EMBLEM_SIDE = 960;
 /** 飛び散るものの動きは、1 コマに大きく進めると乱れる */
 const MOST_STEP = 0.05;
 
@@ -40,9 +42,14 @@ async function open(url: string) {
   await image.decode();
   return image;
 }
-/** 標志の絵（scripts/shoot-emblems.mjs）を、決まった順に並べたもの。はじめの 1 枚が SORA STUDIO */
+/** 標志の絵（scripts/shoot-emblems.mjs）。はじめの 1 枚が SORA STUDIO で、ほかは、めくりきれる数だけを、開くたびに選び直す */
 const emblems = import.meta.glob<string>('../../assets/emblems/large/*.webp', { eager: true, query: '?url', import: 'default' });
-const emblemUrls = lineup().map(index => emblems[`../../assets/emblems/large/${editions[index].key}.webp`]).filter(Boolean);
+const [ownUrl, ...rest] = lineup().map(index => emblems[`../../assets/emblems/large/${editions[index].key}.webp`]).filter(Boolean);
+for (let i = rest.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [rest[i], rest[j]] = [rest[j], rest[i]];
+}
+const emblemUrls = [ownUrl, ...rest.slice(0, MOST_FLIPS)];
 
 async function openAll() {
   const [[hands, rabbit, shell, sky, worlds], [own, ...marks]] = await Promise.all([Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(open)), Promise.all(emblemUrls.map(open))]);
@@ -59,8 +66,10 @@ prepareFinale().catch(() => { art = undefined; });
  */
 async function warmEmblem() {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 64;
+  // 描き方の用意は、描く大きさによって変わるので、入口で使う大きさにしておく
+  canvas.width = canvas.height = EMBLEM_SIDE;
   const project = projector(canvas);
+  project.rehearse();
   // 組み立ては、待つのをやめても裏で進む。遅い端末で、笑い声のあとの、何も起きない間を長くしすぎない
   const until = performance.now() + WARM_MS;
   while (!project.ready(0) && performance.now() < until) {

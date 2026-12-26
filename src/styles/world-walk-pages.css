@@ -1,0 +1,28 @@
+/* Big Walk の世界：専用ページ。海辺に立てた、クリーム色の大きな告示板。上の縁に、3 つの丸 */
+
+/* ページの切り替え：友だちが、カメラの目の前に顔を寄せる（lib/walk/peek.ts） */
+.wk-cover { position: fixed; z-index: 80; inset: 0; overflow: hidden; pointer-events: none; }
+.wk-peek { --tone: var(--wk-red); position: absolute; border-radius: 49% 51% 50% 50% / 51% 49% 52% 48%; background: var(--tone); } .wk-peek[data-tone='yellow'] { --tone: var(--wk-yellow); } .wk-peek[data-tone='blue'] { --tone: var(--wk-blue); }
+.wk-peek b { position: absolute; top: 37%; left: 25%; width: 21%; height: 21%; border-radius: 50%; background: linear-gradient(45deg, transparent 43%, var(--c-ink) 43.5% 56.5%, transparent 57%) center / 62% 62% no-repeat, linear-gradient(-45deg, transparent 43%, var(--c-ink) 43.5% 56.5%, transparent 57%) center / 62% 62% no-repeat, #fff; } .wk-peek b + b { left: 54%; }
+body:has(> .wk-cover) .world-walk > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+
+.world-walk > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--wk-bar) + 50px) 0 110px; background: none; }
+.world-walk > .relative.z-10:not(main) > :first-child { position: relative; width: min(1340px, 100% - var(--wk-x) * 1.5); margin: 0 auto; padding: clamp(40px, 4.4vw, 84px) clamp(22px, 4.2vw, 80px) clamp(56px, 6vw, 110px); background: var(--wk-cream); box-shadow: 0 0 0 12px var(--wk-blue), 0 10px 0 12px #1b3a6b, 0 40px 60px rgb(32 29 29 / 0.24); }
+.world-walk > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; left: 50%; top: -36px; width: 156px; height: 58px; margin-left: -78px; background: radial-gradient(circle at 26px 30px, var(--wk-red) 25px, transparent 26px), radial-gradient(circle at 128px 28px, var(--wk-green) 24px, transparent 25px), radial-gradient(circle at 78px 28px, var(--wk-yellow) 27px, transparent 28px); pointer-events: none; }
+.world-walk > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-walk .sub-page { background: none; } .world-walk .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-walk > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-weight: 400; line-height: 1.3; } .world-walk > .relative.z-10:not(main) h1:lang(en) { font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.world-walk > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; } .world-walk > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
+/* 札：薄い砂色の板。指すと、押されたように傾く */
+.world-walk > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 3px; background: #f6e9cf; box-shadow: 0 5px 0 #d6bd90; --mat: clamp(8px, 0.8vw, 14px); transition: rotate 380ms cubic-bezier(0.3, 2, 0.5, 1), translate 380ms cubic-bezier(0.3, 1.8, 0.5, 1), background-color 200ms; }
+.world-walk > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; rotate: 0.55deg; translate: 2px -3px; background: #fffdf6; box-shadow: 0 8px 0 #d6bd90; }
+.world-walk > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; } .world-walk .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-walk [role='tab'][aria-selected='true'] { background: var(--wk-blue) !important; color: #fff !important; }
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .wk-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: wk-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 130px; } }
+  @supports not (animation-timeline: scroll()) { .wk-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes wk-tuck { to { transform: translateY(calc(-100% - 10px)); } }
+html[data-world='walk'] .world-dialog { background: rgb(32 46 62 / 0.62); } html[data-world='walk'] .world-dialog-panel { border: 0; border-radius: 0; background: var(--wk-cream); color: var(--c-ink); box-shadow: 0 0 0 10px var(--wk-red), 0 8px 0 10px #7d1f00; }
+/* 数字の途中で折り返さない */
+.world-walk dd.break-all { word-break: normal; overflow-wrap: anywhere; }

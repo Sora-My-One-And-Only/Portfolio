@@ -1,0 +1,84 @@
+/* GHOST OF YŌTEI の世界：色・書体・題字・部品の形・巻物のヘッダーと、専用ページの版面。トップページの章は world-ghost-sections.css */
+
+html[data-world="ghost"] {
+  --c-bg: #f5f3ec;
+  --c-surface: #fbfaf5;
+  --c-inset: #ebe7da;
+  --c-ink: #15130f;
+  --c-ink-2: #3a352b;
+  --c-ink-3: #655d4e;
+  --c-rule: #c9c0ab;
+  --c-accent: #7a5410;
+  --c-accent-2: #7a5410;
+  /* 銀杏の金と、印泥の朱。朱は、画面にいつも 1 つだけ */
+  --gh-gold: #cd921e;
+  --gh-red: #b5301f;
+  --gh-lacquer: #1b1713;
+  /* 巻物の幅。章は、この分だけ右を空ける */
+  --gh-roll: 66px;
+  --gh-side: clamp(24px, 5vw, 96px);
+  --gh-text: clamp(16px, min(1.06vw, 1.95vh), 28px);
+  --gh-small: clamp(14px, min(0.9vw, 1.65vh), 23px);
+  /* 刀の速さ：入りは一瞬で、あとは静かに止まる */
+  --gh-cut: cubic-bezier(0.12, 0.86, 0.2, 1);
+  --font-display: 'Marcellus', 'Yuji Boku', 'Shippori Antique B1', serif;
+  --font-sans: 'Shippori Antique B1', 'Noto Serif JP', serif;
+  --font-mono: 'Marcellus', 'Shippori Antique B1', serif;
+}
+html[data-world="ghost"]:lang(zh) {
+  --font-display: 'Marcellus', 'Ma Shan Zheng', 'Noto Serif SC', serif;
+  --font-sans: 'Noto Serif SC', 'Shippori Antique B1', serif;
+  --font-mono: 'Marcellus', 'Noto Serif SC', serif;
+}
+html[data-world="ghost"]:lang(zh) body { font-weight: 500; }
+html[data-world="ghost"]:lang(en) { --font-sans: 'Alegreya Sans', 'Shippori Antique B1', sans-serif; --gh-text: clamp(17px, min(1.16vw, 2.1vh), 30px); --gh-small: clamp(15px, min(0.98vw, 1.8vh), 25px); }
+/* 大きな画面では、右端の巻物も太くする */
+@media (min-width: 1900px) and (min-height: 1000px) { html[data-world="ghost"] { --gh-roll: 79px; } .gh-header { --gh-roll: 66px; zoom: 1.2; } }
+@media (min-width: 2400px) and (min-height: 1200px) { html[data-world="ghost"] { --gh-roll: 99px; } .gh-header { zoom: 1.5; } }
+
+.world-ghost { background: var(--c-bg); font-size: var(--gh-text); }
+.world-ghost ::selection { background: var(--c-ink); color: var(--c-bg); }
+.world-ghost :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid var(--gh-red); outline-offset: 5px; }
+.gh-ink { display: block; width: 100%; height: 100%; }
+
+/* ---- 題字：文字は読み上げのために置き、目に見えるのは、筆の跡（canvas）のほう。書体が届くのが遅いときだけ、文字を見せる ---- */
+.gh-title { position: relative; display: block; font-weight: 400; line-height: 1; font-size: var(--size, clamp(54px, 6.6vw, 132px)); }
+.gh-title > span { position: absolute; inset: 0; opacity: 0; white-space: nowrap; font-family: var(--font-display); font-size: 0.8em; animation: gh-late 0s 1600ms forwards; }
+.gh-title[data-inked] > span { animation: none; }
+.gh-title > canvas { display: block; width: calc(var(--w) * 1em); height: auto; max-width: 100%; aspect-ratio: var(--w) / var(--h); }
+.gh-title[data-upright] > span { writing-mode: vertical-rl; }
+/* 英字は、大文字の高さが 1em になる。漢字の升より小さく見せて、並べたときの重さをそろえる */
+.gh-title[data-latin] { font-size: calc(var(--size, clamp(54px, 6.6vw, 132px)) * 0.56); }
+@keyframes gh-late { to { opacity: 1; } }
+
+/* ---- 右端に立ててある巻物 ---- */
+.gh-header { position: fixed; z-index: 60; inset: 0 0 0 auto; width: var(--gh-roll); }
+.gh-roll { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 34px 0; }
+.gh-roll::before { content: ''; position: absolute; inset: 20px 0 20px 0; border-radius: 3px; background: linear-gradient(90deg, #a89d83, #ddd5c1 9%, #f7f4e9 30%, #fffef9 46%, #efe9da 66%, #cbc1a9 86%, #978b70); box-shadow: -16px 0 26px -6px rgb(46 36 18 / 0.28), -3px 0 5px rgb(46 36 18 / 0.18); }
+.gh-roll > * { position: relative; }
+/* 軸先：黒い漆に、金の輪 */
+.gh-rod { position: absolute !important; left: 14px; right: 19px; height: 24px; border-radius: 5px; background: linear-gradient(90deg, #0a0806, #4c4238 32%, #1b1713 60%, #060504); }
+.gh-rod:first-child { top: 0; } .gh-rod:last-child { bottom: 0; }
+.gh-rod::after { content: ''; position: absolute; left: -4px; right: -4px; height: 5px; border-radius: 2px; background: linear-gradient(90deg, #6d4a0c, #f0c865 35%, #b27f1c 65%, #533806); }
+.gh-rod:first-child::after { bottom: -1px; } .gh-rod:last-child::after { top: -1px; }
+.gh-home { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 5px; color: var(--c-ink); }
+.gh-roll > nav { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 3vh, 34px); margin-right: 5px; }
+.gh-roll > nav button { position: relative; writing-mode: vertical-rl; min-width: 40px; padding: 12px 0; font-size: 15px; letter-spacing: 0.16em; color: var(--c-ink-2); cursor: pointer; transition: color 180ms; }
+.gh-roll > nav span { position: relative; display: block; margin: auto; line-height: 1.5; }
+/* 印：押した所だけ、朱が少しむらになる */
+.gh-roll > nav button::before { content: ''; position: absolute; inset: 0 5px; border-radius: 4px 6px 5px 7px; background: radial-gradient(circle at 30% 18%, transparent 0 1.6px, transparent 2px), var(--gh-red); scale: 1.5; opacity: 0; transition: scale 260ms var(--gh-cut), opacity 120ms; }
+.gh-roll > nav button[aria-current] { color: #fff7ea; }
+.gh-roll > nav button[aria-current]::before { scale: 1; opacity: 1; }
+.gh-roll > nav button:not([aria-current]):hover { color: #000; text-decoration: underline 2px; text-underline-offset: 6px; }
+
+.gh-header .world-tools { position: absolute; top: 20px; right: calc(var(--gh-roll) + 18px); width: max-content; gap: 4px; }
+/* 専用ページでは、写真の上に重なっても読めるように、小さな紙の札に載せる */
+.gh-header:has(~ .relative.z-10:not(main)) .world-tools { top: 0; padding: 10px 8px 6px; background: linear-gradient(90deg, #e9e3d2, #fdfaf0 12% 88%, #e6dfcc); box-shadow: 0 0 0 1px rgb(120 92 40 / 0.35), 0 10px 14px -8px rgb(46 36 18 / 0.45); }
+/* 読み進めると、この札は上へ引っこむ（同じ設定が、目次の中にもある）。Tab で入ったときは、出てくる */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) { .gh-header:has(~ .relative.z-10:not(main)) .world-tools:not(:focus-within) { animation: gh-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 30px 190px; } }
+}
+@keyframes gh-tuck { to { translate: 0 -80px; } }
+.gh-header .world-tool, .gh-header .world-tools > :is(button, div) { border: 0; background: transparent; color: var(--c-ink); }
+.gh-header .world-tool { width: 38px; height: 38px; }
+.gh-header .world-tool:hover { color: var(--c-accent); }

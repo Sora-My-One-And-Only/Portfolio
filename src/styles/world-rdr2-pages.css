@@ -1,0 +1,30 @@
+/* RDR2 の世界：専用ページ。昼の荒野を背に、手で切った 1 枚の紙。うしろに、黒い版木が少しだけのぞく */
+
+/* ページの切り替え：目の前を駆けぬける貨物列車（動かすのは lib/rdr2/express.ts） */
+.rd-cover { position: fixed; z-index: 80; inset: 0; overflow: hidden; pointer-events: none; } .rd-cover > div { position: absolute; inset: 0; will-change: transform; } .rd-cover i { position: absolute; top: 0; bottom: 0; background: linear-gradient(#3a1a14, #3a1a14) 0 7vh / 100% 5px no-repeat, linear-gradient(#3a1a14, #3a1a14) 0 88vh / 100% 5px no-repeat, linear-gradient(#5d1410, #5d1410) 50% 22vh / 46% 5px no-repeat, linear-gradient(#5d1410, #5d1410) 50% 79vh / 46% 5px no-repeat, repeating-linear-gradient(90deg, transparent 0 calc(5.55% - 4px), #1b0e0b calc(5.55% - 4px) 5.55%), var(--rd-ink); }
+.rd-cover i[data-kind='1'] { background: linear-gradient(#0c0707, #0c0707) 0 7vh / 100% 5px no-repeat, linear-gradient(#0c0707, #0c0707) 0 88vh / 100% 5px no-repeat, repeating-linear-gradient(90deg, transparent 0 calc(5.55% - 4px), #2a0a0a calc(5.55% - 4px) 5.55%), #3a0c0c; } .rd-cover i::after { content: ""; position: absolute; left: 100%; bottom: 9vh; width: 3vw; height: 4vh; background: var(--rd-ink); } .rd-cover[data-back] i::after { left: auto; right: 100%; }
+/* 3 両に 1 両だけ、明かりのついた窓がある（小さく、にぶい色にする。明るい窓が次々に横切ると、ちらつくため） */
+.rd-cover i[data-kind='2']::before { content: ""; position: absolute; left: 41%; top: 33vh; width: 18%; height: 17vh; background: linear-gradient(var(--rd-ink), var(--rd-ink)) 50% 0 / 7px 100% no-repeat, linear-gradient(var(--rd-ink), var(--rd-ink)) 0 48% / 100% 7px no-repeat, #b5650f; box-shadow: 0 0 0 7px #3a1a14; }
+body:has(> .rd-cover) .world-rdr2 > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+
+.world-rdr2 > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--rd-bar) + 44px) 0 118px; background: none; }
+.world-rdr2 > .relative.z-10:not(main) > :first-child { position: relative; width: min(1340px, 100% - 9vw); margin: 0 auto; padding: clamp(36px, 4.2vw, 80px) clamp(22px, 4.2vw, 80px) clamp(56px, 6vw, 110px); isolation: isolate; }
+.world-rdr2 > .relative.z-10:not(main) > :first-child::after { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--rd-bone); clip-path: var(--rd-sheet); pointer-events: none; }
+.world-rdr2 > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; z-index: -2; inset: -9px -13px -13px -10px; background: var(--rd-ink); clip-path: var(--rd-sheet); transform: scaleX(-1); pointer-events: none; }
+.world-rdr2 > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-rdr2 .sub-page { background: none; } .world-rdr2 .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-rdr2 > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-weight: 400; line-height: 1.22; letter-spacing: 0.01em; -webkit-text-stroke: calc(var(--rd-stroke) * 0.8) currentColor; } .world-rdr2 > .relative.z-10:not(main) h1:lang(en) { font-weight: 900; line-height: 1.06; }
+.world-rdr2 > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; } .world-rdr2 > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); -webkit-text-stroke: 0; }
+/* 札：黒い枠の版。指すと、左から、日の色のインクがのる */
+.world-rdr2 > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 0; background: linear-gradient(#ffdc94, #ffdc94) 0 0 / 0% 100% no-repeat, #fbf8f1; box-shadow: 0 0 0 3px var(--rd-ink); --mat: clamp(6px, 0.6vw, 11px); transition: background-size 420ms steps(12); }
+.world-rdr2 > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):not(:has(> button > img)):is(:hover, :focus-within) { transform: none; background-size: 100% 100%, auto; box-shadow: 0 0 0 3px var(--rd-ink); }
+.world-rdr2 > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; } .world-rdr2 .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-rdr2 [role='tab'][aria-selected='true'] { background: var(--rd-red) !important; color: var(--rd-bone) !important; }
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .rd-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: rd-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 130px; } }
+  @supports not (animation-timeline: scroll()) { .rd-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes rd-tuck { to { transform: translateY(calc(-100% - 10px)); } }
+html[data-world='rdr2'] .world-dialog { background: rgb(12 7 7 / 0.72); } html[data-world='rdr2'] .world-dialog-panel { border: 0; border-radius: 0; background: var(--rd-bone); color: var(--c-ink); box-shadow: 0 0 0 4px var(--rd-ink), 0 0 0 9px var(--rd-red); }
+/* 数字の途中で折り返さない */
+.world-rdr2 dd.break-all { word-break: normal; overflow-wrap: anywhere; }

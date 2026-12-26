@@ -1,0 +1,60 @@
+/* Persona 5 の世界：連絡先（黒い紙の上のやりとり）と、お礼（赤い紙）、仮面のうさぎ */
+.ps-rabbit { display: block; overflow: visible; } .ps-rabbit-rim { fill: #070607; stroke: #070607; stroke-width: 22; stroke-linejoin: miter; stroke-miterlimit: 3; } .ps-rabbit-head { fill: #070607; } .ps-rabbit-eye { fill: var(--red); } .ps-rabbit-grin { fill: #fff; } .ps-rabbit-teeth { fill: none; stroke: #070607; stroke-width: 7; } .ps-rabbit-mask { fill: #fff; }
+
+.ps-contact { --back: #070607; display: grid; grid-template-columns: 36vw 1fr; align-items: center; padding: 15vh 6vw 12vh 5vw; background: #070607; color: #fff; }
+/* 角に刷った、赤い大きな網点 */
+.ps-contact::before { content: ""; position: absolute; right: 0; bottom: 0; width: 58%; height: 74%; background: radial-gradient(circle, #8d1013 0 38%, transparent 40%) 0 0 / 26px 26px, radial-gradient(circle, #8d1013 0 38%, transparent 40%) 13px 13px / 26px 26px; clip-path: polygon(100% 0, 86% 34%, 78% 22%, 62% 58%, 52% 48%, 30% 84%, 22% 76%, 0 100%, 100% 100%); }
+/* 黒い紙も、ちぎれた縁だけは白い */
+.ps-contact .ps-tear::after { content: ""; position: absolute; inset: 11px 0 0; background: #070607; clip-path: polygon(0 100%, 0 66%, 7% 44%, 10% 60%, 24% 22%, 27% 48%, 46% 8%, 49% 36%, 66% 0, 70% 30%, 84% 12%, 87% 40%, 100% 24%, 100% 100%); }
+.ps-contact h2 { position: relative; min-height: 1em; font-size: calc(var(--u) * 11); transform: rotate(-9deg); white-space: nowrap; } .ps-contact h2:lang(zh) { font-size: calc(var(--u) * 8.6); } .ps-contact h2:lang(en) { font-size: calc(var(--u) * 7.8); }
+.ps-chat { position: relative; display: grid; gap: calc(var(--u) * 3.4); max-width: calc(var(--u) * 54); }
+.ps-chat-line { position: absolute; left: calc(var(--u) * 1); top: calc(var(--u) * 5); width: calc(var(--u) * 16); bottom: calc(var(--u) * 3); background: #fff; clip-path: polygon(20% 0, 38% 0, 66% 36%, 34% 58%, 100% 92%, 100% 100%, 12% 60%, 44% 37%); }
+.ps-chat-row { position: relative; display: flex; align-items: center; gap: calc(var(--u) * 2.2); } .ps-chat-row[data-second] { margin-left: calc(var(--u) * 5); }
+.ps-chat-face { position: relative; flex: none; display: grid; place-items: center; width: calc(var(--u) * 8.4); height: calc(var(--u) * 8.4); min-width: 76px; min-height: 76px; padding: 0; border: 0; background: none; cursor: pointer; } span.ps-chat-face { width: calc(var(--u) * 6.4); height: calc(var(--u) * 6.4); min-width: 60px; min-height: 60px; }
+.ps-chat-face::before, .ps-chat-face::after { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(6% 8%, 98% 0, 91% 96%, 0 100%); } .ps-chat-face::after { inset: 5px 6px; background: var(--red); } .ps-chat-face .ps-rabbit { position: relative; z-index: 1; width: 66%; }
+.ps-bubble { position: relative; z-index: 0; margin: 0; padding: calc(var(--u) * 1.7) calc(var(--u) * 3) calc(var(--u) * 1.8) calc(var(--u) * 3.6); color: #070607; font-weight: 700; font-size: max(16px, calc(var(--u) * 1.4)); line-height: 1.75; }
+.ps-bubble::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: polygon(4.5% 6%, 99% 0, 97% 92%, 40% 95%, 5.5% 100%, 5% 62%, 0 66%, 4.8% 40%); }
+.ps-bubble a { display: inline-block; font-weight: 900; font-size: max(17px, calc(var(--u) * 1.75)); color: inherit; text-decoration: none; border-bottom: 4px solid #070607; } .ps-bubble a:is(:hover, :focus-visible) { background: var(--red); border-color: var(--red); }
+.ps-chat-reply { justify-self: end; position: relative; z-index: 0; padding: calc(var(--u) * 1.5) calc(var(--u) * 3.6) calc(var(--u) * 1.6) calc(var(--u) * 2.4); } .ps-chat-reply::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--c-inset); clip-path: polygon(0 5%, 95% 0, 95.6% 36%, 100% 32%, 96% 64%, 97% 100%, 2% 94%); } .ps-chat-reply .btn-3d-secondary { background: #070607; }
+/* 返事を書いている 3 つの点。書き終わると、アドレスに替わる */
+.ps-typing { position: absolute; left: 3.4em; top: 50%; display: flex; gap: 0.45em; translate: 0 -50%; } .ps-typing > i { width: 0.6em; height: 0.6em; background: #070607; transform: rotate(45deg); } .ps-typing { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .ps-contact:not([data-here]) :is(.ps-chat-row, .ps-chat-reply, .ps-chat-line) { opacity: 0; }
+  .ps-contact[data-here] :is(.ps-chat-row, .ps-chat-reply) { animation: ps-pop 330ms 160ms both; } .ps-contact[data-here] .ps-chat-row[data-second] { animation-delay: 620ms; } .ps-contact[data-here] .ps-chat-reply { animation-delay: 1500ms; }
+  .ps-contact[data-here] .ps-chat-line { animation: ps-unroll 580ms 420ms steps(6, end) both; }
+  .ps-contact[data-here] .ps-typing { animation: ps-typed 830ms 700ms steps(1, end) both; } .ps-contact[data-here] .ps-typing > i { animation: ps-dot 498ms steps(1, end) infinite; } .ps-typing > i:nth-child(2) { animation-delay: 83ms !important; } .ps-typing > i:nth-child(3) { animation-delay: 166ms !important; }
+  .ps-contact[data-here] .ps-bubble a { animation: ps-wrote 830ms 700ms steps(1, end) both; }
+}
+@keyframes ps-pop { 0% { opacity: 0; transform: scale(1.3) rotate(-7deg); animation-timing-function: steps(1, end); } 1% { opacity: 1; transform: scale(1.3) rotate(-7deg); animation-timing-function: steps(1, end); } 33% { transform: scale(0.92) rotate(3deg); animation-timing-function: steps(1, end); } 66% { transform: scale(1.04) rotate(-1deg); animation-timing-function: steps(1, end); } 100% { opacity: 1; transform: none; } }
+@keyframes ps-unroll { from { clip-path: polygon(20% 0, 38% 0, 38% 0, 34% 0, 34% 0, 34% 0, 20% 0, 20% 0); } }
+@keyframes ps-typed { 0%, 99% { opacity: 1; } 100% { opacity: 0; } } @keyframes ps-wrote { 0%, 99% { opacity: 0; } 100% { opacity: 1; } } @keyframes ps-dot { 0%, 100% { translate: 0 0; } 33% { translate: 0 -0.5em; } 66% { translate: 0 0.12em; } }
+/* 仮面を引っぱる：押すたびにずれて、3 回目に落ちる */
+.ps-rabbit-mask { transform-box: fill-box; transform-origin: 70% 80%; } [data-tugs="1"] .ps-rabbit-mask { transform: rotate(-9deg) translate(-4%, 3%); } [data-tugs="2"] .ps-rabbit-mask { transform: rotate(-22deg) translate(-10%, 9%); }
+.ps-rabbit[data-bare] .ps-rabbit-mask { transform: translate(-46%, 130%) rotate(-70deg); opacity: 0; } .ps-rabbit[data-bare] .ps-rabbit-rim { fill: #fff; stroke: #fff; }
+@media (prefers-reduced-motion: no-preference) { .ps-rabbit[data-bare] .ps-rabbit-mask { animation: ps-unmask 500ms steps(1, end) both; } }
+@keyframes ps-unmask { 0% { opacity: 1; transform: rotate(-22deg) translate(-10%, 9%); } 17% { opacity: 1; transform: rotate(-34deg) translate(-18%, 14%); } 34% { opacity: 1; transform: translate(-30%, 34%) rotate(-48deg); } 51% { opacity: 1; transform: translate(-38%, 66%) rotate(-60deg); } 68% { opacity: 1; transform: translate(-44%, 108%) rotate(-68deg); } 85%, 100% { opacity: 0; } }
+
+/* ---- お礼：ページぜんたいが、赤い紙になる */
+.ps-ending { --ink: #070607; --halo: transparent; background: var(--red); color: #070607; display: grid; justify-items: center; align-content: start; row-gap: calc(var(--u) * 3.4); padding: 19vh 4vw 0; min-height: 108svh; }
+.ps-ending .ps-tear { background: var(--red); } .ps-ending .ps-tear::before { content: ""; position: absolute; inset: 0; background: #070607; clip-path: polygon(0 66%, 7% 44%, 10% 60%, 24% 22%, 27% 48%, 46% 8%, 49% 36%, 66% 0, 70% 30%, 84% 12%, 87% 40%, 100% 24%, 100% 31%, 87% 48%, 84% 20%, 70% 38%, 66% 8%, 49% 44%, 46% 16%, 27% 57%, 24% 31%, 10% 68%, 7% 52%, 0 74%); }
+.ps-ending-star { position: absolute; left: 50%; top: 45svh; width: min(96vw, 165vh); aspect-ratio: 1.9; translate: -50% -50%; }
+.ps-ending-star::before, .ps-ending-star::after { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(50% 0, 55% 21%, 70% 4%, 69% 26%, 90% 13%, 80% 35%, 100% 40%, 82% 52%, 97% 72%, 76% 68%, 79% 92%, 63% 76%, 57% 100%, 48% 78%, 33% 96%, 34% 73%, 12% 88%, 22% 64%, 0 62%, 20% 48%, 3% 28%, 26% 33%, 20% 9%, 38% 26%); }
+.ps-ending-star::after { inset: 1.7% 1.1%; background: #070607; }
+.ps-ending h2 { position: relative; margin: 0; } .ps-ending h2 button { display: grid; justify-items: center; gap: 0.12em; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; } .ps-ending h2 .ps-cut { font-size: min(var(--u) * 63 / var(--many), var(--u) * 14); max-width: 78vw; text-align: center; transform: rotate(-3deg); }
+.ps-ending h2 .ps-l { transition: transform 250ms var(--snap); } .ps-ending h2 .ps-l:hover { transform: translateY(calc(var(--y) - 0.08em)) rotate(calc(var(--r) * -1)) scale(1.12); z-index: 2; }
+/* 紙の裏：黒い紙に、赤い星 */
+.ps-l[data-back] .ps-face { opacity: 0; } .ps-l[data-back][data-scrap] .ps-scrap { fill: #070607; stroke: #fff; } .ps-l[data-back]::after { content: ""; position: absolute; inset: 22%; background: var(--red); clip-path: polygon(49% 0, 62% 34%, 100% 32%, 70% 57%, 86% 97%, 52% 74%, 18% 100%, 29% 60%, 0 39%, 36% 36%); }
+.ps-ending .world-actions { position: relative; } .ps-ending :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { background: #070607; color: #fff; outline: 3px solid #fff; }
+/* 跳び上がった耳が、箱の上の縁で切れないように、上だけは切らない */
+.ps-crew { position: absolute; left: 0; right: 0; bottom: 0; height: 46vh; clip-path: inset(-100vh 0 0); pointer-events: none; } .ps-crew > span { position: absolute; left: calc(var(--x) * 1%); bottom: -4vh; width: calc(var(--size) * min(15vw, 24vh)); transform: rotate(var(--tilt)); pointer-events: auto; } .ps-crew .ps-rabbit { width: 100%; transition: transform 250ms var(--snap); } .ps-crew > span:hover .ps-rabbit { transform: translateY(70%); }
+@media (prefers-reduced-motion: no-preference) {
+  .ps-crew > span { animation: ps-bob 2.32s calc(var(--n) * -0.49s) steps(1, end) infinite; } .ps-crew[data-party] > span { animation: ps-leap 1.16s calc(var(--n) * 50ms) steps(1, end) 3, ps-bob 2.32s calc(3.5s + var(--n) * 50ms) steps(1, end) infinite; }
+}
+@keyframes ps-bob { 0%, 100% { transform: translateY(0) rotate(var(--tilt)); } 14% { transform: translateY(-7%) rotate(calc(var(--tilt) + 3deg)); } 28% { transform: translateY(-3%) rotate(calc(var(--tilt) + 1deg)); } 60% { transform: translateY(9%) rotate(calc(var(--tilt) - 4deg)); } 82% { transform: translateY(5%) rotate(calc(var(--tilt) - 1deg)); } }
+@keyframes ps-leap { 0%, 100% { transform: translateY(16%) rotate(var(--tilt)); } 14% { transform: translateY(-34%) rotate(calc(var(--tilt) * -1)); } 28% { transform: translateY(-74%) rotate(calc(var(--tilt) * -1.6)); } 42% { transform: translateY(-84%) rotate(calc(var(--tilt) * -2)); } 60% { transform: translateY(-62%) rotate(var(--tilt)); } 76% { transform: translateY(-18%) rotate(var(--tilt)); } 88% { transform: translateY(12%) rotate(var(--tilt)); } }
+
+.ps-ending .world-colophon { z-index: 2; padding: 0.7em 1.4em 0.7em 0; background: var(--red); clip-path: polygon(0 0, 97% 8%, 100% 100%, 0 100%); }
+
+/* ---- ページの切り替え：四方のかけらと、合わさった札の裏 */
+.ps-wipe { position: fixed; inset: 0; z-index: 80; overflow: hidden; } .ps-wipe > i { position: absolute; inset: 0; background: #ee1f1f; } .ps-wipe > i[data-tint="1"] { background: #070607; } .ps-wipe > i[data-tint="2"] { background: #b91215; }
+.ps-wipe > b { position: absolute; inset: 0; display: grid; place-items: center; background: #ee1f1f; box-shadow: inset 0 0 0 max(14px, 1.6vw) #fff; } .ps-wipe > b svg { width: min(26vw, 40vh); overflow: visible; fill: #070607; }

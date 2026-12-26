@@ -1,0 +1,53 @@
+/* ARCANE CHRONICLE の世界：余白に隠した落書き（彩蛋。components/worlds/arcane/ArcaneEgg.tsx）の、場所と大きさ */
+
+/* 押す所は、文章やボタンより奥。画布は、押す所より大きく取って、はみ出して描く */
+.ac-stage { isolation: isolate; }
+.ac-egg { position: absolute; z-index: -1; font-family: var(--font-voice); }
+.ac-egg canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none; pointer-events: none; }
+.ac-egg button { position: absolute; inset: 0; border-radius: 50%; cursor: pointer; }
+/* 紙がまだ届いていない間と、描けない端末では、落書きもない */
+:root:not([data-scene='on']) .ac-egg { display: none; }
+
+/* 表紙：ひとことの下で、呪文を唱えている */
+.ac-egg-chant { right: calc(6vw + 0.4vh); top: 66.8vh; width: 17vh; height: 17vh; }
+.ac-egg-chant canvas { width: 66vh; height: 66vh; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 表紙に着くと、ひとことに続けて、墨がしみて現れる。離れると、引いていく */
+  .ac-egg-chant canvas { --soak: 0%; mask-image: linear-gradient(105deg, #000 calc(var(--soak) - 34%), transparent var(--soak)); transition: --soak 1300ms cubic-bezier(0.3, 0.1, 0.4, 1) 900ms; }
+  .ac-stage[data-seen][data-near] .ac-egg-chant canvas { --soak: 135%; }
+  .ac-cover .ac-stage:not([data-near]) .ac-egg-chant canvas { transition: --soak 620ms cubic-bezier(0.3, 0.1, 0.4, 1); }
+}
+
+/* プロフィール：羽根ペンの陣の右に落ちた、墨のしみ。画布は、右の帯まで届かせる（しみの場所は、画布の左から 30%・上から 62%） */
+.ac-egg-blot { right: calc(37vh - 2vw); bottom: 18.4vh; width: 5.4vh; height: 5.4vh; }
+.ac-egg-blot canvas { width: 40vh; height: 30vh; translate: -30% -62%; }
+
+/* 連絡先：つむじ風の真ん中の手紙。画布は、風よりひと回り大きく取る */
+.ac-egg-bird { z-index: 0; left: 50%; top: 50%; width: 31%; aspect-ratio: 100 / 66; translate: -50% -50%; }
+.ac-egg-bird canvas { width: 365%; height: auto; aspect-ratio: 1; }
+.ac-egg-bird button { border-radius: 6px; rotate: -3.4deg; }
+
+/* お礼：大きな輪の、左の肩のあたり。輪の真上から 35 度戻った所（lib/scene/arcane-lap.ts の BED） */
+.ac-egg-lap { z-index: 0; left: 22.1%; top: 10.2%; width: max(6.2%, 46px); aspect-ratio: 1; translate: -50% -50%; }
+.ac-egg-lap canvas { width: 400%; height: auto; aspect-ratio: 1; }
+.ac-disc { pointer-events: none; }
+.ac-stage[data-here] .ac-egg-lap button, .ac-stage:not([style*='rotate']) .ac-egg-lap button { pointer-events: auto; }
+
+@media not all and (min-width: 1240px) and (min-height: 600px) and (min-aspect-ratio: 8/5) and (prefers-reduced-motion: no-preference) {
+  /* 縦長の画面では目次の下、横長の画面では陣の右。左に、唱えた言葉が入る分だけ、右へ寄せる */
+  .ac-egg-chant { position: relative; right: auto; top: auto; left: 44px; flex: none; width: 15.6svh; height: 15.6svh; margin-top: 0.8svh; }
+  .ac-egg-chant canvas { width: 56svh; height: 56svh; }
+  /* 縦に流れる画面では、項目の下の、何も書いていない所。左の端まで走っていく（しみの場所は、画布の右の端から 90px） */
+  .ac-egg-blot { right: calc(var(--side) + 14px); bottom: 28px; width: 46px; height: 46px; }
+  .ac-egg-blot canvas { width: 100vw; height: 158px; translate: calc(-100% + 90px) -62%; }
+  /* 輪が書かれる前に、うさぎだけが何もない紙に浮いて見えないように、輪と一緒に、墨がしみて現れる */
+  .ac-egg-lap canvas { --soak: 0%; width: 300%; mask-image: linear-gradient(105deg, #000 calc(var(--soak) - 34%), transparent var(--soak)); }
+  .ac-stage[data-seen] .ac-egg-lap canvas { --soak: 135%; }
+  @media (prefers-reduced-motion: no-preference) { .ac-egg-lap canvas { transition: --soak 1300ms cubic-bezier(0.3, 0.1, 0.4, 1) 900ms; } }
+  /* 正方形に近い窓では、輪の右に、唱えた言葉の入る場所がないので、縦長の画面と同じに、目次の下へ置く */
+  @media (min-aspect-ratio: 5/4) {
+    /* translate で寄せると、こぼす水彩の場所（offsetLeft で測る）が、ずれてしまう */
+    .ac-egg-chant { --c: max(56svh, 350px); position: absolute; left: calc(50% + var(--u) * 0.6 + max(109px, var(--c) * 0.3 - 56px)); top: calc(45% - 56px); width: 112px; height: 112px; margin: 0; }
+    .ac-egg-chant canvas { width: var(--c); height: var(--c); }
+  }
+}

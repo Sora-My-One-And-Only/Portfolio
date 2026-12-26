@@ -87,6 +87,16 @@ const entries = [
   ['aurora', 'Aurora', 't06'],
   ['cobbles', 'After the Rain', 't07'],
   ['berry', 'Berries', 't08'],
+  // Worlds that are neither in a palette nor among the most played, but have a page of their own.
+  ['persona', 'Persona 5', ''],
+  ['nier', 'NieR:Automata', ''],
+  ['gta6', 'Grand Theft Auto VI', ''],
+  ['rdr2', 'Red Dead Redemption 2', ''],
+  ['wilds', 'Monster Hunter Wilds', ''],
+  ['ori', 'Ori and the Will of the Wisps', ''],
+  ['doctor', 'Rhythm Doctor', ''],
+  ['dmc', 'Devil May Cry 5', ''],
+  ['arcane', 'ARCANE CHRONICLE', ''],
 ]
 export const worlds = entries.map(([key, name, palette], index) => ({ key, name, palette, index }))
 export const variants = worlds.filter(w => w.index !== 0 && w.index !== 6)

@@ -69,7 +69,7 @@
   "ff7r": {
     "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1462040/ss_170c616f08812827d70ac2d9099447a52e114546.1920x1080.jpg"
   },
-  "yotei": {
+  "ghost": {
     "from": "https://blog.playstation.com/uploads/2026/09/176f8be06f136e9b27dcd4dc89571f9a9615988a.jpg"
   },
   "ragnarok": {
@@ -93,13 +93,13 @@
   "wukong": {
     "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/ss_524a39da392ee83dde091033562bc719d46b5838.1920x1080.jpg"
   },
-  "bigwalk": {
+  "walk": {
     "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1478500/f9e2493ed572d923cd877eed70cd66a4a45f2cbb/ss_f9e2493ed572d923cd877eed70cd66a4a45f2cbb.1920x1080.jpg"
   },
   "pbz": {
     "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4115450/b0e2a5cbc38c67ffa2264d4067a6dc26aff2d9c6/ss_b0e2a5cbc38c67ffa2264d4067a6dc26aff2d9c6.1920x1080.jpg"
   },
-  "astrobot": {
+  "astro": {
     "from": "https://image.api.playstation.com/vulcan/ap/rnd/202405/3117/729ca560be7f771bd6f39c0151d49846bf8429ea2526920a.jpg"
   },
   "sifu": {
@@ -138,7 +138,7 @@
   "hunt": {
     "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/594650/77321e59cbedd4bb9c1bab532a9ca02ddd89eb7a/ss_77321e59cbedd4bb9c1bab532a9ca02ddd89eb7a.1920x1080.jpg"
   },
-  "helldivers": {
+  "dive": {
     "from": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/553850/ss_8f4af550ecbee08abb616b12cbb3896174dce153.1920x1080.jpg"
   },
   "satisfactory": {

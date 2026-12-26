@@ -1,5 +1,9 @@
 /** 専用のページができているゲームの世界。名前は標志の版（lib/ident/catalog.js の key）と同じにする */
-export const WORLD_IDS = ['strand', 'cyber', 'portal', 'outer', 'well', 'ring', 'sky', 'kratos', 'pair', 'rift', 'rebirth', 'rescue', 'last'] as const;
+export const WORLD_IDS = [
+  'strand', 'cyber', 'portal', 'outer', 'well', 'ring', 'sky', 'kratos', 'pair', 'rift', 'rebirth', 'rescue', 'last',
+  'ghost', 'astro', 'persona', 'nier', 'zelda', 'xvi', 'dive', 'arc', 'scarlet', 'ryza',
+  'walk', 'gta6', 'rdr2', 'wilds', 'siege', 'sifu', 'ori', 'doctor', 'dmc', 'arcane',
+] as const;
 export type WorldId = typeof WORLD_IDS[number];
 /** 標志から行ける所。原版の標志（sora）は、いつものサイトの表紙へつながる */
 export type Place = WorldId | 'sora';
@@ -19,7 +23,34 @@ export const WORLD_DARK: Record<WorldId, boolean> = {
   rebirth: false,
   rescue: true,
   last: true,
+  ghost: false,
+  astro: true,
+  persona: true,
+  nier: false,
+  zelda: true,
+  xvi: true,
+  dive: true,
+  arc: true,
+  scarlet: false,
+  ryza: false,
+  walk: false,
+  gta6: false,
+  rdr2: false,
+  wilds: true,
+  siege: true,
+  sifu: true,
+  ori: true,
+  doctor: true,
+  dmc: true,
+  arcane: false,
 };
+
+/** 音（効果音・曲・彩蛋の音）が、まだできていない世界。ほかの世界の音で代わりにせず、静かなままにする。できたら、ここから外す */
+const SILENT: ReadonlySet<Place> = new Set<Place>([
+  'ghost', 'astro', 'persona', 'nier', 'zelda', 'xvi', 'dive', 'arc', 'scarlet', 'ryza',
+  'walk', 'gta6', 'rdr2', 'wilds', 'siege', 'sifu', 'ori', 'doctor', 'dmc',
+]);
+export const hasSound = (place: Place) => !SILENT.has(place);
 
 export const isWorld = (key: string | null | undefined): key is WorldId => WORLD_IDS.includes(key as WorldId);
 

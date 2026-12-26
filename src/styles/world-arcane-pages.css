@@ -1,0 +1,198 @@
+/* ARCANE CHRONICLE の世界：専用ページ（作品・記事・アイデア帳）。プロフィールと趣味は world-arcane-profile.css。
+   どのページも、同じ 1 枚の紙の余白に書いてあることにする：箱や塗りは使わず、章と同じペンと筆の跡（assets/textures/arcane/。描くのは scripts/draw-arcane-ink.mjs）で区切る */
+
+.world-arcane {
+  --ink-rule: url('../assets/textures/arcane/rule.webp');
+  --ink-hair: url('../assets/textures/arcane/hair.webp');
+  --ink-dash: url('../assets/textures/arcane/dash.webp');
+  --ink-dash2: url('../assets/textures/arcane/dash2.webp');
+  --ink-sweep: url('../assets/textures/arcane/sweep.webp');
+  --ink-curl: url('../assets/textures/arcane/curl.webp');
+  --ink-side: url('../assets/textures/arcane/side.webp');
+  --ink-frame: url('../assets/textures/arcane/frame.webp');
+  --ink-round: url('../assets/textures/arcane/round.webp');
+  --ink-star: url('../assets/textures/arcane/star.webp');
+  --ink-dab: url('../assets/textures/arcane/dab.webp');
+  --ink-pool: url('../assets/textures/arcane/pool.webp');
+  --ink-plate: url('../assets/textures/arcane/plate.webp');
+  --ink-strip: url('../assets/textures/arcane/strip.webp');
+}
+
+/* ---- どのページにも：文章の大きさ・章の色の墨 ---- */
+.world-arcane > .pt-16 { --own: var(--ac-water); --seal: url('../assets/textures/arcane/water.webp'); --c-accent: var(--own); will-change: auto; }
+.world-arcane > .pt-16:has(img[src*='analysis/']) { --own: var(--ac-thunder); --seal: url('../assets/textures/arcane/thunder.webp'); }
+.world-arcane > .pt-16:has([role='tablist']) { --own: var(--ac-fire); --seal: url('../assets/textures/arcane/fire.webp'); }
+.world-arcane > .pt-16 :is(.text-xs, .text-\[11px\], .text-\[10px\]) { font-size: 15px; letter-spacing: 0; }
+.world-arcane > .pt-16 :is(.text-sm, .text-\[15px\], .sm\:text-base) { font-size: 17px; }
+.world-arcane > .pt-16 :is(h1, h2, h3, h4, .font-editorial) { font-family: var(--font-voice); font-weight: 700; letter-spacing: 0; }
+.world-arcane > .pt-16:lang(en) :is(h1, h2, h3, h4, .font-editorial) { font-weight: 400; }
+.world-arcane > .pt-16 :is(.uppercase, .tracking-\[0\.2em\], .tracking-\[0\.22em\]) { font-family: var(--font-voice); text-transform: none; }
+
+/* 筆が払っていった跡に、左から墨がしみて、次のページが現れる（払うほうは lib/scene/arcane-sweep.ts）。マスクは、動いている間だけ */
+@keyframes ac-seep {
+  from { mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 300% 100%; }
+  to { mask: linear-gradient(90deg, #000 40%, transparent 60%) 0 0 / 300% 100%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world-arcane > .pt-16 .max-w-6xl { animation: ac-seep 950ms cubic-bezier(0.25, 0.35, 0.35, 1) backwards; }
+}
+
+/* 区切りの線は、どれもペンで引く */
+.world-arcane > .pt-16 :is(.divide-y > *, .border-t, .border-b, .border-y, .border-l, .border-r) { border-color: transparent; }
+.world-arcane > .pt-16 .divide-y > * + *,
+.world-arcane > .pt-16 :is(.border-b, .border-y, .sub-page-bar) { position: relative; }
+.world-arcane > .pt-16 .divide-y > * + *::before,
+.world-arcane > .pt-16 :is(.border-b, .sub-page-bar)::after { content: ''; position: absolute; left: 0; right: 0; height: 8px; background: var(--c-ink-3); mask: var(--ink-hair) 0 0 / 100% 100% no-repeat; opacity: 0.5; pointer-events: none; }
+.world-arcane > .pt-16 .divide-y > * + *::before { top: -4px; }
+.world-arcane > .pt-16 :is(.border-b, .sub-page-bar)::after { bottom: -4px; }
+.world-arcane > .pt-16 .sub-page-bar::after { height: 12px; bottom: -6px; background: var(--own); mask-image: var(--ink-rule); opacity: 0.85; }
+.world-arcane > .pt-16 .rule-top::before,
+.world-arcane > .pt-16 .rule-bottom::after { height: 12px; background: var(--own); mask: var(--ink-rule) 0 0 / 100% 100% no-repeat; opacity: 0.6; scale: none; transform: none; animation: none; }
+
+/* せまい列では、短い線を使う */
+.world-arcane > .pt-16 aside .divide-y > * + *::before { mask-image: var(--ink-dash2); }
+
+/* 題名：章と同じ、属性の印と、筆で引いた線 */
+.world-arcane .sub-page-head { position: relative; min-height: 92px; padding-left: 122px; }
+.world-arcane .sub-page-head::before,
+.world-arcane .sub-page-head::after { content: ''; position: absolute; left: 0; top: 0; width: 92px; height: 92px; background: var(--own); mask: var(--seal) 0 0 / 100% 100% no-repeat; }
+.world-arcane .sub-page-head::after { z-index: -1; inset: 6px auto auto 6px; width: 82px; height: 82px; mask-image: var(--ink-pool); opacity: 0.34; }
+.world-arcane .sub-page-head .editorial-callout-line { margin-bottom: 2px; }
+.world-arcane .sub-page-head h1 { position: relative; display: inline-block; font-size: 46px; line-height: 1.25; padding-bottom: 16px; }
+.world-arcane .sub-page-head h1::after { content: ''; position: absolute; left: -10px; right: -58px; bottom: -10px; height: 52px; background: var(--own); mask: var(--ink-sweep) 0 28px / calc(100% - 43px) 22px no-repeat, var(--ink-curl) 100% 0 / 46px 46px no-repeat; pointer-events: none; }
+.world-arcane .sub-page-head p { margin-top: 14px; font-size: 18px; }
+
+/* ボタン：2 本の線の間に書く。指すと、絵の具がしみこむ */
+.world-arcane > .pt-16 :is(.btn-3d-primary, .btn-3d-secondary)::after { inset: -3px -9px; border: 0; background: var(--own); mask: var(--ink-dash) 0 0 / 100% 10px no-repeat, var(--ink-dash2) 0 100% / 100% 8px no-repeat; opacity: 0.9; }
+.world-arcane > .pt-16 :is(.btn-3d-primary, .btn-3d-secondary)::before { inset: 0 -4px; clip-path: none; background: var(--own); mask: var(--ink-dab) 0 0 / 100% 100% no-repeat; opacity: 0.32; }
+.world-arcane > .pt-16 .btn-3d-secondary::before { opacity: 0; }
+.world-arcane > .pt-16 :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible)::before { opacity: 0.46; }
+/* 小さな道具（いいね・リンク・絞りこみ）は、下の線だけ */
+.world-arcane > .pt-16 button.min-h-9:not(.btn-3d-secondary) { position: relative; border: 0; background: none; color: var(--c-ink-2); font-family: var(--font-voice); transition: color 240ms; }
+.world-arcane > .pt-16 button.min-h-9:not(.btn-3d-secondary)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 1px; height: 8px; background: var(--own); mask: var(--ink-dash2) 0 0 / 100% 100% no-repeat; opacity: 0.55; transition: opacity 240ms; }
+.world-arcane > .pt-16 button.min-h-9:is(:hover, [aria-pressed='true']) { color: var(--own); }
+.world-arcane > .pt-16 button.min-h-9:is(:hover, [aria-pressed='true'])::after { opacity: 1; mask-image: var(--ink-dash); }
+.world-arcane > .pt-16 button.min-h-9:disabled { opacity: 1; color: var(--c-ink-3); cursor: default; }
+.world-arcane > .pt-16 button.min-h-9:disabled::after { opacity: 0.2; }
+.world-arcane > .pt-16 small { color: var(--c-ink-2); }
+
+/* ---- 作品の一覧：絵本の見開きのように、絵と文章が、1 作ごとに左右で入れ替わる（せまい画面では、縦に並べる） ---- */
+.world-arcane .sub-page .divide-y > .group { margin: 0; padding: 34px 0; background: none; }
+.world-arcane .sub-page .divide-y > .group > :has(> img) { border: 0; background: none; overflow: visible; }
+.world-arcane .sub-page .divide-y > .group img { mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; }
+.world-arcane .sub-page .divide-y > .group:hover img { scale: 1; transform: none; }
+/* 「｜」のうしろで折り、和文や中文の名前は、途中で折らない */
+.world-arcane .sub-page .divide-y > .group h2 { font-size: 28px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .world-arcane .sub-page .divide-y > .group { gap: 56px; padding: 46px 0; }
+  .world-arcane .sub-page .divide-y > div.group:nth-child(even) { flex-direction: row-reverse; }
+  .world-arcane .sub-page .divide-y > .group > button:has(img) { width: 54%; }
+  .world-arcane .sub-page .divide-y > .group h2 { font-size: 34px; line-height: 1.28; }
+  /* 番号は、ペンで描いた輪の中 */
+  .world-arcane .sub-page .divide-y > .group > .w-7 { position: absolute; z-index: 1; left: -26px; top: 26px; display: grid; place-items: center; width: 58px; height: 58px; font-family: var(--font-voice); font-size: 21px; color: var(--own); }
+  .world-arcane .sub-page .divide-y > div.group:nth-child(even) > .w-7 { left: auto; right: -26px; }
+  .world-arcane .sub-page .divide-y > .group > .w-7::before,
+  .world-arcane .sub-page .divide-y > .group > .w-7::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--own); mask: var(--ink-round) 0 0 / 100% 100% no-repeat; }
+  .world-arcane .sub-page .divide-y > .group > .w-7::after { z-index: -2; inset: 2px; background: var(--c-bg); mask: none; border-radius: 50%; }
+}
+/* 題名を指すと、筆で色を引く */
+.world-arcane > .pt-16 .group :is(h2, h3) { position: relative; isolation: isolate; }
+.world-arcane > .pt-16 .group :is(h2, h3)::before { content: ''; position: absolute; z-index: -1; inset: -0.05em -0.5em; background: var(--own); mask: var(--ink-dab) 0 0 / 100% 100% no-repeat; opacity: 0.3; clip-path: inset(0 100% 0 0); transition: clip-path 620ms cubic-bezier(0.3, 0.1, 0.2, 1); }
+.world-arcane > .pt-16 .group:is(:hover, :focus-visible, :has(:focus-visible)) :is(h2, h3)::before { clip-path: inset(0 -2% 0 0); }
+
+/* ---- 作品のページ ---- */
+.world-arcane > .pt-16 > .min-h-screen:not(.sub-page) h1 { font-size: 46px; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
+.world-arcane > .pt-16 > .min-h-screen .border-l-2 { position: relative; padding: 4px 0 4px 26px; border: 0; background: none; }
+.world-arcane > .pt-16 > .min-h-screen :is(.border-l-2, aside, .lg\:border-l)::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--own); mask: var(--ink-side) 0 0 / 100% 100% no-repeat; opacity: 0.8; }
+.world-arcane > .pt-16 > .min-h-screen :is(aside, .lg\:border-l) { position: relative; border-color: transparent; }
+.world-arcane > .pt-16 > .min-h-screen aside > .divide-y { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.world-arcane > .pt-16 aside .text-\[var\(--c-accent\)\] { font-family: var(--font-voice); font-size: 19px; font-weight: inherit; }
+/* 絵は、筆でぬった縁のまま、大きく見せる。遊んでいる間は、画面を切らない */
+.world-arcane .work-stage > .aspect-video:not(:has(iframe)) { border: 0; background: none; mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; }
+.world-arcane .work-stage > .aspect-video > button.inset-0 { background: none; }
+.world-arcane .work-stage :is(.btn-3d-primary, .bg-\[\#181A1C\]\/80) { right: 34px; bottom: 26px; color: var(--c-ink); }
+.world-arcane .work-stage button.btn-3d-primary { position: absolute; }
+.world-arcane .work-stage .btn-3d-primary::before { inset: -9px -18px; background: linear-gradient(100deg, #fdfaf2, #f3ebd8); mask: none; clip-path: polygon(0.8% 9%, 6% 3%, 13% 7%, 22% 2%, 34% 6%, 47% 1%, 58% 5%, 70% 2%, 82% 7%, 91% 1%, 99% 6%, 98.4% 27%, 99.6% 48%, 98.2% 71%, 99.2% 93%, 90% 98%, 79% 93%, 66% 99%, 54% 95%, 41% 99%, 29% 94%, 17% 98%, 8% 94%, 1.2% 97%, 0.3% 74%, 1.4% 51%, 0 30%); opacity: 1; }
+.world-arcane .work-stage :is(.btn-3d-primary:hover, button:hover > .btn-3d-primary)::before { opacity: 1; scale: 1.04 1.1; }
+.world-arcane .work-stage .btn-3d-primary::after { inset: 0 -4px; }
+/* 表 */
+.world-arcane > .pt-16 table { font-size: 17px; }
+.world-arcane > .pt-16 th { font-family: var(--font-voice); font-weight: inherit; color: var(--own); white-space: nowrap; }
+.world-arcane > .pt-16 tr { position: relative; border: 0; }
+/* 行に線を付けると、その線も升の 1 つに数えられて、中身が右へずれる。線は、行の 1 つ目の升に持たせる */
+.world-arcane > .pt-16 table tr:is(*, .border-b)::before,
+.world-arcane > .pt-16 table tr:is(*, .border-b)::after { content: none; }
+.world-arcane > .pt-16 tbody tr > :first-child::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 8px; background: var(--c-ink-3); mask: var(--ink-hair) 0 0 / 100% 100% no-repeat; opacity: 0.5; }
+.world-arcane > .pt-16 tr td:nth-child(2) { font-family: var(--font-voice); color: var(--own); }
+
+/* ---- 企画書 ---- */
+.world-arcane .proposal-frame { border: 14px solid transparent; border-image: var(--ink-frame) 26 / 26px / 6px stretch; background: none; }
+.world-arcane .proposal-frame :is(.bg-\[var\(--c-surface\)\], .proposal-body > *, nav) { background-color: transparent; box-shadow: none; }
+.world-arcane .proposal-frame > div:first-child { background: none; }
+.world-arcane .proposal-frame .proposal-body :is(button.border, .border:has(> img)) { border-color: transparent; }
+.world-arcane .proposal-frame nav button { font-size: 15px; }
+/* 拡大：暗い幕ではなく、紙を 1 枚かぶせる（写真の拡大と同じ）。ヘッダーより手前に出さないと、閉じるボタンが隠れる */
+.world-arcane > .pt-16:has(.proposal > .fixed) { z-index: 80; }
+.world-arcane .proposal > .fixed { background: #f3ecdef5; }
+.world-arcane .proposal > .fixed :is(div, span, button) { border-color: transparent; background: none; font-family: var(--font-voice); font-size: 16px; color: var(--c-ink); }
+
+/* ---- 記事 ---- */
+.world-arcane .sub-page .divide-y > button.group { padding: 30px 0; }
+.world-arcane .sub-page .divide-y > button.group img { mask-image: var(--ink-strip); }
+.world-arcane .sub-page .divide-y > button.group h2 { font-size: 25px; line-height: 1.36; word-break: inherit; }
+.world-arcane .sub-page .divide-y > button.group > .lg\:flex { display: none; }
+@media (min-width: 768px) {
+  .world-arcane .sub-page .divide-y > button.group { gap: 44px; padding: 34px 0; }
+  .world-arcane .sub-page .divide-y > button.group > div:has(> img) { width: 46%; }
+  .world-arcane .sub-page .divide-y > button.group > .w-7 { top: 14px; }
+  .world-arcane .sub-page .divide-y > button.group h2 { font-size: 27px; }
+}
+.world-arcane article:has(> .p-6) { border: 0; background: none; box-shadow: none; overflow: visible; }
+.world-arcane article > button.group { border: 0; background: none; }
+.world-arcane article > button.group > img { mask: var(--ink-strip) 0 0 / 100% 100% no-repeat; scale: 1; transform: none; }
+.world-arcane article > button.group > div { display: none; }
+.world-arcane article header h2 { font-size: 40px; line-height: 1.34; }
+@media (max-width: 767px) { .world-arcane article > .p-6 { padding: 26px 0 0; } .world-arcane article > small { padding-inline: 0; } .world-arcane article header h2 { font-size: 30px; } .world-arcane [data-body] > h3 { font-size: 24px; } }
+.world-arcane [data-body] { font-size: 18px; }
+.world-arcane [data-body] > p { font-size: 18px; line-height: 2.05; color: var(--c-ink); }
+.world-arcane [data-body] > h3 { position: relative; padding: 26px 0 0 38px; font-size: 27px; line-height: 1.4; }
+.world-arcane [data-body] > h3::before { content: ''; position: absolute; left: -2px; bottom: 5px; width: 28px; height: 28px; background: var(--c-accent-2); mask: var(--ink-star) 0 0 / 100% 100% no-repeat; }
+/* 写本のように、はじめの 1 文字を、大きく、章の色の墨で書く */
+.world-arcane [data-body] > p:first-of-type::first-letter { float: left; margin: 0.06em 0.12em 0 0; font-family: var(--font-voice); font-size: 3.7em; line-height: 1; color: var(--own); font-feature-settings: 'palt'; }
+.world-arcane [data-body] figure > button { border: 14px solid transparent; border-image: var(--ink-frame) 26 / 26px / 4px stretch; background: none; }
+.world-arcane article footer { border: 0; }
+.world-arcane article footer button { position: relative; border: 0; }
+.world-arcane article footer button::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: var(--own); mask: var(--ink-rule) 0 0 / 100% 100% no-repeat; opacity: 0.8; }
+
+/* ---- アイデア帳：ちぎった紙切れに、1 つずつ書きとめてある。作品の一覧の下にある入口も、同じ紙 ---- */
+.world-arcane :is(article.card-3d-console:has(> p.flex-1), button.card-3d-console) { --torn: polygon(0.6% 4%, 9% 1%, 22% 3.4%, 37% 0.4%, 55% 2.6%, 71% 0.6%, 86% 3%, 99.2% 1%, 98.6% 19%, 99.8% 41%, 98.7% 63%, 99.6% 84%, 98.4% 98%, 83% 96.6%, 66% 99.4%, 48% 97%, 31% 99.6%, 14% 97.2%, 1.2% 99%, 0.2% 78%, 1.3% 55%, 0.3% 30%); position: relative; isolation: isolate; border: 0; background: none; box-shadow: none; padding: 26px 28px 18px; rotate: -0.5deg; }
+.world-arcane article.card-3d-console:has(> p.flex-1):nth-child(3n + 2) { --torn: polygon(1.2% 1%, 15% 3.6%, 33% 1%, 49% 3%, 64% 0.4%, 81% 2.8%, 93% 0.6%, 99.4% 4%, 98.4% 26%, 99.7% 49%, 98.6% 72%, 99% 97%, 88% 99.6%, 72% 96.8%, 57% 99.2%, 39% 97.4%, 22% 99.4%, 8% 96.6%, 0.6% 98.6%, 1.4% 71%, 0.2% 46%, 1.2% 22%); rotate: 0.4deg; }
+.world-arcane article.card-3d-console:has(> p.flex-1):nth-child(4n) { rotate: 0.7deg; }
+.world-arcane article.card-3d-console:has(> p.flex-1):nth-child(5n + 3) { rotate: -0.8deg; }
+.world-arcane :is(article.card-3d-console:has(> p.flex-1), button.card-3d-console)::before,
+.world-arcane :is(article.card-3d-console:has(> p.flex-1), button.card-3d-console)::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(104deg, #fefcf6, #f4ecda); clip-path: var(--torn); }
+.world-arcane :is(article.card-3d-console:has(> p.flex-1), button.card-3d-console)::before { z-index: -2; translate: 1px 3px; background: #b7a684; opacity: 0.5; }
+.world-arcane article.card-3d-console:has(> p.flex-1) > p { font-family: var(--font-voice); font-size: 18px; line-height: 1.75; }
+.world-arcane article.card-3d-console:has(> p.flex-1):lang(en) > p { font-family: var(--font-sans); }
+.world-arcane .sub-page button.card-3d-console.group { --torn: polygon(0.2% 5%, 9% 0, 22% 6%, 37% 1%, 55% 5%, 71% 0, 86% 5%, 99.8% 2%, 99.5% 24%, 99.9% 45%, 99.6% 70%, 99.8% 97%, 83% 94%, 66% 99%, 48% 95%, 31% 100%, 14% 95%, 0.3% 98%, 0.1% 74%, 0.4% 50%, 0 27%); rotate: -0.25deg; transition: rotate 420ms cubic-bezier(0.2, 0.8, 0.3, 1), translate 420ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.world-arcane .sub-page button.card-3d-console.group:is(:hover, :focus-visible) { rotate: 0.2deg; translate: 0 -3px; }
+
+/* ---- せまい画面 ---- */
+@media (max-width: 767px) {
+  /* 長い線を縮めると、にじむ */
+  .world-arcane { --ink-rule: url('../assets/textures/arcane/dash.webp'); --ink-hair: url('../assets/textures/arcane/dash2.webp'); }
+  .world-arcane > .pt-16 > :is(.sub-page, .min-h-screen) { padding-top: 34px; }
+  .world-arcane .sub-page-bar { margin-bottom: 34px; padding-bottom: 20px; }
+  .world-arcane .sub-page-head { min-height: 62px; padding-left: 76px; }
+  .world-arcane .sub-page-head::before { width: 60px; height: 60px; }
+  .world-arcane .sub-page-head::after { inset: 4px auto auto 4px; width: 53px; height: 53px; }
+  .world-arcane .sub-page-head h1 { font-size: clamp(25px, 7.4vw, 34px); padding-bottom: 12px; }
+  .world-arcane .sub-page-head h1::after { right: -44px; bottom: -8px; height: 44px; mask: var(--ink-sweep) 0 25px / calc(100% - 34px) 17px no-repeat, var(--ink-curl) 100% 2px / 36px 36px no-repeat; }
+  .world-arcane .sub-page-head p { margin-left: -76px; font-size: 17px; }
+  .world-arcane > .pt-16 > .min-h-screen:not(.sub-page) h1 { font-size: 34px; }
+  .world-arcane .work-stage :is(.btn-3d-primary, .bg-\[\#181A1C\]\/80) { right: 22px; bottom: 16px; }
+}
+/* 作品の概要が、題名の下に回りこむ幅では、縦の線をやめる */
+@media (max-width: 1023px) {
+  .world-arcane > .pt-16 > .min-h-screen :is(aside, .lg\:border-l)::before { content: none; }
+}

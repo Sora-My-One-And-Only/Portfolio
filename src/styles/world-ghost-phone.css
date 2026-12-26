@@ -1,0 +1,73 @@
+/* GHOST OF YŌTEI の世界：狭い画面。右端の巻物は、横に寝かせて、下の端へ */
+
+@media (max-width: 1023px) {
+  html[data-world='ghost'] { --gh-roll: 0px; --gh-side: 22px; --low: calc(58px + env(safe-area-inset-bottom)); }
+  .gh-header { inset: auto 0 0; width: auto; height: var(--low); }
+  .gh-roll { flex-direction: row; gap: 4px; padding: 0 26px env(safe-area-inset-bottom); }
+  .gh-roll::before { inset: 0 12px 0; background: linear-gradient(#a89d83, #ddd5c1 9%, #f7f4e9 30%, #fffef9 46%, #efe9da 66%, #cbc1a9 86%, #978b70); box-shadow: 0 -12px 22px -6px rgb(46 36 18 / 0.3); }
+  .gh-rod { top: 9px !important; bottom: calc(9px + env(safe-area-inset-bottom)) !important; width: 15px; height: auto; background: linear-gradient(#0a0806, #4c4238 32%, #1b1713 60%, #060504); } .gh-rod:first-child { left: 0; right: auto; } .gh-rod:last-child { right: 0; left: auto; }
+  .gh-rod::after, .gh-rod:first-child::after, .gh-rod:last-child::after { left: auto; right: -2px; top: -3px; bottom: -3px; width: 4px; height: auto; background: linear-gradient(#6d4a0c, #f0c865 35%, #b27f1c 65%, #533806); } .gh-rod:last-child::after { left: -2px; right: auto; }
+  .gh-home { display: none; }
+  .gh-roll > nav { flex-direction: row; gap: 0; margin: 0; }
+  .gh-roll > nav button { flex: 1 1 auto; writing-mode: horizontal-tb; min-width: 0; min-height: 46px; padding: 4px 3px; font-size: clamp(11.5px, 3.3vw, 15px); letter-spacing: -0.02em; white-space: nowrap; } .gh-roll > nav button:lang(en) { white-space: normal; } .gh-roll > nav button::before { inset: 5px 2px; } .gh-roll > nav span { line-height: 1.3; }
+  .gh-header .world-tools { position: fixed; top: 10px; right: 10px; }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .gh-header .world-tools:not(:focus-within) { animation: gh-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 30px 190px; } } }
+
+  /* 表紙 */
+  .gh-cover > .gh-peak { left: -12%; width: 124%; bottom: calc(var(--low) + 7vh); }
+  .gh-cover-mark { left: 50%; top: 9vh; width: min(84vw, 46vh); translate: -50% 0; }
+  .gh-job, .gh-job:lang(en) { top: calc(9vh + min(84vw, 46vh) + 1vh); right: 0; left: 0; grid-auto-flow: column; justify-content: center; align-items: center; justify-items: center; gap: 10px; --size: clamp(24px, 3.7vh, 44px); } .gh-job:lang(en) { --size: clamp(36px, 5vh, 62px); }
+  .gh-seal { width: clamp(26px, 3.6vh, 42px); font-size: clamp(17px, 2.4vh, 28px); }
+  .gh-rabbit { left: 50%; bottom: calc(var(--low) + 2vh); width: clamp(110px, 18vh, 220px); translate: -50% 0; }
+
+  /* プロフィール */
+  .gh-about, .gh-about:lang(ja), .gh-about:lang(zh) { flex-direction: column; gap: 84px; padding: 70px 16px 60px; }
+  .gh-kake { max-width: 100%; } .gh-kake-paper:lang(ja), .gh-kake-paper:lang(zh) { height: clamp(540px, 74vh, 700px); }
+  .gh-makimono { flex-direction: column; width: 100%; height: auto; gap: 18px; }
+  .gh-maki, .gh-maki:lang(ja), .gh-maki:lang(zh) { flex-direction: column; }
+  .gh-maki-roll { width: 100%; height: 54px; background: linear-gradient(#a89d83, #ddd5c1 9%, #f7f4e9 30%, #fffef9 46%, #efe9da 66%, #cbc1a9 86%, #978b70); box-shadow: 0 12px 16px -8px rgb(46 36 18 / 0.4); } .gh-maki-roll::before, .gh-maki-roll::after { display: none; }
+  .gh-maki-roll span { top: 50%; left: 22px; translate: 0 -50%; writing-mode: horizontal-tb; padding: 0.24em 0.9em; font-size: 19px; }
+  .gh-maki-sheet, .gh-maki:lang(en) .gh-maki-sheet { width: auto; height: 0; margin: 0 10px; background: linear-gradient(rgb(70 52 20 / 0.22), transparent 26px), #fdfbf3; transition: height 460ms var(--gh-cut); } .gh-maki[data-open] .gh-maki-sheet { width: auto; height: 430px; } .gh-maki-sheet > div { width: auto; }
+
+  /* 作品：扇は、画面の幅いっぱいの二扇 */
+  .gh-works { --leaf: 43vw; --mat: 8px; padding: 74px 0 60px; } .gh-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .gh-lead { padding: 0; } .gh-names { justify-content: flex-start; margin: 34px 0 0; padding: 0 14px 6px; overflow-x: auto; scrollbar-width: none; } .gh-names button { min-height: 44px; } .gh-names .gh-step { display: none; }
+  .gh-legend { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 16px; }
+
+  /* ゲーム分析 */
+  .gh-analysis { padding: 74px 0 60px; } .gh-analysis .gh-head { padding-right: 22px; } .gh-analysis .gh-head > button { min-height: 44px; margin: 0 0 0 -0.7em; }
+  .gh-hung { overflow-x: auto; scrollbar-width: none; margin-top: 18px; } .gh-hung > .gh-rope { width: 800px; } .gh-hung > ul { width: 800px; padding: 0 12px; min-height: 246px; } .gh-hung button { min-height: 130px; max-height: 196px; font-size: 14px; }
+  .gh-emaki { --pic-h: calc(84vw * 620 / 1920); --words: 0px; --gap: 0px; --page: 88vw; height: auto; margin-top: 8px; } .gh-emaki-window { height: calc(var(--pic-h) + 236px); }
+  .gh-spool:first-child { width: calc(9px + var(--at) * 0.8px); } .gh-spool:last-child { width: calc(9px + (var(--n) - var(--at)) * 0.8px); } .gh-spool::before, .gh-spool::after { left: 1px; right: 1px; width: auto; height: 9px; }
+  .gh-emaki-window::before, .gh-emaki-window::after { width: 22px; }
+  .gh-emaki-paper > article, .gh-emaki-paper:lang(ja) > article, .gh-emaki-paper:lang(zh) > article { flex-direction: column-reverse; justify-content: flex-end; gap: 14px; padding: 0 2vw; }
+  .gh-emaki-paper > article > button { width: 84vw; } .gh-kotoba, .gh-kotoba:lang(ja), .gh-kotoba:lang(zh) { writing-mode: horizontal-tb; width: 84vw; height: 190px; justify-content: flex-start; } .gh-kotoba h3, .gh-kotoba:lang(ja) h3, .gh-kotoba:lang(zh) h3 { font-size: 23px; line-height: 1.4; }
+  .gh-kotoba:is(:lang(ja), :lang(zh)) .gh-go { align-self: flex-start; min-height: 44px; border-left: 0; border-bottom: 2px solid var(--c-ink); }
+
+  /* 対峙 */
+
+  /* 連絡先とお礼 */
+  .gh-contact { grid-template-columns: minmax(0, 1fr); padding: 80px 16px 0; } .gh-fumi { width: 100%; } .gh-grove { order: 2; height: 46vh; margin: 0 -6px; } .gh-fold { min-height: 130px; padding: 20px 22px; --size: 54px; }
+  .gh-ending { grid-template-columns: minmax(0, 1fr); padding: 90px 22px calc(var(--low) + 20px); } .gh-tree { order: 0; height: 56vh; } .gh-thanks { order: -1; margin: 0; } .gh-thanks h2 { font-size: clamp(34px, 9.4vw, 66px); }
+
+  .gh-tracks { right: 0; } .gh-tracks > span { width: 30px; height: 30px; }
+
+  /* 目次は、上から下へ、横書きで並べる */
+
+  /* 専用ページ */
+  .world-ghost > .relative.z-10:not(main) { padding: 56px 0 calc(var(--low) + 30px); }
+  .gh-work-words, .gh-read, .gh-next-main, .gh-next[data-wide] .gh-next-main { grid-template-columns: minmax(0, 1fr); } .gh-ways ol { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .gh-ways ol { grid-template-columns: minmax(0, 1fr); } .gh-ways li { min-height: 0; border-width: 0 6px !important; background: linear-gradient(rgb(70 52 20 / 0.02), rgb(70 52 20 / 0.17)), #fdfbf3 !important; } .gh-ways li:nth-child(even) { background: linear-gradient(rgb(70 52 20 / 0.2), rgb(70 52 20 / 0.02) 50%), #fdfbf3 !important; } .gh-ways li:first-child { border-top-width: 6px !important; } .gh-ways li:last-child { border-bottom-width: 6px !important; }
+  .gh-contents { position: static; max-height: none; } .gh-article-view { --at: 0; --n: 0; }
+}
+/* スマホ：掛け軸の裱を細くして、縦の行を、軸の幅に収める */
+@media (max-width: 599px) {
+  .gh-kake { --cloth: 12px; } .gh-kake-paper, .gh-kake-paper:lang(en) { width: auto; padding: 20px 11px; gap: 11px; --size: 42px; } .gh-kake-paper:lang(en) { width: calc(100vw - 56px); padding: 20px 16px; gap: 16px; --size: 78px; }
+  .gh-kake-paper:is(:lang(ja), :lang(zh)) .gh-letter { font-size: 15px; line-height: 1.85; } .gh-kake-paper:is(:lang(ja), :lang(zh)) dl > div { padding: 0 0.3em; }
+}
+/* 横向きのタブレット：巻物と紙を、少し細くする */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  html[data-world='ghost'] { --gh-roll: 60px; --gh-side: 26px; }
+  .gh-about { gap: 30px; } .gh-makimono { gap: 11px; } .gh-maki-roll { width: 44px; } .gh-maki[data-open] .gh-maki-sheet, .gh-maki-sheet > div { width: 226px; } .gh-maki-sheet > div { padding: 18px 18px 14px; }
+  .gh-kake { --cloth: 14px; } .gh-kake-paper { padding: 18px 16px; gap: 14px; }
+}

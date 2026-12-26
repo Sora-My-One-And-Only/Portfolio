@@ -1,0 +1,34 @@
+/* Big Walk の世界：縦長の画面。文章は、クリーム色の板に貼って流す。章の終わりは、下を空けて、立ち止まった友だちを見せる */
+
+/* 広い版面（lib/walk/link.ts の WIDE）の条件の、ちょうど裏返し */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  html[data-world='walk'] { --u: clamp(8.4px, 1.55vw, 14px); --wk-x: clamp(20px, 5.4vw, 80px); --wk-text: clamp(16px, 1.9vw, 21px); --wk-small: clamp(13.5px, 1.6vw, 18px); --wk-bar: 54px; }
+  .wk-frame { height: auto; min-height: 100svh; padding: calc(var(--wk-bar) + 34px) var(--wk-x) 46svh; } .wk-stop { margin-bottom: 26svh; } #ending { margin-bottom: 0; }
+  .wk-title { font-size: calc(var(--u) * 3.6 + 14px); } .wk-title:lang(en) { font-size: calc(var(--u) * 3.2 + 12px); }
+  .wk-head, .wk-stop .wk-head { position: relative; left: auto; top: auto; display: block; width: auto; margin: 0 11px; padding: 14px 18px 18px; background: var(--wk-cream); box-shadow: 0 0 0 11px var(--tone, var(--wk-green)), 0 7px 0 11px color-mix(in srgb, var(--tone, var(--wk-green)) 62%, #000); } .wk-head .wk-lead, .wk-stop .wk-head .wk-lead { margin-top: 8px; } .wk-works .wk-head { --tone: var(--wk-yellow); }
+
+  .wk-head, .wk-notice, .wk-cards > li, .wk-shot, .wk-names, .wk-work, .wk-more, .wk-panel, .wk-post, .wk-sign, .wk-bye { z-index: 13; }
+  .wk-top .wk-frame { height: 100svh; padding: 0; } .wk-cover-words { left: 0; right: 0; top: calc(var(--wk-bar) + 1svh); width: min(78vw, 33svh); margin: 0 auto; text-align: center; } .wk-cover-words > p { padding: 0.22em 0.8em; background: var(--wk-cream); clip-path: polygon(1% 6%, 99% 0, 100% 92%, 0 100%); } .wk-job { width: max-content; max-width: 90vw; margin: 0 0 0 50%; translate: -50%; font-size: calc(var(--u) * 1.2 + 7px); } .wk-tagline { width: max-content; max-width: 90vw; margin: -1px 0 0 50%; translate: -50%; font-size: clamp(14px, 1.9vw, 19px); }
+
+  .wk-notice, .wk-cards > li:nth-child(n), .wk-shot, .wk-work, .wk-names, .wk-more, .wk-post, .wk-post li:nth-child(n), .wk-panel, .wk-sign, .wk-bye { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; height: auto; }
+  .wk-notice { margin: 48px 11px 0; padding: 20px 18px; max-width: 640px; } .wk-notice dl { gap: 12px; } .wk-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 34px; margin: 44px 11px 0; } .wk-cards button { min-height: 128px; padding: 14px 8px; } .wk-cards b { font-size: calc(var(--u) * 1 + 8px); } .wk-cards i { font-size: 19px; }
+
+  .wk-works .wk-frame { display: block; } .wk-pull { --shot: 100%; position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 1fr); } .wk-shot { grid-area: 2 / 1; margin: 48px 11px 0; } .wk-names { grid-area: 3 / 1; margin: 34px 4px 0; } .wk-names::before { inset: -2px 0; } .wk-names button { place-items: center; min-height: 52px; padding: 0; font-size: 15px; } .wk-names span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .wk-work { grid-area: 4 / 1; margin: 34px 11px 0; padding: 20px 18px 22px; } .wk-work h3 { font-size: calc(var(--u) * 1.5 + 10px); } .wk-facts dt { font-size: 13px; } .wk-facts dd { font-size: 15.5px; } .wk-more { grid-area: 5 / 1; margin: 24px 0 0; }
+
+  .wk-panel { margin: 48px 11px 0; } .wk-gist { padding: 16px 16px 20px; } .wk-gist h3 { font-size: calc(var(--u) * 1.3 + 9px); } .wk-post { margin: 46px 0 0; } .wk-post > i { left: 50%; top: -14px; height: calc(100% + 34px); } .wk-post ol { display: grid; gap: 22px; } .wk-post li:nth-child(n) { width: 84%; min-height: 34px; margin: 0 8px; } .wk-post li:nth-child(even) { justify-self: end; } .wk-arm { min-height: 34px; font-size: 15px; } .wk-post li:nth-child(odd) .wk-arm { justify-content: flex-start; text-align: left; } .wk-arm[aria-current] { text-decoration: none; }
+
+  .wk-sign { margin: 11px 11px 0; padding: 24px 20px 26px; } .wk-address { display: inline-block; padding-block: 10px; font-size: clamp(15px, 4.2vw, 26px); }
+  .wk-ending .wk-frame { min-height: max(100svh, 600px); padding-bottom: 0; } @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .wk-bye { animation: wk-near 1s linear both; animation-timeline: view(); animation-range: cover 42% cover 60%; } } } .wk-bye h2 { font-size: calc(var(--u) * 2.4 + 10px); } .wk-bye h2:lang(en) { font-size: calc(var(--u) * 2.8 + 12px); } .wk-ending .world-colophon { left: var(--wk-x); right: var(--wk-x); bottom: 14px; }
+  .wk-voice { font-size: calc(var(--u) * 0.8 + 8.5px); } .wk-voice[data-egg='horn'] { font-size: calc(var(--u) * 2 + 12px); }
+}
+/* 上は標志と道具だけにし、行き先は、画面の下に並べる */
+@media (max-width: 1023px) {
+  html[data-world='walk'] { --wk-low: calc(60px + env(safe-area-inset-bottom)); }
+  .wk-header { justify-content: space-between; padding: 0 10px 4px; } .wk-way { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding-bottom: env(safe-area-inset-bottom); background: var(--wk-cream); box-shadow: inset 0 4px 0 #c9ab78; } .wk-way > button { justify-content: center; height: 60px; padding: 0 2px 6px; font-size: 12.5px; } .wk-way i { bottom: 9px; }
+  .world-walk > .relative.z-10:not(main) { padding: calc(var(--wk-bar) + 44px) 0 calc(var(--wk-low) + 40px); } .world-walk > .relative.z-10:not(main) > :first-child { width: calc(100% - 30px); padding: 36px clamp(16px, 4vw, 44px) 60px; }
+  .wk-ending .world-colophon { bottom: calc(var(--wk-low) + 12px); }
+}
+/* 縦に短いスマホでは、標志を小さくする */
+@media (max-width: 700px) and (max-height: 700px) { .wk-cover-words { width: 30svh; } .wk-job { font-size: 17px; } .wk-tagline { font-size: 13px; padding-inline: 0.5em; } }
+@media (max-width: 380px) { .wk-gist h3 { font-size: 17px; } }
+@keyframes wk-near { from { opacity: 0; } }

@@ -13,7 +13,7 @@ const { WORLD_IDS, GROUPS, CLUSTERS, SPOTS, MANY, axesOf, footOf, outOf, basisOf
   export { MANY } from './components/cover/starmap/galaxy-shader';
   export { basisOf, framing, project } from './components/cover/starmap/camera';
 `)
-const { flips, FLIP_FROM, LANDS, LOGO, END } = await load("export * from './lib/finale/score'")
+const { flips, FLIP_FROM, LANDS, LOGO, END, MOST_FLIPS } = await load("export * from './lib/finale/score'")
 
 test('Every world hangs in exactly one galaxy, and no galaxy is crowded', () => {
   const placed = GROUPS.flatMap(group => group.places)
@@ -50,8 +50,10 @@ test('Galaxies keep apart, and the one in front stays whole on every screen', ()
     }
   }
 })
-test('The marks in the big bang show every world and settle on the studio', () => {
-  const count = WORLD_IDS.length
+test('The marks in the big bang come up one after another and settle on the studio', () => {
+  // めくりきれないほど多いときは、その数だけ選んで渡す（lib/finale/run.ts）
+  const count = Math.min(WORLD_IDS.length, MOST_FLIPS)
+  assert.ok(MOST_FLIPS >= 20)
   const run = flips(count)
   assert.equal(run[0].at, FLIP_FROM)
   assert.ok(Math.abs(run.at(-1).at - LANDS) < 1e-6 && LANDS < LOGO && LOGO < END)

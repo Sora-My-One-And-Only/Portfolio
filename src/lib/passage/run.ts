@@ -18,6 +18,26 @@ import { RIFT } from './rift';
 import { RING } from './ring';
 import type { Passage } from './types';
 import { WELL } from './well';
+import { GHOST } from './ghost';
+import { ASTRO } from './astro';
+import { PERSONA } from './persona';
+import { NIER } from './nier';
+import { ZELDA } from './zelda';
+import { XVI } from './xvi';
+import { DIVE } from './dive';
+import { ARC } from './arc';
+import { SCARLET } from './scarlet';
+import { RYZA } from './ryza';
+import { WALK } from './walk';
+import { GTA6 } from './gta6';
+import { RDR2 } from './rdr2';
+import { WILDS } from './wilds';
+import { SIEGE } from './siege';
+import { SIFU } from './sifu';
+import { ORI } from './ori';
+import { DOCTOR } from './doctor';
+import { DMC } from './dmc';
+import { ARCANE } from './arcane';
 
 /** 入る世界ごとの道のり。世界のページを足したら、ここにも、その世界らしい入り方を足す */
 const PASSAGES: Record<Place, Passage> = {
@@ -35,9 +55,29 @@ const PASSAGES: Record<Place, Passage> = {
   rebirth: REBIRTH,
   rescue: RESCUE,
   last: LAST,
+  ghost: GHOST,
+  astro: ASTRO,
+  persona: PERSONA,
+  nier: NIER,
+  zelda: ZELDA,
+  xvi: XVI,
+  dive: DIVE,
+  arc: ARC,
+  scarlet: SCARLET,
+  ryza: RYZA,
+  walk: WALK,
+  gta6: GTA6,
+  rdr2: RDR2,
+  wilds: WILDS,
+  siege: SIEGE,
+  sifu: SIFU,
+  ori: ORI,
+  doctor: DOCTOR,
+  dmc: DMC,
+  arcane: ARCANE,
 };
 
-/** 押した標志：いま動いている画布・動き終わった形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため） */
+/** 押した標志：いま動いている画布・整った形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため） */
 export interface Emblem { live: HTMLCanvasElement; portrait: HTMLCanvasElement; hold: (still: boolean) => void }
 export interface Trip {
   place: Place;
@@ -53,7 +93,7 @@ export interface Trip {
 const PIXELS = 2_100_000;
 /** 1 コマで進める、いちばん長い時間（秒）。ページを入れ替えるときの引っかかりで、場面が飛ばないようにする */
 const STRIDE = 0.05;
-/** 動いている途中の標志を押したとき、動き終わった形へ移るまで（秒） */
+/** 現れる途中や離れる途中の標志を押したとき、整った形へ移るまで（秒） */
 const SETTLE = 0.28;
 /** ページから戻るとき、画面を覆うまで（秒） */
 const CLOSES = 1;
@@ -88,6 +128,7 @@ function build() {
     // 水面に映る宇宙が、画面の外まで続いて見えるよう、端で折り返す
     sky: blank(gl.MIRRORED_REPEAT, false),
     mark: blank(gl.CLAMP_TO_EDGE, false),
+    has: (place: Place) => programs.has(place),
     program(place: Place) {
       let made = programs.get(place);
       if (!made) {
@@ -105,26 +146,37 @@ let broken = false;
 /** 1 つ組み立て終わるのを待って、次を頼むまで（ミリ秒） */
 const NEXT_MS = 80;
 
-/** 道のりを、上から 1 つずつ組み立てる。まとめて頼むと、同じころに組み立てている標志や、流れている宇宙が引っかかる */
-function assemble(made: Rig, places: Place[]) {
-  const [place, ...rest] = places;
-  if (!place || rig !== made) return;
+/** 組み立てを待っている道のり */
+let line: Place[] = [];
+let busy = false;
+
+/** 道のりを 1 つずつ組み立てる。まとめて頼むと、同じころに組み立てている標志や、流れている宇宙が引っかかる */
+function assemble(made: Rig) {
+  const place = rig === made ? line.shift() : undefined;
+  busy = !!place;
+  if (!place) return;
   const { program } = made.program(place);
   const wait = () => {
-    if (rig !== made) return;
-    if (program.ready()) assemble(made, rest);
+    if (rig !== made || program.ready()) assemble(made);
     else window.setTimeout(wait, NEXT_MS);
   };
   window.setTimeout(wait, NEXT_MS);
 }
 
-/** 押してから組み立てると引っかかるので、表紙を見ている間に、先に組み立てておく。押された道のりは、順番を待たずに組み立てる */
-export function warm() {
-  if (rig || broken) return rig;
+/**
+ * 押してから組み立てると引っかかるので、これから通りそうな所の道のりを、先に裏で組み立てておく。前に渡したものほど早く要る。
+ * 世界は 30 を超えるので、ぜんぶは用意せず、もう通り過ぎた分も待たせない。押された道のりは、順番を待たずに組み立てる
+ */
+export function warm(...near: Place[]) {
+  if (broken) return null;
   try {
-    rig = build();
-    assemble(rig, Object.keys(PASSAGES) as Place[]);
-    rig.canvas.addEventListener('webglcontextlost', () => { rig = null; }, { once: true });
+    if (!rig) {
+      rig = build();
+      rig.canvas.addEventListener('webglcontextlost', () => { rig = null; }, { once: true });
+    }
+    const made = rig;
+    line = near.filter(place => !made.has(place));
+    if (!busy) assemble(made);
   } catch (error) {
     broken = true;
     console.warn('Passage unavailable', error);

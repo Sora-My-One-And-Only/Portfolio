@@ -1,0 +1,59 @@
+/* Persona 5 の世界：狭い画面（スマホ・縦向きのタブレット）。どの章も留めず、上から順に読む。章の名前は、下の端の斜めの帯に並ぶ */
+@media not all and (min-width: 1024px) {
+  .world-persona { --u: clamp(6.2px, 1.86vw, 12.5px); }
+
+  .ps-date { left: 12px; top: 12px; } .ps-date-side { font-size: 12px; }
+  .ps-header .world-tools { right: 12px; top: 16px; height: 44px; padding: 0 8px; }
+  .ps-nav { position: fixed; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); left: 8px; right: 8px; height: 52px; padding: 0 10px; justify-content: space-around; gap: 0; } .ps-nav button { flex: 1 1 auto; padding: 0 4px; font-size: clamp(12px, 3.3vw, 17px); white-space: nowrap; }
+  .ps-nav::before { clip-path: polygon(0 12%, 100% 0, 98.5% 90%, 1% 100%); } .ps-header[data-cover] .ps-nav { transform: translateY(180%) rotate(3deg); }
+  .ps-nav-red::before { inset: -14px -3px; background: #cf000f; }
+
+  /* 表紙：標志、肩書き、その下に大きなメニュー */
+  #top .ps-hold { height: 100svh; min-height: 620px; }
+  .ps-cover-mark { left: 50%; top: 9.5svh; width: min(78vw, 42svh); translate: -50% 0; }
+  .ps-job { left: 50%; top: 52svh; translate: -50% 0; font-size: min(7.1vw, 3.9svh); } .ps-job:lang(en) { font-size: min(5.3vw, 3.4svh); }
+  .ps-cover-words { left: 5vw; top: 62svh; width: 90vw; height: 32svh; } .ps-cover-words .ps-word { font-size: min(9.4vw, 5.6svh); }
+  .ps-cover-words [data-id="about"] { left: 46%; top: -4%; } .ps-cover-words [data-id="works"] { left: 2%; top: 16%; font-size: min(21vw, 13svh); } .ps-cover-words [data-id="analysis"] { left: 22%; top: 60%; font-size: min(10.4vw, 6.2svh); } .ps-cover-words [data-id="contact"] { left: 8%; top: 82%; }
+  .ps-cover-words:lang(en) .ps-word { font-size: min(9vw, 5.4svh); } .ps-cover-words:lang(en) [data-id="works"] { font-size: min(19vw, 11.4svh); } .ps-cover-words:lang(en) [data-id="analysis"] { left: 8%; font-size: min(8.4vw, 5.2svh); }
+  .ps-cover-note { display: none; }
+  .ps-tear { height: 9vh; }
+
+  /* プロフィール */
+  .ps-about { display: block; padding: 14vh 6vw calc(var(--u) * 13); } .ps-about h2, .ps-about h2:lang(ja) { font-size: min(12.4vw, 92px); }
+  .ps-about-me > p { margin: 9vw 0 7vw; font-size: 16px; } .ps-about dl { gap: 10px; } .ps-about dl > div { font-size: 15px; grid-template-columns: 7.6em 1fr; }
+  .ps-star { width: 100%; height: 78vw; margin: 12vw auto max(150px, 24vw); } .ps-star-words .ps-word { font-size: 7.6vw; } .ps-star-words:lang(en) .ps-word { font-size: 5.6vw; } .ps-star-core { width: 27vw; height: 23vw; font-size: max(12px, 2vw); } .ps-star-core .ps-cut { font-size: 8.6vw; }
+  .ps-star-note { bottom: auto; top: calc(100% + 18px); width: 86vw; flex-direction: column; white-space: normal; text-align: center; font-size: 15px; }
+
+  /* 作品：絵・手札・説明を、上から順に */
+  .ps-works { --card: min(18vw, 120px); padding: 12vh 0 12vh; } .ps-works .ps-hold { min-height: 0; display: flex; flex-direction: column; } .ps-view { order: 1; } .ps-hand { order: 2; } .ps-info { order: 3; } .ps-more { order: 4; }
+  .ps-works-name { position: static; align-self: flex-start; margin: 0 5vw 7vw; font-size: min(12vw, 92px); } .ps-works-name:lang(en) { font-size: min(9.2vw, 72px); }
+  .ps-view { position: relative; left: auto; top: auto; width: 90vw; margin: 0 auto; } .ps-torn > i { inset: -16px; }
+  .ps-hand { position: relative; left: auto; bottom: auto; width: 100%; height: calc(var(--card) * 1.9); }
+  .ps-card { left: calc(50% - var(--card) / 2); bottom: calc(var(--card) * 0.1); transform: translate(calc(var(--i) * var(--card) * 0.9), calc(var(--i) * var(--i) * var(--card) * 0.04)) rotate(calc(var(--i) * 5deg)); }
+  .ps-card[data-sent] { left: auto; right: 7vw; bottom: calc(100% - var(--card) * 0.62); width: calc(var(--card) * 0.86); }
+  .ps-step { bottom: calc(var(--card) * 0.42); } .ps-step[data-way="prev"], .ps-step[data-way="next"] { display: none; }
+  .ps-info { position: relative; right: auto; top: auto; width: 92vw; margin: 5vw auto 0; padding: 26px 24px 30px 30px; } .ps-info h3 { margin: 14px 0 16px -22px; font-size: min(11.6vw, 86vw / var(--many) * 1.45, 78px); } .ps-info h3 small { margin-left: 22px; font-size: 16px; } .ps-info p { font-size: 16px; } .ps-info dl { font-size: 15px; }
+  .ps-more { position: static; flex-wrap: wrap; justify-content: center; margin-top: 28px; } .ps-more button { font-size: 14px; }
+
+  /* 日めくり */
+  .ps-analysis { display: block; padding: 15vh 0 14vh; } .ps-analysis-black { width: 100%; bottom: auto; height: calc(15vh + 136vw); clip-path: polygon(0 0, 100% 0, 100% 92%, 58% 100%, 55% 94%, 0 99%); }
+  .ps-pad { width: 82vw; margin: 0 auto; transform: rotate(-1.6deg); } .ps-leaf-face { min-height: 104vw; padding: 34px 20px 26px; } .ps-leaf-day .ps-cut { font-size: 15vw; } .ps-leaf-game { grid-column: 1 / -1; justify-self: start; margin: 12px 0 4px; font-size: 14px; } .ps-leaf-face h3 { margin: 16px 0 20px; font-size: clamp(19px, 5.4vw, 34px); } .ps-leaf-blank { font-size: 9.4vw; }
+  .ps-pad .ps-step { top: auto; bottom: -30px; } .ps-pad .ps-step[data-way="prev"], .ps-pad .ps-step[data-way="next"] { display: grid; } .ps-pad .ps-step[data-way="prev"] { left: auto; right: 74px; } .ps-pad .ps-step[data-way="next"] { right: 6px; }
+  .ps-month { margin: 33vw 6vw 0; } .ps-month h2, .ps-month h2:lang(en) { font-size: min(9.6vw, 72px); } .ps-month h2:lang(zh) { font-size: min(13vw, 90px); } .ps-month > p { margin: 5vw 0 7vw; font-size: 16px; } .ps-month ol { gap: 4.4vw 3.2vw; margin-bottom: 9vw; } .ps-month li button { padding: 4px; } .ps-month li b { left: -5px; top: -8px; }
+
+  /* 連絡先 */
+  .ps-contact { display: block; padding: 15vh 5vw 16vh; } .ps-contact h2, .ps-contact h2:lang(en) { margin: 0 0 13vw; font-size: min(19vw, 130px); } .ps-contact h2:lang(zh) { font-size: min(17vw, 120px); }
+  .ps-chat { gap: 26px; } .ps-chat-line { left: 6px; top: 40px; width: 90px; bottom: 30px; } .ps-chat-row { align-items: flex-start; gap: 12px; } .ps-chat-row[data-second] { margin-left: 14px; } .ps-chat-face { width: 68px; height: 68px; min-width: 68px; min-height: 68px; } span.ps-chat-face { width: 54px; height: 54px; min-width: 54px; min-height: 54px; }
+  .ps-bubble { padding: 16px 20px 18px calc(12px + 5%); font-size: 16px; } .ps-bubble a { font-size: min(4.6vw, 24px); } .ps-chat-reply { padding: 20px 30px 20px 18px; }
+
+  /* お礼 */
+  .ps-ending { padding: 20vh 4vw 0; min-height: 100svh; row-gap: 34px; } .ps-ending-star { top: 36svh; width: 150vw; aspect-ratio: 1.15; } .ps-ending { overflow-x: clip; }
+  .ps-ending h2 .ps-cut { font-size: min(76vw / var(--many), 22vw, 170px); max-width: 94vw; }
+  .ps-crew { height: 40svh; } .ps-crew > span { width: calc(var(--size) * 25vw); bottom: 44px; } .ps-crew > span:nth-child(odd) { bottom: 30px; } .ps-ending .world-colophon { position: absolute; left: 0; right: 0; bottom: 62px; padding: 10px 16px; clip-path: none; }
+
+  .world-persona > .relative.z-10:not(main) { padding: 116px 0 92px; } .world-persona > .relative.z-10:not(main) > :first-child { width: calc(100% - 16px); padding: 18px 16px 44px; } .world-persona > .relative.z-10:not(main) .card-3d-console { box-shadow: 5px 5px 0 #070607; border-width: 3px; }
+}
+/* 動きを減らす設定では、留めずに、1 章ずつ並べる */
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) { .ps-works { height: 100svh; } .ps-works > .ps-rail { inset: -100svh 0; } }
+/* 動きを減らす設定では、破れ目が、前の章の下の端を隠さないように、低くしておく */
+@media (prefers-reduced-motion: reduce) { .ps-tear { height: 24px; } }

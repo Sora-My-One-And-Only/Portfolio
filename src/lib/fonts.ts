@@ -55,6 +55,26 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   rescue: (locale) => `Roboto+Condensed:wght@300;400;600&family=Special+Elite&family=${locale === 'zh' ? 'Noto+Serif+SC:wght@500' : 'Shippori+Mincho:wght@500'}`,
   // 画面の文字は、間を広く取った細いゴシック。手帳は、鉛筆の手書き
   last: (locale) => `Jost:wght@300;400;500&family=Noto+Sans+${locale === 'zh' ? 'SC' : 'JP'}:wght@300`,
+  ghost: (locale) => ({ ja: 'Yuji+Boku&family=Shippori+Antique+B1&family=Marcellus', zh: 'Ma+Shan+Zheng&family=Marcellus&family=Noto+Serif+SC:wght@500;700', en: 'Marcellus&family=Alegreya+Sans:wght@400;500;700' })[locale],
+  astro: (locale) => ({ ja: 'LINE+Seed+JP:wght@400;700;800&family=Righteous', zh: 'Noto+Sans+SC:wght@400;500;700;900&family=LINE+Seed+JP:wght@700;800&family=Righteous', en: 'LINE+Seed+JP:wght@400;700;800&family=Righteous' })[locale],
+  persona: (locale) => ({ ja: 'Reggae+One&family=Dela+Gothic+One&family=Noto+Sans+JP:wght@900&family=Noto+Serif+JP:wght@900&family=Anton&family=Bowlby+One&family=Alfa+Slab+One', zh: 'Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@900&family=ZCOOL+QingKe+HuangYou&family=Anton&family=Bowlby+One&family=Alfa+Slab+One', en: 'Schibsted+Grotesk:wght@500;700;900&family=Anton&family=Bowlby+One&family=Alfa+Slab+One&family=Abril+Fatface' })[locale],
+  nier: (locale) => ({ ja: 'Murecho:wght@300;400;600&family=Figtree:wght@300;400;600', zh: 'Noto+Sans+SC:wght@300;400;500;700&family=Figtree:wght@300;400;600', en: 'Figtree:wght@300;400;600' })[locale],
+  zelda: (locale) => ({ ja: 'Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700', zh: 'Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700', en: 'Inknut+Antiqua:wght@600;700&family=Alegreya+Sans:wght@400;500;700' })[locale],
+  xvi: (locale) => ({ ja: 'Zen+Old+Mincho:wght@400;500;700', zh: 'Noto+Serif+SC:wght@300;500;700', en: 'Imbue:opsz,wght@10..100,300..600&family=Spectral:wght@400;500;600' })[locale],
+  dive: (locale) => ({ ja: 'M+PLUS+1p:wght@500;700;900&family=Goldman:wght@700', zh: 'Noto+Sans+SC:wght@500;700;900&family=Goldman:wght@700', en: 'Goldman:wght@400;700&family=Barlow:wght@500;600;700' })[locale],
+  arc: (locale) => ({ ja: 'Zen+Kaku+Gothic+New:wght@500;700;900&family=League+Spartan:wght@600;700;800', zh: 'Noto+Sans+SC:wght@500;700;900&family=League+Spartan:wght@600;700;800', en: 'League+Spartan:wght@500;600;700;800&family=Hanken+Grotesk:wght@500;600;700' })[locale],
+  scarlet: (locale) => ({ ja: 'IBM+Plex+Sans+JP:wght@300;400;500;600&family=Saira:wdth,wght@75..125,300..600', zh: 'Noto+Sans+SC:wght@300;400;500;600&family=Saira:wdth,wght@75..125,300..600', en: 'Saira:wdth,wght@75..125,300..600' })[locale],
+  ryza: (locale) => ({ ja: 'Kaisei+Decol:wght@400;500;700&family=Kiwi+Maru:wght@300;400;500', zh: 'Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700;900', en: 'Almendra:wght@400;700&family=Vollkorn:ital,wght@0,400..700;1,400..700' })[locale],
+  walk: (locale) => ({ ja: 'Potta+One&family=Zen+Kaku+Gothic+Antique:wght@400;500;700', zh: 'LXGW+Marker+Gothic&family=Noto+Sans+SC:wght@400;500;700', en: 'Besley:wght@500..900&family=Bricolage+Grotesque:opsz,wght@12..96,300..700' })[locale],
+  gta6: (locale) => ({ ja: 'RocknRoll+One&family=BIZ+UDPGothic:wght@400;700&family=Bungee', zh: 'Noto+Sans+SC:wght@400;500;700;900&family=Bungee', en: 'Bungee&family=Lexend:wght@300..700' })[locale],
+  rdr2: (locale) => ({ ja: 'WDXL+Lubrifont+JP+N&family=BIZ+UDPMincho:wght@400;700&family=Zen+Kurenaido', zh: 'WDXL+Lubrifont+SC&family=Noto+Serif+SC:wght@500;700&family=Long+Cang', en: 'Londrina+Solid:wght@900&family=Zilla+Slab:wght@400;600;700&family=Reenie+Beanie' })[locale],
+  wilds: (locale) => ({ ja: 'New+Tegomin&family=Kaisei+Opti:wght@400;700', zh: 'Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;700', en: 'Della+Respira&family=Ysabeau+Office:wght@400;600;700' })[locale],
+  siege: (locale) => ({ ja: 'Noto+Sans+JP:wght@500;700;900', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Sofia+Sans+Extra+Condensed:ital,wght@1,900&family=Sofia+Sans+Semi+Condensed:wght@500;700' })[locale],
+  sifu: (locale) => ({ ja: 'Dela+Gothic+One&family=M+PLUS+2:wght@500;700', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Protest+Strike&family=Work+Sans:wght@500;700' })[locale],
+  ori: (locale) => ({ ja: 'Yuji+Mai&family=Kosugi+Maru', zh: 'Zhi+Mang+Xing&family=Noto+Sans+SC:wght@400;500;700', en: 'Merienda:wght@700;800&family=Overlock:wght@400;700;900' })[locale],
+  doctor: (locale) => ({ ja: 'Yusei+Magic&family=DotGothic16&family=Kosugi&family=VT323', zh: 'Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700;900&family=VT323', en: 'Knewave&family=VT323&family=Atkinson+Hyperlegible:wght@400;700' })[locale],
+  dmc: (locale) => ({ ja: 'New+Rocker&family=Noto+Serif+JP:wght@900&family=Noto+Sans+JP:wght@500;700', zh: 'New+Rocker&family=Noto+Serif+SC:wght@900&family=Noto+Sans+SC:wght@500;700', en: 'New+Rocker&family=Grenze:wght@500;700' })[locale],
+  arcane: (locale) => ({ ja: 'Kaisei+Decol:wght@700&family=Klee+One:wght@400;600&family=Crimson+Text:wght@400;600', zh: 'LXGW+WenKai+TC:wght@400;700&family=Crimson+Text:wght@400;600', en: 'Fondamento&family=Crimson+Text:ital,wght@0,400;0,600;1,400' })[locale],
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {

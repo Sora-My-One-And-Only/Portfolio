@@ -42,12 +42,15 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
         return false;
       }
     };
+    /** 組み立てと、絵の読みこみが済んだか。済む前に描くと、済むまで画面が止まるので、その間は待つ */
+    const built = () => {
+      if (!project.ready(index)) project.prepare([index]);
+      return project.ready(index);
+    };
     const loop = (now: number) => {
       raf = 0;
       if (!visible || document.hidden) return;
-      // 組み立てが済む前に描くと、済むまで画面が止まるので、その間は待つ
-      if (!project.ready(index)) {
-        project.prepare([index]);
+      if (!built()) {
         raf = requestAnimationFrame(loop);
         return;
       }
@@ -59,8 +62,13 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
       raf = requestAnimationFrame(loop);
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    /** 動きを減らす設定では、整った姿を 1 度だけ描く */
+    const stand = () => {
+      if (built()) show(rest);
+      else raf = requestAnimationFrame(stand);
+    };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) show(rest);
+    if (calm) stand();
     const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !calm) wake(); });
     view.observe(canvas);
     if (!calm) document.addEventListener('visibilitychange', wake);

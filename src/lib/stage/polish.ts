@@ -1,7 +1,8 @@
-import { DataTexture, EquirectangularReflectionMapping, Scene, type Material, type PerspectiveCamera, type PMREMGenerator, type ShaderMaterial, type WebGLRenderer } from 'three';
+import { DataTexture, EquirectangularReflectionMapping, Scene, type PerspectiveCamera, type PMREMGenerator, type ShaderMaterial, type WebGLRenderer } from 'three';
 import { BloomEffect, EffectPass, RenderPass, type EffectComposer, type Pass } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import type { GradeEffect } from './grade';
+import { practice } from './practice';
 import type { RaysPass } from './rays';
 import type { Set3D } from './stage';
 
@@ -25,15 +26,6 @@ export function layer(composer: EffectComposer, camera: PerspectiveCamera, { sha
   if (rays) composer.addPass(rays);
   composer.addPass(new EffectPass(camera, new BloomEffect({ mipmapBlur: true, intensity: bloom?.power ?? 0.5, luminanceThreshold: bloom?.edge ?? 1, luminanceSmoothing: 0.4, radius: 0.72 }), grade));
   return shade;
-}
-
-/** 描く代わりに、描くのに使うプログラムの組み立てだけを頼み、裏でできあがるのを待つ。描くときに組み立てると、1 つ終わるごとに待たされて、入った瞬間に半秒ほど止まる */
-export async function practice(renderer: WebGLRenderer, draw: () => void) {
-  const { render } = renderer, skins = new Set<Material>();
-  renderer.render = (scene, camera) => { for (const skin of renderer.compile(scene, camera)) skins.add(skin); };
-  try { draw(); } finally { renderer.render = render; }
-  const built = (skin: Material) => (renderer.properties.get(skin) as { currentProgram?: { isReady: () => boolean } }).currentProgram?.isReady() ?? true;
-  while (![...skins].every(built)) await new Promise(done => setTimeout(done, 10));
 }
 
 /** 空の絵から、まわりを照らす光を作るときのもの。絵が届く前に頼んでおく */
