@@ -1,0 +1,77 @@
+/* NieR:Automata の世界：章の版面（広い窓）。文章の置き場所を決めると、うしろの街が、そこだけ平らになる */
+
+.world-nier main > section { position: relative; min-height: 100svh; }
+
+/* ---- 表紙 ---- */
+.ni-cover { padding: 0 var(--ni-x); color: var(--ni-pale); }
+/* 墨の範囲。景色が描けたら、街の升のほうが同じ色に裏返るので、この無地の板は、そっと消える */
+.ni-dark { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--ni-x) + var(--u) * 32.6); background: #433f38; transition: opacity 400ms 900ms steps(4); } :root[data-scene='on'] .ni-dark { opacity: 0; }
+.ni-cover-mark { position: absolute; left: calc(var(--ni-x) - var(--u) * 1.4); top: 9.5vh; width: calc(var(--u) * 29); }
+.ni-cover-mark .world-mark { width: 100%; }
+.ni-boot { --c-ink: #ece7d3; --c-ink-3: #c9c3ad; --c-rule: rgb(236 231 211 / 0.4); --ni-tile: #5d594d; position: absolute; left: var(--ni-x); top: calc(9.5vh + var(--u) * 29.6); width: calc(var(--u) * 31); }
+.ni-boot .ni-row:is(:hover, :focus-visible) { color: #3f3c33; } .world-nier .ni-boot button:focus-visible { outline-color: var(--ni-pale); box-shadow: 0 0 0 4px #433f38; }
+.ni-job { font-size: calc(var(--u) * 2.5); white-space: nowrap; text-shadow: 0.055em 0.055em 0 rgb(0 0 0 / 0.4); } .ni-boot-head { margin: calc(var(--u) * 0.7) 0 calc(var(--u) * 0.6); font-size: var(--ni-small); color: var(--c-ink-3); }
+.ni-boot ul { display: grid; gap: calc(var(--u) * 0.45); margin: 0; padding: 0; list-style: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ni-boot-head, .ni-boot li { clip-path: inset(-6px 100% -6px 0); animation: ni-boot 420ms calc(620ms + var(--i, -1) * 190ms) steps(14) forwards; }
+}
+@keyframes ni-boot { to { clip-path: inset(-6px -6px -6px 0); } }
+.ni-cover .ni-spot { left: 57vw; top: 37vh; width: calc(var(--u) * 5); height: calc(var(--u) * 7.6); }
+.ni-mate { width: calc(var(--u) * 5); height: calc(var(--u) * 7.6); } .ni-mate[data-stand='mate-a'] { left: 79vw; top: 22vh; } .ni-mate[data-stand='mate-b'] { left: 68vw; top: 70vh; } .ni-mate[data-stand='mate-c'] { left: 90vw; top: 50vh; }
+
+/* ---- プロフィール ---- */
+.ni-about { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: calc(var(--u) * 6); align-items: start; padding: 17vh var(--ni-x) 0; }
+.ni-facts { display: grid; gap: 0; margin: calc(var(--u) * 2) 0 0; max-width: 34em; border-top: 1px solid var(--c-rule); } .ni-facts > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); padding: 0.5em 0; border-bottom: 1px solid var(--c-rule); } .ni-facts dt { color: var(--c-ink-3); } .ni-facts dt::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.8em; background: currentColor; vertical-align: 0.1em; } .ni-facts dd { margin: 0; } .ni-facts small { display: block; font-size: var(--ni-small); color: var(--c-ink-3); }
+.ni-board { padding: calc(var(--u) * 1.1); border: 1px solid var(--c-rule); border-width: 3px 1px 1px; background: rgb(216 211 190 / 0.82); }
+.ni-board ul { margin: 0; padding: 0; list-style: none; }
+.ni-topics { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: calc(var(--u) * 0.7); } .ni-topics > li { grid-column: span 7; } .ni-topics > li:is([data-topic='qa'], [data-topic='playlog']) { grid-column: span 5; } .ni-topics > li[data-topic='playlog'] { order: 1; } .ni-topics > li[data-topic='skills'] { order: 2; }
+/* 芯片：左の太い帯が、差しこみ口の金具 */
+.ni-chip { --fill: 0; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: 0.3em 1em; width: 100%; height: calc(var(--u) * 12.4); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.2) calc(var(--u) * 0.9) calc(var(--u) * 2.3); border: 0; background: var(--ni-tile); color: var(--c-ink); font: inherit; line-height: 1.5; text-align: left; cursor: pointer; transition: color var(--ni-steps), translate var(--ni-steps); }
+.ni-chip::after { content: ""; position: absolute; left: calc(var(--u) * 0.7); top: calc(var(--u) * 1.1); bottom: calc(var(--u) * 1.1); width: calc(var(--u) * 0.62); background: repeating-linear-gradient(180deg, currentColor 0 calc(var(--u) * 0.62), transparent 0 calc(var(--u) * 1.1)); }
+.ni-chip::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--c-ink); transform: scaleX(var(--fill)); transform-origin: left; transition: transform var(--ni-steps); } .ni-chip:is([data-at], :hover, :focus-visible) { --fill: 1; color: var(--ni-pale); }
+.ni-chip b { font-family: var(--font-display); font-size: calc(var(--u) * 1.75); font-weight: 400; letter-spacing: 0.06em; } .ni-chip > span { grid-column: 1 / -1; font-size: var(--ni-small); } .ni-chip em { grid-column: 1; align-self: end; font-style: normal; font-size: var(--ni-small); } .ni-chip em strong { margin-right: 0.35em; font-family: var(--font-display); font-size: calc(var(--u) * 2.8); font-weight: 300; line-height: 1; letter-spacing: 0; } .ni-chip svg { align-self: end; width: 1.3em; height: 1.3em; }
+.ni-parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 0.7); margin-top: calc(var(--u) * 0.7) !important; }
+.ni-part { display: flex; align-items: center; justify-content: center; gap: 0.6em; width: 100%; min-height: max(44px, calc(var(--u) * 3)); padding: 0 0.4em; border: 0; background: #b5ae97; color: var(--c-ink); font: inherit; font-size: var(--ni-small); line-height: 1.1; white-space: nowrap; cursor: pointer; transition: translate var(--ni-steps), background var(--ni-steps); } .ni-part:hover { translate: 0 -4px; }
+/* 抜いた芯片は、口から浮いて、もとの場所に穴が残る */
+.ni-parts li { background: linear-gradient(rgb(69 65 58 / 0.22), rgb(69 65 58 / 0.22)); } .ni-part[data-out] { translate: 0 56%; rotate: -4deg; background: var(--ni-pale); }
+
+/* ---- 作品 ---- */
+.ni-works-view { position: relative; display: grid; grid-template: "list record" auto "list info" auto / calc(var(--u) * 21) minmax(0, 1fr); align-content: center; gap: calc(var(--u) * 1.3) calc(var(--u) * 3.6); height: 100svh; padding: var(--ni-top) var(--ni-x) 0; box-sizing: border-box; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) { .ni-works { --pinned: 1; height: 440svh; } .ni-works-view { position: sticky; top: 0; } }
+.ni-works-list { grid-area: list; align-self: start; } .ni-works-list ul { display: grid; gap: calc(var(--u) * 0.6); margin: calc(var(--u) * 2.2) 0 calc(var(--u) * 1.4); padding: 0; list-style: none; } .ni-works-list .ni-row { min-height: max(44px, calc(var(--u) * 3)); }
+.ni-record { position: relative; grid-area: record; justify-self: end; width: min(100%, calc((100svh - var(--ni-top) - var(--u) * 15.4) * 1.72)); }
+.ni-plate { position: relative; display: block; width: 100%; aspect-ratio: 1.72; padding: 0; border: 0; background: var(--c-ink); cursor: pointer; } .ni-plate > * { position: absolute; inset: 0; width: 100%; height: 100%; } .ni-plate img { object-fit: cover; } .ni-plate canvas[data-off] { visibility: hidden; }
+.ni-record::before { content: ""; position: absolute; inset: calc(var(--u) * -0.6); border: 1px solid var(--c-rule); border-left: 4px solid var(--c-ink); pointer-events: none; }
+.ni-step { position: absolute; bottom: 0; display: grid; place-items: center; width: max(44px, calc(var(--u) * 3)); height: max(44px, calc(var(--u) * 3)); border: 0; background: var(--c-surface); color: var(--c-ink); cursor: pointer; } .ni-step[data-way='next'] { right: 0; } .ni-step[data-way='prev'] { right: calc(max(44px, var(--u) * 3) + 3px); } .ni-step:hover:not(:disabled) { background: var(--c-ink); color: var(--ni-pale); } .ni-step:disabled { color: rgb(69 65 58 / 0.45); cursor: default; }
+.ni-info { grid-area: info; justify-self: end; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.85fr); gap: calc(var(--u) * 2.2); width: min(100%, calc((100svh - var(--ni-top) - var(--u) * 15.4) * 1.72)); min-height: calc(var(--u) * 10.6); padding-top: calc(var(--u) * 0.5); font-size: var(--ni-small); line-height: 1.65; }
+.ni-info h3 { margin: 0.2em 0 0; font-family: var(--font-display); font-size: calc(var(--u) * 2.05); font-weight: 400; line-height: 1.2; letter-spacing: 0.04em; } .ni-info h3 small { display: block; margin-top: 0.4em; font-size: max(13px, 0.52em); letter-spacing: 0; } .ni-info-text > p { margin: 0; } .ni-info .world-actions { gap: 10px; margin-top: calc(var(--u) * 0.9); } .ni-info .world-actions > * { white-space: nowrap; padding-inline: 1em; }
+.ni-info dl { margin: 0; } .ni-info dl > div { display: grid; grid-template-columns: 6em minmax(0, 1fr); padding: 0.24em 0; border-bottom: 1px solid var(--c-rule); } .ni-info dt { color: var(--c-ink-3); } .ni-info dd { margin: 0; }
+@media (prefers-reduced-motion: no-preference) { .ni-info > * { clip-path: inset(0 100% 0 0); animation: ni-type 360ms steps(9) forwards; } .ni-info > :nth-child(2) { animation-delay: 90ms; } .ni-info > :nth-child(3) { animation-delay: 180ms; } }
+
+/* ---- ゲーム分析 ---- */
+.ni-analysis { display: grid; grid-template: "head article" auto "street street" minmax(0, 1fr) / minmax(0, 0.66fr) minmax(0, 1fr); gap: calc(var(--u) * 2.2) calc(var(--u) * 4); height: 100svh; min-height: 620px; padding: calc(var(--ni-top) + 5vh) var(--ni-x) 0; }
+.ni-analysis-head { grid-area: head; align-self: start; } .ni-analysis-head .ni-heading { font-size: calc(var(--u) * 3.7); letter-spacing: 0.06em; white-space: nowrap; } .ni-analysis-head .ni-heading:lang(en) { white-space: normal; } .ni-analysis-head .btn-3d-secondary { margin-top: calc(var(--u) * 1.6); }
+.ni-article { grid-area: article; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(var(--u) * 1.1) calc(var(--u) * 2); align-items: center; } .ni-article h3 { margin: 0.15em 0 0; font-family: var(--font-display); font-size: calc(var(--u) * 1.85); font-weight: 400; line-height: 1.35; } .ni-article > div { min-height: calc(var(--u) * 6.6); }
+.ni-cover-strip { grid-column: 1 / -1; display: block; padding: 0; border: 0; background: var(--c-ink); cursor: pointer; } .ni-cover-strip img { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 620; }
+@media (prefers-reduced-motion: no-preference) { .ni-cover-strip img { animation: ni-wipe 420ms steps(12); } }
+@keyframes ni-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.ni-skyline { grid-area: street; min-height: 0; } .ni-street { position: relative; height: 100%; } .ni-street > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ni-street ul { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; margin: 0; padding: 0; list-style: none; } .ni-street li { height: calc(var(--tall) * (100% - 24px)); }
+.ni-street button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--c-ink); cursor: pointer; }
+/* 縦の看板：ゲームの名前 */
+.ni-street button > span { position: absolute; top: 0.7em; right: 8.5%; bottom: 0.4em; width: 20%; overflow: hidden; writing-mode: vertical-rl; text-overflow: ellipsis; text-align: start; font-size: clamp(11.5px, calc(var(--u) * 0.8), 19px); line-height: calc(var(--u) * 1.35); letter-spacing: 0.02em; white-space: nowrap; } .ni-street button[aria-current] > span { color: var(--ni-pale); }
+
+/* ---- 連絡先 ---- */
+.ni-tower { left: 13vw; top: 20vh; width: 10px; height: 10px; }
+.ni-comm { position: absolute; right: var(--ni-x); top: 24vh; width: calc(var(--u) * 48); padding: calc(var(--u) * 3) calc(var(--u) * 3.4) calc(var(--u) * 3.2); background: #45413a; color: var(--ni-pale); --c-ink: #ece7d3; --c-ink-3: #c9c3ad; --c-rule: rgb(236 231 211 / 0.4); box-sizing: border-box; } .ni-comm::before { content: ""; position: absolute; inset: 7px; border: 1px solid var(--c-rule); pointer-events: none; }
+.ni-comm, .ni-boot { font-weight: 300; }
+.ni-comm .ni-heading { text-shadow: 0.055em 0.055em 0 rgb(0 0 0 / 0.35); } .ni-wave { position: absolute; right: calc(var(--u) * 3.4); top: calc(var(--u) * 2.6); width: calc(var(--u) * 19); height: calc(var(--u) * 6); }
+.ni-address { display: inline-block; margin: calc(var(--u) * 1.6) 0 calc(var(--u) * 1.8); font-family: var(--font-display); font-size: calc(var(--u) * 2.3); font-weight: 300; color: inherit; overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.ni-comm .btn-3d-primary { background: var(--ni-pale); color: #3f3c33; } .ni-comm .btn-3d-primary::before { background: #8d8674; } .ni-comm .btn-3d-primary:is(:hover, :focus-visible) { color: #1d1b16; } .ni-comm .btn-3d-secondary { background: #6a6557; color: #fffaf0; } .ni-comm .btn-3d-secondary::before { background: var(--ni-pale); } .ni-comm .btn-3d-secondary:is(:hover, :focus-visible) { color: #3f3c33; }
+.ni-contact .ni-spot { left: 29vw; top: 74vh; width: calc(var(--u) * 4.4); height: calc(var(--u) * 3); } .ni-contact .ni-mate { left: 18vw; top: 74vh; }
+
+/* ---- お礼 ---- */
+.ni-ending { display: grid; justify-items: center; align-content: center; gap: calc(var(--u) * 3); padding: var(--ni-top) var(--ni-x) 12vh; } .ni-ending .ni-heading { font-size: min(calc(var(--u) * 5), 5.2vw); } .ni-ending .world-actions { position: relative; z-index: 2; }
+.ni-letters { display: block; padding: 0.3em; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-shadow: inherit; cursor: crosshair; } .ni-letters [data-word] { display: inline-block; white-space: nowrap; } .ni-letters [data-l] { display: inline-block; } .ni-letters [data-l]:hover { color: #6a6557; } .ni-letters [data-gone] { visibility: hidden; }
+.ni-ending .ni-mate { left: 82vw; top: 70vh; }
+.ni-shots { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

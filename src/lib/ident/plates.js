@@ -1,5 +1,6 @@
 import { editions } from './editions.js'
 import { worlds } from './catalog.js'
+import { picturesOf } from './pictures.js'
 // The original five animated drawings use a 120-unit emblem over a two-line wordmark.
 // Keep path state local to each player, including off-screen film previews.
 // With `act` set to 'relief' the same tools draw the height of an edition instead of its colours.
@@ -76,9 +77,9 @@ function strands(u,now){
   const idle=now-u
   let a=ease(u*3),f=s(u,.76,1),b=sin(u*PI),bob=2.1*sin(now*5-1)+4*sin(PI*s(u,.2,.9))
   for(let j=0;j<35;j++){
-    const x=-9+138*fract(j*.618),y=-10+125*fract(.084*j*j+now*(.92+.08*(j%4)))
+    const x=-9+138*fract(j*.618),y=-10+125*fract(.084*j*j+now*(1.7+.16*(j%4)))
     if(x>19&&x<101&&y>20&&y<100)continue
-    fade(.65*s(y,-8,8)*s(y,116,99),()=>seg(x,y,x,y+3+(j%5)*1.35,ice,.34+(j%3)*.13))
+    fade(.65*s(y,-8,8)*s(y,116,99),()=>seg(x,y,x,y+4.5+(j%5)*1.9,ice,.34+(j%3)*.13))
   }
   both(sign=>{
     let ang=PI/2+.1
@@ -92,20 +93,20 @@ function strands(u,now){
       if(x===8||x===27)fade((1-ripple)*a,()=>oval(x,y+l+5,12*ripple,2.2*ripple,ice,.62))
     }
   })
-  // Each strand swells at the contact point, thins, then detaches.
+  // Each strand swells at the contact point, thins, then lets go. What is left of it runs down
+  // after the drop: a thread that springs back would look like water flying up.
   function pull(x,y,length,w,offset){
     const v=fract(now*1.15+offset)
-    const d=length*(.18+.82*s(v,0,.8)), neck=1-s(v,.59,.81)
-    const h=d*(1-.82*s(v,.7,.985)), r=w*(.66+.53*neck)*s(v,0,.1)*(1-s(v,.95,1))
+    const d=length*(.18+.82*s(v,0,.8)), neck=1-s(v,.59,.81), gone=s(v,.72,.97)
+    const r=w*(.66+.53*neck)*s(v,0,.1)*(1-s(v,.95,1)), yy=y+d+(length+8)*s(v,.74,1)
     at(x,y,0,()=>{
-      fill('M-3 0 C-.34 2 -.25 4 -.25 '+h+' L.25 '+h+' C.25 4 .34 2 3 0Z',ice)
-      oval(0,h,.62,1.18,ice)
+      const top=d*gone,wide=3*(1-gone),thin=.25*(1-.6*gone)
+      if(gone<1)fill('M'+(-wide-thin)+' '+top+'C'+(-thin-.09)+' '+(top+2)+' '+(-thin)+' '+(top+4)+' '+(-thin)+' '+d+'L'+thin+' '+d+'C'+thin+' '+(top+4)+' '+(thin+.09)+' '+(top+2)+' '+(wide+thin)+' '+top+'Z',ice)
     },w,1)
-    const yy=y+d+ (length+8)*s(v,.74,1)
     if(yy<113)oval(x,yy,r,1.58*r,ice)
   }
-  // Calm water pulls up into the emblem, breaks and settles back into rings.
-  const water=109-11*sin(PI*s(u,.06,.82))
+  // Calm water under the emblem: it swells a little while the tar runs down into it.
+  const water=109-3*sin(PI*s(u,.06,.82))
   const pool=ease(u*3.8)
   at(60,water,0,()=>{
     oval(0,0,56,4.1,ice)
@@ -113,15 +114,19 @@ function strands(u,now){
       let x=46*sin(31*j),y=1.6*sin(8*j+now*17)
       oval(x,y,9+6*cos(j*14),1.8+.6*sin(j*83+now*25),ice)
     }
+    // Water only ever falls here: a drop comes down, the surface gives way under it and closes again.
     for(let j=0;j<15;j++){
-      let x=(j-7)*6.8, k=fract(now*1.24+.618*j),h=(5+14*fract(j*1.79))*4*k*(1-k)
+      const x=(j-7)*6.8,k=fract(now*.95+.618*j)
       if(abs(x)<16||x>25&&x<46)continue
+      const fall=min(1,k/.4),grown=s(k,0,.08),land=s(k,.39,.5)*(1-s(k,.52,.94))
       at(x,-1,0,()=>{
-        
-        fill('M-4 1Q-.6 .3 -.4 '+(-h)+'H.4Q.6 .3 4 1Z',ice)
-        oval(0,-h,1.1,1.5,ice)
-        if(k>.39){const drop=1-s(k,.84,1);oval(0,-h-(k-.39)*12,.62*drop,1.1*drop,ice)}
-      },.7+.9*fract(j*.86),1)
+        if(k<.42)oval(0,-42*(1-fall*fall),.8*grown,(1.3+1.2*fall)*grown,ice)
+        if(land>0){
+          const h=(1.8+2.6*fract(j*1.79))*land
+          fill('M-4.5 1Q-1.4 .5 -1 '+(-h)+'H1Q1.4 .5 4.5 1Z',ice)
+          oval(0,-h,1.2,.9,ice)
+        }
+      },.75+.7*fract(j*.86),1)
     }
     cut(()=>{for(let j=0;j<7;j++)seg(-45+j*13,sin(j+now*14),-40+j*13+3*sin(j*14+now*17),sin(j+now*14),W,.5)})
   },pool,pool)
@@ -444,15 +449,20 @@ const specials=[(u,now)=>standard(u,now,false),strands,cyber,portals,ring,sky,(u
 const tools={c,at,fade,cut,clip,crop,withState,fill,stroke,seg,oval,arc,shine,dash,type,s,ease,fract,lap}
 // `u` is the pose: how far the logo has formed (and, past its rest, come loose again).
 // `now` is the living clock: the same as the pose, plus however long it has been resting.
-return (index,u,flatDay=false,isFlat=false,now=u)=>{
+// With `over` the picture goes on top of what is there already.
+// `day` only tells an edition which page it is on (tools.light): its shader may do the rest.
+return (index,u,flatDay=false,isFlat=false,now=u,over=false,day=flatDay,standIn=null)=>{
   flatLight=flatDay;tar=isFlat&&index===1
-  c.resetTransform(); c.clearRect(0,0,mask.width,mask.height)
+  c.resetTransform(); if(!over)c.clearRect(0,0,mask.width,mask.height)
   const scale=mask.width/192
   c.setTransform(scale,0,0,scale,36*scale,11*scale)
   c.lineCap=c.lineJoin='round'
   withState(()=>{
     if (specials[index]) specials[index](u,now)
-    else editions[worlds[index].key][act](tools,u,now)
+    else {
+      tools.maps=standIn||picturesOf(worlds[index].key).images;tools.light=day
+      editions[worlds[index].key][act](tools,u,now)
+    }
   })
 }
 }

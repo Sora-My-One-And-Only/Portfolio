@@ -1,0 +1,80 @@
+/* SCARLET NEXUS の世界：白い霧、黒い布、赤い線。角度は、標志と同じ 60 度だけを使う。色・書体・題名・ボタン・ヘッダー。章の版面は world-scarlet-sections.css */
+
+html[data-world="scarlet"] {
+  --c-bg: #eef2f7;
+  --c-surface: #ffffff;
+  --c-inset: #dfe5ec;
+  --c-ink: #14161c;
+  --c-ink-2: #39404c;
+  --c-ink-3: #57606e;
+  --c-rule: rgb(20 22 28 / 0.22);
+  --c-accent: #c0140f;
+  --c-accent-2: #9c3a04;
+  --sc-k: #14161c;
+  --sc-r: #e0211b;
+  --sc-d: #bd1711;
+  --sc-e: #ff7a1c;
+  --sc-h: #ffe0a0;
+  /* 60 度の線：高さ 1 に対して、横へ動く長さ */
+  --k: 0.57735;
+  --u: min(1vw, 1.72vh);
+  --sc-x: clamp(24px, 5vw, 150px);
+  --sc-bar: max(50px, calc(var(--u) * 3.3));
+  --sc-text: clamp(16px, calc(var(--u) * 1.04), 26px);
+  --sc-small: clamp(13.5px, calc(var(--u) * 0.88), 22px);
+  --font-display: 'Saira', sans-serif;
+  --font-sans: 'Saira', sans-serif;
+  --font-mono: 'Saira', sans-serif;
+}
+html[data-world="scarlet"]:lang(ja) { --font-display: 'Saira', 'IBM Plex Sans JP', sans-serif; --font-sans: 'Saira', 'IBM Plex Sans JP', sans-serif; --font-mono: 'Saira', 'IBM Plex Sans JP', sans-serif; }
+html[data-world="scarlet"]:lang(zh) { --font-display: 'Saira', 'Noto Sans SC', sans-serif; --font-sans: 'Saira', 'Noto Sans SC', sans-serif; --font-mono: 'Saira', 'Noto Sans SC', sans-serif; }
+
+.world-scarlet { background: var(--c-bg); font-family: var(--font-sans); font-size: var(--sc-text); font-weight: 400; line-height: 1.8; color: var(--c-ink); }
+.world-scarlet ::selection { background: var(--sc-r); color: #fff; }
+.world-scarlet :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid var(--sc-r); outline-offset: 4px; }
+
+/* 題名：細い字を、60 度の線で切って、線に沿って少しずらす。切れ目を通る赤い線は、上の端だけ砕けている */
+.sc-title { --cut: 0.075em; position: relative; width: fit-content; margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 6.2); font-weight: 300; line-height: 1.12; letter-spacing: 0.01em; } .sc-title:lang(en) { font-size: calc(var(--u) * 6.4); font-stretch: 118%; letter-spacing: -0.02em; line-height: 1.0; }
+.sc-title > b { display: block; margin: -0.08em -0.05em -0.2em; padding: 0.08em 0.05em 0.2em; font-weight: inherit; -webkit-mask-image: linear-gradient(120deg, #000 calc(50% - 1px), transparent calc(50% - 0.5px)); mask-image: linear-gradient(120deg, #000 calc(50% - 1px), transparent calc(50% - 0.5px)); translate: calc(var(--cut) * -0.5) calc(var(--cut) * 0.866); }
+.sc-title > b + b { position: absolute; inset: 0 0 auto; -webkit-mask-image: linear-gradient(120deg, transparent calc(50% + 0.5px), #000 calc(50% + 1px)); mask-image: linear-gradient(120deg, transparent calc(50% + 0.5px), #000 calc(50% + 1px)); translate: calc(var(--cut) * 0.5) calc(var(--cut) * -0.866); }
+.sc-title > i { position: absolute; left: calc(50% - 0.014em); top: -0.18em; bottom: -0.16em; width: 0.028em; min-width: 1.5px; background: linear-gradient(var(--sc-r) 0 3%, transparent 0 5%, var(--sc-r) 0 9%, transparent 0 11%, var(--sc-r) 0 96%, transparent 0 98%, var(--sc-r) 0); transform: skewX(-30deg); }
+.sc-lead { margin: 0; color: var(--c-ink-2); line-height: 1.75; }
+.sc-kind { margin: 0; color: var(--c-ink-3); font-size: var(--sc-small); font-weight: 500; line-height: 1.5; }
+
+/* 現れ方：60 度の切れ目が、真ん中から左右へ裂ける */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-torn { opacity: 0; } .sc-torn[data-in] { opacity: 1; animation: sc-rip 720ms var(--wait, 0ms) cubic-bezier(0.62, 0, 0.08, 1) backwards; }
+  .sc-torn[data-in] .sc-title > b { animation: sc-slip 900ms calc(var(--wait, 0ms) + 120ms) cubic-bezier(0.2, 0.9, 0.1, 1) backwards; --way: 1; } .sc-torn[data-in] .sc-title > b + b { --way: -1; } .sc-torn[data-in] .sc-title > i { animation: sc-draw 620ms cubic-bezier(0.62, 0, 0.08, 1) backwards; }
+}
+@keyframes sc-rip { from { clip-path: polygon(calc(40% + 16vh) -14vh, calc(40% + 16vh) -14vh, calc(40% - 16vh) calc(100% + 14vh), calc(40% - 16vh) calc(100% + 14vh)); } to { clip-path: polygon(calc(-20% - 4vh) -14vh, calc(130% + 32vh) -14vh, calc(130% + 4vh) calc(100% + 14vh), calc(-20% - 32vh) calc(100% + 14vh)); } }
+@keyframes sc-slip { from { translate: calc(var(--way) * -0.26em) calc(var(--way) * 0.45em); } }
+@keyframes sc-draw { from { clip-path: inset(50% -9px); } to { clip-path: inset(-9px); } }
+
+/* ボタン：黒い平行四辺形。指すと、左の赤い切れ目が、右の端まで裂ける */
+@property --sc-a { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; } @property --sc-b { syntax: '<length-percentage>'; inherits: true; initial-value: 0px; }
+.world-scarlet :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --tall: max(46px, calc(var(--u) * 3.0)); --sc-a: 1.5em; --sc-b: calc(1.5em + 3px); --face: var(--sc-k); --slit: var(--sc-r); position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.7em; min-height: var(--tall); padding: 0.3em calc(var(--tall) * 0.30 + 1.5em) 0.3em calc(var(--tall) * 0.30 + 1.9em); border: 0; border-radius: 0; box-shadow: none; background: none; color: #fff; font-family: var(--font-sans); font-size: var(--sc-small); font-weight: 500; line-height: 1.35; }
+.world-scarlet :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--tall) * 0.289); background: linear-gradient(90deg, var(--face) var(--sc-a), var(--slit) 0 var(--sc-b), var(--face) 0); box-shadow: inset 0 0 0 1px var(--line, transparent); transform: skewX(-30deg); }
+@media (prefers-reduced-motion: no-preference) { .world-scarlet :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: --sc-a 320ms cubic-bezier(0.62, 0, 0.08, 1), --sc-b 320ms cubic-bezier(0.62, 0, 0.08, 1), color 120ms 90ms; } }
+.world-scarlet :is(.btn-3d-secondary, .world-more button) { --face: #ffffff; --line: var(--sc-k); color: var(--sc-k); }
+.world-scarlet :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { --sc-a: 0%; --sc-b: 100%; --slit: var(--sc-d); transform: none; background: none; color: #fff; }
+.world-scarlet .world-actions, .world-scarlet .world-more { gap: 8px 0; margin-left: calc(max(46px, var(--u) * 3.0) * -0.289); }
+
+/* ---- ヘッダー ---- */
+.sc-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--sc-bar); padding: 0 calc(var(--sc-x) * 0.5) 0 calc(var(--sc-x) * 0.7); background: rgb(238 242 247 / 0.94); color: var(--sc-k); }
+.sc-home { display: grid; place-items: center; flex: none; width: calc(var(--sc-bar) * 1.1); height: 100%; border: 0; background: none; color: inherit; cursor: pointer; transition: translate 240ms cubic-bezier(0.62, 0, 0.08, 1); } .sc-home:hover { color: var(--sc-d); translate: 3px -5px; }
+.sc-way { display: flex; align-self: stretch; margin-left: auto; } .sc-way > button { position: relative; display: flex; align-items: center; padding: 0 2.3em; border: 0; background: none; color: inherit; font-family: var(--font-sans); font-size: var(--sc-small); font-weight: 500; white-space: nowrap; cursor: pointer; transition: color 100ms 80ms; } .sc-way > button > span { position: relative; }
+.sc-way > button::before { content: ""; position: absolute; inset: 0 calc(var(--sc-bar) * 0.289 - 1px); background: var(--sc-k); transform: skewX(-30deg); clip-path: inset(0 100% 0 0); transition: clip-path 300ms cubic-bezier(0.62, 0, 0.08, 1); } .sc-way > button:is(:hover, :focus-visible)::before { clip-path: inset(0 calc(100% - 4px) 0 0); background: var(--sc-r); } .sc-way > button[aria-current='true'] { color: #fff; } .sc-way > button[aria-current='true']::before { clip-path: inset(0); background: var(--sc-k); }
+.sc-header .world-tools { gap: 0; padding: 0 0 0 14px; background: none; align-items: center; } .sc-header .world-tool { border: 0; background: none; color: inherit; } .sc-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .sc-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: var(--sc-k); transform: skewX(-30deg); } .sc-header .world-tools button { color: inherit; } .sc-header .world-tools [aria-pressed='true'], .sc-header .world-tools [aria-checked='true'], .sc-header .world-tools [aria-current='true'] { color: #fff !important; }
+/* 読み進めた分だけ伸びる線と、先の差し込み */
+.sc-cord { position: absolute; left: 0; top: 100%; width: 100%; height: 3px; margin-top: -1px; overflow: visible; pointer-events: none; } .sc-cord::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sc-d), var(--sc-r) 60%, var(--sc-e)); transform-origin: 0 50%; } .sc-cord > b { position: absolute; left: -6px; top: 50%; width: 22px; height: 9px; margin-top: -4.5px; background: linear-gradient(90deg, var(--sc-k) 0 13px, var(--sc-r) 0 16px, transparent 0), linear-gradient(var(--sc-k) 0 0) 16px 1px / 6px 2px no-repeat, linear-gradient(var(--sc-k) 0 0) 16px 6px / 6px 2px no-repeat; }
+@supports (animation-timeline: scroll()) { .sc-cord::before { animation: sc-far 1s linear both; animation-timeline: scroll(root); } .sc-cord > b { animation: sc-plug 1s linear both; animation-timeline: scroll(root); } } @supports not (animation-timeline: scroll()) { .sc-cord > b { display: none; } } @keyframes sc-far { from { transform: scaleX(0.012); } to { transform: none; } } @keyframes sc-plug { from { translate: 1.2vw 0; } to { translate: calc(100vw - 14px) 0; } }
+
+/* 線を挿す所と、場面の中のものを押すための、見えないボタン */
+.sc-view { position: absolute; inset: 0; } .sc-socket { position: absolute; width: 2px; height: 2px; pointer-events: none; }
+.sc-spot { position: fixed; z-index: 2; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .sc-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .sc-spot { display: none; }
+.sc-carried { z-index: 85; } .sc-carried img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 場面で何か起きたときの、漫画の語りの箱 */
+.sc-line { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--u) * 3.4); translate: -50%; margin: 0; padding: 0.6em 2.4em 0.65em; background: linear-gradient(120deg, transparent 0.72em, var(--sc-r) 0 calc(0.72em + 4px), #fff 0 calc(100% - 0.72em), transparent 0); filter: drop-shadow(0 6px 18px rgb(20 22 28 / 0.18)); color: var(--sc-k); font-size: calc(var(--u) * 1.2 + 2px); font-weight: 500; line-height: 1.4; white-space: nowrap; pointer-events: none; animation: sc-rip 460ms cubic-bezier(0.62, 0, 0.08, 1) backwards; }
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) { .sc-line[data-word^='pot'] { left: 78vw; bottom: 21vh; } }
+.sc-line:is([data-word='ask'], [data-word='answer']) { background: linear-gradient(120deg, transparent 0.72em, var(--sc-e) 0 calc(0.72em + 4px), #1b0a0d 0 calc(100% - 0.72em), transparent 0); color: #ffe9d4; }

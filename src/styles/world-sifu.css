@@ -1,0 +1,62 @@
+/* 師父の世界：1 章 1 色の、太い筆の絵。色・書体・題名・ボタン・ヘッダー。部品の形は world-sifu-sections.css、広い版面は world-sifu-wide.css、狭い版面は world-sifu-phone.css。絵の具と木の札は、scripts/bake/sifu-brush.js で焼いた絵 */
+
+html[data-world="sifu"] {
+  --c-bg: #efe6d4;
+  --c-surface: #f9f3e6;
+  --c-inset: #e0d3ba80;
+  --c-ink: #1e1411;
+  --c-ink-2: #453630;
+  --c-ink-3: #69584e;
+  --c-rule: rgb(70 40 26 / 0.28);
+  --c-accent: #a51517;
+  --c-accent-2: #1d4f41;
+  --sf-cream: #f7edda;
+  --sf-dark: #17100e;
+  --sf-red: #b8181a;
+  --sf-gold: #f1b450;
+  --u: min(1vw, 1.72vh);
+  --sf-bar: max(58px, 7.4vh);
+  --sf-text: clamp(15.5px, calc(var(--u) * 1.04), 26px);
+  --sf-small: clamp(13px, calc(var(--u) * 0.88), 22px);
+  --font-display: 'Protest Strike', sans-serif;
+  --font-sans: 'Work Sans', sans-serif;
+  --font-mono: 'Work Sans', sans-serif;
+}
+html[data-world="sifu"]:lang(ja) { --font-display: 'Dela Gothic One', sans-serif; --font-sans: 'M PLUS 2', sans-serif; --font-mono: 'M PLUS 2', sans-serif; }
+html[data-world="sifu"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="sifu"], html[data-world="sifu"] body { background: var(--sf-dark); }
+.world-sifu { background: #1a0c0a; font-family: var(--font-sans); font-size: var(--sf-text); font-weight: 500; line-height: 1.78; color: var(--c-ink); } .world-sifu:lang(en) { line-height: 1.5; }
+/* 場面の上は、どの章も、暗い地に、生成りの字。連絡先の章だけは、明るい部屋なので、墨の字 */
+.world-sifu main, .sf-header { --c-ink: var(--sf-cream); --c-ink-2: #ecdfc7; --c-ink-3: #d3c3a9; --c-rule: rgb(247 237 218 / 0.30); --c-accent: var(--sf-gold); color: var(--c-ink); } .world-sifu main .sf-contact { --c-ink: #1e1411; --c-ink-2: #453630; --c-ink-3: #69584e; --c-rule: rgb(70 40 26 / 0.30); --c-accent: #a51517; color: var(--c-ink); }
+.world-sifu ::selection { background: var(--sf-red); color: var(--sf-cream); }
+.world-sifu :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--sf-gold); outline-offset: 3px; box-shadow: 0 0 0 3px var(--sf-dark); }
+
+/* 題名：太い字を、筆のひとはけの上に置く。字の中にも、筆のかすれが入る */
+.sf-title { position: relative; isolation: isolate; width: fit-content; margin: 0; padding: 0.10em 0.55em 0.16em 0.34em; color: var(--sf-cream); font-family: var(--font-display); font-size: calc(var(--u) * 3.9); font-weight: 400; line-height: 1.2; letter-spacing: 0.01em; } .sf-title:lang(zh) { font-weight: 900; letter-spacing: 0.04em; } .sf-title:lang(en) { font-size: calc(var(--u) * 4.7); line-height: 1.08; }
+.sf-title::before { content: ""; position: absolute; z-index: -1; inset: -0.13em -1.25em -0.16em -0.32em; background: var(--dab, url("../assets/scenes/sifu/red.webp")) 0 50% / 100% 100% no-repeat; rotate: -1.4deg; pointer-events: none; }
+.sf-title > :is(span, h2) { display: block; margin: 0; font: inherit; letter-spacing: inherit; } .sf-title > span, .sf-title h2 > span { -webkit-mask: url("../assets/scenes/sifu/scratch.webp") 30% 74% / 124% 160%; mask: url("../assets/scenes/sifu/scratch.webp") 30% 74% / 124% 160%; } .sf-title h2 > span { display: inline-block; }
+.sf-lead { margin: 0; line-height: 1.75; } .sf-lead:lang(en) { line-height: 1.48; }
+.world-sifu h3 { font-family: var(--font-display); font-weight: 400; } .world-sifu h3:lang(zh) { font-weight: 900; }
+
+/* ボタン：絵の具のひとはけ。指すと、別の色の筆が、左から、塗り重ねる */
+.world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --wet: url("../assets/scenes/sifu/dab.webp"); --over: url("../assets/scenes/sifu/dab-bone.webp"); --type: var(--sf-cream); --type-on: var(--sf-dark); position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3)); padding: 0.4em 1.7em 0.45em 1.35em; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--type); font-family: var(--font-sans); font-size: var(--sf-small); font-weight: 700; line-height: 1.3; transform: none; }
+.world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: ""; position: absolute; z-index: -1; inset: -1px -4px; background: var(--wet) 50% / 100% 100% no-repeat; pointer-events: none; }
+.world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { inset: -2px -8px -2px -5px; background-image: var(--over); clip-path: inset(0 100% 0 0); }
+.world-sifu :is(.btn-3d-secondary, .world-more button) { --wet: url("../assets/scenes/sifu/dab-bone.webp"); --over: url("../assets/scenes/sifu/dab.webp"); --type: var(--sf-dark); --type-on: var(--sf-cream); } .world-sifu :is(.sf-contact, .relative.z-10:not(main)) :is(.btn-3d-secondary, .world-more button) { --wet: url("../assets/scenes/sifu/dab-ink.webp"); --type: var(--sf-cream); } .world-sifu :is(.sf-contact, .relative.z-10:not(main)) .btn-3d-primary { --over: url("../assets/scenes/sifu/dab-ink.webp"); --type-on: var(--sf-cream); }
+.world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { background: none; color: var(--type-on); transform: none; } .world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::after { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: no-preference) { .world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: color 160ms 60ms, translate 120ms; } .world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { transition: clip-path 300ms cubic-bezier(0.3, 0, 0.1, 1); } .world-sifu :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 2px; } }
+.world-sifu .world-actions, .world-sifu .world-more { gap: 10px 14px; }
+
+/* ---- ヘッダー：墨のひとはけ。右の端の毛の割れは、画面の外へ出しておく ---- */
+.sf-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--sf-bar); padding: 0 14px 4px; } .sf-header::before { content: ""; position: absolute; z-index: -1; inset: -16px -7vw -5px -5vw; background: url("../assets/scenes/sifu/black.webp") 0 100% / 100% 250% no-repeat; filter: drop-shadow(0 5px 7px rgb(10 4 3 / 0.45)); pointer-events: none; }
+.sf-home { position: relative; display: grid; place-items: center; flex: none; width: 62px; height: 100%; border: 0; background: none; color: var(--sf-cream); cursor: pointer; } .sf-beard { --grown: 0; position: absolute; left: 50%; top: calc(50% + 9px); width: 17px; height: calc(var(--grown) * 34px); margin-left: -8.5px; background: url("../assets/scenes/sifu/beard.webp") 50% 0 / 100% 100% no-repeat; transform-origin: 50% 0; pointer-events: none; }
+.sf-nav { display: flex; align-self: stretch; margin-left: auto; } .sf-nav > button { position: relative; z-index: 0; padding: 0 1.15em; border: 0; background: none; color: var(--sf-cream); font-family: var(--font-sans); font-size: var(--sf-small); font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; } .sf-nav > button::before { content: ""; position: absolute; z-index: -1; inset: 50% 0.35em auto 0.15em; height: 2.3em; margin-top: -1.15em; background: url("../assets/scenes/sifu/dab.webp") 50% / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); } .sf-nav > button[aria-current='true']::before { clip-path: inset(0); } .sf-nav > button:is(:hover, :focus-visible):not([aria-current='true']) { color: var(--sf-gold); }
+@media (prefers-reduced-motion: no-preference) { .sf-nav > button::before { transition: clip-path 380ms cubic-bezier(0.3, 0, 0.1, 1); } .sf-nav > button { transition: color 160ms; } .sf-home:hover .sf-beard { animation: sf-stroke 700ms ease-in-out; } } @keyframes sf-stroke { 25% { rotate: 14deg; } 60% { rotate: -9deg; } }
+.sf-header .world-tools { gap: 2px; margin-left: 22px; padding: 0; border: 0; background: none; align-items: center; color: var(--sf-cream); } .sf-header .world-tool { border: 0; background: none; color: var(--sf-cream); } .sf-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .sf-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: url("../assets/scenes/sifu/dab.webp") 50% / 100% 100% no-repeat; } .sf-header .world-tools button { color: var(--sf-cream); } .sf-header .world-tools button:hover { color: var(--sf-gold); } .sf-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: var(--sf-cream) !important; }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声 */
+.sf-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .sf-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .sf-spot { display: none; }
+.sf-carried { z-index: 85; } .sf-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: cover; }
+.sf-voice { position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(22em, 86vw); margin: 0; translate: -50% -50%; color: var(--sf-dark); font-size: clamp(16px, calc(var(--u) * 1.45), 36px); font-weight: 700; line-height: 1.4; text-align: center; pointer-events: none; } .sf-voice span { display: block; padding: 0.62em 2.5em 0.68em 1.5em; background: url("../assets/scenes/sifu/bone.webp") 0 50% / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: no-preference) { .sf-voice span { animation: sf-wet 340ms cubic-bezier(0.3, 0, 0.1, 1) backwards; } } @keyframes sf-wet { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -4% -10% 0); } }

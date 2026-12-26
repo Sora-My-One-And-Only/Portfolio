@@ -1,0 +1,82 @@
+/* ゼルダの世界：大地の上に、乾いた筆の跡と、彫り文字。色・書体・題名・ボタン・ヘッダー。章の版面は world-zelda-sections.css */
+
+@property --ze-worn { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+
+html[data-world="zelda"] {
+  --c-bg: #123039;
+  --c-surface: #16323a;
+  --c-inset: #0f262d;
+  --c-ink: #f6eed4;
+  --c-ink-2: #e2dcc4;
+  --c-ink-3: #c3c6b4;
+  --c-rule: rgb(246 238 212 / 0.26);
+  --c-accent: #7fe3f7;
+  --c-accent-2: #ffb35c;
+  /* 筆の青緑・石の暗い色・線の橙と青・がんばりの輪の緑 */
+  --ze-teal: #1f6470;
+  --ze-deep: #0f3540;
+  --ze-stone: #20272d;
+  --ze-amber: #ffae5c;
+  --ze-blue: #7fe3f7;
+  --ze-green: #7ee06a;
+  /* 版面の長さ。横長の窓では画面の高さ、縦長の窓では幅から決める */
+  --u: min(1vw, 1.72vh);
+  --ze-x: clamp(24px, 5.6vw, 170px);
+  --ze-top: max(58px, calc(var(--u) * 4.4));
+  --ze-text: clamp(16px, calc(var(--u) * 1.12), 28px);
+  --ze-small: clamp(13.5px, calc(var(--u) * 0.94), 23px);
+  /* 布のように、ふわりと止まる */
+  --ze-ease: cubic-bezier(0.22, 0.9, 0.28, 1);
+  --font-display: 'Inknut Antiqua', serif;
+  --font-sans: 'Alegreya Sans', sans-serif;
+  --font-mono: 'Alegreya Sans', sans-serif;
+}
+html[data-world="zelda"]:lang(ja) { --font-display: 'Shippori Mincho B1', serif; --font-sans: 'Zen Kaku Gothic New', sans-serif; --font-mono: 'Zen Kaku Gothic New', sans-serif; }
+html[data-world="zelda"]:lang(zh) { --font-display: 'Noto Serif SC', serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+.world-zelda { background: linear-gradient(180deg, #12344c 0, #1b4c5c 58%, #27564c 100%) fixed; font-family: var(--font-sans); font-size: var(--ze-text); line-height: 1.75; color: var(--c-ink); }
+.world-zelda ::selection { background: var(--ze-amber); color: #14262c; }
+.world-zelda :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--ze-amber); outline-offset: 3px; box-shadow: 0 0 0 3px #10242b; }
+
+/* 題名：青緑の一筆の上に、欠けのある彫り文字。筆は、章が入ってくるのに合わせて引かれる */
+.ze-title { position: relative; isolation: isolate; width: fit-content; margin: 0; padding: 0.34em 2.5em 0.40em 0.62em; margin-left: -0.62em; font-family: var(--font-display); font-size: calc(var(--u) * 4.1); font-weight: 800; line-height: 1.16; letter-spacing: 0.05em; color: #fbf4da; }
+.ze-title:lang(en) { letter-spacing: 0; font-weight: 700; line-height: 1.3; padding-block: 0.1em 0.2em; } .ze-title:lang(zh) { font-weight: 900; }
+.ze-title::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ze-teal); mask: url("../assets/scenes/zelda/stroke-a.webp") 0 0 / 100% 100% no-repeat; }
+.ze-title > span, .ze-carved { mask: url("../assets/scenes/zelda/wear.webp") 0 0 / 11em auto; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .ze-title::before { animation: ze-paint 1s linear both; animation-timeline: view(); animation-range: entry 100% entry calc(100% + 46vh); } } }
+@keyframes ze-paint { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* 長い文章の下にも、同じ筆を、もっと濃く引く。右の端のかすれは、文章の外に出す */
+.ze-slate { position: relative; isolation: isolate; padding: 1.4em 21% 1.6em 2.5em; margin-left: -2.5em; } .ze-slate::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ze-deep); opacity: 0.94; mask: url("../assets/scenes/zelda/stroke-b.webp") 0 0 / 100% 100% no-repeat; }
+.ze-kind { margin: 0; font-size: var(--ze-small); color: var(--ze-amber); letter-spacing: 0.04em; }
+
+/* ボタン：石の札。指すと、縁の線が、左から青く走る */
+.world-zelda :is(.btn-3d-primary, .btn-3d-secondary) { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: max(46px, calc(var(--u) * 3)); padding: 0.3em 1.5em; border: 0; border-radius: 0; background: rgb(24 38 44 / 0.94); color: var(--c-ink); box-shadow: inset 0 0 0 1px rgb(255 174 92 / 0.55); font-family: var(--font-sans); font-size: var(--ze-small); font-weight: 700; line-height: 1.3; clip-path: polygon(0.7em 0, calc(100% - 0.7em) 0, 100% 0.7em, 100% calc(100% - 0.7em), calc(100% - 0.7em) 100%, 0.7em 100%, 0 calc(100% - 0.7em), 0 0.7em); transform: none; transition: color 300ms; }
+.world-zelda .btn-3d-primary { background: #f6eed4; color: #17323a; box-shadow: none; }
+.world-zelda :is(.btn-3d-primary, .btn-3d-secondary)::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ze-blue) 96%, #fff 100%); clip-path: polygon(0 0, 100% 0, 100% 3px, 0 3px, 0 calc(100% - 3px), 100% calc(100% - 3px), 100% 100%, 0 100%); scale: 0 1; transform-origin: left; transition: scale 460ms var(--ze-ease); }
+.world-zelda .btn-3d-primary::before { background: linear-gradient(90deg, #2b8fa6 96%, #17323a 100%); }
+.world-zelda :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { transform: none; } .world-zelda :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible)::before { scale: 1 1; }
+.world-zelda .world-more { gap: 0 1.8em; } .world-zelda .world-more button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--ze-small); border-bottom: 1px solid var(--c-rule); } .world-zelda .world-more button:hover { border-color: var(--ze-amber); color: var(--ze-amber); }
+
+/* ---- ヘッダー ---- */
+.ze-header { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; gap: calc(var(--u) * 2); height: var(--ze-top); padding: 8px calc(var(--ze-x) * 0.5) 0; pointer-events: none; } .ze-header > * { pointer-events: auto; }
+/* がんばりの輪：読んだ分だけ減る */
+.ze-home { position: relative; display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgb(14 36 43 / 0.86); color: #fbf4da; cursor: pointer; }
+.ze-home > i { --ze-worn: 360deg; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(var(--ze-green) var(--ze-worn), rgb(14 36 43 / 0.75) 0); mask: radial-gradient(closest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); transition: scale 300ms var(--ze-ease); } .ze-home:hover > i { scale: 1.12; }
+@supports (animation-timeline: scroll()) { .ze-home > i { animation: ze-worn 1s linear both; animation-timeline: scroll(root); } }
+@keyframes ze-worn { from { --ze-worn: 360deg; } to { --ze-worn: 26deg; } }
+/* 地平線の上の、行き先 */
+.ze-way { position: relative; display: flex; gap: calc(var(--u) * 0.6); margin-left: auto; padding: 0 0.6em; background: rgb(14 36 43 / 0.80); clip-path: polygon(0.9em 0, calc(100% - 0.9em) 0, 100% 50%, calc(100% - 0.9em) 100%, 0.9em 100%, 0 50%); }
+.ze-way > button { position: relative; display: flex; align-items: center; gap: 0.6em; height: 44px; padding: 0 0.9em 2px; border: 0; background: none; color: var(--c-ink); font-size: var(--ze-small); white-space: nowrap; cursor: pointer; }
+.ze-way > button > i { width: 0.56em; height: 0.56em; rotate: 45deg; background: var(--ze-amber); transition: background 400ms, scale 400ms var(--ze-ease); } .ze-way > button:is(:hover, :focus-visible, [aria-current]) > i { background: var(--ze-blue); scale: 1.5; } .ze-way > button[aria-current] { color: #fff; }
+.ze-way > button::after { content: ""; position: absolute; inset: auto 0.7em 7px; height: 2px; background: var(--ze-blue); scale: 0 1; transform-origin: left; transition: scale 420ms var(--ze-ease); } .ze-way > button:is(:hover, [aria-current])::after { scale: 1 1; }
+.ze-header .world-tools { gap: 4px; padding: 0 4px; background: rgb(14 36 43 / 0.80); } .ze-header .world-tool { border: 0; background: none; color: var(--c-ink); } .ze-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .ze-header .world-tools button { border-radius: 0; } .ze-header .world-tools button:hover { color: var(--ze-amber); } .ze-header .world-tools :is([aria-pressed='true'], [aria-current='true']) { background: #f6eed4; color: #17323a; }
+
+/* 場面の中のものを押すための、見えないボタン */
+.ze-spot { position: fixed; z-index: 2; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .ze-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .ze-spot { display: none; }
+.ze-carried { z-index: 85; } .ze-carried img { width: 100%; height: 100%; object-fit: contain; }
+
+/* 場面で何か起きたときの、ひとこと */
+.ze-line { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--u) * 1.3); translate: -50%; isolation: isolate; margin: 0; padding: 0.7em 3.4em 0.8em 2.2em; font-family: var(--font-display); font-size: calc(var(--u) * 1.5 + 2px); font-weight: 800; white-space: nowrap; pointer-events: none; animation: ze-say 500ms var(--ze-ease) both; } .ze-line:lang(en) { font-weight: 600; }
+.ze-line::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ze-deep); mask: url("../assets/scenes/zelda/stroke-b.webp") 0 0 / 100% 100% no-repeat; }
+@keyframes ze-say { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

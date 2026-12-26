@@ -38,8 +38,10 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
   const empty = gl.createVertexArray();
 
   const pictures: (WebGLTexture | undefined)[] = WORLDS.map(() => undefined);
-  let marks = 0;
   let waiting = 0;
+  /** いまの標志と、次の標志の世界。絵は、出番の前にだけ読む。asked は、読んでいる途中か、もう持っているもの */
+  let near: number[] = [];
+  const asked = new Set<number>();
   /** 標志のない世界の番号。queue は出番待ち（混ぜた順）、coming は読んでいる途中、spare は用意できた物、out は飛んでいる物 */
   const queue = Array.from({ length: WORLDS.length - MARKS }, (_, i) => MARKS + i);
   for (let i = queue.length - 1; i > 0; i--) {
@@ -62,10 +64,11 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
   /** 組み立て終わったと分かったもの。二度と尋ねない */
   const done = new Set<Program>();
 
-  /** 次に読む世界。はじめに出る標志の分、ほかの世界の用意、残りの標志の順 */
+  /** 次に読む世界。標志の分が先で、ほかの世界はそのあと */
   function wanted() {
-    if ((marks >= 3 || marks >= MARKS) && coming + spare.length < (look.calm ? AHEAD_CALM : AHEAD) && queue.length) return queue.shift();
-    return marks < MARKS ? marks++ : undefined;
+    const mark = near.find(at => !asked.has(at));
+    if (mark !== undefined) asked.add(mark);
+    return mark ?? (coming + spare.length < (look.calm ? AHEAD_CALM : AHEAD) ? queue.shift() : undefined);
   }
   /** 早く要る世界の絵から、少しずつ読みこむ。読めなかった世界は、あきらめて出さない */
   function fetchMore() {
@@ -86,14 +89,22 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
     if (at !== undefined) out.add(at);
     return at;
   }
-  /** 画面の外へ出た世界の絵を手放し、順番待ちの最後へ戻す（全部を持つと、端末のメモリを使いすぎる） */
+  function drop(at: number) {
+    gl.deleteTexture(pictures[at] ?? null);
+    pictures[at] = undefined;
+  }
+  /** 画面の外へ出た世界の絵を手放す（全部を持つと、端末のメモリを使いすぎる）。標志のない世界は、順番待ちの最後へ戻す */
   function letGo() {
     for (const at of out) {
-      if (pieces.some(one => one.world === at && one.age >= 0)) continue;
-      gl.deleteTexture(pictures[at] ?? null);
-      pictures[at] = undefined;
+      if (pieces[at].age >= 0) continue;
+      drop(at);
       out.delete(at);
       queue.push(at);
+    }
+    for (const at of asked) {
+      if (!pictures[at] || near.includes(at) || pieces[at].age >= 0) continue;
+      drop(at);
+      asked.delete(at);
     }
   }
 
@@ -140,9 +151,9 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
     gl.disable(gl.BLEND);
   }
 
-  /** いまの標志の世界。世界のない標志（SORA STUDIO）では HOME */
-  function pick() {
-    const at = WORLDS.indexOf(edition);
+  /** その標志の世界。世界のない標志（SORA STUDIO）では HOME */
+  function pick(name = edition) {
+    const at = WORLDS.indexOf(name);
     return at >= 0 && at < MARKS ? at : HOME;
   }
 
@@ -162,10 +173,11 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
       full = [Math.max(2, width), Math.max(2, height)];
       fit();
     },
-    /** 標志が切り替わった。ここからは、その世界のかけらが出てくる */
-    follow(name: string, logo?: HTMLCanvasElement) {
+    /** 標志が切り替わった。ここからは、その世界のかけらが出てくる。next は、その次に出る標志 */
+    follow(name: string, next: string, logo?: HTMLCanvasElement) {
       if (logo && name !== edition) echo.strike();
       edition = name;
+      near = [name, next].map(pick).filter(at => at !== HOME);
       source = logo;
     },
     /** 標志が、画面のどこに、どの大きさであるか */

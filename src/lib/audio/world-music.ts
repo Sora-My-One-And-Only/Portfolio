@@ -1,5 +1,5 @@
 import { assetUrl } from '../asset-url';
-import type { WorldId } from '../worlds';
+import { hasSound, type WorldId } from '../worlds';
 
 /** 曲の前後に付けてある余り（秒）。繰り返しの継ぎ目を、この内側に置く（scripts/make-world-bgm.py の EDGE） */
 const EDGE = 0.25;
@@ -32,7 +32,7 @@ export class WorldMusic {
 
   /** いまの世界と設定に合わせる */
   sync() {
-    const wanted = this.level() > 0 ? this.world : null;
+    const wanted = this.level() > 0 && this.world && hasSound(this.world) ? this.world : null;
     if (this.deck && this.deck.world !== wanted) this.stop();
     if (!wanted) {
       this.asked++;

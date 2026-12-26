@@ -4,6 +4,7 @@ import type { Locale } from '../../content/interface-copy';
 import { TRACKS, WORLD_TRACKS } from '../../content/music';
 import { SETTINGS_COPY } from '../../content/settings-copy';
 import { useSoundSettings } from '../../hooks/useSiteSettings';
+import { hasSound } from '../../lib/worlds';
 
 const Switch: FC<{ on: boolean; label: string; note: string; icon: ReactNode; onToggle: () => void }> = ({
   on,
@@ -45,13 +46,14 @@ export const SoundSettings: FC<{ locale: Locale }> = ({ locale }) => {
   const t = SETTINGS_COPY[locale];
   const { soundState, toggleBgm, toggleSfx, stepTrack, selectTrack, setVolume, toggleRepeat } = useSoundSettings();
   const { bgmEnabled, sfxEnabled, track, repeatOne, volume, world } = soundState;
+  const silent = world && !hasSound(world) ? t.worldSilent : null;
 
   return (
     <section aria-label={t.sound}>
       <p className="mb-2.5 text-[10px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{t.sound}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <Switch on={bgmEnabled} label={t.bgm} note={world ? WORLD_TRACKS[world][locale] : repeatOne ? t.repeatOne : t.playlist} icon={<Music size={16} />} onToggle={toggleBgm} />
-        <Switch on={sfxEnabled} label={t.sfx} note={world ? t.worldSfxNote : t.sfxNote} icon={<Volume2 size={16} />} onToggle={toggleSfx} />
+        <Switch on={bgmEnabled} label={t.bgm} note={silent ?? (world ? WORLD_TRACKS[world][locale] : repeatOne ? t.repeatOne : t.playlist)} icon={<Music size={16} />} onToggle={toggleBgm} />
+        <Switch on={sfxEnabled} label={t.sfx} note={silent ?? (world ? t.worldSfxNote : t.sfxNote)} icon={<Volume2 size={16} />} onToggle={toggleSfx} />
       </div>
       <div className="mt-2 border border-[var(--c-rule)] px-2 py-1.5">
         {/* ゲームの世界の曲は、世界ごとに決まっているので、選ばせない */}

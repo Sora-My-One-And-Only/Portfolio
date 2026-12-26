@@ -1,5 +1,5 @@
 import { assetUrl } from '../asset-url';
-import type { Place, WorldId } from '../worlds';
+import { hasSound, type Place, type WorldId } from '../worlds';
 import { stringTone } from './pluck';
 
 /**
@@ -156,10 +156,10 @@ export class WorldSounds {
     let made = this.buffers.get(key);
     if (!made) {
       const { ctx } = this.ready()!;
-      made = fetch(assetUrl(`audio/worlds/${key}.mp3`)).then(answer => {
+      made = hasSound(place) ? fetch(assetUrl(`audio/worlds/${key}.mp3`)).then(answer => {
         if (!answer.ok) throw Error(`${key}: ${answer.status}`);
         return answer.arrayBuffer();
-      }).then(data => ctx.decodeAudioData(data));
+      }).then(data => ctx.decodeAudioData(data)) : Promise.reject(Error(`${place}: no sound yet`));
       // 通信が切れていただけなら、次に鳴らすときに読み直す
       made.catch(() => this.buffers.delete(key));
       this.buffers.set(key, made);

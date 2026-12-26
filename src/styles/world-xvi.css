@@ -1,0 +1,86 @@
+/* FINAL FANTASY XVI の世界：夜の青、火の橙。細くて背の高い字と、1 本の細い線。色・書体・題名・ボタン・ヘッダー。章の版面は world-xvi-sections.css */
+
+@property --xv-fire { syntax: '<color>'; inherits: true; initial-value: #ff7a2a; }
+
+html[data-world="xvi"] {
+  --c-bg: #070b14;
+  --c-surface: #0d1522;
+  --c-inset: #0a101b;
+  --c-ink: #eceae4;
+  --c-ink-2: #c3cad4;
+  --c-ink-3: #a2abb8;
+  --c-rule: rgb(196 212 232 / 0.26);
+  --c-accent: #ff9a52;
+  --c-accent-2: #8fc7f2;
+  --xv-fire: #ff7a2a;
+  /* 版面の長さ。横長の窓では画面の高さ、縦長の窓では幅から決める */
+  --u: min(1vw, 1.72vh);
+  --xv-x: clamp(24px, 6vw, 180px);
+  --xv-top: max(64px, calc(var(--u) * 5));
+  --xv-text: clamp(16px, calc(var(--u) * 1.10), 28px);
+  --xv-small: clamp(13.5px, calc(var(--u) * 0.92), 23px);
+  /* 重いものが、ゆっくり止まる */
+  --xv-ease: cubic-bezier(0.16, 0.84, 0.24, 1);
+  --font-display: 'Imbue', serif;
+  --font-sans: 'Spectral', serif;
+  --font-mono: 'Spectral', serif;
+  /* 数字は、どの言語でも、同じ細い字 */
+  --xv-numeral: 'Imbue', serif;
+}
+html[data-world="xvi"]:lang(ja) { --font-display: 'Zen Old Mincho', serif; --font-sans: 'Zen Old Mincho', serif; --font-mono: 'Zen Old Mincho', serif; }
+html[data-world="xvi"]:lang(zh) { --font-display: 'Noto Serif SC', serif; --font-sans: 'Noto Serif SC', serif; --font-mono: 'Noto Serif SC', serif; }
+
+.world-xvi { background: linear-gradient(180deg, #050912 0, #0a1424 55%, #12304a 100%) fixed; font-family: var(--font-sans); font-size: var(--xv-text); font-weight: 500; line-height: 1.85; color: var(--c-ink); transition: --xv-fire 900ms; }
+.world-xvi:lang(zh), .world-xvi:lang(ja) { font-weight: 400; }
+.world-xvi ::selection { background: var(--xv-fire); color: #0a0f18; }
+.world-xvi :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid #ffb27a; outline-offset: 4px; box-shadow: none; }
+
+/* 火の走る線：ふだんは細い線。火は左の端から走り、先が光る */
+.xv-fuse { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; opacity: 1; color: rgb(214 224 238 / 0.42); }
+.xv-fuse::before { content: ""; position: absolute; inset: -0.5px 0; background: linear-gradient(90deg, color-mix(in srgb, var(--xv-fire) 45%, transparent), var(--xv-fire) 70%, #ffe2bd); clip-path: inset(0 calc(100% - var(--burn, 0%)) 0 0); transition: --burn 700ms var(--xv-ease); }
+.xv-fuse::after { content: ""; position: absolute; left: var(--burn, 0%); top: 50%; width: 30px; height: 9px; translate: -26px -50%; background: radial-gradient(closest-side at 84% 50%, #fff3e0 0 22%, color-mix(in srgb, var(--xv-fire) 80%, transparent) 40%, transparent); opacity: var(--lit, 0); transition: --burn 700ms var(--xv-ease), opacity 300ms; }
+@property --burn { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+@property --lit { syntax: '<number>'; inherits: true; initial-value: 0; }
+.world-xvi :is(a, button):is(:hover, :focus-visible, [aria-current='true']) > .xv-fuse { --burn: 100%; --lit: 1; }
+
+/* 題名：標志と同じ、背の高い細い字。下の線は、字と同じ長さ */
+.xv-title { position: relative; width: fit-content; margin: 0; padding-bottom: calc(var(--u) * 1.05); font-family: var(--font-display); font-weight: 400; color: #f4f1ea; line-height: 1; white-space: nowrap; }
+.xv-title > span { display: block; font-size: calc(var(--u) * 7.4); letter-spacing: 0.035em; } .xv-title:lang(zh) > span, .xv-title:lang(ja) > span { font-size: calc(var(--u) * 4.7); line-height: 1.28; letter-spacing: 0.06em; transform: scale(0.88, 1.14); transform-origin: 0 60%; margin-right: -12%; } .xv-title:lang(zh) { font-weight: 300; }
+.xv-lead { margin: 0; }
+/* 章が入ってくるのに合わせて、題名は、斜めに断たれた所から現れ、火が線を渡りきる */
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .xv-title > span { animation: xv-cleave 1s linear both; animation-timeline: view(); animation-range: entry 90% entry calc(100% + 34vh); }
+  .xv-title > .xv-fuse, .xv-thanks > .xv-fuse { animation: xv-burn 1s linear both; animation-timeline: view(); animation-range: entry 100% entry calc(100% + 62vh); }
+} }
+@keyframes xv-cleave { from { clip-path: polygon(-30% 130%, -30% 130%, -10% -40%, -10% -40%); } to { clip-path: polygon(-30% 130%, 112% 130%, 132% -40%, -10% -40%); } }
+@keyframes xv-burn { 0% { --burn: 0%; --lit: 1; } 92% { --lit: 1; } 100% { --burn: 100%; --lit: 0; } }
+
+.xv-kind { margin: 0; font-size: var(--xv-small); color: color-mix(in srgb, var(--xv-fire) 62%, #ffe9d6); letter-spacing: 0.05em; line-height: 1.5; }
+
+/* ボタン：横に寝かせた、結晶の柱。指すと、稜線の下の面に、火が入る */
+.world-xvi :is(.btn-3d-primary, .btn-3d-secondary) { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: max(48px, calc(var(--u) * 3.1)); padding: 0.2em 2.2em 0.25em 1.5em; border: 0; border-radius: 0; background: none; box-shadow: none; color: #eef3f8; font-family: var(--font-sans); font-size: var(--xv-small); font-weight: 600; line-height: 1.35; text-align: center; text-decoration: none; text-shadow: none; cursor: pointer; transform: none; }
+.world-xvi :is(.btn-3d-primary, .btn-3d-secondary)::before, .world-xvi :is(.btn-3d-primary, .btn-3d-secondary)::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: polygon(0 0, calc(100% - 1.35em) 0, 100% 40%, calc(100% - 0.7em) 100%, 0 100%); background: linear-gradient(176deg, #2f4a66 0 44%, #1c3149 44.6% 100%); transition: clip-path 600ms var(--xv-ease); }
+.world-xvi .btn-3d-primary { color: #0b1524; } .world-xvi .btn-3d-primary::before { background: linear-gradient(176deg, #eaf4fc 0 44%, #bfd8ec 44.6% 100%); }
+.world-xvi :is(.btn-3d-primary, .btn-3d-secondary)::after { background: linear-gradient(176deg, color-mix(in srgb, var(--xv-fire) 72%, #fff) 0 44%, color-mix(in srgb, var(--xv-fire) 88%, #5a1a00) 44.6% 100%); clip-path: polygon(0 0, 0 0, 0 40%, 0 100%, 0 100%); }
+.world-xvi :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { transform: none; color: #0b0f18; } .world-xvi :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible)::after { clip-path: polygon(0 0, calc(100% - 1.35em) 0, 100% 40%, calc(100% - 0.7em) 100%, 0 100%); }
+.world-xvi .world-more { gap: 0 2em; } .world-xvi .world-more button { min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid var(--c-rule); background: none; color: var(--c-ink-2); font: inherit; font-size: var(--xv-small); transition: border-color 500ms, color 300ms; } .world-xvi .world-more button:hover { border-color: var(--xv-fire); color: #fff; }
+
+/* ---- ヘッダー ---- */
+.xv-header { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; gap: calc(var(--u) * 2.4); height: var(--xv-top); padding: 6px calc(var(--xv-x) * 0.5) 0; color: #eceae4; pointer-events: none; transition: color 600ms; } .xv-header > * { pointer-events: auto; }
+/* 結晶の光の上でも読めるよう、上の端だけ、夜の色を濃くする */
+.xv-header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -55%; background: linear-gradient(180deg, rgb(5 9 18 / 0.88), rgb(5 9 18 / 0.62) 45%, transparent); transition: opacity 600ms; pointer-events: none; } :root[data-dawn] .xv-header::before { opacity: 0; }
+.xv-home { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 0; background: none; color: inherit; cursor: pointer; transition: color 400ms; } .xv-home:hover { color: #ffb27a; }
+.xv-way { display: flex; gap: calc(var(--u) * 2); margin-left: auto; }
+.xv-way > button { position: relative; display: flex; align-items: baseline; gap: 0.55em; min-height: 44px; padding: 0.5em 0.2em 0.35em; border: 0; background: none; color: inherit; font-size: var(--xv-small); white-space: nowrap; cursor: pointer; } .xv-way > button > .xv-fuse { color: currentColor; opacity: 0.9; background: color-mix(in srgb, currentColor 34%, transparent); }
+.xv-way > button > b { font-family: var(--xv-numeral); font-size: 1.42em; font-weight: 400; line-height: 1; opacity: 0.8; }
+.xv-header .world-tools { gap: 2px; background: none; } .xv-header .world-tool { border: 0; background: none; color: inherit; } .xv-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .xv-header .world-tools div > span[aria-hidden='true'] { background: none; box-shadow: inset 0 -1px 0 currentColor; } .xv-header .world-tools button { border-radius: 0; color: inherit; } .xv-header .world-tools button:hover { color: #ffb27a; } .xv-header .world-tools button:is([aria-pressed='true'], [aria-current='true'], [aria-checked='true'], [aria-selected='true']) { background: none !important; color: #ffc79c !important; } :root[data-dawn] .xv-header .world-tools button:is([aria-pressed='true'], [aria-current='true'], [aria-checked='true'], [aria-selected='true']) { color: #561d02 !important; }
+/* 朝が来たら、字は、夜の青になる */
+:root[data-dawn] .xv-header { color: #1d2a3d; } :root[data-dawn] .xv-header button:hover { color: #a43c08; }
+
+/* 場面の中のものを押すための、見えないボタン */
+.xv-spot { position: fixed; z-index: 2; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .xv-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .xv-spot { display: none; }
+.xv-carried { z-index: 85; } .xv-carried img { width: 100%; height: 100%; object-fit: contain; }
+
+/* 場面で何か起きたときの、ひとこと。映画の字幕 */
+.xv-line { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--u) * 2.4); translate: -50%; margin: 0; padding: 0.3em 1.4em 0.4em; font-size: calc(var(--u) * 1.5 + 2px); font-weight: 600; white-space: nowrap; color: #fbf6ec; pointer-events: none; background: radial-gradient(closest-side, rgb(4 8 16 / 0.72), rgb(4 8 16 / 0.5) 60%, transparent); animation: xv-say 700ms var(--xv-ease) both; }
+@keyframes xv-say { from { opacity: 0; letter-spacing: 0.12em; } }

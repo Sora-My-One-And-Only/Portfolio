@@ -19,7 +19,9 @@ export const UniverseGate: FC<{
   locale: Locale;
   /** 標志を押した。その世界へ入る */
   onEnter: (world: Place, emblem: Emblem) => void;
-}> = ({ locale, onEnter }) => {
+  /** これから入るかもしれない世界（いまの標志と、次の標志）。入るときの絵を、先に用意しておくため */
+  onNear: (...worlds: (Place | null)[]) => void;
+}> = ({ locale, onEnter, onNear }) => {
   const stage = useRef<HTMLDivElement>(null);
   const ident = useRef<IdentControl>(null);
   const map = useRef<StarMapControl>(null);
@@ -35,7 +37,7 @@ export const UniverseGate: FC<{
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.3, ease: EASE_OUT_EXPO }}
         >
-          <StudioIdent ref={ident} locale={locale} onShow={setShowing} onEnter={(world, emblem) => { if (!map.current?.open()) onEnter(world, emblem); }} />
+          <StudioIdent ref={ident} locale={locale} onShow={(world, next) => { setShowing(world); onNear(world, next); }} onEnter={(world, emblem) => { if (!map.current?.open()) onEnter(world, emblem); }} />
         </motion.div>
       </div>
       <GateVoice locale={locale} hushed={busy} />

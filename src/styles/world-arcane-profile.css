@@ -1,0 +1,75 @@
+/* ARCANE CHRONICLE の世界：プロフィールの 4 つのタブと、趣味のページ。線や筆の跡の変数は world-arcane-pages.css */
+
+/* 小さな見出し（── 基本情報） */
+.world-arcane .sub-page .mb-4:is(.text-xs) { font-family: var(--font-voice); font-size: 19px; }
+/* 本人の写真は、筆でぬった縁のまま */
+.world-arcane .sub-page figure.h-full > button { border: 0; background: none; overflow: visible; }
+.world-arcane .sub-page figure.h-full img { mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; scale: 1; transform: none; }
+.world-arcane .sub-page dl dd { font-size: 18px; }
+.world-arcane .sub-page dl { border: 0; }
+.world-arcane .sub-page dl > .border-b::after { mask-image: var(--ink-dash2); }
+.world-arcane .sub-page dl > .col-span-2::after { mask-image: var(--ink-hair); }
+.world-arcane .sub-page dl a { display: inline-block; padding: 5px 0; text-decoration-color: var(--own); }
+.world-arcane .sub-page dl dd { word-break: normal; overflow-wrap: anywhere; }
+
+/* 経歴：番号は、ペンで描いた輪の中 */
+.world-arcane .sub-page section > .mb-2:is(.text-xs) { position: relative; display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 8px; font-size: 19px; }
+.world-arcane .sub-page section > .mb-2:is(.text-xs)::before { content: ''; position: absolute; inset: 0; background: var(--own); mask: var(--ink-round) 0 0 / 100% 100% no-repeat; }
+.world-arcane .sub-page section > h3 { font-size: 29px; }
+
+/* 趣味の札は、箱をやめて、名前の下にだけ線を引く。中身のある趣味は、指すと色がつく */
+.world-arcane .sub-page .grid-cols-3 > .border { position: relative; isolation: isolate; border: 0; background: none; padding: 8px 6px; font-family: var(--font-voice); font-size: 17px; }
+.world-arcane .sub-page .grid-cols-3 > .border::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--c-ink-3); mask: var(--ink-dash2) 0 0 / 100% 100% no-repeat; opacity: 0.5; }
+.world-arcane .sub-page .grid-cols-3 > button.border::after { background: var(--own); opacity: 0.95; mask-image: var(--ink-dash); }
+.world-arcane .sub-page .grid-cols-3 > button.border::before { content: ''; position: absolute; z-index: -1; inset: 1px -2px 3px; background: var(--own); mask: var(--ink-dab) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity 300ms; }
+.world-arcane .sub-page .grid-cols-3 > button.border:is(:hover, :focus-visible)::before { opacity: 0.4; }
+.world-arcane .sub-page .grid-cols-3 svg { opacity: 1; }
+
+/* 好きなゲーム */
+.world-arcane .sub-page ol { border: 0; }
+.world-arcane .sub-page ol > .border-b::after { mask-image: var(--ink-dash2); }
+.world-arcane .sub-page ol > li > :first-child { font-family: var(--font-voice); font-size: 19px; color: var(--own); }
+.world-arcane .sub-page ol > li > .truncate { overflow: visible; white-space: normal; text-overflow: clip; }
+
+/* 長所と短所：脇に、縦の線を引く */
+.world-arcane .sub-page .h-full.border-l-2 { position: relative; padding-left: 26px; border: 0; }
+.world-arcane .sub-page .h-full.border-l-2::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--own); mask: var(--ink-side) 0 0 / 100% 100% no-repeat; opacity: 0.8; }
+.world-arcane .sub-page .h-full.border-l-2 h4 { font-size: 22px; }
+
+/* 自問自答 */
+.world-arcane .sub-page .divide-y > .lg\:grid-cols-12 h3 { font-size: 26px; }
+.world-arcane .sub-page .divide-y > .lg\:grid-cols-12 span.font-mono { font-family: var(--font-voice); font-size: 19px; color: var(--own); }
+
+/* 技能：手で引いた枠 */
+.world-arcane .sub-page .md\:grid-cols-2:not(.lg\:grid-cols-3) > .card-3d-console { border: 14px solid transparent; border-image: var(--ink-frame) 26 / 26px / 3px stretch; background: none; box-shadow: none; padding: 12px 16px; }
+.world-arcane .sub-page .md\:grid-cols-2:not(.lg\:grid-cols-3) > .card-3d-console h3 { font-size: 25px; }
+.world-arcane .sub-page .divide-y .font-medium { font-family: var(--font-voice); font-size: 20px; font-weight: inherit; }
+.world-arcane .sub-page .divide-y .text-xs.mt-0\.5 { color: var(--c-ink-2); }
+
+/* 遊んだ記録：切り替えは、色を引いたほうが、いま見ているもの */
+.world-arcane .sub-page :is([role='tab'].border-2, [role='radio'], nav button.min-w-9) { position: relative; isolation: isolate; border: 0; background: none !important; font-family: var(--font-voice); font-size: 17px; color: var(--c-ink); }
+.world-arcane .sub-page :is([role='tab'].border-2, [role='radio'], nav button.min-w-9)::before { content: ''; position: absolute; z-index: -1; inset: 1px -3px; background: var(--own); mask: var(--ink-dab) 0 0 / 100% 100% no-repeat; opacity: 0; transition: opacity 260ms; }
+.world-arcane .sub-page :is([role='tab'].border-2, [role='radio'], nav button.min-w-9):hover::before { opacity: 0.2; }
+.world-arcane .sub-page :is([role='tab'][aria-selected='true'].border-2, [role='radio'][aria-checked='true'], nav button[aria-current].min-w-9)::before { opacity: 0.42; }
+.world-arcane .sub-page [role='radiogroup'] { border: 0; gap: 10px; }
+.world-arcane .sub-page .border-b-2 { position: relative; border: 0; }
+.world-arcane .sub-page .border-b-2::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 12px; background: var(--own); mask: var(--ink-rule) 0 0 / 100% 100% no-repeat; opacity: 0.8; }
+.world-arcane .sub-page .tabular-nums.text-3xl { font-size: 44px; line-height: 1.2; }
+.world-arcane .sub-page article .shrink-0.p-1 { border: 0; padding: 0; background: none; }
+.world-arcane .sub-page article .shrink-0.p-1 img { mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; outline: 0; }
+.world-arcane .sub-page article .h-\[3px\] { height: 5px; background: color-mix(in srgb, var(--c-ink-3) 26%, transparent); mask: var(--ink-dash) 0 50% / 100% 10px no-repeat; }
+
+/* 趣味：手で引いた枠に、写真を貼る。1 枚ずつ、少しだけ傾いている */
+.world-arcane .sub-page .lg\:grid-cols-3:has(> article.flex-col > .aspect-\[4\/3\]) { gap: 34px 38px; }
+.world-arcane .sub-page article.card-3d-console:has(> .aspect-\[4\/3\]) { overflow: visible; border: 14px solid transparent; border-image: var(--ink-frame) 26 / 26px / 4px stretch; background: none; box-shadow: none; rotate: -0.6deg; }
+.world-arcane .sub-page article.card-3d-console:has(> .aspect-\[4\/3\]):nth-child(3n + 2) { rotate: 0.5deg; }
+.world-arcane .sub-page article.card-3d-console:has(> .aspect-\[4\/3\]):nth-child(5n) { rotate: 0.9deg; }
+.world-arcane .sub-page article.card-3d-console > .aspect-\[4\/3\] { width: 100%; margin: 0; background: none; }
+.world-arcane .sub-page article.card-3d-console:has(> .aspect-\[4\/3\]) > .p-5 { padding: 14px 6px 4px; }
+.world-arcane .sub-page article.card-3d-console h3 { font-size: 22px; }
+
+/* 拡大した絵は、暗い幕ではなく、紙の上で見る（body に描かれるので、html から指す） */
+html[data-world='arcane'] body > .fixed.inset-0:has(.max-w-5xl) { background: #f3ecdef5; }
+html[data-world='arcane'] body > .fixed.inset-0 .max-w-5xl :is(p, button) { color: var(--c-ink); font-family: var(--font-voice, serif); font-size: 16px; }
+html[data-world='arcane'] body > .fixed.inset-0 .max-w-5xl button { border-color: transparent; }
+html[data-world='arcane'] body > .fixed.inset-0 .max-w-5xl > .bg-black { border: 0; background: none; }

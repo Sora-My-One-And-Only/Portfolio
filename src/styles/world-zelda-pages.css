@@ -1,0 +1,27 @@
+/* ゼルダの世界：専用ページ。石の板を 1 枚、大地の前に立てる。切り替わりの、石の扉も、ここ */
+
+.world-zelda > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--ze-top) + 34px) 0 110px; }
+.world-zelda > .relative.z-10:not(main) > :first-child { position: relative; width: min(1340px, 100% - var(--ze-x) * 1.3); margin: 0 auto; padding: clamp(24px, 3.4vw, 64px) clamp(20px, 4vw, 76px) clamp(40px, 5vw, 90px); background: linear-gradient(180deg, #1b333b, #122429); box-shadow: 0 0 0 2px rgb(127 227 247 / 0.28), 0 0 0 9px #16262c, 0 0 0 11px rgb(255 174 92 / 0.45), 0 26px 60px rgb(6 20 26 / 0.45); }
+body:has(> .ze-doors) .world-zelda > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+.world-zelda > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-zelda .sub-page { background: none; } .world-zelda .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-zelda > .relative.z-10:not(main) h1 { position: relative; isolation: isolate; width: fit-content; max-width: 100%; margin-left: -0.5em; padding: 0.3em 1.9em 0.36em 0.5em; font-family: var(--font-display); font-weight: 800; line-height: 1.3; letter-spacing: 0.04em; color: #fbf4da; } .world-zelda > .relative.z-10:not(main) h1:lang(en) { font-weight: 700; letter-spacing: 0; }
+.world-zelda > .relative.z-10:not(main) h1::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--ze-teal); mask: url("../assets/scenes/zelda/stroke-a.webp") 0 0 / 100% 100% no-repeat; }
+.world-zelda > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-display); font-weight: 800; } .world-zelda > .relative.z-10:not(main) :is(h2, h3):lang(en) { font-weight: 600; }
+.world-zelda > .relative.z-10:not(main) :is(button, a, img, input, .card-3d-console, .card-3d-console *, [role='tab'], .rounded-lg, .rounded-md, .rounded-xl, .rounded-2xl) { border-radius: 0 !important; }
+.world-zelda > .relative.z-10:not(main) .card-3d-console { border: 1px solid rgb(246 238 212 / 0.20); background: #1a3841; box-shadow: none; --mat: clamp(8px, 0.8vw, 14px); outline: 3px solid transparent; outline-offset: 16px; transition: outline-color 200ms, outline-offset 380ms var(--ze-ease), background 300ms; }
+/* 指すと、選んだ印の枠が、外から寄ってきて止まる */
+.world-zelda > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; background: #20444e; outline-color: var(--ze-amber); outline-offset: 5px; }
+.world-zelda > .relative.z-10:not(main) .work-stage > .relative { border: 0; overflow: hidden; box-shadow: 0 0 0 2px rgb(127 227 247 / 0.35); } .world-zelda .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-zelda [role='tab'] { font-family: var(--font-sans); } .world-zelda [role='tab'][aria-selected='true'] { background: #f6eed4 !important; color: #17323a !important; }
+/* 読み進めると、行き先と道具は、上へ引っこむ */
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .ze-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: ze-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 130px; } }
+  @supports not (animation-timeline: scroll()) { .ze-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes ze-tuck { to { transform: translateY(-120%); } }
+html[data-world='zelda'] .world-dialog { background: rgb(6 20 26 / 0.66); } html[data-world='zelda'] .world-dialog-panel { border: 2px solid rgb(127 227 247 / 0.45); border-radius: 0; background: #16292f; color: var(--c-ink); }
+
+/* ---- 石の扉 ---- */
+.ze-doors { position: fixed; z-index: 80; inset: 0; overflow: hidden; pointer-events: none; }
+.ze-door { position: absolute; top: 0; bottom: 0; left: 0; width: calc(50% + 0.5px); will-change: transform; } .ze-door:last-child { left: auto; right: 0; } .ze-door > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

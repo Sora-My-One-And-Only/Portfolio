@@ -1,0 +1,70 @@
+/* GHOST OF YŌTEI の世界：作品の屏風と、ページを替えるときに敷く紙 */
+
+.gh-works { min-height: 100svh; padding: 7vh 0 clamp(24px, 3.4vh, 50px); display: grid; grid-template: auto auto auto auto / minmax(0, 1fr); align-content: center; overflow: clip;
+  /* 1 扇の幅。二扇で、作品の絵 1 枚になる */
+  --leaf: min(24.4vw, 34.5vh); --frame: clamp(6px, 0.6vw, 11px); --mat: clamp(9px, 1.3vw, 24px); }
+.gh-head { padding: 0 calc(var(--gh-roll) + var(--gh-side)) 0 var(--gh-side); display: flex; align-items: flex-end; gap: clamp(20px, 2.6vw, 56px); --size: clamp(42px, 8vh, 96px); }
+.gh-lead { max-width: 34em; padding-bottom: 0.7em; line-height: 1.85; color: var(--c-ink-2); }
+
+/* ---- 壁を払う刷毛の跡と、屏風 ---- */
+.gh-screen { position: relative; margin-top: clamp(8px, 1.8vh, 24px); height: calc(var(--leaf) * 1.19 + var(--mat) * 2 + var(--frame) * 2); cursor: grab; outline-offset: -4px; }
+.gh-screen:active { cursor: grabbing; }
+.gh-band { position: absolute; left: 0; right: 0; top: 4%; height: 96%; opacity: 0.86; }
+.gh-band canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gh-stage { position: absolute; inset: 0; perspective: 1900px; perspective-origin: calc(50% - var(--gh-roll) / 2) 22%; user-select: none; }
+.gh-byobu { position: absolute; top: 0; left: calc(50% - var(--gh-roll) / 2); transform-style: preserve-3d; }
+.gh-leaf { position: absolute; top: 0; left: 0; width: var(--leaf); height: calc(var(--leaf) * 1.19 + var(--mat) * 2 + var(--frame) * 2); transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; cursor: pointer;
+  display: grid; align-items: center; border: solid #17120e; border-width: var(--frame) 0; padding: 0 0 0 var(--mat);
+  /* 裱具の麻布。四隅の金具は、いちばん外の角にだけ付ける */
+  background: repeating-linear-gradient(0deg, rgb(92 74 38 / 0.09) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(255 252 240 / 0.2) 0 1px, transparent 1px 3px), #cfc2a3; }
+.gh-leaf[data-side="0"] { border-left-width: var(--frame); }
+.gh-leaf[data-side="1"] { border-right-width: var(--frame); padding: 0 var(--mat) 0 0; }
+/* 漆の縁の、つやと、金具 */
+.gh-leaf::before { content: ''; position: absolute; inset: calc(var(--frame) * -1) 0; pointer-events: none; --g: linear-gradient(135deg, #f3d27c, #a9761a 55%, #e2b552); --l: calc(var(--frame) * 3.6);
+  background: var(--g) left top / var(--l) var(--frame), var(--g) left bottom / var(--l) var(--frame), linear-gradient(rgb(255 255 255 / 0.28), transparent) left top / 100% 2px; background-repeat: no-repeat; }
+.gh-leaf[data-side="0"]::before { left: calc(var(--frame) * -1); border-left: 0; }
+.gh-leaf[data-side="1"]::before { right: calc(var(--frame) * -1); background-position: right top, right bottom, left top; }
+/* 床に落ちる影。扇と一緒に折れ曲がる */
+.gh-leaf::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% + var(--frame)); height: calc(var(--leaf) * 0.42); transform-origin: 50% 0; transform: rotateX(-82deg); background: linear-gradient(rgb(38 28 12 / 0.62), rgb(38 28 12 / 0.16) 42%, transparent); pointer-events: none; }
+.gh-silk { display: block; overflow: hidden; box-shadow: 0 0 0 1px rgb(120 86 20 / 0.55); }
+.gh-silk img { display: block; width: 200%; max-width: none; height: auto; pointer-events: none; }
+.gh-leaf > i { position: absolute; inset: calc(var(--frame) * -1) 0; pointer-events: none; background: rgb(24 16 6); opacity: var(--shade, 0); }
+.gh-leaf[data-side="0"] > i { left: calc(var(--frame) * -1); }
+.gh-leaf[data-side="1"] > i { right: calc(var(--frame) * -1); }
+/* 折り目のくぼみ。平らに開いても、うっすら残る */
+.gh-leaf > i::after { content: ''; position: absolute; inset: 0; }
+.gh-silk::after { content: ''; position: absolute; top: 0; bottom: 0; width: 16%; pointer-events: none; opacity: calc(0.42 + var(--crease, 0) * 0.5); }
+.gh-leaf[data-side="0"] .gh-silk::after { right: 0; background: linear-gradient(270deg, rgb(20 12 4 / 0.62), rgb(20 12 4 / 0.16) 18%, transparent); }
+.gh-leaf[data-side="1"] .gh-silk::after { left: 0; background: linear-gradient(90deg, rgb(20 12 4 / 0.62), rgb(20 12 4 / 0.16) 18%, transparent); }
+/* 金屏風：四角い金箔の継ぎ目 */
+.gh-leaf[data-gold] { padding: 0; background: repeating-linear-gradient(90deg, rgb(112 72 8 / 0.24) 0 1px, transparent 1px calc(var(--leaf) / 4)), repeating-linear-gradient(0deg, rgb(112 72 8 / 0.24) 0 1px, transparent 1px calc(var(--leaf) / 4)), conic-gradient(from 20deg at 30% 40%, #d9aa45, #e7c06a, #cf9b35, #e3b95f, #d9aa45) 0 0 / calc(var(--leaf) / 2) calc(var(--leaf) / 2); }
+.gh-leaf[data-gold] > .gh-bamboo { position: absolute; inset: 0; }
+.gh-door { position: absolute; top: 12%; left: 50%; translate: -50% 0; --size: calc(var(--leaf) * 0.115); padding: 8% 5%; background: #f6f2e6; box-shadow: 0 2px 5px rgb(60 36 0 / 0.4); }
+
+/* ---- 名前の並びと、真ん中の作品の話 ---- */
+.gh-names { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 1.7vw, 34px); margin: clamp(18px, 3vh, 40px) calc(var(--gh-roll) + 12px) 0 12px; font-family: var(--font-display); font-size: var(--gh-small); }
+.gh-names button { position: relative; padding: 9px 2px; color: var(--c-ink-3); cursor: pointer; white-space: nowrap; }
+.gh-names button:hover { color: var(--c-ink); }
+.gh-names button::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: 3px; height: 5px; background: var(--c-ink); clip-path: polygon(0 40%, 12% 8%, 58% 0, 100% 34%, 93% 52%, 100% 66%, 60% 78%, 20% 100%, 2% 82%); scale: 0 1; transform-origin: 0 50%; transition: scale 340ms var(--gh-cut); }
+.gh-names button[aria-current] { color: var(--c-ink); } .gh-names button[aria-current]::after { scale: 1; }
+.gh-names .gh-step { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--c-ink); } .gh-names .gh-step::after { display: none; } .gh-names .gh-step:disabled { opacity: 0.25; cursor: default; }
+.gh-names .gh-step svg { width: 26px; height: 26px; stroke-width: 1.5; }
+.gh-legend { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr) minmax(0, 0.9fr); gap: clamp(28px, 4vw, 84px); align-items: start; padding: clamp(8px, 1.6vh, 26px) calc(var(--gh-roll) + var(--gh-side)) 0 var(--gh-side); }
+.gh-legend > * { animation: gh-write 620ms var(--gh-cut) both; } .gh-legend > :nth-child(2) { animation-delay: 90ms; } .gh-legend > :nth-child(3) { animation-delay: 180ms; }
+@keyframes gh-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -10% -20% 0); } }
+.gh-legend h3 { font: 400 clamp(27px, 2.9vw, 76px)/1.16 var(--font-display); }
+.gh-legend h3 small { display: block; margin-top: 0.35em; font-size: 0.5em; color: var(--c-ink-2); }
+.gh-kind { margin-bottom: 0.5em; font-size: var(--gh-small); color: var(--c-accent); }
+.gh-legend p { line-height: 1.75; } .gh-legend .world-actions { margin-top: 0.7em; gap: 4px 14px; } .gh-legend .world-actions > * { min-height: 44px; font-size: clamp(15px, 0.96vw, 26px); } .gh-legend .btn-3d-primary { padding-inline: 1.2em 2em; } .gh-legend .btn-3d-secondary { padding-inline: 0.4em; }
+.gh-legend dl > div { display: grid; grid-template-columns: 6.4em 1fr; gap: 0.8em; padding: 0.42em 0; border-bottom: 1px solid var(--c-rule); font-size: var(--gh-small); }
+.gh-legend dt { color: var(--c-ink-3); }
+
+/* ---- 敷かれていく紙（lib/ghost/leafing） ---- */
+.gh-lay { position: fixed; inset: 0; z-index: 5; overflow: hidden; perspective: 2000px; pointer-events: none; }
+html[data-laying] .world-ghost > main { z-index: 1; }
+.gh-lay-paper { position: absolute; inset: 0; background: var(--c-bg); }
+.gh-lay-roll { position: absolute; inset: 0 auto 0 0; width: 74px; border-radius: 3px; scale: var(--thin, 1) 1; background: linear-gradient(90deg, #9d9176, #ddd5c1 10%, #f9f6ec 32%, #fffef9 47%, #eee8d8 68%, #c4b99f 88%, #8b7f64); box-shadow: -26px 0 40px -6px rgb(46 36 18 / 0.34), 14px 0 26px -10px rgb(46 36 18 / 0.4); }
+.gh-lay[data-low] .gh-lay-roll { inset: 0 0 auto; width: auto; height: 74px; scale: 1 var(--thin, 1); background: linear-gradient(#9d9176, #ddd5c1 10%, #f9f6ec 32%, #fffef9 47%, #eee8d8 68%, #c4b99f 88%, #8b7f64); }
+.gh-lay-body { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.gh-lay-leaf { position: absolute; top: 0; transform-style: preserve-3d; background: linear-gradient(90deg, rgb(70 52 20 / calc(0.26 * var(--fold, 1))), transparent 12% 88%, rgb(70 52 20 / calc(0.2 * var(--fold, 1)))), var(--c-bg); }
+.gh-carried { box-shadow: 0 0 0 1px rgb(120 86 20 / 0.5), 0 26px 50px -20px rgb(30 20 4 / 0.6); }

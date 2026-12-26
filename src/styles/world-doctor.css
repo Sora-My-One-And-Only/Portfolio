@@ -1,0 +1,78 @@
+/* 節奏医生の世界：夜の病院の、青紫の暗がり。緑の心電線・赤い心・藤色の機械の枠。形は、どれも、場面と同じ大きさのドット（--px）でできている。色・書体・題名・ボタン・ヘッダー。章の部品は world-doctor-sections.css、広い版面は world-doctor-wide.css、狭い版面は world-doctor-phone.css */
+
+html[data-world="doctor"] {
+  --c-bg: #0d0b2b;
+  --c-surface: #1b1950;
+  --c-inset: #08071d99;
+  --c-ink: #f5f6ff;
+  --c-ink-2: #d6d9fb;
+  --c-ink-3: #b0b5ea;
+  --c-rule: rgb(143 146 238 / 0.32);
+  --c-accent: #8df08a;
+  --c-accent-2: #ff7d9f;
+  --hb-ink: #0b0923;
+  --hb-line: #7ee07c;
+  --hb-case: #6f73d2;
+  --hb-paper: #e9ebff;
+  --px: 4px;
+  --u: min(1vw, 1.72vh);
+  --hb-bar: max(58px, 7vh);
+  --hb-text: clamp(15.5px, calc(var(--u) * 1.06), 27px);
+  --hb-small: clamp(13px, calc(var(--u) * 0.9), 23px);
+  /* 角を 1 ドットずつ欠いた四角 */
+  --cut: polygon(0 var(--px), var(--px) var(--px), var(--px) 0, calc(100% - var(--px)) 0, calc(100% - var(--px)) var(--px), 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, var(--px) calc(100% - var(--px)), 0 calc(100% - var(--px)));
+  --font-display: 'VT323', sans-serif;
+  --font-ink: 'Knewave', cursive;
+  --font-sans: 'Atkinson Hyperlegible', sans-serif;
+  --font-mono: 'VT323', sans-serif;
+}
+html[data-world="doctor"]:lang(ja) { --font-display: 'DotGothic16', sans-serif; --font-ink: 'Yusei Magic', sans-serif; --font-sans: 'Kosugi', sans-serif; --font-mono: 'DotGothic16', sans-serif; }
+html[data-world="doctor"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-ink: 'Ma Shan Zheng', cursive; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="doctor"], html[data-world="doctor"] body { background: #0b0923; }
+.world-doctor { background: #0b0923; font-family: var(--font-sans); font-size: var(--hb-text); font-weight: 400; line-height: 1.8; color: var(--c-ink); } /* ドットの英字は小ぶりなので、小文字の高さをそろえて、読める大きさにする */ .world-doctor:lang(en) { line-height: 1.55; font-size-adjust: 0.5; }
+.world-doctor main > section { color: var(--c-ink); }
+.world-doctor ::selection { background: #8df08a; color: #0b0923; }
+.world-doctor :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid #8df08a; outline-offset: 3px; box-shadow: 0 0 0 3px #0b0923; border-radius: 0; }
+
+/* 題名：赤い筆で書きなぐった字。ドットの絵は lib/doctor/brush が重ね、もとの文字は透かしておく。下を、心電線が走る */
+.hb-title { --bold: 0; font-size-adjust: none; position: relative; width: fit-content; padding-bottom: calc(var(--px) * 11); font-family: var(--font-ink); font-size: calc(var(--u) * 5.6); font-weight: 400; line-height: 1.16; letter-spacing: 0; color: #ff5f7c; } .hb-title:lang(ja) { --bold: 0.05; } .hb-title:lang(zh) { --bold: 0.045; font-size: calc(var(--u) * 6.6); } .hb-title:lang(en) { font-size: calc(var(--u) * 5.6); }
+.hb-title h2 { margin: 0; font: inherit; letter-spacing: inherit; } .hb-title :is([data-ink], [data-word]) { position: relative; display: inline-block; white-space: nowrap; } .hb-title[data-inked] :is([data-ink], [data-word]) { color: transparent; -webkit-text-stroke: 0; }
+.hb-ink { position: absolute; inset: 0; pointer-events: none; } .hb-ink canvas { position: absolute; image-rendering: pixelated; max-width: none; }
+.hb-title::after { content: ""; position: absolute; left: 0; right: calc(var(--px) * -14); bottom: calc(var(--px) * -4); height: calc(var(--px) * 17); image-rendering: pixelated; filter: drop-shadow(0 0 calc(var(--px) * 1.6) rgb(126 224 124 / 0.75)); pointer-events: none;
+  background: url("../assets/scenes/doctor/spike.webp") right calc(var(--px) * 16) bottom 0 / calc(var(--px) * 31) calc(var(--px) * 17) no-repeat, linear-gradient(var(--hb-line) 0 0) 0 calc(var(--px) * 11) / calc(100% - var(--px) * 47) var(--px) no-repeat, linear-gradient(var(--hb-line) 0 0) 100% calc(var(--px) * 11) / calc(var(--px) * 16) var(--px) no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 部屋が画面いっぱいに着いた瞬間、字が 1 つずつ跳ねる */
+  .hb-win:not([data-dance]) .hb-ink canvas { animation: hb-hop 340ms calc(var(--i) * 75ms + 60ms) steps(6) backwards; }
+}
+@keyframes hb-hop { 0%, 100% { translate: 0 0; } 45% { translate: 0 calc(var(--px) * -5); } }
+.hb-lead { margin: 0; color: var(--c-ink-2); } .world-doctor h3 { font-family: var(--font-display); font-weight: 400; } .world-doctor h3:lang(zh) { font-weight: 700; }
+
+/* ボタン：遊技機の押しぼたん。上の 1 段が光り、下の 2 段が影。押すと、沈む */
+.world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --face: #c81f4c; --top: #ff7d9f; --low: #84103a; position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3)); padding: calc(var(--px) * 1.4) 1.3em calc(var(--px) * 2.4); border: 0; border-radius: 0; box-shadow: none; background: none; color: #fff; font-family: var(--font-display); font-size: calc(var(--hb-small) * 1.08); font-weight: 400; line-height: 1.3; transform: none; }
+.world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):lang(zh) { font-weight: 700; }
+.world-doctor :is(.btn-3d-secondary, .world-more button) { --face: #4344a4; --top: #979af2; --low: #29277a; }
+.world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: ""; position: absolute; z-index: -1; inset: 0; clip-path: var(--cut); background: linear-gradient(var(--top) var(--px), var(--face) var(--px) calc(100% - var(--px) * 2), var(--low) calc(100% - var(--px) * 2)); pointer-events: none; }
+.world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { z-index: -2; inset: calc(var(--px) * -1); background: var(--hb-ink); }
+.world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { background: none; color: #fff; transform: none; } .world-doctor .btn-3d-primary:is(:hover, :focus-visible) { --face: #d92b5a; --top: #ffc0cf; } .world-doctor :is(.btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { --face: #5254bd; --top: #c9cbff; }
+.world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 var(--px); } .world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active::before { background: linear-gradient(var(--low) var(--px), var(--face) var(--px)); }
+@media (prefers-reduced-motion: no-preference) { .world-doctor :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible):not(:active) { animation: hb-bob 600ms steps(1) infinite; } }
+@keyframes hb-bob { 0% { translate: 0 calc(var(--px) * -1); } 22% { translate: 0 0; } }
+.world-doctor .world-actions, .world-doctor .world-more { gap: calc(var(--px) * 3 + 2px) calc(var(--px) * 3 + 3px); }
+
+/* ---- ヘッダー：下の端が、1 本の心電線。いまいる章の所で、線が打つ ---- */
+.hb-header { --q: calc(var(--px) / 2); position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--hb-bar); padding: 0 16px; background: #0b0923; } .hb-header::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: var(--q); background: var(--hb-line); box-shadow: 0 0 7px rgb(126 224 124 / 0.6); pointer-events: none; }
+.hb-home { display: grid; place-items: center; flex: none; width: 60px; height: 100%; border: 0; background: none; color: #ff7d9f; cursor: pointer; }
+.hb-nav { display: flex; align-self: stretch; margin-left: auto; } .hb-nav > button { position: relative; padding: 0 1.5em calc(var(--q) * 11); border: 0; background: none; color: #dfe2ff; font-family: var(--font-display); font-size: calc(var(--hb-small) * 1.06); line-height: 1.2; white-space: nowrap; cursor: pointer; } .hb-nav > button:lang(zh) { font-weight: 700; } .hb-nav > button:hover { color: #fff; }
+.hb-nav > button::before, .hb-nav > button::after { content: ""; position: absolute; left: calc(50% - var(--q) * 15.5); width: calc(var(--q) * 31); opacity: 0; pointer-events: none; } .hb-nav > button::before { bottom: 0; height: var(--q); background: #0b0923; box-shadow: 0 0 0 1px #0b0923; } .hb-nav > button::after { bottom: calc(var(--q) * -5); height: calc(var(--q) * 17); background: url("../assets/scenes/doctor/spike.webp") 0 0 / 100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 0 4px rgb(126 224 124 / 0.8)); transform-origin: 50% 68%; } .hb-nav > button[aria-current]::before, .hb-nav > button[aria-current]::after { opacity: 1; } .hb-nav > button[aria-current] { color: #8df08a; } .hb-nav > button:not([aria-current]):is(:hover, :focus-visible)::after, .hb-nav > button:not([aria-current]):is(:hover, :focus-visible)::before { opacity: 1; scale: 1 0.4; }
+@media (prefers-reduced-motion: no-preference) { .hb-nav > button[aria-current]::after { animation: hb-tick 4.8s steps(1) infinite; } }
+@keyframes hb-tick { 0% { scale: 1 0.35; } 2.5% { scale: 1 1.2; } 5% { scale: 1 1; } }
+.hb-header .world-tools { gap: 2px; margin-left: 20px; padding: 0; border: 0; background: none; align-items: center; color: #fff; } .hb-header .world-tool { border: 0; background: none; color: #fff; } .hb-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .hb-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: #8df08a; box-shadow: none; } .hb-header .world-tools button { color: #dfe2ff; font-family: var(--font-display); } .hb-header .world-tools button:hover { color: #fff; } .hb-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: #0b0923 !important; }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声（白い吹き出し） */
+.hb-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .hb-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .hb-spot { display: none; }
+.hb-carried { z-index: 85; } .hb-carried img { width: 100%; height: 100%; object-fit: cover; }
+.hb-voice { --tail: 50%; position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(24em, 86vw); margin: 0; translate: -50% -50%; color: #14103c; font-family: var(--font-display); font-size: clamp(16px, calc(var(--u) * 1.3), 32px); line-height: 1.45; text-align: center; pointer-events: none; filter: drop-shadow(var(--px) 0 0 #0b0923) drop-shadow(calc(var(--px) * -1) 0 0 #0b0923) drop-shadow(0 var(--px) 0 #0b0923) drop-shadow(0 calc(var(--px) * -1) 0 #0b0923); } .hb-voice:lang(zh) { font-weight: 700; }
+.hb-voice span { position: relative; display: block; padding: 0.5em 1em; } .hb-voice span::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #fff; clip-path: var(--cut); } .hb-voice span::after { content: ""; position: absolute; left: calc(var(--tail) - var(--px) * 2); top: 100%; width: calc(var(--px) * 4); height: calc(var(--px) * 3); background: #fff; clip-path: polygon(0 0, 100% 0, 100% 33.4%, 75% 33.4%, 75% 66.7%, 50% 66.7%, 50% 100%, 25% 100%, 25% 33.4%, 0 33.4%); }
+@media (prefers-reduced-motion: no-preference) { .hb-voice span { animation: hb-pop 200ms steps(4) backwards; } }
+@keyframes hb-pop { from { transform: translateY(calc(var(--px) * 5)) scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }

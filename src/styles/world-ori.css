@@ -1,0 +1,70 @@
+/* 奥日の世界：暗い森と、光で書いた筆の字。色・書体・題名・ボタン・ヘッダー。章の部品は world-ori-sections.css、広い版面は world-ori-wide.css、狭い版面は world-ori-phone.css。光の筆あとは、scripts/bake/ori-light.js で焼いた絵 */
+
+html[data-world="ori"] {
+  --c-bg: #171042;
+  --c-surface: #221a5a;
+  --c-inset: #0f0a3080;
+  --c-ink: #f2f4ff;
+  --c-ink-2: #d3d9fa;
+  --c-ink-3: #aeb7ea;
+  --c-rule: rgb(160 178 255 / 0.26);
+  --c-accent: #9fc0ff;
+  --c-accent-2: #ffd27a;
+  --or-deep: #150d40;
+  --or-glow: #6f9bff;
+  --or-lamp: #a9c4ff;
+  --u: min(1vw, 1.72vh);
+  --or-bar: max(58px, 7.4vh);
+  --or-text: clamp(15.5px, calc(var(--u) * 1.06), 27px);
+  --or-small: clamp(13px, calc(var(--u) * 0.9), 23px);
+  --font-display: 'Merienda', cursive;
+  --font-sans: 'Overlock', sans-serif;
+  --font-mono: 'Overlock', sans-serif;
+}
+html[data-world="ori"]:lang(ja) { --font-display: 'Yuji Mai', serif; --font-sans: 'Kosugi Maru', sans-serif; --font-mono: 'Kosugi Maru', sans-serif; }
+html[data-world="ori"]:lang(zh) { --font-display: 'Zhi Mang Xing', cursive; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="ori"], html[data-world="ori"] body { background: #0c0828; }
+.world-ori { background: #0c0828; font-family: var(--font-sans); font-size: var(--or-text); font-weight: 400; line-height: 1.85; color: var(--c-ink); } .world-ori:lang(en) { font-size: calc(var(--or-text) * 1.08); line-height: 1.5; }
+/* 章ごとの光の色。文字は、どの章も、暗い幹や地面の上に置く */
+.or-about { --or-lamp: #ffd98a; --or-glow: #ffb347; --c-accent: #ffd98a; --or-deep: #1b1206; --c-ink-2: #f0e6cf; --c-ink-3: #d8c89f; --c-rule: rgb(255 217 138 / 0.28); }
+.or-works { --or-lamp: #a6f5dc; --or-glow: #46d6b4; --c-accent: #a6f5dc; --or-deep: #04201f; --c-ink-2: #d5efe6; --c-ink-3: #a9d6c9; --c-rule: rgb(166 245 220 / 0.26); }
+.or-analysis { --or-lamp: #a9d2ff; --or-glow: #4f95ff; --c-accent: #a9d2ff; --or-deep: #041034; }
+.or-contact { --or-lamp: #8fecff; --or-glow: #36c6ee; --c-accent: #8fecff; --or-deep: #100a2c; }
+.or-ending { --c-ink: #26174c; --c-ink-2: #37265f; --c-ink-3: #4a386f; --or-lamp: #fff6df; --or-glow: #fff0c8; --or-deep: #f7d9bd; }
+.world-ori main > section { color: var(--c-ink); }
+.world-ori ::selection { background: #a9c4ff; color: #150d40; }
+.world-ori :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid #fff; outline-offset: 4px; box-shadow: 0 0 0 4px rgb(21 13 64 / 0.9); border-radius: 10px; }
+
+/* 題名：光で書いた、筆の字。下に、光のひとすじを引く */
+.or-title { position: relative; isolation: isolate; width: fit-content; margin: 0; padding: 0 0.3em 0.16em 0; color: #fff; font-family: var(--font-display); font-size: calc(var(--u) * 4.1); font-weight: 400; line-height: 1.25; letter-spacing: 0.02em; text-shadow: 0 0 0.05em rgb(255 255 255 / 0.55), 0 0 0.30em var(--or-glow), 0 0 0.85em color-mix(in srgb, var(--or-glow) 70%, transparent), 0 0 1.4em var(--or-deep); } .or-title:lang(zh) { font-size: calc(var(--u) * 5); letter-spacing: 0.06em; line-height: 1.12; } .or-title:lang(en) { font-size: calc(var(--u) * 3.7); font-weight: 800; letter-spacing: 0; line-height: 1.24; }
+.or-title::after { content: ""; position: absolute; z-index: -1; left: -0.5em; right: -1.6em; bottom: -0.12em; height: 0.42em; background: url("../assets/scenes/ori/wisp.webp") 0 50% / 100% 100% no-repeat; opacity: 0.85; pointer-events: none; }
+.or-title :is(span, h2) { display: block; margin: 0; font: inherit; letter-spacing: inherit; } .or-title h2 > span { display: inline-block; }
+.or-lead { margin: 0; color: var(--c-ink-2); line-height: 1.8; text-shadow: 0 0 14px var(--or-deep), 0 0 7px var(--or-deep), 0 0 3px var(--or-deep); } .or-lead:lang(en) { line-height: 1.45; }
+.world-ori h3 { font-family: var(--font-display); font-weight: 400; } .world-ori h3:lang(en) { font-weight: 700; }
+
+/* ボタン：耳と同じ、光の筆のひとはけ。指すと、光が、先のほうへ伸びる。控えめなボタンは、下に細い光だけを引いておき、指すと、光が満ちる */
+.world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --type: #1a1150; position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3)); padding: 0.4em 2.5em 0.4em 1.5em; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--type); font-family: var(--font-sans); font-size: var(--or-small); font-weight: 400; line-height: 1.3; transform: none; } .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):lang(en) { font-size: calc(var(--or-small) * 1.12); font-weight: 700; } .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):lang(zh) { font-weight: 500; }
+.world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: ""; position: absolute; z-index: -1; inset: -7px -10px -7px -8px; background: url("../assets/scenes/ori/streak.webp") 0 50% / 100% 100% no-repeat; pointer-events: none; transform-origin: 0 50%; }
+.world-ori .btn-3d-primary::after { display: none; }
+.world-ori :is(.btn-3d-secondary, .world-more button) { --type: var(--c-ink); padding-inline: 1.1em 1.9em; text-shadow: 0 0 8px var(--or-deep), 0 0 3px var(--or-deep); } .world-ori :is(.btn-3d-secondary, .world-more button)::before { inset: auto -8px -1px -10px; height: 16px; background-image: url("../assets/scenes/ori/wisp.webp"); } .world-ori :is(.btn-3d-secondary, .world-more button)::after { opacity: 0; transform: scale(0.5, 0.2) translateY(60%); }
+.world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { background: none; color: #1a1150; text-shadow: none; transform: none; } .world-ori .btn-3d-primary:is(:hover, :focus-visible)::before { transform: scale(1.10, 1.12); filter: brightness(1.08) drop-shadow(0 0 9px var(--or-lamp)); } .world-ori :is(.btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) { .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: color 180ms, translate 140ms; } .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { transition: transform 420ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 180ms, filter 300ms; } .world-ori :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 3px 0; } }
+.world-ori .world-actions, .world-ori .world-more { gap: 10px 16px; }
+
+/* ---- ヘッダー：枝の影だけを敷く。いまいる章の下に、小さな光が灯る ---- */
+.or-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--or-bar); padding: 0 16px; } .or-header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -34px; background: linear-gradient(rgb(10 6 36 / 0.84) 34%, rgb(10 6 36 / 0)); pointer-events: none; }
+.or-home { display: grid; place-items: center; flex: none; width: 60px; height: 100%; border: 0; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 0 6px #6f9bff); }
+.or-nav { display: flex; align-self: stretch; margin-left: auto; } .or-nav > button { position: relative; padding: 0 1.25em; border: 0; background: none; color: #e6eaff; font-family: var(--font-sans); font-size: var(--or-small); line-height: 1.2; white-space: nowrap; text-shadow: 0 0 7px #0a0624; cursor: pointer; } .or-nav > button:lang(en) { font-size: calc(var(--or-small) * 1.14); font-weight: 700; } .or-nav > button::after { content: ""; position: absolute; left: 50%; top: calc(50% + 1.05em); width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(closest-side, #fff 13%, #a9c4ff 24%, rgb(111 155 255 / 0.42) 38%, rgb(111 155 255 / 0)); scale: 0; pointer-events: none; } .or-nav > button[aria-current='true'] { color: #fff; text-shadow: 0 0 9px #6f9bff, 0 0 3px #0a0624; } .or-nav > button[aria-current='true']::after { scale: 1; } .or-nav > button:is(:hover, :focus-visible):not([aria-current='true'])::after { scale: 0.62; }
+@media (prefers-reduced-motion: no-preference) { .or-nav > button::after { transition: scale 380ms cubic-bezier(0.3, 1.7, 0.5, 1); } }
+.or-header .world-tools { gap: 2px; margin-left: 20px; padding: 0; border: 0; background: none; align-items: center; color: #fff; } .or-header .world-tool { border: 0; background: none; color: #fff; } .or-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .or-header .world-tools div > span[aria-hidden='true'] { border-radius: 46% 54% 50% 50% / 56% 48% 52% 44%; background: #eaf0ff; box-shadow: 0 0 10px #6f9bff; } .or-header .world-tools button { color: #e6eaff; text-shadow: 0 0 6px #0a0624; } .or-header .world-tools button:hover { color: #fff; text-shadow: 0 0 9px #8fb2ff; } .or-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: #1a1150 !important; text-shadow: none; }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声 */
+.or-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .or-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .or-spot { display: none; }
+.or-carried { z-index: 85; } .or-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: cover; }
+.or-voice { position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(24em, 86vw); margin: 0; translate: -50% -50%; color: #fff; font-family: var(--font-display); font-size: clamp(20px, calc(var(--u) * 1.85), 46px); line-height: 1.4; text-align: center; pointer-events: none; } .or-voice:lang(zh) { font-size: clamp(24px, calc(var(--u) * 2.2), 54px); letter-spacing: 0.04em; } .or-voice:lang(en) { font-size: clamp(18px, calc(var(--u) * 1.5), 38px); font-weight: 700; }
+.or-voice span { display: block; padding: 0.9em 2.2em; background: radial-gradient(closest-side, rgb(12 7 44 / 0.86) 30%, rgb(12 7 44 / 0.62) 58%, rgb(12 7 44 / 0)); text-shadow: 0 0 0.4em #6f9bff, 0 0 0.12em rgb(255 255 255 / 0.5); }
+/* 明るい空の前では、字と地を入れ替える */
+.or-voice[data-word='again'] { color: #2a1a52; } .or-voice[data-word='again'] span { background: radial-gradient(closest-side, rgb(255 243 220 / 0.94) 30%, rgb(255 240 214 / 0.66) 60%, rgb(255 240 214 / 0)); text-shadow: 0 0 0.3em #fff6df; }
+@media (prefers-reduced-motion: no-preference) { .or-voice span { animation: or-write 620ms cubic-bezier(0.3, 0, 0.2, 1) backwards; } }
+@keyframes or-write { from { -webkit-mask: linear-gradient(100deg, #000 40%, transparent 58%) 100% 0 / 300% 100%; mask: linear-gradient(100deg, #000 40%, transparent 58%) 100% 0 / 300% 100%; } to { -webkit-mask: linear-gradient(100deg, #000 40%, transparent 58%) 0 0 / 300% 100%; mask: linear-gradient(100deg, #000 40%, transparent 58%) 0 0 / 300% 100%; } }

@@ -1,0 +1,29 @@
+/* 師父の世界：専用ページ。稽古場の壁の前に広げた、生成りの紙 */
+
+.sf-cover { position: fixed; z-index: 80; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body:has(> .sf-cover) .world-sifu > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+
+.world-sifu > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--sf-bar) + 40px) 0 110px; background: none; }
+.world-sifu > .relative.z-10:not(main) > :first-child { position: relative; width: min(1340px, 100% - 9vw); margin: 0 auto; padding: clamp(40px, 4.4vw, 84px) clamp(22px, 4.2vw, 80px) clamp(56px, 6vw, 110px); isolation: isolate; filter: drop-shadow(0 18px 26px rgb(24 9 3 / 0.55)); }
+.world-sifu > .relative.z-10:not(main) > :first-child::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(#f6efdf, #efe6d4 520px); pointer-events: none; }
+/* 紙の上の端は、太い筆の、赤いひとはけ */
+.world-sifu > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; z-index: 0; left: -14px; right: -46px; top: -13px; height: 30px; background: url("../assets/scenes/sifu/red.webp") 0 50% / 100% 100% no-repeat; pointer-events: none; }
+.world-sifu > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-sifu .sub-page { background: none; } .world-sifu .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-sifu > .relative.z-10:not(main) h1 { color: var(--c-ink); font-family: var(--font-display); font-weight: 400; line-height: 1.28; } .world-sifu > .relative.z-10:not(main) h1:lang(zh) { font-weight: 900; } .world-sifu > .relative.z-10:not(main) h1:lang(en) { font-size: 1.16em; line-height: 1.1; }
+.world-sifu > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; } .world-sifu > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
+/* 札：一段明るい紙。左の端は、墨の太い線。指すと、線が赤くなり、うすい墨が、左から掃かれる */
+.world-sifu > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 0; background: linear-gradient(90deg, #ead9b8, #f3e7cf) 0 0 / 0% 100% no-repeat; background-color: #fcf7ec; box-shadow: inset 5px 0 0 #2a1a14, 0 2px 7px rgb(60 30 14 / 0.16); --mat: clamp(8px, 0.7vw, 13px); transition: background-size 340ms cubic-bezier(0.3, 0, 0.1, 1), box-shadow 200ms; }
+.world-sifu > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; box-shadow: inset 8px 0 0 var(--sf-red), 0 7px 16px rgb(60 30 14 / 0.24); } .world-sifu > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):not(:has(> button > img)):is(:hover, :focus-within) { background-size: 100% 100%, auto; }
+.world-sifu > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; } .world-sifu .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-sifu [role='tab'][aria-selected='true'] { background: var(--sf-red) !important; color: var(--sf-cream) !important; }
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .sf-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: sf-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 140px; } }
+  @supports not (animation-timeline: scroll()) { .sf-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes sf-tuck { to { transform: translateY(calc(-100% - 22px)); } }
+html[data-world='sifu'] .world-dialog { background: rgb(26 10 7 / 0.74); } html[data-world='sifu'] .world-dialog-panel { border: 0; border-radius: 0; background: #f6efdf; color: var(--c-ink); box-shadow: inset 0 7px 0 var(--sf-red), 0 24px 60px rgb(24 9 3 / 0.6); }
+/* 数字の途中で折り返さない */
+.world-sifu dd.break-all { word-break: normal; overflow-wrap: anywhere; }
+/* 絵の具の上に載る、小さな字と印は、どれも、字と同じ色にする */
+.world-sifu > .relative.z-10:not(main) :is(.btn-3d-primary, .btn-3d-secondary) :is(span, small, svg) { color: inherit !important; opacity: 1; }

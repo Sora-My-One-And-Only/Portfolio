@@ -1,0 +1,41 @@
+/* 奥日の世界：広い画面の版面。章は、森の中の別々の場所にあり、スクロールすると、カメラと一緒に、文章も流れていく（動かすのは lib/stage/ori/world） */
+
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .or-stage { height: 100vh; min-height: 560px; } .or-in { position: absolute; inset: 0; } .or-in > * { position: absolute; }
+  .or-name { left: 4.6vw; top: calc(50% - var(--u) * 1); width: calc(var(--u) * 40); translate: 0 -50%; text-align: center; } .or-mark { width: 100%; height: auto; aspect-ratio: 1; margin: calc(var(--u) * -3) 0 calc(var(--u) * -1.8); } .or-job { font-size: calc(var(--u) * 2.3); } .or-job:lang(zh) { font-size: calc(var(--u) * 2.9); } .or-job:lang(en) { font-size: calc(var(--u) * 2.1); }
+
+  .or-about .or-head { left: 5vw; width: 30vw; top: calc(var(--or-bar) + var(--u) * 2.4); } .or-about .or-lead { margin-top: calc(var(--u) * 1.3); }
+  .or-facts { left: 5vw; width: 30vw; top: calc(var(--or-bar) + max(var(--u) * 19.4, 272px)); display: grid; gap: calc(var(--u) * 1.35); }
+  .or-buds { left: 45vw; right: 4.5vw; top: calc(50vh - var(--u) * 14); height: calc(var(--u) * 17); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 calc(var(--u) * 0.6); } .or-buds button { height: fit-content; } .or-buds button:nth-child(1) { margin-top: calc(var(--u) * 1.4); } .or-buds button:nth-child(2) { margin-top: calc(var(--u) * -1.2); } .or-buds button:nth-child(3) { margin-top: calc(var(--u) * 2.2); } .or-buds button:nth-child(4) { margin-top: calc(var(--u) * -0.2); } .or-buds i { width: calc(var(--u) * 7.6); height: calc(var(--u) * 9); } .or-buds b { font-size: calc(var(--u) * 1.75); } .or-buds b:lang(zh) { font-size: calc(var(--u) * 2.2); } .or-buds b:lang(en) { font-size: calc(var(--u) * 1.4); }
+
+  /* 右の文章のうしろは、幹の影を、上から下まで広げておく */
+  .or-works .or-in::before { content: ""; position: absolute; right: -2vw; top: -12vh; bottom: -12vh; width: 43vw; background: linear-gradient(90deg, rgb(4 32 31 / 0), rgb(4 32 31 / 0.80) 30%, rgb(4 32 31 / 0.88)); pointer-events: none; }
+  .or-works .or-head { left: 7vw; width: 47vw; top: calc(var(--or-bar) + var(--u) * 1); display: flex; align-items: flex-end; gap: calc(var(--u) * 3.4); } .or-works .or-title { flex: none; font-size: calc(var(--u) * 3.6); } .or-works .or-title:lang(zh) { font-size: calc(var(--u) * 4.4); } .or-works .or-title:lang(en) { font-size: calc(var(--u) * 3.3); } .or-works .or-lead { padding-bottom: 0.5em; line-height: 1.6; }
+  .or-shot { left: 7vw; top: calc(var(--or-bar) + var(--u) * 7.4); width: min(45vw, 45.5vh * 16 / 9); aspect-ratio: 16 / 9; }
+  .or-lanterns { left: 5vw; width: 50vw; bottom: calc(var(--u) * 2.2); height: calc(var(--u) * 16.6); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .or-lanterns button { align-content: space-between; } .or-lanterns i { width: calc(var(--u) * 5); height: calc(var(--u) * 5.6); } .or-lanterns li:nth-child(even) i { margin-top: calc(var(--u) * 0.9); } .or-lanterns span { min-height: 2.7em; padding: 0 0.4em; }
+  .or-notes { left: 66vw; right: 3.6vw; top: calc(var(--or-bar) + var(--u) * 3); } .or-note h3 { font-size: calc(var(--u) * 2.2); } .or-note h3:lang(zh) { font-size: calc(var(--u) * 2.7); line-height: 1.2; } .or-note h3:lang(en) { font-size: calc(var(--u) * 1.85); line-height: 1.28; } .or-marks { margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 1.7); } .or-works .world-more { left: 66vw; bottom: calc(var(--u) * 2.4); }
+
+  .or-analysis .or-head { left: 5vw; width: 29vw; top: calc(var(--or-bar) + var(--u) * 2.4); } .or-analysis .or-title { font-size: calc(var(--u) * 3.5); white-space: nowrap; } .or-analysis .or-title:lang(zh) { font-size: calc(var(--u) * 4.3); } .or-analysis .or-lead { margin-top: calc(var(--u) * 1.2); }
+  .or-view { left: 38.5vw; width: 57vw; bottom: 43.8vh; aspect-ratio: 1920 / 620; } .or-tales { left: 5vw; width: 29vw; top: calc(var(--or-bar) + var(--u) * 16); } .or-tale h3 { font-size: calc(var(--u) * 2.1); } .or-tale h3:lang(zh) { font-size: calc(var(--u) * 2.6); line-height: 1.2; } .or-tale h3:lang(en) { font-size: calc(var(--u) * 1.8); line-height: 1.28; } .or-tale .btn-3d-primary { margin-top: calc(var(--u) * 1.4); } .world-ori .or-all { position: absolute; left: 5vw; bottom: calc(var(--u) * 2.6); }
+  .or-pads { left: 38.5vw; width: 49vw; bottom: 4.5vh; height: 27vh; display: grid; grid-template: 42% 58% / repeat(6, minmax(0, 1fr)); } .or-pads li { padding: 0 9%; } .or-pads li:nth-child(-n + 6) { padding-inline: 17%; } .or-pads li:nth-child(2n) { translate: 0 11%; } .or-pads li:nth-child(3n) { translate: 7% -9%; } .or-pads li:nth-child(n + 7) { margin-left: 7%; margin-right: -7%; }
+
+  .or-letter { left: 6vw; top: calc(50% + var(--or-bar) * 0.3); width: 35vw; translate: 0 -50%; } .or-letter .or-lead { margin-top: calc(var(--u) * 1.6); } .or-mail { margin: calc(var(--u) * 1.8) 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.9); }
+  .or-bye { left: 6vw; top: 23vh; display: grid; justify-items: start; gap: calc(var(--u) * 3); } .or-bye h2 > span { white-space: nowrap; } .or-ending .or-title { font-size: calc(var(--u) * 3.7); } .or-ending .or-title:lang(zh) { font-size: calc(var(--u) * 5); } .or-ending .world-colophon { position: absolute; }
+}
+/* 窓が狭い・低いときは、文字が小さくならない分だけ、ほかを詰める */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  @media (max-width: 1360px), (max-height: 760px) { .or-notes .world-actions { flex-wrap: nowrap; gap: 6px; } .or-notes :is(.btn-3d-primary, .btn-3d-secondary) { padding-inline: 1em 1.7em; font-size: 13px; white-space: nowrap; } .or-marks { margin: calc(var(--u) * 0.7) 0 calc(var(--u) * 1); } .or-marks > div { padding: 0.12em 0; } .or-marks dd { line-height: 1.46; } .or-summary { line-height: 1.62; } .or-notes { top: calc(var(--or-bar) + var(--u) * 1.6); } .or-facts { gap: calc(var(--u) * 0.7); } }
+}
+
+/* 横が狭めの窓では、作品の題名と前置きを、縦に積む */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) { .or-works .or-head { display: grid; gap: 6px; } .or-works .or-lead { padding: 0; } .or-shot { top: calc(var(--or-bar) + var(--u) * 7.4 + 46px); } .or-notes .world-actions { flex-wrap: wrap; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+    .or-chapter { --pinned: 1; } .or-stage { position: sticky; top: 0; } .or-top { height: 118vh; } .or-about { height: 155vh; } .or-works { height: 440vh; } .or-analysis { height: 160vh; } .or-contact { height: 145vh; }
+    /* 章と章の間では、スクロールした分を打ち消しておき、動かすのは、森のカメラに任せる */
+    html[data-scene='on'] .or-in { animation: or-hold-in 1s linear backwards, or-hold-out 1s linear forwards; animation-timeline: --or; animation-range: entry 0% entry 100%, exit 0% exit 100%; }
+  }
+}
+@keyframes or-hold-in { from { transform: translateY(-100vh); } to { transform: translateY(0); } }
+@keyframes or-hold-out { from { transform: translateY(0); } to { transform: translateY(100vh); } }

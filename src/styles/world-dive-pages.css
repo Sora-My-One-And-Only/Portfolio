@@ -1,0 +1,28 @@
+/* HELLDIVERS 2 の世界：専用ページ。艦の中の、黒い報告書 */
+
+.dv-hatch { position: fixed; z-index: 80; inset: -2vh 0; display: grid; place-items: center; background: linear-gradient(90deg, #0a0b0d 0 3px, transparent 0) 0 0 / 25% 100%, linear-gradient(180deg, #23282e, #171b1f 60%, #101316); pointer-events: none; } .dv-hatch::before, .dv-hatch::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: repeating-linear-gradient(-45deg, var(--dv-y) 0 28px, var(--dv-k) 0 56px); } .dv-hatch::before { bottom: auto; top: 0; }
+.dv-hatch .dv-code { gap: 0.34em; font-size: min(9vw, 104px); color: var(--dv-y); } .dv-hatch .dv-code b { opacity: 0.16; animation: dv-lit 60ms calc(230ms + var(--n) * 75ms) linear forwards; } @keyframes dv-lit { to { opacity: 1; } }
+
+.world-dive > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--dv-top) + 34px) 0 110px; background: rgb(11 14 18 / 0.72); }
+.world-dive > .relative.z-10:not(main) > :first-child { position: relative; width: min(1360px, 100% - var(--dv-x) * 1.24); margin: 0 auto; padding: clamp(40px, 4.4vw, 84px) clamp(20px, 4.2vw, 80px) clamp(46px, 5vw, 96px); background: #14171b; clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px)); } .world-dive > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; inset: 0 0 auto; height: 12px; background: repeating-linear-gradient(-45deg, var(--dv-y) 0 11px, var(--dv-k) 0 22px); }
+body:has(> .dv-hatch) .world-dive > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+.world-dive > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-dive .sub-page { background: none; } .world-dive .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+/* 題名：黄色い帯に、黒い字 */
+.world-dive > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-weight: 900; line-height: 1.5; letter-spacing: -0.01em; color: var(--dv-k); } .world-dive > .relative.z-10:not(main) h1:lang(en) { font-weight: 700; } .world-dive > .relative.z-10:not(main) h1 { width: fit-content; max-width: 100%; padding: 0.12em 0.9em 0.18em 0.42em; background: var(--dv-y); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.5em), calc(100% - 0.5em) 100%, 0 100%); }
+.world-dive > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-display); font-weight: 900; } .world-dive > .relative.z-10:not(main) :is(h2, h3):lang(en) { font-weight: 700; } .world-dive > .relative.z-10:not(main) :is(h1, h3) small { font-size: max(13px, 0.6em); }
+.world-dive > .relative.z-10:not(main) :is(button, a, img, input, .card-3d-console, .card-3d-console *, [role='tab'], .rounded-lg, .rounded-md, .rounded-xl, .rounded-2xl) { border-radius: 0 !important; } .world-dive > .relative.z-10:not(main) { --btn: var(--dv-y); --btn-ink: var(--dv-k); --over: #fff; } .world-dive > .relative.z-10:not(main) .btn-3d-secondary { --btn: #2a3037; --btn-ink: var(--dv-w); }
+/* 札：角を落とした板。指すと、黄色に返って、字が黒くなる */
+.world-dive > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; background: #1f242a; box-shadow: none; clip-path: var(--chip); --mat: clamp(8px, 0.8vw, 14px); }
+.world-dive > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; background: var(--dv-y); --c-ink: #0d0e10; --c-ink-2: #26210f; --c-ink-3: #3f3714; --c-accent: #0d0e10; --c-accent-2: #0d0e10; --c-rule: rgb(13 14 16 / 0.4); --c-surface: #ffdf57; --c-inset: #f2c300; color: #0d0e10; }
+.world-dive > .relative.z-10:not(main) .work-stage > .relative { border: 0; overflow: hidden; outline: 3px solid var(--dv-y); } .world-dive .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-dive [role='tab'][aria-selected='true'] { background: var(--dv-y) !important; color: var(--dv-k) !important; }
+/* 読み進めると、上の帯は引っこみ、画面の上の端に、読んだ分だけ、注意の縞がのびる */
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .dv-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: dv-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 130px; } }
+  @supports not (animation-timeline: scroll()) { .dv-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes dv-tuck { to { transform: translateY(-160%); } }
+@supports (animation-timeline: scroll()) { .world-dive > .relative.z-10:not(main)::after { content: ""; position: fixed; z-index: 41; left: 0; top: 0; width: 100%; height: 7px; background: repeating-linear-gradient(-45deg, var(--dv-y) 0 7px, var(--dv-k) 0 14px); animation: dv-read 1s linear both; animation-timeline: scroll(root); pointer-events: none; } }
+@keyframes dv-read { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+html[data-world='dive'] .world-dialog { background: rgb(5 6 8 / 0.78); } html[data-world='dive'] .world-dialog-panel { border: 3px solid var(--dv-y); border-radius: 0; background: #14171b; color: var(--c-ink); }

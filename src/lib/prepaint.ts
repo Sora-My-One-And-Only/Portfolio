@@ -1,4 +1,4 @@
-import { FLAT, LIFTED } from './swatches';
+import { FLAT, LIFTED, PLAIN } from './swatches';
 
 /** 見本を出しておくコマ数。描く命令が、GPU へ届ききるまで */
 const HOLD = 4;
@@ -41,12 +41,13 @@ export async function prepaint(reading: boolean, meanwhile: () => void) {
   const table = Object.assign(document.createElement('div'), { inert: true });
   table.setAttribute('aria-hidden', 'true');
   // いちばん手前に置く（うしろに隠れると、描かれない）。色は、どれも見えないほど薄い
-  table.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;contain:strict;color:rgb(128 128 128 / 0.01)';
-  const all = FLAT.length + LIFTED.length;
-  const size = touch ? PORTION : all;
-  for (let from = 0; from < all; from += size) {
-    const lifted = LIFTED.slice(Math.max(0, from - FLAT.length), Math.max(0, from + size - FLAT.length));
-    table.innerHTML = `<div style="${SHEET}opacity:0.004">${FLAT.slice(from, from + size).join('')}</div><div style="${SHEET}">${lifted.join('')}</div>`;
+  table.style.cssText = `--dot:${1 / devicePixelRatio}px;position:fixed;inset:0;z-index:2147483647;pointer-events:none;contain:strict;color:rgb(128 128 128 / 0.01)`;
+  const papers = [[FLAT, 'opacity:0.004'], [PLAIN, 'opacity:0.004'], [LIFTED, '']] as const;
+  const all = papers.flatMap(([samples], paper) => samples.map(sample => ({ sample, paper })));
+  const size = touch ? PORTION : all.length;
+  for (let from = 0; from < all.length; from += size) {
+    const now = all.slice(from, from + size);
+    table.innerHTML = papers.map(([, look], paper) => `<div style="${SHEET}${look}">${now.filter(one => one.paper === paper).map(one => one.sample).join('')}</div>`).join('');
     await Promise.all([...table.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
     if (!from) document.body.append(table);
     await frames(HOLD / 2);

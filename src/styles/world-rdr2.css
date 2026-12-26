@@ -1,0 +1,70 @@
+/* レッド・デッド・リデンプション 2 の世界：赤・黒・日の色の 3 色で刷った木版。色・書体・題名・ボタン・ヘッダー。章の版面は world-rdr2-sections.css、ふちの形は world-rdr2-shapes.css */
+
+html[data-world="rdr2"] {
+  --c-bg: #f3efe6;
+  --c-surface: #f3efe6;
+  --c-inset: #e8dfcd;
+  --c-ink: #140b0a;
+  --c-ink-2: #3f2921;
+  --c-ink-3: #69483a;
+  --c-rule: rgb(20 11 10 / 0.28);
+  --c-accent: #ae1119;
+  --c-accent-2: #83460a;
+  --rd-ink: #0c0707;
+  --rd-coal: #1d0f0c;
+  --rd-red: #c4141b;
+  --rd-sun: #ffab0a;
+  --rd-bone: #f3efe6;
+  --rd-dust: #e2b06a;
+  --rd-rust: #8a1d12;
+  --u: min(1vw, 1.72vh);
+  --rd-bar: max(54px, 6.6vh);
+  --rd-text: clamp(15.5px, calc(var(--u) * 1.02), 26px);
+  --rd-small: clamp(13px, calc(var(--u) * 0.88), 22px);
+  --rd-stroke: 0;
+  --font-display: 'Londrina Solid', sans-serif;
+  --font-sans: 'Zilla Slab', serif;
+  --font-mono: 'Zilla Slab', serif;
+  --rd-hand: 'Reenie Beanie', cursive;
+}
+html[data-world="rdr2"]:lang(ja) { --font-display: 'WDXL Lubrifont JP N', sans-serif; --font-sans: 'BIZ UDPMincho', serif; --font-mono: 'BIZ UDPMincho', serif; --rd-hand: 'Zen Kurenaido', sans-serif; --rd-stroke: 0.022em; }
+html[data-world="rdr2"]:lang(zh) { --font-display: 'WDXL Lubrifont SC', sans-serif; --font-sans: 'Noto Serif SC', serif; --font-mono: 'Noto Serif SC', serif; --rd-hand: 'Long Cang', cursive; --rd-stroke: 0.014em; }
+
+html[data-world="rdr2"], html[data-world="rdr2"] body { background: #0c0707; }
+.world-rdr2 { background: var(--rd-ink); font-family: var(--font-sans); font-size: var(--rd-text); font-weight: 400; line-height: 1.75; color: var(--c-ink); } .world-rdr2:lang(en) { line-height: 1.5; } .world-rdr2:lang(zh) { font-weight: 500; }
+.world-rdr2 ::selection { background: var(--rd-red); color: var(--rd-bone); }
+.world-rdr2 :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--rd-sun); outline-offset: 3px; box-shadow: 0 0 0 3px var(--rd-ink); }
+.rd-chisel { position: absolute; }
+
+/* 題名：手で彫った木活字。左から順に刷られて出る */
+.rd-title, .rd-bye h2 { width: fit-content; margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 5.4); font-weight: 400; line-height: 1.08; letter-spacing: 0.01em; -webkit-text-stroke: var(--rd-stroke) currentColor; filter: url(#rd-cut); }
+:is(.rd-title, .rd-bye h2):lang(en) { font-weight: 900; line-height: 1; text-transform: uppercase; letter-spacing: 0.005em; } .rd-title > span { display: block; } .rd-bye h2 { -webkit-text-stroke-width: 0; filter: url(#rd-cut-2); }
+.rd-lead { margin: 0; line-height: 1.7; } .rd-lead:lang(en) { line-height: 1.45; }
+
+/* ボタン：木活字の版 1 つ。指すと、日の色のインクで刷り直される */
+.world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { --face: var(--rd-red); --type: var(--rd-bone); position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.55em; min-height: max(44px, calc(var(--u) * 2.9)); padding: 0.4em 1.5em; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--type); font-family: var(--font-sans); font-size: var(--rd-small); font-weight: 700; line-height: 1.3; transform: none; }
+.world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(var(--rd-sun), var(--rd-sun)) 0 0 / 0% 100% no-repeat, var(--face); clip-path: var(--rd-block); pointer-events: none; }
+.world-rdr2 :is(.btn-3d-secondary, .world-more button) { --face: var(--rd-ink); } .world-rdr2 :is(.btn-3d-secondary, .world-more button + button)::before { clip-path: var(--rd-block-2); }
+:is(.rd-car, .rd-wire, .rd-bye) :is(.btn-3d-secondary, .world-more button) { --face: var(--rd-bone); --type: var(--rd-ink); }
+.world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { background: none; color: var(--rd-ink); transform: none; } .world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::before { background-size: 100% 100%, auto; }
+@media (prefers-reduced-motion: no-preference) { .world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: color 120ms 90ms steps(2), translate 120ms; } .world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { transition: background-size 300ms steps(9); } .world-rdr2 :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 3px; } }
+.world-rdr2 .world-actions, .world-rdr2 .world-more { gap: 12px 14px; }
+
+/* ---- ヘッダー：黒い地平線。小さな日が、読んでいる章の下まで動く ---- */
+.rd-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: stretch; height: calc(var(--rd-bar) + 9px); padding: 0 14px 9px; background: var(--rd-ink); clip-path: var(--rd-under); color: var(--rd-bone); }
+.rd-home { display: grid; place-items: center; flex: none; width: 60px; border: 0; background: none; color: var(--rd-bone); cursor: pointer; }
+.rd-way { position: relative; display: flex; margin-left: auto; } .rd-way::after { content: ""; position: absolute; z-index: 0; bottom: -1px; left: 0; width: 34px; height: 13px; margin-left: -17px; border-radius: 34px 34px 0 0 / 17px 17px 0 0; background: var(--rd-sun); transform: translateX(var(--sun, 0)); pointer-events: none; } .rd-way[data-set]::after { translate: 0 14px; }
+.rd-way > button { position: relative; z-index: 1; padding: 0 1.5em 7px; border: 0; background: none; color: var(--rd-bone); font-family: var(--font-sans); font-size: var(--rd-small); font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; cursor: pointer; } .rd-way > button:is(:hover, :focus-visible, [aria-current='true']) { color: var(--rd-sun); }
+@media (prefers-reduced-motion: no-preference) { .rd-way::after { transition: transform 760ms cubic-bezier(0.4, 0, 0.2, 1), translate 400ms ease; } .rd-home:hover > * { animation: rd-tip 900ms ease-in-out; } } @keyframes rd-tip { 35%, 60% { translate: 0 -4px; rotate: -9deg; } }
+.rd-header .world-tools { gap: 2px; margin-left: 12px; padding: 0; border: 0; background: none; align-items: center; color: var(--rd-bone); } .rd-header .world-tool { border: 0; background: none; color: var(--rd-bone); } .rd-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .rd-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: var(--rd-red); } .rd-header .world-tools button { color: var(--rd-bone); } .rd-header .world-tools button:hover { color: var(--rd-sun); } .rd-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: var(--rd-bone) !important; }
+
+/* 狙いを定めた印：赤い筆の × */
+.rd-x { position: fixed; z-index: 70; width: 0; height: 0; opacity: 0; pointer-events: none; } .rd-x i { position: absolute; left: -23px; top: -4.5px; width: 46px; height: 9px; background: #e3131b; clip-path: polygon(0 40%, 9% 12%, 24% 22%, 47% 0, 71% 16%, 90% 8%, 100% 44%, 93% 70%, 78% 74%, 52% 100%, 27% 82%, 8% 90%); } .rd-x i:first-child { rotate: 45deg; } .rd-x i:last-child { rotate: -47deg; }
+.rd-x[data-on] { opacity: 1; } .rd-x[data-off] { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .rd-x[data-on] i { animation: rd-slash 95ms linear backwards; } .rd-x[data-on] i:last-child { animation-delay: 90ms; } .rd-x[data-off] { transition: opacity 260ms ease 60ms; } } @keyframes rd-slash { from { clip-path: polygon(0 40%, 1% 12%, 2% 22%, 3% 0, 4% 16%, 5% 8%, 6% 44%, 5% 70%, 4% 74%, 3% 100%, 2% 82%, 1% 90%); } }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声 */
+.rd-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .rd-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .rd-spot { display: none; }
+.rd-carried { z-index: 85; } .rd-carried img { width: 100%; height: 100%; object-fit: cover; }
+.rd-voice { position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(22em, 88vw); margin: 0; translate: -50% -50%; color: var(--rd-bone); font-size: clamp(16px, calc(var(--u) * 1.4), 36px); font-weight: 700; line-height: 1.4; text-align: center; pointer-events: none; } .rd-voice span { display: block; padding: 0.42em 1.1em 0.5em; background: var(--rd-ink); clip-path: var(--rd-block); }
+@media (prefers-reduced-motion: no-preference) { .rd-voice span { animation: rd-say 220ms steps(5); } } @keyframes rd-say { from { clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 100%); opacity: 0; } }

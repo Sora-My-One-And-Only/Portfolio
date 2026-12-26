@@ -1,0 +1,4 @@
+/* ---- ページをまたいで運ばれる、押した品物の写し（lib/carry.ts）。縁や影は、世界ごとの CSS が決める ---- */
+.world-carry { position: fixed; inset: 0 auto auto 0; z-index: 90; overflow: hidden; pointer-events: none; will-change: transform, width, height; }
+.world-carry > * { display: block; width: 100% !important; height: 100% !important; margin: 0 !important; transform: none !important; }
+.world-carry img { object-fit: cover; }

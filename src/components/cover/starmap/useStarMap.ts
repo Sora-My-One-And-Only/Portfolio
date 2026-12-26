@@ -134,7 +134,7 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     };
 
     /** 銀河を回し、傾ける。中から引き始めるときは、膜と合うよう、傾けずにおく */
-    const settle = () => clusters.forEach((one, i) => { one.spin = CLUSTERS[i].from + spin * (1 - 0.12 * i); one.axes = axesOf(CLUSTERS[i], smooth(phase, 0.3, 0.95)); });
+    const settle = () => clusters.forEach((one, i) => { one.spin = CLUSTERS[i].from + spin * (1 - 0.12 * (i % 5)); one.axes = axesOf(CLUSTERS[i], smooth(phase, 0.3, 0.95)); });
 
     const view = (): View => {
       const s = glide(phase);

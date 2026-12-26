@@ -21,8 +21,8 @@ export interface IdentControl {
 export const StudioIdent: FC<{
   locale: Locale;
   onEnter: (world: Place, emblem: Emblem) => void;
-  /** 見えている標志が、切り替わった */
-  onShow?: (world: Place | null) => void;
+  /** 見えている標志が、切り替わった。next は、その次に出る標志の世界 */
+  onShow?: (world: Place | null, next: Place | null) => void;
   ref?: Ref<IdentControl>;
 }> = ({ locale, onEnter, onShow, ref: control }) => {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -62,7 +62,7 @@ export const StudioIdent: FC<{
         const key = canvas.dataset.edition ?? '';
         const id = placeOf(key);
         setWorld(id && { id, key, name });
-        shown.current?.(id);
+        shown.current?.(id, placeOf(canvas.dataset.next ?? ''));
       }, failed, true, curtain.covers('mark') && curtain.formed());
       // 幕切れの絵が覆っている間は、はじめの標志のまま待ち、覆いが取れてから流れ始める
       if (curtain.covers('mark')) {

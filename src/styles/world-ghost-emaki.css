@@ -1,0 +1,44 @@
+/* GHOST OF YŌTEI の世界：ゲーム分析の章。縄に下がった名札と、その下の絵巻 */
+
+.gh-analysis { min-height: 100svh; display: grid; grid-template: auto auto 1fr / minmax(0, 1fr); padding: 7vh 0 5vh; overflow: clip; }
+.gh-analysis .gh-head { align-items: flex-end; } .gh-analysis .gh-head > button { flex: none; margin: 0 0 0.5em auto; }
+
+/* ---- 縄と名札 ---- */
+.gh-hung { position: relative; margin: 2.6vh var(--gh-roll) 0 0; --drop: clamp(24px, 4.6vh, 52px); }
+.gh-hung > .gh-rope { position: absolute; inset: 0 0 auto; height: calc(var(--drop) + 14px); }
+.gh-hung > ul { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: clamp(180px, 26vh, 320px); padding: 0 2vw; }
+.gh-hung li { display: grid; justify-content: center; align-content: start; padding-top: calc(var(--sag) * var(--drop) + 6px); }
+.gh-hung button { position: relative; writing-mode: vertical-rl; min-width: clamp(38px, 2.9vw, 60px); min-height: clamp(110px, 15vh, 180px); max-height: 23vh; margin-top: 11px; padding: 1.5em 0.3em 0.9em; display: grid; align-content: center; justify-content: start; text-align: start; transform-origin: 50% -14px; cursor: pointer; background: linear-gradient(90deg, #e9e3d2, #fdfaf0 22% 78%, #e6dfcc); box-shadow: 0 0 0 1px rgb(120 92 40 / 0.35), 3px 9px 14px -6px rgb(46 36 18 / 0.45); font-size: clamp(14px, 0.98vw, 20px); line-height: 1.25; letter-spacing: 0.05em; color: var(--c-ink); transition: translate 300ms var(--gh-cut), background-color 160ms, color 160ms; }
+/* 縄に掛ける、紐の輪 */
+.gh-hung button::before { content: ''; position: absolute; top: -17px; left: 50%; width: 11px; height: 28px; margin-left: -5.5px; border: 2px solid #6b4a12; border-radius: 6px; }
+.gh-hung button:hover { translate: 0 7px; }
+.gh-hung button[aria-current] { background: linear-gradient(90deg, #060504, #241d16 26% 74%, #0b0907); color: #fdf8ea; translate: 0 10px; }
+.gh-hung span { max-height: 100%; overflow: hidden; }
+.gh-struck { position: absolute; inset: 0; pointer-events: none; } .gh-hung button[aria-current] > .gh-struck { filter: invert(0.55) sepia(1) saturate(2.6); }
+
+/* ---- 絵巻 ---- */
+.gh-emaki { --pic-h: min(35vh, 17.2vw); --words: clamp(200px, 17vw, 380px); --pad: clamp(16px, 2.4vh, 34px); --gap: clamp(20px, 2.4vw, 56px);
+  --page: calc(var(--pic-h) * 3.0968 + var(--words) + var(--gap) * 2); --at: 0;
+  position: relative; align-self: center; display: flex; margin: 18px var(--gh-roll) 0 0; height: calc(var(--pic-h) + var(--pad) * 2); cursor: grab; outline-offset: 12px; filter: drop-shadow(0 20px 18px rgb(46 36 18 / 0.26)); }
+.gh-emaki:active { cursor: grabbing; }
+/* 両端の軸。巻き取った分だけ、太くなる */
+.gh-spool { position: relative; z-index: 2; flex: none; margin: -7px 0; border-radius: 3px; background: linear-gradient(90deg, #a89d83, #ddd5c1 9%, #f7f4e9 30%, #fffef9 46%, #efe9da 66%, #cbc1a9 86%, #978b70); }
+.gh-spool:first-child { width: calc(30px + var(--at) * 3.4px); } .gh-spool:last-child { width: calc(30px + (var(--n) - var(--at)) * 3.4px); }
+.gh-spool::before, .gh-spool::after { content: ''; position: absolute; left: calc(50% - 9px); width: 18px; height: 16px; background: linear-gradient(90deg, #0a0806, #4c4238 32%, #1b1713 60%, #060504); }
+.gh-spool::before { bottom: 100%; border-radius: 4px 4px 0 0; } .gh-spool::after { top: 100%; border-radius: 0 0 4px 4px; }
+.gh-emaki-window { position: relative; flex: 1; overflow: hidden; background: #fdfbf3; box-shadow: inset 0 5px 0 -3px rgb(176 132 44 / 0.8), inset 0 -5px 0 -3px rgb(176 132 44 / 0.8); user-select: none; }
+/* 紙が、軸へ巻きこまれていく所の陰 */
+.gh-emaki-window::before, .gh-emaki-window::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; width: 74px; pointer-events: none; background: linear-gradient(90deg, rgb(60 44 14 / 0.42), rgb(60 44 14 / 0.1) 34%, transparent); }
+.gh-emaki-window::before { left: 0; } .gh-emaki-window::after { right: 0; rotate: 180deg; }
+.gh-emaki-paper { position: absolute; top: var(--pad); left: 50%; display: flex; translate: calc((var(--at) * -1 - 0.5) * var(--page)) 0; will-change: translate; }
+.gh-emaki-paper > article { flex: none; display: flex; gap: var(--gap); width: var(--page); padding: 0 calc(var(--gap) / 2); }
+.gh-emaki-paper:lang(ja) > article, .gh-emaki-paper:lang(zh) > article { flex-direction: row-reverse; }
+.gh-emaki-paper > article > button { flex: none; height: var(--pic-h); aspect-ratio: 1920 / 620; cursor: pointer; overflow: hidden; }
+.gh-emaki-paper img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 700ms var(--gh-cut); }
+.gh-emaki-paper [data-here] > button:hover img { scale: 1.025; }
+.gh-kotoba { flex: none; width: var(--words); height: var(--pic-h); display: flex; flex-direction: column; justify-content: center; gap: 0.8em; }
+.gh-kotoba small { font-size: var(--gh-small); color: var(--c-accent); }
+.gh-kotoba h3 { font: 400 clamp(20px, 1.75vw, 36px)/1.4 var(--font-display); }
+.gh-kotoba:lang(ja), .gh-kotoba:lang(zh) { writing-mode: vertical-rl; justify-content: flex-start; align-content: center; flex-wrap: nowrap; }
+.gh-kotoba:lang(ja) h3, .gh-kotoba:lang(zh) h3 { font-size: clamp(22px, min(1.85vw, 3.4vh), 40px); line-height: 1.55; }
+.gh-kotoba:is(:lang(ja), :lang(zh)) .gh-go { min-height: 0; min-width: 44px; align-self: flex-end; border-bottom: 0; border-left: 2px solid var(--c-ink); }

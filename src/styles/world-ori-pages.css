@@ -1,0 +1,31 @@
+/* 奥日の世界：専用ページ。森の暗がりに、ふちのやわらかい、藍色のもやを広げて、その中に文章を置く */
+
+.or-cover { position: fixed; z-index: 80; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body:has(> .or-cover) .world-ori > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+
+.world-ori > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--or-bar) + 46px) 0 120px; background: none; }
+.world-ori > .relative.z-10:not(main) > :first-child { position: relative; width: min(1340px, 100% - 9vw); margin: 0 auto; padding: clamp(28px, 2.6vw, 56px) clamp(20px, 4vw, 76px) clamp(56px, 6vw, 110px); isolation: isolate; }
+.world-ori > .relative.z-10:not(main) > :first-child::after { content: ""; position: absolute; z-index: -1; inset: -26px; border-radius: 60px; background: linear-gradient(rgb(27 19 78 / 0.95), rgb(18 12 54 / 0.965) 640px); filter: blur(17px); pointer-events: none; }
+/* もやの上の端に、光のひとすじ */
+.world-ori > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; z-index: 0; left: 0; right: 6%; top: -18px; height: 30px; background: url("../assets/scenes/ori/wisp.webp") 0 50% / 100% 100% no-repeat; pointer-events: none; }
+.world-ori > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-ori .sub-page { background: none; } .world-ori .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-ori > .relative.z-10:not(main) h1 { color: #fff; font-family: var(--font-display); font-weight: 400; line-height: 1.32; text-shadow: 0 0 0.28em #6f9bff, 0 0 0.9em rgb(74 108 255 / 0.6); } .world-ori > .relative.z-10:not(main) h1:lang(zh) { font-size: clamp(36px, 3.1vw, 66px); line-height: 1.16; letter-spacing: 0.03em; } .world-ori > .relative.z-10:not(main) h1:lang(ja) { font-size: clamp(28px, 2.5vw, 54px); } .world-ori > .relative.z-10:not(main) h1:lang(en) { font-size: clamp(25px, 2.2vw, 48px); font-weight: 800; line-height: 1.3; }
+.world-ori > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; } .world-ori > .relative.z-10:not(main) :is(h2, h3):lang(ja) { font-weight: 400; } .world-ori > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
+/* 札：葉のように、2 つの角だけを大きく丸める。指すと、光が左から差す */
+.world-ori > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 26px 7px 26px 7px; background: linear-gradient(100deg, rgb(150 180 255 / 0.36), rgb(150 180 255 / 0.10) 60%, rgb(150 180 255 / 0)) 0 0 / 0% 100% no-repeat; background-color: rgb(118 142 255 / 0.11); box-shadow: inset 0 0 0 1px rgb(160 182 255 / 0.20); --mat: clamp(8px, 0.7vw, 13px); transition: background-size 460ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 260ms; }
+.world-ori > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; box-shadow: inset 0 0 0 1px rgb(200 216 255 / 0.7), 0 0 24px rgb(111 155 255 / 0.40); } .world-ori > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):not(:has(> button > img)):is(:hover, :focus-within) { background-size: 100% 100%, auto; }
+.world-ori > .relative.z-10:not(main) .card-3d-console img { border-radius: 16px 4px 16px 4px; }
+.world-ori > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; box-shadow: 0 0 34px rgb(111 155 255 / 0.32); } .world-ori .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-ori [role='tab'][aria-selected='true'] { background: none !important; color: #1a1150 !important; text-shadow: none; } .world-ori [role='tab'][aria-selected='true']::after { opacity: 1; transform: none; }
+.world-ori [role='tab'][aria-selected='true']:not(.btn-3d-primary, .btn-3d-secondary) { background: #e4ebff !important; }
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .or-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: or-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 140px; } }
+  @supports not (animation-timeline: scroll()) { .or-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes or-tuck { to { transform: translateY(calc(-100% - 40px)); } }
+html[data-world='ori'] .world-dialog { background: rgb(8 5 30 / 0.78); } html[data-world='ori'] .world-dialog-panel { border: 0; border-radius: 34px 9px 34px 9px; background: #1d1552; color: var(--c-ink); box-shadow: 0 0 0 1px rgb(160 182 255 / 0.32), 0 0 50px rgb(111 155 255 / 0.35); }
+/* 数字の途中で折り返さない */
+.world-ori dd.break-all { word-break: normal; overflow-wrap: anywhere; }
+/* 光の上に載る、小さな字と印は、どれも、字と同じ色にする */
+.world-ori > .relative.z-10:not(main) :is(.btn-3d-primary, .btn-3d-secondary) :is(span, small, svg) { color: inherit !important; opacity: 1; }

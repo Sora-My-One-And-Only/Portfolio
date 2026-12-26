@@ -2,6 +2,7 @@ import { makeRenderer } from './renderer.js'
 import { worlds } from './catalog.js'
 import { playlist } from './sequence.js'
 import { editions } from './editions.js'
+import { firsts } from './firsts.js'
 
 // A logo has three parts. It forms (its pose runs from 0 to its rest), it lives on at rest
 // for as long as it is shown (the pose stands still, only the living clock goes on), and it
@@ -79,6 +80,9 @@ export function projector(canvas) {
         flatten(error)
       }
     },
+    // Draw the moments of `firsts` once, unseen, so that no logo stops in the middle for a way of
+    // drawing that the browser meets for the first time. All at once: spread out it would stop the page.
+    rehearse: () => project.rehearse?.(firsts.map(([key,t,now]) => [worlds.findIndex(w => w.key === key), t, now])),
     dispose: () => project.dispose(),
   })
 }
@@ -133,6 +137,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   let raf = 0
   let last = 0
   let opening = 0
+  let settling = 0
   let opened = false
   let disposed = false
 
@@ -141,6 +146,8 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     try {
       project(here, Math.min(1,time), previous, day, idle)
       if (changed) {
+        // Whoever has to get ready for the next logo (its piece of world, the way into it) reads it here.
+        canvas.dataset.next = worlds[queue[0]].key
         canvas.dataset.edition = worlds[here].key
         onChange(worlds[here].name)
       }
@@ -167,6 +174,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   }
   // The first exposure waits for its build, with the page free to run meanwhile.
   function open() {
+    if (!opening) project.rehearse()
     prepare()
     if (disposed) return
     if (!project.ready(here)) {
@@ -205,6 +213,15 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     idle = 0
     draw(true)
   }
+  // With reduced motion no frame comes by: the one that was asked for is put up as soon as it is built.
+  function settle() {
+    clearTimeout(settling)
+    if (disposed || !paused || wanted < 0 || there()) return
+    prepare()
+    if (disposed) return
+    if (project.ready(wanted)) stand()
+    else settling = setTimeout(settle,60)
+  }
   function resume() {
     cancelAnimationFrame(raf)
     last = 0
@@ -238,6 +255,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     disposed = true
     cancelAnimationFrame(raf)
     clearTimeout(opening)
+    clearTimeout(settling)
     view.disconnect()
     watcher.disconnect()
     motion.removeEventListener('change',setMotion)
@@ -256,16 +274,16 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     // reel run on from it.
     show(key) {
       wanted = key === null ? -1 : key === 'sora' ? STUDIO : lineup().find(i => worlds[i].key === key) ?? -1
-      // With reduced motion no frame comes by to do it.
-      if (paused && wanted >= 0 && !there()) stand()
+      settle()
     },
-    // The finished drawing of one edition, for the passage that leads into its world.
+    // The formed drawing of one edition, for the passage that leads into its world. Not its last
+    // pose: by then many of them have flown apart or left altogether.
     portrait(key) {
       const still = document.createElement('canvas')
       still.width = still.height = canvas.width
       const index = worlds.findIndex(w => w.key === key)
       try {
-        project(index, 1, index, day)
+        project(index, restOf(index), index, day, index === here ? idle : 0)
         still.getContext('2d').drawImage(canvas,0,0)
         draw()
       } catch (error) {

@@ -1,0 +1,73 @@
+/* ARC Raiders の世界：茄子紺の夜と、生成りの紙。太い幾何学の字と、青・緑・黄・赤の 4 本の帯。色・書体・題名・ボタン・ヘッダー。章の版面は world-arc-sections.css */
+
+html[data-world="arc"] {
+  --c-bg: #120a1f;
+  --c-surface: #221338;
+  --c-inset: #180d29;
+  --c-ink: #f3ead9;
+  --c-ink-2: #d9cddb;
+  --c-ink-3: #b9a9c4;
+  --c-rule: rgb(243 234 217 / 0.24);
+  --c-accent: #f9cf05;
+  --c-accent-2: #74f3f2;
+  --ar-n: #1a0e2b;
+  --ar-w: #ece1ce;
+  --ar-0: #74f3f2; --ar-1: #27ef84; --ar-2: #f9cf05; --ar-3: #f9101a;
+  /* 4 本の帯を、横に並べた色（左から青・緑・黄・赤） */
+  --ar-four: var(--ar-0) 0 25%, var(--ar-1) 0 50%, var(--ar-2) 0 75%, var(--ar-3) 0;
+  /* 版面の長さ。横長の窓では画面の高さ、縦長の窓では幅から決める */
+  --u: min(1vw, 1.72vh);
+  --ar-x: clamp(24px, 5vw, 150px);
+  --ar-bar: max(50px, calc(var(--u) * 3.4));
+  --ar-text: clamp(16px, calc(var(--u) * 1.06), 26px);
+  --ar-small: clamp(13.5px, calc(var(--u) * 0.90), 22px);
+  --btn: var(--ar-2); --btn-ink: var(--ar-n); --over: var(--ar-w); --over-ink: var(--ar-n);
+  --font-display: 'League Spartan', sans-serif;
+  --font-sans: 'Hanken Grotesk', sans-serif;
+  --font-mono: 'League Spartan', sans-serif;
+}
+html[data-world="arc"]:lang(ja) { --font-display: 'League Spartan', 'Zen Kaku Gothic New', sans-serif; --font-sans: 'Zen Kaku Gothic New', sans-serif; --font-mono: 'League Spartan', 'Zen Kaku Gothic New', sans-serif; }
+html[data-world="arc"]:lang(zh) { --font-display: 'League Spartan', 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'League Spartan', 'Noto Sans SC', sans-serif; }
+
+.world-arc { background: var(--c-bg); font-family: var(--font-sans); font-size: var(--ar-text); font-weight: 500; line-height: 1.75; color: var(--c-ink); }
+.world-arc ::selection { background: var(--ar-2); color: var(--ar-n); }
+.world-arc :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid #1c6cf2; outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+/* 紙の章と、専用ページの紙の上 */
+.ar-paper, .world-arc > .relative.z-10:not(main) > :first-child { --c-bg: #ece1ce; --c-surface: #f7f0e3; --c-inset: #e0d3bc; --c-ink: #1a0e2b; --c-ink-2: #3a2a4e; --c-ink-3: #574669; --c-rule: rgb(26 14 43 / 0.24); --c-accent: #b80d14; --c-accent-2: #1d5f78; color: var(--c-ink); }
+
+/* 題名：詰めて組んだ、太い字 */
+/* 景色が届くまでと、描けない端末では、紙の色を、章の地に敷いておく */
+:root:not([data-scene='on']) .ar-paper { background: #ece1ce; }
+.ar-title { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 6.6); font-weight: 900; line-height: 1.02; letter-spacing: -0.045em; } .ar-title:lang(en) { font-size: calc(var(--u) * 7.8); font-weight: 800; line-height: 0.90; letter-spacing: -0.055em; }
+.ar-lead { margin: 0; color: var(--c-ink-2); font-weight: 700; line-height: 1.7; } .ar-lead:lang(en) { font-weight: 600; }
+.ar-kind { margin: 0; color: var(--c-ink-3); font-size: var(--ar-small); font-weight: 700; line-height: 1.5; }
+.ar-bars { display: inline-flex; flex: none; gap: 0.16em; } .ar-bars b { width: 0.26em; height: 1.15em; background: var(--ar-0); transform: skewX(-28deg); } .ar-bars b:nth-child(2) { background: var(--ar-1); } .ar-bars b:nth-child(3) { background: var(--ar-2); } .ar-bars b:nth-child(4) { background: var(--ar-3); }
+
+/* 現れ方：28 度の縁が、左から右へ渡る。終わったら、切り抜きを外す */
+@media (prefers-reduced-motion: no-preference) { .ar-slid { opacity: 0; } .ar-slid[data-in] { opacity: 1; animation: ar-wipe 760ms var(--wait, 0ms) cubic-bezier(0.30, 0.10, 0.10, 1) backwards; } }
+@keyframes ar-wipe { from { clip-path: polygon(-60% -10%, -60% -10%, -90% 110%, -90% 110%); transform: translateX(-26px); } to { clip-path: polygon(-60% -10%, 170% -10%, 140% 110%, -90% 110%); transform: none; } }
+
+/* ボタン：丸い端の板。指すと、4 本の帯が斜めに通りすぎて、生成りに替わる */
+.world-arc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: max(46px, calc(var(--u) * 3.1)); padding: 0.3em 1.5em; border: 0; border-radius: 99px; box-shadow: none; background: linear-gradient(118deg, var(--over) 0 42%, var(--ar-0) 0 44.5%, var(--ar-1) 0 47%, var(--ar-2) 0 49.5%, var(--ar-3) 0 52%, var(--btn) 0) 100% 0 / 340% 100%; color: var(--btn-ink); font-family: var(--font-sans); font-size: var(--ar-small); font-weight: 700; line-height: 1.35; transition: background-position 420ms cubic-bezier(0.3, 0, 0.1, 1), color 0ms 180ms; }
+.world-arc :is(.btn-3d-secondary, .world-more button) { --btn: #35214f; --btn-ink: var(--ar-w); } .ar-paper :is(.btn-3d-secondary, .world-more button), .world-arc > .relative.z-10:not(main) .btn-3d-secondary { --btn: #d8c9ae; --btn-ink: var(--ar-n); --over: var(--ar-n); --over-ink: var(--ar-w); }
+.ar-paper .btn-3d-primary, .world-arc > .relative.z-10:not(main) .btn-3d-primary { --btn: var(--ar-n); --btn-ink: var(--ar-w); --over: var(--ar-2); --over-ink: var(--ar-n); }
+.world-arc :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { transform: none; background-position: 0 0; color: var(--over-ink); }
+.world-arc .world-more { gap: 8px; }
+
+/* ---- ヘッダー ---- */
+.ar-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--ar-bar); padding: 0 calc(var(--ar-x) * 0.5) 0 calc(var(--ar-x) * 0.6); background: #160b25; color: var(--ar-w); }
+/* 読み進めた分だけ、4 本の細い線が、少しずつずれて伸びる */
+.ar-header::after { content: ""; position: absolute; left: 0; top: 100%; width: 100%; height: 6px; background: linear-gradient(var(--ar-0) 0 0) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--ar-1) 0 0) 0 1.5px / 98.6% 1.5px no-repeat, linear-gradient(var(--ar-2) 0 0) 0 3px / 97.2% 1.5px no-repeat, linear-gradient(var(--ar-3) 0 0) 0 4.5px / 95.8% 1.5px no-repeat; transform-origin: 0 0; } @supports (animation-timeline: scroll()) { .ar-header::after { animation: ar-far 1s linear both; animation-timeline: scroll(root); } } @keyframes ar-far { from { transform: scaleX(0.02); } to { transform: none; } }
+.ar-home { display: grid; place-items: center; flex: none; width: calc(var(--ar-bar) * 1.1); height: 100%; border: 0; background: none; color: inherit; cursor: pointer; transition: rotate 260ms cubic-bezier(0.3, 1.8, 0.5, 1); } .ar-home:hover { rotate: -12deg; }
+.ar-way { display: flex; align-self: stretch; margin-left: auto; } .ar-way > button { position: relative; display: flex; align-items: center; padding: 0 1.5em 0 2.5em; border: 0; background: none; color: inherit; font-family: var(--font-sans); font-size: var(--ar-small); font-weight: 700; white-space: nowrap; cursor: pointer; transition: color 140ms 60ms; } .ar-way > button > span { position: relative; }
+.ar-way > button > i { position: absolute; left: 1.35em; top: 27%; bottom: 27%; width: 0.42em; background: var(--lane); transform: skewX(-28deg); transition: left 300ms cubic-bezier(0.3, 0, 0.1, 1), width 300ms cubic-bezier(0.3, 0, 0.1, 1), top 300ms, bottom 300ms; } .ar-way > button:is(:hover, :focus-visible) > i { width: 0.8em; left: 1.05em; }
+.ar-way > button[aria-current='true'] { color: var(--ar-n); } .ar-way > button[aria-current='true'] > i { left: 1.2em; width: calc(100% - 1.4em); top: 16%; bottom: 16%; }
+.ar-header .world-tools { gap: 0; padding: 0 0 0 14px; background: none; align-items: center; } .ar-header .world-tool { border: 0; background: none; color: inherit; } .ar-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .ar-header .world-tools div > span[aria-hidden='true'] { border-radius: 99px; background: var(--ar-w); } .ar-header .world-tools button { color: inherit; } .ar-header .world-tools [aria-pressed='true'], .ar-header .world-tools [aria-checked='true'], .ar-header .world-tools [aria-current='true'] { color: var(--ar-n) !important; }
+
+/* 場面の中のものを押すための、見えないボタン */
+.ar-spot { position: fixed; z-index: 2; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .ar-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .ar-spot { display: none; }
+.ar-carried { z-index: 85; } .ar-carried img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 場面で何か起きたときの、小声の札 */
+.ar-line { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--u) * 3.2); translate: -50%; display: flex; align-items: center; gap: 0.9em; margin: 0; padding: 0.55em 1.5em 0.6em 1.3em; border-radius: 99px; background: var(--ar-w); color: var(--ar-n); font-size: calc(var(--u) * 1.25 + 2px); font-weight: 700; line-height: 1.4; white-space: nowrap; pointer-events: none; animation: ar-say 420ms cubic-bezier(0.3, 0, 0.1, 1) backwards; }
+@keyframes ar-say { from { clip-path: polygon(-10% 0, -10% 0, -20% 100%, -20% 100%); } to { clip-path: polygon(-10% 0, 120% 0, 110% 100%, -20% 100%); } }

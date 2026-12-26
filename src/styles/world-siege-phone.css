@@ -1,0 +1,31 @@
+/* レインボーシックス シージの世界：スマホ・タブレット・縦に長い窓。場面は、章ごとの帯の中にだけ見せ、文章は、暗い地の上に置く */
+
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .world-siege { --u: min(2.05vw, 1.15vh); --sg-tab: 0px; --side: clamp(18px, 5.2vw, 58px); } .sg-title { font-size: clamp(34px, 9.2vw, 66px); } .sg-title:lang(en) { font-size: clamp(42px, 11.4vw, 84px); }
+  .sg-stage { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100svh; } .sg-in { display: contents; } .sg-stage > *, .sg-in > * { grid-column: 1; touch-action: pan-y; }
+  .sg-band { display: block; grid-row: 1; height: var(--band); pointer-events: none; }
+  /* 帯の下の地。境目は、斜めに切る */
+  .sg-stage::before { content: ""; grid-column: 1; grid-row: 2 / span 5; z-index: 13; margin-top: -26px; background: linear-gradient(#14202b, #0d161f 520px); clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); } .sg-head, .sg-file, .sg-notes, .sg-route, .sg-reports, .sg-feeds ol, .sg-call { position: relative; z-index: 14; margin-inline: var(--side); }
+
+  .sg-top .sg-stage { height: calc(100svh - var(--sg-tab)); min-height: 480px; grid-template-rows: minmax(0, 1fr) 42%; } .sg-top .sg-stage::before { grid-row: 1; z-index: 0; margin: 0 0 -11svh; background: linear-gradient(#0b131b 74%, rgb(11 19 27 / 0)); clip-path: none; pointer-events: none; } .sg-top .sg-band { grid-row: 2; height: auto; } .sg-name { position: relative; z-index: 1; grid-row: 1; align-self: end; padding-bottom: 3svh; display: grid; justify-items: center; padding-top: var(--sg-bar); text-align: center; } .sg-mark { width: min(84vw, 41svh); height: auto; aspect-ratio: 1; margin-bottom: -0.3em; } .sg-job { padding: 0 16px; font-size: clamp(23px, 6.4vw, 50px); } .sg-job:lang(en) { font-size: clamp(28px, 7.8vw, 60px); } .sg-tagline { padding: 0 16px; }
+
+  .sg-about { --band: min(100vw, 52svh); } .sg-file { grid-row: 2; display: grid; gap: 26px; padding: 20px 0 48px; } .sg-file .sg-head { margin: 0; display: grid; gap: 12px; } .sg-card dl { padding: 8px 18px; } .sg-card dl > div { grid-template-columns: minmax(0, 1fr); padding: 10px 0; } .sg-kit .sg-tab { margin-bottom: 10px; } .sg-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sg-slot { min-height: 172px; }
+
+  .sg-works { --band: calc(56vw + 62px); } .sg-works .sg-stage { padding-top: calc(var(--sg-bar) - 10px); } .sg-shot { grid-row: 1; justify-self: start; align-self: start; position: relative; left: var(--sx, 5vw); top: calc(var(--band) / 2 + var(--sy, -25vw)); width: var(--sw, 90vw); height: var(--sh, 50.6vw); } .sg-works .sg-head { grid-row: 2; display: grid; gap: 10px; padding-top: 22px; } .sg-notes { grid-row: 3; padding-top: 26px; } .sg-note h3 { margin: 0.2em 0 0.5em; font-size: clamp(24px, 6.5vw, 46px); } .sg-facts { margin: 14px 0 20px; } .sg-facts > div { padding: 0.5em 0; border-top: 1px solid var(--c-rule); } .sg-route { grid-row: 4; display: grid; gap: 18px; padding: 28px 0 46px; } .sg-walls { flex-wrap: wrap; } .sg-walls li { flex: 1 0 33%; } .sg-walls li button { min-height: 58px; }
+
+  .sg-analysis { --band: calc(62vw + 34px); } .sg-analysis .sg-stage { padding-top: calc(var(--sg-bar) - 10px); } .sg-feeds { display: contents; } .sg-screen { grid-row: 1; grid-column: 1; justify-self: start; align-self: start; position: relative; left: var(--fx, 4vw); top: calc(var(--band) / 2 + var(--fy, -28vw)); width: var(--fw, 92vw); height: calc(var(--fw, 92vw) * 0.323); } .sg-analysis .sg-head { grid-row: 2; display: grid; justify-items: start; gap: 12px; padding-top: 22px; } .sg-reports { grid-row: 3; padding-top: 28px; } .sg-report h3 { margin: 0.25em 0 0.5em; font-size: clamp(23px, 6vw, 44px); } .sg-report .btn-3d-primary { margin-top: 18px; }
+  .sg-feeds ol { grid-row: 4; grid-column: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 28px 0 46px; } .sg-feeds li button { width: 100%; height: 100%; min-height: 46px; padding: 7px 10px; background: #203242; text-align: left; } .sg-feeds li button[aria-current] { background: var(--sg-sun); color: var(--sg-dark); }
+
+  .sg-contact { --band: min(104vw, 56svh); } .sg-call { grid-row: 2; padding: 26px 0 46px; } .sg-call .sg-lead { margin-top: 14px; } .sg-mail { margin: 24px 0 16px; font-size: clamp(20px, 5.6vw, 42px); }
+  .sg-ending .sg-stage { height: calc(100svh - var(--sg-tab)); min-height: 560px; grid-template-rows: auto minmax(0, 1fr); } .sg-ending .sg-stage::before { display: none; } .sg-bye { grid-row: 1; display: grid; justify-items: center; gap: 20px; padding: calc(var(--sg-bar) + 5svh) 18px 0; text-align: center; } .sg-bye h2 { font-size: clamp(25px, 6.8vw, 60px); } .sg-bye h2:lang(en) { font-size: clamp(38px, 10.4vw, 80px); } .sg-ending .sg-band { grid-row: 2; height: auto; } .sg-ending .world-colophon { position: absolute; z-index: 14; left: 16px; right: 16px; bottom: 12px; max-width: none; }
+}
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 640px) and (max-aspect-ratio: 11/10) {
+  .sg-card dl > div { grid-template-columns: 9em minmax(0, 1fr); } .sg-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sg-walls { flex-wrap: nowrap; } .sg-walls li { flex: 1 1 0; } .sg-feeds ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+}
+
+/* 狭い画面のヘッダー：間取り図は、下の端へ移す */
+@media (max-width: 1023px) {
+  .world-siege { --sg-tab: 62px; padding-bottom: 62px; } .sg-header { padding: 0 6px; background: var(--sg-night); } .sg-header .world-tools { margin-left: auto; } .sg-home { width: 54px; }
+  .sg-plan { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); margin: 0; padding: 0 0 env(safe-area-inset-bottom); border-bottom: 0; background: var(--sg-night); } .sg-plan > button { flex: 1 1 0; min-width: 0; padding: 0 0.3em 8px; font-size: clamp(12.5px, 3.4vw, 17px); } .sg-plan > button:first-child::before, .sg-plan > button:first-child::after, .sg-last { display: none; } .sg-plan > u { bottom: calc(5px + env(safe-area-inset-bottom)); left: calc((var(--at) + 0.5) * 25%); }
+}
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) { @media (max-height: 700px) { .sg-top .sg-stage { grid-template-rows: minmax(0, 1fr) 34%; } .sg-mark { width: min(80vw, 40svh); } } }

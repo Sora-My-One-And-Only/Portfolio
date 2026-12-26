@@ -69,7 +69,7 @@ export default function App() {
     return (
       <>
         <CursorLight />
-        <UniverseGate locale={locale} onEnter={worlds.enter} />
+        <UniverseGate locale={locale} onEnter={worlds.enter} onNear={worlds.prepare} />
       </>
     );
   }

@@ -1,0 +1,29 @@
+/* FINAL FANTASY XVI の世界：縦長の画面。絵と柱は、場面の面に重ねず、文章と同じ並びに置く。結晶は、章の下に空けた所から見える */
+
+/* 広い版面（world-xvi-sections.css の終わり）の条件の、ちょうど裏返し */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  html[data-world='xvi'] { --u: clamp(8.4px, 1.55vw, 14px); --xv-x: clamp(22px, 6vw, 96px); --xv-text: clamp(16px, 1.9vw, 21px); --xv-small: clamp(13.5px, 1.6vw, 18px); }
+  .world-xvi main > section { min-height: 100svh; } @media (prefers-reduced-motion: no-preference) { .world-xvi main > section:not(#ending) { margin-bottom: 66svh; } }
+  .xv-title > span { font-size: calc(var(--u) * 5 + 12px); } .xv-title:lang(zh) > span, .xv-title:lang(ja) > span, .xv-works-head .xv-title:lang(zh) > span, .xv-works-head .xv-title:lang(ja) > span, .xv-analysis-head .xv-title:lang(zh) > span, .xv-analysis-head .xv-title:lang(ja) > span { font-size: calc(var(--u) * 3 + 10px); } .xv-works-head .xv-title > span, .xv-analysis-head .xv-title > span { font-size: calc(var(--u) * 5 + 10px); }
+  /* 結晶の光の上でも読めるように、文章のうしろに、夜の色を敷く */
+  :is(.xv-about-words, .xv-work, .xv-works-head, .xv-analysis-head, .xv-now, .xv-contact-words)::before { content: ""; position: absolute; z-index: -1; inset: -18px calc(var(--xv-x) * -1); background: linear-gradient(180deg, transparent, rgb(6 11 21 / 0.80) 26px calc(100% - 26px), transparent); pointer-events: none; }
+  .xv-cover-words { left: 50%; top: calc(var(--xv-top) - 1svh); width: min(82vw, 40svh); translate: -50%; } .xv-job, .xv-job:lang(en) { font-size: calc(var(--u) * 1.2 + 10px); } .xv-tagline { font-size: clamp(14px, 1.8vw, 19px); }
+  .xv-about { display: block; padding: calc(var(--xv-top) + 22px) var(--xv-x) 34svh; } .xv-about-words { width: auto; max-width: 760px; isolation: isolate; } .xv-about dl > div { grid-template-columns: 6.4em minmax(0, 1fr); } .xv-spikes { width: 100%; max-width: 620px; margin-left: 0; height: calc(230px + var(--u) * 5); margin-top: 34px; gap: 8px; }
+  .xv-works-view { display: flex; flex-direction: column; gap: 22px; height: auto; min-height: 100svh; padding: calc(var(--xv-top) + 22px) var(--xv-x) 40svh; } .xv-works-head, .xv-work, .xv-turn, .xv-steps, .xv-more { position: relative; inset: auto; width: auto; translate: none; isolation: isolate; } .xv-turn { order: 1; } .xv-face { position: relative; right: auto; top: auto; width: 100%; translate: none; } .xv-steps { order: 2; align-self: center; } .xv-work { order: 3; max-width: 760px; } .xv-more { order: 4; } .xv-work h3, .xv-work h3:lang(en) { font-size: calc(var(--u) * 1.5 + 10px); } .xv-work > .xv-numeral { font-size: calc(var(--u) * 4 + 14px); }
+  .xv-analysis { height: auto; padding: calc(var(--xv-top) + 22px) var(--xv-x) 34svh; } .xv-analysis-head, .xv-now, .xv-count { position: relative; inset: auto; width: auto; isolation: isolate; } .xv-mirror { position: relative; right: auto; top: auto; width: 100%; margin-top: 18px; } .xv-now { display: block; margin-top: 16px; } .xv-now h3, .xv-now h3:lang(en) { font-size: calc(var(--u) * 1.2 + 9px); } .xv-now .btn-3d-primary { margin-top: 12px; }
+  .xv-count { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; margin-top: 26px; padding: 14px 0; } .xv-count::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--xv-x) * -1); background: linear-gradient(180deg, transparent, rgb(6 11 21 / 0.80) 26px calc(100% - 26px), transparent); } .xv-count button { height: auto; min-height: 92px; } .xv-count b { font-size: 46px; } .xv-count button::after { top: 49.2px; }
+  .xv-contact { align-items: flex-start; padding-top: calc(var(--xv-top) + 22px); } .xv-contact-words { width: auto; max-width: 720px; isolation: isolate; } .xv-address { font-size: calc(var(--u) * 1.1 + 9px); }
+  .xv-ending { justify-content: flex-start; padding-top: calc(var(--xv-top) + 9svh); } .xv-thanks h2, .xv-thanks h2:lang(en) { font-size: calc(var(--u) * 2.6 + 9px); }
+  .xv-line { bottom: calc(var(--u) * 2 + var(--xv-low, 0px)); width: max-content; max-width: 94vw; font-size: calc(var(--u) + 9px); white-space: normal; text-align: center; }
+}
+/* 上は標志と道具だけにし、行き先は、画面の下に並べる */
+@media (max-width: 1023px) {
+  html[data-world='xvi'] { --xv-low: calc(58px + env(safe-area-inset-bottom)); --xv-top: 58px; }
+  .xv-header { justify-content: space-between; padding: 6px 12px 0 14px; } .xv-home { width: 44px; height: 44px; }
+  .xv-way { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 4px env(safe-area-inset-bottom); background: #0b1422; border-top: 1px solid rgb(196 216 236 / 0.28); color: #eceae4; } .xv-way > button { flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 57px; padding: 0 2px; font-size: 12.5px; } .xv-way > button > b { font-size: 18px; } .xv-way > button > .xv-fuse { inset: -1px 0 auto; background: none; }
+  :root[data-dawn] .xv-way button:hover { color: #ffb27a; }
+  .world-xvi > .relative.z-10:not(main) { padding: calc(var(--xv-top) + 20px) 0 calc(var(--xv-low) + 34px); } .world-xvi > .relative.z-10:not(main) > :first-child { width: calc(100% - 26px); padding-inline: clamp(16px, 4vw, 40px); }
+  .xv-ending { padding-bottom: calc(var(--xv-low) + 90px); } .xv-ending .world-colophon { bottom: calc(var(--xv-low) + 10px); }
+}
+/* 低い画面では、標志を小さくして、名前の場所を空ける */
+@media (max-width: 1023px) and (max-height: 720px) { .xv-cover-words { width: 34svh; } }
