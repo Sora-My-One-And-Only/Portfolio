@@ -191,15 +191,18 @@
   flex-direction: column;
   align-items: flex-start;
   color: #08090c;
-  background: linear-gradient(100deg, #fff21c, #fcee0a 40%, #f3d800);
-  clip-path: polygon(0 11vw, 38% 7.4vw, 40% 9.4vw, 71% 4vw, 69.4% 2vw, 100% 0, 100% calc(100% - 9vw), 58% calc(100% - 5vw), 56% calc(100% - 7vw), 24% calc(100% - 3vw), 25.6% calc(100% - 1vw), 0 100%);
+  isolation: isolate;
   --c-ink: #08090c;
   --c-ink-2: #22230f;
 }
+/* 板は、中の物（自動販売機の札など）を切らないように、別に敷く */
+.cy-contact::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, #fff21c, #fcee0a 40%, #f3d800); clip-path: polygon(0 11vw, 38% 7.4vw, 40% 9.4vw, 71% 4vw, 69.4% 2vw, 100% 0, 100% calc(100% - 9vw), 58% calc(100% - 5vw), 56% calc(100% - 7vw), 24% calc(100% - 3vw), 25.6% calc(100% - 1vw), 0 100%); }
 .world-cyber .cy-contact { scroll-margin-top: 0; }
 .cy-contact h2 { font-size: clamp(30px, 4vw, 64px); font-weight: 700; line-height: 1.15; }
 .cy-contact > p { margin-top: 12px; font-size: 17px; font-weight: 600; line-height: 1.75; }
-.cy-contact-mail { margin: 4vh 0 34px; font-size: min(8.1vw, 146px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; }
+.cy-contact-address { position: relative; margin: 4vh 0 34px; }
+.cy-contact-mail { display: block; }
+.cy-contact-address { font-size: min(8.1vw, 146px); font-weight: 700; letter-spacing: -0.045em; line-height: 1.1; }
 .cy-contact-mail:hover { text-shadow: -5px 0 var(--cyber-red), 5px 0 #14c9d6; }
 .world-cyber .cy-contact .btn-3d-primary { --line: #08090c; background-color: #08090c; color: #fcee0a; }
 .world-cyber .cy-contact .btn-3d-secondary { --line: #08090c; color: #08090c; background-color: transparent; }

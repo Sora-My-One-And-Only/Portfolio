@@ -51,6 +51,15 @@ export class WorldMusic {
     if (ctx) void this.start(ctx, wanted);
   }
 
+  /** 電気が切れたように、回転がゆるんで止まる・また回りだす（cyber の彩蛋） */
+  stall(on: boolean) {
+    if (!this.deck) return;
+    const rate = this.deck.source.playbackRate, now = this.deck.gain.context.currentTime;
+    rate.cancelScheduledValues(now);
+    rate.setValueAtTime(rate.value, now);
+    rate.linearRampToValueAtTime(on ? 0 : 1, now + (on ? 1.3 : 0.6));
+  }
+
   private async start(ctx: AudioContext, world: WorldId) {
     const asked = ++this.asked;
     this.loading = world;

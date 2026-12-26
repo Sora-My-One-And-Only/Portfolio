@@ -4,6 +4,7 @@ import { PageStage } from '../../layout/PageStage';
 import { SceneBackdrop } from '../SceneBackdrop';
 import type { WorldSiteProps } from '../sites';
 import { CyberAbout } from './CyberAbout';
+import { CyberPower } from './CyberAds';
 import { CyberAnalysis } from './CyberAnalysis';
 import { CyberContact } from './CyberContact';
 import { CyberCover } from './CyberCover';
@@ -18,8 +19,9 @@ import { CyberWorks } from './CyberWorks';
 const CyberSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
   const { page, locale } = nav;
   return (
-    <div className="world world-cyber">
+    <div className="world world-cyber world-flows">
       <SceneBackdrop spec={CYBER_CITY} still={page.kind === 'main' ? null : 2.2} />
+      <CyberPower />
       <CyberMenu
         locale={locale}
         current={page.kind === 'main' ? scroll.activeNavSection : ''}

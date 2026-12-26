@@ -27,6 +27,6 @@ if (admin) {
   enableAnalytics();
   void import('./App').then(({ default: App }) => {
     root.render(<App />);
-    void prepaint(query.has('work') || query.has('analysis'));
+    void prepaint(query.has('work') || query.has('analysis'), () => import('./lib/sound').then(({ soundFX }) => soundFX.open()));
   });
 }

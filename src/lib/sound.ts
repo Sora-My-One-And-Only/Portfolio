@@ -191,9 +191,13 @@ class SoundEngine {
   /** その世界だけの音。いつものサイトでは鳴らない */
   playWorld(cue: 'special' | 'chapter') { this.worlds.play(cue); }
   playString(hz: number, force: number, pan: number) { this.worlds.pluck(hz, force, pan); }
+  /** 音の出口を、何も動いていない間に開いておく */
+  open() { this.worlds.open(); }
   /** その世界の、彩蛋の音（public/audio/worlds/<世界>/eggs/） */
   playEgg(name: string, how?: EggSound) { this.worlds.egg(name, how); }
   prepareEggs(names: readonly string[]) { this.worlds.prepareEggs(names); }
+  /** 世界の曲を、電気が切れたように止める・また回す */
+  stallMusic(on: boolean) { this.worldMusic.stall(on); }
   /** 場面の中の合奏（public/audio/worlds/<世界>/band/）。level が 0 なら、その人は弾くのをやめる */
   mixBand(name: string, level: number, pan?: number) { this.band.mix(name, level, pan); }
   prepareBand(name: string) { this.band.prepare(name); }

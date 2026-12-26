@@ -30,8 +30,9 @@ const rested = () => new Promise<void>(done => {
  * （表版の白い注意書き・宇宙の入口の暗転・世界のページが届く前の、何もない間）なので、動きは途切れない。
  * 組み立てたものはブラウザが覚えているので、2 度目からは、ほとんど時間がかからない。
  * 作品や記事への直接リンクで来た人（reading）は、開いてすぐに読み始めるので、手が止まるのを待つ。
+ * meanwhile は、画面が止まっているうちに、一緒に済ませておくこと（音の出口を開く）
  */
-export async function prepaint(reading: boolean) {
+export async function prepaint(reading: boolean, meanwhile: () => void) {
   const touch = matchMedia('(pointer: coarse)').matches;
   // つかえるのは Chromium の描き方のため。ほかのブラウザは、確かめていないので、何もしない
   if (!('userAgentData' in navigator) || (reading && touch)) return;
@@ -48,7 +49,9 @@ export async function prepaint(reading: boolean) {
     table.innerHTML = `<div style="${SHEET}opacity:0.004">${FLAT.slice(from, from + size).join('')}</div><div style="${SHEET}">${lifted.join('')}</div>`;
     await Promise.all([...table.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
     if (!from) document.body.append(table);
-    await frames(HOLD);
+    await frames(HOLD / 2);
+    if (!from) meanwhile();
+    await frames(HOLD / 2);
   }
   table.remove();
 }

@@ -127,12 +127,18 @@ export class WorldSounds {
     this.breathe();
   }
 
+  /** 音の出口を、先に開いておく（lib/prepaint.ts）。はじめて開くときは、ブラウザが音の機器を調べ終わるまで、画面が 0.2 秒ほど止まる。はじめて押した瞬間に、つかえないようにするため。
+   * 音を切っている人と表版でも開く（1 つ開いてあれば、ほかの所が開くときも、すぐに済む） */
+  open() {
+    if (typeof AudioContext !== 'undefined') this.ctx ??= new AudioContext();
+  }
+
   /** 曲（WorldMusic）と分け合う。まだ操作していない人の画面では null */
   context() { return this.ready()?.ctx ?? null; }
 
-  /** 音を出せる状態か。まだ操作していない人の画面では、作らない */
+  /** 音を出せる状態か。まだ操作していない人の画面では、開いてあっても使わない（溜まった音が、はじめて押したときに、まとめて鳴るため） */
   private ready() {
-    if (typeof window === 'undefined' || (!this.ctx && navigator.userActivation?.hasBeenActive === false)) return null;
+    if (typeof window === 'undefined' || navigator.userActivation?.hasBeenActive === false) return null;
     const Context = window.AudioContext;
     if (!Context) return null;
     const ctx = this.ctx ??= new Context();
