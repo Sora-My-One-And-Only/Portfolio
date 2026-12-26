@@ -1,0 +1,28 @@
+/* ファイナルファンタジー VII の世界の彩蛋（components/worlds/rebirth/RebirthEggs.tsx）の、押す所と、飛び出す数字。絵は、うしろの景色（lib/scene/rebirth-*.ts）が描く */
+
+/* 押す所の大きさ。--m は、丘の上の 1 m（lib/scene/rebirth-hill.ts の metre と同じ長さ） */
+.world-rebirth .egg:is(.egg.rb-cactus, .egg.rb-chick) { --m: max(22.5vh, 14.1vw); border-radius: 45% 45% 30% 30%; }
+.world-rebirth .egg.rb-cactus { width: calc(var(--m) * 0.42) !important; height: calc(var(--m) * 0.62) !important; }
+.world-rebirth .egg.rb-chick { width: clamp(56px, 8.6vh, 92px) !important; height: clamp(64px, 9.6vh, 104px) !important; }
+/* 隕石は、画面の上へはみ出している。見えている、下の半分だけ */
+.world-rebirth .egg.rb-meteor { width: 86vh !important; height: 43vh !important; border-radius: 0 0 43vh 43vh; }
+@media (max-aspect-ratio: 6/5) { .world-rebirth .egg.rb-cactus { --m: 15.3vh; } }
+
+/* 章いっぱいに広がる箱と、雛がとまる見出しが、うしろの物をふさがないように */
+.rb-cover, .rb-ending, .rb-works > header { pointer-events: none; }
+.rb-cover > p, .rb-ending > :is(.world-actions, .world-colophon) { pointer-events: auto; }
+
+/* 飛び出す数字。1 文字ずつ、跳ねて出る。端に立っているときは、切れないように、内側へ寄せる */
+.rb-hit { position: fixed; z-index: 3; left: 0; top: 0; translate: calc(clamp(2em, var(--x), 100vw - 2em) - 50%) calc(var(--y) - 50%); display: flex; pointer-events: none; font-family: var(--font-display); font-weight: 600; font-size: clamp(42px, 4.6vw, 78px); line-height: 1; letter-spacing: 0.02em; color: #fff; -webkit-text-stroke: 0.12em #0b2f3d; paint-order: stroke fill; }
+.rb-hit[data-huge] { font-size: clamp(56px, 6.6vw, 112px); color: #ffe9ac; }
+.rb-hit i { font-style: normal; animation: rb-hit 1500ms calc(var(--i) * 42ms) both; }
+@keyframes rb-hit {
+  0% { opacity: 0; transform: translateY(0.45em) scale(0.6); }
+  11% { opacity: 1; transform: translateY(-0.42em) scale(1.14); }
+  23% { transform: none; }
+  30% { transform: translateY(-0.12em); }
+  37%, 74% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-0.35em); }
+}
+/* 動かさずに、しばらく出しておく（消すのは、景色の側） */
+@media (prefers-reduced-motion: reduce) { .rb-hit i { animation: none; } }

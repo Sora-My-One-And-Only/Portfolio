@@ -3,6 +3,9 @@
 使い方: blender -b -P scripts/make-rebirth-hill.py -- 出力.png [幅]
   背景は透明。できた png を webp にして src/assets/textures/rebirth-hill.webp に置く（ffmpeg -i 出力.png -vf scale=2048:-1 -quality 86 …）
   形も色も、ここで組み立てている（外の素材は使わない）
+
+花の中に隠れた物（彩蛋）の、手前にある花だけの濃さ: blender（5 でもよい） -b -P scripts/make-rebirth-hill.py -- 出力.png 幅 奥行き 奥行き
+  奥行き（y）ごとに、それより手前の花と地面の濃さを、赤と緑に入れる。src/assets/textures/rebirth/front.webp に置く
 """
 import math
 import random
@@ -189,4 +192,34 @@ lamp('SUN', 4.2, (1.0, 0.93, 0.80), (-5, 3.6, 6), (0.6, 0, 0.4), 0.06)
 lamp('AREA', 150, (0.80, 1.0, 0.94), (-3.4, -4.2, 3.0), (2.0, 0.5, 1.4), 1.6)
 lamp('AREA', 90, (0.45, 1.0, 0.76), (5.5, -1.5, 0.9), (2.0, 0.5, 1.4), 1.8)
 
-shoot(out, (width, round(width * 0.625)), (0, -7.4, 1.02), (94.2, 0, 0), exposure=-0.08, samples=24 if width < 1200 else 64, blur=(7.7, 1.1))
+VIEW = ((width, round(width * 0.625)), (0, -7.4, 1.02), (94.2, 0, 0))
+if len(rest) < 2:
+    shoot(out, *VIEW, exposure=-0.08, samples=24 if width < 1200 else 64, blur=(7.7, 1.1))
+    sys.exit()
+
+# 手前の花だけの濃さ
+import numpy as np  # noqa: E402
+
+layers = []
+for plane in map(float, rest[1:]):
+    near = ground.copy()
+    near.data = ground.data.copy()
+    cut = near.data
+    keep = [i for i, face in enumerate(cut.polygons) if face.center.y < plane]
+    root.objects.link(near)
+    near.data = bpy.data.meshes.new('near')
+    near.data.from_pydata([v.co for v in cut.vertices], [], [cut.polygons[i].vertices[:] for i in keep])
+    for one in bpy.context.scene.objects:
+        if one.type in ('MESH', 'CURVE'):
+            one.hide_render = one is ground or one in parts or (one is not near and one.location.y >= plane) or one in tufts or one in lilies
+    path = f'{out}-{plane}.png'
+    shoot(path, *VIEW, samples=64, blur=(7.7, 1.1))
+    image = bpy.data.images.load(path)
+    layers.append(np.array(image.pixels[:], np.float32).reshape(image.size[1], image.size[0], 4)[..., 3])
+    near.hide_render = True
+    Path(path).unlink()
+picture = bpy.data.images.new('front', width, round(width * 0.625))
+picture.colorspace_settings.name = 'Non-Color'
+picture.pixels.foreach_set(np.stack([*layers, *[np.zeros_like(layers[0])] * (3 - len(layers)), np.ones_like(layers[0])], -1).ravel())
+picture.filepath_raw, picture.file_format = out, 'PNG'
+picture.save()

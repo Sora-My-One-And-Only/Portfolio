@@ -22,7 +22,7 @@ export const RebirthAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
           {GAME_ANALYSES.map((article, i) => (
             <li key={article.id}>
               <button type="button" onClick={() => onOpen(article.id)}>
-                <img src={assetUrl(article.cover)} alt="" loading="lazy" />
+                <img src={assetUrl(article.cover)} alt="" loading="lazy" decoding="async" />
                 <b aria-hidden="true">{i + 1}</b>
                 <i aria-hidden="true">{'▲'.repeat(PIPS[i % PIPS.length])}</i>
                 <span><small>{article.game[locale]}</small><strong>{phrase(article.title[locale])}</strong></span>

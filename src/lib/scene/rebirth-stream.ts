@@ -1,6 +1,8 @@
 import hill from '../../assets/textures/rebirth-hill.webp';
 import { cutout } from './cutout';
 import { finishOf, lattice, POINT, SCENE_HEAD } from './kit';
+import { rebirthForce, rebirthPainter, rebirthPins } from './rebirth-eggs';
+import { hillOf, hillside, ON_HILL, sinkOf } from './rebirth-hill';
 import { ramp, type SceneSpec } from './runner';
 
 /**
@@ -9,9 +11,10 @@ import { ramp, type SceneSpec } from './runner';
  */
 const SCENE = `${SCENE_HEAD}
 uniform vec3 high, low, tint, core;
-/** 流れの量・空の暗さ・丘の高さ（0 で見え、1 で沈みきる）・隕石 */
-uniform float flood, night, sink, doom, pan;
+/** 流れの量・空の暗さ・丘の高さ（0 で見え、1 で沈みきる）・隕石。grip は、緑の光が隕石を受けとめる強さ、stir は、触られそうな隕石の震え */
+uniform float flood, night, sink, doom, pan, grip, stir;
 uniform sampler2D hill;
+${ON_HILL}
 
 /** 星の命の流れ：帯の中を、細い光の糸が何本も走る。x は濃さ、y は芯の明るさ */
 vec2 stream(vec2 p, float i) {
@@ -30,11 +33,14 @@ vec2 stream(vec2 p, float i) {
 
 /** 空を覆う隕石。黒い岩の割れ目から、赤い熱が漏れる */
 vec3 meteor(vec3 c, vec2 p) {
-  vec2 at = vec2(0.0, 0.88), q = p - at;
+  // 受けとめられると、少し押し戻される
+  vec2 at = vec2(0.0, 0.88 + 0.045 * grip) + 0.0035 * stir * sin(clock * vec2(47.0, 39.0)), q = p - at;
   float r = 0.86, d = length(q), a = atan(q.y, q.x);
   float flame = fbm(vec2(a * 4.0 + 0.3 * sin(clock * 0.2), d * 2.2 - clock * 0.22));
   float outside = d - r;
-  c += doom * (vec3(1.0, 0.30, 0.08) * exp(-max(outside, 0.0) * (4.2 - 2.6 * flame)) * 0.85 + vec3(1.0, 0.72, 0.36) * exp(-max(outside, 0.0) * 22.0) * 0.8);
+  float under = grip * smoothstep(0.35, -0.75, q.y / r);
+  c += doom * (vec3(1.0, 0.30, 0.08) * exp(-max(outside, 0.0) * (4.2 - 2.6 * flame)) * 0.85 + vec3(1.0, 0.72, 0.36) * exp(-max(outside, 0.0) * 22.0) * 0.8) * (1.0 - 0.72 * under);
+  c += vec3(0.10, 0.78, 0.46) * under * (exp(-max(outside, 0.0) * (5.0 - 2.4 * flame)) * 0.75 + exp(-max(outside, 0.0) * 26.0) * 0.55);
   if (outside < 0.0) {
     vec3 n = vec3(q / r, sqrt(max(0.0, 1.0 - d * d / (r * r))));
     vec2 m = n.xy / (0.55 + n.z * 0.75) * 2.1 + vec2(clock * 0.008, 0.0);
@@ -47,10 +53,10 @@ vec3 meteor(vec3 c, vec2 p) {
     rock *= 1.0 - 0.52 * smoothstep(0.03, -0.10, pit);
     rock += vec3(0.20, 0.11, 0.08) * smoothstep(0.035, 0.0, abs(pit - 0.012)) * 0.7;
     float vein = abs(noise(m * 2.7 + 1.3 * lump) - 0.5);
-    vec3 heat = vec3(1.0, 0.36, 0.08) * smoothstep(0.045, 0.0, vein) * smoothstep(0.35, 0.65, rough) * 1.25;
+    vec3 heat = vec3(1.0, 0.36, 0.08) * smoothstep(0.045, 0.0, vein) * smoothstep(0.35, 0.65, rough) * (1.25 + 0.35 * stir) * (1.0 - 0.75 * under);
     // 下からの、緑の光の照り返し
-    rock += vec3(0.10, 0.62, 0.40) * max(0.0, -n.y) * 0.34 * (0.5 + lump);
-    vec3 body = rock * (0.42 + 0.75 * n.z) + heat + vec3(1.0, 0.40, 0.12) * pow(1.0 - n.z, 3.0) * 0.95;
+    rock += vec3(0.10, 0.62, 0.40) * max(0.0, -n.y) * (0.34 + 1.15 * grip) * (0.5 + lump);
+    vec3 body = rock * (0.42 + 0.75 * n.z) + heat + mix(vec3(1.0, 0.40, 0.12), vec3(0.22, 1.0, 0.62), under) * pow(1.0 - n.z, 3.0) * 0.95;
     c = mix(c, body, doom * smoothstep(0.0, -0.004, outside));
   }
   return c;
@@ -77,9 +83,10 @@ void main() {
     for (float i = 0.0; i < 8.0; i++) {
       float s = i < 4.0 ? -1.0 : 1.0, k = mod(i, 4.0), up = smoothstep(-1.1, 0.55, p.y);
       float x = s * mix((0.34 + 0.42 * k) * min(1.0, aspect * 0.75), 0.10 + 0.20 * k, up * up) + 0.10 * sin(p.y * (2.6 + 0.3 * k) + i * 1.9 - clock * 0.5) * (1.0 - up * 0.5);
-      float w = mix(0.075, 0.024, up), q = (p.x - x) / w;
+      float w = mix(0.075, 0.024, up) * (1.0 + 0.75 * grip * min(1.0, aspect)), q = (p.x - x) / w;
       float thread = noise(vec2(q * 2.4 + i * 7.0, p.y * 1.7 - clock * 1.5 + i)), body = exp(-q * q);
-      float on = doom * (1.0 - smoothstep(0.10, 0.45, p.y)) * smoothstep(0.0, 0.4, doom);
+      // 受けとめると、太くなって、隕石の面にまで昇る。お礼の文のうしろでは、文字が読めるように、明るくしない
+      float on = doom * (1.0 - smoothstep(0.10 + 0.22 * grip, 0.45 + 0.42 * grip, p.y)) * smoothstep(0.0, 0.4, doom) * (1.0 + 0.45 * grip * smoothstep(-0.35, 0.1, p.y) * min(1.0, aspect));
       c += (vec3(0.08, 0.72, 0.44) * body * (0.35 + 0.65 * thread) + vec3(0.62, 1.0, 0.80) * body * body * smoothstep(0.52, 0.85, thread)) * on * 0.85;
     }
   }
@@ -93,11 +100,8 @@ void main() {
     c += tint * exp(-d * 13.0) * on * mix(-0.10, 0.45, night);
   }
   if (sink < 1.2) {
-    // 花の丘と大剣（Blender で作った絵）。広い画面では幅いっぱいに、狭い画面では剣が右わきに見えるように置く
-    float tall = aspect > 1.2 ? max(2.0, aspect * 1.25) : 1.36, left = aspect > 1.2 ? -tall * 0.8 : aspect * 0.70 - tall * 1.272;
-    vec2 q = vec2(p.x - left, p.y + (aspect > 1.2 ? 1.26 : mix(0.90, 1.0, step(0.7, aspect))) + sink * 1.75) / vec2(tall * 1.6, tall);
-    // 花だけが、風にゆれる
-    q.x += 0.0022 * sin(clock * 1.1 + q.x * 34.0 + q.y * 9.0) * smoothstep(0.30, 0.05, q.y);
+    // 花の丘と大剣（Blender で作った絵）
+    vec2 q = onHill(p);
     if (q.y < 0.99) {
       vec4 art = texture(hill, vec2(q.x, max(q.y, 0.004)));
       c = c * (1.0 - art.a) + art.rgb;
@@ -121,7 +125,8 @@ export const REBIRTH_STREAM: SceneSpec = {
   scene: SCENE,
   finish: finishOf({ glow: 0.10, corner: 0.18, needs: 'uniform float dim;', more: 'c = mix(c, vec3(0.93, 0.98, 0.95), dim);' }),
   load: async gl => ({ hill: await cutout(gl, hill), lattice: lattice(gl) }),
-  uniforms(put, gl, { chapter, aside, clock }) {
+  uniforms(put, gl, now) {
+    const { chapter, aside, clock } = now;
     const trip = chapter > 4.45 ? 4 + ramp(chapter, 4.6, 5) : Math.max(0, chapter - 0.5);
     const i = Math.min(MOODS.length - 2, Math.floor(trip));
     const t = ramp(trip - i, 0.08, 0.92);
@@ -129,8 +134,14 @@ export const REBIRTH_STREAM: SceneSpec = {
     for (const key of ['high', 'low', 'tint', 'core'] as const) gl.uniform3fv(put(key), from[key].map((v, k) => v + (to[key][k] - v) * t));
     for (const key of ['flood', 'night'] as const) gl.uniform1f(put(key), from[key] + (to[key] - from[key]) * t);
     gl.uniform1f(put('pan'), Math.max(0, chapter - 0.2) * 1.1 + 0.03 * Math.sin(clock * 0.1));
-    gl.uniform1f(put('sink'), 1.25 * ramp(chapter, 0.05, 0.95));
+    gl.uniform1f(put('sink'), sinkOf(chapter));
+    gl.uniform3f(put('hillside'), ...hillside(hillOf(now)));
+    const [grip, stir] = rebirthForce();
+    gl.uniform1f(put('grip'), grip);
+    gl.uniform1f(put('stir'), stir);
     gl.uniform1f(put('doom'), ramp(chapter, 4.5, 4.98));
     gl.uniform1f(put('dim'), 0.35 * aside);
   },
+  paint: rebirthPainter,
+  pins: rebirthPins,
 };
