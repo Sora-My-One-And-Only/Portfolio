@@ -5,6 +5,7 @@ import { type Egg, link, WIDE } from '../../siege/link';
 import { bandLift } from '../bands';
 import { journey, rest } from '../journey';
 import { clamp, ramp } from '../maths';
+import { compiled } from '../practice';
 import { dress } from '../skins';
 import { shadeMap } from '../sunlit';
 import { lay, seenAt, type View } from '../views';
@@ -62,7 +63,7 @@ export const SIEGE_WORLD: Staged = {
       const { tone } = panel, most = Math.max(tone.r, tone.g, tone.b, 0.05); dens[6].lampTones.value[0].copy(tone).multiplyScalar(0.85 / most).lerp(v3white, 0.18); dens[6].lamps.value[0].set(0.2, 2.0, FRONT + 1.25, 1.15 * (1 - ramp(3.1, 3.4, p)));
     }
     const v3white = dens[0].cool.value.clone().setRGB(0.6, 0.75, 0.95), mouth = (egg: Egg) => seenAt(egg === 'plank' ? v.set(0.12, 1.42, 0.1) : egg === 'plush' ? v.copy(actors.said.low) : egg === 'camera' ? v.copy(actors.said.hero).setY(actors.said.hero.y - 0.30) : egg === 'rope' ? v.copy(actors.said.hero).add(mid.set(-0.92, 0.08, 0)) : v.copy(actors.said.hero).setY(actors.said.hero.y + 0.62), camera, whole());
-    weather(still() ?? 0); stand(camera, still() ?? 0, link.work, slim, [0, 0]); await rest(); if (!gone()) await renderer.compileAsync(scene, camera); void album.load(rest);
+    weather(still() ?? 0); stand(camera, still() ?? 0, link.work, slim, [0, 0]); await rest(); if (!gone()) await compiled(renderer, [[scene, camera]]); void album.load(rest);
     return {
       sized(w, h, scale) {
         slim = !matchMedia(WIDE).matches; [wide, high, unit] = [w, h, scale]; renderer.setSize(Math.round(w * scale), Math.round(h * scale), false); camera.aspect = w / h;

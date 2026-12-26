@@ -3,6 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
+import { Lecturer } from './PairEggs';
 import { PairTitle } from './PairTitle';
 
 /** 連絡先：左右の大きなボタンが 1 本の糸でつながり、真ん中の織りネームに、アドレスが縫い付けてある */
@@ -14,6 +15,7 @@ export const PairContact: FC<{ locale: Locale }> = ({ locale }) => {
       <header><PairTitle>{t.title}</PairTitle><p className="pr-lead">{t.lead}</p></header>
       {hasContact && <a className="pr-label" href={`mailto:${PERSONAL.email}`}>{PERSONAL.email}</a>}
       {hasContact && <ContactActions locale={locale} />}
+      <Lecturer locale={locale} />
     </section>
   );
 };

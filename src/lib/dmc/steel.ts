@@ -51,5 +51,6 @@ export async function forge(text: string, font: string, size: number, { gap = 0,
   }
   // 字のうしろに、細い墨の縁と、落ちる影を敷く（どんな背景でも読めるように）
   const face_ = document.createElement('canvas'); face_.width = w; face_.height = h; face_.getContext('2d')!.putImageData(out, 0, 0); pen.clearRect(0, 0, w, h); pen.save(); pen.shadowColor = 'rgba(2,4,9,.95)'; pen.shadowBlur = 2.4 * dpr; pen.drawImage(face_, 0, 0); pen.shadowBlur = s * 0.14; pen.shadowOffsetY = s * 0.05; pen.shadowColor = 'rgba(2,4,9,.75)'; pen.drawImage(face_, 0, 0); pen.restore(); pen.drawImage(face_, 0, 0);
-  const url = pen.canvas.toDataURL('image/webp', 0.92), long = h * 0.62; return { url, wide: w / dpr, high: h / dpr, pad: pad / dpr, cut: mid ? [(mid[0] - tilt[0] * long) / w, (mid[1] - tilt[1] * long) / h, (mid[0] + tilt[0] * long) / w, (mid[1] + tilt[1] * long) / h] : null };
+  // 裏で縮める。その場で縮める toDataURL だと、題名の数だけ、画面が止まる
+  const file = await new Promise<Blob | null>(done => { pen.canvas.toBlob(done, 'image/webp', 0.92); }), url = file ? URL.createObjectURL(file) : pen.canvas.toDataURL(), long = h * 0.62; return { url, wide: w / dpr, high: h / dpr, pad: pad / dpr, cut: mid ? [(mid[0] - tilt[0] * long) / w, (mid[1] - tilt[1] * long) / h, (mid[0] + tilt[0] * long) / w, (mid[1] + tilt[1] * long) / h] : null };
 }

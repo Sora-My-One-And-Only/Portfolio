@@ -20,6 +20,8 @@ const inside = (color: string, dense: number): Pick<Mood, 'air' | 'sky' | 'light
 /** バイオハザード RE:4 の世界：夜の村 → 教会 → アタッシュケース → 村の裏の武器商人 → 記録の部屋 → 朝の海 */
 export const RESCUE_NIGHT = staged({
   cut: true,
+  // world-rescue-sections.css の、横長の版面の条件とそろえる
+  wide: '(min-width: 1100px) and (min-aspect-ratio: 5/4)',
   shade: { radius: 0.9, power: 2.4 },
   bloom: { power: 0.7, edge: 1 },
   moods: [
@@ -29,7 +31,7 @@ export const RESCUE_NIGHT = staged({
       shots: [{ chapter: 1, at: [0.6, 1.95, 0], to: [0, 6.75, -22], fov: 46, shift: 0.36 }, { chapter: 2, at: [0.4, 1.95, -2], to: [0, 6.75, -22], fov: 46, shift: 0.36 }],
       grade: { exposure: 1.5, colour: 1.05, contrast: 0.14, corner: 0.5 },
     },
-    { from: 2, room: CASE, ...inside('#0d0b0a', 0), sway: 0.012, shots: [{ chapter: 2, at: [0, 1.02, 0.44], to: [0, -0.08, 0.27], fov: 40, shift: -0.3 }], grade: { exposure: 1.3, contrast: 0.12, corner: 0.6 } },
+    { from: 2, room: CASE, ...inside('#0d0b0a', 0), sway: 0.012, shots: [{ chapter: 2, at: [0, 1.02, 0.44], to: [0, -0.08, 0.27], fov: 40, shift: -0.3, wide: { fov: 42.5, shift: -0.32 } }], grade: { exposure: 1.3, contrast: 0.12, corner: 0.6 } },
     { from: 3, room: VILLAGE, ...NIGHT, steer: (_now, _seconds, eye, aim) => approach(eye, aim), shots: [{ chapter: 3, at: [7.2, 1.75, -9.7], to: [0.7, 2.3, 0], fov: 42, shift: 0.3 }] },
     { from: 4, room: DESK, ...inside('#0e0b09', 0), sway: 0.04, steer: (_now, _seconds, eye, aim) => leanIn(eye, aim), shots: [{ chapter: 4, at: [0, 0.46, 0.92], to: [0, 0.288, 0], fov: 36 }], grade: { exposure: 1.35, contrast: 0.14, corner: 0.6 } },
     {

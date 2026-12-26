@@ -8,6 +8,7 @@ import { emblem } from '../emblem';
 import { journey, rest } from '../journey';
 import { marks } from '../marks';
 import { clamp, mix, ramp } from '../maths';
+import { compiled } from '../practice';
 import { onto, type Sheet } from '../sheet';
 import { call } from './call';
 import { chart } from './chart';
@@ -47,7 +48,7 @@ export const DIVE_WORLD: Staged = {
     const site = pods.map(() => ({ left: 1, open: 0, wait: 0 })), light = { site: 0, k: 0 }, shot: Sheet[] = pods.map(one => onto(one.screen, SCREEN.w, SCREEN.h, [0, 0, 0.01]));
     let [wideNow, highNow, shake, walk, was, hopping] = [2, 2, 9, 0, 0, 0];
     const play = eggs({ calm, space, poster, sunrise, pilot: pods[0].port, thud: () => { shake = 0; } });
-    await rest(); if (!gone()) { load(POSTERS[0]); await Promise.all([...sheets.map(one => one.scene), fall].map(scene => renderer.compileAsync(scene, camera))); }
+    await rest(); if (!gone()) { load(POSTERS[0]); await compiled(renderer, [...sheets.map(one => one.scene), fall].map(scene => [scene, camera])); }
 
     /** 1 枚を刷る。rise は、画面の高さの何倍だけ上へずれているか */
     function stamp(n: number, rise: number, side: number, podRise: number) {

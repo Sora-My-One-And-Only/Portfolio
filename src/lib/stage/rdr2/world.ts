@@ -1,9 +1,10 @@
-import { type Material, type Mesh, type PerspectiveCamera, type Scene, type Vector3, WebGLRenderer } from 'three';
+import { type Camera, type Material, type Mesh, type PerspectiveCamera, type Scene, type Vector3, WebGLRenderer } from 'three';
 import { express } from '../../rdr2/express';
 import { type Egg, HOLDS, link, WIDE } from '../../rdr2/link';
 import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp, mix, ramp } from '../maths';
+import { compiled } from '../practice';
 import { box, lay, seenAt, type View, viewsIn } from '../views';
 import { camp, type Sitter } from './camp';
 import { dawn } from './dawn';
@@ -35,7 +36,7 @@ export const RDR2_WORLD: Staged = {
     const mount: Mount = (coat, look, lamp, saddled = true) => { const horse = herd(ink(lamp, coat, 12), ink(lamp, '#23100c'), ink(lamp), saddled), man = sit(look, lamp); if (saddled) { man.root.position.set(0, 1.6, -0.1); horse.frame.add(man.root); } return { horse, man }; };
     const drawn: Record<Sketch, HTMLCanvasElement[]> = await sketches(renderer, { herd, crowd }, rest); if (gone()) throw new Error('gone');
     const sky = heaven(), mark = logo(), hill = ridge(mount); await rest(); const night = camp(sit, mount); await rest(); const line = railway(mount); await rest(); const poles = wires(mount); await rest(); const morning = dawn(sit, mount, (coat, hair, gear, saddled) => herd(coat, hair, gear, saddled)); await rest();
-    const scenes: [Scene, Parameters<WebGLRenderer['compileAsync']>[1]][] = [[sky.scene, sky.camera], [hill.scene, hill.camera], [night.scene, night.camera], [line.scene, line.camera], [poles.scene, poles.camera], [morning.scene, morning.camera]]; for (const [scene, camera] of scenes) if (!gone()) await renderer.compileAsync(scene, camera);
+    const scenes: [Scene, Camera][] = [[sky.scene, sky.camera], [hill.scene, hill.camera], [night.scene, night.camera], [line.scene, line.camera], [poles.scene, poles.camera], [morning.scene, morning.camera]]; if (!gone()) await compiled(renderer, scenes);
 
     const broad = matchMedia(WIDE), eggs = play(calm), { uniforms: own } = sky; let [wide, high, unit, slow, clock, call, flips]: number[] = [2, 2, 1, 0, 0, 0, 0];
     /** これから描く所。clip を渡すと、絵の場所はそのままに、見せる所だけを狭める */

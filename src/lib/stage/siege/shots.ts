@@ -12,8 +12,9 @@ function blank(wide: number, high: number, sharp: number): Shot & { fill(url: st
   return {
     map, tone,
     async fill(url) {
-      const image = await picture(url); pen.imageSmoothingQuality = 'high'; pen.drawImage(image, 0, 0, wide, high); image.close(); map.needsUpdate = true;
-      const dot = document.createElement('canvas'), ink = (dot.width = 12, dot.height = 4, dot.getContext('2d', { willReadFrequently: true })!); ink.drawImage(canvas, 0, 0, 12, 4); const { data } = ink.getImageData(0, 0, 12, 4), sum = [0, 0, 0]; for (let i = 0; i < data.length; i++) if (i % 4 < 3) sum[i % 4] += data[i] / 48 / 255; tone.setRGB(sum[0], sum[1], sum[2], SRGBColorSpace);
+      const image = await picture(url); pen.imageSmoothingQuality = 'high'; pen.drawImage(image, 0, 0, wide, high); map.needsUpdate = true;
+      // だいたいの色は、届いた絵から直に取る。描いた画布から読み戻すと、GPU にたまった仕事がぜんぶ済むまで、長いと 1 秒近く画面が止まる
+      const dot = document.createElement('canvas'), ink = (dot.width = 12, dot.height = 4, dot.getContext('2d', { willReadFrequently: true })!); ink.imageSmoothingQuality = 'high'; ink.drawImage(image, 0, 0, 12, 4); image.close(); const { data } = ink.getImageData(0, 0, 12, 4), sum = [0, 0, 0]; for (let i = 0; i < data.length; i++) if (i % 4 < 3) sum[i % 4] += data[i] / 48 / 255; tone.setRGB(sum[0], sum[1], sum[2], SRGBColorSpace);
     },
   };
 }

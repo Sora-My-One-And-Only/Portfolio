@@ -1,8 +1,8 @@
+import { rest } from '../rest';
 import type { Staged } from '../scene/runner';
 
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = IDS.length - 1;
-/** 重い仕事の合間に、画面を描く間を空ける */
-export const rest = () => new Promise<void>(done => { setTimeout(done, 0); });
+export { rest };
 
 export interface Beat {
   /** いまの章（0〜5）。章に着いている間は整数、次の章へ移る間は、その間の値 */

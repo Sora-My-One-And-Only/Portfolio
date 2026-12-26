@@ -6,6 +6,7 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { marks } from '../marks';
 import { ramp } from '../maths';
+import { compiled } from '../practice';
 import { bag } from './bag';
 import { eggs } from './eggs';
 import { ground, page } from './ground';
@@ -42,7 +43,7 @@ export const ARC_WORLD: Staged = {
       band.build(way.lanes, y => (chapter(y) % 2 && chapter(y) < 5 ? 0 : 1), y => ramp(tops[1] + 0.4, tops[1] + 3.4, y)); pack.set(next); shown = '';
       if (at.sun) { crew.all.scale.setScalar(at.sun.w / 6); } if (at.cage) lift.all.scale.setScalar(at.cage.h / 3.5); if (at.ring) den.room.scale.setScalar(at.ring.w / 6); land.scene.scale.setScalar(wide ? 1 : 0.72);
     }
-    await rest(); if (!gone()) { measure(); tail.build(beyond(8.9), () => 1, () => 1); await Promise.all(scenes.map(scene => renderer.compileAsync(scene, camera))); }
+    await rest(); if (!gone()) { measure(); tail.build(beyond(8.9), () => 1, () => 1); await compiled(renderer, scenes.map(scene => [scene, camera])); }
 
     return {
       sized(wide, high, scale) { pixels = Math.round(wide * scale); renderer.setSize(pixels, Math.round(high * scale), false); camera.aspect = wide / high; age = 9; tail.build(beyond(5 * wide / high), () => 1, () => 1); },

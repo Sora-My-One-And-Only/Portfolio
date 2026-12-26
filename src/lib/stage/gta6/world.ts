@@ -7,6 +7,7 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp, mix, ramp } from '../maths';
 import { framed, stencil, strokes } from '../pen';
+import { settled } from '../practice';
 import { frame, lay, type Point, type View } from '../views';
 import { flock, gator } from './beasts';
 import { LADY, PAL, wardrobe } from './crew';
@@ -40,11 +41,12 @@ const flat = (q: Quad) => q.flatMap(d => [d[0], d[1]]), grown = (points: Point[]
 export const GTA6_WORLD: Staged = {
   run: (canvas, still, ...rests) => journey([canvas, patient(still), ...rests], { pixels: [2_800_000, 1_150_000], chase: Infinity }, async ({ calm, gone }) => {
     const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false; renderer.setClearColor(PLUM);
-    const pen = strokes(1600), knife = stencil(), paint = plate(), play = eggs(calm); await Promise.race([document.fonts.load('96px Bungee', 'SORA'), new Promise(done => { setTimeout(done, 1200); })]);
-    const lady = await wardrobe(LADY, rest), pal = await wardrobe(PAL, rest); await rest(); const [car, bird, beast, boat, ship] = [await convertible(rest), await flock(rest), await gator(rest), await speedboat(rest), await airship(AD.usual)]; await rest();
+    const pen = strokes(1600), knife = stencil(), paint = plate(), play = eggs(calm), letters = Promise.race([document.fonts.load('96px Bungee', 'SORA'), new Promise(done => { setTimeout(done, 1200); })]);
+    const lady = await wardrobe(LADY, rest), pal = await wardrobe(PAL, rest); await letters; const [car, bird, beast, boat, ship] = [await convertible(rest), await flock(rest), await gator(rest), await speedboat(rest), await airship(AD.usual)]; await rest();
     const pair = await duo(rest, pal(), lady()), road = await drive(rest, car, pal(), lady()), birds = await lagoon(rest, bird), sea = await bay(rest, boat, pal(), lady()), hotel = await resort(rest, pal({ legs: true })), bath = await pool(rest, beast, lady()), sky = aloft(ship, AD), palms = await dusk(rest), walls = wall();
     const panels: Record<Name, Panel> = { duo: pair, flamingo: birds, car: road, blimp: sky, palms, boat: sea, hotel, gator: bath }, all = Object.values(panels); all.forEach(({ studio }) => framed(studio.scene, 1)); framed(walls.scene, 1); await rest();
-    for (const { studio } of all) { if (gone()) break; await renderer.compileAsync(studio.scene, studio.camera); await rest(); }
+    for (const { studio } of all) { if (gone()) break; renderer.compile(studio.scene, studio.camera); await rest(); }
+    await settled(renderer);
 
     const broad = matchMedia(WIDE), mouse = { x: -1, y: -1 }, look = { x: 0, y: 0 }, tiles = new Map<string, number[]>(), hot = new Map<string, number>(), spots: Parameters<typeof lay>[1] = [];
     let [wide, high, unit, stop, since, opened, jump, start, quiet, before] = [2, 2, 1, -1, 0, 0, -1, 0, 0, 0], homes: Record<string, Quad>[] = [], page = sheet();

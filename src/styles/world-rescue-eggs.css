@@ -2,7 +2,7 @@
 
 /* ---- 字幕：拾った物と、武器商人のせりふ ---- */
 .rs-caption { position: absolute; z-index: 3; left: 50%; bottom: 6vh; width: max-content; max-width: min(86vw, 40em); transform: translateX(-50%); pointer-events: none; text-align: center; font-size: clamp(16px, 2.1vh, 25px); line-height: 1.6; color: #f3ead6; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 2px 12px rgb(0 0 0 / 0.9); }
-.rs-caption span { display: inline-block; padding: 0.3em 1.6em; background: linear-gradient(90deg, transparent, rgb(6 7 9 / 0.72) 18% 82%, transparent); animation: rs-caption 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.rs-caption span { display: inline-block; text-wrap: balance; padding: 0.3em 1.6em; background: linear-gradient(90deg, transparent, rgb(6 7 9 / 0.72) 18% 82%, transparent); animation: rs-caption 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes rs-caption { from { opacity: 0; translate: 0 10px; } }
 /* 字幕の帯は、はじめて描くときに、GPU の側の組み立てで 0.2 秒ほど止まる。表紙を開く間に、見えないほど薄い、同じ形の帯を描いて、済ませておく（位置の端数まで同じでないと、別の組み立てになる） */
 .rs-cover .rs-caption:empty::after { content: '\2003'; display: inline-block; padding: 0.3em 1.6em; background: linear-gradient(90deg, transparent, rgb(6 7 9 / 0.01) 18% 82%, transparent); }
@@ -28,14 +28,16 @@
 .rs-case .rs-gun { display: none; }
 .rs-case .rs-gem { grid-area: 10 / 11 / 11 / 12; place-self: center; width: 62%; aspect-ratio: 0.74; rotate: 34deg; border-radius: 50% / 58% 58% 42% 42%; background: radial-gradient(circle at 36% 30%, #fff3c4 0 6%, #f6c14e 26%, #b87414 62%, #5c3205 100%); box-shadow: 0 3px 6px rgb(0 0 0 / 0.7), 0 0 14px rgb(255 190 80 / 0.28); }
 
-@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+@media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   :root[data-scene='on'] .rs-case .rs-gun { display: block; }
   :root[data-scene='on'] .rs-case .rs-gem { display: none; }
   .rs-case .rs-gun button { box-shadow: none; background: none; }
-  .rs-stall .rs-caption { left: 71cqw; bottom: 5cqh; max-width: 46cqw; }
+  /* 左の品書きと、右下の持ち物の十字の、真ん中 */
+  .rs-stall .rs-caption { left: calc(70cqw - 107px); bottom: 5cqh; max-width: calc(60cqw - 235px); }
 }
-@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 157/100) and (max-aspect-ratio: 235/100) {
+@media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   .rs-note, .rs-keys { position: fixed; }
+  .world .egg[data-wide] { display: none; }
   :root:not([data-room='4']) :is(.rs-note, .rs-keys) { display: none; }
   /* 左には目次が並んでいるので、たまごが落ちている右側に寄せる */
   .rs-caption { position: fixed; left: auto; right: 10px; bottom: calc(84px + env(safe-area-inset-bottom)); max-width: min(58vw, 24em); transform: none; }

@@ -5,6 +5,7 @@ import { slit } from '../../scarlet/slit';
 import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp, mix, ramp } from '../maths';
+import { compiled } from '../practice';
 import { closet } from './agent';
 import { cables, type Plan } from './cables';
 import type { Air } from './cel';
@@ -32,7 +33,7 @@ export const SCARLET_WORLD: Staged = {
     await rest(); const kit = await closet(rest);
     await rest(); const front = cover(kit), panels = powers(kit); await rest(); const duo = talk(kit), top = roof(kit), road = path(kit), { spot } = play;
     const scenes: [Scene, PerspectiveCamera][] = [[front.far, front.camera], [front.near, front.camera], ...panels.map(one => [one.scene, one.camera] as [Scene, PerspectiveCamera]), [duo.scene, duo.camera], [top.scene, top.camera], [road.scene, road.camera]];
-    await rest(); if (!gone()) await Promise.all(scenes.map(([scene, camera]) => renderer.compileAsync(scene, camera)));
+    await rest(); if (!gone()) await compiled(renderer, scenes);
     let [wide, high, unit, near] = [2, 2, 1, 0];
     const blow = ({ clientX, clientY, pointerType }: PointerEvent) => { if (pointerType === 'mouse') { wind.x = clientX; wind.y = clientY; } }, calmAir = () => { wind.x = wind.y = -999; }; addEventListener('pointermove', blow, { passive: true }); document.documentElement.addEventListener('pointerleave', calmAir);
 

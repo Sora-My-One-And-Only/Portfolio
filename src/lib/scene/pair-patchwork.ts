@@ -1,19 +1,23 @@
 import { bare, finishOf, POINT, SCENE_HEAD } from './kit';
-import { ramp, type SceneSpec } from './runner';
+import { CURTAIN, GATHER, UNVEIL } from './pair-curtain';
+import { hangCurtain, pairBaker, pairPainter, pairPins } from './pair-eggs';
+import { CREST, driftOf, seamOf, stepOf } from './pair-ground';
+import type { SceneSpec } from './runner';
 
 /**
  * It Takes Two の景色：画面がいつも 2 つに分かれていて、左右で別の布の丘が、別の向きへ流れる。境目は、赤い糸で縫い合わせてある。
  * 丘は、編み物・コーデュロイ・ギンガム・水玉・キルトの布。糸巻き・待ち針・ボタンの木が立つ。
  * お礼まで来ると、左右の丘がずれを直して 1 つの景色になり、離れていたハートの片方ずつが、縫い合わされる。
+ * 表紙の布は、彩蛋（pair-eggs.ts）で、幕のように開く
  */
 const SCENE = `${SCENE_HEAD}
 uniform vec3 skyA, frontA, backA, skyB, frontB, backB;
 /** 境目の位置と傾き・流れた距離（分かれている間・そろったあと）・左右がどれだけ 1 つになったか・1 コマの間に流れた距離 */
 uniform float cut, lean, pan, panOne, join, rush;
 const vec3 CREAM = vec3(0.99, 0.94, 0.83), WOOD = vec3(0.80, 0.58, 0.36), RED = vec3(0.85, 0.20, 0.17);
-
+${CURTAIN}
 /** 細かい模様は、遠くや小さな画面では、つぶれてちらつく前に薄くする。速く流れている間も、1 コマで模様 1 つ分ほど動くと、ちらついて見えるので薄くする */
-float fine(float turns) { return (1.0 - smoothstep(0.16, 0.42, turns * pixel)) * (1.0 - smoothstep(0.14, 0.38, turns * rush)); }
+float fine(float turns) { return (1.0 - smoothstep(0.16, 0.42, turns * pixel * dense)) * (1.0 - smoothstep(0.14, 0.38, turns * rush)); }
 float knit(vec2 q) {
   q *= vec2(13.0, 15.0);
   float x = fract(q.x) - 0.5, y = fract(q.y + abs(x) * 1.2) * 2.0 - 1.0, leg = (abs(x) - 0.25) * 4.0;
@@ -30,7 +34,7 @@ vec3 cloth(vec2 q, vec3 base, float kind) {
   if (kind < 4.0) {
     vec2 g = q * 6.0; g.x += 0.5 * mod(floor(g.y), 2.0);
     float d = length(fract(g) - 0.5) - 0.17;
-    return mix(base * (1.0 - 0.10 * smoothstep(0.08, 0.0, d)), mix(base, CREAM, 0.86), smoothstep(6.0 * pixel, -6.0 * pixel, d));
+    return mix(base * (1.0 - 0.10 * smoothstep(0.08, 0.0, d)), mix(base, CREAM, 0.86), smoothstep(6.0 * pixel * dense, -6.0 * pixel * dense, d));
   }
   // キルト：ひし形にふくらみ、線に沿って縫い目が走る
   vec2 g = vec2(q.x + q.y, q.x - q.y) * 3.4, f = abs(fract(g) - 0.5);
@@ -92,7 +96,7 @@ vec4 prop(vec2 q, float k, float seed, vec3 a, vec3 b) {
 /** 縁を走る、手縫いの糸の切れ目 */
 float dash(float x) { return smoothstep(0.24, 0.18, abs(fract(x * 15.0) - 0.5)) * mix(0.5, 1.0, fine(15.0)); }
 
-float crest(float x, float i, float seed) { return -0.94 + 0.235 * i + (0.075 + 0.012 * i) * (sin(x * (1.5 - 0.16 * i) + seed + i * 2.1) * 0.62 + sin(x * 2.9 + seed * 3.0 + i * 1.7) * 0.30); }
+${CREST}
 
 float heart(vec2 q) {
   q.x = abs(q.x);
@@ -101,10 +105,12 @@ float heart(vec2 q) {
   return sqrt(min(dot(a, a), dot(b, b))) * sign(q.x - q.y);
 }
 
-/** 縫い目の糸。q.x は境目からの距離、q.y は境目に沿った長さ。交差した 2 本を並べる */
-vec4 stitches(vec2 q, float w, float pace, vec3 tint) {
+/** 縫い目の糸。q.x は境目からの距離、q.y は境目に沿った長さ。交差した 2 本を並べる。gone は、それぞれの糸が、下から抜けた高さ */
+vec4 stitches(vec2 q, float w, float pace, vec3 tint, vec2 gone) {
   float cell = fract(q.y * pace) - 0.5, reach = 0.5 / pace;
   float a = abs(q.x - cell * 2.2 * w), b = abs(q.x + cell * 2.2 * w), slant = reach / sqrt(reach * reach + w * w * 1.2);
+  a += step(q.y, gone.x) * 9.0;
+  b += step(q.y, gone.y) * 9.0;
   float thick = w * 0.21, near = min(a, b) * slant;
   if (max(abs(q.x) - w, 0.0) > 0.0) near += abs(q.x) - w;
   float twist = cos((q.x * 0.6 + q.y) / w * 11.0);
@@ -116,6 +122,7 @@ void main() {
   ${POINT}
   float seam = cut + lean * p.y + 0.012 * sin(p.y * 4.0 + 1.0);
   float off = (p.x - seam) / sqrt(1.0 + lean * lean);
+  ${GATHER}
   float side = off < 0.0 ? -1.0 : 1.0, apart = 1.0 - join;
   vec3 sky = off < 0.0 ? skyA : skyB, front = off < 0.0 ? frontA : frontB, back = off < 0.0 ? backA : backB;
   vec3 other = off < 0.0 ? frontB : frontA;
@@ -189,8 +196,9 @@ void main() {
 
   // 境目：左右の布の端が折りこまれ、赤い糸が縫い合わせる。1 つになると、縫い目だけが残る
   c *= 1.0 - 0.34 * exp(-abs(off) * 42.0) * apart - 0.30 * smoothstep(0.006, 0.0, abs(off)) * apart;
-  c *= 1.0 - 0.22 * stitches(vec2(off - 0.005, p.y + 0.007), 0.036, 8.0, RED).a * apart;
-  vec4 thread = stitches(vec2(off, p.y), 0.036, 8.0, RED);
+  ${UNVEIL}
+  c *= 1.0 - 0.22 * stitches(vec2(off - 0.005, p.y + 0.007), 0.036, 8.0, RED, loose).a * apart;
+  vec4 thread = stitches(vec2(off, p.y), 0.036, 8.0, RED, loose);
   c = mix(c, thread.rgb, thread.a * smoothstep(0.0, 0.25, apart));
 
   if (join > 0.0) {
@@ -208,21 +216,21 @@ void main() {
     felt = mix(felt, CREAM, hem);
     c = mix(c, felt, smoothstep(w, -w, d));
     float sewn = smoothstep(0.93, 1.0, join) * step(0.12, q.y) * step(q.y, 0.94);
-    vec4 tie = stitches(vec2(p.x, p.y), 0.034, 9.0, CREAM);
+    vec4 tie = stitches(vec2(p.x, p.y), 0.034, 9.0, CREAM, vec2(-9.0));
     c = mix(c, tie.rgb, tie.a * sewn);
   }
   color = vec4(c, 1.0);
 }`;
 
 /** 章ごとの左右の色：空・手前の丘・奥の丘 */
-interface Halves { skyA: number[]; frontA: number[]; backA: number[]; skyB: number[]; frontB: number[]; backB: number[]; cut: number; lean: number }
+interface Halves { skyA: number[]; frontA: number[]; backA: number[]; skyB: number[]; frontB: number[]; backB: number[] }
 const CHAPTERS: Halves[] = [
-  { skyA: [0.99, 0.85, 0.55], frontA: [0.52, 0.63, 0.27], backA: [0.94, 0.70, 0.32], skyB: [0.36, 0.63, 0.74], frontB: [0.82, 0.32, 0.25], backB: [0.25, 0.46, 0.62], cut: 0, lean: 0.10 },
-  { skyA: [0.98, 0.80, 0.58], frontA: [0.68, 0.38, 0.21], backA: [0.92, 0.62, 0.34], skyB: [0.60, 0.80, 0.66], frontB: [0.22, 0.45, 0.38], backB: [0.46, 0.68, 0.50], cut: -0.02, lean: -0.13 },
-  { skyA: [0.80, 0.72, 0.90], frontA: [0.45, 0.34, 0.62], backA: [0.66, 0.55, 0.80], skyB: [0.99, 0.78, 0.68], frontB: [0.82, 0.38, 0.36], backB: [0.95, 0.62, 0.52], cut: 0, lean: 0.08 },
-  { skyA: [0.62, 0.84, 0.86], frontA: [0.14, 0.42, 0.49], backA: [0.40, 0.66, 0.70], skyB: [0.99, 0.87, 0.62], frontB: [0.86, 0.52, 0.18], backB: [0.95, 0.73, 0.38], cut: 0.02, lean: -0.10 },
-  { skyA: [0.99, 0.79, 0.74], frontA: [0.82, 0.35, 0.38], backA: [0.94, 0.60, 0.56], skyB: [0.46, 0.68, 0.86], frontB: [0.18, 0.33, 0.56], backB: [0.35, 0.53, 0.74], cut: 0, lean: 0.14 },
-  { skyA: [0.99, 0.80, 0.60], frontA: [0.86, 0.44, 0.36], backA: [0.97, 0.68, 0.46], skyB: [0.99, 0.80, 0.60], frontB: [0.86, 0.44, 0.36], backB: [0.97, 0.68, 0.46], cut: 0, lean: 0 },
+  { skyA: [0.99, 0.85, 0.55], frontA: [0.52, 0.63, 0.27], backA: [0.94, 0.70, 0.32], skyB: [0.36, 0.63, 0.74], frontB: [0.82, 0.32, 0.25], backB: [0.25, 0.46, 0.62] },
+  { skyA: [0.98, 0.80, 0.58], frontA: [0.68, 0.38, 0.21], backA: [0.92, 0.62, 0.34], skyB: [0.60, 0.80, 0.66], frontB: [0.22, 0.45, 0.38], backB: [0.46, 0.68, 0.50] },
+  { skyA: [0.80, 0.72, 0.90], frontA: [0.45, 0.34, 0.62], backA: [0.66, 0.55, 0.80], skyB: [0.99, 0.78, 0.68], frontB: [0.82, 0.38, 0.36], backB: [0.95, 0.62, 0.52] },
+  { skyA: [0.62, 0.84, 0.86], frontA: [0.14, 0.42, 0.49], backA: [0.40, 0.66, 0.70], skyB: [0.99, 0.87, 0.62], frontB: [0.86, 0.52, 0.18], backB: [0.95, 0.73, 0.38] },
+  { skyA: [0.99, 0.79, 0.74], frontA: [0.82, 0.35, 0.38], backA: [0.94, 0.60, 0.56], skyB: [0.46, 0.68, 0.86], frontB: [0.18, 0.33, 0.56], backB: [0.35, 0.53, 0.74] },
+  { skyA: [0.99, 0.80, 0.60], frontA: [0.86, 0.44, 0.36], backA: [0.97, 0.68, 0.46], skyB: [0.99, 0.80, 0.60], frontB: [0.86, 0.44, 0.36], backB: [0.97, 0.68, 0.46] },
 ];
 
 /** 1 コマの間に、いちばん手前の布が流れた距離。コマの間隔のむらで模様がちらつかないよう、急に大きくなり、ゆっくり戻る */
@@ -232,15 +240,14 @@ export const PAIR_PATCHWORK: SceneSpec = {
   scene: SCENE,
   finish: finishOf({ corner: 0.16, needs: 'uniform float veil;', more: 'c = mix(c, vec3(0.99, 0.95, 0.86), veil);' }),
   load: bare,
+  bake: pairBaker,
+  paint: pairPainter,
+  pins: pairPins,
   uniforms(put, gl, { chapter, aside, clock }) {
-    const trip = chapter > 4.45 ? 4 + ramp(chapter, 4.6, 5) : Math.max(0, chapter - 0.5);
-    const i = Math.min(CHAPTERS.length - 2, Math.floor(trip));
-    const t = ramp(trip - i, 0.08, 0.92);
-    const from = CHAPTERS[i], to = CHAPTERS[i + 1];
+    const { i, t } = stepOf(chapter), from = CHAPTERS[i], to = CHAPTERS[i + 1], { cut, lean } = seamOf(chapter), { pan, panOne, join } = driftOf({ chapter, clock });
     for (const key of ['skyA', 'frontA', 'backA', 'skyB', 'frontB', 'backB'] as const) gl.uniform3fv(put(key), from[key].map((v, k) => v + (to[key][k] - v) * t));
-    for (const key of ['cut', 'lean'] as const) gl.uniform1f(put(key), from[key] + (to[key] - from[key]) * t);
-    const sway = 0.05 * Math.sin(clock * 0.12);
-    const pan = Math.max(0, chapter - 0.2) * 1.5 + sway;
+    gl.uniform1f(put('cut'), cut);
+    gl.uniform1f(put('lean'), lean);
     // 同じコマで 2 度呼ばれるので、時計が進んだときだけ測る（動きを減らす設定では時計が止まり、いつも 0 になる）
     if (clock !== flow.clock) {
       flow.rush = Math.max(flow.clock ? Math.abs(pan - flow.pan) * 0.62 : 0, flow.rush * 0.86);
@@ -249,8 +256,9 @@ export const PAIR_PATCHWORK: SceneSpec = {
     }
     gl.uniform1f(put('rush'), flow.rush);
     gl.uniform1f(put('pan'), pan);
-    gl.uniform1f(put('panOne'), (chapter - 2.6) * 1.5 + sway);
-    gl.uniform1f(put('join'), ramp(chapter, 4.5, 4.97));
+    gl.uniform1f(put('panOne'), panOne);
+    gl.uniform1f(put('join'), join);
     gl.uniform1f(put('veil'), 0.55 * aside);
+    hangCurtain(put, gl);
   },
 };

@@ -35,7 +35,7 @@ export const RescueAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
           <button type="button" className="btn-3d-secondary" onClick={() => onOpen()}>{t.readAll}</button>
         </div>
         <button key={at} type="button" className="rs-ware" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(article.id)}>
-          <img src={assetUrl(article.cover)} alt="" />
+          <img src={assetUrl(article.cover)} alt="" width={1920} height={620} />
           <em>{article.game[locale]}</em>
           <strong>{phrase(article.title[locale])}<ArrowUpRight /></strong>
           <span>{article.summary[locale]}</span>

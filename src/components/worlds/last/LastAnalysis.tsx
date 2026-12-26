@@ -29,7 +29,7 @@ export const LastAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         </div>
         <div className="lt-leaf-right">
           <button key={at} type="button" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(article.id)}>
-            <img src={assetUrl(article.cover)} alt="" />
+            <img src={assetUrl(article.cover)} alt="" width={1920} height={620} />
             <small>{article.game[locale]}</small>
             <strong>{phrase(article.title[locale])}</strong>
             <span>{article.summary[locale]}</span>

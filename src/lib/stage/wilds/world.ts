@@ -5,6 +5,7 @@ import { type Egg, link, WIDE } from '../../wilds/link';
 import { stampede } from '../../wilds/stampede';
 import { bandLift } from '../bands';
 import { journey, rest } from '../journey';
+import { compiled } from '../practice';
 import { dress } from '../skins';
 import { clamp, ramp } from '../maths';
 import { hop } from '../reel';
@@ -50,7 +51,7 @@ export const WILDS_WORLD: Staged = {
     const [sx, sz] = STOPS.storm, [gx, gz] = STOPS.signal, lair = new Vector3(sx + 16.5, height(sx + 16.5, sz - 30), sz - 30); alpha.all.position.copy(lair); alpha.all.rotation.y = 0.62; bird.all.position.copy(panel.perch); bird.all.rotation.y = Math.PI - 0.5; bird.all.scale.setScalar(0.92);
     scene.add(sky.dome, ...earth.all, ...rocks(rock), ribs(34, -58, 0.5, 1), ribs(-24, -262, 1.2, 0.8, 6), ...plants.all, cave.mesh, tents.all, panel.all, bird.all, table.all, lake, alpha.all, thunder.mesh, dust.mesh, chaff.mesh);
     let slim = !matchMedia(WIDE).matches, [wide, high, unit, spin, next, strikes, last, call, flown, doneness, rage]: number[] = [2, 2, 1, 0, 3, link.strikes, -9, 0, 0, 0.6, 0]; const feet = [0, 1, 2].map(() => new Vector4(0, 0, 1, 0)), lamps = light.lamps.value, wind = light.wind.value, perch = panel.perch.clone();
-    season(still() ?? 0); stand(camera, still() ?? 0, slim, [0, 0]); await rest(); if (!gone()) await renderer.compileAsync(scene, camera); if (!gone()) await renderer.compileAsync(card.scene, card.camera);
+    season(still() ?? 0); stand(camera, still() ?? 0, slim, [0, 0]); await rest(); if (!gone()) await compiled(renderer, [[scene, camera], [card.scene, card.camera]]);
 
     /** キャンプ：肉を回し、火を燃やす */
     function cook(p: number, dt: number, time: number) {

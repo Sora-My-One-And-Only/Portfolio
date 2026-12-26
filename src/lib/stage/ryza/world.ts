@@ -6,6 +6,7 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp, mix } from '../maths';
 import { ink, strokes } from '../pen';
+import { compiled } from '../practice';
 import { raw } from '../raw';
 import { corners, plank } from '../sheet';
 import { frame, lay, type Point, seenAt, type View, viewsIn } from '../views';
@@ -32,7 +33,7 @@ export const RYZA_WORLD: Staged = {
     await rest(); const kit = await closet(rest), land = await field(kit, rest); await rest(); const things = table(), fruit = prickly(kit); await rest(); const door = gate(kit); await rest();
     const teal = orbLight(), water = deep(teal), wood = desk(teal), kettle = mouth(teal), balls = orbs(teal), ribbon = swallow(PROJECTS_DATA.map(one => one.image), one => renderer.initTexture(one)), under = strokes(2600), over = strokes(3000), play = eggs(calm), { spot } = play, wind: Point = { x: -999, y: -999 }, broad = matchMedia(WIDE), upright = (w: number, h: number) => !broad.matches && w < h * 1.2, v = new Vector3();
     const scenes: [Scene, PerspectiveCamera][] = [[land.scene, land.camera], ...things.map(one => [one.scene, one.camera] as [Scene, PerspectiveCamera]), [fruit.scene, fruit.camera], [door.scene, door.camera], [kettle.scene, kettle.camera], ...balls.map(one => [one.scene, one.camera] as [Scene, PerspectiveCamera]), [water.scene, water.camera], [wood.scene, wood.camera]];
-    await rest(); if (!gone()) await Promise.all(scenes.map(([scene, camera]) => renderer.compileAsync(scene, camera)));
+    await rest(); if (!gone()) await compiled(renderer, scenes);
     /** shown：いま出ている絵。k：釜への沈みぐあい。knit・wound：金の線の、描けた割合 */
     let [wide, high, unit, shown, k, knit, wound, fly, first] = [2, 2, 1, link.work, 0, 0, 0, -1, true]; const inside = PROJECTS_DATA.map((_, i) => +(i === shown));
     const blow = ({ clientX, clientY, pointerType }: PointerEvent) => { if (pointerType === 'mouse') { wind.x = clientX; wind.y = clientY; } }, calmAir = () => { wind.x = wind.y = -999; }; addEventListener('pointermove', blow, { passive: true }); document.documentElement.addEventListener('pointerleave', calmAir);
