@@ -6,6 +6,7 @@ import type { Locale } from '../../../content/interface-copy';
 import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
+import { SkyCrab } from './SkyEggs';
 import { SkyTitle } from './SkyTitle';
 import { SkySheet } from './SkyVoyage';
 
@@ -13,7 +14,7 @@ import { SkySheet } from './SkyVoyage';
 export const SkyContact: FC<{ locale: Locale }> = ({ locale }) => {
   const t = CONTACT_COPY[locale];
   return (
-    <SkySheet id="contact" className="sk-contact">
+    <SkySheet id="contact" className="sk-contact" eggs={<SkyCrab id="ruin" room={4} locale={locale} />}>
       <div className="sk-letter">
         <img className="sk-letter-flap" src={flap} alt="" />
         <div className="sk-letter-paper">

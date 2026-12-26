@@ -12,11 +12,11 @@
 .sk-cover-mark { width: min(88vw, 39svh); margin-inline: auto; }
 .sk-cover p { display: flex; justify-content: center; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 700; font-size: min(23px, 2.75svh); color: #0f2c57; }
 .sk-cover p .sk-star { width: 15px; height: 15px; }
-/* 横向きの小さな画面では、船が右にいるので、標志は左に寄せる */
-@media (max-width: 1099px) and (min-aspect-ratio: 1/1) {
-  .sk-cover-mark { width: min(41vw, 60svh); margin: 0 0 0 5vw; }
-  .sk-cover p { width: min(41vw, 60svh); margin-left: 5vw; }
-  .sk-ending .world-actions { margin-top: 22svh; }
+/* 横向きの画面では、船が右にいるので、標志は左に寄せる（小さな画面と、動きを減らす設定の人の広い画面） */
+@media (min-aspect-ratio: 1/1) {
+  html:not([data-sails]) .sk-cover-mark { width: min(41vw, 60svh); margin: 0 0 0 5vw; }
+  html:not([data-sails]) .sk-cover p { width: min(41vw, 60svh); margin-left: 5vw; }
+  html:not([data-sails]) .sk-ending .world-actions { margin-top: 22svh; }
 }
 
 /* ---- 羊皮紙：四すみの飾りを伸ばさずに、縦にも横にも広がる ---- */
@@ -32,6 +32,8 @@
 .sk-about small { display: block; font-size: 14px; font-weight: 500; color: var(--c-ink-2); }
 .sk-glimpse { display: none; }
 .sk-flags { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; margin-top: 34px; }
+/* タブレットでは、4 枚を 1 列に並べる（2 列だと、旗 1 枚が画面より高くなる） */
+@media (min-width: 640px) { html:not([data-sails]) .sk-flags { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .sk-flags-yard { display: none; }
 .sk-flags button { position: relative; display: block; cursor: pointer; transform-origin: 50% 5%; animation: sk-swing 5.2s ease-in-out infinite alternate; }
 .sk-flags button:nth-of-type(2) { animation-duration: 6.1s; animation-delay: -2s; }

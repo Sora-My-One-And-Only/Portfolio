@@ -8,7 +8,7 @@ export const SkyVoyage: FC<{ children: ReactNode }> = ({ children }) => {
   return <div ref={ref}>{children}</div>;
 };
 
-/** 章 1 つ分。外側はスクロールの長さを受け持ち、中の 1 枚だけが横へ流れる */
-export const SkySheet: FC<{ id: string; className: string; children: ReactNode }> = ({ id, className, children }) => (
-  <section id={id} className="sk-leg"><div className={`sk-sheet ${className}`}>{children}</div></section>
+/** 章 1 つ分。外側はスクロールの長さを受け持ち、中の 1 枚だけが横へ流れる。eggs は、その章の景色に隠した物（SkyEggs.tsx）で、流れる 1 枚の外に置く */
+export const SkySheet: FC<{ id: string; className: string; eggs?: ReactNode; children: ReactNode }> = ({ id, className, eggs, children }) => (
+  <section id={id} className="sk-leg"><div className={`sk-sheet ${className}`}>{children}</div>{eggs}</section>
 );

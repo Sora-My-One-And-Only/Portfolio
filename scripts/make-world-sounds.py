@@ -58,6 +58,10 @@ EGGS = {
         'egg-read': (1.20, 0.6, -28), 'egg-praise': (0.80, 0.6, -28.5), 'egg-wall-hit': (0.48, 0.2, -20), 'egg-wall-gone': (1.62, 1, -28.5),
         'egg-jar-knock': (0.42, 0.18, -26), 'egg-jar-free': (1.14, 0.3, -32), 'egg-jar-hum': (0.87, 0.35, -25),
     },
+    'sky': {
+        'egg-snip': (0.42, 0.12, -30), 'egg-scuttle': (0.80, 0.3, -30), 'egg-all': (2.25, 0.9, -23), 'egg-flap': (0.39, 0.15, -28),
+        'egg-huff': (0.27, 0.12, -27), 'egg-cough': (1.23, 0.05, -27),
+    },
 }
 STEREO = {'enter', 'arrive', 'air'}
 # 目安からの上げ下げ（dB）。曲と重ねて聴いて、前に出すぎたもの・埋もれたもの
@@ -131,11 +135,12 @@ CUTS = {
     'rift-egg-rustle': (0.081, 0.472, 1), 'rift-egg-puff': (0.18, 0.7, 1), 'rift-egg-snicker': (0.395, 0.524, 1), 'rift-egg-munch': (0.061, 0.139, 1), 'rift-egg-grow': (0.008, 0.151, 1.06),
     'rift-egg-squeak': (0.094, 0.311, 0.891), 'rift-egg-ask': (0.059, 0.116, 1.06), 'rift-egg-mute': (0.007, 0.3744, 0.891), 'ring-egg-read': (0, 1.07, 0.891),
     'ring-egg-praise': (0.0648, 0.71, 0.891), 'ring-egg-wall-gone': (0.912, 1.018, 0.63), 'ring-egg-jar-knock': (0.004, 0.396, 0.944), 'ring-egg-jar-free': (0, 1.14, 1),
-    'ring-egg-jar-hum': (0.0032, 0.978, 1.12),
+    'ring-egg-jar-hum': (0.0032, 0.978, 1.12), 'sky-egg-snip': (0.018, 0.3925, 0.944), 'sky-egg-scuttle': (0.0865, 0.7993, 1), 'sky-egg-all': (0.00175, 2.249, 1),
+    'sky-egg-flap': (0.0353, 0.5179, 1.33), 'sky-egg-huff': (0.0863, 0.3083, 1.12),
 }
 # 使わない音（lib/audio/world-sounds.ts の HUSHED）
 UNUSED = {'strand-arrive'}
-# いくつか重ねて作るもの：全体の長さと、[(音, 始まり, 長さ, 速さ, 大きさ, 鳴り始め, 残す高さ), ...]。速さが負なら逆向き。残す高さ（下, 上）は、低い音や高い音を落とすときだけ書く
+# いくつか重ねて作るもの：全体の長さと、[(音, 始まり, 長さ, 速さ, 大きさ, 鳴り始め, 残す高さ, 消える長さ), ...]。速さが負なら逆向き。残す高さ（下, 上）は、低い音や高い音を落とすときだけ書く
 MIXES = {
     # 斧が回りながら戻ってくる音は、振る音を 3 つ重ね、最後に、つかむ音を合わせる
     'kratos-special': (1.4, [('旧版/rebirth-turn', 0.0, 0.5, 1.9, 0.18, 0.0), ('旧版/rebirth-turn', 0.0, 0.5, 2.0, 0.3, 0.17), ('旧版/rebirth-turn', 0.0, 0.5, 2.1, 0.46, 0.33), ('kratos-special', 0.52, 0.5, 1, 1, 0.5)]),
@@ -188,6 +193,8 @@ MIXES = {
     ]),
     # 手のひらの乾いた音の下に、石の重さを足す
     'ring-egg-wall-hit': (0.48, [('ring-egg-wall-thud', 0, 0.48, 1, 0.667, 0), ('ring-egg-wall-hit', 0.148, 0.36, 0.944, 1, 0)]),
+    # 小さな火が「ぷっ」と出て、すぐに 2 回せきこむ
+    'sky-egg-cough': (1.226, [('sky-egg-fire', 0, 0.32, 1.189, 1.06, 0, None, 0.16), ('sky-egg-cough', 0.035, 1.07, 1.1554, 1, 0.3, None, 0.05)]),
 }
 
 
@@ -250,12 +257,14 @@ def make(world, cue):
     if name in MIXES:
         whole, parts = MIXES[name]
         x = np.zeros((int(whole * RATE), 2))
-        for part, start, length, speed, level, at, *keep in parts:
+        for part, start, length, speed, level, at, *more in parts:
+            keep, fall = [*more, None, None][:2]
             piece = cut(read(part), start, length, abs(speed))[::1 if speed > 0 else -1]
-            piece = between(piece, *keep[0]) if keep else piece
+            piece = between(piece, *keep) if keep else piece
             piece = piece / np.abs(piece).max() * level
             piece[:88] *= np.linspace(0, 1, 88)[:, None]
-            piece[-1300:] *= np.linspace(1, 0, 1300)[:, None]
+            tail = int(fall * RATE) if fall else 1300
+            piece[-tail:] *= np.linspace(1, 0, tail)[:, None] ** (1.6 if fall else 1)
             begin = int(at * RATE)
             x[begin:begin + len(piece)] += piece[:len(x) - begin]
     elif cue == 'air':

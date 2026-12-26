@@ -8,6 +8,7 @@ import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
 import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
+import { SkyCrab } from './SkyEggs';
 import { SkyTitle } from './SkyTitle';
 import { SkySheet } from './SkyVoyage';
 
@@ -22,7 +23,7 @@ export const SkyWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIde
     setActive(i);
   };
   return (
-    <SkySheet id="works" className="sk-works">
+    <SkySheet id="works" className="sk-works" eggs={<SkyCrab id="fields" room={2} locale={locale} />}>
       <header>
         <SkyTitle>{c.worksTitle}</SkyTitle>
         <p className="sk-lead">{c.worksLead}</p>
