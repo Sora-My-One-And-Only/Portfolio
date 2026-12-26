@@ -8,9 +8,11 @@
 
 /* ---- 表紙：窓辺の、暗い壁の側 ---- */
 .lt-cover { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 0 0 15vh clamp(22px, 6vw, 130px); }
-/* 縦長の画面では窓の上に文字が来るので、下から暗くして読ませる */
-.lt-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(6 8 6 / 0) 20%, rgb(6 8 6 / 0.62) 48%, rgb(6 8 6 / 0.86)); pointer-events: none; }
+/* 縦長の画面では景色の上に文字が来るので、目次のある左側だけを、下から暗くして読ませる。右下では、うさぎが本を読んでいる */
+.lt-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(6 8 6 / 0.82), rgb(6 8 6 / 0.66) 34%, rgb(6 8 6 / 0.08) 66%); mask: linear-gradient(transparent 18%, #000 48% 86%, transparent); pointer-events: none; }
 .lt-cover > * { position: relative; }
+/* 文字の幅だけにする。横いっぱいに広げると、右下のうさぎが押せない */
+.lt-cover > :is(p, ul) { align-self: flex-start; }
 .lt-cover-mark { width: min(50vh, 72vw); margin: 0 0 1vh -4vh; }
 .lt-cover > p { font-size: clamp(16px, 1.2vw, 22px); letter-spacing: 0.1em; text-shadow: 0 0 14px #000; }
 .lt-cover ul { margin-top: 2.8vh; }
@@ -87,7 +89,9 @@
 /* ---- お礼：夕暮れの通りとギター ---- */
 .lt-ending { display: flex; flex-direction: column; align-items: center; min-height: 100vh; min-height: 100svh; padding: 13vh 20px 74px; text-align: center; background: linear-gradient(transparent, rgb(214 166 120 / var(--bare, 0)) 16vh, rgb(92 58 40 / var(--bare, 0)) 82%); }
 /* 題名のうしろは、夕日の光をひろげて、建物の上でも読めるようにする */
-.lt-ending::before { content: ''; position: absolute; left: 50%; top: 0; width: min(1500px, 128vw); height: 62vh; translate: -50% -8%; background: radial-gradient(closest-side, rgb(255 233 208 / 0.92) 30%, rgb(255 226 194 / 0.6) 62%, transparent); pointer-events: none; }
+.lt-ending::before, .lt-ending::after { content: ''; position: absolute; left: 50%; top: 0; height: 62vh; translate: -50% -8%; pointer-events: none; }
+.lt-ending::before { width: min(940px, 128vw); background: radial-gradient(closest-side, rgb(255 233 208 / 0.86) 34%, rgb(255 230 202 / 0.56) 66%, transparent); }
+.lt-ending::after { z-index: -2; width: min(1500px, 128vw); background: radial-gradient(closest-side, rgb(255 230 202 / 0.62) 40%, transparent); }
 .lt-ending > * { position: relative; }
 .lt-ending h2 { max-width: 11em; font-size: clamp(30px, 3.6vw, 72px); line-height: 1.4; color: #2a1a10; }
 .lt-ending h2 span { display: inline-block; }
@@ -180,8 +184,8 @@
     .lt-walk .lt-stage > * { position: absolute; }
     .lt-season { display: grid; inset: 0; height: auto; background: none; pointer-events: none; }
     /* 1s は、スクロールに合わせて伸び縮みするので、長さの意味は持たない。書かないと、ビルドで 0 秒に書き直され、公開したときだけ、動かずに一瞬で切り替わる */
-    .lt-stage > :not(.lt-season), .lt-ending > * { animation: lt-come 1s linear both, lt-go 1s linear forwards; animation-timeline: --lt; animation-range: entry 78% entry 100%, exit 0% exit 20%; }
-    .lt-cover > * { animation: lt-go 1s linear forwards; animation-timeline: --lt; animation-range: exit 0% exit 20%; }
+    .lt-stage > :not(.lt-season), .lt-ending > :not(.egg-seat) { animation: lt-come 1s linear both, lt-go 1s linear forwards; animation-timeline: --lt; animation-range: entry 78% entry 100%, exit 0% exit 20%; }
+    .lt-cover > :not(.egg-seat) { animation: lt-go 1s linear forwards; animation-timeline: --lt; animation-range: exit 0% exit 20%; }
     .lt-season { animation: lt-season 1s linear both; animation-timeline: --lt; animation-range: entry 30% entry 78%; }
 
     /* 壁は、スクロールした分だけ、横へ歩く。帯の長さと高さは、背景のカメラ（lib/stage/last/street.ts の WALL）と合わせてある */

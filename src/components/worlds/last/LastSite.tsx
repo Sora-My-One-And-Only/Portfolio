@@ -22,7 +22,7 @@ const LastSite: FC<WorldSiteProps> = props => {
   const { locale } = nav;
   useFocusedChapter();
   return (
-    <WorldShell {...props} id="last" spec={LAST_STREET} still={1.4} header={<Seasons {...props} />}>
+    <WorldShell {...props} id="last" spec={LAST_STREET} still={1.4} flows header={<Seasons {...props} />}>
       <LastCover locale={locale} onGo={scroll.scrollToSection} />
       <LastAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <LastWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

@@ -14,7 +14,11 @@
     "song": {"from": "own/last-song.glb", "size": 2048},
     "radio": {"from": "own/last-radio.glb", "size": 1024},
     "reed": {"from": "own/last-reed.glb", "merge": false, "quality": 95},
-    "bloom": {"from": "own/last-bloom.glb", "merge": false, "quality": 95}
+    "bloom": {"from": "own/last-bloom.glb", "merge": false, "quality": 95},
+    "giraffe": {"from": "own/last-giraffe.glb", "size": 2048, "merge": false},
+    "strands": {"from": "own/last-strands.glb", "size": 1024, "merge": false},
+    "reader": {"from": "own/last-reader.glb", "size": 2048, "rest": 1024, "merge": false},
+    "perch": {"from": "own/last-perch.glb"}
   },
   "plants": {
     "meadow": {"from": "own/meadow.glb", "merge": false, "quality": 95},

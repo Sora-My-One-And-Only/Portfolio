@@ -1,0 +1,16 @@
+/* ANIMAL WELL の世界の彩蛋（components/worlds/well/WellSecrets.tsx）の、押す所。絵は、うしろの景色（lib/scene/well-*.ts）が描く */
+
+/* 大きさは、景色の升目（画面の高さの 180 分の 1）に合わせる */
+.world-well .egg:is(.egg.wl-wick, .egg.wl-hare) { border-radius: 0; }
+.world-well .egg.wl-wick { width: max(44px, 5.4vh) !important; height: max(56px, 10vh) !important; }
+.world-well .egg.wl-hare { width: max(48px, 10.6vh) !important; height: max(60px, 13.4vh) !important; }
+
+/* 章いっぱいに広がる箱が、うしろの物をふさがないように */
+.wl-cover p, .wl-section > header { pointer-events: none; }
+.wl-section > header :is(button, a, p, h2) { pointer-events: auto; }
+.wl-analysis > header > :is(h2, p) { justify-self: start; }
+
+/* 青い明かりがともっている間は、隠れた卵も、少しだけ光る */
+.wl-egg[data-lit]:not([data-taken], :hover, :focus-visible) { filter: brightness(0.86) saturate(1.2); }
+/* 壁の絵の上を通るときも、前置きが読めるように、文字のまわりだけを暗くする */
+.wl-section:has(.wl-egg[data-lit]) > header .wl-lead { text-shadow: 2px 0 #0b0718, -2px 0 #0b0718, 0 2px #0b0718, 0 -2px #0b0718, 1px 1px #0b0718, -1px 1px #0b0718, 1px -1px #0b0718, -1px -1px #0b0718; }

@@ -15,14 +15,14 @@ import { WellWorks } from './WellWorks';
 
 /**
  * ANIMAL WELL の世界。1 章が 1 つの部屋で、読み進めると、井戸の下の部屋へ降りる。章の一覧は、入った部屋だけが埋まる地図。
- * プロフィールは道具の袋、作品は壁画、記事は棚の品物、連絡先は電話。暗がりに 5 つの卵が隠れている。最後は井戸の外で花火が上がる。
+ * プロフィールは道具の袋、作品は壁画、記事は棚の品物、連絡先は電話。暗がりに 5 つの卵が隠れている。ろうそくを青く燃やすと、見えない塗料の絵と、それを描いたうさぎが見える（WellSecrets）。最後は井戸の外で花火が上がる。
  */
 const WellSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
   return (
     <EggBasket>
-      <WorldShell {...props} id="well" spec={WELL_CAVE} still={2.45} header={<WorldHeader {...props} className="wl-header" glyph={() => null}><EggCount /></WorldHeader>}>
+      <WorldShell {...props} id="well" flows spec={WELL_CAVE} still={2.45} header={<WorldHeader {...props} className="wl-header" glyph={() => null}><EggCount /></WorldHeader>}>
         <WellCover locale={locale} />
         <WellAbout locale={locale} onOpenProfile={nav.openProfilePage} />
         <WellWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

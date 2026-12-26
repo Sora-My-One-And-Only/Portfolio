@@ -2,17 +2,22 @@
 The Last of Us の世界の大通りを、はじめから自分で作る：水につかった道と歩道・両側のれんがの建物・角のくずれた建物・傾いた高い建物・映画館・道に残った物（壁をはう つた は make_overgrowth.py、車は make_wrecks.py）。
 座標は、サイトで置く場所のまま（x が右、y が通りの奥、z が上。サイトでは（x, z, -y））。水面は z = -0.06、歩道は z = 0。
 
-使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_street.py -- [west | east | ruin | far | cinema | ground | gear | kerb …]
+使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_street.py -- [west | east | ruin | far | cinema | ground | gear | kerb | perch …]
 できたら: node scripts/pack-models.mjs last
 """
 import math
 import sys
 from pathlib import Path
 
+import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+from cloth import thin  # noqa: E402
+from craft import QUICK  # noqa: E402
 from kit import arguments, start  # noqa: E402
+from paintwork import noise  # noqa: E402
+from sculpt import Clay, points  # noqa: E402
 from downtown import (BAND, awning, barrier, escape, facade, face, fascia, hull, hydrant, letters, mailbox, meter, molding, newsbox, plied, pole, rubble, sash, shopfront,
                       shutter, signal, skins, streetlamp, wire)
 from heap import Heap, R, S, T, TAU  # noqa: E402
@@ -453,8 +458,41 @@ def kerb():
     h.send('last-kerb', far=0.8, views=((12, 6), (60, 12)), floor=-0.1)
 
 
+def perch():
+    """
+    表紙の右手前、縫いぐるみのうさぎが腰かける、折れた防護柵（last_reader.py）。長い向きが x で、左の端が折れて、鉄筋がのぞく。
+    原点は、うさぎの座る所。すぐそばから見えるので、欠けた角と割れ口まで、形で作る
+    """
+    h = skins(Heap(31))
+    c = Clay((-0.56, -0.36, -0.86), (1.30, 0.36, 0.06), 0.012 if QUICK else 0.0075)
+    lo, hi = (-0.56, -0.36, -0.86), (1.30, 0.36, 0.06)
+    cut, at = c._part(lo, hi)
+    x, y, z = np.moveaxis(at, -1, 0)
+    rough = lambda scale, seed: noise(at.reshape(-1, 3), scale, 4, seed).reshape(x.shape)
+
+    def both(a, b, soft):
+        """2 つの面の、重なった所。角は、soft（m）だけ丸める"""
+        k = np.clip(0.5 + 0.5 * (a - b) / soft, 0, 1)
+        return b * (1 - k) + a * k + soft * k * (1 - k)
+    # 下ほど広がる両側・上の面・割れた左の端
+    wide = np.interp(-z, [0.0, 0.45, 0.52, 0.77, 0.83], [0.092, 0.168, 0.185, 0.300, 0.310])
+    snapped = -0.335 - x - 0.10 * z + 0.055 * rough(7, 3.0) + 0.020 * rough(26, 5.0)
+    far = both(both(np.abs(y) - wide, z, 0.022), snapped, 0.006)
+    # 角の欠けと、表面のでこぼこ。うさぎの座る所は、平らなまま
+    far += 0.045 * np.clip(rough(9, 8.0) - 0.05, 0, 1) * np.clip(1 - np.hypot(np.abs(y) - 0.092, z) / 0.06, 0, 1) * np.clip((np.abs(x) - 0.12) / 0.05, 0, 1)
+    c.far[cut] = np.maximum.reduce([far + 0.0022 * rough(30, 1.0), -0.83 - z, x - 1.26])
+    made = c.smooth(1).whole('perch')
+    thin(made, 1200 if QUICK else 5200)
+    at = points(made)
+    h.add('cement', at, [tuple(f.vertices) for f in made.data.polygons], None, False, 1.05)
+    bpy.data.objects.remove(made)
+    for y, z, reach, bend in ((-0.045, -0.055, 0.13, 0.05), (0.050, -0.060, 0.08, -0.03), (-0.075, -0.24, 0.15, -0.06), (0.085, -0.26, 0.10, 0.02)):
+        h.pipe('iron', [(-0.26 - reach * t * 1.0 - 0.02, y + bend * t ** 2, z - 0.10 * max(0, bend) * t ** 2 * 8 * reach) for t in np.linspace(0, 1, 7)], 0.0062, 7, wobble=0.06)
+    h.send('last-perch', far=0.25, views=((0, 8), (-35, 14)), floor=None)
+
+
 if __name__ == '__main__':
-    makers = {one.__name__: one for one in (west, east, ruin, far, cinema, ground, gear, kerb)}
+    makers = {one.__name__: one for one in (west, east, ruin, far, cinema, ground, gear, kerb, perch)}
     for name in arguments() or makers:
         start()
         makers[name]()

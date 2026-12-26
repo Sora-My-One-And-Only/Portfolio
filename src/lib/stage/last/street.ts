@@ -1,4 +1,4 @@
-import { Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, type Object3D } from 'three';
+import { Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, type Object3D, type Vector3Tuple } from 'three';
 import bloom from '../../../assets/models/last/bloom.pack?url';
 import bus from '../../../assets/models/last/bus.pack?url';
 import cinema from '../../../assets/models/last/cinema.pack?url';
@@ -32,6 +32,8 @@ import { put } from '../put';
 import { staged } from '../stage';
 import { water } from '../water';
 import { weather } from '../weather';
+import { reader } from './reader';
+import { visitor } from './visit';
 import { FLOOD, YEAR, crowns, greens, show, snow, vines } from './year';
 
 /** 盛り上がった道（x, 通りの奥への長さ, 半径）・歩道のふち・交差点の手前の角。scripts/scenes/make_street.py と同じ */
@@ -51,6 +53,9 @@ type Span = [number, number, number, number];
 /** 背の高い草を生やさない所：表紙と、お礼の章のカメラのすぐ前、ギターの椅子のまわり */
 const CLEAR = [[3.7, 3.2, 1.7], [7.1, 3, 2.1], [6.0, 0.2, 1.1], [7.7, -18.2, 2.2]] as const;
 const clear = (x: number, z: number, size: number) => size > 1.2 && CLEAR.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
+/** 草を 1 本も見せない所：表紙のうさぎのまわりと、そのわきを抜けるカメラの道 */
+const BARE = [[4.45, 1.6, 0.5], [4.35, 2.15, 0.5], [3.9, 1.0, 0.75]] as const;
+const bare = (x: number, z: number) => BARE.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
 
 /** 草の茂りやすさ（0〜1）。壁ぎわと歩道のふち、水から出た所ほど、よく茂る。交差点の先は、草原に戻りかけている */
 function lush(x: number, z: number) {
@@ -58,6 +63,9 @@ function lush(x: number, z: number) {
   const beyond = z < -30 ? 0.55 + 0.45 * Math.sin(x * 0.45 + Math.sin(z * 0.3) * 2) : 0;
   return Math.max(isle(x, -z), beyond, ...(-z < CORNER ? [near(0.5, 1.1), near(KERB[0], 1.0), near(KERB[1], 1.0), near(13.7, 1.2)] : []));
 }
+
+/** 画面の印の場所。彩蛋の分は、場面が動かす */
+const PINS: Record<string, Vector3Tuple> = { intro: [4.2, 0.62, -8], qa: [4.5, 5.6, -26.7], playlog: [30, 50, -150], skills: [10.6, 2.6, -22], giraffe: [8, 1.6, 1], reader: [4.6, 0.6, 1.5] };
 
 /** The Last of Us の世界：人のいなくなった大通りの 1 年 */
 export const LAST_STREET = staged({
@@ -67,8 +75,10 @@ export const LAST_STREET = staged({
   // 建物には、陰りを焼きこんである。ここでは、草や車の足もとを沈めるだけ
   shade: { radius: 1.1, power: 2.2, least: 0.62 },
   bloom: { power: 0.6, edge: 1 },
-  pins: { intro: [4.2, 0.62, -8], qa: [4.5, 5.6, -26.7], playlog: [30, 50, -150], skills: [10.6, 2.6, -22] },
-  async build({ scene, each }) {
+  pins: PINS,
+  counted: true,
+  async build(stage) {
+    const { scene, each } = stage;
     const [blocks, [cars, seat, set, flowers, tall, low, ferns, stems, shrubs, dead], [hung, wall, big, slim, side], green] = await Promise.all([
       Promise.all([west, east, ruin, far, cinema, ground, gear, kerb].map(built)),
       Promise.all([Promise.all([wagon, bus].map(model)), ...[song, radio, bloom, reed, meadow, frond, sprig, bush, litter].map(model)]),
@@ -83,7 +93,8 @@ export const LAST_STREET = staged({
     // もう 1 台は、日に焼けた砂色に
     wrecks[1].traverse(one => { if (isMesh(one)) { one.material = one.material.clone(); one.material.color.multiply(new Color(1.7, 1.12, 0.8)); } });
     const town = new Group().add(...blocks, ...wrecks);
-    weather(town, { moss: green, tint: '#8c9670', top: 0.92, wall: 0.42, rise: 4, stain: 0.6, wet: FLOOD - 0.2, snow }, name => /^(glass|dark|black)/.test(name));
+    const soak = (root: Object3D) => weather(root, { moss: green, tint: '#8c9670', top: 0.92, wall: 0.42, rise: 4, stain: 0.6, wet: FLOOD - 0.2, snow }, name => /^(glass|dark|black)/.test(name));
+    soak(town);
     // 秋は、壁の前に立つ物をどける。写真に重なってしまうため
     show('kerb', blocks[6], blocks[7], wrecks[0]);
     scene.add(town);
@@ -113,7 +124,8 @@ export const LAST_STREET = staged({
       const spots: Patch[] = [];
       for (let tries = 0; spots.length < count && tries < count * 60; tries++) {
         const [x, z] = [x0 + random() * (x1 - x0), z0 + random() * (z1 - z0)];
-        if (random() < lush(x, z) ** how && !clear(x, z, size)) spots.push({ x, y: floor(x, z), z, size });
+        // 抜いてしまうと、乱数の並びがずれて、通りじゅうの草の場所が変わるので、見えないほど小さくするだけにする
+        if (random() < lush(x, z) ** how && !clear(x, z, size)) spots.push({ x, y: floor(x, z), z, size: bare(x, z) ? 0.001 : size });
       }
       return spots;
     };
@@ -161,5 +173,6 @@ export const LAST_STREET = staged({
       const x = now.aspect < 0.9 ? 6.42 : 5.75;
       guitar.position.set(x, floor(x, -0.7), -0.7);
     });
+    await Promise.all([visitor(stage, PINS), reader(stage, PINS, soak)]);
   },
 });

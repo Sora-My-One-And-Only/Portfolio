@@ -2,6 +2,7 @@ import { useEffect, useRef, type FC, type PointerEvent } from 'react';
 import type { Locale } from '../../../content/interface-copy';
 import { LAST_COPY } from '../../../content/worlds';
 import { soundFX } from '../../../lib/sound';
+import { send } from '../../../lib/stage/egg';
 
 /** 6 本の弦の、和音ごとの高さ（MIDI の番号。高い弦から）。6 本を鳴らしきるたびに、次の和音へ進む */
 const CHORDS = [
@@ -77,7 +78,10 @@ export const GuitarStrings: FC<{ locale: Locale }> = ({ locale }) => {
       window.setTimeout(() => soundFX.playString(hertz(note), force, x * 1.2 - 0.6), order * 26);
       if (++one.count % hits.length === 0) one.chord = (one.chord + 1) % CHORDS.length;
     });
-    if (crossed.length) one.draw();
+    if (!crossed.length) return;
+    one.draw();
+    // 音は、葉の向こうのキリンにも届く（lib/stage/last/visit.ts）
+    for (const i of crossed) send('giraffe', String(i));
   };
 
   return (

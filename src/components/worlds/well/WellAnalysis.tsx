@@ -5,6 +5,7 @@ import type { AnalysisProps } from '../props';
 import { HiddenEgg } from './eggs';
 import { PixelImage } from './PixelImage';
 import { PixelText } from './PixelText';
+import { Candles } from './WellSecrets';
 
 /** ゲーム分析：孔雀の部屋の棚。記事が、棚の上の品物のように並ぶ */
 export const WellAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
@@ -26,6 +27,7 @@ export const WellAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
           </li>
         ))}
       </ul>
+      <Candles room={3} locale={locale} />
       <HiddenEgg n={3} locale={locale} />
     </section>
   );

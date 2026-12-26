@@ -8,6 +8,7 @@ import { TOOLS } from './art';
 import { HiddenEgg } from './eggs';
 import { PixelArt } from './PixelArt';
 import { PixelText } from './PixelText';
+import { Candles } from './WellSecrets';
 
 const INK = { '#': '#120b26', o: '#ffe27a', x: '#ff6fb5' };
 
@@ -41,6 +42,7 @@ export const WellAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
         </ul>
         <div className="wl-box wl-bag-info" aria-hidden="true"><CardPreview topic={topic} locale={locale} /></div>
       </div>
+      <Candles room={1} locale={locale} />
       <HiddenEgg n={1} locale={locale} />
     </section>
   );
