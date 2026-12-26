@@ -3,6 +3,7 @@ import type { EndingProps } from '../props';
 import { ThanksTitle } from '../ThanksTitle';
 import { WorldColophon } from '../WorldColophon';
 import { WorldEndingActions } from '../WorldEndingActions';
+import { Scar } from './KratosEggs';
 import { Relief } from './Relief';
 
 /** お礼：いちばん高い山の頂。父と子が灰を風に返し、夜明けの光が、壁の全部の彫り物を照らす */
@@ -13,5 +14,6 @@ export const KratosEnding: FC<EndingProps> = ({ locale, onTop, onLeave }) => (
     <div data-soot="0.5"><ThanksTitle locale={locale} /></div>
     <WorldEndingActions locale={locale} onTop={onTop} onLeave={onLeave} />
     <WorldColophon world="kratos" locale={locale} />
+    <Scar at="end" locale={locale} />
   </section>
 );

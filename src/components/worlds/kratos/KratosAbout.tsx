@@ -7,6 +7,7 @@ import { soundFX } from '../../../lib/sound';
 import { CardPreview } from '../../profile/ProfileCards';
 import type { AboutProps } from '../props';
 import { Boss } from './Boss';
+import { Raven } from './KratosEggs';
 import { KratosTitle } from './KratosTitle';
 import { Relief } from './Relief';
 
@@ -43,7 +44,8 @@ export const KratosAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
             <Relief piece={CARVED[one]} lit={i === struck} /><span>{t.cards[one].title}</span>
           </button>
         ))}
-        <div className="kr-verse" data-soot="0.72" aria-hidden="true"><CardPreview key={topic} topic={topic} locale={locale} /></div>
+        <div className="kr-verse" aria-hidden="true"><div data-soot="0.72"><CardPreview key={topic} topic={topic} locale={locale} /></div></div>
+        <Raven at="about" locale={locale} />
       </div>
       <Boss rune="rune-w" />
     </section>

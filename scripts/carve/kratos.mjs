@@ -6,7 +6,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { BAND, Board, FLAT, TUBE, beside, clamp, curled, curve, look, LOW, measured, mix, move, noise, read, ring, slice, soft, step, straight, TOP, weave, widened } from './board.mjs';
-import { chisel, mountain, pine, rabbit, voyage, waves } from './figures.mjs';
+import { chisel, hatchet, mountain, pine, rabbit, voyage, waves } from './figures.mjs';
 import { body, head, ROUND_TRIP } from './serpent.mjs';
 
 const ROUND = t => Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 3));
@@ -64,6 +64,8 @@ function sea(b) {
   voyage(b, { x: 46, y: 18.6, size: 1.06 });
   waves(b, 23.0, -1, 91, 4.9, 2.8, { fade: 9 });
 }
+/** 父の背中の斧。舟の彫り物の、左上から (32, 3) の所に敷く */
+const axe = b => hatchet(b, { x: 14, y: 15.6, size: 1.06 });
 
 // ---------------------------------------------------------------- プロフィール
 
@@ -404,7 +406,7 @@ const LETTERS = ['f', 'u', 'th', 'a', 'r', 'k', 'g', 'w', 'h', 'n', 'i', 'j', 'm
 
 /** 名前: [幅, 高さ, 彫り方, 1u の画素数] */
 export const PIECES = {
-  serpent: [40, 46, serpent], sea: [90, 25, sea],
+  serpent: [40, 46, serpent], sea: [90, 25, sea], axe: [12, 13, axe],
   mask: [11, 22.4, mask], ravens: [11, 22.4, ravens], pad: [11, 22.4, pad], tools: [11, 22.4, tools],
   wheel: [36, 36, wheel], tree: [88, 57, tree, 17], slab: [24.6, 7.2, slab], horn: [52, 27, horn], summit: [76, 41, summit], tail: [32, 42, tail], boss: [11.2, 11.2, boss], frame: [39.8, 24.05, frame],
   ...Object.fromEntries(['arcane', 'sunder', 'destiny', 'level', 'spark'].map((name, k) => [name, [9.4, 9.4, medal(k)]])),

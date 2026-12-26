@@ -6,6 +6,7 @@ import type { Piece } from '../../../lib/scene/kratos-pieces';
 import { soundFX } from '../../../lib/sound';
 import type { AnalysisProps } from '../props';
 import { Boss } from './Boss';
+import { Raven } from './KratosEggs';
 import { KratosTitle } from './KratosTitle';
 import { Relief } from './Relief';
 
@@ -47,6 +48,7 @@ export const KratosAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         ))}
       </ul>
       <Boss rune="rune-r" />
+      <Raven at="analysis" locale={locale} />
     </section>
   );
 };
