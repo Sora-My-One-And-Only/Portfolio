@@ -10,7 +10,6 @@ export const RebirthAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
   const c = EDITORIAL_COPY[locale];
   const t = PROFILE_COPY[locale];
   const [at, setAt] = useState(0);
-  const topic = PROFILE_TOPICS[at];
   return (
     <section id="about" className="rb-about">
       <div className="rb-window rb-status">
@@ -30,10 +29,13 @@ export const RebirthAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
         ))}
       </div>
       <div className="rb-window rb-help">
-        <div key={topic}>
-          <p>{t.cards[topic].lead}</p>
-          <div aria-hidden="true"><CardPreview topic={topic} locale={locale} /></div>
-        </div>
+        {/* 4 つとも、同じ所に重ねておく。1 つだけ入れておくと、選び直すたびに窓の高さが変わって、まわりが動く */}
+        {PROFILE_TOPICS.map((one, i) => (
+          <div key={one} data-on={i === at || undefined} aria-hidden={i !== at}>
+            <p>{t.cards[one].lead}</p>
+            <div aria-hidden="true"><CardPreview topic={one} locale={locale} /></div>
+          </div>
+        ))}
       </div>
     </section>
   );

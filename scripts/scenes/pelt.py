@@ -63,8 +63,8 @@ def moved(turn):
             one.matrix_world = turn @ one.matrix_world
 
 
-def coat(name, root, tip, blush=(0.98, 0.42, 0.43), length=0.55):
-    """毛の質感。根もとは root、毛先は tip。毛ごとの tint（0〜1）の所は、blush の色に寄る"""
+def coat(name, root, tip, blush=(0.98, 0.42, 0.43), length=0.55, through=0.0):
+    """毛の質感。根もとは root、毛先は tip。毛ごとの tint（0〜1）の所は、blush の色に寄る。through は、うしろの光を通す割合（綿毛）"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     n, link = m.node_tree.nodes, m.node_tree.links.new
@@ -80,6 +80,13 @@ def coat(name, root, tip, blush=(0.98, 0.42, 0.43), length=0.55):
     link(mix.outputs['Result'], n['Principled BSDF'].inputs['Base Color'])
     n['Principled BSDF'].inputs['Roughness'].default_value = 1.0
     n['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.12
+    if through:
+        glow, both = n.new('ShaderNodeBsdfTranslucent'), n.new('ShaderNodeMixShader')
+        both.inputs[0].default_value = through
+        link(mix.outputs['Result'], glow.inputs['Color'])
+        link(n['Principled BSDF'].outputs[0], both.inputs[1])
+        link(glow.outputs[0], both.inputs[2])
+        link(both.outputs[0], n['Material Output'].inputs['Surface'])
     return m
 
 

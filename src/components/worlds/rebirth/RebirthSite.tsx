@@ -21,7 +21,7 @@ const RebirthSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
   return (
-    <WorldShell {...props} id="rebirth" spec={REBIRTH_STREAM} still={1.2} header={<WorldHeader {...props} className="rb-header" glyph={i => <b className="rb-orb" data-kind={i} />} />}>
+    <WorldShell {...props} id="rebirth" spec={REBIRTH_STREAM} still={1.2} flows header={<WorldHeader {...props} className="rb-header" glyph={i => <b className="rb-orb" data-kind={i} />} />}>
       <RebirthCover locale={locale} />
       <RebirthAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <RebirthWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

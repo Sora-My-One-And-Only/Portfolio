@@ -5,8 +5,8 @@
 /* ---- 表紙 ---- */
 .rb-cover { position: relative; height: 100svh; min-height: 560px; }
 .rb-cover-mark { position: absolute; left: 47%; top: 46%; translate: -50% -50%; width: min(74vh, 94vw); filter: drop-shadow(0 6px 14px rgb(20 60 60 / 0.32)); }
-/* 土地の名前が出るときの、両端が消える帯 */
-.rb-cover p { position: absolute; left: 0; bottom: 7vh; padding: 14px clamp(60px, 12vw, 220px) 15px clamp(28px, 5vw, 96px); white-space: nowrap; font-size: clamp(19px, 1.9vw, 32px); font-weight: 300; letter-spacing: 0.08em; color: #fff; background: linear-gradient(90deg, #7fe9dc, transparent 80%) no-repeat 0 0 / 100% 1px, linear-gradient(90deg, #7fe9dc, transparent 80%) no-repeat 0 100% / 100% 1px, linear-gradient(90deg, rgb(5 24 34 / 0.94) 55%, transparent); animation: rb-open 900ms 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* 土地の名前が出るときの、両端が消える帯。出たあとまで切り抜きを残すと（both）、下へ送ったときに描き方が替わって、画面が 0.1 秒止まる */
+.rb-cover p { position: absolute; left: 0; bottom: 7vh; padding: 14px clamp(60px, 12vw, 220px) 15px clamp(28px, 5vw, 96px); white-space: nowrap; font-size: clamp(19px, 1.9vw, 32px); font-weight: 300; letter-spacing: 0.08em; color: #fff; background: linear-gradient(90deg, #7fe9dc, transparent 80%) no-repeat 0 0 / 100% 1px, linear-gradient(90deg, #7fe9dc, transparent 80%) no-repeat 0 100% / 100% 1px, linear-gradient(90deg, rgb(5 24 34 / 0.94) 55%, transparent); animation: rb-open 900ms 900ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @keyframes rb-open { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 /* ---- 01 プロフィール：メニュー画面。左に行き先の列、右に自分の状態、下に選んでいる項目の中身 ---- */
@@ -26,8 +26,9 @@
 /* 行動の計器：2 つに分かれた溝が、選んでいる間に左から満ちる */
 .rb-command i { position: absolute; left: 30px; right: 26px; bottom: 13px; height: 4px; background: linear-gradient(90deg, #bff7ee, #45d9c6) no-repeat 0 0 / 0 100%, rgb(255 255 255 / 0.16); mask: linear-gradient(90deg, #000 calc(50% - 3px), transparent 0 calc(50% + 3px), #000 0); }
 .rb-command button[data-on] i { left: 46px; background-size: 100% 100%, auto; transition: background-size 1100ms linear; }
-.rb-help { grid-area: help; min-height: 210px; margin-top: 26px; padding: 26px 50px 28px; }
-.rb-help > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0 44px; align-items: center; animation: rb-help 340ms ease-out; }
+.rb-help { grid-area: help; display: grid; min-height: 210px; margin-top: 26px; padding: 26px 50px 28px; }
+.rb-help > div { grid-area: 1 / 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0 44px; align-items: center; opacity: 0; pointer-events: none; }
+.rb-help > div[data-on] { opacity: 1; pointer-events: auto; animation: rb-help 340ms ease-out; }
 @keyframes rb-help { from { opacity: 0; } }
 .rb-help p:first-child { font-size: 18px; line-height: 1.75; }
 .rb-help > div > div { zoom: 1.18; }
@@ -147,6 +148,6 @@ h2.rb-window { width: fit-content; padding: 0; background: none; box-shadow: non
   .rb-ending h2 { font-size: clamp(26px, 7.8vw, 84px); font-weight: 400; background-image: linear-gradient(180deg, #fff 46%, #bff3de); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rb-cover p, .rb-help > div, .rb-view > span, .rb-view > span::after { animation: none; }
+  .rb-cover p, .rb-help > div[data-on], .rb-view > span, .rb-view > span::after { animation: none; }
   .rb-view > span::after { display: none; }
 }
