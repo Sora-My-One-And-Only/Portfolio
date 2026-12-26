@@ -13,6 +13,7 @@ import { PROFILE_COPY, PROFILE_TOPICS } from '../../../content/profile';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { CardPreview } from '../../profile/ProfileCards';
 import type { AboutProps } from '../props';
+import { SkyCrab } from './SkyEggs';
 import { SkyTitle } from './SkyTitle';
 import { SkySheet } from './SkyVoyage';
 
@@ -27,7 +28,7 @@ export const SkyAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
   const [near, setNear] = useState(0);
   const topic = PROFILE_TOPICS[near];
   return (
-    <SkySheet id="about" className="sk-about">
+    <SkySheet id="about" className="sk-about" eggs={<SkyCrab id="town" room={1} locale={locale} />}>
       <div className="sk-about-words">
         <SkyTitle>{c.aboutTitle}</SkyTitle>
         <p className="sk-lead">{c.aboutLead}</p>

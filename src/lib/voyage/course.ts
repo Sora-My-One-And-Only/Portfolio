@@ -46,7 +46,7 @@ export function sail(root: HTMLElement, onMove: (at: number) => void) {
       const away = Math.abs(off) >= 1;
       // 離れた章は、透かして、押せなくするだけにする（visibility で隠すと、Tab でも読み上げでも、たどり着けなくなる）
       sheet.style.opacity = course.sails && away ? '0' : '';
-      sheet.style.pointerEvents = course.sails && away ? 'none' : '';
+      sheet.style.setProperty('--hit', course.sails && away ? 'none' : 'auto');
       sheet.style.transform = course.sails && !away && off ? `translate3d(${(off * 100).toFixed(3)}vw, 0, 0)` : '';
       sheet.style.setProperty('--slip', course.sails && !away ? off.toFixed(4) : '0');
       sheet.toggleAttribute('data-moored', !course.sails || Math.abs(off) < 0.5);

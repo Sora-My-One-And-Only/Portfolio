@@ -13,6 +13,7 @@ import { SkyAbout } from './SkyAbout';
 import { SkyAnalysis } from './SkyAnalysis';
 import { SkyContact } from './SkyContact';
 import { SkyCover } from './SkyCover';
+import { SkyEscape, SkyParade } from './SkyDoodle';
 import { SkyEnding } from './SkyEnding';
 import { SkyVoyage } from './SkyVoyage';
 import { SkyWorks } from './SkyWorks';
@@ -38,7 +39,7 @@ const SkySite: FC<WorldSiteProps> = props => {
     </WorldHeader>
   );
   return (
-    <WorldShell {...props} id="sky" spec={VOYAGE} still={1.5} runner={runner} cut={SKY_CUT} header={header}>
+    <WorldShell {...props} id="sky" spec={VOYAGE} still={1.5} runner={runner} cut={SKY_CUT} header={header} flows>
       <SkyVoyage>
         <SkyCover locale={locale} />
         <SkyAbout locale={locale} onOpenProfile={nav.openProfilePage} />
@@ -47,6 +48,8 @@ const SkySite: FC<WorldSiteProps> = props => {
         <SkyContact locale={locale} />
         <SkyEnding locale={locale} onTop={scroll.returnToTop} onLeave={onLeave} />
       </SkyVoyage>
+      <SkyEscape />
+      <SkyParade />
     </WorldShell>
   );
 };

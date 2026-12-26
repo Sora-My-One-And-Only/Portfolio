@@ -124,4 +124,5 @@ html[data-sails] .sk-letter-seal { left: 50%; right: auto; bottom: calc(var(--u)
 html[data-sails] .sk-ending { align-content: start; gap: 12vh; padding: calc(var(--u) * 9.5) 0 calc(var(--u) * 6); }
 html[data-sails] .sk-ending .world-colophon { bottom: calc(max(62px, var(--u) * 3.9) + 18px); }
 html[data-sails] .sk-ending h2 { font-size: calc(var(--u) * 5.2); }
-html[data-sails] .sk-ending .world-actions { margin-top: calc(var(--u) * 13); }
+/* 帰っていく船（画面の高さの 40〜64% にいる）に、ボタンを重ねない */
+html[data-sails] .sk-ending .world-actions { position: absolute; left: 0; right: 0; top: 66vh; margin-top: 0; }

@@ -1,0 +1,72 @@
+/* GRANBLUE FANTASY: Relink の世界に隠した物（彩蛋）：島の蟹・船の蟹・赤い子（components/worlds/sky/SkyEggs.tsx・SkyDoodle.tsx） */
+
+/* 章の 1 枚は、画面いっぱいに重なる。何も書いていない所を押したら、うしろの景色の物に届くようにする。離れた章は --hit で押せなくする（lib/voyage/course.ts） */
+.world-sky .sk-sheet { pointer-events: none; }
+.world-sky .sk-sheet > :not(.world-mark) { pointer-events: var(--hit, auto); }
+.world-sky .sk-sheet > .sk-flags, .world-sky .sk-sheet.sk-cover > p { pointer-events: none; }
+.world-sky .sk-flags button { pointer-events: var(--hit, auto); }
+
+.world-sky .egg.sk-crab { width: 58px !important; height: 52px !important; }
+.world-sky .egg.sk-crew { width: 190px !important; height: 130px !important; }
+.world-sky .egg.sk-drake { width: 104px !important; height: 116px !important; }
+/* 麦畑の島は、横へ渡る広い画面で、帆の左に見える */
+html:not([data-sails]) .world-sky .egg.sk-crab-fields { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  .world-sky .egg.sk-crab { width: 48px !important; height: 48px !important; }
+  .world-sky .egg.sk-crew { width: 120px !important; height: 84px !important; }
+  .world-sky .egg.sk-drake { width: 72px !important; height: 80px !important; }
+}
+
+/* ---- 赤い子の吹き出し ---- */
+.sk-say { position: fixed; z-index: 2; left: 0; top: 0; margin: 0; translate: var(--pin); pointer-events: none; }
+.sk-say > span { position: absolute; left: 74px; top: 0; width: max-content; max-width: 17em; padding: 12px 18px; border: 2px solid #1d4f8f; border-radius: 20px; background: #fffdf6; box-shadow: 0 8px 18px rgb(20 50 110 / 0.28); font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.55; color: #0f2c57; transform: translateY(-50%); transform-origin: -20px 50%; animation: sk-say 380ms cubic-bezier(0.34, 1.7, 0.5, 1) both; }
+.sk-say > span::before { content: ''; position: absolute; left: -9px; top: calc(50% - 8px); width: 15px; height: 15px; border: solid #1d4f8f; border-width: 0 0 2px 2px; background: #fffdf6; transform: rotate(45deg); }
+@keyframes sk-say { from { opacity: 0; scale: 0.4; } }
+:root:not([data-scene='on']) .sk-say, :root:not([data-room='0']) .sk-say[data-in='0'], :root:not([data-room='5']) .sk-say[data-in='5'] { display: none; }
+/* 横向きのタブレットほどの窓では、お礼の章の右の空きが狭いので、そこに収まる幅で折り返す（窓の幅の 3 分の 1 から、赤い子の体と、画面の端の余白を引いた分） */
+@media (max-width: 1199px) and (min-aspect-ratio: 1/1) { .sk-say-ending > span { max-width: min(17em, 32.5vw - 97px); } }
+/* 縦に長い窓では、右の端にいる。題名を隠さないように、表紙では下（船の上）へ、お礼の章では左へ出す */
+@media (max-aspect-ratio: 1/1) {
+  .sk-say > span { left: auto; right: -34px; top: 40px; max-width: min(15em, 74vw); padding: 10px 15px; font-size: 16px; transform: none; transform-origin: calc(100% - 34px) -20px; }
+  .sk-say > span::before { left: auto; right: 26px; top: -9px; border-width: 2px 0 0 2px; }
+  .sk-say-ending > span { right: 52px; top: 0; max-width: min(15em, 56vw); transform: translateY(-50%); transform-origin: calc(100% + 20px) 50%; }
+  .sk-say-ending > span::before { right: -9px; top: calc(50% - 8px); border-width: 2px 2px 0 0; }
+}
+
+/* ---- 画面の部品として置く、蟹の絵 ---- */
+.sk-cell { position: absolute; display: block; }
+.sk-doodle { --m: 24px; position: absolute; right: 26px; bottom: 6px; width: calc(var(--m) * 2.3); height: calc(var(--m) * 1.3); opacity: 0.78; filter: sepia(1) saturate(1.7) hue-rotate(-14deg) brightness(1.22); }
+button.sk-doodle { cursor: pointer; }
+.sk-map { position: relative; }
+/* 縦に流れるときは、一覧の下に、落書き 1 匹分だけ空ける */
+html:not([data-sails]) .sk-map ol { padding-bottom: 40px; }
+/* 足もとを、押す所の下の端の真ん中に合わせる */
+.sk-doodle .sk-cell { translate: calc(var(--m) * 1.15) calc(var(--m) * 1.3); }
+.sk-doodle .sk-cell + .sk-cell, .sk-doodle:is(:hover, :focus-visible) .sk-cell:first-child:not(:last-child) { opacity: 0; }
+.sk-doodle:is(:hover, :focus-visible) .sk-cell + .sk-cell { opacity: 1; }
+button.sk-doodle:is(:hover, :focus-visible) { opacity: 1; filter: sepia(0.35) saturate(1.1) hue-rotate(-3deg) brightness(1.05); }
+span.sk-doodle { opacity: 0.22; pointer-events: none; }
+html[data-sails] .sk-doodle { --m: calc(var(--u) * 2.1); right: 5.2%; bottom: 4.6%; }
+
+.sk-escape { position: fixed; z-index: 3; pointer-events: none; }
+.sk-escape > span { position: absolute; animation: sk-leap 1050ms ease-out both; }
+.sk-escape[data-runs] > span { animation: sk-dash 2100ms linear both; }
+.sk-escape[data-runs] .sk-cell { transform: scaleX(-1); transform-origin: calc(var(--m) * 1.2) 50%; }
+@keyframes sk-leap { 0% { transform: scale(1.1, 0.8); } 12% { transform: none; } 30% { transform: translateY(calc(var(--m) * -0.9)); } 48% { transform: none; } 56% { transform: scale(1.12, 0.86); } 66%, 100% { transform: none; } }
+@keyframes sk-dash { to { transform: translateX(110vw); } }
+
+/* ---- みんなそろったときの、落下傘の行列 ---- */
+.sk-parade { position: fixed; z-index: 3; inset: 0; overflow: hidden; pointer-events: none; }
+.sk-falls, .sk-scrap { position: absolute; left: var(--x); top: 0; }
+.sk-falls { --m: calc(max(30px, min(4.4vw, 5.6vh)) * var(--big)); animation: sk-falls 7s linear calc(1.4s + var(--late)) both; }
+.sk-falls > span { position: absolute; animation: sk-sways 1.5s ease-in-out infinite alternate; }
+.sk-falls .sk-chute { translate: 0 calc(var(--m) * -0.8); }
+@keyframes sk-falls { from { transform: translateY(-20vh); } to { transform: translateY(125vh); } }
+@keyframes sk-sways { from { transform: translateX(calc(var(--m) * -0.5)) rotate(9deg); } to { transform: translateX(calc(var(--m) * 0.5)) rotate(-9deg); } }
+.sk-scrap { width: 12px; height: 8px; background: hsl(calc(8deg + var(--hue) * 98deg) 78% 62%); animation: sk-scrap 4.2s linear calc(1.5s + var(--late)) both; }
+@keyframes sk-scrap { from { transform: translateY(-6vh); } to { transform: translate(6vw, 108vh) rotate3d(1, 0.6, 0.8, calc(var(--spin) * 2)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-say > span, .sk-escape > span { animation: none; }
+  .sk-parade { display: none; }
+}

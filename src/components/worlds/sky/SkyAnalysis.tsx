@@ -7,6 +7,7 @@ import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
 import { phrase } from '../../../lib/phrase';
 import type { AnalysisProps } from '../props';
+import { SkyDoodle } from './SkyDoodle';
 import { SkyTitle } from './SkyTitle';
 import { SkySheet } from './SkyVoyage';
 
@@ -45,6 +46,7 @@ export const SkyAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
             </li>
           ))}
         </ol>
+        <SkyDoodle locale={locale} />
       </div>
     </SkySheet>
   );
