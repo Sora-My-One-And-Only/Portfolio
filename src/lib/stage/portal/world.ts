@@ -3,8 +3,10 @@ import { staged, type Mood } from '../stage';
 import type { Shot } from '../road';
 import { ARMS } from './arms';
 import { BUTTON } from './button';
+import { lean } from './den';
 import { FIELD } from './field';
 import { FLIP } from './flip';
+import { MOON } from './moon';
 import { OVERGROWN } from './overgrown';
 import { TERMINAL } from './terminal';
 
@@ -36,7 +38,7 @@ export const PORTAL_CHAMBERS = staged({
       air: { color: '#a9b9ae', glow: '#fff3d0', sun: [0.48, 0.83, 0.24], dense: 0.014, fall: 30, most: 0.6 },
       sky: SKIES.noon, light: 2.0, seen: 1, haze: 0.2,
       sun: { color: '#fff0d2', power: 9 },
-      sway: 0.16,
+      sway: 0.16, steer: lean,
       grade: { exposure: 1.12, contrast: 0.08, corner: 0.22 },
     },
     { from: 1, room: ARMS, ...inside('#dfe8ee', 0.85), shots: pass(1, [0.5, 1.8, -0.4], [0.5, 1.86, -8], 0) },
@@ -51,6 +53,12 @@ export const PORTAL_CHAMBERS = staged({
       sun: { color: '#fff0d0', power: 10 },
       sway: 0.2,
       grade: { exposure: 1.05, colour: 1.06, contrast: 0.08, corner: 0.12 },
+    },
+    // 月。歩いて入ることはなく、野原に開いた戸（moonshot.ts）の向こうに見えるだけ。空気がないので、かすまず、影は黒い
+    {
+      from: 99, room: MOON, shots: [{ chapter: 99, at: [0, 1.8, 0], to: [0, 1.8, -8] }],
+      air: { color: '#000', glow: '#000', sun: [-0.72, 0.52, 0.52], dense: 0 },
+      sky: SKIES.noon, light: 0.10, seen: 0, sun: { color: '#fff4e6', power: 6.5 },
     },
   ],
 });

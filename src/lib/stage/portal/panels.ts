@@ -15,7 +15,9 @@ import darkRough from '../../../assets/surfaces/painted_concrete_02-rough.webp';
 
 /** パネル 1 枚の幅（m）。部屋の寸法は、すべてこの倍数 */
 export const TILE = 1.2;
-const THICK = 0.14;
+export const THICK = 0.14;
+/** パネル 1 枚の形。角と縁を、少し丸める */
+export const tile = () => new RoundedBoxGeometry(TILE - 0.018, TILE - 0.018, THICK, 2, 0.016);
 
 /** 白い壁と、黒い壁の質感。1 枚ごとに、絵の別の所を使う */
 export async function skins() {
@@ -65,7 +67,7 @@ export function walls({ pale, black }: Skins, faces: Face[], seed = 3) {
       lots[how.dark ? 'black' : 'pale'].push({ seat: new Matrix4().compose(at, turn.clone().multiply(new Quaternion().setFromEuler(new Euler(rx, ry, rz))), new Vector3(1, 1, 1)), tone: 0.88 + 0.12 * tone });
     }
   }
-  const shape = new RoundedBoxGeometry(TILE - 0.018, TILE - 0.018, THICK, 2, 0.016);
+  const shape = tile();
   const colour = new Color();
   // 影だけは、パネルをひとまわり大きくする。すき間から陽が漏れて、壁に細い線が走らないようにする
   const veil = new MeshDepthMaterial();

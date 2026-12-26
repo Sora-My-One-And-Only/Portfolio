@@ -6,7 +6,14 @@ import { SMALL, wind } from './leaves';
 import { cloudy } from './noise';
 
 /** 壁に開いた穴。at は真ん中、turn は部屋の内側を向く角度（0 で +z）、size は幅と高さ（m） */
-export interface Gate { at: Vector3Tuple; turn: number; size: [number, number]; color: string }
+export interface Gate {
+  at: Vector3Tuple;
+  turn: number;
+  size: [number, number];
+  color: string;
+  /** ふだんは閉じていて、場面が自分で開け閉めする穴の、開きぐあい（0〜1）。at と turn も、場面が動かしてよい。ready は、向こうの部屋ができたか（stage.ts が書く） */
+  ajar?: { value: number; ready?: boolean };
+}
 
 const pose = ({ at, turn }: Gate) => new Matrix4().makeRotationY(turn).setPosition(...at);
 const DEEP = 0.4;

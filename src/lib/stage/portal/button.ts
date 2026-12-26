@@ -2,6 +2,7 @@ import { BoxGeometry, Color, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBa
 import crate from '../../../assets/models/portal/crate.pack?url';
 import wireless from '../../../assets/models/portal/radio.pack?url';
 import { drift } from '../drift';
+import { calm } from '../egg';
 import { wind } from '../leaves';
 import type { Gate } from '../gate';
 import { model } from '../load';
@@ -10,6 +11,7 @@ import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
 import { ENTRY, reach } from './arms';
 import { chamber, framed, lightPanel, shell, skins, walls } from './panels';
+import { PINS, turret, wake } from './turret';
 
 const EXIT: Gate = { at: [1.2, 1.8, -12], turn: 0, size: [1.96, 3.2], color: '#ff7a14' };
 /** 床の大きなボタンの場所 */
@@ -22,10 +24,11 @@ const ring = (points: [number, number][]) => new LatheGeometry([...points].rever
 export const BUTTON: Room = {
   entry: ENTRY,
   exit: EXIT,
+  pins: PINS,
   sheets,
   async build(stage) {
     const { scene, each } = stage;
-    const [skin, box, radio] = await Promise.all([skins(), model(crate), model(wireless)]);
+    const [skin, box, radio, guard] = await Promise.all([skins(), model(crate), model(wireless), wake()]);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 5 || column === 6) && row < 3) return null;
       if (side === 'roof' && (column === 7 || column === 8) && row === 4) return null;
@@ -57,10 +60,14 @@ export const BUTTON: Room = {
     sheets.sign4 = onto(sign.plate, 4.5, 3.4);
     scene.add(drift({ count: 160, size: 0.010, box: [10, 5, 10], flow: [0.01, -0.01, 0.01], stray: 0.4, color: '#ffffff', power: 0.8, opacity: 0.5, glow: true }));
 
+    turret(stage, guard);
+
     let [height, speed, pressed, landed] = [6.6, 0, 0, false];
     each((now, seconds) => {
       wind.value = now.clock;
       if (now.chapter < 4.06) { [height, speed, landed] = [6.6, 0, false]; }
+      // 動きを減らす設定では、落ちる途中で止まって見えないよう、はじめから載せておく
+      else if (calm) { [height, landed, pressed] = [0.14, true, 1]; }
       else if (!landed) {
         const step = Math.min(seconds, 0.034);
         speed -= 9.8 * step;

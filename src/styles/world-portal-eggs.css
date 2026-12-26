@@ -1,0 +1,31 @@
+/* Portal 2 に隠した彩蛋の、画面の部品（場面の側は lib/stage/portal の den・turret・moonshot） */
+
+/* 表紙の標志は押すものではないので、うしろの壁に、押す手を渡す */
+html .world-portal .pt-cover .pt-cover-mark[data-sheet] { pointer-events: none; }
+/* 隠れ家をのぞいている間は、標志が戸に重なるので、消えている */
+.pt-cover-mark > * { transition: opacity 500ms; }
+.pt-cover-mark[data-away] > * { opacity: 0; transition-duration: 260ms; }
+/* 縦に積む画面では、章の箱が画面いっぱいにあるので、札とボタンのほかは素通しにする */
+.pt-cover .pt-stage, .pt-contact, .pt-ending .pt-stage { pointer-events: none; }
+:is(.pt-cover, .pt-ending) .pt-stage > *, .pt-contact > * { pointer-events: var(--hit, auto); }
+/* スマホでは、題名の 1 行目の左に月が出る。2 行になると、題名の箱が月にかぶるので、これも素通しにする */
+.pt-ending .pt-stage > h2 { pointer-events: none; }
+
+/* 壁の板 2 枚 × 2 枚分の、四角い所 */
+.world-portal .egg[data-pin='den'] { width: min(24svh, 40vw) !important; height: min(24svh, 40vw) !important; border-radius: 6px; }
+.world-portal .egg[data-pin='turret'] { width: min(11svh, 24vw) !important; height: min(18svh, 34vw) !important; border-radius: 30%; }
+.world-portal .egg[data-pin='moon'] { width: max(56px, 9svh) !important; height: max(56px, 9svh) !important; }
+
+/* 番人の台詞：白い札。広い画面では頭の上、縦に積む画面では画面の下に出す。
+ * 片方の書き方を、あとから translate: none で打ち消さない（CSS を縮めるとき、transform と一緒に書いた translate: none は消されて、公開したものだけ壊れる） */
+.world-portal .pt-say { position: fixed; z-index: 6; margin: 0; pointer-events: none; }
+.pt-say span { position: relative; display: block; width: max-content; max-width: min(30em, 86vw); text-wrap: balance; padding: 12px 18px 13px; background: #fdfefe; border-left: 6px solid var(--pt-orange); color: var(--c-ink); font-size: 17px; font-weight: 600; line-height: 1.6; box-shadow: 0 12px 26px -12px rgb(0 0 0 / 0.6); animation: pt-say 340ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pt-say span::after { content: ''; position: absolute; left: 20px; top: 100%; width: 0; border: 8px solid transparent; border-top: 11px solid #fdfefe; border-bottom: 0; }
+@keyframes pt-say { from { opacity: 0; translate: 0 10px; } }
+:root:not([data-room='4']) .pt-say { display: none; }
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5) { .world-portal .pt-say { left: 0; top: 0; translate: var(--pin); transform: translate(-34px, -100%); } }
+@media (max-width: 1023px), (max-aspect-ratio: 7/5) {
+  .world-portal .pt-say { left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
+  .pt-say span::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pt-say span { animation: none; } }

@@ -228,15 +228,23 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     const next = moods[moods.indexOf(mood!) + 1];
     const there = next && rooms.get(next.room);
     const { open, grow } = here.uniforms;
-    // 向こうの部屋ができたら、穴が開く
-    grow.value = calm ? 1 : grow.value + (1 - grow.value) * (1 - Math.exp(-seconds * (there ? 5 : 1.2)));
+    // 向こうの部屋ができたら、穴が開く。場面が自分で開け閉めする穴は、その開きぐあいに従う
+    const { ajar } = here.gate;
+    grow.value = ajar ? ajar.value : calm ? 1 : grow.value + (1 - grow.value) * (1 - Math.exp(-seconds * (there ? 5 : 1.2)));
     here.lamp.intensity = 3.2 * grow.value;
+    if (ajar) {
+      ajar.ready = !!there;
+      if (!ajar.value) return;
+      here.group.position.set(...here.gate.at);
+      here.group.rotation.y = here.gate.turn;
+      here.group.updateMatrixWorld(true);
+    }
     if (!there || !next.room.entry) { close(here); return; }
-    open.value = calm ? 1 : open.value + (1 - open.value) * (1 - Math.exp(-seconds * 4));
+    open.value = calm || ajar ? 1 : open.value + (1 - open.value) * (1 - Math.exp(-seconds * 4));
     if (!past.framed(here, camera)) return;
     if (!dressed.has(next.room)) { dress(next); dressed.add(next.room); }
     for (const act of there.acts) act(now, seconds);
-    if (there.hole) { close(there.hole); there.hole.uniforms.grow.value = 1; }
+    if (there.hole) { close(there.hole); there.hole.uniforms.grow.value = there.hole.gate.ajar ? 0 : 1; }
     composer.inputBuffer && frame.set(composer.inputBuffer.width, composer.inputBuffer.height);
     setAir(next.air);
     past.draw(here, there.scene, next.room.entry, camera, frame);
