@@ -4,6 +4,7 @@ import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
 import { Boss } from './Boss';
+import { Knot } from './KratosEggs';
 import { KratosTitle } from './KratosTitle';
 import { Relief } from './Relief';
 
@@ -32,6 +33,7 @@ export const KratosContact: FC<{ locale: Locale }> = ({ locale }) => {
       )}
       {hasContact && <ContactActions locale={locale} />}
       <Boss rune="rune-d" />
+      <Knot locale={locale} />
     </section>
   );
 };

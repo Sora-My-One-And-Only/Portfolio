@@ -1,9 +1,9 @@
+import { KNOT } from './kratos-eye-shader';
 import { STRIP_LONG, STRIP_WIDE, LOW, TOP, WALL } from './kratos-pieces';
+import { THINGS } from './kratos-things';
 
 /** 1 枚の画面に置ける、彫り物の数 */
 export const MANY = 40;
-/** 文字のうしろを焦がす所の数 */
-export const SOOT = 18;
 /** 大蛇の胴が向きを変える、章の境目の数 */
 export const SEAMS = 5;
 /** 胴の太さ（胴の絵の u） */
@@ -29,6 +29,8 @@ uniform vec4 box[${MANY}], cut[${MANY}], way[${MANY}], more[${MANY}];
 uniform float seam[${SEAMS}], gone[${SEAMS}];
 uniform vec4 eye;
 ${HEIGHTS}
+${THINGS}
+${KNOT}
 vec2 n = vec2(0.0), mark = vec2(0.0);
 float h = 0.0, shade = 1.0, lit = 0.0, grain = 1.0;
 
@@ -40,6 +42,8 @@ void lay(int i, vec2 at) {
   vec2 s = mix(cut[i].xy, cut[i].zw, where * 0.5 + 0.5);
   vec3 a = textureLod(form, s, more[i].x).rgb, c = textureLod(paint, s, max(0.0, more[i].x - 1.0)).rgb;
   float z = a.z * RANGE + LOW, cover = smoothstep(0.04, 0.16, abs(z));
+  // 抜けて、飛んでいった彫り物（父の斧）。あとに、日に焼けていない木の色だけが残る
+  if (more[i].z > 1.5) { grain = mix(grain, 1.5, smoothstep(0.10, 0.30, z)); shade *= 1.0 - 0.35 * step(z, -0.05) * cover; return; }
   vec2 m = a.xy * 2.0 - 1.004;
   m.x *= way[i].z;
   m = vec2(m.x * way[i].x + m.y * way[i].y, m.y * way[i].x - m.x * way[i].y);
@@ -92,7 +96,10 @@ void coil(vec2 at) {
 }
 
 void main() {
-  vec2 at = vec2(uv.x, 1.0 - uv.y) * sheet;
+  vec2 at = vec2(uv.x, 1.0 - uv.y) * sheet, here = at;
+  // 節の穴の中は、うしろの大蛇。ここでは、深い所として残すだけ
+  float push, deep = knot(at, unit * 5.0, push);
+  if (deep > 0.0) { relief = vec4(0.5, 0.5, 0.0, 0.2); coat = vec4(0.0, 0.0, 0.1, 0.0); return; }
   for (int i = 0; i < under; i++) lay(i, at);
   coil(at);
   for (int i = under; i < many; i++) lay(i, at);
@@ -100,8 +107,22 @@ void main() {
   vec2 wall = vec2(at.x - sheet.x * 0.5, at.y - rise) / unit / ${f(WALL)};
   vec3 plank = texture(planks, wall).rgb;
   n += (plank.xy * 2.0 - 1.004) * (lit > 0.98 ? 0.35 : 0.75);
+  // 節のまわりの板は、うしろから押されて、手前へ反る
+  n.x += push * 1.15;
+  h += abs(push) * 1.5;
+  // 壁に刺さった物。根もとは、影で暗い。長い影は、光を当てる側（kratos-wall.ts の thrown）が、物の絵から直に落とすので、高さは少ししか残さない
+  for (int i = 0; i < things; i++) {
+    if (rises[i].y < 0.5) continue;
+    Thing t = grasp(i, here);
+    shade *= 1.0 - 0.62 * veil(i, here, 4.0);
+    n = mix(n, t.n, t.a);
+    h = mix(h, min(t.h, 0.5), t.a);
+    shade = mix(shade, 1.0, t.a);
+    mark *= 1.0 - t.a;
+    if (t.a > 0.5) lit = 0.0;
+  }
   float l = length(n);
   if (l > 0.985) n *= 0.985 / l;
   relief = vec4(n * 0.5 + 0.5, (h - LOW) / RANGE, shade);
-  coat = vec4(mark, plank.z, lit);
+  coat = vec4(mark, plank.z * grain, lit);
 }`.replace('uniform sampler2D form', 'const float PI = 3.14159265;\nuniform sampler2D form');

@@ -17,6 +17,8 @@ html:lang(zh) .kr-title, html:lang(zh) .kr-ending h2 { font-weight: 900; }
 /* ---- 表紙 ---- */
 .kr-cover { --tall: 100svh; --rest: max(0px, (100svh - var(--u) * 56.25) / 2); }
 .kr-sea { left: calc(var(--u) * 9.4); bottom: calc(var(--u) * 1.8); width: calc(var(--u) * 90); }
+/* 父の斧。舟の彫り物の中の (32, 3) に、ぴったり重なる */
+.kr-axe { left: calc(var(--u) * 41.4); bottom: calc(var(--u) * 10.8); width: calc(var(--u) * 12); }
 .kr-head { right: calc(var(--u) * -0.4); top: calc(var(--u) * -3.2); width: calc(var(--u) * 41); }
 .kr-cover-name { position: absolute; left: calc(var(--u) * 7.4); top: calc(var(--rest) + var(--u) * 3); width: calc(var(--u) * 44); text-align: center; }
 .kr-cover-mark { width: calc(var(--u) * 32); margin: 0 auto; }
@@ -29,13 +31,15 @@ html:lang(zh) .kr-title, html:lang(zh) .kr-ending h2 { font-weight: 900; }
 .kr-about dt { font-size: var(--kr-small); line-height: 1.7; color: var(--c-accent-2); }
 .kr-about dd { font-size: calc(var(--kr-text) * 1.08); line-height: 1.5; font-weight: 700; }
 .kr-about dd small { display: block; font-size: var(--kr-small); font-weight: 400; color: var(--c-ink-2); }
-.kr-niches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 1.5) calc(var(--u) * 1.1); }
+/* 指すたびに、下のひとことの長さが変わる。真ん中にそろえると、くぼみごと上下に動くので、上から決まった所に置く */
+.kr-niches { position: relative; align-self: start; margin-top: calc(var(--u) * 3.4); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 1.5) calc(var(--u) * 1.1); }
 .kr-niches button { display: grid; gap: calc(var(--u) * 1); cursor: pointer; }
 .kr-niches button .kr-relief { position: relative; width: 100%; transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
 .kr-niches button[data-struck] .kr-relief { translate: 0 calc(var(--u) * -0.5); }
 .kr-niches button span { font-size: var(--kr-text); font-weight: 700; line-height: 1.4; color: var(--c-ink-2); text-shadow: 0 0 6px #0f0906, 0 1px 3px #0f0906; transition: color 300ms; }
 .kr-niches button[data-struck] span { color: #fff; }
-.kr-verse { grid-column: 1 / -1; min-height: calc(var(--u) * 11.4); padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6); }
+/* 長さは題材ごとに違うので、高さには数えない。長いものは、下の余白へはみ出す */
+.kr-verse { grid-column: 1 / -1; height: calc(var(--u) * 11.4); padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6); }
 .kr-verse > * { zoom: 1.24; }
 @media (min-width: 2000px) { .kr-verse > * { zoom: 1.6; } }
 
@@ -119,6 +123,7 @@ html[lang='en'] .kr-hollow .kr-title { white-space: normal; }
   .kr-title { font-size: 34px; }
   .kr-boss { width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); bottom: calc(var(--u) * -2.8); }
   .kr-sea { left: calc(var(--u) * -9); bottom: calc(var(--u) * 4.6); width: calc(var(--u) * 46); }
+  .kr-axe { left: calc(var(--u) * 7.356); bottom: calc(var(--u) * 9.2); width: calc(var(--u) * 6.133); }
   .kr-cover { --rest: 0px; }
   .kr-head { right: calc(var(--u) * -2.2); top: calc(var(--u) * 2.4); width: calc(var(--u) * 20.4); }
   .kr-cover-name { left: 0; right: 0; top: calc(var(--u) * 21); width: auto; }
@@ -129,6 +134,7 @@ html[lang='en'] .kr-hollow .kr-title { white-space: normal; }
   .kr-about dl > div { grid-template-columns: 5em 1fr; }
   .kr-niches { margin-top: 40px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
   .kr-niches button { justify-items: center; }
+  .kr-verse { height: auto; }
   .kr-niches button .kr-relief { width: 78%; }
   .kr-works > header, .kr-orbit { position: relative; left: auto; top: auto; width: auto; }
   .kr-orbit { width: calc(100vw - var(--u) * 5); margin: 26px auto 0; }

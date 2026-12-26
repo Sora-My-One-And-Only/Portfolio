@@ -9,6 +9,7 @@ import { KratosAbout } from './KratosAbout';
 import { KratosAnalysis } from './KratosAnalysis';
 import { KratosContact } from './KratosContact';
 import { KratosCover } from './KratosCover';
+import { useBarePlanks } from './KratosEggs';
 import { KratosEnding } from './KratosEnding';
 import { KratosWorks } from './KratosWorks';
 import { KRATOS_CUT, ShrineDoors } from './ShrineDoors';
@@ -20,6 +21,7 @@ import { KRATOS_CUT, ShrineDoors } from './ShrineDoors';
 const KratosSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
+  useBarePlanks();
   return (
     <WorldShell {...props} id="kratos" spec={KRATOS_WALL} still={1.5} cut={KRATOS_CUT} header={<><Compass {...props} /><i className="kr-gauge" aria-hidden="true" /><ShrineDoors page={nav.page} /></>}>
       <KratosCover locale={locale} />

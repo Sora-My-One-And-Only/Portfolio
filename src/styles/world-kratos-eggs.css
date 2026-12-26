@@ -1,0 +1,42 @@
+/* God of War の世界の彩蛋（components/worlds/kratos/KratosEggs.tsx）の、押す所。章の中の決まった板の上に置くので、壁と一緒に流れる。長さは、壁の目もり --u。
+   絵は、この場所と大きさに合わせて、うしろの壁（lib/scene/kratos-*.ts）が描く */
+
+.world-kratos .egg:is(.egg.kr-scar-top, .egg.kr-scar-end, .egg.kr-raven-top, .egg.kr-raven-about, .egg.kr-raven-analysis, .egg.kr-knot) { position: absolute; left: var(--x); top: var(--y); width: calc(var(--u) * var(--w)) !important; height: calc(var(--u) * var(--h)) !important; transform: none; }
+
+/* 章の中の、何もない箱（題名のまわり・記事の列のあいだ・ヘッダーの余白）が、彩蛋をふさがないように、押せる所だけで受ける */
+.kr-cover-name, .kr-leaves, .kr-header { pointer-events: none; }
+.kr-cover-name > p { width: fit-content; margin-inline: auto; }
+.kr-cover-name > p, .kr-leaves > li, .kr-header > * { pointer-events: auto; }
+
+/* 古い傷。割れ目を、少し広く囲む */
+.world-kratos .egg:is(.egg.kr-scar-top, .egg.kr-scar-end) { --w: 5; --h: 8; }
+.world-kratos .egg.kr-scar-top { --x: calc(var(--u) * 50); --y: calc(var(--rest) + var(--u) * 24.6); }
+.world-kratos .egg.kr-scar-end { --x: calc(var(--u) * 9); --y: calc(var(--rest) + var(--u) * 37); }
+
+/* からす。枠の下の端の真ん中が、足もと */
+.world-kratos .egg:is(.egg.kr-raven-top, .egg.kr-raven-about, .egg.kr-raven-analysis) { --w: 6; --h: 6.4; border-radius: 40%; }
+/* 小舟のへさき。海の彫り物の中の、左から 58.1・下から 16.2 */
+.world-kratos .egg.kr-raven-top { --x: calc(var(--u) * 64.5); --y: calc(100% - var(--u) * 24.4); }
+/* 2 つめのくぼみの、縄の飾りのてっぺん */
+.world-kratos .egg.kr-raven-about { --x: calc(var(--u) * 13.4); --y: calc(var(--u) * -4.5); }
+/* 世界の樹の、折れた枝 */
+.world-kratos .egg.kr-raven-analysis { --x: calc(var(--u) * 30); --y: calc(var(--rest) + var(--u) * 6); }
+
+/* 節。開くと、これより少し大きな穴になる（lib/scene/kratos-eye.ts の WIDE と HIGH） */
+.world-kratos .egg.kr-knot { --w: 9; --h: 17; --x: calc(var(--u) * 14); --y: calc(var(--rest) + var(--u) * 16); }
+
+@media (max-width: 1023px) {
+  .world-kratos .egg:is(.egg.kr-scar-top, .egg.kr-scar-end) { --w: 3.6; --h: 5.6; }
+  .world-kratos .egg.kr-scar-top { --x: calc(var(--u) * 2.8); --y: calc(var(--u) * 5.8); }
+  .world-kratos .egg.kr-scar-end { --x: calc(var(--u) * 6.2); --y: calc(var(--u) * 27); }
+  .world-kratos .egg:is(.egg.kr-raven-top, .egg.kr-raven-about, .egg.kr-raven-analysis) { --w: 3.8; --h: 3.9; }
+  .world-kratos .egg.kr-raven-top { --x: calc(var(--u) * 18.8); --y: calc(100% - var(--u) * 16.8); }
+  .world-kratos .egg.kr-raven-about { --x: calc(75% + 3.5px - var(--u) * 1.9); --y: calc(var(--u) * -2.4); }
+  .world-kratos .egg.kr-raven-analysis { --x: calc(var(--u) * 2.5); --y: calc(var(--u) * 2.9); }
+  /* 節は、ボタンの下に。開いた目が文字に重ならないよう、その分だけ、章を長くする */
+  .world-kratos .egg.kr-knot { --w: 5.6; --h: 9.4; --x: calc(50% - var(--u) * 2.8); --y: calc(100% - 84px - var(--u) * 10.6); }
+  .kr-contact { padding-bottom: calc(84px + var(--u) * 12.4); }
+  .kr-niches { margin-top: 64px; }
+}
+/* 低い画面のお礼の章には、斧の刺さる、何もない板がない */
+@media (max-width: 1023px) and (max-height: 759px) { .world-kratos .egg.kr-scar-end { display: none; } }
