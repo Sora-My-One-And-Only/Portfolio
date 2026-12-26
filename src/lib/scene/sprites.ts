@@ -1,4 +1,5 @@
 import { link, type Uniforms } from '../finale/gl';
+import { keepDrawing } from '../stage/egg';
 import type { Moment } from './runner';
 
 /**
@@ -48,6 +49,12 @@ export interface SpriteSheet {
   draw: (sprites: readonly Sprite[], now: Moment) => void;
 }
 
+/** 景色が見えてから、手のあいたときに読む */
+export function whenIdle(load: () => void) {
+  const later = () => setTimeout(load, 500);
+  if ('requestIdleCallback' in window) requestIdleCallback(later, { timeout: 3000 }); else later();
+}
+
 /** veil は、色 c（濃さを掛けてある）を、画面の場所 uv に合わせて書き換える GLSL（霧に隠れる所など）。needs は、そのための関数 */
 export function spriteSheet(gl: WebGL2RenderingContext, url: string, { size: [width, height], cells }: Sheet, veil = '', needs = '', more?: (put: Uniforms, now: Moment) => void): SpriteSheet {
   const program = link(gl, VERTEX, `#version 300 es
@@ -83,9 +90,15 @@ void main() {
     load() {
       if (asked) return;
       asked = true;
+      keepDrawing();
       void fetchSheet().catch(error => { asked = false; console.warn('Egg pictures unavailable', error); });
     },
-    ready: () => texture !== null && program.ready(),
+    ready() {
+      const done = texture !== null && program.ready();
+      // 動きを減らす設定では、頼まないと、あとから届いた絵が描かれない
+      if (asked && !done) keepDrawing();
+      return done;
+    },
     draw(sprites, now) {
       if (!sprites.length || !texture || !program.ready()) return;
       const put = program.use();

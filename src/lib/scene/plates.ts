@@ -36,6 +36,8 @@ export interface Framing {
   /** 奥へ入りこんだ分と、手前の物ほど大きくずれる分 */
   push: number;
   lean: [number, number];
+  /** 次の場面へ移る進み（0〜1）。0 なら、前の場面だけが見えている */
+  mixing?: number;
 }
 /** 絵の上の場所 q が、画面のどこに見えるか（左下が 0）と、絵の高さが、画面の高さの何倍に見えるか。near は、その物の近さ */
 export function seenAt({ mid, span, push, lean }: Framing, q: readonly number[], near: number) {
@@ -215,7 +217,7 @@ export function plates(recipe: PlateScene): SceneSpec {
         // シェーダーの onto・look と同じ写し方
         const span = (aspect > WIDE ? [1, WIDE / aspect] : [aspect / WIDE, 1]).map(v => v / zoom) as [number, number];
         const mid = view.map((v, k) => Math.min(1 - span[k] / 2, Math.max(span[k] / 2, v))) as [number, number];
-        Object.assign(framings[unit / 2], { plate: stop.plate, mid, span, push, lean: sway.map(v => v * relief) });
+        Object.assign(framings[unit / 2], { plate: stop.plate, mid, span, push, lean: sway.map(v => v * relief), mixing });
         gl.uniform1i(put(`plate${name}`), stop.plate);
         const since = performance.now() - at;
         if (since > 0 && since < APPEARS_MS) keepDrawing();

@@ -5,6 +5,7 @@ import { CONTACT_COPY } from '../../../content/section-copy';
 import { summon } from '../../../lib/scene/ring-land';
 import { ContactActions } from '../ContactActions';
 import { Discovered } from './Discovered';
+import { RingSign } from './RingEggs';
 
 const reach = () => { summon.near = 1; };
 const leave = () => { summon.near = 0; };
@@ -19,6 +20,8 @@ export const RingContact: FC<{ locale: Locale }> = ({ locale }) => {
         <Discovered>{t.title}</Discovered>
         <p className="rg-lead">{t.lead}</p>
       </header>
+      <RingSign id="mail" room={4} locale={locale} />
+      <RingSign id="bug" room={4} locale={locale} />
       {hasContact && <a className="rg-sign" href={`mailto:${PERSONAL.email}`} aria-label={t.send} onPointerEnter={reach} onPointerLeave={leave} onFocus={reach} onBlur={leave} />}
       {hasContact && (
         <div className="rg-prompt" onPointerEnter={reach} onPointerLeave={leave}>

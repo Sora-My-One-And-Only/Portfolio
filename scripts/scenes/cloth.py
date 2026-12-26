@@ -103,10 +103,10 @@ def rims(obj):
     return sorted(rings, key=len, reverse=True)
 
 
-def drape(cloth, bodies, frames=60, loose=0.0, bend=1.5, stiff=18, mass=0.35, pull=1.0, pinned=None, gap=0.006, themselves=True, floor=None):
+def drape(cloth, bodies, frames=60, loose=0.0, bend=1.5, stiff=18, mass=0.35, pull=1.0, pinned=None, gap=0.006, themselves=True, floor=None, steps=7, hits=3):
     """
     布を落とす。bodies は、ぶつかる形。loose は、布の余り（0.06 なら、6% 広い）。bend は、折れにくさ。
-    pinned（点の列 → 0〜1）は、動かさない所。floor は、床の高さ
+    pinned（点の列 → 0〜1）は、動かさない所。floor は、床の高さ。steps と hits は、1 コマの計算とぶつかりの確かめを、何度くり返すか
     """
     scene = bpy.context.scene
     scene.gravity = (0, 0, -9.81 * pull)
@@ -120,12 +120,12 @@ def drape(cloth, bodies, frames=60, loose=0.0, bend=1.5, stiff=18, mass=0.35, pu
         ground.collision.thickness_outer = 0.004
     held = cloth.modifiers.new('cloth', 'CLOTH')
     s, c = held.settings, held.collision_settings
-    s.quality, s.mass, s.air_damping = 7, mass, 2
+    s.quality, s.mass, s.air_damping = steps, mass, 2
     s.tension_stiffness = s.compression_stiffness = stiff
     s.shear_stiffness, s.bending_stiffness = stiff * 0.4, bend
     s.tension_damping = s.compression_damping = 8
     s.shrink_min = -loose
-    c.distance_min, c.collision_quality = gap, 3
+    c.distance_min, c.collision_quality = gap, hits
     c.use_self_collision, c.self_distance_min = themselves, gap * 0.8
     if pinned is not None:
         group = cloth.vertex_groups.new(name='pin')
