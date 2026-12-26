@@ -166,7 +166,7 @@ scripts/          データ取得・生成のスクリプト（npm run の各コ
 
 ### 音
 
-- 役目は `lib/audio/world-sounds.ts` の `WorldCue`。最後のお礼に着いても、音は鳴らさない。どの世界も同じ役目をそろえ、音は世界ごとに別のものを使う。効果音も曲も ElevenLabs で作り、`scripts/make-world-sounds.py`・`make-world-bgm.py` で、長さ・大きさ・継ぎ目をそろえる（どこを切るかは、波形と周波数の絵で決める。GPT には聴かせない）。last のギターの弦だけは、`pluck.ts` でその場で鳴らす
+- 役目は `lib/audio/world-sounds.ts` の `WorldCue`。最後のお礼に着いても、音は鳴らさない。どの世界も同じ役目をそろえ、音は世界ごとに別のものを使う。効果音も曲も ElevenLabs で作り、`scripts/make-world-sounds.py`・`make-world-bgm.py` で、長さ・大きさ・継ぎ目をそろえる（どの音を使い、どこを切り、どれだけ下げるかは、GPT 6.3 に、いまの音と名前を伏せて聴き比べてもらって決める。波形だけで選ばない。排水や吸いこみのように聞こえる音は使わない）。last のギターの弦だけは、`pluck.ts` でその場で鳴らす
 
 ### 世界ごとの軸と、絵の作り方
 

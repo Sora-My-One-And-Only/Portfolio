@@ -1,7 +1,8 @@
 """ゲームの世界のページの効果音（public/audio/worlds/<世界>/<役目>.mp3）を、元の音から切り出して、長さと大きさをそろえる。
 
 元の音は AI Music の 输出成品/SE/主题页（ElevenLabs で作ったもの。<世界>-<役目>.mp3）。
-どれを使い、どこを切るかは、波形と周波数の絵を見て決めた。大きさは、人の耳の感じ方に合わせた重みを付けて測り、役目ごとの目安にそろえる。
+どれを使い、どこを切るかは、はじめは波形と周波数の絵で決め、あとから GPT 6.3 に、名前を伏せて聴いてもらって直した。
+大きさは、人の耳の感じ方に合わせた重みを付けて測り、役目ごとの目安にそろえる。
 
 使い方: python scripts/make-world-sounds.py <元の音のフォルダ> <ffmpeg の場所> [世界 ...]
 世界を「strand/eggs」のように書くと、彩蛋の音だけを作る（ほかの音を書き直さない）
@@ -19,9 +20,9 @@ WORLDS = ['strand', 'cyber', 'portal', 'outer', 'well', 'ring', 'sky', 'kratos',
 
 # 役目ごとの、長さの上限（秒）・消えぎわ（秒）・大きさの目安（いちばん大きい 0.1 秒、air だけは全体の平均）
 CUES = {
-    'hover': (0.26, 0.14, -31), 'select': (0.55, 0.2, -23), 'open': (1.15, 0.3, -23), 'back': (0.95, 0.3, -24),
-    'turn': (0.9, 0.3, -24), 'done': (1.6, 0.6, -23), 'special': (1.6, 0.5, -21), 'chapter': (2.4, 1.0, -27),
-    'enter': (4.6, 1.2, -20), 'arrive': (3.4, 1.0, -19), 'air': (16, 0, -33),
+    'hover': (0.26, 0.14, -37), 'select': (0.55, 0.2, -28), 'open': (1.15, 0.3, -31), 'back': (0.95, 0.3, -29),
+    'turn': (0.9, 0.3, -30), 'done': (1.6, 0.6, -28), 'special': (1.6, 0.5, -21), 'chapter': (2.4, 1.0, -27),
+    'enter': (4.6, 1.2, -26), 'arrive': (3.4, 1.0, -28), 'air': (16, 0, -33),
 }
 # 彩蛋（押すと何か起きる物）の音。世界ごとに別のもので、eggs/<名前>.mp3 に書き出す。元の音は <世界>-egg-<名前>.mp3
 EGGS = {
@@ -41,37 +42,124 @@ EGGS = {
     },
 }
 STEREO = {'enter', 'arrive', 'air'}
+# 目安からの上げ下げ（dB）。曲と重ねて聴いて、前に出すぎたもの・埋もれたもの
+LEVELS = {
+    'strand-hover': 1, 'pair-hover': -2, 'outer-hover': 1, 'portal-hover': 1, 'ring-hover': -6, 'sky-hover': -6, 'kratos-hover': 1, 'rift-hover': -4, 'rebirth-hover': -6, 'rescue-hover': 2, 'last-hover': 11,
+    'cyber-select': 9, 'pair-select': 5, 'outer-select': -2, 'portal-select': 3, 'well-select': 5, 'ring-select': -1, 'sky-select': 5, 'kratos-select': -2, 'rift-select': -3, 'rebirth-select': -1, 'last-select': 1,
+    'pair-open': -2, 'outer-open': 4, 'portal-open': 8, 'well-open': -1, 'sky-open': 3, 'kratos-open': -1, 'rift-open': 1, 'rescue-open': -5, 'last-open': -1,
+    'strand-back': -1, 'cyber-back': -4, 'pair-back': -6, 'outer-back': -4, 'portal-back': -2, 'well-back': 5, 'ring-back': 5, 'sky-back': 4, 'kratos-back': -7, 'rift-back': 1, 'rebirth-back': 1, 'rescue-back': 4,
+    'strand-turn': -9, 'cyber-turn': 2, 'pair-turn': 1, 'outer-turn': -1, 'portal-turn': 2, 'well-turn': -1, 'ring-turn': -6, 'kratos-turn': -5, 'rift-turn': 1, 'rebirth-turn': 2, 'rescue-turn': 5, 'last-turn': -2,
+    'strand-done': 1, 'cyber-done': -4, 'pair-done': 5, 'outer-done': 5, 'portal-done': 5, 'well-done': -9, 'ring-done': -2, 'kratos-done': -3, 'rift-done': 4, 'rebirth-done': -4, 'rescue-done': -5, 'last-done': 11,
+    'strand-special': -5, 'well-special': -10, 'last-special': 4,
+    'strand-chapter': 3, 'cyber-chapter': -1, 'outer-chapter': 7, 'sky-chapter': -5, 'kratos-chapter': -3, 'rebirth-chapter': -5, 'rescue-chapter': -7, 'last-chapter': -4,
+    'strand-enter': 6, 'pair-enter': -7, 'outer-enter': 1, 'portal-enter': -1, 'well-enter': 6, 'ring-enter': 2, 'sky-enter': 3, 'kratos-enter': -8, 'rift-enter': -8, 'rebirth-enter': 3, 'rescue-enter': -2, 'last-enter': -4, 'sora-enter': 6,
+    'strand-arrive': 9, 'cyber-arrive': -1, 'pair-arrive': 4, 'portal-arrive': 1, 'ring-arrive': 9, 'sky-arrive': -5, 'kratos-arrive': -6, 'rift-arrive': -3, 'rebirth-arrive': 4, 'rescue-arrive': -7, 'last-arrive': -2, 'sora-arrive': 9,
+    'pair-air': -10, 'outer-air': -4, 'well-air': -2, 'ring-air': -4, 'kratos-air': -4, 'rebirth-air': -8, 'rescue-air': -5, 'last-air': -3,
+}
+# 途中だけの上げ下げ：[(切り出したあとの秒, dB), ...]。間は、なめらかにつなぐ
+SHAPES = {
+    'last-arrive': [(0.5, -3), (0.8, 0)], 'sky-chapter': [(0, -20), (0.35, 0)], 'rebirth-chapter': [(0, -30), (0.33, 0)], 'kratos-chapter': [(0, -30), (0.35, 0)], 'rescue-open': [(0.12, -2), (0.2, 0)], 'rescue-air': [(7, 0), (8, -3), (12, -3), (13, 0)],
+    # 遠くから近づいてくるように、はじめの泡を小さくする
+    'rescue-egg-wake': [(0, -6), (1.2, 0)],
+}
 # 背景の音の、つなぎ目を重ねる長さと、前後に付ける余り（秒）。余りは lib/audio/world-sounds.ts の AIR_EDGE とそろえる
 JOIN, EDGE = 1.2, 0.25
 
-# 自動で決めた切り方では合わないもの：(始まり, 長さ, 速さ)。None は自動のまま。速さは、高さも一緒に変わる
+# 自動で決めた切り方では合わないもの：(始まり, 長さ, 速さ, 消えぎわ)。None は自動のまま。速さは、高さも一緒に変わる。消えぎわは、役目の目安と違うときだけ書く
+# 押したときに返す音は、押してから 0.1 秒ほどで主な音が来るように、始まりを詰める（遅れると、鈍く感じる）
 CUTS = {
-    'strand-hover': (0.2, 0.34, 0.8), 'cyber-hover': (0.36, 0.12, 1), 'outer-hover': (None, 0.36, 1), 'last-hover': (None, 0.5, 1),
-    'pair-hover': (0.3, 0.26, 1), 'rescue-hover': (0.03, 0.14, 1), 'rebirth-hover': (0.0, 0.3, 1), 'kratos-hover': (0.02, 0.12, 1),
-    'ring-hover': (0.02, 0.3, 0.6), 'rift-hover': (0.0, 0.26, 0.72), 'sky-hover': (0.0, 0.26, 0.9), 'portal-hover': (0.98, 0.2, 1),
+    'cyber-hover': (0.36, 0.12, 1), 'outer-hover': (None, 0.36, 1), 'last-hover': (None, 0.5, 1),
+    'rescue-hover': (0.03, 0.14, 1), 'rebirth-hover': (0.0, 0.16, 1, 0.05),
+    'ring-hover': (0.02, 0.085, 0.5, 0.05), 'portal-hover': (0.98, 0.2, 1),
     'cyber-select': (0.0, 0.34, 1), 'last-select': (0.44, 0.22, 1), 'outer-select': (0.46, 0.3, 1), 'pair-select': (0.2, 0.28, 1),
-    'portal-select': (0.2, 0.24, 1), 'rescue-select': (0.62, 0.17, 1), 'strand-select': (0.31, 0.32, 1), 'rebirth-select': (0.27, 0.3, 1),
-    'last-open': (0.78, 1.0, 1.25), 'pair-open': (0.38, 1.38, 1.6), 'pair-back': (0.62, 1.0, 1.4), 'well-open': (0.3, 1.2, 1),
+    'portal-select': (0.2, 0.24, 1), 'rescue-select': (0.62, 0.17, 1), 'strand-select': (0.43, 0.2, 1), 'strand-back': (0.42, 0.67, 1), 'rebirth-select': (0.27, 0.3, 1),
     'rift-back': (0.36, 1.0, 1), 'last-back': (0.9, 0.5, 1), 'rescue-back': (0.5, 0.75, 1), 'ring-back': (1.0, 0.5, 1), 'sky-back': (0.98, 0.45, 1),
-    'cyber-turn': (0.0, 0.75, 1.15), 'outer-turn': (0.28, 1.06, 1.15), 'pair-turn': (1.28, 0.4, 1), 'last-turn': (1.0, 0.76, 1),
-    'kratos-turn': (0.7, 0.95, 1), 'portal-turn': (0.9, 0.85, 1), 'well-turn': (0.26, 0.62, 1), 'ring-turn': (0.34, 0.95, 1),
-    'sky-turn': (0.45, 0.7, 1), 'rescue-turn': (0.5, 0.9, 1), 'outer-special': (0.14, 1.2, 1), 'sky-special': (0.2, 1.4, 1),
+    'pair-turn': (1.36, 0.32, 1), 'last-turn': (1.3, 0.46, 1),
+    'well-turn': (0.26, 0.62, 1), 'ring-turn': (0.34, 0.42, 1, 0.07),
+    'sky-turn': (0.45, 0.7, 1), 'outer-special': (0.14, 1.2, 1), 'sky-special': (0.2, 1.4, 1),
     'pair-chapter': (2.2, 1.6, 1), 'rescue-chapter': (0.0, 3.0, 1), 'last-chapter': (1.1, 2.0, 1), 'cyber-chapter': (0.24, 1.9, 1),
-    'kratos-chapter': (0.2, 3.2, 1), 'sky-chapter': (0.4, 2.8, 1), 'strand-chapter': (0.4, 3.0, 1), 'rebirth-chapter': (0.8, 2.4, 1),
-    'pair-arrive': (1.0, 2.6, 1), 'strand-enter': (0.75, 3.4, 1), 'rebirth-enter': (1.0, 3.4, 1), 'rescue-enter': (0.3, 4.4, 1), 'sora-enter': (1.0, 2.6, 1), 'sora-arrive': (0.36, 0.8, 1),
-    'strand-egg-hand': (0.1, 0.34, 1), 'strand-egg-gulp': (1.48, 0.8, 1), 'strand-egg-flap': (0.0, 0.13, 1), 'strand-egg-like': (0.085, 0.15, 1),
-    'strand-egg-holo': (0.0, 1.0, 1), 'strand-egg-giggle': (0.09, 1.3, 1), 'strand-egg-rock': (0.0, 0.45, 1),
-    'outer-egg-puff': (0.0, 0.6, 1), 'outer-egg-munch': (0.36, 1.0, 1), 'outer-egg-crunch': (0.5, 1.2, 1), 'outer-egg-shift': (0.5, 0.86, 1),
-    'outer-egg-nova': (0.55, 5.2, 1), 'outer-egg-ignite': (0.2, 0.35, 1), 'outer-egg-sizzle': (0.05, 1.3, 1),
+    'kratos-chapter': (0.85, 2.7, 0.84, 1.4), 'strand-chapter': (0.4, 3.0, 1),
+    'strand-enter': (0.75, 3.4, 1), 'rebirth-enter': (1.0, 3.4, 1), 'sora-enter': (1.0, 2.6, 1), 'sora-arrive': (0.36, 0.8, 1),
+    'strand-turn': (None, 0.65, 0.89, 0.12), 'kratos-select': (None, 0.46, 0.84),
+    'ring-chapter': (None, 2.1, 0.817), 'pair-enter': (None, 3.7, 1, 0.6),
+    'strand-egg-flap': (0.0, 0.13, 1), 'strand-egg-like': (0.085, 0.15, 1),
+    'strand-egg-holo': (0.0, 1.0, 1), 'strand-egg-giggle': (0.09, 1.3, 1),
+    'outer-egg-crunch': (0.5, 1.2, 1),
+    'outer-egg-nova': (0.55, 5.2, 1),
     'rescue-egg-hen': (0.44, 0.75, 1), 'rescue-egg-cluck': (0.42, 0.36, 1), 'rescue-egg-pick': (0.12, 0.34, 1), 'rescue-egg-gold': (0.1, 1.8, 1), 'rescue-egg-bell': (0.0, 4.9, 1),
-    'rescue-egg-crowd': (0.36, 1.6, 1), 'rescue-egg-spin': (0.19, 1.16, 1), 'rescue-egg-flare': (0.24, 1.2, 1), 'rescue-egg-heh': (0.28, 1.12, 0.9), 'rescue-egg-key': (0.06, 0.18, 1),
-    'rescue-egg-return': (0.16, 1.16, 1), 'rescue-egg-plop': (0.12, 0.7, 1), 'rescue-egg-wake': (0.0, 3.3, 0.82), 'rescue-egg-breach': (0.0, 1.5, 1), 'rescue-egg-gulp': (0.13, 1.72, 1),
+    'rescue-egg-spin': (0.19, 1.16, 1), 'rescue-egg-flare': (0.24, 1.2, 1), 'rescue-egg-heh': (0.28, 1.12, 0.9), 'rescue-egg-key': (0.06, 0.18, 1),
+    'rescue-egg-return': (0.16, 1.16, 1),
+    # 聴いて合わなかったので、作り直したもの
+    'ring-open': (0.05, 0.79, 0.891, 0.08), 'ring-done': (0, 1.36, 0.749, 0.2), 'kratos-hover': (0.082, 0.069, 0.891, 0.03),
+    'kratos-turn': (0, 0.749, 0.841, 0.08), 'strand-open': (0.06, 0.54, 0.794, 0.08), 'strand-hover': (0, 0.067, 0.667, 0.03),
+    'cyber-turn': (0, 0.335, 1.122, 0.08), 'cyber-enter': (0.025, 3.11, 1.059, 0.2), 'portal-turn': (0.233, 0.192, 0.749, 0.08),
+    'strand-egg-hand': (0.015, 0.328, 0.841, 0.08), 'outer-chapter': (0.06, 2.22, 0.944, 0.2), 'pair-hover': (0.05, 0.409, 1.335, 0.08),
+    'pair-open': (0.18, 0.86, 1.122, 0.08), 'outer-egg-sizzle': (0.065, 1.081, 1.0, 0.08), 'outer-egg-puff': (0.065, 0.498, 1.0, 0.08),
+    'rift-hover': (0.016, 0.197, 0.891, 0.03), 'rebirth-turn': (0.042, 0.734, 0.891, 0.08), 'ring-select': (0.005, 0.23, 0.891, 0.08),
+    'rescue-egg-crowd': (0.043, 1.31, 0.944, 0.08), 'rescue-egg-plop': (0.018, 0.7, 0.944, 0.08), 'portal-arrive': (0.065, 1.53, 1.0, 0.2),
+    'last-open': (0.07, 0.73, 1.0, 0.08), 'last-arrive': (None, 2.35, 1, 0.7), 'portal-chapter': (0.03, 0.375, 1.059, 0.06),
+    'cyber-done': (0.01, 0.5, 1, 0.3), 'rift-turn': (0.01, 0.47, 0.794, 0.08), 'well-open': (0.08, 1.26, 0.891, 0.15),
 }
 # 使わない音（lib/audio/world-sounds.ts の HUSHED）
 UNUSED = {'strand-arrive'}
-# 斧が回りながら戻ってくる音は、振る音を 3 つ重ね、最後に、つかむ音を合わせる：(音, 始まり, 長さ, 速さ, 大きさ, 鳴り始め)
+# いくつか重ねて作るもの：全体の長さと、[(音, 始まり, 長さ, 速さ, 大きさ, 鳴り始め, 残す高さ), ...]。速さが負なら逆向き。残す高さ（下, 上）は、低い音や高い音を落とすときだけ書く
 MIXES = {
-    'kratos-special': [('rebirth-turn', 0.0, 0.5, 1.9, 0.18, 0.0), ('rebirth-turn', 0.0, 0.5, 2.0, 0.3, 0.17), ('rebirth-turn', 0.0, 0.5, 2.1, 0.46, 0.33), ('kratos-special', 0.52, 0.5, 1, 1, 0.5)],
+    # 斧が回りながら戻ってくる音は、振る音を 3 つ重ね、最後に、つかむ音を合わせる
+    'kratos-special': (1.4, [('旧版/rebirth-turn', 0.0, 0.5, 1.9, 0.18, 0.0), ('旧版/rebirth-turn', 0.0, 0.5, 2.0, 0.3, 0.17), ('旧版/rebirth-turn', 0.0, 0.5, 2.1, 0.46, 0.33), ('kratos-special', 0.52, 0.5, 1, 1, 0.5)]),
+    # 録音は 1 つの高さだけなので、曲の調（ハ長調）に合わせて、ソからドへ上がる 2 つの音にする
+    'sky-done': (1.2, [('sky-done', 0.073, 0.6, 0.663, 0.8, 0.0), ('sky-done', 0.073, 0.6, 0.885, 1, 0.17)]),
+    # 指したときも、同じ琴を、ごく短く
+    'sky-hover': (0.1, [('sky-done', 0.073, 0.13, 1.327, 1, 0.0)]),
+    # やわらかい風に、風鈴が 3 つだけ揺れる
+    'sky-chapter': (1.9, [('sky-chapter', 0.05, 1.85, 1, 0.55, 0.0, (300, 5000)), ('sky-done', 0.073, 0.6, 1.327, 0.42, 0.35), ('sky-done', 0.073, 0.6, 1.77, 0.35, 0.62), ('sky-done', 0.073, 0.6, 1.49, 0.29, 1.0)]),
+    # 星が縮んで、静かに開き、奥で低くうなる。記憶が巻きもどる所では、木の弦を逆さに鳴らす
+    'outer-enter': (3.4, [
+        ('outer-enter', 0.363, 2.6, 0.749, 0.8, 0.0, (1, 2600)), ('outer-egg-nova', 1.2, 3.4, 1, 0.75, 0.0, (1, 300)),
+        ('outer-done', 0.0, 0.5, -1, 0.31, 1.5), ('outer-done', 0.0, 0.5, -1.5, 0.22, 2.02), ('outer-done', 0.0, 0.5, -2, 0.14, 2.4)]),
+    # 古いラジオの、目盛りの付いたつまみ
+    'outer-turn': (0.3, [('outer-turn', 0.13, 0.2, 0.84, 1, 0.0, (200, 9000))]),
+    # 綿あめに火が付いて、ぱちぱち、はぜる
+    'outer-egg-ignite': (0.7, [('outer-egg-ignite', 0.2, 0.3, 1, 1, 0.0), ('outer-egg-sizzle', 0.065, 0.7, 1, 0.35, 0.05, (700, 15000))]),
+    # 月が場所を替える。いちばん尖った高さは落とす
+    'outer-egg-shift': (0.86, [('outer-egg-shift', 0.5, 0.86, 1, 1, 0.0, (1, 3800))]),
+    # ひと口かじって、満足した声を、小さく短く
+    'outer-egg-munch': (0.75, [('outer-egg-munch', 0.36, 0.12, 1, 0.25, 0.0), ('outer-egg-munch', 0.56, 0.5, 1.45, 1, 0.1)]),
+    # 小瓶の中の水が揺れて、ガラスに当たる
+    'strand-egg-rock': (0.6, [('strand-egg-rock', 0.03, 0.42, 1.15, 1, 0.0, (500, 12000)), ('strand-hover', 0.0, 0.3, 1, 0.42, 0.02)]),
+    # 卵を見つけたときの音は、低く、丸くして、洞の奥へ散らす
+    'well-special': (2.4, [('well-special', 0.000, 1.6, 0.667, 1, 0.0, (1, 3500))]),
+    # 殻が割れて、暗い洞の奥で、かすかに響く
+    'well-arrive': (2.2, [('well-arrive', 0.079, 0.17, 1.498, 1, 0.0), ('well-arrive', 0.229, 2.25, 1.498, 0.06, 0.1, (1, 520))]),
+    # 留め金が軽く触れてから、詰め物の上に落ちる
+    'rescue-turn': (0.45, [('rescue-select', 0.62, 0.07, 1.4, 0.3, 0.0, (1500, 12000)), ('rescue-turn', 0.064, 0.36, 1, 1, 0.045)]),
+    # 真鍮の重いボタンに、水晶の響きが、ほんの少し付いてくる
+    'rift-select': (0.3, [('rift-select', 0.014, 0.145, 0.841, 1, 0.0), ('rift-hover', 0.016, 0.197, 0.75, 0.2, 0.012)]),
+    # 息のような高い音を落として、澄んだ響きを重ねる
+    'rebirth-open': (1.15, [('rebirth-open', 0.0, 1.09, 0.944, 1, 0.0, (1, 4500)), ('rebirth-done', 0.0, 0.7, 0.75, 0.4, 0.12, (1, 3500))]),
+    # 霧のようなやわらかい風の中に、ガラスの響きが 2 つ浮かぶ
+    'rebirth-chapter': (2.1, [('rebirth-chapter', 0.3, 1.9, 0.944, 0.45, 0.0, (300, 4000)), ('rebirth-done', 0.0, 0.6, 0.5, 0.55, 0.45, (1, 2600)), ('rebirth-done', 0.0, 0.6, 0.667, 0.28, 0.9, (1, 2600))]),
+    # 目が覚めると、そばで火がはぜていて、だれかが弦を 1 本はじく
+    'outer-arrive': (1.8, [('outer-egg-sizzle', 0.065, 1.6, 1, 0.8, 0.0), ('outer-done', 0.0, 0.7, 0.75, 0.3, 0.35, (1, 1500))]),
+    # 開けるときのファスナーを、逆にすべらせて、最後に留め金がかかる
+    'pair-back': (0.8, [('pair-open', 0.42, 0.48, -1.06, 1, 0.0, (1200, 14000)), ('pair-back', 0.765, 0.1, 0.8, 2.02, 0.42, (1200, 14000))]),
+    # 糸が、上から順に切れて（張った弦を、ごく短くはじいた音）、布がふわりと落ちる
+    'pair-arrive': (1.7, [
+        ('outer-hover', 0.0, 0.3, 2.4, 0.5, 0.0), ('outer-hover', 0.0, 0.3, 2.14, 0.5, 0.09), ('outer-hover', 0.0, 0.3, 1.9, 0.5, 0.2),
+        ('outer-hover', 0.0, 0.3, 1.6, 0.55, 0.36), ('pair-arrive', 0.3, 1.0, 1.122, 1, 0.42)]),
+    # 重いものが沈んだあと、泥の口が、ゆっくり閉じる
+    'strand-egg-gulp': (0.8, [('strand-egg-gulp', 0.051, 0.345, 0.749, 1, 0.0), ('strand-egg-hand', 0.015, 0.328, 0.6, 0.7, 0.2, (1, 500))]),
+    # 絵に合わせる：扉がきしみながら閉まり（1.5 秒）、向こうから 2 度たたかれる（2.0 秒と 2.42 秒）
+    'rescue-enter': (4.0, [
+        ('rescue-enter-creak', 0.04, 0.79, 0.75, 0.3, 0.42), ('rescue-enter', 0.0, 0.8, 0.891, 0.9, 1.47),
+        ('rescue-enter', 2.035, 0.38, 0.891, 0.85, 1.98), ('rescue-enter', 2.435, 0.9, 0.891, 0.9, 2.4)]),
+    # 重い体が水面を突き破る。低い一撃を重ね、呑まれる絵に合わせて早めに切る
+    'rescue-egg-breach': (1.4, [('rescue-egg-breach', 0.0, 1.6, 0.84, 1, 0.0), ('rescue-egg-breach-splash', 0.3, 1.3, 0.84, 0.7, 0.32), ('rescue-egg-breach', 0.0, 0.6, 0.6, 0.45, 0.0, (1, 300))]),
+    # 巨きな影が、水の下を近づいてくる。最後まで水を隔てて聞かせ、次に破れる水面との差を大きくする
+    'rescue-egg-wake': (4.02, [('rescue-egg-wake', 0.0, 3.3, 0.82, 1, 0.0, (1, 900))]),
+    # 噛みつく音のあとに、喉が閉じる
+    'rescue-egg-gulp': (1.05, [('rescue-egg-gulp', 0.13, 0.5, 1, 1, 0.0), ('rescue-egg-swallow', 0.74, 0.34, 0.8, 0.7, 0.42)]),
+    # 落ちていく間、絵の中で穴をくぐるたびに（1.49・2.07・2.66 秒）、はじめの風を、少しずつ高く、遠くして重ねる
+    'portal-enter': (3.7, [('portal-enter', 0.159, 3.4, 1, 1, 0.0), ('portal-enter', 0.159, 0.6, 1.19, 0.5, 1.13), ('portal-enter', 0.159, 0.6, 1.41, 0.46, 1.77), ('portal-enter', 0.159, 0.6, 1.68, 0.42, 2.41)]),
 }
 
 
@@ -109,6 +197,12 @@ def cut(x, start, length, speed=1):
     return np.stack([np.interp(at, np.arange(len(piece)), piece[:, side]) for side in (0, 1)], 1)
 
 
+def between(x, low, high=RATE):
+    """この高さの間の音だけを残す"""
+    f = np.maximum(np.fft.rfftfreq(len(x), 1 / RATE), 1)[:, None]
+    return np.fft.irfft(np.fft.rfft(x, axis=0) / np.sqrt((1 + (low / f) ** 8) * (1 + (f / high) ** 6)), len(x), axis=0)
+
+
 def loop(x):
     """終わりを始まりに重ねて、切れ目なく繰り返せるようにする。前後の余りは、mp3 の先頭と末尾のずれを隠すため"""
     join, edge = int(JOIN * RATE), int(EDGE * RATE)
@@ -124,20 +218,29 @@ def loop(x):
 def make(world, cue):
     name = f'{world}-{cue}'
     longest, fade, target = CUES.get(cue) or EGGS[world][cue]
+    target += LEVELS.get(name, 0)
     if name in MIXES:
-        x = np.zeros((int(1.4 * RATE), 2))
-        for part, start, length, speed, level, at in MIXES[name]:
-            piece = cut(read(part), start, length, speed)
+        whole, parts = MIXES[name]
+        x = np.zeros((int(whole * RATE), 2))
+        for part, start, length, speed, level, at, *keep in parts:
+            piece = cut(read(part), start, length, abs(speed))[::1 if speed > 0 else -1]
+            piece = between(piece, *keep[0]) if keep else piece
             piece = piece / np.abs(piece).max() * level
+            piece[:88] *= np.linspace(0, 1, 88)[:, None]
+            piece[-1300:] *= np.linspace(1, 0, 1300)[:, None]
             begin = int(at * RATE)
             x[begin:begin + len(piece)] += piece[:len(x) - begin]
     elif cue == 'air':
         x = loop(read(name))
     else:
         whole = read(name)
-        start, length, speed = CUTS.get(name, (None, None, 1))
+        start, length, speed, *end = CUTS.get(name, (None, None, 1))
         start = onset(whole) if start is None else start
         x = cut(whole, start, length or longest, speed)
+        fade = end[0] if end else fade
+    if name in SHAPES:
+        at, change = zip(*SHAPES[name])
+        x = x * 10 ** (np.interp(np.arange(len(x)) / RATE, at, change)[:, None] / 20)
     if cue not in STEREO:
         # 1 本にまとめると、左右で打ち消し合う分だけ小さくなるので、測る前にまとめる
         x = np.repeat(x.mean(1, keepdims=True), 2, 1)
