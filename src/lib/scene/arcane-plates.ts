@@ -78,17 +78,15 @@ export interface Seen { i: number; view: View }
 /** came は、頼んだ絵が届いたときの知らせ（動きを減らす設定では、知らせがないと、描き直されない） */
 export function painter(gl: WebGL2RenderingContext, came: () => void) {
   const make = sketcher(gl), sketched = link(gl, VERTEX, SKETCHED), painted = link(gl, VERTEX, PAINTED), plain = gl.createVertexArray();
-  const pictures = new Map<string, Drawing | null>(), waiting: { src: string; image: ImageBitmap | HTMLImageElement }[] = [];
+  const pictures = new Map<string, Drawing | null>(), waiting: { src: string; image: ImageBitmap }[] = [];
   let page: Target | null = null, before = '', nothing: WebGLTexture | null = null;
 
   /** 読んで、下書きの順番を待たせる。頼んだものは、もう頼まない */
   const ask = (src: string) => {
     if (pictures.has(src)) return;
     pictures.set(src, null);
-    const image = new Image();
-    image.src = src;
-    // 別の所で絵に直してから渡す（描く瞬間に直すと、画面がつかえる）
-    image.decode().then(() => createImageBitmap(image)).catch(() => image).then(ready => { if (ready.width) { waiting.push({ src, image: ready }); came(); } });
+    // 別の所で絵に直してから渡す（描く瞬間に直すと、画面がつかえる）。<img> から直すと、画面の側でもう一度ほどくので、ファイルのまま渡す
+    fetch(src).then(answer => answer.blob()).then(blob => createImageBitmap(blob)).then(image => { waiting.push({ src, image }); came(); }).catch(() => undefined);
   };
   /** 使っていない絵から手放す */
   const tidy = () => {

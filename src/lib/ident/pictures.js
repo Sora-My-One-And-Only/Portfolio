@@ -12,11 +12,12 @@ const KEPT = 6
 // A visitor who was offline for a moment gets another try, but not on every frame.
 const RETRY_MS = 4000
 
+// The file itself is handed over, not an <img>: from an element the browser unpacks the picture once
+// more on the page's own thread, and a large sheet froze the gate just as the next logo came in.
 async function fetched(address) {
-  const image = new Image()
-  image.src = address
-  await image.decode()
-  return createImageBitmap(image)
+  const answer = await fetch(address)
+  if (!answer.ok) throw new Error(`${answer.status} ${address}`)
+  return createImageBitmap(await answer.blob())
 }
 
 // Asking for them starts the loading.
