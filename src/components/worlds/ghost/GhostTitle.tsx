@@ -38,8 +38,9 @@ export const GhostTitle: FC<{ text: string; locale: Locale; vertical?: boolean; 
     [back.width, back.height] = [w, h];
     const ctx = back.getContext('2d', { willReadFrequently: true })!;
     const write = () => {
-      if (!sheet || !seen || gone) return;
-      root.current!.dataset.inked = '';
+      // ページを離れる瞬間は、片付けより先に、要素が消えていることがある
+      if (!sheet || !seen || gone || !root.current) return;
+      root.current.dataset.inked = '';
       const from = performance.now() + (calm ? 0 : delay), long = 520 + Math.min(1500, chars.length * 170);
       const step = (now: number) => {
         const share = calm ? 1 : (now - from) / long;
