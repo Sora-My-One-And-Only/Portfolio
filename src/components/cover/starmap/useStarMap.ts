@@ -212,11 +212,15 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
       const [wide, high] = [box.clientWidth, box.clientHeight];
       try {
         if (galaxy && !galaxy.ready()) { raf = requestAnimationFrame(loop); return; }
+        // ボタンは、待ち時間（FURNISHES）が過ぎる前にも押せる。開いたら、すぐに絵の支度を始める（始めないと、閉じるまで、球の中が黒いままになる）
+        if (galaxy && !furnished && (open || calm.matches || time > FURNISHES)) {
+          furnished = true;
+          void galaxy.furnish(pictures).then(() => wake.current());
+        }
         if (resting) {
           // 入れずに戻ってきたときは、はじめから
           if (done) [dive, done] = [0, false];
           time += step;
-          if (galaxy && !furnished && (calm.matches || time > FURNISHES)) { furnished = true; void galaxy.furnish(pictures).then(() => wake.current()); }
           if (galaxy && small) {
             fit(ICON.wide, ICON.wide, 1);
             if (!rehearsed) {
