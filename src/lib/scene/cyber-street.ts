@@ -1,8 +1,9 @@
+import { CELL, house, hung, isStreet } from './cyber-town';
+
 /**
- * 2077 の大通りを、シェーダー（cyber-shader.ts の city・facade）と同じ決まりで、もう一度たどる。
- * 画面の 1 点の先に、どの広告があるかを知るため（彩蛋。cyber-ads.ts）。式を変えたら、両方をそろえる
+ * 2077 の大通りを、シェーダー（cyber-shader.ts の city・cyber-facade.ts）と同じ決まりで、もう一度たどる。
+ * 画面の 1 点の先に、どの広告があるかを知るため（彩蛋。cyber-ads.ts）。建物と広告の置き場所は、同じ表（cyber-town.ts）から読む
  */
-const CELL = 17;
 type Three = readonly [number, number, number];
 
 /** その 1 コマの、カメラの置き方。travel から tilt までは、シェーダーへ渡すものと同じ */
@@ -17,19 +18,6 @@ export interface Board {
   size: number;
   /** 面の向き（x・z） */
   face: readonly [number, number];
-}
-
-const f32 = Math.fround;
-const fract = (v: number) => f32(v - Math.floor(v));
-const mod = (v: number, by: number) => v - by * Math.floor(v / by);
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-
-/** シェーダーの hash と同じ乱数。けたの落ち方もそろえるため、1 回ごとに 32 ビットへ丸める */
-function hash(x: number, y: number) {
-  let a = fract(f32(f32(x) * f32(0.1031))), b = fract(f32(f32(y) * f32(0.1031))), c = a;
-  const d = f32(f32(f32(a * f32(b + 33.33)) + f32(b * f32(c + 33.33))) + f32(c * f32(a + 33.33)));
-  [a, b, c] = [f32(a + d), f32(b + d), f32(c + d)];
-  return fract(f32(f32(a + b) * c));
 }
 
 export const eyeOf = (v: View): Three => [CELL * 0.5 + 1.6 * Math.sin(v.clock * 0.11), v.lift + 0.25 * Math.sin(v.clock * 0.37), v.travel];
@@ -60,24 +48,20 @@ export function boardAt(v: View, x: number, y: number): Board | null {
   let [i, j] = [Math.floor(eye[0] / CELL), Math.floor(eye[2] / CELL)];
   let [over, on] = [((i + Math.max(go[0], 0)) * CELL - eye[0]) * inv[0], ((j + Math.max(go[1], 0)) * CELL - eye[2]) * inv[2]];
   for (let step = 0; step < 40; step++) {
-    if (mod(i, 5) !== 0 && mod(j, 6) !== 0) {
-      const seed = hash(i + 0.7, j + 0.7), edge = mod(i, 5) === 1 || mod(i, 5) === 4;
-      const tall = 15 + 62 * seed * seed + (edge ? 9 : 24 * hash(i + 4.1, j + 4.1));
-      const [cx, cz] = [(i + 0.5) * CELL, (j + 0.5) * CELL];
-      const wide = CELL * mix(0.43, 0.485, hash(i + 9, j + 9)), top = tall * (1.25 + 0.5 * hash(i + 5, j + 5));
+    if (!isStreet(i, j)) {
+      const { tall, wide, top } = house(i, j), [cx, cz] = [(i + 0.5) * CELL, (j + 0.5) * CELL];
       const outer = box(eye, inv, cx, cz, wide, tall), inner = box(eye, inv, cx, cz, wide * 0.62, top);
-      const hit = inner && (!outer || inner.t < outer.t) ? { ...inner, wide: wide * 0.62 } : outer && { ...outer, wide };
-      if (hit) {
-        if (hit.t > ground || hit.side === 1) return null;
-        const p = eye.map((from, k) => from + ray[k] * hit.t);
-        const across = hit.side === 0, n = -Math.sign(across ? inv[0] : inv[2]);
-        const local = across ? (p[2] - cz) * -n : (p[0] - cx) * n;
+      // 上に立つ塔には、広告を掛けない
+      if (inner && (!outer || inner.t < outer.t)) return null;
+      if (outer) {
+        if (outer.t > ground || outer.side === 1) return null;
+        const p = eye.map((from, k) => from + ray[k] * outer.t);
+        const across = outer.side === 0, n = -Math.sign(across ? inv[0] : inv[2]);
+        const local = across ? (p[2] - cz) * n : (cx - p[0]) * n;
         for (let slot = 0; slot < 2; slot++) {
-          const k = hash(i + f32(slot * 3.3 + 0.4), j + (across ? 5 : 0));
-          if (k < 0.34) continue;
-          const size = mix(3.4, 5.9, fract(k * 17)), high = slot * 14 + mix(7.5, 12, fract(k * 5)), aside = (fract(k * 23) - 0.5) * 3;
-          if (high + size > top || Math.max(Math.abs(local - aside), Math.abs(p[1] - high)) > size) continue;
-          const at: Three = across ? [cx + n * hit.wide, high, cz - aside * n] : [cx + aside * n, high, cz + n * hit.wide];
+          const { x: aside, y: high, size } = hung(i, j, across ? 1 : 0, slot);
+          if (size <= 0 || Math.max(Math.abs(local - aside), Math.abs(p[1] - high)) > size) continue;
+          const at: Three = across ? [cx + n * wide, high, cz + aside * n] : [cx - aside * n, high, cz + n * wide];
           return { key: [i, j, across ? 0 : 1, slot], at, size, face: across ? [n, 0] : [0, n] };
         }
         return null;
