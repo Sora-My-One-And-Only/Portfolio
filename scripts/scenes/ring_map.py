@@ -145,7 +145,7 @@ def build():
     at = lambda p: float(high(np.array(p[0]), np.array(p[1])))
     # 大樹は、昔の地図のように、横から見た姿にする（根もとから、奥へ倒す）
     before = set(bpy.context.scene.objects)
-    golden_tree((*TREE, 1.8), 31, leaves=150000, bright=0.62)
+    golden_tree((*TREE, 1.8), 31, sprigs=9000, bright=0.62)
     foot = Matrix.Translation((*TREE, 1.8))
     for one in set(bpy.context.scene.objects) - before:
         one.matrix_world = foot @ Matrix.Rotation(-math.radians(36), 4, 'X') @ foot.inverted() @ one.matrix_world

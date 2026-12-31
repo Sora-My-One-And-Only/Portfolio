@@ -23,8 +23,8 @@ html .world-portal .pt-cover .pt-cover-mark[data-sheet] { pointer-events: none; 
 .pt-say span::after { content: ''; position: absolute; left: 20px; top: 100%; width: 0; border: 8px solid transparent; border-top: 11px solid #fdfefe; border-bottom: 0; }
 @keyframes pt-say { from { opacity: 0; translate: 0 10px; } }
 :root:not([data-room='4']) .pt-say { display: none; }
-@media (min-width: 1024px) and (min-aspect-ratio: 7/5) { .world-portal .pt-say { left: 0; top: 0; translate: var(--pin); transform: translate(-34px, -100%); } }
-@media (max-width: 1023px), (max-aspect-ratio: 7/5) {
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5), (min-width: 1240px) and (min-aspect-ratio: 13/10) { .world-portal .pt-say { left: 0; top: 0; translate: var(--pin); transform: translate(-34px, -100%); } }
+@media (max-width: 1023px), (max-width: 1239px) and (max-aspect-ratio: 7/5), (max-aspect-ratio: 13/10) {
   .world-portal .pt-say { left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
   .pt-say span::after { display: none; }
 }

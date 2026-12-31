@@ -2,7 +2,7 @@
 ELDEN RING の世界の絵をまとめる。絵の元は、どれも Blender の自作：
   scripts/scenes/ring_land.py → ring_paint.py（場面。vista rest gate floor tree vista-tall の png と -map.png）
   scripts/scenes/ring_map.py（地図。map.png と map-ink.png）・ring_runes.py（大きな輪の印。rune-*.png）
-使い方: python -X utf8 scripts/make-ring-art.py 元の絵のフォルダ [den（まぼろしの壁の奥だけを作り直す）]
+使い方: python -X utf8 scripts/make-ring-art.py 元の絵のフォルダ [作り直す場面の名前…（書かなければ、ぜんぶ。den は、まぼろしの壁の奥）]
 """
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
-source = Path(sys.argv[1])
+source, wanted = Path(sys.argv[1]), sys.argv[2:]
 out = Path(__file__).resolve().parent.parent / 'src/assets/textures/ring'
 out.mkdir(parents=True, exist_ok=True)
 SHOTS = ('vista', 'rest', 'gate', 'floor', 'tree', 'vista-tall')
@@ -56,23 +56,26 @@ def picture(rgb, alpha):
 
 # ---- まぼろしの壁の奥（ring_den.py）：入口の場面に重ねる所だけを切り取る。場所は src/lib/scene/ring-wall.ts の DEN とそろえる ----
 DEN = (0.17, 0.10, 0.40, 0.60)
-den = Image.open(source / 'den.png').convert('RGB').resize((2560, 1440), Image.LANCZOS)
-save('den', den.crop([round(v * size) for v, size in zip(DEN, (2560, 1440) * 2)]), 90)
-if 'den' in sys.argv[2:]:
-    sys.exit()
+if not wanted or {'gate', 'den'} & set(wanted):
+    den = Image.open(source / 'den.png').convert('RGB').resize((2560, 1440), Image.LANCZOS)
+    save('den', den.crop([round(v * size) for v, size in zip(DEN, (2560, 1440) * 2)]), 90)
 
 # ---- 場面：色と、奥行き（手前ほど明るい）。光る所と風で揺れる所は、横に 2 枚、場面の順に縦へ並べる ----
-sheet = Image.new('L', (1280, 360 * len(SHOTS)))
-for i, name in enumerate(SHOTS):
-    save(name, Image.open(source / f'{name}.png').convert('RGB').resize((2560, 1440), Image.LANCZOS), 90)
+shots = [name for name in SHOTS if not wanted or name in wanted]
+sheet = Image.new('L', (1280, 360 * len(SHOTS))) if len(shots) == len(SHOTS) else Image.open(out / 'lights.webp').convert('L')
+for name in shots:
+    save(name, Image.open(source / f'{name}.png').convert('RGB').resize((2560, 1440), Image.LANCZOS), 86)
     maps = Image.open(source / f'{name}-map.png').convert('L')
     w, h = maps.width, maps.height // 3
     deep = ImageOps.invert(maps.crop((0, 0, w, h))).resize((960, 540), Image.LANCZOS)
     # 草の先の細かい段差で絵がちぎれないよう、手前へ少し広げてから、ならす
     save(f'{name}-deep', deep.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(2.2)).convert('RGB'), 86)
     for k in range(2):
-        sheet.paste(maps.crop((0, h * (k + 1), w, h * (k + 2))).resize((640, 360), Image.LANCZOS), (640 * k, 360 * i))
-save('lights', sheet.convert('RGB'), 84)
+        sheet.paste(maps.crop((0, h * (k + 1), w, h * (k + 2))).resize((640, 360), Image.LANCZOS), (640 * k, 360 * SHOTS.index(name)))
+if shots:
+    save('lights', sheet.convert('RGB'), 84)
+if wanted:
+    sys.exit()
 
 # ---- 地図：ふちを紙の地の色へなじませる（画面がどんな形でも、紙がそのまま続くように） ----
 PAPER = np.array((201, 176, 124)) / 255

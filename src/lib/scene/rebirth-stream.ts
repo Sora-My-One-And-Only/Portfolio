@@ -3,6 +3,7 @@ import { cutout } from './cutout';
 import { finishOf, lattice, POINT, SCENE_HEAD } from './kit';
 import { rebirthForce, rebirthPainter, rebirthPins } from './rebirth-eggs';
 import { hillOf, hillside, ON_HILL, sinkOf } from './rebirth-hill';
+import { landed, METEOR, meteorites } from './rebirth-meteor';
 import { ramp, type SceneSpec } from './runner';
 
 /**
@@ -31,37 +32,7 @@ vec2 stream(vec2 p, float i) {
   return vec2(hem * (0.30 + 0.70 * threads), hem * hem * smoothstep(0.62, 1.05, threads));
 }
 
-/** 空を覆う隕石。黒い岩の割れ目から、赤い熱が漏れる */
-vec3 meteor(vec3 c, vec2 p) {
-  // 受けとめられると、少し押し戻される
-  vec2 at = vec2(0.0, 0.88 + 0.045 * grip) + 0.0035 * stir * sin(clock * vec2(47.0, 39.0)), q = p - at;
-  float r = 0.86, d = length(q), a = atan(q.y, q.x);
-  float flame = fbm(vec2(a * 4.0 + 0.3 * sin(clock * 0.2), d * 2.2 - clock * 0.22));
-  float outside = d - r;
-  float under = grip * smoothstep(0.35, -0.75, q.y / r);
-  c += doom * (vec3(1.0, 0.30, 0.08) * exp(-max(outside, 0.0) * (4.2 - 2.6 * flame)) * 0.85 + vec3(1.0, 0.72, 0.36) * exp(-max(outside, 0.0) * 22.0) * 0.8) * (1.0 - 0.72 * under);
-  c += vec3(0.10, 0.78, 0.46) * under * (exp(-max(outside, 0.0) * (5.0 - 2.4 * flame)) * 0.75 + exp(-max(outside, 0.0) * 26.0) * 0.55);
-  if (outside < 0.0) {
-    vec3 n = vec3(q / r, sqrt(max(0.0, 1.0 - d * d / (r * r))));
-    vec2 m = n.xy / (0.55 + n.z * 0.75) * 2.1 + vec2(clock * 0.008, 0.0);
-    float rough = fbm(m * 1.6 + 3.0), lump = fbm(m * 4.2 + 9.0);
-    float lift = (fbm(m * 1.6 + vec2(3.04, 3.05)) - rough) * 3.2 + (fbm(m * 4.2 + vec2(9.05, 9.06)) - lump) * 1.5;
-    // 大小のくぼみ
-    vec2 g = m * 1.5, id = floor(g), f = fract(g) - 0.5;
-    float pit = length(f - 0.4 * (vec2(hash(id), hash(id + 9.0)) - 0.5)) - 0.10 - 0.18 * hash(id + 4.0);
-    vec3 rock = mix(vec3(0.075, 0.045, 0.050), vec3(0.34, 0.22, 0.19), clamp(0.40 + lift + 0.22 * lump, 0.0, 1.0));
-    rock *= 1.0 - 0.52 * smoothstep(0.03, -0.10, pit);
-    rock += vec3(0.20, 0.11, 0.08) * smoothstep(0.035, 0.0, abs(pit - 0.012)) * 0.7;
-    float vein = abs(noise(m * 2.7 + 1.3 * lump) - 0.5);
-    vec3 heat = vec3(1.0, 0.36, 0.08) * smoothstep(0.045, 0.0, vein) * smoothstep(0.35, 0.65, rough) * (1.25 + 0.35 * stir) * (1.0 - 0.75 * under);
-    // 下からの、緑の光の照り返し
-    rock += vec3(0.10, 0.62, 0.40) * max(0.0, -n.y) * (0.34 + 1.15 * grip) * (0.5 + lump);
-    vec3 body = rock * (0.42 + 0.75 * n.z) + heat + mix(vec3(1.0, 0.40, 0.12), vec3(0.22, 1.0, 0.62), under) * pow(1.0 - n.z, 3.0) * 0.95;
-    c = mix(c, body, doom * smoothstep(0.0, -0.004, outside));
-  }
-  return c;
-}
-
+${METEOR}
 void main() {
   ${POINT}
   vec3 c = mix(low, high, smoothstep(-0.75, 1.0, p.y));
@@ -124,7 +95,7 @@ const MOODS: Mood[] = [
 export const REBIRTH_STREAM: SceneSpec = {
   scene: SCENE,
   finish: finishOf({ glow: 0.10, corner: 0.18, needs: 'uniform float dim;', more: 'c = mix(c, vec3(0.93, 0.98, 0.95), dim);' }),
-  load: async gl => ({ hill: await cutout(gl, hill), lattice: lattice(gl) }),
+  load: async gl => ({ hill: await cutout(gl, hill), lattice: lattice(gl), ...meteorites(gl) }),
   uniforms(put, gl, now) {
     const { chapter, aside, clock } = now;
     const trip = chapter > 4.45 ? 4 + ramp(chapter, 4.6, 5) : Math.max(0, chapter - 0.5);
@@ -140,6 +111,7 @@ export const REBIRTH_STREAM: SceneSpec = {
     gl.uniform1f(put('grip'), grip);
     gl.uniform1f(put('stir'), stir);
     gl.uniform1f(put('doom'), ramp(chapter, 4.5, 4.98));
+    gl.uniform1f(put('landed'), landed());
     gl.uniform1f(put('dim'), 0.35 * aside);
   },
   paint: rebirthPainter,

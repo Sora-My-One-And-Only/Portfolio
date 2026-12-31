@@ -94,7 +94,8 @@ html[data-world="ring"]:lang(en) { --font-sans: 'Cormorant Garamond', 'Shippori 
 @media (max-width: 1023px) {
   .rg-header > nav { position: fixed; background: linear-gradient(0deg, rgb(12 12 8 / 0.96) 65%, transparent); padding-top: 14px; }
   .rg-header > nav::before { left: 0; right: 0; bottom: calc(13px + env(safe-area-inset-bottom)); }
-  .rg-header > nav button { min-width: 0; padding: 8px 2px 28px; font-size: 14px; letter-spacing: 0; }
+  /* 幅 360 のスマホで、「プロフィール」の最後の 1 文字だけが、次の行へ落ちないように */
+  .rg-header > nav button { min-width: 0; padding: 8px 2px 28px; font-size: min(14px, 3.7vw); letter-spacing: 0; white-space: nowrap; }
   .rg-header > nav i { bottom: 10px; }
   .world-ring { padding-bottom: 56px; }
 }

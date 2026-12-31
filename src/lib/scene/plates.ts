@@ -102,14 +102,28 @@ vec2 bend(int i, vec2 q, float z) {
   ${bend}
   return q;
 }
-/** 奥行きの分だけずらして読む。push は、その場面へどれだけ入りこんだか */
+/** 近さ z の物は、画面のこの点に、絵のどこが見えるか。push は、その場面へどれだけ入りこんだか */
+vec2 spot(vec2 mid, vec2 base, vec2 slide, float push, float z) {
+  return mid + (base - mid) / (1.0 + push * (0.35 + 1.3 * z)) + slide * (z - 0.22);
+}
+/**
+ * 奥行きの分だけずらして読む。いちばん手前から奥へ順にたどり、はじめに当たった面を取る
+ * （近い値へ寄せていくだけだと、耳や枝のような細い物のとなりに、同じ物がもう 1 つ見える）
+ */
 vec4 look(sampler2D art, sampler2D deep, vec4 view, vec2 s, float push, int i, float lit) {
-  vec2 mid = onto(view, vec2(0.0)), base = onto(view, s), q = base;
-  float z = 0.0;
-  for (int k = 0; k < 4; k++) {
-    z = textureLod(deep, q, 0.0).r;
-    q = mid + (base - mid) / (1.0 + push * (0.35 + 1.3 * z)) + lean * view.w * (z - 0.22);
+  vec2 mid = onto(view, vec2(0.0)), base = onto(view, s), slide = lean * view.w;
+  // ずれが小さいときは、少ない回数で足りる（奥行きの絵の 3 点に 1 回）
+  vec2 reach = (spot(mid, base, slide, push, 1.0) - spot(mid, base, slide, push, 0.0)) * vec2(textureSize(deep, 0));
+  float pace = 1.0 / clamp(ceil(length(reach) / 3.0), 2.0, 12.0);
+  float z = 1.0, before = 1.0 - textureLod(deep, spot(mid, base, slide, push, 1.0), 0.0).r, gap = before;
+  for (int k = 0; k < 12 && gap > 0.0; k++) {
+    before = gap;
+    z -= pace;
+    gap = z - textureLod(deep, spot(mid, base, slide, push, z), 0.0).r;
   }
+  // 通りすぎた所と、その 1 つ手前の間で、面にちょうど着く所
+  z = clamp(z + pace * gap / min(gap - before, -1e-4), 0.0, 1.0);
+  vec2 q = spot(mid, base, slide, push, z);
   return vec4(live(i, textureLod(art, bend(i, q, z), 0.0).rgb, q, z) * lit, z);
 }
 void main() {

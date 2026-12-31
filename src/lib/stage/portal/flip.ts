@@ -6,8 +6,9 @@ import { picture } from '../load';
 import type { Gate } from '../gate';
 import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
-import { ENTRY, reach } from './arms';
+import { ENTRY } from './arms';
 import { chamber, framed, lightPanel, shell, skins, walls } from './panels';
+import { reach, rigs } from './rig';
 
 const EXIT: Gate = { at: [-1.2, 1.8, -12], turn: 0, size: [1.96, 3.2], color: '#ff7a14' };
 const [COLUMNS, ROWS] = [8, 5];
@@ -32,7 +33,7 @@ export const FLIP: Room = {
   sheets,
   async build(stage) {
     const { scene, each } = stage;
-    const [skin, ...shots] = await Promise.all([skins(), ...PROJECTS_DATA.map(one => shot(one.image))]);
+    const [skin, rig, ...shots] = await Promise.all([skins(), rigs(), ...PROJECTS_DATA.map(one => shot(one.image))]);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 3 || column === 4) && row < 3) return null;
       if (side === 'right' && column === 5 && row === 2) return null;
@@ -78,7 +79,7 @@ export const FLIP: Room = {
     board.add(tiles);
     scene.add(board);
     sheets.screen = onto(board, WIDE, HIGH, [0, 0, 0.03]);
-    const info = reach(stage, skin, { at: [2.72, 2.02, -5.0], turn: -0.3, size: [2.55, 3.37], root: [6, 2.6, -6.4], joint: [1.1, 0.3, -0.8] });
+    const info = reach(stage, skin, rig, { at: [2.72, 2.02, -5.0], turn: -0.3, size: [2.55, 3.37], root: [6, 3.0, -6.6], bend: [0, 1.0, -0.5] });
     sheets.info = onto(info.plate, 2.55, 3.37);
 
     // いま見せている面（偶数なら表）と、これから裏返す先

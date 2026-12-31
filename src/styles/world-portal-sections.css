@@ -81,7 +81,7 @@
 .pt-address { display: block; margin: 20px 0; padding: 14px 0; border-block: 3px solid var(--c-ink); font-size: clamp(21px, 5.6vw, 40px); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .pt-address:hover { color: var(--c-accent); }
 /* 縦に積む画面では、札を読み終えたあと、出口まで歩く間に、うしろの部屋（立方体と、出口の番人）が見える */
-@media (max-width: 1023px), (max-aspect-ratio: 7/5) { .pt-contact { padding-bottom: 46svh; } }
+@media (max-width: 1023px), (max-width: 1239px) and (max-aspect-ratio: 7/5), (max-aspect-ratio: 13/10) { .pt-contact { padding-bottom: 46svh; } }
 
 /* ---- お礼：外の麦畑 ---- */
 .pt-ending { --c-ink: #10233a; color: #10233a; }
@@ -93,10 +93,10 @@
 @media (max-width: 1399px) { .pt-ending .world-colophon { position: absolute; left: 28px; bottom: 84px; } }
 
 /* 縦長の画面では、題名が空の濃い所に来るので、白くする */
-@media (max-width: 1023px), (max-aspect-ratio: 7/5) { .pt-ending h2 { color: #fff; font-weight: 500; text-shadow: 0 2px 24px rgb(14 42 88 / 0.7); } }
+@media (max-width: 1023px), (max-width: 1239px) and (max-aspect-ratio: 7/5), (max-aspect-ratio: 13/10) { .pt-ending h2 { color: #fff; font-weight: 500; text-shadow: 0 2px 24px rgb(14 42 88 / 0.7); } }
 
 /* ---- 広い画面：部屋の中に貼る。部屋が届くまでと、背景が描けない端末では（data-room がない）、上の並びのまま ---- */
-@media (min-width: 1024px) and (min-aspect-ratio: 7/5) {
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5), (min-width: 1240px) and (min-aspect-ratio: 13/10) {
   /* 表紙だけは、はじめから部屋の中と同じ所に置いておく（部屋が届いたときに、標志が動いて見えないように） */
   .pt-cover .pt-stage { display: block; width: auto; margin: 0; padding: 0; }
   .pt-cover-mark { --v: min(1vw, 1.7778vh); position: absolute; left: calc(50vw - var(--v) * 18.95); top: calc(50vh - var(--v) * 6.25); width: calc(var(--v) * 29.5); margin: 0; translate: -50% -50%; }
