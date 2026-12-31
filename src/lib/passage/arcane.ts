@@ -1,3 +1,4 @@
+import { modest } from '../ident/device.js';
 import type { Seat } from './landing';
 import { HEAD, PLACE, smooth } from './shared';
 import type { Passage } from './types';
@@ -37,6 +38,8 @@ vec4 mottle(vec2 p) { return textureLod(grain, p / ${GRAIN.cells.toFixed(1)}, 0.
 uniform vec4 goal, verse;
 /** 0 はページへ入るとき、1 は帰りに紙が墨でおおわれる間、2 は入口の宇宙が見えてくる間 */
 uniform float back;
+/** 標志が、線だけで描いた 2D の版なら 1、紙で組んだ版なら 0 */
+uniform float inky;
 /** ページの紙の色 */
 const vec3 PAPER = vec3(0.969, 0.949, 0.910), GOLD = vec3(1.0, 0.82, 0.47);
 
@@ -104,10 +107,10 @@ void main() {
     c += tint * 0.42 * born * exp(-dot(e, e) * 34.0);
     c = mix(c, GOLD, stroke(abs(length(e) - 0.189), 0.0045, px) * born);
   }
-  // ペン先の火は、帽子のつばの先から出て、輪から輪へ移っていく
+  // ペン先の火は、標志の火（帽子のつばの先）から出て、輪から輪へ移っていく。火の場所は、標志の組ごとに少し違う
   if (back < 0.5 && verse.z < 1.0) {
     float a = verse.y > 0.0 && verse.z <= 0.0 ? -verse.y : verse.z > 0.0 ? verse.z : verse.x, at = mix(mix(1.22, 1.90, ease(0.95, 1.02, time)), 2.86, ease(1.75, 1.82, time));
-    vec2 tip = mix(vec2(0.534, 0.525), at * vec2(sin(a * TAU), cos(a * TAU)), ease(0.02, 0.2, time));
+    vec2 tip = mix(mix(vec2(0.477, 0.522), vec2(0.534, 0.525), inky), at * vec2(sin(a * TAU), cos(a * TAU)), ease(0.02, 0.2, time));
     c += vec3(1.0, 0.56, 0.22) * spark(g, tip, 0.085) * ease(0.0, 0.10, time) * (1.0 - ease(2.45, 2.56, time)) * 1.15;
     c += vec3(1.0, 0.95, 0.80) * spark(g, tip, 0.030) * ease(0.0, 0.10, time) * (1.0 - ease(2.45, 2.56, time));
   }
@@ -141,11 +144,11 @@ void main() {
     c *= solid;
   }
 
-  // 3. うさぎは、宇宙でも紙の上でも、ずっとそこにいる。名前の字だけ、紙に着くと、墨の色に変わる
+  // 3. うさぎは、宇宙でも紙の上でも、ずっとそこにいる。線だけの標志は、夜の白い字が紙に溶けないよう、名前の字だけ、紙に着くと、墨の色に変わる（紙で組んだ標志は、絵のまま運ぶ）
   if (verse.w > 0.0) {
     vec2 s = (p - here.xy) / here.z * vec2(0.5, -0.5) + 0.5, rim = smoothstep(0.0, 0.08, min(s, 1.0 - s));
     vec4 m = textureLod(mark, s, 0.0) * rim.x * rim.y * verse.w;
-    float inked = smoothstep(0.30, 0.95, wash) * step(0.655, s.y);
+    float inked = inky * smoothstep(0.30, 0.95, wash) * step(0.655, s.y);
     m.rgb = mix(m.rgb, (s.y < 0.845 ? vec3(0.11, 0.19, 0.20) : vec3(0.48, 0.35, 0.14)) * m.a, inked);
     c = c * (1.0 - m.a) + m.rgb;
     solid = solid * (1.0 - m.a) + m.a;
@@ -176,5 +179,6 @@ export const ARCANE: Passage = {
     const written = VERSES.map(([a, b], i) => (back === 0 ? smooth(a, b, time) : back === 1 ? 1 : 1 - smooth(0.12 * (2 - i), 0.45 + 0.12 * (2 - i), arrive)));
     gl.uniform4f(put('verse'), written[0], written[1], written[2], back ? 0 : 1 - smooth(0.80, 0.99, arrive));
     gl.uniform1f(put('back'), back);
+    gl.uniform1f(put('inky'), modest() ? 1 : 0);
   },
 };

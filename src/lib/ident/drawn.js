@@ -41,7 +41,6 @@ import * as mario from './editions/mario.js'
 import * as kirby from './editions/kirby.js'
 import * as forest from './editions/forest.js'
 import * as arcane from './editions/arcane.js'
-import { fitted } from './fit.js'
 export { firsts } from './firsts/drawn.js'
 
 // The logos painted with pictures of objects made in 3D. Each has a sheet in assets/marks.
@@ -53,7 +52,5 @@ export const editions = {
   strand, cyber, portal, ring, sky, outer, well, kratos, pair, rescue, last, rift, rebirth,
   ghost, astro, persona, nier, zelda, xvi, dive, arc, scarlet, ryza, walk, gta6, rdr2, wilds,
   siege, sifu, ori, doctor, dmc, control, fallout, miside, mgs, splat, hifi, mario, kirby,
-  forest,
-  // Drawn up to the border of its canvas: shown a little smaller.
-  arcane: fitted('arcane', arcane),
+  forest, arcane,
 }
