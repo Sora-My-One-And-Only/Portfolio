@@ -140,3 +140,12 @@ test('自動再生の拒否後は操作で再試行し、最終曲の終了で�
   assert.equal(soundFX.getSnapshot().track, TRACKS[0]);
   assert.ok(audio.volume > 0);
 });
+
+test('Hi-Fi RUSH の曲は、絵と同じ拍の小節で、ちょうど繰り返す', () => {
+  const [, bpm] = readFileSync('src/lib/hifi/tempo.ts', 'utf8').match(/BPM = (\d+)/);
+  assert.match(readFileSync('scripts/cue_sounds/hifi.py', 'utf8'), new RegExp(`^BARS = \\(${bpm}, `, 'm'));
+  // mp3 の頭の目印から、音の長さを出す。符号化のときに前後へ足された無音と、繰り返しの余り（0.25 秒ずつ）は除く
+  const data = readFileSync('public/audio/worlds/hifi/bgm.mp3'), mark = data.subarray(0, 400).toString('latin1').search(/Info|Xing/), gaps = data.readUIntBE(mark + 141, 3);
+  const bars = ((data.readUInt32BE(mark + 8) * 1152 - (gaps >> 12) - (gaps & 4095)) / 48000 - 0.5) * bpm / 240;
+  assert.ok(bars > 24 && Math.abs(bars - Math.round(bars)) < 0.002, `${bars} 小節`);
+});

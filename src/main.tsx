@@ -3,6 +3,7 @@ import './index.css';
 import { connected, localPreview } from './lib/reader-config';
 import { enableAnalytics } from './lib/engagement';
 import { loadFonts } from './lib/fonts';
+import { hideLostCanvases } from './lib/lost-canvas';
 import { localeOf } from './lib/navigation';
 import { prepaint } from './lib/prepaint';
 
@@ -25,6 +26,7 @@ if (admin) {
     root.render(<Insights code={code} failed={failed} offline={offline} />));
 } else {
   enableAnalytics();
+  hideLostCanvases();
   void import('./App').then(({ default: App }) => {
     root.render(<App />);
     void prepaint(query.has('work') || query.has('analysis'), () => import('./lib/sound').then(({ soundFX }) => soundFX.open()));

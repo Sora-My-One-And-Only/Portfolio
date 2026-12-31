@@ -1,10 +1,39 @@
 import { assetUrl } from '../asset-url';
+import { BPM } from '../hifi/tempo';
 import { hasSound, type WorldId } from '../worlds';
 
 /** 曲の前後に付けてある余り（秒）。繰り返しの継ぎ目を、この内側に置く（scripts/make-world-bgm.py の EDGE） */
 const EDGE = 0.25;
 /** 鳴り始め・消える・大きさを変える速さの目安（秒）。入るときは、出入りの音が終わるころに聞こえてくる */
 const [RISE, FALL, FOLLOW] = [1.5, 0.45, 0.12];
+/** 絵がいつも拍に乗っている世界の、1 小節の長さ（秒）。曲も、ちょうど小節の切れ目で繰り返すように切ってある */
+const BAR: Partial<Record<WorldId, number>> = { hifi: 4 * 60 / BPM };
+
+/**
+ * at（音の時計の秒）に鳴り始めるとき、絵の時計では、小節の頭から何秒めか。拍のない世界では 0。
+ * 音は、頼んでから耳に届くまで少し遅れるので（Bluetooth では 0.2 秒ほど）、いま耳に届いている音の時刻から数える
+ */
+export function intoBar(world: WorldId, at: number, ctx: Pick<AudioContext, 'currentTime' | 'getOutputTimestamp'>) {
+  const bar = BAR[world];
+  if (!bar) return 0;
+  const { contextTime = 0, performanceTime = 0 } = ctx.getOutputTimestamp?.() ?? {};
+  const seen = performanceTime ? performanceTime / 1000 + at - contextTime : performance.now() / 1000 + at - ctx.currentTime;
+  return seen % bar;
+}
+
+/** 音の時計で at になったら、曲の頭から into 秒の所を鳴らし、そのまま繰り返す */
+function spin(buffer: AudioBuffer, world: WorldId, gain: GainNode, at: number, into: number) {
+  const source = gain.context.createBufferSource(), bar = BAR[world];
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = EDGE;
+  // 拍に乗っている世界では、読みとった長さがわずかに違っても、小節の数で決める。繰り返すたびに、絵からずれていかないように
+  source.loopEnd = bar ? EDGE + Math.round((buffer.duration - 2 * EDGE) / bar) * bar : buffer.duration - EDGE;
+  source.connect(gain);
+  const long = source.loopEnd - EDGE;
+  source.start(at, EDGE + ((into % long) + long) % long);
+  return { source, since: at - into };
+}
 
 /**
  * ゲームの世界のページで流す、その世界だけの曲。いつもの曲（MusicPlayer）と違い、継ぎ目なく繰り返す。
@@ -12,7 +41,8 @@ const [RISE, FALL, FOLLOW] = [1.5, 0.45, 0.12];
  */
 export class WorldMusic {
   private world: WorldId | null = null;
-  private deck?: { world: WorldId; source: AudioBufferSourceNode; gain: GainNode };
+  /** since は、曲の頭が鳴った（はずの）時刻。音の時計で数える */
+  private deck?: { world: WorldId; source: AudioBufferSourceNode; gain: GainNode; since: number };
   /** 頼んだ回数。読みこみ終わる前に世界が替わったら、鳴らさない */
   private asked = 0;
   private loading: WorldId | null = null;
@@ -20,9 +50,10 @@ export class WorldMusic {
 
   /** context は、まだ操作していない人の画面では null。level は、いまの大きさ（切ってあれば 0）。rests は、ほかの曲に譲って、音だけ消しておくか */
   constructor(private readonly context: () => AudioContext | null, private readonly level: () => number, private readonly onPlaying: (value: boolean) => void, private readonly rests: () => boolean = () => false) {
-    if (typeof window === 'undefined') return;
+    if (typeof document === 'undefined') return;
     // 自動再生が許されない端末では、最初の操作を待つ
     for (const kind of ['pointerdown', 'keydown'] as const) window.addEventListener(kind, () => { if (this.world && !this.deck) this.sync(); }, { passive: true });
+    document.addEventListener('visibilitychange', this.rejoin);
   }
 
   setWorld(world: WorldId | null) {
@@ -68,18 +99,16 @@ export class WorldMusic {
       if (!answer.ok) throw Error(String(answer.status));
       const buffer = await ctx.decodeAudioData(await answer.arrayBuffer());
       if (asked !== this.asked) return;
-      const source = ctx.createBufferSource();
       const gain = ctx.createGain();
-      source.buffer = buffer;
-      source.loop = true;
-      source.loopStart = EDGE;
-      source.loopEnd = buffer.duration - EDGE;
       gain.gain.value = 0;
       this.resting = this.rests();
       gain.gain.setTargetAtTime(this.resting ? 0 : this.level(), ctx.currentTime + 0.1, RISE);
-      source.connect(gain).connect(ctx.destination);
-      source.start(ctx.currentTime + 0.1, EDGE);
-      this.deck = { world, source, gain };
+      gain.connect(ctx.destination);
+      const at = ctx.currentTime + 0.1;
+      // 出だしの小節の中で、絵と同じ拍の所から始める。ゆっくり聞こえてくるので、途中からでも、切れて聞こえない
+      this.deck = { world, gain, ...spin(buffer, world, gain, at, intoBar(world, at, ctx)) };
+      // 同じものを何度渡しても、1 つしか付かない
+      ctx.addEventListener('statechange', this.rejoin);
       this.onPlaying(true);
     } catch {
       // 通信が切れていただけなら、次の操作で読み直す
@@ -87,6 +116,23 @@ export class WorldMusic {
       if (asked === this.asked) this.loading = null;
     }
   }
+
+  /**
+   * 拍に乗っている世界の曲を、絵の拍へ乗せ直す。スマホでほかのアプリへ行くと、音の時計だけが止まることがあり、
+   * そのままでは、戻ったあと、ずっとずれて聞こえる。動き出した直後は時計が落ち着かないので、少し待ってから比べる
+   */
+  private readonly rejoin = () => void window.setTimeout(() => {
+    const { deck } = this, bar = deck && BAR[deck.world], ctx = deck?.gain.context as AudioContext | undefined;
+    if (!deck || !bar || ctx?.state !== 'running' || document.hidden) return;
+    const now = ctx.currentTime, at = now + 0.12, into = at - deck.since;
+    const off = ((intoBar(deck.world, at, ctx) - into) % bar + bar * 1.5) % bar - bar / 2;
+    if (Math.abs(off) < 0.03) return;
+    // 継ぎ目で音が割れないよう、いったん消えてから、近いほうの拍へ移る
+    deck.gain.gain.setTargetAtTime(0, now, 0.025);
+    deck.source.stop(at);
+    Object.assign(deck, spin(deck.source.buffer!, deck.world, deck.gain, at, into + off));
+    deck.gain.gain.setTargetAtTime(this.resting ? 0 : this.level(), at, FOLLOW);
+  }, 300);
 
   private stop() {
     const { source, gain } = this.deck!;

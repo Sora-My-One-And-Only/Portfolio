@@ -73,7 +73,7 @@ export const StarMap: FC<{
     return () => window.clearTimeout(timer);
   }, [covered, flying]);
 
-  const { pull, front, spread } = useStarMap({ open, picked: pointed, origin, diving: going !== null }, images, {
+  const { pull, front, spread, life } = useStarMap({ open, picked: pointed, origin, diving: going !== null }, images, {
     root, canvas, icon, stage, seats,
     onArrive() {
       if (going) onEnter(going);
@@ -182,7 +182,7 @@ export const StarMap: FC<{
 
   return (
     <div ref={root} className="starmap" data-open={open || undefined} data-going={going !== null || undefined} onKeyDown={onKeyDown} {...drag}>
-      <canvas ref={canvas} className="starmap-sky" aria-hidden="true" />
+      <canvas key={life} ref={canvas} className="starmap-sky" aria-hidden="true" />
       <div role="group" aria-label={t.chart} inert={!open || going !== null}>
         {SPOTS.map(({ id, name }, i) => (
           <button
