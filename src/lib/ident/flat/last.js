@@ -52,9 +52,10 @@ for(const a of [
  [348,378,2.58,20,3.4,14,-.062,209,4.3],[315,385,.68,16,3,16,-.044,248,6.83],
  [381,245,4.23,18,3.3,14,.051,112,2.3]
 ])tendril(...a)
-function grow({c,fill,oval,fade,s,stroke},t){
+function grow({c,fill,fade,s,stroke},t){
  if(t>=.57)return
- // Thousands of spores would each be a drawing of their own; a whole branch goes down at once.
+ // Thousands of spores would each be a drawing of their own, and hundreds of branches five more
+ // each: everything that is equally faded and of one colour goes down at once.
  const flood=(path,colour)=>{fill('',colour);c.fill(path)}
  const dot=(path,x,y,rx,ry,turn=0)=>{
    if(rx<=0||ry<=0)return
@@ -63,14 +64,14 @@ function grow({c,fill,oval,fade,s,stroke},t){
  }
  const trailing=s(t,.157,.37)
  const now=2350*t
- for(const path of roots){
-   if(now<path[0][4])continue
-   const value=path[0][1]>329?.57:.36
-   const erasure=s(t,value-.16,value)
-   const v=1-erasure
+ for(const low of [false,true]){
+   const value=low?.57:.36
+   const v=1-s(t,value-.16,value)
    if(!v)continue
-   fade(v,()=>{
-     const stalk=new Path2D(),rear=[],hair=new Path2D(),knots=new Path2D(),dust=new Path2D()
+   const thick=new Path2D(),thin=new Path2D(),hair=new Path2D(),knots=new Path2D(),dust=new Path2D(),tips=new Path2D()
+   for(const path of roots){
+     if(now<path[0][4]||path[0][1]>329!==low)continue
+     const stalk=path[0][6]>2?thick:thin,rear=[]
      let crown=0,x,y,r
      for(const [a,b,X,Y,age,h,w] of path){
        if(age>now)break
@@ -100,10 +101,13 @@ function grow({c,fill,oval,fade,s,stroke},t){
      stalk.lineTo(x,y)
      for(let j=rear.length-1;j>=0;j--)stalk.lineTo(...rear[j])
      stalk.closePath()
+     if(crown>now-95)dot(tips,x,y,r*1.96+1.29,r*1.43+.95)
+   }
+   fade(v,()=>{
      flood(knots,'#bcae92');flood(dust,spore)
-     fill(stalk,path[0][6]>2?'#ded6bd':'#cacbb0')
+     flood(thin,'#cacbb0');flood(thick,'#ded6bd')
      stroke(hair,'#e3d9bf',.75)
-     if(crown>now-95)oval(x,y,r*1.96+1.29,r*1.43+.95,print)
+     flood(tips,print)
    })
  }
 }
@@ -142,7 +146,7 @@ function compose(tools,t,now,raised){
    if(n>1&&n%2===0)fiber(x1,y1,a+.74*cos(n+seed),n-1,seed+3.51,h*.69)
    if(n===1)oval(x1,y1,.85,.86,skin)
  }
- if(!raised)grow({c,fill,oval,fade,s,stroke},t)
+ if(!raised)grow({c,fill,fade,s,stroke},t)
  if(t<.134)return
  const emerging=s(t,.134,.237)
  fade(emerging,()=>{

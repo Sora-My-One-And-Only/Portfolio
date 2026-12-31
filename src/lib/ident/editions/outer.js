@@ -1,251 +1,175 @@
-// Outer Wilds | Night watch
-// The ink is also a material ID. Red: hot coals. Orange: copper & sunlight.
-// Green: conifers and oxidised metal. Blue: the fabric, lit by two sources.
-// White: enamel and the distant stars. Nothing is sampled from the game.
-export const notes = {
-  idea:'先看夕阳缩成一个点，再看蓝白激波把上一枚标志推开。星光从上方掠过旧布，营火自下而上照亮纽扣。领结的两翼正好是两捆柴薪。',
-  research:'揭晓预告 52.5 秒的座舱、94.5 秒的篝火和 97.5 秒的星空。开发者谈到在小卫星上烤棉花糖、看超新星的早期原型。把这两种尺度的光源放进 SORA 的标志里。',
-  sources:['https://www.webbyawards.com/collaborate-monday/outer-wilds/','https://www.gameskinny.com/culture/interview-8-questions-with-creative-director-and-producer-of-mobius-games-developer-of-outer-wilds/','https://store.steampowered.com/app/753640/'],
+// Outer Wilds, second version. A small traveller in a patched suit roasts a marshmallow and watches the sun: the sun is the rabbit. It grows old and red, falls in, bursts blue, and everything stands at the beginning again.
+import {TAU,lerp,clamp,rnd,S,ramp,out,back,sprites} from '../kit.js'
+import {table} from '../tables/outer.js'
+import {lines} from '../tables/outer-lines.js'
+export const maps={sheet:new URL('../../../assets/marks/outer.webp',import.meta.url).href}
+export const notes={
+ idea:'太阳就是那只兔子：两团黑子是 ✕ 眼睛，两根火舌是耳朵，一根竖着，一根折下来。石板上坐着一个穿补丁宇航服的小旅人，守着篝火烤棉花糖。SORA 是四块砂岩，刻着一条自己卷出来的螺旋文字，读到哪里就亮到哪里；STUDIO 刷在营地的木牌上。',
+ research:'这款游戏的一切都装在一段会重来的时间里：太阳变老、塌缩、爆开，蓝色的光壳扫过来，再睁眼又回到篝火边。循环段就是这样的一生，棉花糖从生烤到焦，也跟着从头再来。进场是“没人看的时候，东西会换位置”：眼睛闭两次，每次睁开都不一样。离场是黑洞吞掉整个标志，再从白洞吐出一颗棉花糖。字形、刻文的符号和星球都是自己设计的，没有照搬原作。',
+ sources:['https://en.wikipedia.org/wiki/Outer_Wilds','https://pcgamer.com/outer-wilds-review']
 }
-
-const copper='#ff972e', spruce='#31b387', cloth='#5bb9f6', ember='#ff3515', star='#fffcef'
-const {sin,cos,PI}=Math
-const lettering=[
-  'M21 2L20 8C17 3 8 2 7 6C6 10 24 8 22 17C21 23 10 25 2 22L1 15C6 21 16 21 16 17C16 13 0 15 1 7Q2-2 21 2Z',
-  'M12 0C28 0 28 23 12 23C-4 23-4 0 12 0ZM11 3C2 4 5 22 13 20C22 18 19 2 11 3Z',
-  'M0 1L12 0C25-1 27 11 17 13C22 18 23 22 32 23C22 26 18 22 12 15L8 14V21L11 23H0L2 20V4ZM8 4V12C20 13 20 1 8 4Z',
-  'M0 20L11-1H14L25 20L28 23H16L18 20L16 16H7L5 21L8 23H-1ZM8 13H15L11 6Z',
-]
-
-export const rest=.6
-export function paint(d,t,now) {
-  const {at,fade,cut,clip,fill,stroke,seg,oval,arc,shine,dash,s,ease,fract,type}=d
-  const settle=ease((t-.105)*3.4), lift=sin(now*PI), air=sin(5.7*now-1)
-  const gust=1-s(t,.19,.57), breath=sin(now*9)
-  const sky=cloth
-  // Aim across the canvas. Half of this track will be behind the ears.
-  const orbit='M-9 78C-16 45 118 2 130 39C141 74 4 112-9 78'
-  fade(.65,()=>dash(orbit,358,settle,sky,.58))
-  arc(59,61,53,-2.93,-2.93+settle*2.74,sky,1.15)
-  arc(59,61,56,-2.44,-1.38,star,.42)
-  arc(59,61,53,-.05,1.11,sky,.93)
-  // A separate small satellite with moving terminator and broken rings.
-  const phase=-1.69+.76*(now-.55)
-  at(59+53*cos(phase),61+53*sin(phase),-.37,()=>{
-    cut(()=>oval(0,0,10.4,10.4))
-    oval(0,0,8.6,8.6,copper)
-    clip('M-9-9H9V9H-9Z',()=>cut(()=>oval(3.3+2*t,1.8,7.9,7.9)))
-    stroke('M-9-1C-29 4 9 6 16 1Q19-1 9-1.5',star,.87)
-    oval(14,-5,1.45,1.45,sky)
-  })
-  // Small stars clustered in the open parts of the frame.
-  for(let i=0;i<83;i++){
-    const x=-12+144*fract(.6192*i+.11), y=1+107*fract(i*.39481+.5)
-    const dist=Math.hypot(x-60,y-61)
-    if(dist<37||dist>69||y>102||(y<15&&x>87))continue
-    let tw=sin(13*now+i*3.81),size=.36+.4*fract(i*.728)
-    fade(.71+tw*.28,()=>oval(x,y,size,size,i%4?star:sky))
-    if(i%13===3)shine(x,y,2.4+tw*1.6,star)
-  }
-  at(19,20,-.28,()=>shine(0,0,3.2+lift*2,star))
-  // The incomplete sixth edge curves away like a tiny planet.
-  at(60,114,0,()=>{
-    fill('M-65-9Q-43-8-35-12L-14-5Q2-3 18-7L48-16L64-17Q43-9 32-3Q0 11-29-1Z',spruce)
-    stroke('M-39-10Q-24-9-13-6T21-8L35-12',copper,1.37)
-    stroke('M-42-3Q-4 16 35 0',sky,.72)
-    const pine='M0-29L-4-19L-2-19L-7-12L-4-13L-9-5L-4-6L-10-1L0-3L8-1L3-7L7-5L3-12L6-11L2-18L4-18Z'
-    for(const [x,y,r,a] of [[-47,-7,.95,-.36],[-58,-8,.51,-.53],[-36,-10,.43,-.29],[45,-12,1.19,.36],[55,-15,.65,.51],[34,-9,.55,.22]]){
-      at(x,y,a+.022*breath,()=>{
-        cut(()=>stroke(pine,star,2.1));fill(pine,spruce)
-        stroke('M0-21V0',cloth,1)
-        stroke(x<0?'M0-18L4-12L1-13M1-9L6-5':'M0-21L-4-13L-1-13M-3-10L-7-6',copper,.65)
-      },r)
-    }
-  })
-  // Hand-cut asymmetric silhouette, looking up at the travelling planet.
-  at(59-2*air,58+1.7*breath+8*gust,-.16-.085*air-.36*gust,()=>{
-    const left='M-12-9C-24-46-50-38-46-3C-45 10-54 19-44 26C-34 31-27 21-27 10Q-27-9-19 2Z'
-    const right='M11-10C30-47 50-35 60-50C64-28 51-23 37-18C23-12 23 1 18 6Z'
-    at(-16,-9,.12*air+.29*gust,()=>at(16,9,0,()=>{
-      cut(()=>stroke(left,star,5.1));fill(left,cloth)
-      stroke('M-41 17Q-35 10-38-8T-29-26',spruce,1.45)
-      stroke('M-47 12L-28 15',copper,4.8)
-      stroke('M-47 10L-28 13M-47 14L-29 17',star,.65)
-      oval(-35,14,1.48,1.5,ember)
-      for(let i=0;i<4;i++)seg(-42+i*.49,-11+i*4,-39+i*.49,-12+i*4,star,.86)
-    }))
-    at(14,-9,.27+.15*sin(5*now+1)-.33*gust,()=>at(-14,9,0,()=>{
-      cut(()=>stroke(right,star,5));fill(right,cloth)
-      stroke('M23-15Q31-26 43-26Q54-28 57-36',star,1.6)
-      fill('M35-31L39-33L43-20L39-19Z',copper)
-      seg(36,-31,40,-20,star,.55)
-      seg(39,-32,43,-21,star,.55)
-    }))
-    // Copper band, cloth seams and two recessed, stitched button eyes.
-    const head='M-24-1C-23-16-11-22 3-21C20-20 26-9 24 5C21 20 5 23-8 20Q-27 16-24-1Z'
-    cut(()=>{stroke(head,star,5.6);fill(head,star)})
-    fill(head,cloth)
-    clip(head,()=>{
-      stroke('M-27-8C-14-19 4-19 20-12M-24 10Q-11 18-2 18M12 16L25 9',spruce,1.24)
-      stroke('M-5-22L-2-15L4-12L2-8M3 12L6 16L5 23',spruce,.89)
-      for(let i=0;i<4;i++)seg(-4+i*1.86,-15+i*1.1,-2+i*1.86,-18+i*1.1,star,.85)
-      stroke('M-25 8L-21 13L-10 19L5 23L17 19L26 11',copper,3.8)
-    })
-    for(let j of [-1,1])at(10.25*j+.8,-.92,j*.19,()=>{
-      cut(()=>oval(0,0,7.48,7.48))
-      oval(0,0,6.76,6.76,spruce)
-      oval(0,0,6.4,6.4,j>0?star:copper,.81)
-      cut(()=>oval(0,0,5.68,5.68))
-      stroke('M-3-3L3 3M-3 3L3-3',j>0?star:copper,2.22)
-    })
-    // Ribbon curls, knotted around the little campfire.
-    at(0,31,.08+.04*air,()=>{
-      cut(()=>oval(0,0,22,9))
-      for(const j of [-1,1])at(0,0,0,()=>{
-        fill('M-2 0Q-19-18-18-4L-16 6Q-14 10-2 2Z',copper)
-        cut(()=>fill('M-7 0L-15-5L-13 3Z',copper))
-        seg(-3,0,-16,4,copper,1.25)
-      },j,1)
-      cut(()=>oval(0,0,4.4,4.4))
-      oval(0,0,3.36,3.36,star)
-    })
-  })
-  // Flame tongues stretch independently. White is the exposed core.
-  const x=63+2*air, y=108
-  at(x,y,0,()=>{
-    seg(-9,0,9,-4,ember,3.1);seg(-9,-4,9,0,copper,3.1)
-    for(let j=-1;j<=1;j++)at(3.4*j,-3,j*.4+.1*sin(now*21+j),()=>{
-      fill('M-3 0C-6-6 1-7-2-15C2-12 5-3 3-1L0 1Z',ember)
-      fill('M-1 0Q-4-2 0-8L2-1Z',star)
-    },.81,(j===0?1:.55)+.23*sin(now*22+j*13))
-    for(let i=0;i<20;i++){
-      const z=fract(now*(1+i%3*.43)+.411*i)
-      const dx=sin(i*4.721)*z*28+4*cos(z*4+i)
-      if(z>.56&&Math.abs(dx)<19)continue
-      oval(dx,-4-z*33,.72*(1-z),1.48*(1-z),i%3?copper:star,0,.57*air)
-    }
-  })
-  // Sign-painter lettering. The O carries a delayed orbit and the legs
-  // of the R and A share one tail, distinct from the game's title.
-  for(let j=0;j<4;j++){
-    const u=ease((t-.17-.036*j)*5)
-    at([5,32,62,89][j],125+(1-u)*7,-.025*(2-j),()=>fill(lettering[j],copper))
-  }
-  at(44,136,-.36,()=>{
-    stroke('M-13-2C-29-1-12 6 5 4Q33 1 12-2',star,.85)
-    const u=PI*2*now
-    oval(17*cos(u),3.5*sin(u),1.39,1.39,star)
-  })
-  type('STUDIO',60,161,'bold 7.2px Arial',star,54,4.05)
-  seg(13,158.4,25,158.4,copper,.85);seg(95,158.4,107,158.4,copper,.85)
-  shine(26,158.4,2.4,copper);shine(94,158.4,2.4,copper)
+export const overlap=.310,legibleAt=.580,rest=.660
+const {sin,cos,min,max,hypot,atan2,pow,exp,abs,PI,floor}=Math
+// ---- one life of the sun, in units of 2.5 s. The logo begins in the middle of a life.
+const P=3.0,A0=.87,OLD=1.70,FALL=1.95,BURST=2.08,WIDE=.92,AGAIN=2.46,CX=400,CY=318
+const mod=(a,b)=>((a%b)+b)%b
+const sunR=e=>{let r=84+30*pow(clamp(e/1.75),1.5);r=lerp(r,134,S(e,OLD,FALL));r=lerp(r,5,pow(clamp((e-FALL)/(BURST-FALL)),2));if(e>=BURST)r=5*(1-S(e,BURST,BURST+.05));if(e>AGAIN)r=84*S(e,AGAIN,P);return r}
+const shell=e=>e<BURST?0:640*(1-pow(1-clamp((e-BURST)/WIDE),1.5))
+const LET=['S','O','R','A'],MID={S:[122,588],O:[293,588],R:[495,596],A:[660,584]},BOX={S:[40,192],O:[192,398],R:[398,576],A:[576,764]}
+// where a letter stands while nobody is looking
+const LOST={S:[660,2],O:[492,4],R:[291,-6],A:[128,2]}
+// the way of the writing: every stroke with its length, one after another
+const WAY=[];let LONG=0
+for(const ch of LET)for(const q of lines[ch]){let l=0;const p=new Path2D();q.forEach((a,i)=>{i?p.lineTo(...a):p.moveTo(...a);if(i)l+=hypot(a[0]-q[i-1][0],a[1]-q[i-1][1])});WAY.push({p,l,from:LONG});LONG+=l}
+const READ=e=>e<BURST?clamp((e-.22)/1.42):e>=P-.02?0:1
+let kept=null,lit_=null
+const over=(c,k)=>{const W=c.canvas.width;if(!kept||kept.width!==W){kept=document.createElement('canvas');kept.width=kept.height=W}const x=kept.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,W,W);x.setTransform(k,0,0,k,0,0);return x}
+// the writing of all four letters on one picture, made once
+function glow(img){if(lit_?.from===img)return lit_;lit_=document.createElement('canvas');lit_.from=img;lit_.width=lit_.height=1040;const x=lit_.getContext('2d');x.setTransform(1.3,0,0,1.3,0,0);const s=sprites(x,img,table);for(const ch of LET)s('g'+ch);return lit_}
+export function paint(T,t,now){
+ const c=T.c,img=T.maps.sheet,u=c.canvas.width/800;if(!img)return;c.setTransform(u,0,0,u,0,0)
+ const spr=sprites(c,img,table),day=T.light,L=ramp(t,rest,1),first=t<rest,w=first?0:now-rest,calm=1-S(L,0,.1),e=mod(w+A0,P),lost=first&&t<.236
+ const sway=(f,p)=>(sin(w*f+p)-sin(p))*calm
+ // ---- how much of each light
+ const R=sunR(e),Q=shell(e),away=1-S(L,.05,.30)
+ const near=(x,y)=>{if(Q<=0||e>P-.02)return 0;const d=hypot(x-CX,y-CY);return S(Q,d-110,d+50)*(1-S(e,BURST+.20+d*.0007,BURST+.52+d*.0007))*away}
+ const up=first?S(t,.40,.60):1,sun=up*clamp((R-20)/70,0,1.35)*(1-S(L,0,.16)),lit=first?S(t,.310,.385):1,fl=lit*(1+.07*sin(now*31)+.05*sin(now*47+1)+.04*sin(now*19+2))*(1-S(L,.05,.26))
+ // everything falls into the hole that the sun has left, the nearest first
+ const falls=(x,y,a,f,long=.85)=>{if(L<=a){f();return}const g=clamp((L-a)/.38);if(g>=.985)return;const dx=x-CX,dy=y-CY,d=hypot(dx,dy),q=pow(g,long<.8?1.9:2.5),A=atan2(dy,dx)+2.3*pow(g,2.2),D=d*(1-q),s=pow(1-q,.72),z=1+long*sin(PI*pow(g,1.6)),B=A;c.save();c.translate(CX+cos(A)*D,CY+sin(A)*D);c.rotate(B);c.scale(s*z,s/pow(z,.55));c.rotate(-B+(A-atan2(dy,dx))*.8);c.translate(-x,-y);f();c.restore()}
+ const piece=(k,x,y,g=1)=>{
+  spr(k,g)
+  const n=near(x,y);if(fl>.01)spr(k+'_f',g*min(1,fl*(day?.5:.95)),'lighter');if(sun>.01)spr(k+'_s',g*min(1,sun*(day?.45:.9)),'lighter');if(n>.01)spr(k+'_n',g*n*(day?.5:.72),'lighter')}
+ // ---- little worlds on their way round the sun
+ const eo=first?A0+(t-rest):e,orb=(rx,ry,n,p,y)=>{const a=p+TAU*n*eo/P;return [CX+rx*cos(a)*.990-ry*sin(a)*.139,CY+y-rx*cos(a)*.139+ry*sin(a)*.99,sin(a)]}
+ const alive=(x,y)=>(first?S(t,.46,.62):e>=BURST?(e>AGAIN+.05?S(e,AGAIN+.12,P-.03):1-S(Q,hypot(x-CX,y-CY)-34,hypot(x-CX,y-CY)+4)):1)*(1-S(L,.02,.20))
+ const world=(k,x,y,z,r,spin,s,half)=>{const v=alive(x,y);if(v<.02)return;c.save();if(z<0){const o=new Path2D();o.rect(0,0,800,800);o.arc(CX,CY,max(1,R*.985),0,TAU);c.clip(o,'evenodd')}
+  const m=1-S(L,.02,.20);c.translate(lerp(CX,x,m),lerp(CY,y,m));c.scale(v*s,v*s);c.rotate(spin);c.translate(-400,-400);spr(k);c.translate(400,400);c.rotate(-spin)
+  const a=atan2(CY-y,CX-x),g=(px,py)=>{const q=c.createLinearGradient(px+cos(a)*r,py+sin(a)*r,px-cos(a)*r,py-sin(a)*r);q.addColorStop(0,`rgba(255,196,120,${(z>0?.10:.30)*sun})`);q.addColorStop(.42,`rgba(12,8,22,${z>0?.50:.10})`);q.addColorStop(1,`rgba(8,6,18,${z>0?.78:.60})`);c.fillStyle=q;c.beginPath();c.arc(px,py,r*1.02,0,TAU);c.fill()}
+  if(half)for(const m of [-1,1])g(cos(spin)*27*m,sin(spin)*27*m);else g(0,0);c.restore()}
+ if(!first||t>.45){const p1=orb(292,60,1,2.75,8),p2=orb(200,44,2,.55,32);for(const q of [['home',...p1,21.5,.5-eo*TAU/P,1.05],['twin',...p2,15,.6+TAU*2*eo/P,.92,true]].sort((a,b)=>a[3]-b[3]))world(...q)}
+ // ---- trees, letters, board
+ const tree=(k,x,y,X=x,Y=y)=>{const n=near(x,y-40),r=.012*sway(2.3,x)+(x<400?-1:1)*.12*n;falls(x,y-40,x<400?.20:.23,()=>{c.save();c.translate(X,Y);c.transform(1,0,-r,1,0,0);c.translate(-x,-y);piece(k,x,y-40);c.restore()})}
+ if(lost){tree('pineL',122,480,300,478);tree('pineR',646,480,128,482)}else{tree('pineL',122,480);tree('pineR',646,480)}
+ // the writing wakes line by line
+ const read=first?READ(A0)*S(t,.44,.655):READ(e),dim=(first||e<BURST?1:1-S(e,BURST+.14,BURST+.70))*(1-S(L,.02,.34)),shown=read*dim>.002
+ if(shown){const x=over(c,u),far=read*(LONG+40);x.lineCap='round';x.lineJoin='round';x.lineWidth=44;x.strokeStyle='#fff';for(const q of WAY){const d=far-q.from;if(d<=0)continue;x.setLineDash([min(d,q.l+30),9999]);x.stroke(q.p)}x.setLineDash([]);x.globalCompositeOperation='source-in';x.drawImage(glow(img),0,0,800,800)}
+ LET.forEach((ch,i)=>{const [x,y]=MID[ch];falls(x,y,[.24,.14,.16,.27][i],()=>{c.save();if(lost)c.translate(LOST[ch][0]-x,LOST[ch][1]);piece(ch,x,y)
+  if(shown){const [a,b]=BOX[ch];c.globalCompositeOperation='lighter';c.globalAlpha=dim*(day?.8:.95);c.drawImage(kept,a*u,460*u,(b-a)*u,260*u,a,460,b-a,260)}c.restore()},.42)})
+ falls(400,712,.31,()=>piece('board',400,712),.42)
+ // ---- the camp
+ falls(400,482,.10,()=>piece('slab',400,482))
+ if(!lost){
+  falls(528,416,.06,()=>{const r=.010*sway(1.9,4)+.16*near(528,416);c.save();c.translate(528,472);c.rotate(r);c.translate(-528,-472);piece('banjo',528,416);c.restore()})
+  const lean=.014*sway(2.1,0)-.06*near(284,400),nod=.030*sway(1.7,1)-.10*S(e,OLD-.1,FALL)*(1-S(e,BURST+.3,P))-.06*near(284,380),dip=.020*sway(2.9,2)+.03*near(330,420)
+  const wob=(px,py,r,f)=>{c.save();c.translate(px,py);c.rotate(r);c.translate(-px,-py);f();c.restore()}
+  falls(284,410,.03,()=>wob(284,478,lean*.5,()=>{
+   wob(272,404,nod,()=>{wob(284,350,.05*sway(2.6,3)-.34*near(284,330),()=>piece('earA',284,330));wob(264,352,.06*sway(2.2,1)-.40*near(264,330),()=>piece('earB',264,330))})
+   piece('man',284,440)
+   wob(272,404,nod,()=>piece('head',272,372))
+   wob(272,430,dip,()=>{piece('arm',330,430);mallow(c,spr,e,fl)})}))}
+ falls(400,460,.05,()=>piece('hearth',400,460))
+ // ---- what the hole has swallowed comes out of another one: a marshmallow, done to a turn
+ if(L>.60){const g=S(L,.60,.68),f=clamp((L-.66)/.15),h=clamp((L-.81)/.13),y=lerp(556,628,f*f)-9*4*h*(1-h);c.save();c.translate(400,y);c.rotate(-1.2+1.05*clamp((L-.62)/.24)+.0*h);c.scale(1.45*g,1.45*g);c.translate(-400,-400);spr('mal1');spr('mal1_f',day?.15:.30,'lighter');c.restore()}
 }
-
-// Ice-blue starlight and a smaller, moving orange light below. Derivatives
-// of the vector plate's coverage are used for the torn edge of the cloth.
-export const shader = `
- vec4 outerLayer(sampler2D plate, vec2 uv, float t){
-   vec4 a=textureLod(plate,uv,0.);
-   vec2 p=uv*192.-vec2(36.,11.);
-   vec2 v=p-vec2(60.,59.);
-   float r=length(v);
-   float shimmer=.84+.11*sin(now*29.)+.05*sin(now*43.+.93);
-   vec2 flamePos=vec2(63.+2.*sin(5.7*now-1.),104.);
-   float fire=length((p-flamePos)*vec2(1.,1.07));
-   vec4 nearB=textureLod(plate,uv,3.4);
-   vec4 soft=textureLod(plate,uv,5.15);
-   float ash=hash(floor(p*5.1));
-   vec3 hot=vec3(1.,.27,.035);
-   vec3 cool=vec3(.08,.72,1.);
-   vec3 outCol=vec3(0.);
-   if(a.a>.001){
-     vec3 pigment=a.rgb/max(a.a,.0001);
-     vec2 relief=slope(plate,uv,1.45)*1.35+slope(plate,uv,3.)*.8+slope(plate,uv,4.3)*.44;
-     float rim=clamp(length(relief),0.,1.);
-     vec3 n=normalize(vec3(relief+.12*v/24.,.83));
-     vec3 key=normalize(vec3(.5+.32*sin(now*5.),-.9,.43));
-     vec3 back=normalize(vec3(flamePos-p,8.));
-     float top=dot(n,key);
-     float lantern=pow(sat(dot(back,n)),1.3)*shimmer;
-     float patina=noise(p*.52)+.51*noise(1.37*p)+.3*ash;
-     float fabric=sin(p.x*6.9+.35*sin(p.y*4.))*cos(p.y*6.9)+.74*(ash-.5);
-     float gleam=streak(top-.39+.18*sin(now*6.+v.x*.03),14.);
-     float filigree=streak(p.x+.53*p.y-(-22.+221.*lap(-.2,1.8)),.23);
-     if(pigment.r>.8&&pigment.g>.8){
-       outCol=mix(vec3(.33,.76,.95),vec3(1.,.98,.78),sat(.62+top*.44+lantern*.5));
-       outCol+=gleam*.39+filigree*.51;
-       if(light)outCol*=vec3(.14,.25,.32);
-     }else if(pigment.r>.78&&pigment.g>.39){
-       // Roasted copper lettering and the orbiting sun. Night side
-       // patina gives way to a traveling glancing reflection.
-       float carve=noise(vec2(p.x*.28,p.y*1.65));
-       float face=sat(.43+.24*top+.25*rim+.23*(patina-.8)+.15*carve);
-       outCol=mix(vec3(.66,.14,.029),vec3(1.,.63,.17),face);
-       outCol+=vec3(1.,.73,.31)*(.36*gleam+.48*filigree+.24*lantern+.29*max(top,0.));
-       outCol+=.33*smoothstep(.87,1.,rim)*vec3(1.,.85,.48);
-       if(light)outCol*=vec3(.77,.56,.38);
-     }else if(pigment.r>.74){
-       outCol=vec3(1.,.26+.22*shimmer+.28*ash,.032)+lantern*.21;
-     }else if(pigment.g>pigment.b){
-       // Pines on a curved horizon with only their edges in the light.
-       float bark=noise(p*vec2(2.5,.27));
-       outCol=vec3(.012,.082,.115)+cool*(.09+.08*bark+.36*rim*sat(top+.19));
-       outCol+=vec3(1.,.42,.07)*lantern*rim;
-       if(light)outCol*=.68;
-     }else{
-       // Sewn teal sailcloth. Warm and cold lights never share the
-       // same direction, and a soft fold travels across each ear.
-       float fold=noise(vec2(.051*p.x+.014*p.y,.17*p.y+.27*sin(now*6.)));
-       float depth=sat(.62-.006*v.y+.36*top+.21*(fold-.4));
-       outCol=mix(vec3(.008,.095,.137),vec3(.23,.83,.95),depth*depth);
-       outCol*=.92+.13*fabric+.14*(patina-.63);
-       outCol+=vec3(.53,.91,1.)*(.49*rim*sat(top)+.24*gleam+.17*filigree);
-       float reach=1.-smoothstep(26.,85.,fire);
-       outCol=mix(outCol,vec3(1.,.52,.15),sat(reach*lantern*1.62));
-       outCol+=vec3(1.,.72,.33)*.49*rim*lantern;
-       if(light)outCol*=vec3(.67,.71,.77);
-     }
-     outCol*=a.a;
-   }
-   // Constrain the bloom to individual hot flecks and their contact
-   // patches. The space around the constellation remains transparent.
-   float ember=max(0.,soft.r-soft.b)+.4*max(0.,nearB.r-nearB.b);
-   float ice=max(0.,soft.b-soft.r)+.35*max(0.,nearB.b-nearB.r);
-   vec3 halo=hot*(.44*ember+.87*exp(-fire*.11)*shimmer)+cool*(.16*ice);
-   float band=noise(vec2(p.x*.05+p.y*.07,p.y*.09+.24*now));
-   float dusk=(1.-smoothstep(41.,63.,r+band*8.))*(.26+.33*band);
-   dusk*=smoothstep(1.,29.,p.y)*(1.-smoothstep(94.,115.,p.y));
-   float skyAlpha=light?.09*dusk:dusk;
-   if(light)halo*=.47;
-   vec3 bg=mix(vec3(.012,.066,.097),vec3(.012,.26,.35),band*.83)*skyAlpha+halo;
-   return vec4(outCol+(1.-a.a)*bg,a.a+(1.-a.a)*sat(skyAlpha+max(halo.r,halo.b)));
+function mallow(c,spr,e,fl){
+ const a=S(e,.55,1.05),b=S(e,1.45,1.80);c.save();c.translate(386,429);c.scale(1.04,1.04);c.translate(-400,-400);const one=(k,v)=>{if(v<=.01)return;spr(k,v);spr(k+'_f',v*min(1,fl*.8),'lighter')}
+ if(e>BURST+.24){one('mal2',1);one('mal0',S(e,BURST+.24,BURST+.40))}else{one('mal0',1);one('mal1',a);one('mal2',b)}
+ c.restore()
+}
+const f3=v=>v.toFixed(4)
+export const shader=`
+float o2n(vec2 p){
+ vec2 g=floor(p),f=p-g;f=f*f*(3.-2.*f);vec4 a=vec4(g.x,g.x+1.,g.x,g.x+1.),b=vec4(g.y,g.y,g.y+1.,g.y+1.),x=fract(a*.1031),y=fract(b*.1030),z=fract(a*.0973),d=x*(y+33.33)+y*(z+33.33)+z*(x+33.33);
+ vec4 h=fract((x+y+2.*d)*(z+d));vec2 m=mix(h.xz,h.yw,f.x);return mix(m.x,m.y,f.y);
+}
+float o2two(vec2 p){return .64*o2n(p)+.36*o2n(p*2.03+7.1);}
+float o2fbm(vec2 p){return .55*o2n(p)+.29*o2n(p*2.03+7.1)+.16*o2n(p*4.1+3.7);}
+// an uneven stick from a to b: distance (x) and how far along (y)
+vec2 o2rod(vec2 p,vec2 a,vec2 b,float r,float s){vec2 d=b-a;float k=clamp(dot(p-a,d)/dot(d,d),0.,1.);return vec2(length(p-a-d*k)-mix(r,s,k),k);}
+float o2min(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+vec3 o2heat(float v,float h){
+ vec3 y=mix(vec3(.62,.13,.01),vec3(1.,.44,.05),smoothstep(.0,.36,v));y=mix(y,vec3(1.,.76,.24),smoothstep(.32,.62,v));y=mix(y,vec3(1.,.96,.80),smoothstep(.62,1.,v));
+ vec3 o=mix(vec3(.24,.015,.01),vec3(.74,.10,.02),smoothstep(.0,.40,v));o=mix(o,vec3(1.,.32,.06),smoothstep(.36,.72,v));o=mix(o,vec3(1.,.70,.36),smoothstep(.70,1.,v));
+ return mix(y,o,h);
+}
+float o2life(float t){float w=max(0.,now-${f3(rest)});if(t<${f3(rest)})w=0.;return mod(w+${f3(A0)},${f3(P)});}
+float o2radius(float e){
+ float r=84.+30.*pow(clamp(e/1.75,0.,1.),1.5);r=mix(r,134.,smoothstep(${f3(OLD)},${f3(FALL)},e));r=mix(r,5.,sq(clamp((e-${f3(FALL)})/${f3(BURST-FALL)},0.,1.)));
+ if(e>=${f3(BURST)})r=5.*(1.-smoothstep(${f3(BURST)},${f3(BURST+.05)},e));if(e>${f3(AGAIN)})r=84.*smoothstep(${f3(AGAIN)},${f3(P)},e);return r;
+}
+// The sun: colour times coverage. A ball of fire with two crosses of dark spots and a nose, and two tongues that are its ears.
+vec4 o2sun(vec2 q,vec2 c,float R,float h,float ears){
+ vec2 d=(q-c)/max(R,1.);float r=length(d);if(r>3.4||R<1.)return vec4(0.);
+ vec4 o=vec4(0.);float T=now;
+ vec2 dr=d/max(r,.001);float ray=.70+.60*o2n(dr*2.6+vec2(9.,T*.5))*o2n(dr*5.+vec2(3.+T*.4,r*1.2-T*.8));float k=exp(-max(r-.96,0.)*2.7)*ray*.60*smoothstep(3.3,1.8,r);
+ vec3 gc=mix(mix(vec3(1.,.44,.09),vec3(1.,.18,.03),smoothstep(.95,1.8,r)),vec3(1.,.13,.03),h);if(light)k*=.72;o=vec4(gc*k,k);
+ if(d.y<.2&&ears>.12){
+  vec2 p=d;float lift=clamp(-d.y-.8,0.,2.);p.x+=(o2n(vec2(d.x*2.6,d.y*2.2+T*2.4))-.5)*.20*lift;p.y+=(o2n(vec2(d.x*3.4+5.,d.y*2.+T*2.0))-.5)*.10*lift;
+  p.y=-.86+(p.y+.86)/ears;
+  vec2 a=o2rod(p,vec2(-.36,-.84),vec2(-.50,-1.50),.145,.225),b=o2rod(p,vec2(-.50,-1.50),vec2(-.43,-2.16),.225,.035),f=o2rod(p,vec2(.38,-.84),vec2(.66,-1.60),.145,.205),g=o2rod(p,vec2(.66,-1.60),vec2(1.28,-1.38),.205,.03);
+  float e1=o2min(a.x,b.x,.10),e2=o2min(f.x,g.x,.16),e=min(e1,e2);
+  float fl=o2fbm(vec2(d.x*7.5+o2n(vec2(d.x*4.,d.y*3.+T*1.6))*1.4,d.y*2.6+T*2.2)),edge=e+(fl-.5)*.15;
+  float m=smoothstep(.035,-.045,edge)*smoothstep(.12,.40,ears),core=smoothstep(.0,-.16,e),in_=smoothstep(-.055,-.105,e+(fl-.5)*.07);
+  float v=.38+.55*core+.48*(fl-.5);v-=in_*.30*smoothstep(-.95,-1.2,p.y);v-=.20*smoothstep(-1.6,-2.2,p.y)*(1.-core);
+  vec3 col=o2heat(clamp(v,0.,1.),h);float halo=exp(-max(e,0.)*6.)*.40*smoothstep(-.7,-1.1,d.y);
+  halo*=(1.-m)*(1.-o.a);o+=vec4(gc*halo,halo);o=vec4(col*m,m)+o*(1.-m);
  }
-
- vec4 outerCut(vec2 uv, float t, vec2 p, float u){
-   // An orange point collapses, rebounds in blue and launches an
-   // irregular corona. Radial refraction travels with the shock front.
-   vec2 q=p-vec2(45.,10.);
-   float a=atan(q.y,q.x),r=length(q);
-   float k=smoothstep(.115,1.,u);
-   float flash=4.*u*(1.-u);
-   float turb=noise(p*.134+vec2(0.,u*3.));
-   float tongues=noise(vec2(a*11.,u*3.));
-   float edge=r-(202.*pow(k,1.41))+(turb*4.+tongues*11.-7.)*flash;
-   float tail=streak(edge,.072);
-   vec2 dir=q/max(r,.001);
-   vec2 src=uv-dir*(.082*tail*flash);
-   vec4 prev=layer(prevMap,src,before,1.);
-   vec4 live=outerLayer(liveMap,uv+dir*tail*flash*.022,t);
-   vec4 col=mix(live,prev,smoothstep(-1.6,1.6,edge));
-   vec3 c=mix(vec3(1.,.37,.064),vec3(.09,.55,1.),smoothstep(.09,.27,u));
-   float rays=pow(hash(vec2(floor(a*73.),.43)),5.);
-   float stream=tail*(.46+.27*turb+.59*rays);
-   float lens=streak(q.y,1.2)*exp(-abs(q.x)*.034)*streak(u-.236,12.);
-   float mask=1.-smoothstep(76.,103.,length(p-vec2(60.,76.)));
-   col=energy(col,c,(stream+.43*streak(edge+7.,.21))*flash*mask);
-   col=energy(col,vec3(.75,.94,1.),(1.33*streak(edge,.83)*mask+3.*lens)*flash);
-   return col;
+ if(r<1.09){
+  float z=sqrt(max(0.,1.-r*r));vec2 s=d/(1.+z)*1.7;s.x+=T*.05;
+  float w1=o2two(s*2.4+vec2(0.,T*.22)),w2=o2two(s*2.4+vec2(5.2,-T*.18));vec2 b=s*3.6+vec2(w1,w2)*2.3;float f=o2fbm(b+T*.10),rd=1.-abs(2.*o2n(b*1.7+3.)-1.);
+  float v=.60+1.28*(f-.5)+.18*(rd-.5);v*=mix(.56,1.06,pow(z,.55));v+=.12*smoothstep(.75,1.,r)*(1.-h*.4);
+  vec2 g=d+(vec2(w1,w2)-.5)*.055;float fx=1.;
+  for(int i=0;i<2;i++){float sx=i==0?-1.:1.;vec2 j=g-vec2(sx*.42,-.05);vec2 l=vec2(j.x+j.y,j.x-j.y)*.7071;vec2 aa=abs(l);fx=min(fx,min(max(aa.x-.225,aa.y-.048),max(aa.y-.225,aa.x-.048)));}
+  vec2 n=g-vec2(0.,.27);fx=min(fx,max(abs(n.x)*.86+n.y*.62-.070,-n.y-.050));fx=min(fx,max(abs(n.x)-.017,abs(n.y-.150)-.060));
+  float um=smoothstep(.030,-.014,fx),pen=smoothstep(.125,.0,fx)*(1.-um);v=mix(v,v*.60,pen*(.6+.5*rd));
+  vec3 col=o2heat(clamp(v,0.,1.),h);col=mix(col,mix(vec3(.13,.028,.012),vec3(.07,.008,.006),h),um*.96);
+  float m=smoothstep(1.010,.985,r+(o2n(dr*9.+T*2.5)-.5)*.022);o=vec4(col*m,m)+o*(1.-m);
  }
-`
-
-
+ return o;
+}
+float o2peek(float t){return .60*(1.-pow(1.-clamp((t-.345)/.095,0.,1.),2.5))+.40*(1.-pow(1.-clamp((t-.480)/.125,0.,1.),3.))+.035*sin(3.14159*clamp((t-.520)/.130,0.,1.));}
+vec4 outerLayer(sampler2D tex,vec2 uv,float t){
+ vec2 q=uv*800.,ed=min(uv,1.-uv),hc=vec2(${f3(CX)},${f3(CY)}),hd=q-hc;float hr=length(hd);
+ float L=clamp((t-${f3(rest)})/${f3(1-rest)},0.,1.),e=o2life(t),R=o2radius(e)*(1.-smoothstep(0.,.15,L)),h=smoothstep(.35,1.90,e)*(1.-step(${f3(BURST)},e));
+ // the hole bends what lies behind it
+ float H=L<=0.?0.:(26.+10.*smoothstep(.2,.6,L))*smoothstep(.07,.20,L)*(1.-smoothstep(.72,.90,L));vec2 at=uv;
+ if(H>.5&&hr>1.)at=uv+hd/hr*(H*H*1.15/hr)*smoothstep(H*6.,H*2.,hr)/800.;
+ vec4 c=textureLod(tex,at,0.);if(!light)c.rgb*=mix(.60,1.,smoothstep(.295,.52,t));
+ float rise=t<${f3(rest)}?o2peek(t):1.,ears=(e>${f3(AGAIN)}?smoothstep(${f3(AGAIN+.18)},${f3(P-.02)},e):1.);
+ vec4 s=vec4(0.);if(rise>.002)s=o2sun(q,hc+vec2(0.,380.*(1.-rise)),R,h,ears);
+ if(t<${f3(rest)})s*=mix(smoothstep(476.,470.,q.y),1.,smoothstep(.58,.655,t));
+ s*=mix(1.,.55,smoothstep(470.,500.,q.y));
+ c=c+s*(1.-c.a);
+ // the camp fire
+ vec2 f=(q-vec2(401.,464.))*vec2(1.,-1.);float F=t<${f3(rest)}?smoothstep(.312,.390,t):1.;F*=1.-smoothstep(.02,.16,L);
+ if(F>.01&&abs(f.x)<46.&&f.y>-10.&&f.y<96.){
+  float Y=62.*F,y=f.y/Y,a1=o2fbm(vec2(f.x*.060+3.,f.y*.034-now*5.6)),a2=o2n(vec2(f.x*.11,f.y*.060-now*9.));float x=(f.x+(a1-.5)*40.*clamp(y,0.,1.2))/(26.*F+3.);
+  float w=.98*pow(clamp(1.-y,0.,1.),.62)*smoothstep(-.14,.12,y)+.02,b=(1.-abs(x)/w)*1.25+(a1-.5)*1.3+(a2-.5)*.5-.32*max(y,0.);float m=smoothstep(.02,.34,b)*smoothstep(1.25,.75,y)*smoothstep(-.12,.02,y);
+  float in1=smoothstep(.34,.95,b-y*.25);vec3 col=mix(vec3(.94,.20,.02),vec3(1.,.56,.08),smoothstep(.06,.42,b));col=mix(col,vec3(1.,.91,.56),in1);float al=m*mix(.78,1.,in1);c=vec4(col*al,al)+c*(1.-al);
+ }
+ // the blast: a shell of blue fire that runs over everything
+ if(e>${f3(BURST)}&&e<${f3(BURST+WIDE)}){
+  float x=(e-${f3(BURST)})/${f3(WIDE)},Q=640.*(1.-pow(1.-x,1.5)),n1=o2two(hd/hr*3.4+vec2(Q*.006-hr*.010,hr*.008)),n2=o2n(hd/hr*8.+vec2(4.,hr*.020-now*3.));
+  float rr=hr+(n1-.5)*(16.+Q*.16),wd=9.+Q*.050,fr=exp(-sq((rr-Q)/wd)),tr=(rr<Q?exp(-(Q-rr)/(16.+Q*.24)):0.)*(.35+.9*n2*n1),fade=(1.-smoothstep(.13,.54,x))*(1.-smoothstep(.05,.30,L));
+  float ball=exp(-hr/(20.+Q*.30))*(1.-smoothstep(.0,.42,x)),n3=o2n(hd/hr*17.+vec2(hr*.05-now*5.,2.)),g=(fr*(.40+1.10*n3*n1+.33*n2)+tr*.60)*fade+ball*.9;vec3 bc=mix(vec3(.05,.20,.95),vec3(.30,.60,1.),smoothstep(.10,.55,g));bc=mix(bc,vec3(.86,.95,1.),smoothstep(.55,1.05,g));
+  g=clamp(g,0.,.95);c=vec4(bc*g,g)+c*(1.-g*(light?1.:.8));c.a=min(c.a,1.);
+ }
+ // a hole where the sun was, with the light that still runs round it; and a white one that gives back
+ if(H>.5){
+  float an=atan(hd.y,hd.x),x=hr/H,a1=an+L*13.-x*1.1,a2=an+L*8.-x*.9,sp=o2n(vec2(cos(a1),sin(a1))*1.8+x*.7)*.7+o2n(vec2(cos(a2),sin(a2))*4.4+x*1.6)*.5,ring=exp(-sq((x-1.16)*9.)),disc=smoothstep(1.05,1.35,x)*exp(-(x-1.2)*1.15)*sp;
+  float g=clamp(ring*1.1+disc*1.0,0.,1.)*smoothstep(4.6,2.5,x);vec3 bc=mix(vec3(1.,.36,.06),vec3(1.,.88,.62),clamp(ring+disc*.5,0.,1.));c=vec4(bc*g,g)+c*(1.-g);c=mix(c,vec4(.004,.003,.006,1.),smoothstep(1.06,.98,x));
+ }
+ float W=L<=0.?0.:15.*smoothstep(.50,.60,L)*(1.-smoothstep(.76,.90,L));
+ if(W>.5){vec2 wd=(q-vec2(400.,552.))*vec2(1.,1.7);float x=length(wd)/W,g=exp(-max(x-.8,0.)*1.9)*smoothstep(4.5,2.5,x);vec3 bc=mix(vec3(.26,.52,1.),vec3(.95,.98,1.),smoothstep(1.7,.7,x));c=vec4(bc*g,g)+c*(1.-g);}
+ return c*mix(1.,smoothstep(.002,.030,min(ed.x,ed.y)),smoothstep(.34,.44,t));
+}
+// Things change place while nobody looks: the eye closes twice, and each time it opens on something else.
+vec4 outerCut(vec2 uv,float t,vec2 p,float k){
+ float o=t<.086?1.-smoothstep(.030,.083,t):t<.236?smoothstep(.089,.134,t)*(1.-smoothstep(.196,.233,t)):smoothstep(.239,.302,t);
+ vec2 q=uv*800.;float x=(q.x-400.)/400.,y=q.y-400.-46.*(1.-o),half_=940.*pow(o,1.7)*(1.-.52*x*x),lid=smoothstep(0.,14.+70.*o,half_-abs(y)),b=(1.-o)*2.6;
+ if(o>.999)lid=1.;
+ if(t<.086)return textureLod(prevMap,uv,b)*lid;
+ vec4 c=textureLod(liveMap,uv,0.);if(!light)c.rgb*=.60+.40*smoothstep(.295,.52,t);
+ if(t<.236){vec2 m=(q-vec2(445.,335.))/150.;vec2 i=step(vec2(0.),m)*step(m,vec2(1.));vec4 z=textureLod(prevMap,m,1.9)*i.x*i.y;z.rgb*=.86;c=z+c*(1.-z.a);}
+ return c*lid;
+}`

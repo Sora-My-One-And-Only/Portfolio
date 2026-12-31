@@ -1,5 +1,7 @@
 import { useEffect, useRef, type FC } from 'react';
 import { worlds } from '../../lib/ident/catalog.js';
+import { finest } from '../../lib/ident/device.js';
+import { load } from '../../lib/ident/editions.js';
 import { projector, restOf } from '../../lib/ident/studio.js';
 import type { WorldId } from '../../lib/worlds';
 
@@ -25,14 +27,16 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
 
   useEffect(() => {
     const canvas = ref.current!;
-    canvas.width = canvas.height = Math.max(480, Math.min(960, Math.round(canvas.clientWidth * (devicePixelRatio || 1) * 1.35)));
+    canvas.width = canvas.height = Math.max(480, Math.min(finest(), Math.round(canvas.clientWidth * (devicePixelRatio || 1) * 1.35)));
     const index = worlds.findIndex(entry => entry.key === world);
     const project = projector(canvas);
     let raf = 0;
     let clock = 0;
     let last = 0;
     let visible = true;
-    const rest = restOf(index);
+    /** 標志が現れ終わるところ。標志の束（lib/ident/editions.js）が届くまでは、わからない */
+    let rest = 0;
+    load().then(() => { rest = restOf(index); }, (error: unknown) => { console.warn('World mark unavailable', error); });
     const show = (time: number, idle = 0) => {
       try {
         project(index, time, 0, day, idle);
@@ -44,6 +48,7 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
     };
     /** 組み立てと、絵の読みこみが済んだか。済む前に描くと、済むまで画面が止まるので、その間は待つ */
     const built = () => {
+      if (!rest) return false;
       if (!project.ready(index)) project.prepare([index]);
       return project.ready(index);
     };

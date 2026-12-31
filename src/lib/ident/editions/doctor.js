@@ -19,7 +19,7 @@ const Q=.075,SEVENTH=.61,BEAT=.15,quaver=i=>SEVENTH-Q*(6-i)
 const G=200;let small,big,own
 const page=(o,n)=>{if(!o||o.width!==n)o=new OffscreenCanvas(n,n);const x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,n,n);x.imageSmoothingEnabled=false;return [o,x]}
 // ---- half-tones of a pixel picture: 17 patterns, from nothing to everything
-const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];let TILES
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];let TILES,ink
 const dots=(x,k)=>{TILES=TILES||Array.from({length:17},(_,n)=>{const o=new OffscreenCanvas(4,4),y=o.getContext('2d');BAYER.forEach((b,i)=>{if(b<n)y.fillRect(i%4,i>>2,1,1)});return x.createPattern(o,'repeat')});return TILES[clamp(round(k*16),0,16)]}
 // ---- the heartbeat, as in the pictures: heights of the two ears
 const EARS=[[0,0],[.45,.12],[1.16,.60],[.94,1.15],[1,1],[1.08,.93],[.90,1.07],[.62,.72],[.26,.34]]
@@ -33,6 +33,7 @@ const step=(v,...list)=>{for(const [to,what] of list)if(v<to)return what}
 
 export function paint(T,t,now=t){
  const c=T.c,img=T.maps.sheet;if(!img)return
+ if(ink!==img){ink=img;TILES=null}
  let g,h;[small,g]=page(small,G)
  const L=ramp(t,rest,1),n=now<SEVENTH?-1:(6+(now-SEVENTH)/BEAT)%8,b=fract(n),after=n<0?-1:(n+2)%8 // beats since the last press
  // leaving: what is under way runs out, but nothing new begins. `then`: the beats since the press when it was time to go

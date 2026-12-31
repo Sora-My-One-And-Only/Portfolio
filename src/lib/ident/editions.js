@@ -1,37 +1,21 @@
-import * as outer from './editions/outer.js'
-import * as well from './editions/well.js'
-import * as kratos from './editions/kratos.js'
-import * as pair from './editions/pair.js'
-import * as rescue from './marks/rescue.js'
-import * as last from './marks/last.js'
-import * as rift from './marks/rift.js'
-import * as rebirth from './marks/rebirth.js'
-import * as ghost from './editions/ghost.js'
-import * as astro from './editions/astro.js'
-import * as persona from './editions/persona.js'
-import * as nier from './editions/nier.js'
-import * as zelda from './editions/zelda.js'
-import * as xvi from './editions/xvi.js'
-import * as dive from './editions/dive.js'
-import * as arc from './editions/arc.js'
-import * as scarlet from './editions/scarlet.js'
-import * as ryza from './editions/ryza.js'
-import * as walk from './editions/walk.js'
-import * as gta6 from './editions/gta6.js'
-import * as rdr2 from './editions/rdr2.js'
-import * as wilds from './editions/wilds.js'
-import * as siege from './editions/siege.js'
-import * as sifu from './editions/sifu.js'
-import * as ori from './editions/ori.js'
-import * as doctor from './editions/doctor.js'
-import * as dmc from './editions/dmc.js'
-import * as arcane from './editions/arcane.js'
-import { fitted } from './fit.js'
+import { modest } from './device.js'
 
-export const editions = {
-  outer, well, kratos, pair, rescue, last, rift, rebirth,
-  ghost, astro, persona, nier, zelda, xvi, dive, arc, scarlet, ryza,
-  walk, gta6, rdr2, wilds, siege, sifu, ori, doctor, dmc,
-  // Drawn up to the border of its canvas: shown a little smaller.
-  arcane: fitted('arcane', arcane),
+// Every logo exists twice, under the same name: drawn, with pictures of objects made in 3D, and flat,
+// of lines and shapes only, for modest devices. A visitor fetches one of the two sets, never both, and
+// nobody but this file has to know which. The list is empty until `load` has been waited for.
+export const editions = {}
+// The moments to rehearse, see `rehearse` in studio.js. They belong to the set.
+export const firsts = []
+export function use(set) {
+  for (const key in editions) delete editions[key]
+  Object.assign(editions, set.editions)
+  firsts.splice(0, firsts.length, ...set.firsts)
+}
+let loading
+export function load() {
+  return loading ??= (modest() ? import('./flat.js') : import('./drawn.js')).then(use, error => {
+    // Offline for a moment: whoever asks again gets another try.
+    loading = undefined
+    throw error
+  })
 }

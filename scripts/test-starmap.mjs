@@ -25,7 +25,8 @@ test('Every world hangs in exactly one galaxy, and no galaxy is crowded', () => 
 })
 test('Every place on the map has its emblems and the backdrop of its own page', () => {
   const inUse = new Set(SPOTS.map(spot => `${spot.id}.webp`))
-  for (const kind of ['large', 'small', 'scenes']) {
+  // 標志は、ふつうの組と、2D の組（flat）の両方
+  for (const kind of ['large', 'small', 'scenes', 'flat/large', 'flat/small']) {
     for (const name of inUse) assert.ok(existsSync(`src/assets/emblems/${kind}/${name}`), `${kind}/${name}`)
     // 使わなくなった絵を、置いたままにしない
     assert.deepEqual(readdirSync(`src/assets/emblems/${kind}`).filter(name => !inUse.has(name)), [])

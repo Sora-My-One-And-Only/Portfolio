@@ -28,7 +28,7 @@ function flatPlayer(canvas, mask, drawMask) {
    const k=index===0 ? 1 : Math.min(1,u/overlap(index))
    function paint(i,phase,rest){
      drawMask(i,phase,light,true,phase+rest)
-     if(i===1){
+     if(i===1&&!editions.strand){
        ctx.fillStyle='#90a7b7'
        ctx.beginPath();ctx.arc(w*.5,w*.375,w*.29,0,2*Math.PI);ctx.fill()
      }
@@ -384,7 +384,7 @@ export function makeRenderer(canvas) {
  function source(key,i) {
    // One program per logo: with the scene known in advance the compiler drops the
    // others, and the first logo is ready in a fraction of the time.
-   if(i<=6) return classics.replace('uniform int scene;',`const int scene=${i};`)
+   if(!editions[key]) return classics.replace('uniform int scene;',`const int scene=${i};`)
    return shared+`
     vec4 layer(sampler2D tex,vec2 st,int m,float t) {
       return textureLod(tex,st,0.);
