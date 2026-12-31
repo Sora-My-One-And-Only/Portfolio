@@ -12,6 +12,7 @@
  *   world.css              ゲームの世界のページに共通の土台と、出入りの覆い
  *   world-strand.css       DEATH STRANDING の世界（章の版面は world-strand-sections.css、作品と記事は world-strand-pages.css、プロフィールは world-strand-profile.css）
  *   world-cyber.css        Cyberpunk 2077 の世界（章の版面は world-cyber-sections.css、作品と記事は world-cyber-pages.css）
+ *   book.css               いつものサイトのトップページ（設定資料集）の骨組み。表紙と帯は book-cover.css、プロフィールは book-about.css、作品は book-works.css、ゲーム分析は book-analysis.css、連絡先と奥付は book-closing.css
  *   editorial.css          引き線・ボタン・カード・区切り線
  *   trophy.css             トロフィーの特効
  *   glow-frame.css         Steam 実績アイコンの光る枠
@@ -55,6 +56,12 @@
 @import "./styles/cover-stage.css";
 @import "./styles/cover-voice.css";
 @import "./styles/cover-mark.css";
+@import "./styles/book.css";
+@import "./styles/book-cover.css";
+@import "./styles/book-about.css";
+@import "./styles/book-works.css";
+@import "./styles/book-analysis.css";
+@import "./styles/book-closing.css";
 @import "./styles/editorial.css";
 @import "./styles/trophy.css";
 @import "./styles/glow-frame.css";

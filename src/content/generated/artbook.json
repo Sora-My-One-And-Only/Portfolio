@@ -1,0 +1,110 @@
+{
+ "arc-cover": [
+  1536,
+  1024
+ ],
+ "arc-fire": [
+  720,
+  360
+ ],
+ "arc-large": [
+  760,
+  760
+ ],
+ "arc-mid": [
+  600,
+  750
+ ],
+ "arc-screen": [
+  1401,
+  826
+ ],
+ "arc-small": [
+  560,
+  560
+ ],
+ "arc-thunder": [
+  720,
+  360
+ ],
+ "arc-water": [
+  720,
+  360
+ ],
+ "arc-wind": [
+  720,
+  360
+ ],
+ "des-boss": [
+  1344,
+  756
+ ],
+ "des-dice": [
+  900,
+  675
+ ],
+ "des-foes": [
+  622,
+  229
+ ],
+ "des-knight": [
+  212,
+  323
+ ],
+ "des-star": [
+  211,
+  323
+ ],
+ "des-tower": [
+  212,
+  323
+ ],
+ "des-world": [
+  1328,
+  640
+ ],
+ "sun-arena": [
+  1432,
+  892
+ ],
+ "sun-bare": [
+  430,
+  499
+ ],
+ "sun-parry": [
+  430,
+  499
+ ],
+ "sun-pierce": [
+  430,
+  499
+ ],
+ "sun-screen": [
+  1432,
+  892
+ ],
+ "rabbit-bow": [
+  460,
+  460
+ ],
+ "rabbit-eye": [
+  460,
+  460
+ ],
+ "rabbit-mend": [
+  460,
+  460
+ ],
+ "rabbit-sit": [
+  760,
+  909
+ ],
+ "rabbit-views-ink": [
+  1560,
+  816
+ ],
+ "rabbit-views": [
+  1560,
+  816
+ ]
+}

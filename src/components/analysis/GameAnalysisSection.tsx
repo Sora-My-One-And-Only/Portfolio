@@ -1,90 +1,75 @@
 import type { FC } from 'react';
-import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import type { Locale } from '../../content/interface-copy';
+import { PAGE } from '../../content/artbook/pages';
 import { ANALYSIS_COPY, GAME_ANALYSES } from '../../content/game-analysis';
-import { EASE_OUT_EXPO } from '../../lib/motion';
-import { AnalysisListRow } from './AnalysisListRow';
+import type { Locale } from '../../content/interface-copy';
+import { EDITORIAL_COPY } from '../../content/site-copy';
+import { usePointedArticle } from '../../hooks/usePointedArticle';
+import { assetUrl } from '../../lib/asset-url';
+import { phrase } from '../../lib/phrase';
+import { soundFX } from '../../lib/sound';
+import { Spread } from '../home/book/Spread';
 
-/** トップページに載せる記事の数。残りは専用ページの「記事一覧」で読める */
-const HOME_LIMIT = 10;
+const READ: Record<Locale, string> = { ja: 'この記事を読む', zh: '读这篇', en: 'Read this article' };
 
 /**
- * トップページの「ゲーム分析・研究」章 (`#analysis`)
+ * ゲーム分析の章 (`#analysis`)。見開きの端から端までの絵と、右のページの目次。
+ * 目次の題名を指すと、絵と、左のページの紹介が、その記事のものに替わる。狭い画面では、絵の付いた目次を縦に並べる
  */
 export const GameAnalysisSection: FC<{
   locale: Locale;
   onOpen: (analysisId?: string) => void;
 }> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
-  const shown = GAME_ANALYSES.slice(0, HOME_LIMIT);
+  const { now, before, point } = usePointedArticle(GAME_ANALYSES);
+  const chapter = EDITORIAL_COPY[locale].nav.analysis;
 
   return (
-    <section
-      id="analysis"
-      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)]"
-    >
-      <div className="max-w-6xl mx-auto px-6 sm:px-12">
-        <motion.div
-          initial={{ opacity: 0, y: 36 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 pb-8 rule-bottom"
-        >
-          <div className="min-w-0 max-w-3xl">
-            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
-              {t.chapter}
-            </div>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.12]">
-              {t.title}
-            </h2>
-            <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed">
-              {t.lead}
-            </p>
-          </div>
-
-          <ReadAllButton label={t.readAll} total={GAME_ANALYSES.length} onClick={() => onOpen()} />
-        </motion.div>
-
-        <div className="divide-y divide-[var(--c-rule)] border-b border-[var(--c-rule)]">
-          {shown.map((g, idx) => (
-            <AnalysisListRow
-              key={g.id}
-              article={g}
-              index={idx}
-              locale={locale}
-              onSelect={onOpen}
-              headingLevel="h3"
-              reveal
-            />
+    <section id="analysis" className="bk bk-analysis">
+      <Spread page={PAGE.analysis} left={chapter} right={chapter}>
+        <button type="button" className="bk-panorama" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(now.id)}>
+          {[before, now].map((article) => article && (
+            <img key={article.id} src={assetUrl(article.cover)} width={1920} height={620} alt="" loading="lazy" decoding="async" draggable={false} data-over={(before && article === now) || undefined} />
           ))}
+        </button>
+
+        <div className="bk-leaf bk-article">
+          <h2>{t.title}</h2>
+          <p className="bk-lead">{t.lead}</p>
+          <div key={now.id} className="bk-article-now">
+            <p className="bk-article-game">{now.game[locale]}</p>
+            <h3>{phrase(now.title[locale])}</h3>
+            <p className="bk-text">{now.summary[locale]}</p>
+          </div>
+          <div className="bk-actions">
+            <button type="button" className="bk-btn" data-main onMouseEnter={() => soundFX.playBlip(580)} onClick={() => onOpen(now.id)}>
+              {READ[locale]}<ArrowRight aria-hidden="true" />
+            </button>
+            <button type="button" className="bk-btn" onMouseEnter={() => soundFX.playBlip(620)} onClick={() => onOpen()}>
+              {t.readAll}<ArrowRight aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        {/* 載せきれなかった記事があるときは、一覧の下にも入口を置く */}
-        {GAME_ANALYSES.length > shown.length && (
-          <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-xs font-mono tracking-wider text-[var(--c-ink-3)]">
-              {t.moreNote(GAME_ANALYSES.length - shown.length)}
-            </p>
-            <ReadAllButton label={t.readAll} total={GAME_ANALYSES.length} onClick={() => onOpen()} />
-          </div>
-        )}
-      </div>
+        <div className="bk-leaf bk-titles">
+          <ol>
+            {GAME_ANALYSES.map((article) => (
+              <li key={article.id}>
+                <button
+                  type="button"
+                  data-now={article.id === now.id || undefined}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && point(article)}
+                  onFocus={() => point(article)}
+                  onClick={() => onOpen(article.id)}
+                >
+                  <img src={assetUrl(article.cover)} width={1920} height={620} alt="" loading="lazy" decoding="async" draggable={false} />
+                  <span>{phrase(article.title[locale])}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </Spread>
     </section>
   );
 };
-
-const ReadAllButton: FC<{ label: string; total: number; onClick: () => void }> = ({ label, total, onClick }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    className="inline-flex items-center justify-between gap-2.5 h-11 min-w-[220px] px-5 text-xs font-mono tracking-wider btn-3d-secondary self-start sm:self-auto cursor-pointer shrink-0 whitespace-nowrap"
-  >
-    <span>
-      {label}
-      <span className="ml-2 tabular-nums text-[var(--c-ink-3)]">{total}</span>
-    </span>
-    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-  </button>
-);

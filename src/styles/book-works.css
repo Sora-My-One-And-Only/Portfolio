@@ -1,0 +1,169 @@
+/* 作品の章（components/home/works/）。作品ごとに、版面を変える。骨組みは book.css */
+
+/* ===== ARCANE CHRONICLE：夜の表紙を見開きいっぱいに刷り、空いている空に題名を入れる ===== */
+.bk-arc-title h3 { font-family: 'Cinzel Decorative', var(--font-display); font-weight: 700; line-height: 1.02; }
+.bk-arc-title h3 span { display: block; }
+.bk-arc-title h3 span:first-child { font-size: 6.9cqi; }
+.bk-arc-title h3 span:last-child { font-size: 4.72cqi; }
+.bk-arc-sub { font-family: var(--font-display); font-weight: 600; }
+
+.bk-arc-stages { display: flex; align-items: flex-end; gap: 1.5cqi; }
+.bk-arc-stages li { flex: 10.4 1 0; min-width: 0; }
+.bk-arc-stages li:nth-child(2) { flex-grow: 12.6; }
+.bk-arc-stages li:nth-child(3) { flex-grow: 17; }
+.bk-arc-stages strong { display: block; margin-top: 0.7em; font-size: clamp(14.5px, 1.08cqi, 19px); line-height: 1.4; }
+.bk-arc-stages p { margin-top: 0.45em; color: var(--c-ink-2); font-size: clamp(14px, 1.02cqi, 18px); line-height: 1.55; text-wrap: pretty; }
+.bk-keys { display: flex; gap: 0.24em; margin-top: 0.5em; font-size: clamp(11.5px, 0.94cqi, 16px); }
+.bk-work kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding-inline: 0.2em;
+  border: 1px solid color-mix(in srgb, var(--c-ink) 40%, transparent);
+  border-radius: 99px;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1;
+}
+.bk-keys kbd:first-child { padding-inline: 0.55em; }
+.bk-arc-elements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3cqi 1.3cqi; }
+.bk-arc-elements kbd { margin-right: 0.5em; font-size: max(13px, 0.9em); }
+.bk-arc-screen { margin-top: 2.2cqi; }
+
+@media (min-width: 900px) {
+  .bk-arc-title { position: absolute; z-index: 5; top: 5.4cqi; left: 4.6cqi; width: 27cqi; color: #fff; pointer-events: none; }
+  .bk-arc-title h3 { width: max-content; }
+  .bk-arc-title h3 span:first-child { color: #f8d999; }
+  .bk-arc-sub { margin-top: 1.1cqi; color: #f8d999; font-size: 2.15cqi; letter-spacing: 0.06em; }
+  .bk-arc-title .bk-lead { margin-top: 1.5cqi; }
+}
+@media (max-width: 899px) {
+  .bk-arc-title { padding: 26px 22px 30px 26px; }
+  .bk-arc-title h3 span:first-child { font-size: 13cqi; }
+  .bk-arc-title h3 span:last-child { font-size: 8.9cqi; }
+  .bk-arc-sub { margin-top: 10px; font-size: 20px; }
+  .bk-arc-title .bk-lead { margin-top: 14px; }
+  .bk-arc-stages { gap: 12px; }
+}
+
+/* ===== SUNDERPLATE：黒い紙。左の暗がりに題名、騎士の体から引き線 ===== */
+.bk-sun-art { position: relative; }
+.bk-sun-art img { display: block; width: 100%; height: auto; }
+.bk-sun-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bk-sun-art polyline { fill: none; stroke: #d9ae62; stroke-width: 1.6; opacity: 0.8; transition: opacity 0.2s; }
+.bk-sun-art circle { fill: #0c0d10; stroke: #f3d28f; stroke-width: 3; transition: fill 0.2s; }
+.bk-sun-art g[data-on] polyline { opacity: 1; stroke-width: 2.6; }
+.bk-sun-art g[data-on] circle { fill: #f3d28f; }
+.bk-sun-title h3 { font-family: Cinzel, var(--font-display); font-weight: 700; line-height: 1.1; color: #d9ae62; }
+.bk-sun-parts strong { display: block; color: #f3d28f; }
+.bk-sun-parts span { color: #d6cfc1; }
+.bk-sun-parts li { text-shadow: 0 0 0.5em #0c0d10, 0 0 0.2em #0c0d10; }
+.bk-sun-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3cqi; }
+.bk-sun-steps b { margin-right: 0.6em; color: var(--c-accent); font-family: var(--font-display); font-size: 1.3em; line-height: 1; }
+
+/* ページの上と外側の端まで刷った図版（左右のページのどちらでも使う） */
+@media (min-width: 900px) {
+  .bk-leaf > .bk-top { margin: -3.7cqi -3.5cqi 0 -3.9cqi; }
+  .bk-leaf + .bk-leaf > .bk-top { margin-inline: -3.5cqi -3.9cqi; }
+  .bk-top figcaption { margin-inline: 3.9cqi 3.5cqi; }
+  .bk-leaf + .bk-leaf > .bk-top figcaption { margin-inline: 3.5cqi 3.9cqi; }
+
+  .bk-sun-title { position: absolute; z-index: 5; inset: 7.6cqi auto 4.2cqi 4.6cqi; width: 30cqi; display: flex; flex-direction: column; }
+  .bk-sun-title h3 { font-size: 4.3cqi; }
+  .bk-sun-title .bk-lead { margin-top: 1.4cqi; }
+  .bk-sun-title .bk-facts { margin: auto 0 0 -1em; }
+  .bk-sun-parts li {
+    position: absolute;
+    z-index: 5;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    transform: translateY(-2.35em);
+    font-size: clamp(14px, 1.06cqi, 19px);
+    line-height: 1.55;
+  }
+  .bk-sun-parts strong { height: 2.35em; padding-top: 0.55em; }
+  .bk-sun-parts span { display: block; padding-top: 0.4em; text-wrap: pretty; }
+  .bk-sun-dot { display: none; }
+}
+
+/* ===== DESTINY BREAKER：砂色の紙。題名は、西部劇の看板の字 ===== */
+.bk-des-title h3 { font-family: Rye, var(--font-display); font-weight: 400; line-height: 1.05; color: var(--c-accent); }
+.bk-des-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6cqi; }
+.bk-des-cards .bk-plate-art { border: 0.35cqi solid var(--c-surface); box-shadow: 0 0.8cqi 1.4cqi -0.6cqi rgb(40 20 8 / 0.65); transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1); }
+.bk-des-cards li:nth-child(1) .bk-plate-art { transform: rotate(-2.2deg); }
+.bk-des-cards li:nth-child(2) .bk-plate-art { transform: translateY(-0.5cqi) rotate(0.6deg); }
+.bk-des-cards li:nth-child(3) .bk-plate-art { transform: rotate(2.4deg); }
+.bk-des-cards .bk-plate-art:hover { transform: translateY(-0.9cqi) rotate(0); }
+.bk-des-cards figcaption { margin-top: 1.1em; }
+.bk-des-cards figcaption strong { display: block; }
+.bk-des-odds { display: grid; grid-template-columns: 15cqi minmax(0, 1fr); gap: 2cqi; align-items: center; }
+.bk-des-odds dl { display: grid; gap: 1.4cqi; }
+.bk-des-odds dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1em; align-items: end; }
+.bk-des-odds dl > div::after { content: ''; grid-column: 1 / -1; height: 0.75cqi; margin-top: 0.4cqi; background: linear-gradient(90deg, var(--c-accent) var(--rate), color-mix(in srgb, var(--c-ink) 14%, transparent) 0); }
+.bk-des-odds dt { color: var(--c-ink-2); font-size: clamp(14px, 1.02cqi, 18px); line-height: 1.5; text-wrap: pretty; }
+.bk-des-odds dd { font-family: var(--font-display); font-size: 2.7cqi; font-weight: 700; line-height: 1; }
+.bk-des-odds dl > div:first-child::after { background: linear-gradient(90deg, var(--c-ink-3) var(--rate), color-mix(in srgb, var(--c-ink) 14%, transparent) 0); }
+.bk-des-odds small { margin-left: 0.1em; font-size: 0.6em; }
+.bk-des-foes { margin-top: 1.2cqi; }
+@media (min-width: 900px) {
+  /* 題名は左のページに収める（綴じ目をまたぐと、字が折れて見える） */
+  .bk-des-title { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7cqi; align-items: center; padding: 3.2cqi 3.9cqi 2.7cqi; }
+  .bk-des-title h3 { font-size: 4.25cqi; white-space: nowrap; }
+  .bk-des-title .bk-facts { margin: 0.9cqi 0 0 -1em; }
+  .bk-des-world figcaption { padding: 0 3.9cqi 1.3cqi; }
+}
+
+/* ===== 自作ツール ===== */
+.bk-tool h3 { font-size: clamp(26px, 2.5cqi, 46px); font-weight: 600; line-height: 1.2; }
+.bk-tool .bk-lead { margin-top: 0.9cqi; font-weight: 700; }
+.bk-tool .bk-text { margin-top: 0.9cqi; }
+.bk-list { margin-top: 1.2cqi; color: var(--c-ink-2); font-size: clamp(15px, 1.1cqi, 20px); line-height: 1.75; }
+.bk-list li { position: relative; padding-left: 1.2em; }
+.bk-list li::before { content: ''; position: absolute; top: 0.78em; left: 0.1em; width: 0.42em; height: 0.42em; background: var(--c-accent); }
+@media (min-width: 900px) {
+  .bk-tool-art { width: auto; margin: -3.7cqi -3.5cqi 2.4cqi -3.9cqi; }
+  .bk-tool + .bk-tool { flex-direction: column-reverse; padding-bottom: 0; }
+  .bk-tool + .bk-tool .bk-tool-text { flex: 1; }
+  .bk-tools .bk-folio span:last-child, .bk-tools .bk-folio span:last-child b { color: rgb(255 255 255 / 0.78); }
+  .bk-tool + .bk-tool .bk-tool-art { margin: 3.2cqi -3.9cqi 0 -3.5cqi; }
+}
+
+@media (max-width: 899px) {
+  .bk-keys { flex-wrap: wrap; gap: 4px; font-size: 13px; }
+  .bk-sun-title, .bk-des-title { padding: 26px 22px 0 26px; }
+  .bk-sun-title h3 { font-size: 11.4cqi; }
+  .bk-des-title h3 { font-size: 11.4cqi; }
+  .bk-sun-title .bk-lead, .bk-des-title .bk-lead { margin-top: 14px; }
+  .bk-sun-title .bk-facts, .bk-des-title .bk-facts { margin: 16px 0 0 -1em; }
+  .bk-des-title { padding-bottom: 26px; }
+  .bk-des-world figcaption { padding: 0 22px 24px 26px; }
+  .bk-sun-art svg { display: none; }
+  .bk-sun-dot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+    background: #d9ae62;
+    color: #0c0d10;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .bk-sun-parts { counter-reset: part; padding: 22px 22px 32px 26px; display: grid; gap: 12px; }
+  .bk-sun-parts li { counter-increment: part; position: relative; padding-left: 36px; font-size: 15px; line-height: 1.6; }
+  .bk-sun-parts li::before { content: counter(part); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #d9ae62; color: #0c0d10; font-size: 14px; font-weight: 700; }
+  .bk-leaf > .bk-top, .bk-tool-art { width: auto; margin: 0 -22px 22px -26px; }
+  .bk-leaf:first-child > .bk-top, .bk-tool-art { margin-top: -32px; }
+  .bk-tool + .bk-tool .bk-tool-art { margin-top: 0; }
+  .bk-top figcaption { margin-inline: 26px 22px; }
+  .bk-des-odds { grid-template-columns: 34cqi minmax(0, 1fr); gap: 18px; }
+  .bk-des-odds dd { font-size: 30px; }
+  .bk-des-odds dl { gap: 16px; }
+  .bk-des-odds dl > div::after { height: 8px; margin-top: 6px; }
+  .bk-des-cards { gap: 12px; }
+  .bk-tool .bk-lead, .bk-tool .bk-text, .bk-list { margin-top: 14px; }
+}

@@ -1,0 +1,94 @@
+/* プロフィールの章（components/home/AboutSection.tsx）。左は、標志のうさぎの設定画。右は、作った人のページ。骨組みは book.css */
+
+/* 線画と、仕上げの絵の境目。0% は線画だけ、100% より先は仕上げだけ */
+@property --inked { syntax: '<percentage>'; inherits: true; initial-value: 106%; }
+
+.bk-rabbit h3 { font-size: clamp(22px, 1.9cqi, 34px); font-weight: 600; line-height: 1.3; }
+.bk-rabbit > .bk-text { margin-top: 0.4cqi; }
+
+/* 三面図。高さをそろえる線を、ページの端から端まで引く */
+.bk-turn { --inked: 106%; position: relative; margin: 2.2cqi -1.6cqi 0; transition: --inked 0.7s cubic-bezier(0.3, 0.1, 0.2, 1); }
+.bk-turn::before {
+  content: '';
+  position: absolute;
+  inset: 0 -2.3cqi;
+  opacity: 0.42;
+  background:
+    linear-gradient(var(--c-accent) 0 0) 0 1.5% / 100% 1px,
+    linear-gradient(var(--c-accent) 0 0) 0 25% / 100% 1px,
+    linear-gradient(var(--c-accent) 0 0) 0 44.4% / 100% 1px,
+    linear-gradient(var(--c-accent) 0 0) 0 78% / 100% 1px,
+    linear-gradient(var(--c-accent) 0 0) 0 98.9% / 100% 1px;
+  background-repeat: no-repeat;
+}
+.bk-turn img { position: relative; display: block; width: 100%; height: auto; mask-image: linear-gradient(90deg, #000 calc(var(--inked) - 5%), transparent var(--inked)); }
+.dark .bk-turn img { filter: brightness(1.14); }
+.bk-turn-line {
+  position: absolute;
+  inset: 0;
+  background: var(--c-accent);
+  mask-image: var(--line), linear-gradient(90deg, transparent calc(var(--inked) - 5%), #000 var(--inked));
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
+.bk-turn[data-held] { transition-duration: 0.12s; }
+@media (prefers-reduced-motion: no-preference) {
+  .bk-turn:not([data-painted]) { --inked: -1%; }
+  .bk-turn[data-painted]:not([data-held]) { transition-duration: 1.9s; }
+}
+.bk-turn-names { display: grid; grid-template-columns: 36.9% 26.3% 36.8%; margin: 0.8cqi -1.6cqi 0; color: var(--c-ink-2); font-size: clamp(14px, 1.02cqi, 18px); line-height: 1.3; text-align: center; }
+
+.bk-rabbit-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4cqi; margin-top: 2.1cqi; }
+/* 影になる所まで黒い毛なので、地は紙より少し暗い青にする */
+.bk-rabbit-details .bk-plate-art { background: color-mix(in srgb, var(--c-accent) 22%, var(--page)); }
+.bk-colours { display: flex; flex-wrap: wrap; gap: 0.6em 1.8em; margin-top: auto; padding-top: 1.7cqi; color: var(--c-ink-2); font-size: clamp(14px, 1.02cqi, 18px); line-height: 1; }
+.bk-colours li { display: flex; align-items: center; gap: 0.6em; }
+.bk-colours i { width: 1.9em; height: 1.9em; border: 1px solid color-mix(in srgb, var(--c-ink) 26%, transparent); border-radius: 50%; }
+
+/* 右のページ */
+.bk-person h2 { font-size: clamp(34px, 3.5cqi, 64px); font-weight: 600; line-height: 1.15; }
+.bk-person > .bk-lead { margin-top: 1.2cqi; }
+.bk-rows { margin-top: 2cqi; border-top: 1px solid var(--c-rule); font-size: clamp(15.5px, 1.16cqi, 21px); line-height: 1.5; }
+.bk-rows > div { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); align-items: baseline; padding-block: 0.62em; border-bottom: 1px solid var(--c-rule); }
+.bk-rows dt { color: var(--c-ink-3); }
+.bk-rows dd { font-weight: 700; }
+.bk-rows small { margin-left: 0.9em; color: var(--c-ink-3); font-size: 0.86em; font-weight: 400; }
+.bk-rows [data-row='name'] dd { font-family: var(--font-display); font-size: 1.62em; font-weight: 600; line-height: 1.2; }
+.bk-rows [data-row='name'] small { font-family: var(--font-sans); font-size: 0.53em; }
+
+.bk-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.4cqi; margin-top: 2.1cqi; }
+.bk-topics button { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 1.1cqi 0 1.5cqi; text-align: left; color: var(--c-ink-2); font-size: clamp(14.5px, 1.08cqi, 19px); line-height: 1.7; cursor: pointer; }
+.bk-topics strong { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3em; color: var(--c-ink); font-family: var(--font-display); font-size: 1.32em; font-weight: 600; line-height: 1.4; transition: color 0.2s; }
+.bk-topics svg { width: 1em; height: 1em; flex: none; color: var(--c-accent); transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1); }
+/* 上の線は、指すと、左から太い線が伸びて重なる */
+.bk-topics button::before, .bk-topics button::after { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in srgb, var(--c-ink) 40%, transparent); }
+.bk-topics button::after { height: 3px; background: var(--c-accent); transform: scaleX(0); transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1); }
+.bk-topics button:hover::after, .bk-topics button:focus-visible::after { transform: none; }
+.bk-topics button:hover strong { color: var(--c-accent); }
+.bk-topics button:hover svg { transform: translateX(0.25em); }
+.bk-topics button:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 6px; }
+.bk-topics p + p { margin-top: 0.35em; }
+.bk-topics em { margin-right: 0.8em; color: var(--c-ink); font-style: normal; font-weight: 700; }
+/* 答えは、はじめの数行だけ見せる（英語でも、見開きが 1 画面に収まるように） */
+.bk-topics p + p { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.bk-hours b { margin-right: 0.2em; color: var(--c-ink); font-family: var(--font-display); font-size: 2.1em; font-weight: 600; line-height: 1.1; }
+.bk-hours-by { margin-top: 0.4em; font-size: 0.94em; line-height: 1.6; }
+.bk-hours-by li { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) auto; align-items: center; gap: 0.7em; }
+.bk-hours-by i { height: 0.5em; width: calc(var(--part) * 100%); background: var(--c-accent); }
+
+@media (max-width: 899px) {
+  .bk-turn { margin: 18px -14px 0; }
+  .bk-turn::before { inset-inline: -10px; }
+  .bk-turn-names { margin: 8px -14px 0; }
+  .bk-rabbit-details { gap: 10px; margin-top: 24px; }
+  .bk-colours { padding: 24px 0 26px; }
+  .bk-person h2 { font-size: 34px; }
+  .bk-person > .bk-lead { margin-top: 12px; }
+  .bk-rows { margin-top: 22px; }
+  .bk-topics { margin-top: 26px; gap: 0 18px; }
+  .bk-topics button { padding: 12px 0 20px; }
+}
+@media (max-width: 479px) {
+  .bk-topics { grid-template-columns: minmax(0, 1fr); }
+  .bk-rows > div { grid-template-columns: 6em minmax(0, 1fr); }
+}
