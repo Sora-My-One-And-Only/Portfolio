@@ -1,6 +1,7 @@
 /* 里版の入口の、銀河を外から見る画面（cover/starmap）。銀河は画布に描き、ここでは、行き先の標志と、行き来するボタンだけを決める。
    標志の場所・大きさ・濃さは、銀河の回り方に合わせて useStarMap が毎コマ渡す（--open は開き具合） */
-.starmap { position: absolute; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
+/* clip にするのは、Tab で端の球へ移ったとき、球を見せようとして、宇宙ごと横へずらされないように（hidden だと、送られてしまう） */
+.starmap { position: absolute; inset: 0; z-index: 15; overflow: hidden; overflow: clip; pointer-events: none; }
 .starmap[data-open] { pointer-events: auto; cursor: grab; touch-action: none; }
 .starmap[data-open]:active { cursor: grabbing; }
 .starmap[data-going] { pointer-events: none; }

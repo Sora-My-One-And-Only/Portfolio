@@ -1,4 +1,4 @@
-import { makeRenderer } from './renderer.js'
+import { keepRenderer } from './keeper.js'
 import { worlds } from './catalog.js'
 import { playlist } from './sequence.js'
 import { editions, firsts } from './editions.js'
@@ -20,23 +20,9 @@ export function programme(palette = '') {
 }
 
 export function projector(canvas) {
-  let buffer = document.createElement('canvas')
-  buffer.width = buffer.height = canvas.width
   const screen = canvas.getContext('2d')
-  let project
+  const keeper = keepRenderer(canvas.width)
   let drawn = false
-  function flatten(error) {
-    console.warn('Sora WebGL unavailable', error)
-    buffer = document.createElement('canvas')
-    buffer.width = buffer.height = canvas.width
-    buffer.getContext('2d')
-    project = makeRenderer(buffer)
-  }
-  try {
-    project = makeRenderer(buffer)
-  } catch (error) {
-    flatten(error)
-  }
   // Endings can register details to the studio emblem itself. Store both
   // exposures for the duration of this cut only, in either rendering mode.
   let ends
@@ -46,12 +32,11 @@ export function projector(canvas) {
   function expose(which,day,pose=1,idle=lived.get(which) ?? 0) {
     const c = document.createElement('canvas')
     c.width = c.height = canvas.width
-    project(which,pose,0,day,idle)
-    c.getContext('2d').drawImage(buffer,0,0)
+    keeper.project(which,pose,0,day,idle)
+    c.getContext('2d').drawImage(keeper.sheet,0,0)
     return c
   }
-  return Object.assign(function draw(i,time,prev=0,day=false,idle=0) {
-    screen.clearRect(0,0,canvas.width,canvas.height)
+  function show(i,time,prev,day,idle) {
     const departure = i===6 && editions[worlds[prev].key]
     const span=departure?.returnSpan ?? .4
     const resolve = time<span && departure?.returnToStudio
@@ -59,6 +44,8 @@ export function projector(canvas) {
       if (!ends || ends.prev!==prev || ends.day!==day) {
         ends = {prev, day, outgoing:expose(prev,day), original:expose(6,day,editions.return?.rest,0)}
       }
+      if (keeper.lost) return
+      screen.clearRect(0,0,canvas.width,canvas.height)
       screen.save()
       resolve(screen,ends.outgoing,ends.original,time/span,day)
       screen.restore()
@@ -66,26 +53,39 @@ export function projector(canvas) {
     }
     ends=undefined
     const spent = prev === i ? 0 : lived.get(prev) ?? 0
-    project(i,time,prev,day,idle,spent)
+    keeper.project(i,time,prev,day,idle,spent)
+    if (keeper.lost) return
     lived.set(i,idle)
-    screen.drawImage(buffer,0,0)
+    screen.clearRect(0,0,canvas.width,canvas.height)
+    screen.drawImage(keeper.sheet,0,0)
     drawn = true
+  }
+  return Object.assign(function draw(i,time,prev=0,day=false,idle=0) {
+    // While there is nothing to draw with, the last picture stays.
+    if (!keeper.fit(i)) return
+    try {
+      show(i,time,prev,day,idle)
+    } catch (error) {
+      if (!keeper.lost) throw error
+    }
   }, {
     // Whether edition `i` can be drawn at once, without stopping the page to build it.
-    ready: i => project.ready(i),
+    ready: i => !keeper.lost && keeper.project.ready(i),
     // Keep building the editions on this tape in the background. Call it again and again.
     prepare(tape) {
+      if (keeper.lost) return
       try {
-        project.prepare(tape)
+        keeper.project.prepare(tape)
       } catch (error) {
+        if (keeper.lost) return
         if (drawn) throw error
-        flatten(error)
+        keeper.flatten(error)
       }
     },
     // Draw the moments of `firsts` once, unseen, so that no logo stops in the middle for a way of
     // drawing that the browser meets for the first time. All at once: spread out it would stop the page.
-    rehearse: () => project.rehearse?.(firsts.map(([key,t,now]) => [worlds.findIndex(w => w.key === key), t, now])),
-    dispose: () => project.dispose(),
+    rehearse: () => keeper.project.rehearse?.(firsts.map(([key,t,now]) => [worlds.findIndex(w => w.key === key), t, now])),
+    dispose: () => keeper.dispose(),
   })
 }
 // Every edition on the cover runs for this long (ms). Each is played evenly slower or
