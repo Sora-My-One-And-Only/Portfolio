@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from heap import R, T, TAU
+from heap import R, T
 from make_church import sweep
 
 WAY = lambda a, b: math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
@@ -411,113 +411,7 @@ def escape(h, w, levels, out=1.12, ladder=2.9, key='iron'):
             h.box(key, (x - 0.2, -out - 0.045, z + 0.8 - k * 0.30), (x + 0.2, -out - 0.025, z + 0.82 - k * 0.30), 0)
 
 
-def signal(h, lights=3):
-    """ぶら下がった信号機。原点は、上の付け根。表は -y"""
-    t = 0.30 * lights + 0.10
-    h.box('yellow', (-0.17, -0.11, -t - 0.10), (0.17, 0.11, -0.10), 0.02)
-    h.pipe('iron', [(0, 0, 0.05), (0, 0, -0.12)], 0.03, 7)
-    for back in (0, 180):
-        with h.at(R('Z', back)):
-            for k in range(lights):
-                z = -0.28 - k * 0.30
-                with h.at(T(0, -0.11, z), R('X', 90)):
-                    h.lathe(('red', 'yellow', 'green')[k], [(0.105, 0.0), (0.08, 0.022), (0, 0.034)], 14, tone=0.55)
-                    h.lathe('black', [(0.118, -0.01), (0.122, 0.16), (0.112, 0.16), (0.108, 0.0)], 12, start=-25, end=205)
-            h.box('black', (-0.27, -0.10, -t - 0.20), (0.27, -0.092, 0.0), 0.01)
-
-
-def pole(h, tall, r=0.075, key='zinc', base=True):
-    """街灯や信号の柱。上ほど細い"""
-    h.lathe(key, [(r * 1.2, 0.70), (r * 1.14, 1.4), (r, tall * 0.5), (r * 0.72, tall)], 12)
-    if base:
-        h.lathe(key, [(r * 2.4, 0), (r * 2.4, 0.10), (r * 1.9, 0.16), (r * 1.7, 0.55), (r * 1.2, 0.68)], 12)
-
-
-def streetlamp(h, tall=6.4, reach=1.9):
-    """腕の付いた街灯。腕は -y へ伸びる"""
-    pole(h, tall, 0.085)
-    arm = [(0, 0, tall - 0.1), (0, -reach * 0.25, tall + 0.32), (0, -reach * 0.65, tall + 0.50), (0, -reach, tall + 0.46)]
-    h.pipe('zinc', arm, 0.038, 8)
-    h.box('zinc', (-0.13, -reach - 0.55, tall + 0.36), (0.13, -reach + 0.10, tall + 0.52), 0.04)
-    h.box('dust', (-0.10, -reach - 0.50, tall + 0.33), (0.10, -reach + 0.02, tall + 0.362), 0.02)
-
-
-def hydrant(h, key='red'):
-    """消火栓"""
-    h.lathe(key, [(0.0, 0), (0.17, 0), (0.17, 0.035), (0.115, 0.05), (0.105, 0.10), (0.105, 0.46), (0.135, 0.475), (0.135, 0.515), (0.115, 0.53), (0.105, 0.60), (0.075, 0.665), (0.035, 0.695), (0.035, 0.735), (0, 0.735)], 16)
-    for a, r, z, out in ((90, 0.045, 0.40, 0.16), (-90, 0.045, 0.40, 0.16), (0, 0.062, 0.36, 0.17)):
-        with h.at(T(0, 0, z), R('Z', a), R('X', 90)):
-            h.lathe(key, [(r, 0.05), (r, out - 0.03), (r * 1.28, out - 0.03), (r * 1.28, out + 0.015), (r * 0.5, out + 0.03), (r * 0.5, out + 0.06), (0, out + 0.06)], 10)
-
-
-def meter(h):
-    """パーキングメーター"""
-    h.lathe('zinc', [(0.032, 0), (0.032, 1.05), (0.05, 1.06), (0.05, 1.12)], 10)
-    with h.at(T(0, -0.055, 1.12)):
-        dome = [(-0.085, 0), (0.085, 0), (0.095, 0.16)] + [(math.cos(a) * 0.095, 0.18 + math.sin(a) * 0.095) for a in np.linspace(0, math.pi, 9)] + [(-0.095, 0.16)]
-        with h.at(T(0, 0.11, 0)):
-            h.prism('zinc', dome, 0.11, round_=0.012)
-        h.box('glass', (-0.055, -0.004, 0.13), (0.055, 0.004, 0.22), 0)
-
-
-def mailbox(h):
-    """上が丸い、青い郵便ポスト"""
-    w, d, t = 0.62, 0.56, 1.05
-    side = [(-d / 2, 0.16), (d / 2, 0.16), (d / 2, t - 0.16)] + [(math.cos(a) * d / 2, t - 0.16 + math.sin(a) * d / 2 * 0.92) for a in np.linspace(0, math.pi, 13)][1:-1] + [(-d / 2, t - 0.16)]
-    with h.at(T(-w / 2, 0, 0), R('Z', 90)):
-        h.prism('blue', side, w, round_=0.014, loose=False)
-    for x in (-w / 2 + 0.05, w / 2 - 0.05):
-        for y in (-d / 2 + 0.05, d / 2 - 0.05):
-            h.box('blue', (x - 0.03, y - 0.03, 0), (x + 0.03, y + 0.03, 0.18), 0.006)
-    h.box('blue', (-w / 2 + 0.07, -d / 2 - 0.03, t - 0.24), (w / 2 - 0.07, -d / 2 + 0.03, t - 0.05), 0.02)
-    h.box('zinc', (-0.10, -d / 2 - 0.055, t - 0.12), (0.10, -d / 2 - 0.03, t - 0.095), 0.006)
-
-
-def newsbox(h, key='red'):
-    """新聞の自動販売機"""
-    h.box('black', (-0.05, -0.05, 0), (0.05, 0.05, 0.45), 0)
-    h.box(key, (-0.24, -0.20, 0.42), (0.24, 0.20, 1.02), 0.02)
-    h.box('dust', (-0.18, -0.206, 0.56), (0.18, -0.198, 0.90), 0.004)
-    h.box(key, (-0.24, -0.16, 1.02), (0.24, 0.16, 1.16), 0.03)
-
-
-def barrier(h, long_=3.05, tall=0.84, key='cement'):
-    """道をふさぐ、コンクリートの防護柵。原点は、底の真ん中。長い向きが x"""
-    side = [(0.305, 0), (0.305, 0.075), (0.18, 0.33), (0.085, tall), (-0.085, tall), (-0.18, 0.33), (-0.305, 0.075), (-0.305, 0)]
-    n = max(3, round(long_ / 0.5))
-    chips = [(h.rng.uniform(-long_ / 2, long_ / 2), h.rng.uniform(0.05, 0.14)) for _ in range(3)]
-    verts, seats = [], []
-    around = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.array(side), axis=0), axis=1))])
-    for i in range(n + 1):
-        x = -long_ / 2 + long_ * i / n
-        bite = sum(d * max(0, 1 - abs(x - c) / 0.35) for c, d in chips)
-        for j, (y, z) in enumerate(side):
-            verts.append((x, y + h.rng.normal(0, 0.003), z - (bite if z == tall else 0) + h.rng.normal(0, 0.003)))
-            seats.append((around[j], x))
-    m = len(side)
-    h.add(key, verts, [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n) for j in range(m - 1)], None, True, None, seats)
-    for x, order in ((0, 1), (n, -1)):
-        h.add(key, verts[x * m:(x + 1) * m], [tuple(range(m))[::-order]], None, True)
-    for x in (-long_ * 0.3, long_ * 0.3):
-        h.box('dark', (x - 0.17, -0.309, 0), (x + 0.17, 0.309, 0.07), 0)
-
-
 def wire(h, a, b, sag=0.5, r=0.011, key='black', n=14):
     """たるんだ電線"""
     a, b = np.array(a, float), np.array(b, float)
     h.pipe(key, [a + (b - a) * t - (0, 0, sag * 4 * t * (1 - t)) for t in np.linspace(0, 1, n)], r, 4, caps=False)
-
-
-def rubble(h, count, spread, high=0.5, key='brick', size=(0.21, 0.10, 0.065), slabs=0):
-    """くずれ落ちた、れんがの山。原点は、山の真ん中"""
-    for _ in range(count):
-        r, a = abs(h.rng.normal(0, 0.45)), h.rng.uniform(0, TAU)
-        z = high * math.exp(-(r / 0.45) ** 2) * h.rng.uniform(0.2, 1.0)
-        with h.at(T(math.cos(a) * r * spread, math.sin(a) * r * spread, z), R('Z', h.rng.uniform(0, 360)), R('X', h.rng.normal(0, 30)), R('Y', h.rng.normal(0, 30))):
-            k = h.rng.uniform(0.5, 1.0)
-            h.box(key, (-size[0] / 2 * k, -size[1] / 2, -size[2] / 2), (size[0] / 2 * k, size[1] / 2, size[2] / 2), 0.006)
-    for _ in range(slabs):
-        r, a = h.rng.uniform(0.1, 0.8), h.rng.uniform(0, TAU)
-        with h.at(T(math.cos(a) * r * spread, math.sin(a) * r * spread, high * 0.4), R('Z', h.rng.uniform(0, 360)), R('X', h.rng.uniform(-35, 35))):
-            w, d = h.rng.uniform(0.3, 0.7), h.rng.uniform(0.2, 0.5)
-            h.box('cement', (-w, -d, -0.07), (w, d, 0.07), 0.03, crook=0.06)

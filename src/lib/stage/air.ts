@@ -38,6 +38,9 @@ export function breathe() {
   ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n varying vec3 vAir;\n#endif';
   ShaderChunk.fog_vertex = '#ifdef USE_FOG\n vAir = mvPosition.xyz;\n#endif';
   ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
+#ifndef AIR_SHARE
+#define AIR_SHARE 1.0
+#endif
   varying vec3 vAir;
   uniform vec3 airColor, airGlow;
   uniform vec4 airSun, airBody;
@@ -46,12 +49,17 @@ export function breathe() {
     vec3 way = ray / max(far, 1e-4);
     float rise = way.y * far / airBody.z;
     float mean = abs(rise) > 1e-3 ? (1.0 - exp(-rise)) / rise : 1.0;
-    float much = airBody.w * (1.0 - exp(-airBody.x * exp(-(cameraPosition.y - airBody.y) / airBody.z) * far * mean));
+    float much = AIR_SHARE * airBody.w * (1.0 - exp(-airBody.x * exp(-(cameraPosition.y - airBody.y) / airBody.z) * far * mean));
     float near = pow(max(dot(way, airSun.xyz), 0.0), airSun.w);
     return mix(seen, mix(airColor, airGlow, near), clamp(much, 0.0, 1.0));
   }
 #endif`;
   ShaderChunk.fog_fragment = '#ifdef USE_FOG\n gl_FragColor.rgb = breathe(gl_FragColor.rgb, (vec4(vAir, 0.0) * viewMatrix).xyz);\n#endif';
+}
+
+/** この物だけ、空気を share 倍に薄くする。逆光の空気は明るいので、遠くの大きな物では、窓の奥の暗がりまで持ち上がって、1 枚の板に見えるため */
+export function thin(root: Object3D, share: number) {
+  root.traverse(one => { const { material } = one as Mesh; for (const skin of [material ?? []].flat()) skin.defines = { ...skin.defines, AIR_SHARE: share.toFixed(2) }; });
 }
 
 /** 場面にある質感すべてに、いまの空気を渡す。組み終わったあとに 1 回だけ呼ぶ */
