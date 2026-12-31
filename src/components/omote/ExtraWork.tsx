@@ -6,6 +6,7 @@ import { EDITORIAL_COPY } from '../../content/site-copy';
 import { PROJECTS_DATA } from '../../content/works';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import { arrivedAt } from '../../lib/omens';
+import { watchView } from '../../lib/in-view';
 
 /** 触れられてから消えるまで（styles/omote-omens.css の omote-extra-gone と合わせる） */
 const GONE_MS = 520;
@@ -20,7 +21,7 @@ export const ExtraWork: FC<{ locale: Locale; name: string; onGone: () => void }>
 
   useEffect(() => {
     let seen = false;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = watchView(entry => {
       // 2 階層目に隠れている間は、まだ見られていない。
       if (entry.isIntersecting) seen = !document.querySelector('.omote-sheet') || seen;
       else if (seen) gone();

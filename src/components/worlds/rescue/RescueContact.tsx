@@ -4,6 +4,7 @@ import { hasContact, PERSONAL } from '../../../content/personal';
 import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
 import { Typewriter } from './Typewriter';
+import { watchView } from '../../../lib/in-view';
 
 /** 1 文字を打つ間（ミリ秒） */
 const KEY_MS = 34;
@@ -19,7 +20,7 @@ export const RescueContact: FC<{ locale: Locale }> = ({ locale }) => {
   const paper = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState(false);
   useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setTyping(true); }, { threshold: 0.9 });
+    const seen = watchView(entry => { if (entry.isIntersecting) setTyping(true); }, { threshold: 0.9 });
     seen.observe(paper.current!);
     return () => seen.disconnect();
   }, []);

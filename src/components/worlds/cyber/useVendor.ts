@@ -4,6 +4,7 @@ import { VENDOR_LINES, type VendorLine } from '../../../content/world-words/cybe
 import { drawFace, type FaceState } from '../../../lib/scene/cyber-face';
 import { soundFX } from '../../../lib/sound';
 import { calm } from '../../../lib/stage/egg';
+import { watchView } from '../../../lib/in-view';
 
 /** 1 文字を打つ間（ミリ秒）と、話し終わってから札をしまうまで */
 const PACE: Record<Locale, number> = { ja: 78, zh: 88, en: 36 };
@@ -42,7 +43,7 @@ export function useVendor(face: RefObject<HTMLCanvasElement | null>, locale: Loc
       draw({});
     });
     fit.observe(canvas);
-    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));
+    const watch = watchView(entry => setSeen(entry.isIntersecting));
     watch.observe(canvas);
     return () => { fit.disconnect(); watch.disconnect(); };
   }, []);

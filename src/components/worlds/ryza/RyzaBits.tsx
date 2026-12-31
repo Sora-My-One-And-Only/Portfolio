@@ -1,12 +1,13 @@
 import { useEffect, useRef, type CSSProperties, type FC, type ReactNode } from 'react';
 import { touch, type Egg } from '../../../lib/ryza/link';
+import { watchView } from '../../../lib/in-view';
 import { Spot } from '../Spot';
 
 /** 画面に入ったら、乾いた筆を 5 回走らせて、中身を塗り出す */
 export const Brushed: FC<{ className?: string; wait?: number; children: ReactNode }> = ({ className = '', wait = 0, children }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const one = ref.current!, watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: '0px 0px -14% 0px' });
+    const one = ref.current!, watch = watchView(entry => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: '0px 0px -14% 0px' });
     watch.observe(one);
     return () => watch.disconnect();
   }, []);

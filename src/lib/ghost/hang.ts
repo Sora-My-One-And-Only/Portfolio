@@ -1,4 +1,5 @@
 import { wind } from './wind';
+import { watchView } from '../in-view';
 
 /** 吊るした紙を、風でなびかせる。1 枚ずつ、重さと、風の当たり方が違う。戻り値を呼ぶと、止まる */
 export function hang(papers: readonly HTMLElement[]) {
@@ -17,7 +18,7 @@ export function hang(papers: readonly HTMLElement[]) {
       papers[i].style.rotate = `${-s.a.toFixed(2)}deg`;
     });
   };
-  const view = new IntersectionObserver(([entry]) => { cancelAnimationFrame(raf); if (entry.isIntersecting) raf = requestAnimationFrame(step); });
+  const view = watchView(entry => { cancelAnimationFrame(raf); if (entry.isIntersecting) raf = requestAnimationFrame(step); });
   view.observe(papers[Math.floor(papers.length / 2)]);
   return () => { cancelAnimationFrame(raf); view.disconnect(); };
 }

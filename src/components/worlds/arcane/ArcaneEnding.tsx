@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FC } from 'reac
 import { ARCANE_EGGS } from '../../../content/world-words/arcane';
 import { lap } from '../../../lib/scene/arcane-lap';
 import { WIDE } from '../../../lib/scene/arcane-sheet';
+import { watchView } from '../../../lib/in-view';
 import type { EndingProps } from '../props';
 import { ThanksTitle } from '../ThanksTitle';
 import { WorldColophon } from '../WorldColophon';
@@ -33,7 +34,7 @@ const Middle: FC = () => {
   const wide = useSyncExternalStore(listen, () => WIDE.matches), ref = useRef<HTMLDivElement>(null), [close, setClose] = useState(false);
   useEffect(() => {
     if (wide || close) return;
-    const view = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setClose(true); }, { rootMargin: '120% 0px' });
+    const view = watchView(entry => { if (entry.isIntersecting) setClose(true); }, { rootMargin: '120% 0px' });
     view.observe(ref.current!);
     return () => view.disconnect();
   }, [wide, close]);

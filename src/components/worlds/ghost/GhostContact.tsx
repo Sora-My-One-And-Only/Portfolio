@@ -5,6 +5,7 @@ import { CONTACT_COPY } from '../../../content/section-copy';
 import { ContactActions } from '../ContactActions';
 import { GhostBamboo } from './GhostBamboo';
 import { GhostTitle } from './GhostTitle';
+import { watchView } from '../../../lib/in-view';
 
 /** 連絡先：三つに折った手紙。画面に来ると、上と下の折りが開き、メールを書き始めると、また折りたたまれて、風に乗って飛んでいく。左の竹は、押すと斬れる */
 export const GhostContact: FC<{ locale: Locale }> = ({ locale }) => {
@@ -12,7 +13,7 @@ export const GhostContact: FC<{ locale: Locale }> = ({ locale }) => {
   const letter = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false), [sent, setSent] = useState(false);
   useEffect(() => {
-    const view = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setOpen(true); }, { threshold: 0.45 });
+    const view = watchView(entry => { if (entry.isIntersecting) setOpen(true); }, { threshold: 0.45 });
     view.observe(letter.current!);
     return () => view.disconnect();
   }, []);

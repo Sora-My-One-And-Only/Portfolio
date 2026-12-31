@@ -4,6 +4,7 @@ import { OMEN_WORDS } from '../../content/omote/omens';
 import { claimOmen } from '../../lib/omens';
 import { LOST_NAME, isCalm } from '../../lib/omote';
 import { soundFX } from '../../lib/sound';
+import { watchView } from '../../lib/in-view';
 
 /** 目に入ってから、書き換わるまで */
 const AFTER_MS = 1800;
@@ -35,7 +36,7 @@ export const FooterOwner: FC<{ locale: Locale; name: string; onAllOff?: () => vo
     if (isCalm()) return;
     let times = 0;
     let timer = 0;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = watchView(entry => {
       window.clearTimeout(timer);
       if (!entry.isIntersecting) {
         setTaken(false);

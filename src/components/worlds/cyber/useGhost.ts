@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 import { soundFX } from '../../../lib/sound';
 import { told } from '../../../lib/stage/egg';
+import { watchView } from '../../../lib/in-view';
 
 /** 座る所。ledge・step は表紙の黄色い板の段、title はお礼の題名の上 */
 export type GhostSpot = 'ledge' | 'step' | 'title';
@@ -29,7 +30,7 @@ export function useGhost(ref: RefObject<HTMLElement | null>, spots: readonly Gho
   const spot = spots[place % spots.length];
 
   useEffect(() => {
-    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.6 });
+    const watch = watchView(entry => setSeen(entry.isIntersecting), { threshold: 0.6 });
     watch.observe(ref.current!);
     return () => watch.disconnect();
   }, [ref, spot]);

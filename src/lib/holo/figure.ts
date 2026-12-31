@@ -1,6 +1,7 @@
 import { link, SCREEN_VERTEX } from '../finale/gl';
 import { GLOW, LINES_FRAGMENT, LINES_VERTEX } from './figure-shader';
 import { blank, inflating, type Grid, type Part, type Shape } from './shapes';
+import { watchView } from '../in-view';
 
 /** 形の作り方。parts があれば、部品ごとに分けて、すき間の時間に作っておける */
 export type Make = ((grid: Grid) => Shape) & { parts?: Part[] };
@@ -148,7 +149,7 @@ export function runFigure(canvas: HTMLCanvasElement, shapes: Record<string, Make
   const wake = () => { last = 0; if (!raf && !stopped) raf = requestAnimationFrame(loop); };
   const move = (event: PointerEvent) => { if (event.pointerType === 'mouse' && !calm) pointer.goal = event.clientX / innerWidth * 2 - 1; };
   const lost = (event: Event) => { event.preventDefault(); stop(); onFail(event); };
-  const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); });
+  const seen = watchView(entry => { visible = entry.isIntersecting; if (visible) wake(); });
   seen.observe(canvas);
   addEventListener('pointermove', move, { passive: true });
   canvas.addEventListener('webglcontextlost', lost);
