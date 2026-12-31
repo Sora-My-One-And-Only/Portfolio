@@ -49,4 +49,6 @@ export const WORLD_SITES: Record<WorldId, () => Promise<{ default: ComponentType
   fallout: () => import('./fallout/FalloutSite'),
   miside: () => import('./miside/MisideSite'),
   mgs: () => import('./mgs/MgsSite'),
+  splat: () => import('./splat/SplatSite'),
+  hifi: () => import('./hifi/HifiSite'),
 };

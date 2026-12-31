@@ -1,0 +1,73 @@
+/* スプラトゥーン 3 の世界：晒された白い街の壁に、2 色の厚い墨。色・書体・題名・ボタン・ヘッダー・ひとこと。章の部品の形は world-splat-sections.css、広い版面は -wide.css、狭い版面は -phone.css、専用ページは -pages.css。
+   --sp-a（明るい墨）と --sp-b（濃い墨）は、見ている作品の組に合わせて、lib/scene/splat-wall が書き替える */
+
+html[data-world="splat"] {
+  --sp-a: #f4ec1c;
+  --sp-b: #4a20f0;
+  --sp-night: #121016;
+  --sp-white: #ffffff;
+  --c-bg: #e7e6e2;
+  --c-surface: #ffffff;
+  --c-inset: #f0efeb;
+  --c-ink: #121016;
+  --c-ink-2: #2c2933;
+  --c-ink-3: #4d4a55;
+  --c-rule: #cbc9c3;
+  --c-accent: #3a14d8;
+  --c-accent-2: #121016;
+  --u: min(1vw, 1.72vh);
+  --sp-bar: clamp(56px, calc(var(--u) * 4.4), 78px);
+  --sp-text: clamp(15px, calc(var(--u) * 1.18), 28px);
+  --sp-small: clamp(13px, calc(var(--u) * 0.98), 23px);
+  --font-display: 'Bagel Fat One', 'Dela Gothic One', sans-serif;
+  --font-sans: 'Rubik', sans-serif;
+  --font-mono: 'Rubik', sans-serif;
+}
+html[data-world="splat"]:lang(ja) { --font-display: 'Dela Gothic One', sans-serif; --font-sans: 'M PLUS 1', sans-serif; --font-mono: 'M PLUS 1', sans-serif; }
+html[data-world="splat"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="splat"], html[data-world="splat"] body { background: var(--c-bg); }
+.world-splat { font-family: var(--font-sans); font-size: var(--sp-text); font-weight: 500; line-height: 1.8; color: var(--c-ink); } .world-splat:lang(en) { line-height: 1.55; }
+.world-splat ::selection { background: var(--sp-night); color: #fff; }
+.world-splat :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--sp-night); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+/* 壁は、ページと一緒に流れる（文章と墨が、ずれて見えないように）。高さは、lib/scene/splat-wall の ROOM と、必ずそろえる。専用ページのうしろでは、窓に留める */
+.world-splat .world-scene { position: absolute; height: 142vh; will-change: transform; } .world-splat .world-scene[data-aside] { position: fixed; height: 100lvh; }
+
+/* 題名：白い、ふくらんだ字に、黒いふち。場面があれば、同じ所の墨の上に、厚みのある字が浮き出るので、もとの字は透けさせる */
+.sp-title, .sp-thanks h2 { margin: 0; width: max-content; color: #fff; font-family: var(--font-display); font-weight: 400; line-height: 1.24; letter-spacing: 0; white-space: nowrap; -webkit-text-stroke: 0.16em var(--sp-night); paint-order: stroke fill; } :is(.sp-title, .sp-thanks h2):lang(zh) { font-weight: 900; } :root[data-scene='on'] .world-splat [data-cast='on'] { opacity: 0; }
+.sp-lead, .sp-role, .sp-summary { margin: 0; } .sp-role { font-size: var(--sp-small); font-weight: 800; }
+:where(.world-splat main) h3 { margin: 0; font-family: var(--font-display); font-weight: 400; line-height: 1.34; } :where(.world-splat main) h3:lang(zh) { font-weight: 900; } :where(.world-splat main) h3:lang(en) { line-height: 1.14; }
+
+/* 墨の上の文章：明るい墨には黒い字、濃い墨には白い字。墨が塗られてから、字が出る（data-wet は、壁が付ける） */
+.sp-ink { position: relative; } .sp-ink[data-ink^="a"] { --pill: var(--sp-night); --word: #fff; --rise: var(--sp-b); --risen: #fff; --plain: transparent; --line: var(--sp-night); --thin: var(--sp-night); color: var(--sp-night); } .sp-ink[data-ink^="b"] { --pill: var(--sp-a); --word: var(--sp-night); --rise: #fff; --risen: var(--sp-night); --plain: transparent; --line: #fff; --thin: #fff; color: #fff; }
+:root[data-scene='on'] .sp-ink:not([data-wet]) > * { opacity: 0; pointer-events: none; } @media (prefers-reduced-motion: no-preference) { .sp-ink > * { transition: opacity 260ms ease-out; } }
+:root:not([data-scene='on']) .sp-ink { border-radius: 38px 54px 44px 60px / 50px 40px 58px 42px; } :root:not([data-scene='on']) .sp-ink[data-ink^="a"] { background: var(--sp-a); } :root:not([data-scene='on']) .sp-ink[data-ink^="b"] { background: var(--sp-b); }
+
+/* ボタン：指すと、中を、墨がせり上がってくる */
+.world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 0.55em; min-height: max(46px, calc(var(--u) * 3.0)); padding: 0.4em 1.5em 0.44em; border: 3px solid var(--pill, var(--sp-night)); border-radius: 1.9em 1.5em 2.0em 1.6em / 1.6em 1.9em 1.5em 2.0em; background: var(--pill, var(--sp-night)); box-shadow: none; color: var(--word, #fff); font-family: var(--font-sans); font-size: var(--sp-text); font-weight: 800; line-height: 1.25; letter-spacing: 0; text-shadow: none; white-space: nowrap; transform: none; cursor: pointer; } .world-splat:lang(zh) :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { font-weight: 900; }
+.world-splat :is(.btn-3d-secondary, .world-more :where(button)) { border-color: var(--line, var(--sp-night)); background: var(--plain, #fff); color: var(--thin, var(--sp-night)); }
+.world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { content: ""; position: absolute; z-index: -1; inset: -14px -10px -6px; border-radius: 46% 54% 0 0 / 34% 24% 0 0; background: var(--rise, var(--sp-a)); translate: 0 118%; }
+.world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: none; }
+.world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { color: var(--risen, var(--sp-night)); transform: none; } .world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::before { translate: 0 0; } .world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { scale: 0.96 0.93; }
+@media (prefers-reduced-motion: no-preference) { .world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: color 160ms 60ms, scale 120ms; } .world-splat :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { transition: translate 340ms cubic-bezier(0.2, 0.9, 0.3, 1.08); } }
+.world-splat .world-actions, .world-splat .world-more { gap: 12px 14px; }
+
+/* 白い布テープ：両端が、ぎざぎざに切れている */
+.sp-tape { --cut: 7px; width: fit-content; padding: 0.42em 1.5em 0.5em; background: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 12.5%, 100% 25%, calc(100% - var(--cut)) 37.5%, 100% 50%, calc(100% - var(--cut)) 62.5%, 100% 75%, calc(100% - var(--cut)) 87.5%, 100% 100%, 0 100%, var(--cut) 87.5%, 0 75%, var(--cut) 62.5%, 0 50%, var(--cut) 37.5%, 0 25%, var(--cut) 12.5%); color: var(--sp-night); font-weight: 800; }
+
+/* ---- ヘッダー：上に貼った、白い 1 本のテープ ---- */
+.sp-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--sp-bar); padding: 0 18px 0 16px; color: var(--sp-night); pointer-events: none; } .sp-header > * { pointer-events: auto; }
+.sp-home { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 52% 48% 56% 44% / 48% 56% 44% 52%; background: var(--sp-night); color: #fff; cursor: pointer; } .sp-home:hover { background: var(--sp-b); }
+.sp-nav { display: flex; align-items: center; gap: 0; margin-left: auto; height: 46px; padding: 0 22px; background: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 12.5%, 100% 25%, calc(100% - 7px) 37.5%, 100% 50%, calc(100% - 7px) 62.5%, 100% 75%, calc(100% - 7px) 87.5%, 100% 100%, 0 100%, 7px 87.5%, 0 75%, 7px 62.5%, 0 50%, 7px 37.5%, 0 25%, 7px 12.5%); }
+.sp-nav > button { position: relative; isolation: isolate; height: 100%; padding: 0 1.25em; border: 0; background: none; color: var(--sp-night); font-family: var(--font-sans); font-size: calc(var(--sp-small) * 1.02); font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+/* いまの章：名前の下に、墨が 1 滴 */
+.sp-nav > button::before { content: ""; position: absolute; z-index: -1; inset: 6px 3px; border-radius: 46% 54% 58% 42% / 58% 46% 54% 42%; background: var(--sp-night); scale: 0.2 0.1; opacity: 0; } .sp-nav > button:hover::before { scale: 1; opacity: 1; background: var(--sp-a); } .sp-nav > button[aria-current]::before { scale: 1; opacity: 1; background: var(--sp-night); } .sp-nav > button[aria-current] { color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .sp-nav > button::before { transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1), opacity 120ms; } }
+.sp-header .world-tools { gap: 2px; margin-left: 14px; height: 46px; padding: 0 16px; background: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 12.5%, 100% 25%, calc(100% - 7px) 37.5%, 100% 50%, calc(100% - 7px) 62.5%, 100% 75%, calc(100% - 7px) 87.5%, 100% 100%, 0 100%, 7px 87.5%, 0 75%, 7px 62.5%, 0 50%, 7px 37.5%, 0 25%, 7px 12.5%); color: var(--sp-night); } .sp-header .world-tool { border: 0; border-radius: 50%; background: none; color: inherit; } .sp-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .sp-header .world-tools div > span[aria-hidden='true'] { border-radius: 999px; background: var(--sp-night); } .sp-header .world-tools button { font-family: var(--font-sans); font-weight: 800; } .sp-header .world-tools :is([aria-pressed='true'], [aria-current], [aria-checked='true']) { color: #fff !important; } .sp-header .world-tool:hover { background: var(--sp-a); }
+
+/* 場面の中のものを押すための、見えないボタンと、兔のひとこと。どちらも壁の上にあり、ページと一緒に流れる */
+.sp-spot { position: absolute; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .sp-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .sp-spot { display: none; }
+.sp-carried { z-index: 85; } .sp-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: contain; }
+.sp-voice { position: absolute; z-index: 34; left: 50%; top: 0; width: max-content; max-width: min(20em, 86vw); margin: 0; translate: -50% -100%; color: var(--sp-night); font-size: clamp(16px, calc(var(--u) * 1.3), 32px); font-weight: 800; line-height: 1.42; text-align: center; pointer-events: none; }
+.sp-voice span { position: relative; display: block; padding: 0.44em 1.1em 0.5em; border: 3px solid var(--sp-night); border-radius: 1.5em 1.2em 1.6em 1.1em / 1.2em 1.5em 1.1em 1.6em; background: #fff; box-shadow: 0 0 0 4px #fff, 0 5px 14px 3px rgb(18 16 22 / 0.28); rotate: -1.4deg; }
+@media (prefers-reduced-motion: no-preference) { .sp-voice span { animation: sp-slap 300ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards; } } @keyframes sp-slap { from { scale: 1.36; opacity: 0; rotate: 5deg; } }

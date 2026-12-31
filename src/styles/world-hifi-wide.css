@@ -1,0 +1,51 @@
+/* Hi-Fi RUSH の世界：広い窓の版面。1 章が、見開きの 1 ページになる */
+
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .hf-stage { height: 100vh; min-height: 560px; } .hf-in { position: absolute; inset: 0; --gut: calc(var(--u) * 1.5); } .hf-in > * { position: absolute; }
+  .hf-title { font-size: calc(var(--u) * 5.0); } .hf-title:lang(en) { font-size: calc(var(--u) * 5.2); }
+
+  /* 表紙：窓いっぱいの 1 枚。左に標志、右で兔が枠を破って飛び出す */
+  .hf-top .hf-in > .hf-cell { inset: calc(var(--u) * 0.9); } .hf-hero { left: 46vw; width: 48vw; top: 1vh; height: 95vh; } .hf-mob { left: 0; right: 0; bottom: 0; height: 17vh; }
+  .hf-mark { left: 4.2vw; top: calc(50% - 5vh); width: min(43vw, 74vh); height: auto; translate: 0 -50%; } .hf-top .hf-job { left: 5vw; top: calc(var(--hf-bar) + 3.4vh); padding: 0.35em 1.0em 0.42em; font-size: calc(var(--u) * 1.75); line-height: 1.4; rotate: -1.2deg; }
+  .hf-tagline { right: 3.4vw; top: calc(var(--hf-bar) + 3vh); width: max-content; max-width: 13em; padding: 1.05em 1.9em 1.15em; font-size: calc(var(--u) * 1.36); line-height: 1.5; text-wrap: balance; rotate: 1.4deg; } .hf-jaan { right: 4.6vw; bottom: 21vh; --word: #ffd029; --tilt: -14deg; font-size: calc(var(--u) * 5.4); }
+  .hf-count { left: 4.8vw; bottom: 6.4vh; display: flex; gap: calc(var(--u) * 0.1); } .hf-count .hf-cell { width: calc(var(--u) * 13.4); height: calc(var(--u) * 9.4); }
+
+  /* プロフィール：左に札、右に、斜めに切った 4 枚の海報 */
+  .hf-about .hf-in { display: grid; grid-template: auto auto auto minmax(0, 1fr) / 38vw minmax(0, 1fr); gap: calc(var(--u) * 1.4) 4.6vw; padding: calc(var(--hf-bar) + 2.6vh) 5.2vw 4.6vh 4.8vw; } .hf-about .hf-in > * { position: relative; } .hf-about .hf-in > :not(.hf-band) { grid-column: 1; } .hf-about-lead { padding: 0.7em 1.2em 0.8em; line-height: 1.7; } .hf-facts { padding: 0.15em 1.1em; } .hf-facts dl > div { padding: 0.36em 0; }
+  .hf-band { grid-column: 2; grid-row: 1 / -1; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(100, minmax(0, 1fr)); gap: calc(var(--u) * 1.4) 0; --a: 55; --b: 45; } .hf-member { min-width: 0; } .hf-member:nth-child(1) { grid-area: 1 / 1 / 2 / 55; } .hf-member:nth-child(2) { grid-area: 1 / 57 / 2 / 101; } .hf-member:nth-child(3) { grid-area: 2 / 1 / 3 / 45; } .hf-member:nth-child(4) { grid-area: 2 / 47 / 3 / 101; }
+  .hf-plate { left: -1.4vw; bottom: 1.6vh; } .hf-plate b { font-size: 1.72em; }
+
+  /* 作品 */
+  .hf-works-in { position: absolute; inset: 0; --shot: min(53vw, calc((100vh - var(--hf-bar) - 250px) * 1.70)); --side: calc(91vw - var(--shot) - 3.0vw); --low: max(96px, 14.5vh); --solo: min(27vh, 100vh - 566px); } .hf-works-in > * { position: absolute; }
+  .hf-works .hf-title { left: 4.4vw; top: calc(var(--hf-bar) + 2.2vh); } .hf-works-lead { left: calc(4.4vw + var(--u) * 24); top: calc(var(--hf-bar) + 3.4vh); max-width: calc(var(--shot) - var(--u) * 24); padding: 0.4em 1em 0.46em; font-size: var(--hf-small); line-height: 1.5; } .hf-works .hf-title:lang(en) { font-size: calc(var(--u) * 4.4); } .hf-works-lead:lang(en) { left: calc(4.4vw + var(--u) * 34.5); top: calc(var(--hf-bar) + 2.0vh); max-width: calc(var(--shot) - var(--u) * 34.5); line-height: 1.36; }
+  .hf-grab { left: 4.6vw; bottom: calc(var(--low) + 7.6vh); width: var(--shot); aspect-ratio: 1560 / 900; } .hf-works-in > [data-cell='solo'] { right: 4.4vw; top: calc(var(--hf-bar) + 2.4vh); width: var(--side); height: var(--solo); } .hf-notes { right: 4.4vw; top: calc(var(--hf-bar) + 2.4vh + var(--solo) + var(--u) * 1.3); width: var(--side); padding: calc(var(--u) * 1.0) calc(var(--u) * 1.4) calc(var(--u) * 1.4); }
+  .hf-note { gap: calc(var(--u) * 0.55); } .hf-note h3 { font-size: calc(var(--u) * 1.9); } .hf-note .hf-summary { font-size: var(--hf-small); line-height: 1.66; } .hf-note:lang(en) .hf-summary { line-height: 1.45; } .hf-note .world-actions { margin-top: calc(var(--u) * 0.5); }
+  .hf-set { left: 4.6vw; bottom: 3.4vh; width: var(--shot); height: var(--low); gap: 0; } .hf-set li { flex: 1 1 0; min-width: 0; margin-right: -1.4%; } .hf-set button { height: 100%; } .hf-more { right: 4.4vw; bottom: calc(3.4vh + 4px); width: var(--side); } .hf-more .world-more { display: flex; flex-wrap: wrap; } .hf-road { left: 4.6vw; width: var(--shot); bottom: calc(var(--low) + 3.4vh); height: 4.2vh; }
+
+  /* 分析：左に、題名・横長の絵・本文。右に、唱機と曲目 */
+  .hf-analysis .hf-in { --left: 53vw; --right: 35.6vw; --deck: min(43vh, 100vh - 446px); --y: calc(var(--hf-bar) + 2.4vh); } .hf-analysis .hf-title { left: 4.4vw; top: var(--y); } .hf-analysis-lead { left: 4.6vw; top: calc(var(--y) + var(--u) * 6.8); width: fit-content; max-width: var(--left); padding: 0.45em 1.1em 0.52em; font-size: var(--hf-small); line-height: 1.6; } .hf-sleeve { left: 4.6vw; top: calc(var(--y) + var(--u) * 11.6); width: var(--left); }
+  .hf-tales { left: calc(4.6vw + 2.6vw); top: calc(var(--y) + var(--u) * 11.6 + var(--left) * 0.3229 + 2.4vh); width: calc(var(--left) - 2.6vw); padding: calc(var(--u) * 1.1) calc(var(--u) * 1.6) calc(var(--u) * 1.5); } .hf-tale { gap: calc(var(--u) * 0.5); } .hf-tale h3 { font-size: calc(var(--u) * 1.85); } .hf-tale .hf-summary { font-size: var(--hf-small); line-height: 1.66; } .hf-tale:lang(en) .hf-summary { line-height: 1.45; } .hf-tale .btn-3d-primary { margin-top: calc(var(--u) * 0.4); }
+  .hf-analysis .hf-in > [data-cell='deck'] { right: 4.4vw; top: calc(var(--hf-bar) + 3vh); width: var(--right); height: var(--deck); } .hf-tracks { right: 4.4vw; top: calc(var(--hf-bar) + 3vh + var(--deck) + var(--u) * 1.4); width: var(--right); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 1.6); } .hf-side > p { font-size: calc(var(--u) * 1.7); line-height: 1.3; } .hf-side ol { border-top: 3px solid var(--hf-ink); border-bottom: 3px solid var(--hf-ink); } .hf-all { position: absolute !important; right: 4.4vw; bottom: 3.4vh; }
+
+  /* 連絡先 */
+  .hf-contact .hf-in > [data-cell='horn'] { inset: calc(var(--u) * 0.9); } .hf-singer { left: 3vw; width: 47vw; bottom: 3.4vh; top: calc(var(--hf-bar) + 4vh); } .hf-contact .hf-title { left: 53vw; top: calc(var(--hf-bar) + 5vh); --word: #fff; --drop: var(--hf-ink); font-size: calc(var(--u) * 6.0); } .hf-blare { left: 27vw; top: calc(var(--hf-bar) + 9vh); --word: #ffd029; --tilt: -16deg; font-size: calc(var(--u) * 6.4); } .hf-blare:lang(en) { left: 25vw; font-size: calc(var(--u) * 4.8); }
+  .hf-shout { left: 53vw; right: 8vw; top: 50%; translate: 0 -50%; display: grid; justify-items: center; gap: calc(var(--u) * 1.0); padding: calc(var(--u) * 2.6) calc(var(--u) * 1.6) calc(var(--u) * 3.0); text-align: center; } .hf-mail { font-size: calc(var(--u) * 2.4); } .hf-shout .world-actions { justify-content: center; } .hf-contact .hf-in > [data-cell='card'] { right: 4.4vw; bottom: 4.4vh; width: calc(var(--u) * 14.4); height: calc(var(--u) * 18.4); }
+
+  /* お礼 */
+  .hf-ending .hf-in > .hf-cell { inset: calc(var(--u) * 0.9); } .hf-band-seat { left: 7vw; right: 7vw; top: 25vh; height: 60vh; } .hf-stalls { left: 0; right: 0; bottom: 0; height: 21vh; } .hf-thanks { left: 0; right: 0; top: calc(var(--hf-bar) + 3.4vh); display: grid; justify-items: center; } .hf-thanks h2 { font-size: calc(var(--u) * 6.4); } .hf-thanks:lang(ja) h2 { font-size: calc(var(--u) * 4.2); } .hf-bye { left: 0; right: 0; bottom: 3.6vh; display: grid; justify-items: center; }
+}
+/* 縦に余裕のある窓（1430×1050 など）：場面の格子と文字を、縦へ広げて、下を空けない */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  .hf-works-in { --solo: 31vh; --low: 18.5vh; } .hf-note { gap: calc(var(--u) * 0.8); } .hf-note .hf-summary, .hf-tale .hf-summary { font-size: var(--hf-text); } .hf-works .hf-title { top: calc(var(--hf-bar) + 3vh); } .hf-works .hf-title:lang(en) { font-size: calc(var(--u) * 5.2); } .hf-works-lead, .hf-works-lead:lang(en) { left: 4.6vw; top: calc(var(--hf-bar) + 3vh + var(--u) * 7.4); max-width: var(--shot); } .hf-grab { bottom: calc(var(--low) + 9.4vh); } .hf-road { height: 4.8vh; bottom: calc(var(--low) + 4vh); }
+  .hf-analysis .hf-in { --deck: 48vh; --y: calc(var(--hf-bar) + 6vh); } .hf-analysis-lead { top: calc(var(--y) + var(--u) * 7.6); } .hf-sleeve { top: calc(var(--y) + var(--u) * 13.2); } .hf-tales { top: calc(var(--y) + var(--u) * 13.2 + var(--left) * 0.3229 + 5vh); padding-block: calc(var(--u) * 2.2) calc(var(--u) * 2.6); } .hf-tale { gap: calc(var(--u) * 0.9); } .hf-tale h3 { font-size: calc(var(--u) * 2.1); } .hf-side button { min-height: 3.9vh; }
+}
+/* 横向きのタブレット：札が細く、ボタンが縦に 2 つ並ぶので、独奏のコマを低くして、札に場所をゆずる */
+@media (min-width: 1024px) and (max-width: 1200px) and (min-aspect-ratio: 11/10) { .hf-works-in { --solo: min(20vh, 100vh - 566px); } .hf-note { gap: calc(var(--u) * 0.6); } .hf-note .hf-summary { font-size: var(--hf-small); line-height: 1.5; } }
+
+/* 章を窓に留めて、その場で斬って替える */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+    .hf-chapter { --pinned: 1; } .hf-stage { position: sticky; top: 0; overflow: visible; } .hf-top { height: 118vh; } .hf-about { height: 150vh; } .hf-works { height: 440vh; } .hf-analysis { height: 165vh; } .hf-contact { height: 145vh; }
+    html[data-scene='on'] .hf-in { position: fixed; } html[data-scene='on'] .hf-chapter:not([data-on]) .hf-in { opacity: 0; } html[data-scene='on'] .hf-chapter:not([data-on]) :is(.hf-in, .hf-in *) { pointer-events: none; }
+  }
+}

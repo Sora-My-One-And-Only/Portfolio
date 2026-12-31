@@ -33,6 +33,7 @@ const SHOTS = {
   rdr2: { at: 1, x: 0.56, piece: true }, wilds: { at: 0, x: 0.66, piece: true }, siege: { at: 0.16, x: 0.4 }, sifu: { at: 0, x: 0.7 },
   ori: { at: 0, x: 0.58, piece: true }, doctor: { at: 0, x: 0.62, piece: true }, dmc: { at: 0, x: 0.7, piece: true }, arcane: { at: 1, x: 0.67, wait: 7000, piece: true },
   control: { at: 0, x: 0.73, piece: true }, fallout: { at: 0, x: 0.72, piece: true }, miside: { at: 0, x: 0.8, piece: true }, mgs: { at: 0, x: 0.55, piece: true },
+  splat: { at: 0, x: 0.5, piece: true }, hifi: { at: 0, x: 0.6, piece: true },
 };
 mkdirSync(out, { recursive: true });
 const { work, send, run, close } = await openChrome(bin);
