@@ -21,8 +21,14 @@
 .wl-egg[data-n='4'] { left: 4%; bottom: 14%; }
 @media (max-width: 1023px) {
   .wl-egg[data-n='1'] { bottom: 0; }
+  /* 題名の横や下の説明が、右の端まで届くので、文章のない、題名の上に置く */
+  .wl-egg[data-n='2'] { right: 5%; top: 52px; }
   .wl-egg[data-n='3'] { right: 6%; top: 226px; }
   .wl-egg[data-n='4'] { left: 8%; bottom: auto; top: 100px; }
+}
+@media (max-width: 600px) {
+  .wl-egg[data-n='3'] { top: 246px; }
+  .wl-egg[data-n='4'] { left: 3%; }
 }
 
 /* ---- 表紙 ---- */
@@ -96,10 +102,16 @@
 
 /* ---- 04 連絡先：電話 ---- */
 .wl-contact { min-height: 100svh; padding: 100px 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 60px; align-items: center; }
-.wl-phone { display: block; width: min(24vw, 352px); filter: drop-shadow(0 0 40px rgb(255 150 70 / 0.5)); }
-.wl-phone .wl-art { width: 100%; }
-.wl-phone:hover .wl-art { animation: wl-ring 260ms steps(2) infinite; }
-@keyframes wl-ring { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+/* 1 ドットの大きさ（--cell）は、うしろの景色とそろえる。台の下に垂れたつるは、行の高さに数えない */
+.wl-phone { --cell: min(100lvh / 180, 34vw / 66); position: relative; display: block; width: calc(66 * var(--cell)); height: calc(67 * var(--cell)); }
+.wl-phone::before { content: ''; position: absolute; inset: -14% -12% 8%; background: radial-gradient(closest-side, rgb(255 150 70 / 0.34), rgb(255 120 50 / 0.12) 55%, transparent); }
+.wl-phone .wl-art { position: relative; width: 100%; }
+.wl-phone span { position: absolute; left: calc(2 * var(--cell)); top: var(--cell); width: calc(62 * var(--cell)); }
+.wl-phone .wl-wave { position: absolute; left: calc(-3 * var(--cell)); top: 0; width: calc(5 * var(--cell)); opacity: 0; }
+.wl-phone .wl-wave:last-child { left: auto; right: calc(-3 * var(--cell)); transform: scaleX(-1); }
+.wl-phone:is(:hover, [data-ring]) .wl-wave { opacity: 1; }
+.wl-phone:is(:hover, [data-ring]) span { animation: wl-ring 200ms steps(1) infinite; }
+@keyframes wl-ring { 0% { transform: translate(calc(var(--cell) * -1), calc(var(--cell) * -2)); } 50% { transform: translate(var(--cell), calc(var(--cell) * -3)); } }
 .wl-mail { display: block; margin: 26px 0 28px; font-family: var(--font-mono); font-size: clamp(22px, 3.3vw, 52px); color: var(--c-accent); }
 .wl-mail:hover { color: #fff; }
 
@@ -119,7 +131,9 @@
   .wl-shelves { grid-template-columns: minmax(0, 1fr); row-gap: 26px; }
   .wl-analysis > header { grid-template-columns: 1fr; }
   .wl-analysis > header .btn-3d-secondary { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 14px; }
-  .wl-phone { width: 160px; margin-inline: auto; }
+  /* 電話は上、連絡先は下に寄せて、間に、壁のろうそくを見せる。低い画面では、連絡先のボタンが下の帯に隠れないよう、電話を小さくする */
+  .wl-contact { padding: 66px 0 78px; align-content: space-between; }
+  .wl-phone { --cell: max(2px, min(100lvh / 180, 58vw / 66, (100svh - 476px) / 67)); margin-inline: auto; }
   .wl-ending h2 { --grow: 0.78; }
   .wl-ending .world-colophon { position: absolute; left: 16px; right: 16px; bottom: 76px; }
 }
@@ -128,4 +142,4 @@
   .wl-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .wl-rooms .wl-room { width: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { .wl-bag button[data-on] .wl-art, .wl-phone:hover .wl-art { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wl-bag button[data-on] .wl-art, .wl-phone:is(:hover, [data-ring]) span { animation: none; transform: translateY(calc(var(--cell) * -2)); } }

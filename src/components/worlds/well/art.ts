@@ -78,23 +78,3 @@ export const EGG = [
 export const EGG_COLORS = [
   ['#ff7fc4', '#fff0a8'], ['#7ee06a', '#2f7d62'], ['#5fd9ff', '#ffffff'], ['#c98bff', '#ffd76b'], ['#ffab4c', '#d63e3e'],
 ] as const;
-
-/** 記録をつける電話 */
-export const PHONE = [
-  '...##########...',
-  '..#oooooooooo#..',
-  '.#oo########oo#.',
-  '.#oo#......#oo#.',
-  '.####.####.####.',
-  '.....#xxxx#.....',
-  '...###xxxx###...',
-  '..#xxxxxxxxxx#..',
-  '..#xx##ww##xx#..',
-  '.#xx#wwwwww#xx#.',
-  '.#xx#ww##ww#xx#.',
-  '.#xx#ww##ww#xx#.',
-  '.#xx#wwwwww#xx#.',
-  '.#xxx##ww##xxx#.',
-  '.#xxxxxxxxxxxx#.',
-  '.##############.',
-] as const;

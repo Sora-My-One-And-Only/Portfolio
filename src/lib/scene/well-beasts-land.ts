@@ -1,0 +1,295 @@
+import type { Pelt } from './well-beasts-water';
+
+/** ANIMAL WELL の足場・枝・天井にいる動物の、ドット絵。文字の決まりは、well-beasts-water.ts と同じ */
+
+/** ふくろうの体。頭は OWL_HEADS から選んで、9 段だけ上に重ねる */
+export const OWL = [
+  '....hhhhhhhhl....',
+  '..HHHhhhhhhhHHH..',
+  '.HHHLhhhhhhlHHHL.',
+  '.HHHLhhhllllHHHL.',
+  '.HHLLqlqlqlqHHLL.',
+  '.HLLLlqlqlqlLLLL.',
+  'LLLLMqlqlqlqLLLMM',
+  'LLLMMlqlqmqmLLMMM',
+  'MMMMDqmqmqmqMMMMD',
+  'MMMDDmqmqmqmMMMDD',
+  '.MDDmmmqmqdddDDD.',
+  '.DDDdddddddddDDD.',
+  '..D..kkdddkk..D..',
+  '.....j.j.j.j.....',
+] as const;
+
+/** ふくろうの頭。back は、まうしろを向いたところ */
+export const OWL_HEADS = {
+  front: [
+    '.m.............m.',
+    '.mmm..hhhhh..mmm.',
+    '.mmmmhhhhhhhmmmm.',
+    '.mmmmlhhhhhlmmmm.',
+    '.mmWWWWlllWWWWmm.',
+    '.lWWeeewlWWeeewm.',
+    '.lWWepewlWWepewm.',
+    '.mwweeeqkwweeeqd.',
+    '..wwwqqqkwwwqqq..',
+    '..mmqqmmjmdqqdd..',
+    '...ddddddddddd...',
+    '.................',
+  ],
+  left: [
+    '.m.............m.',
+    '.mmm..hhhhh..mmm.',
+    '.mmmmhhhhhhhmmmm.',
+    '.mmmllhhhhhllmmm.',
+    '.WWWhhllWWWWllmm.',
+    '.WeeWllWWeeeWmmm.',
+    '.WpewllWWpeewmmm.',
+    '.weeqklwweeeqmmd.',
+    '.wwqqkmmwwqqqmd..',
+    '..qqmjmmmqqqddd..',
+    '...ddddddddddd...',
+    '.................',
+  ],
+  right: [
+    '.m.............m.',
+    '.mmm..hhhhh..mmm.',
+    '.mmmmhhhhhhhmmmm.',
+    '.mmmllhhhhhllmmm.',
+    '.mllhWWWWllllWWW.',
+    '.lllWeeeWwllWeeW.',
+    '.lllWeepwwllWepw.',
+    '.mllweeewqlkweew.',
+    '..mmwwwqqmmkwwqq.',
+    '..mmmqqqmmmjdqq..',
+    '...ddddddddddd...',
+    '.................',
+  ],
+  shut: [
+    '.m.............m.',
+    '.mmm..hhhhh..mmm.',
+    '.mmmmhhhhhhhmmmm.',
+    '.mmmmlhhhhhlmmmm.',
+    '.mmWWWWlllWWWWmm.',
+    '.lWWWWWwlWWWWWwm.',
+    '.lWWqqqwlWWqqqwm.',
+    '.mwwwwwqkwwwwwqd.',
+    '..wwwqqqkwwwqqq..',
+    '..mmqqmmjmdqqdd..',
+    '...ddddddddddd...',
+    '.................',
+  ],
+  back: [
+    '.m.............m.',
+    '.mmm..hhhhh..mmm.',
+    '.mmmmhhhhhhhmmmm.',
+    '.mmmllhhhhhllmmm.',
+    '.mlmhhlmlllmllmm.',
+    '.llllmlllmlllmmm.',
+    '.llmlllmlllmmmmm.',
+    '.mlllmlllmlmmmmd.',
+    '..mmmmmmmmmmmmd..',
+    '..mmmmmmmmmdddd..',
+    '...ddddddddddd...',
+    '.................',
+  ],
+} as const;
+
+/** 座っている猫の体 */
+export const CAT = [
+  '.......hhhl................',
+  '......hWWlllh..............',
+  '......WWWWllhl.............',
+  '......WWWwmlhll............',
+  '.....WWWwwmllllm...........',
+  '......wwqmlllllm...........',
+  '......qqqmlllhllm..........',
+  '......lqmmlhhhhll..........',
+  '......lmmlhhlllllm.........',
+  '......lmmlllllllmm.........',
+  '......lmmmlllmmmmd.........',
+  '......lmmmmmmmmmdd.........',
+  '......lmmmdmmdddd..........',
+  '.....WWWmdWWWwdd...........',
+  '.....wqqddqqqq.............',
+] as const;
+
+/** 丸くなって寝ている猫の体。頭は、同じものを、前足の上に重ねる */
+export const CAT_LOAF = [
+  '.........hhhhhhhhhhl......',
+  '......lhhhhhhhhhhhhhhll...',
+  '.....lllllllllllhhhhhllm..',
+  '.....lllllllllllhhlllllmm.',
+  '....mllllllllllllllllllmm.',
+  '....mmllllllmmmllllllmmml.',
+  '....mmmmmmmmmmmmlmmmmmmmlm',
+  '....WWWWWmmmmmmmmmmmmmmmlm',
+  '...wWWwwwqhlllmmmmmmmmmllm',
+  '....qqqqqmmmlllhhhhhhhhlmd',
+  '.........ddddddmmmmmmmmdd.',
+] as const;
+
+/** 猫の尾。[体の上の端から何段下か, 絵] */
+export const CAT_TAILS = [
+  [4, ['......................l....', '......................ml...', '......................mmm..', '.......................mm..', '.......................mm..', '.......................lm..', '.......................lm..', '......................lmd..', '...............lllllllmd...', '...............mmmmmmmd....', '.................dddd......']],
+  [5, ['........................lm.', '........................mm.', '........................mm.', '........................lm.', '........................lm.', '........................lm.', '.......................lmd.', '...............llllllllmd..', '...............mmmmmmmmd...', '.................ddddd.....']],
+  [8, ['........................l..', '........................mm.', '........................mmm', '........................lmd', '...............lllll...hlm.', '...............mmmmllllmmd.', '.................ddddddd...']],
+] as const;
+/** 猫の頭。side は横を、front はこちらを向き、shut は目を閉じている */
+export const CAT_HEADS = {
+  side: [
+    '...............',
+    '.....m....d....',
+    '....mmm..dd....',
+    '....mmmlldd....',
+    '...lmllhlmmm...',
+    '...lllllllmm...',
+    '...leelllmmmm..',
+    '..kWpemmmmmmd..',
+    '..WWwwmmmmdd...',
+    '..wwqqdddddd...',
+    '.....dddddd....',
+    '...............',
+  ],
+  front: [
+    '...............',
+    '..m.........m..',
+    '..mmm.....mmm..',
+    '..kmmlhhhlmmk..',
+    '.mmmlhhhlllmmm.',
+    '.mleellllleemm.',
+    '.mleplllllpemd.',
+    '..meellmmmeem..',
+    '..mmmWWkWwmmd..',
+    '..dmmwwwwwddd..',
+    '....ddqqqdd....',
+    '...............',
+  ],
+  shut: [
+    '...............',
+    '..m.........m..',
+    '..mmm.....mmm..',
+    '..kmmlhhhlmmk..',
+    '.mmmlhhhlllmmm.',
+    '.mlllllllllmmm.',
+    '.mlhlhlllhmhmd.',
+    '..mlhllmmmhmm..',
+    '..mmmWWkWwmmd..',
+    '..dmmwwwwwddd..',
+    '....ddqqqdd....',
+    '...............',
+  ],
+} as const;
+
+/** 枝の上のカメレオン。目の玉は、7 列目の 7 段目のまわりを動く */
+export const CHAMELEON = [
+  '.................................',
+  '.................................',
+  '.................................',
+  '.........llllh.h.h.h.............',
+  '.......llllllhhhhhhh.h...........',
+  '.....hhWWhllhhLhhLhhLl.h.........',
+  '....hhWWWWllhhLMhLMlLMl..........',
+  '..hhhhWwWwlllhMMlMMlMMmL.........',
+  '.hhhllwwwqmmmlMMlMMlMMmLMhh......',
+  '.llllmmqqmmmmlDMlDMmDMmMMllh.....',
+  '.dddddmmmddmhmmDmmDlhDdMMmllll...',
+  '....d.ddddmhmmmmmmdmllmDMddmlll..',
+  '..........hmdddddddddll.D..dmll..',
+  '..........lm..ddddd..lmlhll.mll..',
+  '..........ll..mdmm..hlmhmmmmllm..',
+  '..........mll.dm.m..lmmlm...llm..',
+  '...........mm..mmm.lmm.llh.hhlm..',
+  '...........md..d.d..d..mllhllm...',
+  '........................dmmmd....',
+  '.................................',
+] as const;
+
+/** はりねずみ。いちばん下の段は、歩く足（HEDGEHOG_FEET） */
+export const HEDGEHOG = [
+  '.........L..L.....',
+  '......L..HH.......',
+  '......HHHHHHHHLL..',
+  '....HHHHHHLHHLLL..',
+  '....HhhLHHHHLLLHM.',
+  '...LLllmHLLHLLLMLL',
+  '..hhhlmLLLLLLLHMM.',
+  '.hh#lllLLLLMMMMLH.',
+  '#hllmmmMMMHMMMMDDL',
+  'mmmmmddMMMMLDHDD..',
+  '...dddDDDDDDDDL...',
+] as const;
+
+export const HEDGEHOG_FEET = ['....mm..mm..mm....', '.....mm....mm.....', '...mm..mm....mm...'] as const;
+/** 丸まったはりねずみ */
+export const HEDGEHOG_BALL = [
+  '.....L..L.....',
+  '..L...HH......',
+  '....HHHHHH.L..',
+  '..HHHHHLHHLL..',
+  'L.HHLHHHLLLL..',
+  '.LLLHLLHLLLMML',
+  '.LLLHLLLLLHMM.',
+  '.MLLLLLMMMMLD.',
+  'L.MMMMMMHMDD..',
+  '..MMMHMMDLDD.L',
+  '...DDDLDDDD...',
+  '.....DDDD.....',
+] as const;
+
+/** こうもり。hang は天井にぶら下がったところ、ほかは羽ばたき */
+export const BATS = {
+  hang: [
+    '..b.b..',
+    '..b.b..',
+    '.dDDDd.',
+    '.DMMMD.',
+    'dDMLMDd',
+    'dDMLMDd',
+    'dDMLMDd',
+    '.DMLMD.',
+    '.dDMDd.',
+    '..mmm..',
+    '.mempem',
+    '..mmm..',
+    '..m.m..',
+  ],
+  up: [
+    'D.................D',
+    'DD...............DD',
+    'DMD...m...m.....DMD',
+    '.DMDD.mmmmm...DDMD.',
+    '.DMMMDmemem.DDMMMD.',
+    '..DMMMMmmmmDMMMMD..',
+    '...DDMDDmmmDDMDD...',
+    '....D.D.dmd.D.D....',
+    '........d.d........',
+  ],
+  mid: [
+    '......m...m........',
+    '......mmmmm........',
+    '.DDDD.memem.DDDDD..',
+    'DMMMMDmmmmmDMMMMMD.',
+    'DMDMMMMmmmMMMMDMMD.',
+    'D..D.DMDmDMD.D..DD.',
+    '......D.d.D........',
+  ],
+  down: [
+    '......m...m........',
+    '......mmmmm........',
+    '....DDmememDD......',
+    '..DDMMmmmmmMMDD....',
+    '.DMMMDDmmmDDMMMD...',
+    'DMMD...ddd...DMMD..',
+    'DMD..........DMD...',
+    'DD............DD...',
+    'D..............D...',
+  ],
+} as const;
+
+export const LAND_PELTS = {
+  owl: { p: [14, 8, 18], d: [54, 42, 56], m: [92, 74, 84], l: [134, 110, 110], h: [182, 156, 142], D: [38, 30, 46], M: [66, 52, 66], L: [98, 80, 88], H: [134, 112, 112], q: [120, 98, 92], w: [196, 172, 140], W: [236, 216, 178], j: [110, 72, 40], k: [222, 156, 72], e: [255, 214, 84] },
+  cat: { p: [14, 8, 18], d: [24, 20, 32], m: [44, 38, 52], l: [74, 66, 80], h: [116, 106, 118], q: [150, 136, 138], w: [206, 194, 186], W: [244, 234, 220], j: [120, 62, 70], k: [230, 130, 130], e: [190, 255, 120] },
+  chameleon: { p: [14, 8, 18], d: [60, 30, 84], m: [122, 50, 122], l: [196, 84, 146], h: [244, 150, 170], D: [30, 66, 96], M: [44, 122, 134], L: [86, 190, 170], H: [170, 240, 200], q: [110, 76, 96], w: [214, 160, 130], W: [255, 220, 170] },
+  hedgehog: { '#': [16, 10, 20], d: [120, 84, 80], m: [178, 134, 110], l: [222, 184, 148], h: [250, 224, 188], D: [48, 34, 54], M: [84, 62, 78], L: [138, 110, 112], H: [214, 190, 170] },
+  bat: { p: [14, 8, 18], d: [60, 40, 70], m: [110, 76, 104], l: [160, 116, 136], h: [210, 160, 160], D: [44, 30, 66], M: [78, 52, 100], L: [118, 84, 140], H: [170, 130, 180], b: [90, 66, 100], e: [255, 190, 110] },
+} satisfies Record<string, Pelt>;

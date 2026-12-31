@@ -21,8 +21,9 @@ const ROOMS = 6;
 
 interface Wick { /** 炎の高さ */ high: number; /** 青さ */ blue: number; /** 吹き消された時刻 */ out: number; to: number }
 
-export function wellSecret(gl: WebGL2RenderingContext, noise: (x: number, y: number) => number): Baker & { uniforms: () => Shown; pins: () => Record<string, readonly [number, number]> } {
-  const lamps = [0, 1, 2].map(i => poked(`wick-${i}`, 'snuff', 'glow', 'kindle')), hill = hillAct(hillOf(noise)), murals = new Map<number, Box[]>(), hare = hareAct(n => murals.get(n) ?? []);
+/** beasts は、その部屋の、ほんものの動物のいる所 */
+export function wellSecret(gl: WebGL2RenderingContext, noise: (x: number, y: number) => number, beasts: (n: number) => readonly Box[]): Baker & { uniforms: () => Shown; pins: () => Record<string, readonly [number, number]> } {
+  const lamps = [0, 1, 2].map(i => poked(`wick-${i}`, 'snuff', 'glow', 'kindle')), hill = hillAct(hillOf(noise)), murals = new Map<number, Box[]>(), hare = hareAct(n => [...(murals.get(n) ?? []), ...beasts(n)]);
   const wicks: Wick[] = lamps.map(() => ({ high: 1, blue: 0, out: -1e6, to: 0 }));
   let paint: Dots | null = null, actors: Dots | null = null, wide = 0, view = '';
   let on = false, black = 0, room = 0, chapter = 0, busy = true, last = 0, hint = 0, hinting = -1;

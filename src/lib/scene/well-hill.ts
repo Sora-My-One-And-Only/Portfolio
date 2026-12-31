@@ -20,25 +20,25 @@ const size = (shape: number) => [BURSTS[shape][0].length * GAP, BURSTS[shape].le
 /** 山の高さ。noise は、シェーダーと同じむら */
 export const hillOf = (noise: (x: number, y: number) => number) => (x: number) => 30 + Math.floor(9 * noise(x * 0.03, 2) + 7 * noise(x * 0.11, 5));
 
+/** 文章に隠れず、いちばん山の端に近い所 */
+export function hillSeat(wide: number, taken: readonly Box[], hill: (x: number) => number) {
+  const free = clearing(taken, wide, [20, 24], [wide * 0.8, 52], (x, y) => { const top = hill(x + 10); return y > top - 1 ? null : (top - y) * 0.5; });
+  if (!free) return null;
+  // 山の端のすぐ下なら、端の上に座らせる
+  const top = hill(free.x + 10);
+  return { x: free.x + 2, y: top - free.y < 5 ? top : free.y };
+}
+
 export function hillAct(hill: (x: number) => number) {
   const pressed = poked('hill', 'rocket');
   let seat: { x: number; y: number } | null = null, measured = -1, scrolled = -1, shells: Shell[] = [], count = 0, glad = -1e6, blink = 4;
-
-  /** 文章に隠れず、いちばん山の端に近い所 */
-  function sit(wide: number) {
-    const free = clearing(filled(wide), wide, [20, 24], [wide * 0.8, 52], (x, y) => { const top = hill(x + 10); return y > top - 1 ? null : (top - y) * 0.5; });
-    if (!free) return null;
-    // 山の端のすぐ下なら、端の上に座らせる
-    const top = hill(free.x + 10);
-    return { x: free.x + 2, y: top - free.y < 5 ? top : free.y };
-  }
 
   return {
     middle: (): [number, number] | null => (seat ? [seat.x + 8, seat.y + 11] : null),
     /** 花火の照り返し */
     step(layer: Dots, wide: number, now: number): Ink {
       const fresh = pressed();
-      if (scrollY !== scrolled || measured !== innerWidth * 1e5 + innerHeight) [scrolled, measured, seat] = [scrollY, innerWidth * 1e5 + innerHeight, sit(wide)];
+      if (scrollY !== scrolled || measured !== innerWidth * 1e5 + innerHeight) [scrolled, measured, seat] = [scrollY, innerWidth * 1e5 + innerHeight, hillSeat(wide, filled(wide), hill)];
       if (fresh && seat) {
         const shape = count++ % BURSTS.length, [w, h] = size(shape), flying: Box[] = shells.map(one => { const [a, b] = size(one.shape); return { x: one.at[0] - a / 2, y: one.at[1] - b / 2, w: a, h: b }; });
         const want = [seat.x + 8 - wide * 0.05, 136] as const, taken = filled(wide), above = (_: number, y: number) => (y < 58 ? null : 0);
