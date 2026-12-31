@@ -27,5 +27,7 @@ export interface Passage {
   /** 飛んでいるものが、ページの標志に重なる所（arrive）。書くと、それまでページの標志を隠し、ここで入れ替える（landing.ts） */
   touches?: number;
   load?: (gl: WebGL2RenderingContext) => Record<string, WebGLTexture>;
+  /** 読みこんでいる絵がそろったか。書かなければ、待たない */
+  prepared?: () => boolean;
   uniforms?: (put: Uniforms, gl: WebGL2RenderingContext, now: Moment) => void;
 }

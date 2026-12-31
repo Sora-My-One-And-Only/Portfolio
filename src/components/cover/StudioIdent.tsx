@@ -3,7 +3,7 @@ import type { Locale } from '../../content/interface-copy';
 import { WORLD_COPY } from '../../content/worlds';
 import { useCurtain } from '../../hooks/useCurtain';
 import { curtain } from '../../lib/curtain';
-import { finest } from '../../lib/ident/device.js';
+import { finest, modest } from '../../lib/ident/device.js';
 import { load } from '../../lib/ident/editions.js';
 import { landing, useLanding } from '../../lib/passage/landing';
 import type { Emblem } from '../../lib/passage/run';
@@ -65,7 +65,7 @@ export const StudioIdent: FC<{
         const id = placeOf(key);
         setWorld(id && { id, key, name });
         shown.current?.(id, placeOf(canvas.dataset.next ?? ''));
-      }, failed, true, curtain.covers('mark') && curtain.formed());
+      }, failed, true, landing.awaited() || (curtain.covers('mark') && curtain.formed()));
       // 幕切れの絵が覆っている間は、はじめの標志のまま待ち、覆いが取れてから流れ始める
       if (curtain.covers('mark')) {
         player.current.hold(true);
@@ -85,8 +85,9 @@ export const StudioIdent: FC<{
   return (
     <div data-seat="gate" className={`transition-opacity duration-150 ${flying || covered ? 'opacity-0' : ''} relative aspect-square w-[var(--mark)]`}>
       <h1 className="sr-only">Sora Studio</h1>
+      {/* 標志の用意ができるまでの代わり。立体の組は、図面の線から縫い上がっていくので、先に線の標志を見せず、待たせすぎたときだけ出す */}
       {!playing && (
-        <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-[var(--cover-ink)] font-logo">
+        <div aria-hidden="true" className={`${modest() ? '' : 'ident-late '}absolute inset-0 flex flex-col items-center justify-center text-[var(--cover-ink)] font-logo`}>
           <StudioMark className="w-[62%]" />
           <span className="mt-[4%] text-[min(10vw,6svh,54px)] font-semibold leading-none tracking-[0.12em] pl-[0.12em]">SORA</span>
           <span className="mt-[3%] text-[min(3vw,2svh,16px)] tracking-[0.65em] pl-[0.65em]">STUDIO</span>

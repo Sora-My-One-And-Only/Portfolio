@@ -1,11 +1,9 @@
-import { lazy, Suspense, useState, type FC } from 'react';
+import { lazy, Suspense, type FC } from 'react';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
-import { EASE_OUT_EXPO } from '../../lib/motion';
-import { useLanding } from '../../lib/passage/landing';
 import type { Locale } from '../../content/interface-copy';
-import { StudioMark } from '../common/StudioMark';
 import { GateButton } from '../layout/GateButton';
+import { CoverMark } from './CoverMark';
 
 /** 設計図の背景は大きいので、表版を見ているだけの人には読みこませない。入口から入る人には、先に読みこんでおく（hooks/useWorld.ts） */
 export const loadBackdrop = () => import('../cover/CoverBackdrop');
@@ -21,18 +19,16 @@ export const CoverSection: FC<{
   smoothScrollY: MotionValue<number>;
   vh: number;
   locale: Locale;
+  darkMode: boolean;
   /** 宇宙の入口へ戻る */
   onLeave: () => void;
 }> = ({
   smoothScrollY,
   vh,
   locale,
+  darkMode,
   onLeave,
 }) => {
-  // 入口から飛んできたうさぎ（lib/passage/home.ts）が、この標志になる。降りるまで標志を隠し、触れた瞬間に入れ替え、続けて名前を出す
-  const flying = useLanding();
-  const [flown] = useState(flying);
-  const rise = (delay: number, duration = 1.1) => (flying ? { duration: 0.25 } : { duration, delay: flown ? delay * 0.3 : delay, ease: EASE_OUT_EXPO });
   const coverBgY = useTransform(smoothScrollY, [0, vh], ['0%', '18%']);
   const coverBgScale = useTransform(smoothScrollY, [0, vh], [1, 1.1]);
   const coverLogoY = useTransform(smoothScrollY, [0, vh * 0.85], [0, -110]);
@@ -76,43 +72,7 @@ export const CoverSection: FC<{
         }}
         className="relative z-20 flex flex-col items-center text-center text-[var(--cover-ink)] px-6 will-change-transform"
       >
-        <motion.div
-          data-seat="cover"
-          initial={flown ? false : { opacity: 0, scale: 0.9 }}
-          animate={{ opacity: flying ? 0 : 1, scale: 1 }}
-          transition={flown || flying ? { duration: 0 } : rise(0)}
-        >
-          {/* 動き出すのは、うさぎが降りてから。降りる形と、動きの始まりの形がそろう */}
-          <StudioMark className={`${flying ? '' : 'cover-mark '}w-32 h-32 sm:w-44 sm:h-44 lg:w-52 lg:h-52 text-[var(--cover-ink)]`} title="Sora Studio" />
-        </motion.div>
-
-        {/* ロゴタイプ：大きな SORA と、字間を広げた STUDIO */}
-        <motion.h1
-          initial={{ opacity: 0, y: 14 }}
-          animate={flying ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
-          transition={rise(0.25)}
-          className="mt-8 sm:mt-10 font-logo flex flex-col items-center"
-          aria-label="Sora Studio"
-        >
-          <span className="block text-6xl sm:text-8xl lg:text-[7.5rem] font-semibold leading-none tracking-[0.12em] pl-[0.12em]">
-            SORA
-          </span>
-          <span className="mt-4 sm:mt-5 flex items-center gap-4 sm:gap-5 text-xs sm:text-base font-light tracking-[0.75em] pl-[0.75em] text-[var(--cover-ink)]/75">
-            <motion.i
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: flying ? 0 : 1 }}
-              transition={rise(0.5, 1.2)}
-              className="block h-px w-8 sm:w-14 bg-[var(--cover-ink)]/35 origin-right"
-            />
-            STUDIO
-            <motion.i
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: flying ? 0 : 1 }}
-              transition={rise(0.5, 1.2)}
-              className="block h-px w-8 sm:w-14 bg-[var(--cover-accent)] origin-left"
-            />
-          </span>
-        </motion.h1>
+        <CoverMark darkMode={darkMode} />
       </motion.div>
 
       {/* スクロールの合図 */}

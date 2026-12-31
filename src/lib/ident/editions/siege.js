@@ -101,7 +101,7 @@ export function paint(T,t,now=t){
  if(cold>0&&lamp>0){const Z=128;ray??=new OffscreenCanvas(Z,Z);const x=ray.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,Z,Z);x.fillStyle=day?'rgb(255,190,84)':'rgb(255,164,68)'
   for(const [i,[ex,ey,d]] of EYE.entries()){const ax=ex+(ex-lx)*1.05,ay=ey+(ey-ly)*1.7+16,tx=lerp(ax,D?D.x+4:132,watch),ty=lerp(ay,D?728+D.y*.76:728,watch),k=min(1.15,lamp)*(.56+.12*sin(w*2.9+i)*calm+.34*watch+.55*near(ex)),N=60,grow=lerp(.85,.30,watch),q=Z/800
    for(let j=0;j<N;j++){const f=j/N,s=1+grow*f;x.setTransform(q*s,0,0,q*s,q*(lerp(ex,tx,f)-ex*s),q*(lerp(ey,ty,f)-ey*s));x.globalAlpha=k*(day?.032:.036)*(1-f)**lerp(1.1,.55,watch)*S(f,-.02,.06);x.fill(d)}}
-  add(()=>{c.imageSmoothingQuality='high';c.drawImage(ray,0,0,800,800)})}
+  add(()=>c.drawImage(ray,0,0,800,800))}
  c.restore()
  // ---- drops of slag
  if(!first&&calm>0)for(const [x,y,every,at_,deepest] of DROP){const q=since(now,rest+at_,every);if(q<0||q>.62)continue;const grow=S(q,0,.34),f=max(0,q-.34)/.19,yy=y+deepest*f*f,a=(1-S(f,.55,1.08))*calm;if(a<=0)continue;c.save();c.translate(x,yy);c.scale(1,1+min(1,f*1.4));add(()=>{glow(0,0,9*grow,.6*a,'255,96,20');glow(0,0,3.4*grow+.01,a,'255,226,150')});c.restore()}

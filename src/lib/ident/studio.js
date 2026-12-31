@@ -43,10 +43,10 @@ export function projector(canvas) {
   // How long each logo had been living at rest when it was last drawn: the next one has to
   // take over from that picture, not from one it never showed.
   const lived = new Map()
-  function expose(which,day) {
+  function expose(which,day,pose=1,idle=lived.get(which) ?? 0) {
     const c = document.createElement('canvas')
     c.width = c.height = canvas.width
-    project(which,1,0,day,lived.get(which) ?? 0)
+    project(which,pose,0,day,idle)
     c.getContext('2d').drawImage(buffer,0,0)
     return c
   }
@@ -57,7 +57,7 @@ export function projector(canvas) {
     const resolve = time<span && departure?.returnToStudio
     if (resolve) {
       if (!ends || ends.prev!==prev || ends.day!==day) {
-        ends = {prev, day, outgoing:expose(prev,day), original:expose(6,day)}
+        ends = {prev, day, outgoing:expose(prev,day), original:expose(6,day,editions.return?.rest,0)}
       }
       screen.save()
       resolve(screen,ends.outgoing,ends.original,time/span,day)
@@ -96,6 +96,8 @@ const STUDIO = 6
 export function lineup() {
   return [...new Set(programme())].filter(i => i !== STUDIO)
 }
+// A logo that somebody saw arrive in its finished form stays for this long before it leaves (in turns).
+const LINGER = .55
 // A logo that has been on stays away for at least this many others.
 const APART = 4
 function shuffled(list) {
@@ -131,8 +133,9 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   let wanted = -1
   // The one it opens on is the same studio logo.
   const there = () => wanted === here || (here === 0 && wanted === STUDIO)
-  let time = motion.matches || formed ? .7 : 0
+  let time = motion.matches || formed ? restOf(0) : 0
   let idle = 0
+  let linger = formed ? LINGER : 0
   let paused = motion.matches
   let held = false
   let visible = true
@@ -200,12 +203,12 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     // rest. It never waits for more than one more turn.
     const step = delta / COVER_MS, rest = restOf(here)
     if (wanted >= 0 && time > rest) time = Math.max(rest, time-step*2)
-    else if (time <= rest && time+step > rest && (wanted >= 0 || idle < 1 && !project.ready(queue[0]))) {
+    else if (time <= rest && time+step > rest && (wanted >= 0 || idle < linger || idle < 1 && !project.ready(queue[0]))) {
       idle += time+step-rest
       time = rest
     } else time += step
     const changed = time >= 1
-    if (changed) {take(queue[0]); time = idle = 0}
+    if (changed) {take(queue[0]); time = idle = linger = 0}
     draw(changed)
   }
   function stand() {
@@ -231,7 +234,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   }
   function setMotion() {
     paused = motion.matches
-    if (paused) time = .7
+    if (paused) time = restOf(here)
     draw(true)
     resume()
   }
@@ -239,7 +242,7 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     if (day === isDay()) return
     day = isDay()
     previous = here
-    time = paused ? .7 : .01
+    time = paused ? restOf(here) : .01
     draw(true)
     resume()
   }

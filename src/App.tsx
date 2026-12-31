@@ -93,7 +93,7 @@ export default function App() {
       />
 
       <PageStage nav={nav} scroll={scroll}>
-        <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} onLeave={worlds.leave} />
+        <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} darkMode={darkMode} onLeave={worlds.leave} />
         <AboutSection locale={locale} onOpenProfile={openProfilePage} />
         <WorksSection locale={locale} onOpenWorksList={openWorksListPage}
           onOpenIdeaBook={openIdeaBookPage}

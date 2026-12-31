@@ -1,3 +1,4 @@
+import * as sora from './editions/sora.js'
 import * as strand from './editions/strand.js'
 import * as cyber from './editions/cyber.js'
 import * as portal from './editions/portal.js'
@@ -44,7 +45,11 @@ import { fitted } from './fit.js'
 export { firsts } from './firsts/drawn.js'
 
 // The logos painted with pictures of objects made in 3D. Each has a sheet in assets/marks.
+// 工作室の標志は、目録に 2 つある（はじめの sora と、流れの中の return）。関数の名前だけを替えて、同じ絵を使う
+const again = { ...sora, shader: sora.shader.replace(/\bsora(Layer|Cut)\b/g, 'return$1') }
+
 export const editions = {
+  sora, return: again,
   strand, cyber, portal, ring, sky, outer, well, kratos, pair, rescue, last, rift, rebirth,
   ghost, astro, persona, nier, zelda, xvi, dive, arc, scarlet, ryza, walk, gta6, rdr2, wilds,
   siege, sifu, ori, doctor, dmc, control, fallout, miside, mgs, splat, hifi, mario, kirby,

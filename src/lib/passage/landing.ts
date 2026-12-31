@@ -34,8 +34,11 @@ export interface Seat { x: number; y: number; ring: number; /** 宇宙の入口�
 
 /** 六角形の真ん中から頂点までの長さ（120 の升目で） */
 const RING = 53;
-/** 入口の標志の画布は、標志の下に名前が入るので、ひと回り大きく、六角形は真ん中より上にある（lib/ident の升目） */
-const GATE = { side: 192, rise: 25 };
+/** 画布に描いた標志は、下に名前が入るので、ひと回り大きく、六角形は真ん中より上にある（lib/ident の升目） */
+const DRAWN = { side: 192, rise: 25 };
+
+/** 入口か、いつものサイトの表紙の標志が、画布に描いたものなら、その画布（平らな組の表紙は SVG なので null） */
+export const seatCanvas = () => document.querySelector<HTMLCanvasElement>(':is([data-seat="gate"], [data-seat="cover"]) canvas');
 
 /** いまのページで、標志がどこに見えているか。画面の外にあるときや、標志のないページでは null */
 export function seatOn(screen: HTMLElement): Seat | null {
@@ -44,10 +47,11 @@ export function seatOn(screen: HTMLElement): Seat | null {
   const [box, whole] = [mark.getBoundingClientRect(), screen.getBoundingClientRect()];
   if (!box.width || !whole.height || box.bottom < 0 || box.top > whole.height) return null;
   const gate = mark.dataset.seat === 'gate';
-  const unit = box.width / (gate ? GATE.side : MARK) / (whole.height / 2);
+  const rise = gate || seatCanvas() ? DRAWN.rise : 0;
+  const unit = box.width / (rise ? DRAWN.side : MARK) / (whole.height / 2);
   return {
     x: (box.left + box.width / 2 - whole.left - whole.width / 2) / (whole.height / 2),
-    y: (whole.top + whole.height / 2 - box.top - box.height / 2) / (whole.height / 2) + (gate ? GATE.rise * unit : 0),
+    y: (whole.top + whole.height / 2 - box.top - box.height / 2) / (whole.height / 2) + rise * unit,
     ring: RING * unit,
     gate,
   };
