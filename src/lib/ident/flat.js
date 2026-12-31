@@ -34,7 +34,7 @@ import * as hifi from './flat/hifi.js'
 import * as mario from './flat/mario.js'
 import * as kirby from './flat/kirby.js'
 import * as forest from './flat/forest.js'
-import * as arcane from './editions/arcane.js'
+import * as arcane from './flat/arcane.js'
 import { fitted } from './fit.js'
 export { firsts } from './firsts/flat.js'
 
