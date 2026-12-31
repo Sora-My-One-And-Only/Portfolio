@@ -43,6 +43,9 @@ html[data-ad] .egg.cy-ads { cursor: pointer; }
 .cy-ghost[data-spot='title'] { --h: clamp(190px, 33svh, 330px); --x: 3.62em; --y: 0.17em; }
 .cy-ghost[data-spot='title']:lang(ja) { --x: 6.12em; --y: 0em; }
 .cy-ghost[data-spot='title']:lang(zh) { --x: 1.62em; --y: 0.04em; }
+/* 腰かける所：題名の字と字の間へ突き出した、看板の細い腕。うさぎと一緒に現れて、消える */
+.cy-ghost[data-spot='title']::before { content: ''; position: absolute; left: -16%; width: 122%; top: calc(var(--seat-y) * 100% - 2px); height: max(8px, 0.085em); background: linear-gradient(var(--c-accent) 2px, #5d6880 2px, #262e3d); clip-path: polygon(0 0, 100% 0, calc(100% - 0.085em) 100%, 0 100%); opacity: 0; transition: opacity 90ms steps(2) 160ms; }
+.cy-ghost[data-spot='title'][data-here]::before { opacity: 1; }
 .cy-ghost[data-spot='title'] .cy-say { left: calc(100% + 26px); top: 4%; width: calc(95.6vw - var(--x) - var(--h) * 0.2221 - 40px); }
 .cy-ghost[data-spot='title'] .cy-say > span { font-family: var(--font-sans); }
 
@@ -59,6 +62,8 @@ html[data-ad] .egg.cy-ads { cursor: pointer; }
   .cy-ghost[data-spot='title']:not(:lang(zh)) .cy-say { left: auto; right: calc(100% + 8px); width: calc(var(--x) - var(--h) * 0.1647 + 2px); }
   .cy-ghost[data-spot='title']:not(:lang(zh)) .cy-say > span { margin-left: auto; }
 }
+/* 英語の題名は 3 行になるので、低い画面では、頭がヘッダーに隠れない大きさにする */
+@media (max-width: 639px) and (max-height: 740px) { .cy-ghost[data-spot='title']:lang(en) { --h: 15svh; } }
 @media (prefers-reduced-motion: reduce) { .cy-say > span { animation: none; } }
 
 /* ---- 宛先の文字の上に立っている自動販売機（CyberVendor）。大きさは、宛先の上の空きに合わせる。0.892em は、文字の下の線の高さ ---- */

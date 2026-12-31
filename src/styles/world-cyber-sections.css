@@ -211,7 +211,8 @@
 /* ---- お礼 ---- */
 /* 黄色い題名が、うしろの黄色いネオンに溶けないよう、題名のまわりだけ通りを暗くする */
 .cy-ending { position: relative; min-height: 100svh; padding: 120px 4.4vw 70px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; background: radial-gradient(ellipse 84% 64% at 14% 68%, rgb(4 6 11 / 0.9) 30%, transparent); }
-.cy-ending h2 { font-family: var(--font-display); font-weight: 700; font-size: min(10vw, 30svh); line-height: 1.04; color: var(--c-accent); }
+/* 字の右の端は、明るい広告に重なることがあるので、字のまわりだけ暗くする */
+.cy-ending h2 { font-family: var(--font-display); font-weight: 700; font-size: min(10vw, 30svh); line-height: 1.04; color: var(--c-accent); text-shadow: 0 0 0.1em rgb(4 6 11 / 0.7), 0 0 0.42em rgb(4 6 11 / 0.72); }
 .cy-ending h2:lang(ja) { font-size: min(8.6vw, 24svh); }
 .cy-ending h2:lang(zh) { font-size: min(22vw, 48svh); }
 .cy-ending h2 span { position: relative; display: inline-block; }
