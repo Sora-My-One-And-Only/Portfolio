@@ -25,6 +25,8 @@ function load(env = {}) {
         export * from './src/lib/reader-storage';
         export * from './src/lib/admin';
         export * from './src/lib/navigation';
+        export * from './src/lib/open-link';
+        export { readUnsealed, saveUnsealed } from './src/lib/omote';
         export * from './src/content/back-copy';
         export * from './src/hooks/useNavigation';
         export * from './src/lib/sound';
@@ -96,6 +98,29 @@ test('作品と記事を通常 URL とオフライン版で往復し、無効な
   assert.deepEqual(parse(new URL('https://example.org/?work=missing&lang=xx')), {
     page: { kind: 'main' }, locale: 'ja',
   });
+});
+
+test('#open を付けて開くと、謎解きをとばし、合言葉だけがアドレスから消える', () => {
+  const site = 'https://example.com/Portfolio/';
+  for (const same of ['', '?world=sora', '?open', '#opening', '#lang=zh']) assert.equal(app.withoutOpen(site + same), null);
+  assert.equal(app.withoutOpen(`${site}#open`).href, site);
+  assert.equal(app.withoutOpen(`${site}?lang=zh&world=sora#open`).href, `${site}?lang=zh&world=sora`);
+  assert.equal(app.withoutOpen('file:///index.html#lang=zh&open').href, 'file:///index.html#lang=zh');
+
+  const { location, history } = globalThis;
+  globalThis.history = { state: null, replaceState(_, __, url) { globalThis.location = new URL(url); } };
+  try {
+    globalThis.location = new URL(`${site}?world=sora`);
+    app.takeOpenLink();
+    assert.equal(app.readUnsealed(), false);
+    globalThis.location = new URL(`${site}?world=sora#open`);
+    app.takeOpenLink();
+    assert.equal(app.readUnsealed(), true);
+    assert.equal(globalThis.location.href, `${site}?world=sora`);
+  } finally {
+    app.saveUnsealed(false);
+    Object.assign(globalThis, { location, history });
+  }
 });
 
 test('目次への遷移でナビゲーションが鳴らす音は 1 回だけ', t => {
