@@ -1,0 +1,49 @@
+/* 星之卡比 探索发现 の世界の、章の部品：空に書いた文章・値札・垣根・扉・絵の額・宛先 */
+
+.kb-chapter { position: relative; } .kb-in { position: relative; }
+.kb-band { pointer-events: none; } .kb-seat { position: absolute; }
+.kb-lead { font-weight: 700; } .kb-lead:lang(en) { font-weight: 500; }
+.kb-role { width: fit-content; padding: 0.16em 0.95em 0.2em; border-radius: 1.05em; background: var(--kb-ink); color: #fff; font-size: var(--kb-small); font-weight: 800; line-height: 1.5; } .kb-role:lang(en) { font-weight: 600; }
+
+/* 表紙 */
+.kb-tagline { font-family: var(--font-display); font-weight: 900; font-synthesis: none; color: var(--kb-ink); line-height: 1.3; } .kb-tagline:lang(en) { font-weight: 700; } .kb-job { font-weight: 800; }
+
+/* プロフィール：白い点線で区切った行と、草に立てた値札 */
+.kb-facts { display: grid; margin: 0; } .kb-facts > div { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); align-items: baseline; gap: 0 1em; padding: 0.48em 0 0.52em; background: radial-gradient(circle, #fff 2.1px, transparent 2.6px) 0 100% / 13px 5px repeat-x; }
+.kb-facts dt { font-size: var(--kb-small); font-weight: 700; } .kb-facts dd { margin: 0; font-weight: 800; line-height: 1.5; } :is(.kb-facts dt, .kb-facts dd):lang(en) { font-weight: 600; } .kb-facts dd small { margin-left: 0.8em; font-size: 0.86em; font-weight: 700; }
+.kb-tag { --hue: #ffd21f; position: relative; display: block; margin: 0; padding: 0 0 calc(var(--u) * 3.4); border: 0; background: none; color: var(--kb-ink); font-family: var(--font-sans); cursor: pointer; transform-origin: 50% 100%; } .kb-tag[data-kind='qa'] { --hue: #ff8f6b; } .kb-tag[data-kind='playlog'] { --hue: #63d3a6; } .kb-tag[data-kind='skills'] { --hue: #b79bf0; }
+.kb-tag::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 0; width: max(9px, calc(var(--u) * 0.72)); height: calc(var(--u) * 4.4); translate: -50% 0; border-radius: 3px; background: linear-gradient(90deg, #f8efdc, #d8c7a4); -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.kb-tag > span { display: grid; align-content: center; min-height: calc(var(--u) * 5.0); padding: calc(0.55em + 9px) 0.9em 0.6em; border-radius: 16px; background: linear-gradient(var(--hue) 9px, #fff 9px); box-shadow: 0 0 0 2.5px var(--kb-ink); text-align: center; } .kb-tag b { font-size: var(--kb-text); font-weight: 800; line-height: 1.25; } .kb-tag small { font-size: var(--kb-small); font-weight: 700; } :is(.kb-tag b, .kb-tag small):lang(en) { font-weight: 600; }
+.kb-tag:is(:hover, :focus-visible) > span { background: linear-gradient(var(--hue) 9px, #fffbe6 9px); }
+.kb-good { position: absolute; width: 34%; height: 20%; padding: 0; border: 0; border-radius: 30%; background: none; cursor: pointer; pointer-events: auto; } .kb-good:nth-child(1) { left: 12%; top: 8%; } .kb-good:nth-child(2) { left: 54%; top: 8%; } .kb-good:nth-child(3) { left: 12%; top: 32%; } .kb-good:nth-child(4) { left: 54%; top: 32%; }
+
+/* 作品 */
+.kb-notes { display: grid; } .kb-note { grid-area: 1 / 1; min-width: 0; } .kb-note h3 { font-size: calc(var(--u) * 2.1); } .kb-summary { font-weight: 700; } .kb-summary:lang(en) { font-weight: 500; }
+.kb-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6em; margin: 0; } .kb-metrics > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0.7em; padding: 0.24em 0 0.36em; background: radial-gradient(circle, #fff 1.9px, transparent 2.4px) 0 100% / 12px 5px repeat-x; } .kb-metrics dt { font-size: var(--kb-small); font-weight: 700; white-space: nowrap; } .kb-metrics dd { margin: 0; font-size: var(--kb-small); font-weight: 800; line-height: 1.45; } :is(.kb-metrics dt, .kb-metrics dd):lang(en) { font-weight: 600; }
+.kb-note[data-old] { pointer-events: none; }
+.kb-grab { width: 100%; height: 100%; touch-action: pan-y; pointer-events: auto; } .kb-picture { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .kb-picture img { width: 100%; height: 100%; object-fit: contain; }
+:root[data-scene='on'] .kb-picture img { opacity: 0; }
+/* 白い垣根：5 枚の板が、5 つの作品。いまの 1 枚だけ、のびて、黄色い */
+.kb-fence { position: relative; display: flex; align-items: flex-end; gap: calc(var(--u) * 0.42); margin: 0; padding: 0; list-style: none; } .kb-fence::before, .kb-fence::after { content: ""; position: absolute; z-index: -1; left: calc(var(--u) * -0.9); right: calc(var(--u) * -0.9); bottom: calc(var(--u) * 3.1); height: calc(var(--u) * 0.72); border-radius: 99px; background: #e8eef4; box-shadow: 0 0 0 2px var(--kb-ink); } .kb-fence::after { bottom: calc(var(--u) * 0.9); }
+.kb-fence li { flex: 1 1 0; min-width: 0; } .kb-fence button { position: relative; display: grid; align-items: center; width: 100%; height: calc(var(--u) * 5.9); padding: calc(var(--u) * 0.75) 0.32em calc(var(--u) * 0.5); border: 0; border-radius: calc(var(--u) * 2.2) calc(var(--u) * 2.2) 6px 6px / calc(var(--u) * 1.8) calc(var(--u) * 1.8) 6px 6px; background: linear-gradient(90deg, #fff 70%, #e6eef6); box-shadow: 0 0 0 2.5px var(--kb-ink); color: var(--kb-ink); font-family: var(--font-sans); font-size: clamp(12px, calc(var(--u) * 0.86), 20px); font-weight: 800; line-height: 1.22; text-align: center; cursor: pointer; transform-origin: 50% 100%; } .kb-fence:lang(en) button { font-weight: 600; }
+.kb-fence button:hover { background: #fff6cf; } .kb-fence button[aria-current] { height: calc(var(--u) * 7.1); background: linear-gradient(90deg, #ffe56a 70%, #ffc81c); }
+@media (prefers-reduced-motion: no-preference) { .kb-fence button { transition: height 420ms cubic-bezier(0.3, 2.0, 0.5, 1), background-color 160ms; } .kb-fence button:is(:hover, :focus-visible) { animation: kb-jelly 520ms ease-out; } }
+
+/* 分析：扉の上に重ねた、12 の札 */
+.kb-doors { display: grid; grid-template: repeat(4, 1fr) / repeat(3, 1fr); width: 100%; height: 100%; margin: 0; padding: 0; list-style: none; } .kb-doors li { display: grid; min-width: 0; min-height: 0; } .kb-doors button { position: relative; display: block; min-width: 0; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; pointer-events: auto; } .kb-doors img { width: 100%; height: 100%; object-fit: contain; } :root[data-scene='on'] .kb-doors img { opacity: 0; }
+.kb-doors span { position: absolute; z-index: 2; left: 50%; top: 84%; width: max-content; max-width: 160%; padding: 0.12em 0.8em 0.18em; border-radius: 99px; background: #fff; box-shadow: 0 0 0 2px var(--kb-ink); color: var(--kb-ink); font-size: var(--kb-small); font-weight: 800; line-height: 1.3; translate: -50% -50%; opacity: 0; pointer-events: none; } /* 名札は、扉の下の青い帯の上（絵には、かけない） */ .kb-doors:lang(en) span { font-weight: 600; } .kb-doors button:is(:hover, :focus-visible, [aria-current]) span { opacity: 1; } .kb-doors button[aria-current] span { background: #ffdb3e; } :root[data-scene='on'] .kb-chapter:not([data-there]) .kb-doors span { opacity: 0; } /* もちが着くまでは、扉もまだ見えていない */
+@media (prefers-reduced-motion: no-preference) { .kb-doors button:is(:hover, :focus-visible) span { animation: kb-pop 300ms cubic-bezier(0.3, 1.9, 0.5, 1); } }
+/* 絵の額：通りのもちの口と同じ、ふっくらした縁 */
+.kb-cover-card { display: block; width: 100%; padding: calc(var(--u) * 0.72); border: 0; border-radius: calc(var(--u) * 1.9); background: linear-gradient(160deg, #fff6e6, #f6d9b0); box-shadow: inset 0 3px 5px rgb(255 255 255 / 0.95), inset 0 -5px 9px rgb(202 122 60 / 0.42), 0 8px 18px rgb(80 50 30 / 0.24); cursor: pointer; } .kb-cover-card img { display: block; width: 100%; height: auto; border-radius: calc(var(--u) * 1.25); }
+.kb-tales { display: grid; } .kb-tale { grid-area: 1 / 1; min-width: 0; } .kb-tale[data-old] { pointer-events: none; } .kb-tale h3 { font-size: calc(var(--u) * 1.9); } .kb-reads { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+
+/* 連絡先・お礼 */
+.kb-mail { display: block; width: fit-content; max-width: 100%; color: var(--kb-ink); font-weight: 800; font-variant-numeric: lining-nums; line-height: 1.3; text-decoration: underline 3px #fff; text-underline-offset: 0.24em; overflow-wrap: anywhere; } .kb-mail:lang(en) { font-weight: 600; }
+.kb-ending { --ink: #fff3df; color: #fff3df; } .kb-ending .world-colophon { --ink: #fff3df; --halo: rgb(24 28 84 / 0.9); z-index: 40; }
+
+/* 替わる文章：前のものは、すぐに引っこみ、次のものが、少し遅れて、ぷるんと出る */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.kb-note, .kb-tale)[data-old] { animation: kb-out 110ms ease-in both; } :is(.kb-note, .kb-tale)[data-fresh] { animation: kb-in 380ms cubic-bezier(0.3, 1.5, 0.5, 1) 120ms backwards; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.kb-note, .kb-tale)[data-old] { opacity: 0; } }
+@keyframes kb-out { to { opacity: 0; translate: 0 10px; } } @keyframes kb-in { from { opacity: 0; translate: 0 22px; scale: 1 0.94; } }

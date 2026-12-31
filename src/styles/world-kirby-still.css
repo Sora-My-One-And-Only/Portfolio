@@ -1,0 +1,14 @@
+/* 星之卡比 探索发现 の世界：動かない通りの眺め。専用ページのうしろと、景色の描けない端末で使う（絵は、景色と同じもの） */
+
+/* 空と、遠くの街と、草 */
+.world-kirby::before { content: ""; position: fixed; z-index: 1; inset: 0; display: none; pointer-events: none; background: url('../assets/worlds/kirby/tall.webp') 50% calc(100% + 66px) / auto 216px repeat-x, url('../assets/worlds/kirby/meadow.webp') 30% calc(100% - 24px) / auto 168px repeat-x, linear-gradient(transparent calc(100% - 300px), rgb(196 233 253 / 0.70) calc(100% - 214px), rgb(196 233 253 / 0.60)), url('../assets/worlds/kirby/far.webp') 42% calc(100% - 96px) / auto 236px repeat-x, linear-gradient(#2e90e8, #63bff9 46vh, #c4eafd calc(100% - 180px)); }
+.world-kirby:has(> .relative.z-10:not(main))::before, :root[data-scene='off'] .world-kirby::before { display: block; }
+
+/* 景色の描けない端末：もちは、焼いた絵のまま、物のかわりに、章の横に座っている。絵と記事は、皮の額に入れる */
+:root[data-scene='off'] :is(.kb-top, .kb-about, .kb-contact, .kb-ending) .kb-seat::before { content: ""; position: absolute; left: 50%; bottom: 0; width: min(150%, 62vh); aspect-ratio: 1; translate: -50% 17%; background: radial-gradient(50% 50% at 50% 50%, rgb(20 50 30 / 0.42), transparent) 50% 73.5% / 56% 7% no-repeat, url('../assets/worlds/kirby/mochi.webp') 0 0 / 400% 200% no-repeat; }
+:root[data-scene='off'] .kb-top .kb-seat::before { width: min(112%, 82vh); } :root[data-scene='off'] .kb-contact .kb-seat::before { background-position: 50% 73.5%, 33.33% 0; } :root[data-scene='off'] .kb-ending .kb-seat::before { background-position: 50% 73.5%, 100% 100%; }
+:root[data-scene='off'] :is(.kb-works, .kb-analysis) .kb-seat { --skin: clamp(18px, 2.3vw, 38px); }
+:root[data-scene='off'] :is(.kb-works, .kb-analysis) .kb-seat::before { content: ""; position: absolute; z-index: 1; inset: calc(var(--skin) * -0.92); border: calc(var(--skin) * 1.93) solid transparent; border-image: url('../assets/worlds/kirby/frame.webp') 142 / 1 / 0 stretch; pointer-events: none; }
+:root[data-scene='off'] :is(.kb-works, .kb-analysis) .kb-seat::after { content: ""; position: absolute; z-index: 1; bottom: calc(100% + var(--skin) * -0.66); left: 50%; width: calc(var(--skin) * 17); max-width: 112%; aspect-ratio: 1120 / 282; translate: -50% 0; background: url('../assets/worlds/kirby/head.webp') 50% 0 / 100% 200% no-repeat; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); pointer-events: none; }
+:root[data-scene='off'] .kb-picture { background: #14203f; } :root[data-scene='off'] .kb-doors { gap: 2px; background: #fff7e8; } :root[data-scene='off'] .kb-doors img { object-position: 50% 0; }
+@media (max-width: 1023px), (max-aspect-ratio: 11/10) { :root[data-scene='off'] :is(.kb-works, .kb-analysis) .kb-seat::after { max-width: 100%; } :root[data-scene='off'] .kb-top .kb-seat::before { width: min(82vw, 330px); translate: -50% 12%; } :root[data-scene='off'] :is(.kb-about, .kb-contact, .kb-ending) .kb-seat::before { display: none; } }

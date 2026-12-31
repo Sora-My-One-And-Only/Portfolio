@@ -12,7 +12,7 @@ const MARKED = [
   'pair', 'rescue', 'last', 'rift', 'rebirth',
   'ghost', 'astro', 'persona', 'nier', 'zelda', 'xvi', 'dive', 'arc', 'scarlet', 'ryza',
   'walk', 'gta6', 'rdr2', 'wilds', 'siege', 'sifu', 'ori', 'doctor', 'dmc', 'arcane',
-  'control', 'fallout', 'miside', 'mgs', 'splat', 'hifi', 'mario',
+  'control', 'fallout', 'miside', 'mgs', 'splat', 'hifi', 'mario', 'kirby',
 ];
 /**
  * 標志のないゲーム。FINAL FANTASY XV のあと、上の段が PlayStation、下の段が Steam で、それぞれ遊んだ時間の長い順。

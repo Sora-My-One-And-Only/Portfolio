@@ -52,4 +52,5 @@ export const WORLD_SITES: Record<WorldId, () => Promise<{ default: ComponentType
   splat: () => import('./splat/SplatSite'),
   hifi: () => import('./hifi/HifiSite'),
   mario: () => import('./mario/MarioSite'),
+  kirby: () => import('./kirby/KirbySite'),
 };

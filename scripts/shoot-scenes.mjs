@@ -36,6 +36,7 @@ const SHOTS = {
   splat: { at: 0, x: 0.5, piece: true }, hifi: { at: 0, x: 0.6, piece: true },
   // 街は、紙に刷った写真として、画面の要素で敷いてある
   mario: { at: 1, x: 0.56, wait: 7000, scene: '.world-scene, .mo-photo-evening, .mo-photo-evening *', piece: true },
+  kirby: { at: 0, x: 0.69, piece: true },
 };
 mkdirSync(out, { recursive: true });
 const { work, send, run, close } = await openChrome(bin);
