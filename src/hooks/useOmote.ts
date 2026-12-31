@@ -6,6 +6,7 @@ import {
 } from '../lib/omote';
 import { freshStart } from '../lib/fresh-start';
 import { signGuestbook } from '../lib/guestbook';
+import { takeOpenLink, watchOpenLink } from '../lib/open-link';
 import { endedByReload, readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
 import { readVisitor, saveVisitor, type Visitor } from '../lib/omote-visitor';
 import { readAbsence, saveLastVisit } from '../lib/visitor-traces';
@@ -17,10 +18,14 @@ const PLAIN_TITLE = 'Game Design Portfolio';
 
 /**
  * 表版（ところどころ伏せられた作品集と、その奥の謎解き）と里版（本来のサイト）の切り替え。
- * 作品や記事への直接リンクで来た人には、謎解きをはさまずに里版を見せる。
+ * 作品や記事への直接リンクで来た人と、アドレスに #open を付けて開いた人（lib/open-link.ts）には、謎解きをはさまずに里版を見せる。
  */
 export function useOmote(startsAtTop: boolean) {
-  const [sealed, setSealed] = useState(() => startsAtTop && !readUnsealed());
+  const [sealed, setSealed] = useState(() => {
+    takeOpenLink();
+    return startsAtTop && !readUnsealed();
+  });
+  useEffect(watchOpenLink, []);
   /** 最後の問いかけに「知りたい」と答えて、名前を探しているか */
   const [searching, setSearching] = useState(readSearching);
   /** 前に来てから、どれだけ経ったか */
