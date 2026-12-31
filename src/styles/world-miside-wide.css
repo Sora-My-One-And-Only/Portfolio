@@ -1,0 +1,42 @@
+/* 米塔の世界：広い画面の版面。どの部品も、部屋の壁の上の場所（m）で置く。--m は 1 m の長さ、--s は窓のまわりの大きさ、--mid は見ている真ん中で、lib/miside/link の plan と、必ずそろえる */
+
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .world-miside { --s: 1; --mid: 0; --west: 2.80; --m: min(17.0648cqw, 30.303cqh); --col: calc(-2.78 + 3.515 * var(--s)); }
+  .mi-stage { height: 100vh; min-height: 560px; } .mi-in { position: absolute; inset: 0; container-type: size; pointer-events: none; } .mi-in > * { --mi-text: clamp(14px, calc(var(--m) * 0.0625), 28px); --mi-small: clamp(12.5px, calc(var(--m) * 0.0510), 22px); position: absolute; font-size: var(--mi-text); pointer-events: auto; } .mi-in :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { min-height: max(42px, calc(var(--m) * 0.162)); }
+
+  /* 文章の列：窓のない側の壁 */
+  .mi-wall { left: calc(50% + (var(--col) - var(--mid)) * var(--m)); right: calc(50% - (2.80 - var(--mid)) * var(--m)); top: calc(50% - 1.30 * var(--m)); bottom: calc(50% - 1.07 * var(--m)); display: flex; flex-direction: column; } .mi-title { font-size: calc(var(--m) * var(--size, 0.30)); } .mi-title:lang(en) { --size: 0.25; } .mi-works .mi-title:lang(en) { --size: 0.182; } .mi-analysis .mi-title { --size: 0.225; } .mi-analysis .mi-title:lang(en) { --size: 0.188; }
+
+  /* 表紙：--jamb は、戸口の左の縁 */
+  .mi-top .mi-in { --jamb: calc(min(100cqw - 40cqh, 50cqw + 66.1cqh) - 21.6cqh); } .mi-name { left: 4.6cqw; top: calc(47% - min(76cqh, var(--jamb) - 4.6cqw - 13cqh) * 0.5); width: min(76cqh, calc(var(--jamb) - 4.6cqw - 13cqh)); } .mi-top .mi-name { container-type: inline-size; margin-left: calc((var(--jamb) - 4.6cqw - 13cqh - min(76cqh, var(--jamb) - 4.6cqw - 13cqh)) * 0.5); } .mi-job { margin-top: -0.35em; font-size: min(calc(var(--u) * 2.0), 8.4cqi); } .mi-job:lang(en) { font-size: min(calc(var(--u) * 2.0), 6.2cqi); } .mi-tagline { left: calc(var(--jamb) - 20cqh); top: 12.5cqh; translate: -50% 0; font-size: calc(var(--u) * 1.62); } .mi-tagline span::after { left: calc(100% - 2.4em); }
+
+  /* プロフィール */
+  .mi-about .mi-lead { margin-top: calc(var(--m) * 0.055); } .mi-rows { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: calc(var(--m) * 0.055) calc(var(--m) * 0.12); margin-top: calc(var(--m) * 0.085); } .mi-cord { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--m) * 0.050); margin: auto 0 0; } .mi-photo b { font-size: clamp(11.5px, calc(var(--m) * 0.0475), 21px); } .mi-photo small { font-size: clamp(11.5px, calc(var(--m) * 0.044), 19px); } html[data-scene='on'] .mi-photo > i { opacity: 0; }
+
+  /* 作品：窓の四角と、腰かけの上のカセット */
+  .mi-pane { left: calc(50% + (-2.95 + 0.45 * var(--s) - var(--mid)) * var(--m)); top: calc(50% - (2.44 * var(--s) - 1.2) * var(--m)); width: calc(2.70 * var(--s) * var(--m)); height: calc(1.57 * var(--s) * var(--m)); } html[data-scene='on'] .mi-pane img { opacity: 0; animation: none; }
+  .mi-carts { left: 50%; top: calc(50% - (0.05 + (0.625 * var(--s) - 1.25) * 1.0406) * var(--m)); width: 0; height: 0; } .mi-carts li { position: absolute; left: calc((-2.95 + (1.17 + 0.29 * var(--i)) * var(--s) - var(--mid)) * 1.0406 * var(--m)); width: calc(0.245 * var(--s) * var(--m)); height: calc(0.32 * var(--s) * var(--m)); translate: -50% -50%; } html[data-scene='on'] .mi-carts button { background: none; box-shadow: none; } html[data-scene='on'] .mi-carts img { opacity: 0; }
+  .mi-notes { margin-top: calc(var(--m) * 0.045); } .mi-note h3 { margin: 0.10em 0 0.30em; font-size: calc(var(--m) * 0.108); } .mi-note h3:lang(en) { font-size: calc(var(--m) * 0.098); } .mi-note .mi-summary { line-height: 1.68; } .mi-note .mi-summary:lang(en) { line-height: 1.45; } .mi-facts { gap: calc(var(--m) * 0.032) calc(var(--m) * 0.10); margin: calc(var(--m) * 0.062) 0 calc(var(--m) * 0.080); } .mi-works .mi-foot { margin-top: auto; } .mi-foot .mi-lead { margin-bottom: calc(var(--m) * 0.040); font-size: var(--mi-small); line-height: 1.55; }
+
+  /* 分析：左右を返した部屋。日よけは、壁から 0.34 m 手前なので、すべるときは、壁より少し速い（--slide は、lib/stage/miside/world が書く） */
+  .mi-analysis .mi-wall { left: calc(50% - (var(--west) + var(--mid)) * var(--m)); right: calc(50% + (var(--col) + var(--mid)) * var(--m)); } .mi-rack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc(var(--m) * 0.262); gap: calc(var(--m) * 0.052) calc(var(--m) * 0.042); margin-top: calc(var(--m) * 0.085); } .mi-rack button { font-size: clamp(11.5px, calc(var(--m) * 0.0490), 22px); letter-spacing: -0.01em; } html[data-scene='on'] .mi-rack button { background: none; }
+  .mi-analysis .mi-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; } .mi-blank { width: calc(var(--m) * 0.30); height: calc(var(--m) * 0.20); }
+  .mi-blind { left: calc(50% + (1.62 - 1.80 * var(--s) - var(--mid)) * var(--m)); width: calc(2.66 * var(--m)); top: calc(50% - 1.32 * var(--m)); height: calc(2.06 * var(--m)); translate: calc(var(--slide, 0) * 0.0496px) 0; } .mi-tale { position: absolute; inset: calc(var(--m) * 0.085) calc(var(--m) * 0.10) calc(var(--m) * 0.075); display: flex; flex-direction: column; } html[data-scene='on'] .mi-tale[data-old] { opacity: 1; } html[data-scene='on'] .mi-tale:not([data-shown]) { opacity: 0; pointer-events: none; } html[data-scene='on'] .mi-art img { opacity: 0; } .mi-told { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-height: 0; padding-top: calc(var(--m) * 0.045); } .mi-tale h3 { margin: 0.10em 0 0.35em; font-size: calc(var(--m) * 0.086); line-height: 1.32; } .mi-tale h3:lang(en) { font-size: calc(var(--m) * 0.080); } .mi-tale .mi-summary { line-height: 1.62; } .mi-tale .mi-summary:lang(en) { line-height: 1.42; } .mi-told .btn-3d-primary { margin: auto 0 2px 2px; }
+
+  /* 連絡先 */
+  .mi-contact .mi-wall { top: calc(50% - 0.92 * var(--m)); bottom: auto; } .mi-chat { display: grid; gap: calc(var(--m) * 0.075); margin-top: calc(var(--m) * 0.10); } .mi-bubble { width: fit-content; max-width: 94%; padding: calc(var(--m) * 0.060) calc(var(--m) * 0.100); font-size: 1.06em; } .mi-reply { justify-self: end; padding-bottom: calc(var(--m) * 0.085); } .mi-mail { margin-bottom: calc(var(--m) * 0.070); font-size: calc(var(--m) * 0.092); }
+
+  /* お礼 */
+  .mi-phone { left: 4.5%; top: 50%; width: 53%; aspect-ratio: 2; translate: 0 -50%; } .mi-ending .mi-in > .mi-phone { pointer-events: none; } .mi-bye { left: 62%; right: 3.5%; top: 50%; translate: 0 -54%; } .mi-thanks h2 { font-size: min(calc(var(--u) * 4.6), 5.4cqw); } .mi-thanks:lang(ja) h2 { font-size: min(calc(var(--u) * 2.9), 3.2cqw); } .mi-thanks:lang(en) h2 { font-size: min(calc(var(--u) * 4.2), 5cqw); } .mi-ending .world-actions { margin-top: calc(var(--u) * 2); }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-width: 1399.98px), (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) { .world-miside { --s: 0.90; } .mi-bye { left: 60.5%; } }
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-width: 1199.98px) { .world-miside { --s: 0.80; --mid: 0.12; --west: 2.60; --m: min(17.7936cqw, 30.303cqh); } .mi-blind { height: calc(2.14 * var(--m)); } .mi-tale .mi-summary:not(:lang(en)) { line-height: 1.5; } }
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-width: 1360px) { .mi-wall :is(.world-actions, .world-more) { gap: 10px; } .world-miside .mi-wall :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { padding-inline: 14px; font-size: 13px; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+    .mi-chapter { --pinned: 1; } .mi-stage { position: sticky; top: 0; overflow: visible; } .mi-top { height: 118vh; } .mi-about { height: 150vh; } .mi-works { height: 440vh; } .mi-analysis { height: 165vh; } .mi-contact { height: 145vh; }
+    /* 文章は、画面に留めて、部屋と一緒に、横へすべらせる（lib/stage/miside/world） */
+    html[data-scene='on'] .mi-in { position: fixed; } html[data-scene='on'] .mi-chapter:not([data-on]) .mi-in { opacity: 0; } html[data-scene='on'] .mi-chapter:not([data-now]) :is(.mi-in, .mi-in *) { pointer-events: none; }
+  }
+}

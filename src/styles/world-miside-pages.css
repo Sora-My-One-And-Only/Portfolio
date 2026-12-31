@@ -1,0 +1,28 @@
+/* 米塔の世界：専用ページ。部屋の格子の布の上に、丸い角の、白い紙 */
+
+.mi-cover { position: fixed; z-index: 80; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body:has(> .mi-cover) .world-miside > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+
+.world-miside > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--mi-bar) + 34px) 0 110px; background: none; color: var(--c-ink); }
+.world-miside > .relative.z-10:not(main) > :first-child { position: relative; width: min(1320px, 100% - 9vw); margin: 0 auto; padding: calc(34px + clamp(50px, 4.8vw, 92px)) clamp(22px, 4.4vw, 88px) clamp(56px, 6vw, 110px); isolation: isolate; }
+/* 紙：飴の札と同じ、白い縁と、上の帯の網点 */
+.world-miside > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 4px solid #fff; border-radius: 34px; background: linear-gradient(#dc2f68 0 10px, transparent 26px), radial-gradient(circle, rgb(255 214 226 / 0.55) 0 1.4px, transparent 1.8px) 0 0 / 8px 26px no-repeat, linear-gradient(#cf2560 0 26px, #ffd3d8 26px 30px, var(--c-surface) 30px); box-shadow: 0 0 0 2.5px var(--mi-plum), 0 9px 0 2px rgb(74 31 77 / 0.20); pointer-events: none; }
+/* 部屋の窓に掛かっているのと同じ布の、短いカーテン（絵は lib/miside/cover.ts が、部屋から写す） */
+.world-miside > .relative.z-10:not(main) > :first-child::after { content: ""; position: absolute; z-index: -1; inset: 4px 4px auto; height: 96px; border-radius: 30px 30px 0 0; background: var(--mi-hem, none) 50% 0 / 1880px auto no-repeat; filter: drop-shadow(0 3px 2px rgb(74 31 77 / 0.22)); pointer-events: none; }
+.world-miside > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-miside .sub-page { background: none; } .world-miside .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-miside > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 62px); font-weight: 900; line-height: 1.3; } .world-miside > .relative.z-10:not(main) h1:lang(en) { font-size: clamp(27px, 3.3vw, 64px); font-weight: 400; line-height: 1.14; }
+.world-miside > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 900; } .world-miside > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
+/* 札：指すと、ふくらんで、桃色の縁が付く */
+.world-miside > .relative.z-10:not(main) .card-3d-console { position: relative; border: 2px solid #efb9bf; border-radius: 22px; background: #fff3ef; box-shadow: none; --mat: clamp(8px, 0.7vw, 13px); transition: translate 180ms cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 180ms, border-color 120ms; } .world-miside > .relative.z-10:not(main) .card-3d-console > button > img { border-radius: 14px; }
+.world-miside > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; translate: 0 -4px; border-color: var(--mi-berry); box-shadow: 0 6px 0 #f3a9b6; }
+.world-miside > .relative.z-10:not(main) .work-stage > .relative { border: 4px solid #fff; border-radius: 22px; overflow: hidden; background-color: #2a1030; box-shadow: 0 0 0 2.5px var(--mi-plum); } .world-miside .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-miside [role='tab'][aria-selected='true'] { background: linear-gradient(#dc2f68, #b31450) !important; color: #fff !important; } .world-miside > .relative.z-10:not(main) [role='radio'][aria-checked='true'], .world-miside > .relative.z-10:not(main) [aria-pressed='true']:not(.btn-3d-primary, .btn-3d-secondary), .world-miside > .relative.z-10:not(main) [aria-selected='true']:not([role='tab'], .btn-3d-primary, .btn-3d-secondary) { background-color: var(--mi-plum); color: #fff; }
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .mi-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: mi-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 140px; } }
+  @supports not (animation-timeline: scroll()) { .mi-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes mi-tuck { to { transform: translateY(calc(-100% - 10px)); } }
+html[data-world='miside'] .world-dialog { background: rgb(74 31 77 / 0.55); } html[data-world='miside'] .world-dialog-panel { border: 4px solid #fff; border-radius: 28px; background: linear-gradient(#cf2560 0 16px, #ffd3d8 16px 20px, #fffaf6 20px); color: var(--c-ink); box-shadow: 0 0 0 2.5px #4a1f4d, 0 24px 60px rgb(60 14 50 / 0.4); }
+.world-miside dd.break-all { word-break: normal; overflow-wrap: anywhere; }
+.world-miside > .relative.z-10:not(main) :is(.btn-3d-primary, .btn-3d-secondary) :is(span, small, svg) { color: inherit !important; opacity: 1; }

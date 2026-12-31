@@ -16,7 +16,8 @@ function sprout() {
   }
   const one = new DataTexture(data, SIDE, SIDE, RGBAFormat); one.wrapS = one.wrapT = RepeatWrapping; one.magFilter = LinearFilter; one.minFilter = LinearMipmapLinearFilter; one.generateMipmaps = true; one.anisotropy = 4; one.needsUpdate = true; return one;
 }
-export interface Pelt extends Pick<Recipe, 'own' | 'shine' | 'sheen' | 'side' | 'head' | 'paint' | 'wear'> {
+/** 毛の生やし方。どの材料でも同じ */
+export interface Cut {
   /** 毛の長さ（m）。grow は、場所ごとの割合（float の式。position と normal が使える） */ long?: number; grow?: string;
   /** grow と comb の前に置く、頂点シェーダーの準備 */ start?: string;
   /** なでつける向き（形の中の軸）と、強さ */ comb?: string; lie?: number;
@@ -24,33 +25,47 @@ export interface Pelt extends Pick<Recipe, 'own' | 'shine' | 'sheen' | 'side' | 
   /** どの部品にも生やす（ふつうは、KIND.fur の部品だけ） */ every?: boolean;
   /** 1 枚の布のような形（strip）の、両面に生やす。毛の並びは、uv に、この大きさ（m）を掛けて決める。paint では vBack が、裏で 1 になる */ sheet?: [number, number];
 }
+export interface Pelt extends Cut, Pick<Recipe, 'own' | 'shine' | 'sheen' | 'side' | 'head' | 'paint' | 'wear' | 'shaded'> {}
 /** 1 つの層の厚みの中で、視線をたどる回数。これで、少ない層でも、輪郭に層の線が見えない */
 const STEPS = 3;
-/** 毛の材料。peltOn で、形に生やす */
-export function pelt({ long = 0.026, grow = '1.0', start = '', comb = 'vec3(0.0, -1.0, 0.3)', lie = 1.15, layers = 11, thick = 0.62, streak = 2.2, root = 0.6, every = false, sheet, own = {}, paint = '', ...rest }: Pelt = {}) {
+/**
+ * 毛の GLSL。材料の作りが違っても（three の標準の材料・世界ごとの手書きの材料）同じ毛になるよう、ここだけに書く。
+ * face は、形の中の面の向きを持つ varying の名前。vertex は transformed を objectNormal のほうへ伸ばし、fragment は、すき間を捨てて diffuseColor.a と high・hair を残し、tone は根もとを暗くする
+ */
+export function hairs({ long = 0.026, grow = '1.0', start = '', comb = 'vec3(0.0, -1.0, 0.3)', lie = 1.15, layers = 11, thick = 0.62, streak = 2.2, root = 0.6, every = false, sheet }: Cut, face = 'vFace') {
   strands ??= sprout(); users++;
-  const unit = GAP * MANY * thick, k = `vec2(${(1 / unit).toFixed(4)}, ${(1 / unit / streak).toFixed(4)})`, one = stuff({ ...rest, own: { ...own, strands: { value: strands } }, paint: `vec3 up = ${sheet ? 'vec3(0.0, 0.0, 1.0)' : 'normalize(vFace)'}, sx = dFdx(vRoot), sy = dFdy(vRoot), ray = normalize(vRay); int side = abs(up.x) > max(abs(up.y), abs(up.z)) ? 0 : abs(up.y) > abs(up.z) ? 1 : 2; vec2 ux = flat2(sx, side) * ${k}, uy = flat2(sy, side) * ${k};
+  const unit = GAP * MANY * thick, k = `vec2(${(1 / unit).toFixed(4)}, ${(1 / unit / streak).toFixed(4)})`;
+  return {
+    many: sheet ? layers * 2 : layers, own: { strands: { value: strands } },
+    head: 'varying float vHigh, vBack, vLong; varying vec3 vRoot, vWay, vRay;', lib: 'vec2 lieBy; vec2 flat2(vec3 p, int side) { return side == 0 ? p.zy : side == 1 ? p.xz : p.xy; }',
+    // 毛のない所は、もとの面の少し下へ沈めて隠す（1 点へ集めると、境目の三角形が、長く伸びて見える）
+    vertex: `{ vBack = ${sheet ? 'float(gl_InstanceID % 2)' : '0.0'}; ${start} float grow = ${grow}, high = 1.0 - (float(gl_InstanceID${sheet ? ' / 2' : ''}) + 0.5) / ${layers.toFixed(1)}; vec3 up = normalize(objectNormal) * (1.0 - 2.0 * vBack), way = ${comb}; way -= up * dot(way, up); way *= ${sheet ? '0.0' : lie.toFixed(2)}; vHigh = high; vLong = ${long.toFixed(4)} * grow; vWay = way; vRoot = ${sheet ? `vec3(uv * vec2(${sheet[0].toFixed(3)}, ${sheet[1].toFixed(3)}), 0.0)` : 'position'};
+transformed += (up * high + way * high * high) * vLong - up * 0.0025 * (1.0 - smoothstep(0.0, 0.06, grow));${every || sheet ? '' : ` if (floor(uv.y * 0.5 + 0.01) != ${(KIND.fur / 2).toFixed(1)}) transformed = vec3(0.0);`} }`,
+    fragment: `vec3 up = ${sheet ? 'vec3(0.0, 0.0, 1.0)' : `normalize(${face})`}, sx = dFdx(vRoot), sy = dFdy(vRoot), ray = normalize(vRay); int side = abs(up.x) > max(abs(up.y), abs(up.z)) ? 0 : abs(up.y) > abs(up.z) ? 1 : 2; vec2 ux = flat2(sx, side) * ${k}, uy = flat2(sy, side) * ${k};
 // 小さく見えるときは、毛を太くして、いつも 2 画素より細くしない（ちらつきと、のっぺりを防ぐ）
 float near = max(length(ux), length(uy)) * ${MANY.toFixed(1)}, lod = max(0.0, log2(near * 2.0 + 1e-6)), k0 = exp2(-floor(lod)), much_ = fract(lod); near *= exp2(-lod); float soft = clamp(near * 0.9, 0.08, 0.5), keep = 0.0, high = vHigh; vec4 hair = vec4(0.0);
 float down = min(dot(ray, up), -0.14); vec3 slide = (ray - up * dot(ray, up)) / down;
 for (int i = 0; i < ${sheet ? 1 : STEPS}; i++) { float h = max(0.0, vHigh - float(i) * ${(1 / layers / STEPS).toFixed(5)}); vec3 q = vRoot + (slide * (h - vHigh) + vWay * (vHigh * vHigh - h * h)) * vLong; vec2 u = flat2(q, side) * ${k};${sheet ? ` u.y -= h * h * ${(lie * long / unit / streak).toFixed(4)};` : ''}
   vec4 one = mix(textureGrad(strands, u * k0, ux * k0, uy * k0), textureGrad(strands, u * k0 * 0.5, ux * k0 * 0.5, uy * k0 * 0.5), much_); float now = (one.r - h * 0.86) / soft + 0.5; if (now > keep) { keep = now; high = h; hair = one; } if (keep > 0.95) break; }
-if (keep < 0.06) discard; diffuseColor.a = min(1.0, keep);
-gloss = 0.16; metal = 0.0; ${rest.wear ? `kind = ${KIND.fur / 2};` : ''} ${paint} diffuseColor.rgb *= mix(${root.toFixed(2)}, 1.08, smoothstep(0.0, 0.85, high)) * (0.86 + 0.26 * hair.g); lieBy = hair.ba - 0.5;`,
-    head: `varying float vHigh, vBack, vLong; varying vec3 vRoot, vWay, vRay; vec2 lieBy; vec2 flat2(vec3 p, int side) { return side == 0 ? p.zy : side == 1 ? p.xz : p.xy; }\n${rest.head ?? ''}` });
-  const first = one.onBeforeCompile; one.alphaToCoverage = true;
+if (keep < 0.06) discard; diffuseColor.a = min(1.0, keep);`,
+    tone: `diffuseColor.rgb *= mix(${root.toFixed(2)}, 1.08, smoothstep(0.0, 0.85, high)) * (0.86 + 0.26 * hair.g); lieBy = hair.ba - 0.5;`,
+    drop() { if (!--users) { strands?.dispose(); strands = null; } },
+  };
+}
+/** 毛の材料。peltOn で、形に生やす */
+export function pelt({ own = {}, paint = '', shine, sheen, side, head, wear, shaded, ...cut }: Pelt = {}) {
+  const set = hairs(cut), one = stuff({ shine, sheen, side, wear, shaded, own: { ...own, ...set.own }, head: `${set.head} ${set.lib}\n${head ?? ''}`, paint: `${set.fragment}\ngloss = 0.16; metal = 0.0; ${wear ? `kind = ${KIND.fur / 2};` : ''} ${paint} ${set.tone}` }), first = one.onBeforeCompile; one.alphaToCoverage = true;
   one.onBeforeCompile = (shader, renderer) => {
     first.call(one, shader, renderer);
-    // 毛のない所は、もとの面の少し下へ沈めて隠す（1 点へ集めると、境目の三角形が、長く伸びて見える）
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vHigh, vBack, vLong; varying vec3 vRoot, vWay, vRay;').replace('#include <project_vertex>', `{ vBack = ${sheet ? 'float(gl_InstanceID % 2)' : '0.0'}; ${start} float grow = ${grow}, high = 1.0 - (float(gl_InstanceID${sheet ? ' / 2' : ''}) + 0.5) / ${layers.toFixed(1)}; vec3 up = normalize(objectNormal) * (1.0 - 2.0 * vBack), way = ${comb}; way -= up * dot(way, up); way *= ${sheet ? '0.0' : lie.toFixed(2)}; vHigh = high; vLong = ${long.toFixed(4)} * grow; vWay = way; vRoot = ${sheet ? `vec3(uv * vec2(${sheet[0].toFixed(3)}, ${sheet[1].toFixed(3)}), 0.0)` : 'position'};
-transformed += (up * high + way * high * high) * vLong - up * 0.0025 * (1.0 - smoothstep(0.0, 0.06, grow));${every || sheet ? '' : ` if (floor(uv.y * 0.5 + 0.01) != ${(KIND.fur / 2).toFixed(1)}) transformed = vec3(0.0);`} }\n#include <project_vertex>\nvRay = transpose(mat3(modelViewMatrix)) * mvPosition.xyz;`);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${set.head}`).replace('#include <project_vertex>', `${set.vertex}\n#include <project_vertex>\nvRay = transpose(mat3(modelViewMatrix)) * mvPosition.xyz;`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(normal + vec3(lieBy * 0.7, 0.0));');
   };
-  const drop = one.dispose.bind(one); one.dispose = () => { drop(); if (!--users) { strands?.dispose(); strands = null; } };
-  return Object.assign(one, { many: sheet ? layers * 2 : layers });
+  const drop = one.dispose.bind(one); one.dispose = () => { drop(); set.drop(); };
+  return Object.assign(one, { many: set.many });
 }
-export type Hair = ReturnType<typeof pelt>;
+/** 毛の材料：何枚重ねるかを持つ */
+export type Hair = Material & { many: number };
 /** 形に、毛を生やす。外側の層から先に描いて、隠れる層を省く。形と動きは、もとの物のまま */
 export function peltOn(home: Mesh, hair: Hair) {
-  const one = new InstancedMesh(home.geometry, hair as Material, hair.many), same = new Matrix4(); for (let i = 0; i < hair.many; i++) one.setMatrixAt(i, same); one.frustumCulled = false; one.castShadow = false; one.receiveShadow = home.receiveShadow; one.layers.mask = home.layers.mask; home.add(one); return one;
+  const one = new InstancedMesh(home.geometry, hair, hair.many), same = new Matrix4(); for (let i = 0; i < hair.many; i++) one.setMatrixAt(i, same); one.frustumCulled = false; one.castShadow = false; one.receiveShadow = home.receiveShadow; one.layers.mask = home.layers.mask; home.add(one); return one;
 }

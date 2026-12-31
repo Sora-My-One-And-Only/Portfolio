@@ -1,6 +1,8 @@
 import { Color, DoubleSide, FrontSide, Matrix4, ShaderMaterial, type Side, type Texture, Vector3, Vector4 } from 'three';
 import { cloudy } from '../noise';
 import { SUNLIT } from '../sunlit';
+import { ALONG, type Wear } from '../weave';
+import type { Clad } from './clad';
 
 export { SUNLIT };
 const tone = (hex = '#000') => ({ value: new Color(hex) });
@@ -60,13 +62,15 @@ interface Look {
   side?: Side; /** 頂点の動き（p と n を書き替える GLSL） */ sway?: string; /** 頂点の側だけの下ごしらえ */ before?: string; /** 両方の側の uniform など */ head?: string; /** 色の側だけの下ごしらえ */ lib?: string;
   /** 色（base）・照り（gloss・metal）・向き（n）を書き替える GLSL。at・vSpot・vUv・sun が使える */
   paint?: string; /** 空気の前に、光（c）へ足すもの */ glow?: string; /** 汚れ・色むらの強さ */ dirt?: number; uniforms?: ShaderMaterial['uniforms']; clear?: boolean;
+  /** 着せる生地（部品の metal に足した番号で決まる）・生地の目の細かさ・折りじわの強さ（float の式）・帯の形に貼る場所と生地の番号 */ wear?: Wear; fine?: number; crumple?: string; sheet?: [at: string, kind: number];
+  /** 着せる絵（木・樹皮・岩）。番号は clad の GRAIN */ clad?: Clad;
 }
 /** ふつうの物の材料。頂点の色を使い、uv には（照り・金物らしさ）を入れておく */
-export const stuff = ({ side = FrontSide, sway = '', before = '', head = '', lib = '', paint = '', glow = '', dirt = 0.3, uniforms = {}, clear = false }: Look = {}) => new ShaderMaterial({
-  side, vertexColors: true, uniforms: { ...light, ...uniforms }, transparent: clear, depthWrite: !clear,
-  vertexShader: `uniform float time; uniform vec3 wind; ${head}${WIND}${before}\nvarying vec3 vAt, vN, vTint, vSpot; varying vec2 vUv;
+export const stuff = ({ side = FrontSide, sway = '', before = '', head = '', lib = '', paint = '', glow = '', dirt = 0.3, uniforms = {}, clear = false, wear: cloth, fine = 1, crumple = '0.0', sheet, clad: skins }: Look = {}) => new ShaderMaterial({
+  side, vertexColors: true, uniforms: { ...light, ...uniforms, ...cloth?.own, ...skins?.own }, transparent: clear, depthWrite: !clear,
+  vertexShader: `uniform float time; uniform vec3 wind; ${head}${WIND}${before}\nvarying vec3 vAt, vN, vTint, vSpot, vRest; varying vec2 vUv; ${skins ? 'flat varying vec3 vPlank;' : ''}
     void main() {
-      vec3 p = position, n = normal; mat4 m = modelMatrix; vSpot = position; vTint = color; vUv = uv;
+      vec3 p = position, n = normal; mat4 m = modelMatrix; vSpot = position; vRest = normal; vTint = color; vUv = uv; ${skins ? 'vPlank = fract(uv.x * vec3(791.9, 538.1, 357.1));' : ''}
       #ifdef USE_INSTANCING
         m = modelMatrix * instanceMatrix;
       #endif
@@ -77,11 +81,14 @@ export const stuff = ({ side = FrontSide, sway = '', before = '', head = '', lib
       #endif
       gl_Position = projectionMatrix * viewMatrix * w;
     }`,
-  fragmentShader: `${AIR}${SUNLIT}${LIT}${WIND}${TRI}${head}${lib}\nvarying vec3 vAt, vN, vTint, vSpot; varying vec2 vUv;
+  fragmentShader: `${AIR}${SUNLIT}${LIT}${WIND}${TRI}${cloth ? `${Object.keys(cloth.own).map(one => `uniform sampler2D ${one};`).join(' ')}\n${cloth.head}\n${sheet ? ALONG : ''}` : ''}${cloth || skins ? 'uniform mat4 modelMatrix;' : ''}${skins?.head ?? ''}${head}${lib}\nvarying vec3 vAt, vN, vTint, vSpot, vRest; varying vec2 vUv;
     void main() {
       vec3 at = vAt, base = vTint, n = ${side === DoubleSide ? 'normalize(gl_FrontFacing ? vN : -vN)' : 'normalize(vN)'}; float gloss = vUv.x, metal = vUv.y, clear = 1.0, sun = sunlit(at + n * 0.03);
       float g = 0.6 * n3(vSpot * 9.0) + 0.4 * n3(vSpot * 31.0 + 7.0); base *= 1.0 + ${dirt.toFixed(2)} * (g - 0.5) * 2.0; gloss *= 0.75 + 0.5 * g;
+      ${cloth || skins ? `vec3 rest = normalize(vRest); int kind = ${sheet ? sheet[1] / 2 : 'int(metal * 0.5 + 0.01)'}; ${sheet ? '' : 'metal -= float(kind) * 2.0;'} float much = 1.0;` : ''}
       ${paint}
+      ${skins?.on ?? ''}
+      ${cloth ? `{ vec4 diffuseColor = vec4(base, 1.0); vec3 spot = ${sheet ? sheet[0] : `vSpot * ${fine.toFixed(2)}`}, face = ${sheet ? 'vec3(0.0, 0.0, 1.0)' : 'rest'}; float crumple = ${crumple}; ${cloth.on} base = diffuseColor.rgb; n = normalize(n + ${sheet ? `along(n, at, (${sheet[0]}).xy, matBend.xy)` : 'mat3(modelMatrix) * matBend'}); }` : ''}
       vec3 c = lit(base, n, at, sun, gloss, metal);
       ${glow}
       gl_FragColor = show(air(c, at)); gl_FragColor.a = clear;

@@ -15,7 +15,9 @@ vec3 tone(int i, vec2 p, float soft) {
   if (i == 0) { vec3 c = night(p, sun.xy, vec3(0.125, 0.055, 0.215)); float d = length(p - sun.xy) - sun.z, in1 = smoothstep(soft, -soft, d); vec3 disc = mix(vec3(0.070, 0.034, 0.150), vec3(0.235, 0.098, 0.390), smoothstep(-1.1, 1.0, (p.y - sun.y) / sun.z)); c = mix(c, disc, in1); return mix(c, vec3(0.47, 0.32, 0.70), 0.75 * smoothstep(0.022 + soft, 0.022 - soft, abs(d))); }
   if (i == 1 || i == 3) return mix(vec3(0.925, 0.882, 0.808), vec3(0.890, 0.832, 0.736), clamp(v, 0.0, 1.0) * 0.8);
   if (i == 2) return mix(vec3(0.088, 0.046, 0.150), vec3(0.120, 0.060, 0.205), clamp(v, 0.0, 1.0));
-  if (i == 4) return mix(mix(mix(vec3(0.090, 0.040, 0.165), vec3(0.330, 0.090, 0.250), smoothstep(0.02, 0.36, v)), vec3(0.800, 0.250, 0.170), smoothstep(0.30, 0.58, v)), vec3(1.0, 0.600, 0.220), smoothstep(0.52, 0.72, v));
+  if (i == 4) { vec3 c = mix(mix(mix(vec3(0.090, 0.040, 0.165), vec3(0.330, 0.090, 0.250), smoothstep(0.02, 0.36, v)), vec3(0.800, 0.250, 0.170), smoothstep(0.30, 0.58, v)), vec3(1.0, 0.600, 0.220), smoothstep(0.52, 0.72, v));
+    // 沈んだ日の、にじんだ光
+    vec2 d = vec2((p.x + leaf.x * 0.10) * 0.12, (v - 0.70) * 2.6); return c + vec3(0.30, 0.24, 0.10) * exp(-dot(d, d) * 2.2) * smoothstep(0.30, 0.70, v); }
   return night(p, ring.xy, vec3(0.260, 0.095, 0.150));
 }
 void main() {

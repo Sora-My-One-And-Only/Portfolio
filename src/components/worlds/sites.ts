@@ -45,4 +45,8 @@ export const WORLD_SITES: Record<WorldId, () => Promise<{ default: ComponentType
   doctor: () => import('./doctor/DoctorSite'),
   dmc: () => import('./dmc/DmcSite'),
   arcane: () => import('./arcane/ArcaneSite'),
+  control: () => import('./control/ControlSite'),
+  fallout: () => import('./fallout/FalloutSite'),
+  miside: () => import('./miside/MisideSite'),
+  mgs: () => import('./mgs/MgsSite'),
 };

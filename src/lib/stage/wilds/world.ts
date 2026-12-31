@@ -6,7 +6,8 @@ import { stampede } from '../../wilds/stampede';
 import { bandLift } from '../bands';
 import { journey, rest } from '../journey';
 import { compiled } from '../practice';
-import { dress } from '../skins';
+import { dress, undress } from '../skins';
+import { weaves } from '../weave';
 import { clamp, ramp } from '../maths';
 import { hop } from '../reel';
 import { shadeMap } from '../sunlit';
@@ -16,6 +17,7 @@ import { board, PANEL, postbird } from './board';
 import { ribs } from './bones';
 import { camp } from './camp';
 import { cast } from './cast';
+import { clad } from './clad';
 import { smoke, straws } from './dust';
 import { feast, pond } from './feast';
 import { grass } from './grass';
@@ -23,7 +25,7 @@ import { heaven } from './heaven';
 import { herd } from './herd';
 import { makings } from './hunter';
 import { height, land, rocks, STOPS } from './land';
-import { light } from './look';
+import { light, stuff } from './look';
 import { play } from './play';
 import { portrait } from './portrait';
 import { props } from './props';
@@ -41,15 +43,15 @@ export const WILDS_WORLD: Staged = {
   run: (canvas, still, ...others) => journey([canvas, patient(still), ...others], { pixels: [2_300_000, 900_000], chase: 5 }, async ({ calm, small, gone }) => {
     const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.setClearColor('#caa06a');
     const scene = new Scene(), camera = new PerspectiveCamera(42, 1.6, 0.12, 5200), shades = shadeMap(scene, light), mid = new Vector3(), ahead = new Vector3(), v = new Vector3();
-    const [sky, soil, rock, wood] = await Promise.all([heaven(), dress('sand-ripple', 0.10), dress('rock-mesa', 0.17), dress('wood-timber', 0.14)]); await rest();
+    const [sky, soil, rock, wood, bark, meat, wear] = await Promise.all([heaven(), dress('sand-ripple', 0.10), dress('rock-mesa', 0.17), dress('wood-timber', 0.14), dress('bark-oak', 0.13), dress('meat-roast', 0.20), weaves(['leather', 'canvas', 'wool', 'steel', 'bone'])]), skins = clad(wood, bark, rock), goods = stuff({ wear, clad: skins, fine: 0.8, dirt: 0.14 }); await rest();
     const earth = land(soil); await rest(); const plants = grass(earth.ground, small); await rest(); const hide = await hides(rest, small ? 2400 : 6400); await rest();
-    const cave = shelter(rock); await rest(); const parts = await makings(rest); await rest(); const tents = camp(); await rest(); const panel = board(wood), bird = postbird(), table = feast(), lake = pond(); await rest();
+    const cave = shelter(rock); await rest(); const parts = await makings(rest, wear, skins, small); await rest(); const tents = camp(goods, wear, meat); await rest(); const panel = board(wood, goods, wear), bird = postbird(goods, parts.mane), table = feast(goods, meat), lake = pond(); await rest();
     const beasts = herd(scene, hide.plain, small), alpha = beast(hide.lord, 1.45, { mane: '#20131a', maneTip: '#5c4a66', buff: '#3a2c30', buffTip: '#8d7a80' }), mood = quiet(), dust = smoke(small ? 100 : 240), chaff = straws(small ? 260 : 900), thunder = bolts();
-    const eggs = play(calm), actors = cast(scene, parts, { perch: new Vector3(3.3, cave.floorAt(3.3, -3.7) + 0.02, -3.7), camp: tents, feast: table }); await rest();
+    const eggs = play(calm), actors = cast(scene, parts, goods, { perch: new Vector3(3.3, cave.floorAt(3.3, -3.7) + 0.02, -3.7), camp: tents, feast: table }); await rest();
     // 影の地図は、1 度描いてからでないと読めない（読めない地図を持つ材料は、描いても何も出ない）
-    shades.draw(renderer, mid, 16); const card = portrait(parts), goods = await props(renderer, hide.plain, rest); if (gone()) throw new Error('gone');
+    shades.draw(renderer, mid, 16); const card = portrait(parts), trims = await props(renderer, hide.plain, goods, rest); if (gone()) throw new Error('gone');
     const [sx, sz] = STOPS.storm, [gx, gz] = STOPS.signal, lair = new Vector3(sx + 16.5, height(sx + 16.5, sz - 30), sz - 30); alpha.all.position.copy(lair); alpha.all.rotation.y = 0.62; bird.all.position.copy(panel.perch); bird.all.rotation.y = Math.PI - 0.5; bird.all.scale.setScalar(0.92);
-    scene.add(sky.dome, ...earth.all, ...rocks(rock), ribs(34, -58, 0.5, 1), ribs(-24, -262, 1.2, 0.8, 6), ...plants.all, cave.mesh, tents.all, panel.all, bird.all, table.all, lake, alpha.all, thunder.mesh, dust.mesh, chaff.mesh);
+    scene.add(sky.dome, ...earth.all, ...rocks(rock), ribs(wear, 34, -58, 0.5, 1), ribs(wear, -24, -262, 1.2, 0.8, 6), ...plants.all, cave.mesh, tents.all, panel.all, bird.all, table.all, lake, alpha.all, thunder.mesh, dust.mesh, chaff.mesh);
     let slim = !matchMedia(WIDE).matches, [wide, high, unit, spin, next, strikes, last, call, flown, doneness, rage]: number[] = [2, 2, 1, 0, 3, link.strikes, -9, 0, 0, 0.6, 0]; const feet = [0, 1, 2].map(() => new Vector4(0, 0, 1, 0)), lamps = light.lamps.value, wind = light.wind.value, perch = panel.perch.clone();
     season(still() ?? 0); stand(camera, still() ?? 0, slim, [0, 0]); await rest(); if (!gone()) await compiled(renderer, [[scene, camera], [card.scene, card.camera]]);
 
@@ -93,7 +95,7 @@ export const WILDS_WORLD: Staged = {
         // 掲示板の板が、画面のどこに見えるかを測り、画面の部品（依頼書）を、その上に重ねる
         const lens = new PerspectiveCamera(42, w / h, 0.1, 100), root = document.querySelector<HTMLElement>(HERE); stand(lens, 2, slim, [0, 0]); const [a, b] = [[-1, PANEL.high], [1, PANEL.low]].map(([side, y]) => seenAt(v.set(bx + side * PANEL.half, by + y, bz + 0.06), lens, whole())); if (root && !slim) Object.entries({ '--bx': a.x, '--by': a.y, '--bw': b.x - a.x, '--bh': b.y - a.y }).forEach(([name, size]) => root.style.setProperty(name, `${size.toFixed(1)}px`)); },
       draw({ p, dt, time, veil, main }) {
-        light.time.value = time; light.veil.value = veil; goods.fill(); season(p); sky.set(); if (!calm) blow(dt); const flow = calm ? 0 : dt, loose = ramp(0.02, 0.3, Math.abs(p - 2)); // 板の前では、紙とずれないよう、カメラを揺らさない
+        light.time.value = time; light.veil.value = veil; trims.fill(); season(p); sky.set(); if (!calm) blow(dt); const flow = calm ? 0 : dt, loose = ramp(0.02, 0.3, Math.abs(p - 2)); // 板の前では、紙とずれないよう、カメラを揺らさない
        
         wind.x = now.wind - gale.gust * 0.75 - rage * 0.9; wind.y = 0.10 * Math.abs(wind.x) + rage * 2.2; wind.z += wind.x * flow * 7.5;
         stand(camera, p, slim, calm ? [0, 0] : [(0.05 * Math.sin(time * 0.31) + rage * 0.02 * Math.sin(time * 47)) * loose, (0.03 * Math.sin(time * 0.47) + rage * 0.02 * Math.sin(time * 53)) * loose], slim && main ? bandLift(HERE, high) : 0);
@@ -106,7 +108,7 @@ export const WILDS_WORLD: Staged = {
         const pane = main && Math.abs(p - 1) < 0.62 ? document.querySelector<HTMLElement>(`${HERE} [data-view='portrait']`) : null; if (pane) { const view = box(pane, high); if (view.on) card.draw(renderer, view, high, unit, { time, dt: flow, wind, hot: !!pane.closest('.mw-card')?.matches(':hover'), seat: { x: tents.seat.x + 40, y: tents.seat.y, z: tents.seat.z } }); }
         if (main) { nose.set(0, 2.6, -4.4).applyMatrix4(sleeper.all.matrixWorld); const near = (n: number, r = 0.34) => Math.abs(p - n) < r; lay(HERE, [{ camera, view: whole(), spots: { sneeze: near(0) ? { at: actors.said.hero.clone().setY(actors.said.hero.y - 0.55), r: 0.62 } : null, roast: near(1) ? { at: tents.food, r: 0.60 } : null, post: near(2) ? { at: perch.clone().setY(perch.y + 0.32), r: 0.42 } : null, roar: near(3) ? { at: lair.clone().add(v.set(-1.5, 5.4, 2)), r: 5.4 } : null, flare: near(4) ? { at: actors.said.hero.clone().setY(actors.said.hero.y - 0.75), r: 0.85 } : null, barrel: near(5) ? { at: nose, r: 2.6 } : null } }], wide, high); }
       },
-      drop() { eggs.stop(); actors.drop(); card.drop(); shades.drop(); sky.drop(); earth.drop(); scene.traverse(one => (one as Mesh).geometry?.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+      drop() { eggs.stop(); actors.drop(); card.drop(); shades.drop(); sky.drop(); earth.drop(); scene.traverse(one => (one as Mesh).geometry?.dispose()); wear.drop(); undress({ soil, rock, wood, bark, meat }); renderer.dispose(); renderer.forceContextLoss(); },
     };
   }),
 };

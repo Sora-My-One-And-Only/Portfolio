@@ -1,0 +1,26 @@
+/* 辐射4 の世界：専用ページ。刷りものの、厚い紙。札は、切り取り線の付いた券 */
+
+.fo-cover { position: fixed; z-index: 80; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body:has(> .fo-cover) .world-fallout > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+
+.world-fallout > .relative.z-10:not(main) { min-height: 100vh; padding: calc(var(--fo-bar) + 34px) 0 110px; background: none; color: var(--c-ink); }
+.world-fallout > .relative.z-10:not(main) > :first-child { position: relative; width: min(1320px, 100% - 9vw); margin: 0 auto; padding: clamp(44px, 4.4vw, 84px) clamp(22px, 4.4vw, 88px) clamp(56px, 6vw, 110px); isolation: isolate; }
+/* 紙と、上の 3 色の帯 */
+.world-fallout > .relative.z-10:not(main) > :first-child::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 1.6px solid var(--fo-ink); border-radius: 10px; background: linear-gradient(var(--fo-tomato) 0 10px, var(--fo-gold) 10px 20px, var(--fo-mint) 20px 30px, transparent 30px), var(--fo-white); box-shadow: 0 10px 26px rgb(80 56 24 / 0.22); pointer-events: none; }
+.world-fallout > .relative.z-10:not(main) .max-w-6xl { max-width: none; padding-inline: 0; }
+.world-fallout .sub-page { background: none; } .world-fallout .sub-page-bar { position: static; border: 0; background: none; backdrop-filter: none; box-shadow: none; }
+.world-fallout > .relative.z-10:not(main) h1 { font-family: var(--font-display); font-size: clamp(29px, 3.3vw, 64px); font-weight: 900; line-height: 1.26; } .world-fallout > .relative.z-10:not(main) h1:lang(en) { font-size: clamp(38px, 5vw, 98px); font-weight: 400; line-height: 0.98; text-transform: uppercase; }
+.world-fallout > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 900; } .world-fallout > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
+/* 札：点線で切り取る券。指すと、色の版が、線の下からずれて出る */
+.world-fallout > .relative.z-10:not(main) .card-3d-console { position: relative; border: 2px dashed rgb(43 36 34 / 0.62); border-radius: 0; background: var(--fo-cream); box-shadow: none; --mat: clamp(8px, 0.7vw, 13px); transition: box-shadow 170ms cubic-bezier(0.3, 1.7, 0.5, 1), background-color 120ms; }
+.world-fallout > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; border-style: solid; border-color: var(--fo-ink); box-shadow: 7px 7px 0 var(--fo-gold); }
+.world-fallout > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; background-color: #12100f; } .world-fallout .work-stage .btn-3d-primary.absolute { position: absolute; }
+.world-fallout [role='tab'][aria-selected='true'] { background: var(--fo-red) !important; color: var(--fo-white) !important; } .world-fallout > .relative.z-10:not(main) [role='radio'][aria-checked='true'], .world-fallout > .relative.z-10:not(main) [aria-pressed='true']:not(.btn-3d-primary, .btn-3d-secondary), .world-fallout > .relative.z-10:not(main) [aria-selected='true']:not([role='tab'], .btn-3d-primary, .btn-3d-secondary) { background-color: var(--fo-ink); color: var(--fo-white); }
+@media (min-width: 1024px) {
+  @supports (animation-timeline: scroll()) { .fo-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: fo-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 140px; } }
+  @supports not (animation-timeline: scroll()) { .fo-header:has(~ .relative.z-10:not(main)) { position: absolute; } }
+}
+@keyframes fo-tuck { to { transform: translateY(calc(-100% - 10px)); } }
+html[data-world='fallout'] .world-dialog { background: rgb(43 36 34 / 0.62); } html[data-world='fallout'] .world-dialog-panel { border: 1.6px solid var(--c-ink); border-radius: 10px; background: linear-gradient(#d5452c 0 8px, #e3a92f 8px 16px, #93cdb4 16px 24px, transparent 24px), #fbf6e6; color: var(--c-ink); box-shadow: 0 24px 60px rgb(43 20 10 / 0.4); }
+.world-fallout dd.break-all { word-break: normal; overflow-wrap: anywhere; }
+.world-fallout > .relative.z-10:not(main) :is(.btn-3d-primary, .btn-3d-secondary) :is(span, small, svg) { color: inherit !important; opacity: 1; }

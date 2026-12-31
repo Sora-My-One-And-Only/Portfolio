@@ -2,12 +2,13 @@ import { type Group, Mesh, PlaneGeometry, Scene, ShaderMaterial, ShadowMaterial,
 import { LANES } from '../../arc/deck';
 import { finds } from './finds';
 import { page, PAGE } from './ground';
+import type { Looks } from './looks';
 import type { Box, Plan } from './survey';
 import { lamps } from './tone';
 
 /** 背包の中身。前の 5 つが作品。size は、その物の、だいたいの幅と高さ。hue は、手に取ったときの、升の色 */
 const SLOTS = [
-  { run: 'find-0', thing: 'book', size: [0.84, 1.04], hue: LANES[2] }, { run: 'find-1', thing: 'shield', size: [1.10, 1.00], hue: LANES[0] }, { run: 'find-2', thing: 'cards', size: [0.86, 1.06], hue: LANES[1] }, { run: 'find-3', thing: 'blocks', size: [1.28, 0.98], hue: LANES[3] }, { run: 'find-4', thing: 'jar', size: [0.84, 1.24], hue: LANES[2] },
+  { run: 'find-0', thing: 'book', size: [0.94, 1.12], hue: LANES[2] }, { run: 'find-1', thing: 'shield', size: [1.10, 1.00], hue: LANES[0] }, { run: 'find-2', thing: 'cards', size: [0.86, 1.06], hue: LANES[1] }, { run: 'find-3', thing: 'blocks', size: [1.28, 0.98], hue: LANES[3] }, { run: 'find-4', thing: 'jar', size: [0.84, 1.24], hue: LANES[2] },
   { run: 'bit-0', thing: 'cell', size: [0.52, 1.06], hue: LANES[0] }, { run: 'bit-1', thing: 'gear', size: [1.05, 1.05], hue: LANES[0] }, { run: 'bit-2', thing: 'tape', size: [1.08, 0.74], hue: LANES[0] }, { run: 'bit-3', thing: 'lemon', size: [0.92, 0.88], hue: LANES[0] }, { run: 'duck', thing: 'duck', size: [1.02, 0.92], hue: LANES[2] },
 ] as const;
 const MANY = SLOTS.length, raw = (hex: string) => new Vector3(...[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]);
@@ -27,8 +28,8 @@ void main() {
 }`;
 
 /** 作品の章：背包の升目と、中に入っているもの。選んだものは、手に取ったように浮いて、向きを変える */
-export async function bag(rest: () => Promise<void>) {
-  const all = await finds(rest), scene = new Scene(), { sun } = lamps(scene, { reach: 5.2, from: [-3, 5, 11], power: 3.0, rim: 2.2 }), uniforms = { ...page, pack: { value: new Vector4() }, slots: { value: SLOTS.map(() => new Vector4()) }, hues: { value: SLOTS.map(one => raw(one.hue)) }, lit: { value: new Float32Array(MANY) }, count: { value: new Vector2(8, 6) } };
+export async function bag(looks: Looks, rest: () => Promise<void>) {
+  const all = await finds(looks, rest), scene = new Scene(), { sun } = lamps(scene, { reach: 5.2, from: [-3, 5, 11], power: 3.0, rim: 2.2 }), uniforms = { ...page, pack: { value: new Vector4() }, slots: { value: SLOTS.map(() => new Vector4()) }, hues: { value: SLOTS.map(one => raw(one.hue)) }, lit: { value: new Float32Array(MANY) }, count: { value: new Vector2(8, 6) } };
   const plane = new PlaneGeometry(1, 1), grid = new Mesh(plane, new ShaderMaterial({ uniforms, transparent: true, depthWrite: false, vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: GRID })), veil = new Mesh(plane, new ShadowMaterial({ color: '#08030f', opacity: 0.44 }));
   veil.receiveShadow = true; veil.position.z = 0.002; grid.renderOrder = -2; veil.renderOrder = -1; scene.add(grid, veil);
   const things: Group[] = SLOTS.map(one => all[one.thing]), hold = SLOTS.map(() => 0); things.forEach(one => { one.visible = false; scene.add(one); }); let pack: Box | undefined;

@@ -58,6 +58,8 @@
 .gh-legend p { line-height: 1.75; } .gh-legend .world-actions { margin-top: 0.7em; gap: 4px 14px; } .gh-legend .world-actions > * { min-height: 44px; font-size: clamp(15px, 0.96vw, 26px); } .gh-legend .btn-3d-primary { padding-inline: 1.2em 2em; } .gh-legend .btn-3d-secondary { padding-inline: 0.4em; }
 .gh-legend dl > div { display: grid; grid-template-columns: 6.4em 1fr; gap: 0.8em; padding: 0.42em 0; border-bottom: 1px solid var(--c-rule); font-size: var(--gh-small); }
 .gh-legend dt { color: var(--c-ink-3); }
+/* 低い窓：ボタンが 2 つある作品で、2 つめが画面の下へ出てしまうので、題名と説明の下に、横へ並べる */
+@media (min-width: 1024px) and (max-height: 800px) { .gh-works { --leaf: min(24.4vw, 31.8vh); padding-top: 4.2vh; } .gh-legend { grid-template-rows: auto 1fr; row-gap: 0; } .gh-legend > div:nth-child(2):has(> .world-actions) { display: contents; } .gh-legend .world-actions { grid-area: 2 / 1 / 3 / 3; align-self: start; flex-wrap: nowrap; } .gh-legend dl { grid-area: 1 / 3 / 3 / 4; } }
 
 /* ---- 敷かれていく紙（lib/ghost/leafing） ---- */
 .gh-lay { position: fixed; inset: 0; z-index: 5; overflow: hidden; perspective: 2000px; pointer-events: none; }

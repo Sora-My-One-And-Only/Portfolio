@@ -1,4 +1,4 @@
-import { Color, Euler, HalfFloatType, PerspectiveCamera, Scene, Uniform, WebGLRenderer } from 'three';
+import { Color, Euler, HalfFloatType, PerspectiveCamera, Scene, Uniform, Vector3, WebGLRenderer } from 'three';
 import { BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
 import { PROJECTS_DATA } from '../../../content/works';
 import type { Staged } from '../../scene/runner';
@@ -11,10 +11,14 @@ import { ramp } from '../maths';
 import { embers, heavens } from './air';
 import { crystal, FACES, LEVEL, pictures, REACH, SHOT, SPIKES } from './crystal';
 import { eggs } from './eggs';
-import { FILM, light, night } from './light';
+import { FILM, light, night, SUN } from './light';
 import { mirror } from './mirror';
 import { freshView, viewAt } from './route';
 import type { Sheet } from '../sheet';
+import { dress, skinUrl, tiling, undress } from '../skins';
+import { shadeMap } from '../sunlit';
+import { weaves } from '../weave';
+import { LEDGE } from './cliff';
 import { sea } from './sea';
 import { town } from './town';
 
@@ -23,6 +27,8 @@ const SHEETS: Record<string, Sheet> = {
   ...Object.fromEntries(SPIKES.map(({ x, z, r, lean }, i) => { const [s, c, w, h, mid] = [Math.sin(lean), Math.cos(lean), 0.70, 5.6, 6.0], at = (u: number, v: number): [number, number, number] => [x + s * (mid + 1.5 + v) + c * u, mid + c * v - s * u, z + r * 0.82 + 0.02]; return [`spike-${i}`, [at(-w, h / 2), at(w, h / 2), at(-w, -h / 2)]]; })),
   face: [[-SHOT[0] / 2, LEVEL + SHOT[1] / 2, REACH], [SHOT[0] / 2, LEVEL + SHOT[1] / 2, REACH], [-SHOT[0] / 2, LEVEL - SHOT[1] / 2, REACH]],
 };
+/** 影を写す範囲の真ん中（うさぎの足もとから） */
+const SHIFT = new Vector3(0.6, 0.3, 0.8);
 /** 仕上げ：フィルムの曲線・遠くへ飛ぶときの幕・暗い所の縞を消す、ごく弱いゆらぎ */
 class Film extends Effect {
   constructor(veil: Uniform<number>) { super('Film', `${FILM} uniform float veil; void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) { float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5; vec3 s = sqrt(film(max(c.rgb, 0.0)) * (1.0 - veil)) + n / 255.0; o = vec4(s * s, 1.0); }`, { uniforms: new Map([['veil', veil]]) }); }
@@ -37,9 +43,11 @@ export const XVI_WORLD: Staged = {
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new EffectPass(camera, new BloomEffect({ mipmapBlur: true, intensity: 0.85, luminanceThreshold: 1.0, luminanceSmoothing: 0.5, radius: 0.74 }), new Film(veil)));
     let slim = !matchMedia(WIDE).matches; const fires = FIRES.map(one => new Color(one)), fire = new Color(), arrived = Array<number>(FACES).fill(0);
-    await rest(); const glass = await crystal(rest);
-    await rest(); const water = sea(small), dome = heavens(), sparks = embers(small), board = mirror(), cast = await eggs(rest), sheets = { ...SHEETS, mirror: board.sheet };
-    const [homes, isle, cliff] = town(); cast.ledge.add(cliff); scene.add(...dome.all, homes, isle, glass.all, water, sparks.points, board.board, cast.all);
+    const [wear, stone, slate, ashlar, veils, relief, moon] = await Promise.all([weaves(['leather', 'canvas', 'wool', 'steel']), dress('rock-coast', 0.105), dress('roof-slate', 1), dress('ashlar', 1), tiling(skinUrl('crystal-veil', 'mask'), false), tiling(skinUrl('crystal-face', 'mat'), false), tiling(skinUrl('moon-face', 'mask'), false)]);
+    await rest(); const glass = await crystal(rest, veils, relief);
+    await rest(); const water = sea(small), dome = heavens(moon), sparks = embers(small), board = mirror(), cast = await eggs(rest, wear, stone, small), sheets = { ...SHEETS, mirror: board.sheet };
+    const [homes, isle] = town(slate, ashlar, stone), shades = shadeMap(scene, light), stand = new Vector3(), from = light.glowAt.value.clone().sub(LEDGE).normalize(); scene.add(...dome.all, homes, isle, glass.all, water, sparks.points, board.board, cast.all); camera.layers.enable(2);
+    light.sunWay.value.copy(from); shades.draw(renderer, LEDGE, 5);
     const forget = pictures(PROJECTS_DATA.map(one => one.image), glass.own, i => { arrived[i] = 1; });
     // 仕上げの絵まで、実際と同じ順に描いてみせて、組み立てておく
     await rest(); composer.setSize(64, 64, false); if (!gone()) await practice(renderer, () => composer.render(0.016));
@@ -64,10 +72,12 @@ export const XVI_WORLD: Staged = {
         const at = Math.min(FACES - 1, Math.max(0, deck.at)), i = Math.min(FACES - 2, Math.floor(at)); fire.copy(fires[i]).lerp(fires[i + 1], at - i).lerp(fires[0], 1 - ramp(1.5, 1.95, p) * (1 - ramp(2.2, 2.7, p))); light.fire.value.lerp(fire, soft);
         sparks.own.much.value = 0.04 + 0.42 * light.hot.value + 0.12 * ramp(3.3, 4, p);
         board.tick(main && !slim ? ramp(2.45, 2.96, p) * (1 - ramp(3.06, 3.5, p)) : 0, deck.cover, dt, calm); cast.tick({ p, dt, time, calm, slim, camera });
+        // 崖の上の影：夜は結晶の光、朝は朝日から。入れ替わる間は、影を消しておく
+        if (cast.ledge.visible) { const day = light.dawn.value; light.sunWay.value.copy(day > 0.5 ? SUN : from); shades.draw(renderer, stand.copy(LEDGE).add(cast.ledge.position).add(SHIFT), 5); light.shadeOn.value = ramp(0, 0.5, Math.abs(day - 0.5)); }
         if (main) dom.sync(camera, p, { sheets, spots: cast.spots });
         composer.render(dt);
       },
-      drop() { document.documentElement.removeAttribute('data-dawn'); forget(); cast.stop(); board.drop(); glass.drop(); water.dispose(); composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); },
+      drop() { document.documentElement.removeAttribute('data-dawn'); forget(); cast.stop(); shades.drop(); wear.drop(); undress({ stone, slate, ashlar }); [veils, relief, moon].forEach(one => one.dispose()); board.drop(); glass.drop(); water.dispose(); composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); },
     };
   }),
 };

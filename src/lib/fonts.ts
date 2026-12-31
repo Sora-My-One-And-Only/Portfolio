@@ -80,6 +80,10 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   doctor: (locale) => ({ ja: 'Yusei+Magic&family=DotGothic16&family=Kosugi&family=VT323', zh: 'Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700;900&family=VT323', en: 'Knewave&family=VT323&family=Atkinson+Hyperlegible:wght@400;700' })[locale],
   dmc: (locale) => ({ ja: 'New+Rocker&family=Noto+Serif+JP:wght@900&family=Noto+Sans+JP:wght@500;700', zh: 'New+Rocker&family=Noto+Serif+SC:wght@900&family=Noto+Sans+SC:wght@500;700', en: 'New+Rocker&family=Grenze:wght@500;700' })[locale],
   arcane: (locale) => ({ ja: 'Kaisei+Decol:wght@700&family=Klee+One:wght@400;600&family=Crimson+Text:wght@400;600', zh: 'LXGW+WenKai+TC:wght@400;700&family=Crimson+Text:wght@400;600', en: 'Fondamento&family=Crimson+Text:ital,wght@0,400;0,600;1,400' })[locale],
+  control: (locale) => ({ ja: 'Outfit:wght@700;900&family=Noto+Sans+JP:wght@500;700;900&family=BIZ+UDMincho:wght@400;700&family=Courier+Prime:wght@400;700', zh: 'Outfit:wght@700;900&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Serif+SC:wght@500;700&family=Courier+Prime:wght@400;700', en: 'Outfit:wght@500;700;900&family=Courier+Prime:wght@400;700' })[locale],
+  fallout: (locale) => ({ ja: 'League+Gothic&family=Noto+Sans+JP:wght@500;700;900&family=DotGothic16', zh: 'League+Gothic&family=Noto+Sans+SC:wght@500;700;900&family=DotGothic16', en: 'League+Gothic&family=Libre+Franklin:wght@500;700;900&family=DotGothic16' })[locale],
+  miside: (locale) => ({ ja: 'Zen+Maru+Gothic:wght@500;700;900&family=Chango', zh: 'Noto+Sans+SC:wght@500;700;900&family=Chango', en: 'Chango&family=Nunito:wght@600;700;900' })[locale],
+  mgs: (locale) => ({ ja: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Noto+Sans+JP:wght@200;300;400;700&family=Big+Shoulders+Stencil:wght@800', zh: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Noto+Sans+SC:wght@200;300;400;700&family=Big+Shoulders+Stencil:wght@800', en: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Big+Shoulders+Stencil:wght@800' })[locale],
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {
