@@ -33,6 +33,8 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
     .or-chapter { --pinned: 1; } .or-stage { position: sticky; top: 0; } .or-top { height: 118vh; } .or-about { height: 155vh; } .or-works { height: 440vh; } .or-analysis { height: 160vh; } .or-contact { height: 145vh; }
+    /* 森のカメラが昇ると、済んだ章の文章は、ずっと下へ送られる。ページの縁で切っておかないと、その分だけページが伸びて、お礼の先まで送れてしまう（題名もボタンも、画面の外へ出る） */
+    .world-ori main { overflow: clip; }
     /* 章と章の間では、スクロールした分を打ち消しておき、動かすのは、森のカメラに任せる */
     html[data-scene='on'] .or-in { animation: or-hold-in 1s linear backwards, or-hold-out 1s linear forwards; animation-timeline: --or; animation-range: entry 0% entry 100%, exit 0% exit 100%; }
   }

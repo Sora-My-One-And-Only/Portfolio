@@ -34,8 +34,8 @@
 @media (prefers-reduced-motion: no-preference) { .ps-rabbit[data-bare] .ps-rabbit-mask { animation: ps-unmask 500ms steps(1, end) both; } }
 @keyframes ps-unmask { 0% { opacity: 1; transform: rotate(-22deg) translate(-10%, 9%); } 17% { opacity: 1; transform: rotate(-34deg) translate(-18%, 14%); } 34% { opacity: 1; transform: translate(-30%, 34%) rotate(-48deg); } 51% { opacity: 1; transform: translate(-38%, 66%) rotate(-60deg); } 68% { opacity: 1; transform: translate(-44%, 108%) rotate(-68deg); } 85%, 100% { opacity: 0; } }
 
-/* ---- お礼：ページぜんたいが、赤い紙になる */
-.ps-ending { --ink: #070607; --halo: transparent; background: var(--red); color: #070607; display: grid; justify-items: center; align-content: start; row-gap: calc(var(--u) * 3.4); padding: 19vh 4vw 0; min-height: 108svh; }
+/* ---- お礼：ページぜんたいが、赤い紙になる。いちばん下まで来ると、上の 8svh は画面の外にあるので、低い窓でも、題名がヘッダーに届かないだけ空ける */
+.ps-ending { --ink: #070607; --halo: transparent; background: var(--red); color: #070607; display: grid; justify-items: center; align-content: start; row-gap: calc(var(--u) * 3.4); padding: max(19vh, 8svh + 96px) 4vw 0; min-height: 108svh; }
 .ps-ending .ps-tear { background: var(--red); } .ps-ending .ps-tear::before { content: ""; position: absolute; inset: 0; background: #070607; clip-path: polygon(0 66%, 7% 44%, 10% 60%, 24% 22%, 27% 48%, 46% 8%, 49% 36%, 66% 0, 70% 30%, 84% 12%, 87% 40%, 100% 24%, 100% 31%, 87% 48%, 84% 20%, 70% 38%, 66% 8%, 49% 44%, 46% 16%, 27% 57%, 24% 31%, 10% 68%, 7% 52%, 0 74%); }
 .ps-ending-star { position: absolute; left: 50%; top: 45svh; width: min(96vw, 165vh); aspect-ratio: 1.9; translate: -50% -50%; }
 .ps-ending-star::before, .ps-ending-star::after { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(50% 0, 55% 21%, 70% 4%, 69% 26%, 90% 13%, 80% 35%, 100% 40%, 82% 52%, 97% 72%, 76% 68%, 79% 92%, 63% 76%, 57% 100%, 48% 78%, 33% 96%, 34% 73%, 12% 88%, 22% 64%, 0 62%, 20% 48%, 3% 28%, 26% 33%, 20% 9%, 38% 26%); }
@@ -45,8 +45,8 @@
 /* 紙の裏：黒い紙に、赤い星 */
 .ps-l[data-back] .ps-face { opacity: 0; } .ps-l[data-back][data-scrap] .ps-scrap { fill: #070607; stroke: #fff; } .ps-l[data-back]::after { content: ""; position: absolute; inset: 22%; background: var(--red); clip-path: polygon(49% 0, 62% 34%, 100% 32%, 70% 57%, 86% 97%, 52% 74%, 18% 100%, 29% 60%, 0 39%, 36% 36%); }
 .ps-ending .world-actions { position: relative; } .ps-ending :is(.btn-3d-primary, .btn-3d-secondary):is(:hover, :focus-visible) { background: #070607; color: #fff; outline: 3px solid #fff; }
-/* 跳び上がった耳が、箱の上の縁で切れないように、上だけは切らない */
-.ps-crew { position: absolute; left: 0; right: 0; bottom: 0; height: 46vh; clip-path: inset(-100vh 0 0); pointer-events: none; } .ps-crew > span { position: absolute; left: calc(var(--x) * 1%); bottom: -4vh; width: calc(var(--size) * min(15vw, 24vh)); transform: rotate(var(--tilt)); pointer-events: auto; } .ps-crew .ps-rabbit { width: 100%; transition: transform 250ms var(--snap); } .ps-crew > span:hover .ps-rabbit { transform: translateY(70%); }
+/* 箱は章ぜんたいの大きさにして、その縁で切る：低い箱では、跳び上がった耳が上で切れる。形だけを clip-path で切ると、下へはみ出した体の分だけページが伸びて、最後に黒い地が出て、題名がヘッダーの下へ押し上がる */
+.ps-crew { position: absolute; inset: 0; overflow: clip; pointer-events: none; } .ps-crew > span { position: absolute; left: calc(var(--x) * 1%); bottom: -4vh; width: calc(var(--size) * min(15vw, 24vh)); transform: rotate(var(--tilt)); pointer-events: auto; } .ps-crew .ps-rabbit { width: 100%; transition: transform 250ms var(--snap); } .ps-crew > span:hover .ps-rabbit { transform: translateY(70%); }
 @media (prefers-reduced-motion: no-preference) {
   .ps-crew > span { animation: ps-bob 2.32s calc(var(--n) * -0.49s) steps(1, end) infinite; } .ps-crew[data-party] > span { animation: ps-leap 1.16s calc(var(--n) * 50ms) steps(1, end) 3, ps-bob 2.32s calc(3.5s + var(--n) * 50ms) steps(1, end) infinite; }
 }
