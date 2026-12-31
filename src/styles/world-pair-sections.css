@@ -1,4 +1,4 @@
-/* It Takes Two の世界：トップページの章の版面 */
+/* It Takes Two の世界：トップページの章の版面。絵本・額ぶち・ボタン・織りネームの絵は、自分で作ったモデルを撮ったもの（scripts/scenes/pair_things.py） */
 
 /* 見出し：左右で色の違うフェルトの文字。半分ずつ、上と下から来て合う */
 .pr-title { position: relative; width: fit-content; font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 4.6vw, 82px); line-height: 1.15; color: var(--pr-red); }
@@ -16,9 +16,11 @@ html:lang(zh) .pr-title { font-weight: 400; }
 
 /* ---- 01 プロフィール：飛び出す絵本 ---- */
 .pr-about { min-height: 100svh; display: grid; place-items: center; padding: 104px 40px 70px; perspective: 2200px; }
-.pr-book { position: relative; width: min(1320px, 100% - 210px); translate: -60px 0; display: grid; grid-template-columns: 1fr 1fr; padding: 16px 18px 24px; border-radius: 22px; background: linear-gradient(90deg, #8f1f1b, #c4352a 4% 47%, #7d1915 50%, #c4352a 53% 96%, #8f1f1b); box-shadow: 0 10px 0 #6d1512, 0 34px 46px rgb(60 25 10 / 0.45); }
-.pr-leaf { position: relative; min-height: min(64vh, 590px); padding: 44px 52px 40px; border-radius: 10px 2px 2px 14px; background: linear-gradient(90deg, #fff9ec 82%, #ead6b2); box-shadow: -3px 3px 0 #efdcb8, -6px 6px 0 #dcc296, -9px 9px 0 #efdcb8; }
-.pr-leaf-right { display: grid; padding-right: 48px; border-radius: 2px 10px 14px 2px; background: linear-gradient(270deg, #fff9ec 82%, #ead6b2); box-shadow: 3px 3px 0 #efdcb8, 6px 6px 0 #dcc296, 9px 9px 0 #efdcb8; perspective: 1300px; }
+.pr-book { position: relative; width: min(1320px, 100% - 210px); translate: -60px 0; display: grid; grid-template-columns: 1fr 1fr; border: solid transparent; border-width: 24px 26px 32px; border-radius: 20px;
+  /* 縁の 70px を残して、中身の長さに合わせて伸ばす。絵が届くまでは、同じ色の無地で待つ */
+  border-image: url('../assets/textures/pair/book.webp') 105 fill / 70px / 4px; background: linear-gradient(#f5ecd9 0 0) padding-box, #a8281e border-box; box-shadow: 0 30px 44px rgb(60 25 10 / 0.5); }
+.pr-leaf { position: relative; min-height: min(64vh, 574px); padding: 36px 48px 32px; }
+.pr-leaf-right { display: grid; padding-right: 44px; perspective: 1300px; }
 .pr-leaf > p { margin-top: 14px; font-size: 17px; line-height: 1.85; }
 .pr-leaf dl { margin-top: 22px; }
 .pr-leaf dl > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; padding: 11px 0; border-bottom: 2px dashed #dfc08f; }
@@ -37,9 +39,9 @@ html:lang(zh) .pr-popup h3 { font-weight: 400; }
 /* 紙のどこを押しても、中のページが開く。作品の絵を押したときと同じ */
 .pr-popup .btn-3d-primary { position: static; }
 .pr-popup .btn-3d-primary::before { content: ''; position: absolute; inset: 0; cursor: pointer; }
-/* しおりのリボン */
-.pr-ribbons { position: absolute; left: calc(100% - 4px); z-index: -1; top: 44px; display: grid; gap: 12px; justify-items: start; }
-.pr-ribbons button { min-height: 52px; padding: 0 32px 0 22px; white-space: nowrap; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; background: var(--r); clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 50%, 100% 100%, 0 100%); transition: padding 420ms cubic-bezier(0.34, 1.6, 0.5, 1); }
+/* しおりのリボン。表紙の下から出ているように、根元を陰にする */
+.pr-ribbons { position: absolute; left: calc(100% + 24px); z-index: -1; top: 24px; display: grid; gap: 12px; justify-items: start; }
+.pr-ribbons button { min-height: 52px; padding: 0 32px 0 22px; white-space: nowrap; font-size: 15px; font-weight: 700; color: #fff; cursor: pointer; background: linear-gradient(90deg, rgb(50 12 6 / 0.55), transparent 14px), repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 4px), var(--r); clip-path: polygon(0 0, 100% 0, calc(100% - 15px) 50%, 100% 100%, 0 100%); transition: padding 420ms cubic-bezier(0.34, 1.6, 0.5, 1); }
 .pr-ribbons button:nth-child(1) { --r: #b43226; }
 .pr-ribbons button:nth-child(2) { --r: #1f6d88; }
 .pr-ribbons button:nth-child(3) { --r: #527026; }
@@ -55,28 +57,31 @@ html:lang(zh) .pr-popup h3 { font-weight: 400; }
 .pr-works > header .pr-title, .pr-analysis > header .pr-title, .pr-contact .pr-title { padding: 6px 26px 2px; background: #fff6e2; border-radius: 16px 22px 15px 24px; box-shadow: 0 5px 0 #dcbf96; }
 :is(.pr-works, .pr-analysis, .pr-contact) > header .pr-title > span + span { inset: 6px 26px 2px; }
 :is(.pr-works, .pr-analysis) > header .pr-lead { padding: 4px 18px; background: rgb(255 246 226 / 0.94); border-radius: 12px; }
-.pr-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9.4; padding: 14px; border-radius: 26px 32px 24px 34px; background: linear-gradient(90deg, var(--pr-gold) 50%, var(--pr-red) 50%); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.4), 0 9px 0 #7d3a1c, 0 24px 30px rgb(60 30 10 / 0.4); cursor: pointer; }
-.pr-half { position: absolute; top: 14px; bottom: 14px; left: 14px; right: 50%; overflow: hidden; border-radius: 16px 0 0 14px; background: #3b2219; }
-.pr-half + .pr-half { left: 50%; right: 14px; border-radius: 0 20px 22px 0; }
+/* 額ぶち：左の半分は小刀で削った木、右の半分は指でこねた粘土。絵の上に重ねて、でこぼこの縁で、絵の端を隠す。大きさは、額ぜんたいに対する割合 */
+.pr-frame { position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 16 / 9.4; border-radius: 10px 32px 32px 10px; cursor: pointer; }
+.pr-frame::before { content: ''; position: absolute; inset: 2% 1.2%; border-radius: inherit; background: #3b2219; box-shadow: 0 16px 26px rgb(60 30 10 / 0.6); }
+.pr-frame::after { content: ''; position: absolute; inset: -1.277% -0.75%; background: url('../assets/textures/pair/frame.webp') 0 0 / 100% 100% no-repeat; }
+.pr-half { position: absolute; inset: 3.6% 50% 3.6% 2.1%; overflow: hidden; background: #3b2219; }
+.pr-half + .pr-half { inset: 3.6% 2.1% 3.6% 50%; }
 .pr-half > span { display: block; height: 100%; transform: translateY(calc(var(--i) * -100%)); transition: transform 1100ms cubic-bezier(0.7, 0, 0.16, 1); }
 .pr-half + .pr-half > span { transform: translateY(calc((var(--last) - var(--i)) * -100%)); }
 .pr-half img { display: block; width: 200%; max-width: none; height: 100%; object-fit: cover; }
 .pr-half + .pr-half img { margin-left: -100%; }
 /* 縫い目。左右が出会ってから、上から下へ締まっていく */
-.pr-sewn { position: absolute; top: 6px; bottom: 6px; left: 50%; width: 22px; translate: -50% 0; background: linear-gradient(135deg, transparent 43%, #fff3d6 43% 57%, transparent 57%) 0 0 / 22px 20px, linear-gradient(45deg, transparent 43%, #fff3d6 43% 57%, transparent 57%) 0 0 / 22px 20px; filter: drop-shadow(0 2px 1px rgb(40 15 5 / 0.6)); animation: pr-sew 620ms 760ms cubic-bezier(0.4, 0, 0.3, 1) both; }
+.pr-sewn { position: absolute; z-index: 1; top: 1%; bottom: 1%; left: 50%; width: 24px; translate: -50% 0; background: url('../assets/textures/pair/stitch.webp') 50% 0 / 24px 22px no-repeat round; filter: drop-shadow(0 2px 1px rgb(40 15 5 / 0.6)); animation: pr-sew 620ms 760ms cubic-bezier(0.4, 0, 0.3, 1) both; }
 @keyframes pr-sew { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 /* 並びの上下の端を、絵の上下の端にそろえる */
 .pr-works > nav { display: grid; grid-auto-rows: 1fr; gap: 10px; }
 .pr-works > nav button { display: flex; align-items: center; gap: 16px; min-height: 54px; padding: 6px 22px 6px 10px; text-align: left; font-size: 17px; font-weight: 700; line-height: 1.35; cursor: pointer; background: rgb(255 246 226 / 0.93); border-radius: 36px; box-shadow: 0 4px 0 #dcbf96; transition: margin 420ms cubic-bezier(0.34, 1.6, 0.5, 1); }
 .pr-works > nav button:hover { margin-left: -8px; }
 .pr-works > nav button[aria-current] { margin-left: -26px; background: #fff; color: var(--c-accent); }
-/* 穴が 4 つのボタン */
-.pr-button { flex: none; width: 50px; height: 50px; border-radius: 50%; --hole: radial-gradient(circle, #4b1a12 58%, transparent 62%); background: var(--hole) 16px 16px / 8px 8px no-repeat, var(--hole) 26px 16px / 8px 8px no-repeat, var(--hole) 16px 26px / 8px 8px no-repeat, var(--hole) 26px 26px / 8px 8px no-repeat, radial-gradient(circle, transparent 58%, rgb(60 20 5 / 0.3) 60% 63%, transparent 65%), var(--b, #e0a22b); box-shadow: inset 0 3px 2px rgb(255 255 255 / 0.45), inset 0 -4px 5px rgb(60 20 5 / 0.35), 0 3px 4px rgb(60 20 5 / 0.35); transition: rotate 700ms cubic-bezier(0.34, 1.6, 0.5, 1); }
-.pr-works > nav button:nth-child(2) i { --b: #3f8fa8; }
-.pr-works > nav button:nth-child(3) i { --b: #d0493c; }
-.pr-works > nav button:nth-child(4) i { --b: #7d9a3b; }
-.pr-works > nav button:nth-child(5) i { --b: #9a6bb5; }
-.pr-works > nav button[aria-current] i { rotate: 200deg; }
+/* 糸を通したボタン。5 色を横に並べた 1 枚から、--k 番目を見せる */
+.pr-button { flex: none; width: 52px; height: 52px; border-radius: 50%; background: url('../assets/textures/pair/buttons.webp') calc(var(--k, 0) * 25%) 0 / 500% 100% no-repeat, radial-gradient(circle closest-side, var(--pr-gold) 88%, transparent 91%); filter: drop-shadow(0 3px 3px rgb(60 20 5 / 0.4)); transition: rotate 700ms cubic-bezier(0.34, 1.6, 0.5, 1); }
+.pr-works > nav button:nth-child(5n + 2) i { --k: 1; }
+.pr-works > nav button:nth-child(5n + 3) i { --k: 2; }
+.pr-works > nav button:nth-child(5n + 4) i { --k: 3; }
+.pr-works > nav button:nth-child(5n + 5) i { --k: 4; }
+.pr-works > nav button[aria-current] i { rotate: 380deg; }
 .pr-works > article { grid-column: 1 / -1; display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px 44px; padding: 26px 34px; background: var(--c-surface); border-radius: 26px 32px 24px 34px; outline: 2px dashed #d6a86f; outline-offset: -9px; box-shadow: 0 7px 0 #dcbf96, 0 18px 26px rgb(60 30 10 / 0.3); }
 .pr-role { font-size: 15px; font-weight: 700; color: var(--c-accent-2); }
 .pr-works h3 { margin: 2px 0 8px; font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 2.1vw, 36px); line-height: 1.25; }
@@ -97,19 +102,24 @@ html:lang(zh) .pr-works h3 { font-weight: 400; }
 .pr-quilt { width: min(1640px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: repeat(4, 1fr); rotate: -1.1deg; border: 11px solid #b8372b; border-radius: 14px; box-shadow: 0 6px 0 #7d1d15, 0 30px 40px rgb(60 25 10 / 0.45); }
 .pr-quilt button { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: clamp(188px, 23.4vh, 270px); text-align: left; cursor: pointer; transition: transform 460ms cubic-bezier(0.34, 1.6, 0.5, 1), box-shadow 300ms; }
 .pr-quilt li:nth-child(8n + 5) .pr-patch:first-child, .pr-quilt li:nth-child(8n + 6) .pr-patch:first-child, .pr-quilt li:nth-child(8n + 7) .pr-patch:first-child, .pr-quilt li:nth-child(8n + 8) .pr-patch:first-child { order: 2; }
-.pr-patch { position: relative; min-width: 0; overflow: hidden; outline: var(--pr-stitch); outline-offset: -9px; box-shadow: inset 0 0 22px rgb(40 12 4 / 0.4); }
+.pr-patch { position: relative; min-width: 0; overflow: hidden; outline: var(--pr-stitch); outline-offset: -9px; }
 .pr-patch img { width: 100%; height: 100%; object-fit: cover; transition: scale 700ms cubic-bezier(0.16, 1, 0.3, 1); }
-/* 絵の布にも、ふくらみの影を重ねる */
-.pr-patch:has(img)::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 22px rgb(40 12 4 / 0.55); }
-.pr-cloth { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 20px; color: #fff; background: var(--weave, none), var(--dye); }
-.pr-cloth small { font-size: 13px; font-weight: 700; line-height: 1.3; color: #ffe7b0; }
-.pr-cloth strong { font-size: clamp(15px, 1.12vw, 19px); line-height: 1.5; font-weight: 700; }
+/* 綿のふくらみと、針目ごとの引きつれの影。布にも絵にも重ねる（絵は、見えるように弱く。布では、文字の下に敷く） */
+.pr-patch::after { content: ''; position: absolute; inset: 0; border: 1px solid transparent; border-image: url('../assets/textures/pair/puff.webp') 66 fill / 37px / 1px; }
+.pr-patch:has(img)::after { opacity: 0.7; }
+/* 照りと引きつれは、針目のまわりにだけはっきり出し、文字の下では弱める（照りが小さな文字に重なると、読みにくい） */
+.pr-cloth::after { z-index: -1; mask: linear-gradient(90deg, #000 10px, transparent 24px calc(100% - 24px), #000 calc(100% - 10px)), linear-gradient(#000 6px, transparent var(--rim, 20px) calc(100% - 26px), #000 calc(100% - 12px)), linear-gradient(rgb(0 0 0 / 0.25) 0 0); }
+.pr-cloth { isolation: isolate; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 18px 20px; color: #fff; background: var(--weave, none), var(--dye); }
+/* 題名は言葉の切れ目で折り、最後の 1 文字だけが、次の行へ落ちないようにする */
+.pr-cloth > * { word-break: auto-phrase; text-wrap: balance; }
+.pr-cloth small { font-size: 13px; font-weight: 700; line-height: 1.3; color: #fff4d8; }
+.pr-cloth strong { font-size: clamp(14px, 1.12vw, 19px); line-height: 1.5; font-weight: 700; }
 html:lang(en) .pr-cloth strong { font-size: clamp(14px, 1vw, 17px); line-height: 1.35; }
-.pr-quilt li:nth-child(5n + 1) .pr-cloth { --dye: #a82f26; --weave: radial-gradient(circle, rgb(255 240 210 / 0.13) 26%, transparent 29%) 0 0 / 26px 26px; }
-.pr-quilt li:nth-child(5n + 2) .pr-cloth { --dye: #1d6079; --weave: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.09) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 14px, transparent 14px 28px); }
+.pr-quilt li:nth-child(5n + 1) .pr-cloth { --dye: #a82f26; --weave: radial-gradient(circle, rgb(255 240 210 / 0.1) 26%, transparent 29%) 0 0 / 26px 26px; }
+.pr-quilt li:nth-child(5n + 2) .pr-cloth { --dye: #1d6079; --weave: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 14px, transparent 14px 28px), repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 14px, transparent 14px 28px); }
 .pr-quilt li:nth-child(5n + 3) .pr-cloth { --dye: #55691f; --weave: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.13) 0 5px, transparent 5px 10px); }
 .pr-quilt li:nth-child(5n + 4) .pr-cloth { --dye: #6b4287; --weave: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.10) 0 2px, transparent 2px 20px), repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.10) 0 2px, transparent 2px 20px); }
-.pr-quilt li:nth-child(5n + 5) .pr-cloth { --dye: #97500f; --weave: radial-gradient(circle, rgb(255 240 210 / 0.12) 18%, transparent 21%) 0 0 / 18px 18px; }
+.pr-quilt li:nth-child(5n + 5) .pr-cloth { --dye: #97500f; --weave: radial-gradient(circle, rgb(255 240 210 / 0.08) 18%, transparent 21%) 0 0 / 18px 18px; }
 .pr-quilt button:is(:hover, :focus-visible) { z-index: 2; transform: scale(1.09) rotate(1.1deg); box-shadow: 0 18px 30px rgb(40 12 4 / 0.55); }
 .pr-quilt button:hover img { scale: 1.08; }
 
@@ -119,15 +129,21 @@ html:lang(en) .pr-cloth strong { font-size: clamp(14px, 1vw, 17px); line-height:
 .pr-contact > header { grid-area: head; display: grid; justify-items: center; gap: 18px; text-align: center; }
 .pr-contact .pr-lead { padding: 8px 22px; background: rgb(255 246 226 / 0.94); border-radius: 14px; }
 .pr-thread { position: absolute; inset: 50% 0 auto; height: 60vh; width: 100%; translate: 0 -50%; overflow: visible; }
-.pr-thread path { fill: none; stroke: #fff3d6; stroke-width: 7; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 5px 3px rgb(50 20 5 / 0.45)); }
-.pr-label { grid-area: label; padding: 20px 44px; font-family: var(--font-display); font-weight: 700; font-size: clamp(17px, 1.9vw, 31px); color: var(--c-accent); background: #fff9ec; border-inline: 14px solid var(--pr-red); outline: 2px dashed #d6a86f; outline-offset: -7px; box-shadow: 0 8px 14px rgb(60 25 10 / 0.4); transition: rotate 400ms cubic-bezier(0.34, 1.7, 0.5, 1); }
+.pr-thread path { fill: none; stroke: rgb(116 74 36 / 0.36); stroke-width: 3.4; stroke-dasharray: 2.4 4.8; vector-effect: non-scaling-stroke; }
+/* 糸の丸み：暗い縁の上に、少し細い明るい芯を重ねる。残りの 3 本は撚りの筋で、少しずつずらして、斜めに見せる */
+.pr-thread path:nth-child(-n + 2) { stroke: #c7a97c; stroke-width: 10; stroke-dasharray: none; stroke-linecap: round; filter: drop-shadow(0 5px 3px rgb(50 20 5 / 0.45)); }
+.pr-thread path:nth-child(2) { stroke: #f8ecd3; stroke-width: 7.4; translate: 0 -0.8px; filter: none; }
+.pr-thread path:nth-child(3) { translate: 0 -3px; stroke-dashoffset: 2.4; }
+.pr-thread path:nth-child(5) { translate: 0 3px; stroke-dashoffset: -2.4; }
+/* 織りネーム。両端の折り返しと、上下の耳を残して、アドレスの長さに合わせて伸ばす */
+.pr-label { grid-area: label; padding: 21px 48px; font-family: var(--font-display); font-weight: 700; font-size: clamp(17px, 1.9vw, 31px); color: color-mix(in srgb, var(--c-accent) 84%, #3a0d08); border: 1px solid transparent; border-image: url('../assets/textures/pair/label.webp') 34 60 fill / 17px 30px / 1px; background: linear-gradient(#f3e8d2 0 0) 50% 50% / calc(100% - 6px) calc(100% - 6px) no-repeat; box-shadow: 0 9px 14px rgb(60 25 10 / 0.42); transition: rotate 400ms cubic-bezier(0.34, 1.7, 0.5, 1); }
 .pr-label:hover { rotate: -2deg; }
 .pr-contact .world-actions { display: contents; }
-.pr-contact .world-actions > * { grid-area: a; position: relative; display: grid; place-items: center; width: min(23vw, 330px); height: auto; aspect-ratio: 1; padding: 0 0 6%; border-radius: 50%; font-size: clamp(16px, 1.45vw, 23px); text-align: center; cursor: pointer; outline: 0; background: radial-gradient(circle at 50% 50%, transparent 66%, rgb(60 10 5 / 0.35) 67% 68.5%, rgb(255 255 255 / 0.18) 69.5%, transparent 72%), radial-gradient(circle at 38% 28%, #e2594a, var(--pr-red) 60%); box-shadow: inset 0 6px 5px rgb(255 255 255 / 0.35), inset 0 -10px 14px rgb(60 10 5 / 0.4), 0 14px 0 #8d2018, 0 30px 34px rgb(60 25 10 / 0.45); }
-.pr-contact .world-actions > * + * { grid-area: b; background: radial-gradient(circle at 50% 50%, transparent 66%, rgb(5 25 35 / 0.35) 67% 68.5%, rgb(255 255 255 / 0.18) 69.5%, transparent 72%), radial-gradient(circle at 38% 28%, #3f97b4, var(--pr-blue) 60%); box-shadow: inset 0 6px 5px rgb(255 255 255 / 0.35), inset 0 -10px 14px rgb(5 25 35 / 0.4), 0 14px 0 #144a5d, 0 30px 34px rgb(60 25 10 / 0.45); }
-/* 上下に 2 つずつの糸穴 */
-.pr-contact .world-actions > *::before { content: ''; position: absolute; inset: 0; border-radius: 50%; --hole: radial-gradient(circle, #34100b 56%, transparent 60%); background: var(--hole) 38% 29% / 11% 11% no-repeat, var(--hole) 62% 29% / 11% 11% no-repeat, var(--hole) 38% 71% / 11% 11% no-repeat, var(--hole) 62% 71% / 11% 11% no-repeat; }
-.pr-contact .world-actions > *:active { transform: translateY(10px); }
+/* 縁が厚く、内側のくぼんだボタン。上下の穴に渡した糸の間に、言葉が入る。絵が届くまでは、同じ色の丸で待つ */
+.pr-contact .world-actions > * { grid-area: a; position: relative; display: grid; place-items: center; width: min(23vw, 330px); height: auto; aspect-ratio: 1; padding: 0 16% 3.5%; border-radius: 50%; font-size: clamp(16px, 1.45vw, 23px); line-height: 1.3; text-align: center; text-shadow: 0 -1px 1px rgb(50 10 5 / 0.55), 0 1px 0 rgb(255 255 255 / 0.12); cursor: pointer; outline: 0; background: url('../assets/textures/pair/button-red.webp') 0 0 / 100% 100% no-repeat, radial-gradient(circle closest-side at 50% 49%, #b5301f 92%, transparent 94%), linear-gradient(transparent 50%, rgb(60 25 10 / 0.5) 92%); box-shadow: 0 24px 30px rgb(60 25 10 / 0.5); }
+.pr-contact .world-actions > * + * { grid-area: b; background: url('../assets/textures/pair/button-blue.webp') 0 0 / 100% 100% no-repeat, radial-gradient(circle closest-side at 50% 49%, #22627c 92%, transparent 94%), linear-gradient(transparent 50%, rgb(60 25 10 / 0.5) 92%); }
+/* 押すと、布へ沈む */
+.pr-contact .world-actions > *:active { transform: translateY(9px) scale(0.985); box-shadow: 0 8px 12px rgb(60 25 10 / 0.6); }
 
 /* ---- お礼：縫い合わされたハートの下 ---- */
 .pr-ending { position: relative; min-height: 100svh; display: grid; justify-items: center; align-content: end; gap: 30px; padding: 90px 5vw 104px; text-align: center; }
@@ -140,10 +156,11 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
 /* 横向きのタブレット：キルトは 3 枚ずつにし（4 枚だと、題名が布からはみ出す）、絵本は余白を詰めて広げる */
 @media (min-width: 1024px) and (max-width: 1239px) {
   .pr-quilt { grid-template-columns: repeat(3, 1fr); }
-  .pr-cloth strong { word-break: auto-phrase; }
   .pr-quilt li:nth-child(n) .pr-patch:first-child { order: 0; }
   .pr-quilt li:is(:nth-child(6n + 4), :nth-child(6n + 5), :nth-child(6n + 6)) .pr-patch:first-child { order: 2; }
 }
+/* 布がせまいときは、題名が縫い目に触れないよう、余白を詰める */
+@media (min-width: 1024px) and (max-width: 1399px) { .pr-cloth { gap: 6px; padding: 14px 16px; } }
 @media (min-width: 1024px) and (max-width: 1139px) {
   .pr-book { width: calc(100% - 128px); translate: -52px 0; }
   .pr-leaf { padding-inline: 34px 26px; }
@@ -157,9 +174,10 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
   .pr-cover .pr-title { bottom: 96px; padding-inline: 22px; }
   .pr-cover .pr-title > span + span { inset-inline: 22px; }
   .pr-about { padding: 92px 14px 60px; }
-  .pr-book { width: 100%; translate: none; grid-template-columns: minmax(0, 1fr); padding: 10px 10px 18px; background: #c4352a; }
-  .pr-leaf, .pr-leaf-right { min-height: 0; padding: 26px 22px; border-radius: 10px 10px 2px 2px; background: #fff9ec; box-shadow: none; }
-  .pr-leaf-right { border-radius: 2px 2px 10px 10px; border-top: 3px dashed #dfc08f; }
+  /* 谷のない、1 枚の帳面 */
+  .pr-book { width: 100%; translate: none; grid-template-columns: minmax(0, 1fr); border-width: 12px 12px 18px; border-image: url('../assets/textures/pair/pad.webp') 80 fill / 40px / 4px; }
+  .pr-leaf, .pr-leaf-right { min-height: 0; padding: 26px 22px; }
+  .pr-leaf-right { border-top: 3px dashed #dfc08f; }
   .pr-leaf dl > div { grid-template-columns: 6.5em 1fr; }
   .pr-popup { padding: 22px 20px 26px; }
   .pr-popup > div:not(.world-actions) { margin-bottom: 20px; zoom: 1; }
@@ -170,9 +188,6 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
   .pr-ribbons button[aria-current] { --thread: repeating-linear-gradient(90deg, #fff6e2 0 8px, transparent 8px 13px); background: var(--thread) 0 6px / 100% 2px no-repeat, var(--thread) 0 calc(100% - 6px) / 100% 2px no-repeat, var(--r); }
   .pr-works, .pr-analysis > header { width: calc(100% - 28px); }
   .pr-works { grid-template-columns: minmax(0, 1fr); padding: 88px 0 50px; gap: 22px; }
-  .pr-frame { width: 100%; padding: 9px; }
-  .pr-half { top: 9px; bottom: 9px; left: 9px; }
-  .pr-half + .pr-half { right: 9px; }
   .pr-works > nav { grid-template-columns: repeat(5, 1fr); justify-items: center; }
   .pr-works > nav button, .pr-works > nav button:is(:hover, [aria-current]) { min-height: 0; margin: 0; padding: 6px; border-radius: 50%; }
   .pr-works > nav button[aria-current] { background: var(--pr-red); }
@@ -187,11 +202,22 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
   .pr-quilt li:nth-child(even) .pr-patch:first-child { order: 2; }
   .pr-quilt li:nth-child(even) button { grid-template-columns: 1.2fr 0.8fr; }
   .pr-quilt button:hover { transform: none; }
+  .pr-cloth { --rim: 13px; }
+  .pr-cloth strong, html:lang(en) .pr-cloth strong { font-size: 15px; }
   .pr-contact { grid-template: 'head head' auto 'label label' auto 'a b' auto / 1fr 1fr; gap: 34px 14px; padding: 90px 16px 80px; }
   .pr-contact .world-actions > * { width: min(40vw, 230px); }
-  .pr-label { padding: 16px 20px; border-inline-width: 10px; }
-  .pr-thread { inset: auto 0 100px; height: 260px; translate: none; }
+  .pr-label { padding: 17px 34px; }
+  /* ボタンの段に置き、左のボタンの裏から、右のボタンの裏へ渡す */
+  .pr-thread { grid-area: 3 / 1 / 4 / 3; inset: 75% 0 auto; height: 360px; translate: 0 -51%; }
   .pr-ending { padding-bottom: 74px; }
+}
+/* いちばん小さなスマホ：5 つのボタンを横に並べきり、題名を 1 行に収める */
+@media (max-width: 380px) {
+  .pr-works > nav { gap: 6px; }
+  .pr-works > nav button, .pr-works > nav button:is(:hover, [aria-current]) { padding: 5px; }
+  .pr-button { width: 46px; height: 46px; }
+  .pr-analysis > header .pr-title { font-size: 8.7vw; }
+  html:lang(ja) .pr-cloth strong { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-title > span, .pr-title > span + span { transition: none; }
