@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import type { Locale } from '../../../content/interface-copy';
 import { PROFILE_COPY, PROFILE_TOPICS, type ProfileTopic } from '../../../content/profile';
 import { CardPreview } from '../../profile/ProfileCards';
+import { watchView } from '../../../lib/in-view';
 
 const [WIDTH, HEIGHT, POINTS] = [320, 44, 80];
 
@@ -39,7 +40,7 @@ export const SignalList: FC<{ locale: Locale; onOpen: (topic: ProfileTopic) => v
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let raf = 0;
     const loop = (ms: number) => { draw(ms / 1000); raf = requestAnimationFrame(loop); };
-    const view = new IntersectionObserver(([entry]) => {
+    const view = watchView(entry => {
       cancelAnimationFrame(raf);
       if (entry.isIntersecting) raf = requestAnimationFrame(loop);
     });

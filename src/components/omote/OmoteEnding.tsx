@@ -7,6 +7,7 @@ import { EXTENDED_COPY } from '../../content/section-copy';
 import { isSettledNow, settleNow, useFalseThanks } from '../../hooks/useFalseThanks';
 import { usePounding } from '../../hooks/usePounding';
 import { DARK_MS } from '../../lib/nightmare';
+import { watchView } from '../../lib/in-view';
 import { Decay } from './Decay';
 import { EndingChoices, type Choice } from './EndingChoices';
 import { TornText } from './TornText';
@@ -64,7 +65,7 @@ export const OmoteEnding: FC<{
   useEffect(() => {
     const title = titleRef.current;
     if (!title) return;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = watchView(entry => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
       setMet(true);
@@ -84,7 +85,7 @@ export const OmoteEnding: FC<{
   useEffect(() => {
     const card = cardRef.current;
     if (!card || !level) return;
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = watchView(entry => {
       if (!entry.isIntersecting) setStage(START);
     }, { rootMargin: '-15% 0px' });
     observer.observe(card);

@@ -4,6 +4,7 @@ import { finest } from '../../lib/ident/device.js';
 import { load } from '../../lib/ident/editions.js';
 import { projector, restOf } from '../../lib/ident/studio.js';
 import type { WorldId } from '../../lib/worlds';
+import { watchView } from '../../lib/in-view';
 
 /** 描く間隔（標志の動きと同じ、毎秒 30 コマ） */
 const FRAME_MS = 1000 / 30 - 1;
@@ -74,7 +75,7 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
     };
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm) stand();
-    const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible && !calm) wake(); });
+    const view = watchView(entry => { visible = entry.isIntersecting; if (visible && !calm) wake(); });
     view.observe(canvas);
     if (!calm) document.addEventListener('visibilitychange', wake);
     return () => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FC, type RefObject } from 'react';
 import { curtain } from '../../lib/curtain';
 import { sky } from '../../lib/passage/sky';
+import { watchView } from '../../lib/in-view';
 import { createMultiverse, type Multiverse } from './multiverse/engine';
 import { MARKS, SPACE, WORLDS } from './multiverse/worlds';
 
@@ -125,7 +126,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
     const forget = curtain.onRaise('mark', () => engine.burst());
     const size = new ResizeObserver(resize);
     size.observe(canvas);
-    const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); });
+    const view = watchView(entry => { visible = entry.isIntersecting; if (visible) wake(); });
     view.observe(canvas);
     document.addEventListener('visibilitychange', wake);
     const lost = (event: Event) => {

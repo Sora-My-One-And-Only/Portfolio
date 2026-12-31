@@ -3,13 +3,14 @@ import type { Locale } from '../../../content/interface-copy';
 import { WALK_WORDS, type WalkWord } from '../../../content/world-words/walk';
 import { said, touch, watchLine, type Egg } from '../../../lib/walk/link';
 import { useStrolling } from '../../../lib/walk/strolling';
+import { watchView } from '../../../lib/in-view';
 import { Spot } from '../Spot';
 
 /** 章が画面に入ったら、印を付ける。版面が道の上に立っている間は、遠くで小さく見えているうちは待って、近づいてからにする */
 function useArrival(ref: RefObject<HTMLElement | null>) {
   const strolling = useStrolling();
   useEffect(() => {
-    const one = ref.current!, chapter = one.closest('section')!, watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: `0px 0px ${strolling ? -72 : -38}% 0px` });
+    const one = ref.current!, chapter = one.closest('section')!, watch = watchView(entry => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: `0px 0px ${strolling ? -72 : -38}% 0px` });
     watch.observe(chapter);
     return () => watch.disconnect();
   }, [ref, strolling]);

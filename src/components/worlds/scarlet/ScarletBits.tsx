@@ -1,12 +1,13 @@
 import { useEffect, useRef, type CSSProperties, type FC, type ReactNode } from 'react';
 import { touch, type Egg } from '../../../lib/scarlet/link';
+import { watchView } from '../../../lib/in-view';
 import { Spot } from '../Spot';
 
 /** 画面に入ったら、60 度の切れ目が真ん中から左右へ裂けて、中身が見える */
 export const Torn: FC<{ className?: string; wait?: number; children: ReactNode }> = ({ className = '', wait = 0, children }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const one = ref.current!, watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: '0px 0px -16% 0px' });
+    const one = ref.current!, watch = watchView(entry => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: '0px 0px -16% 0px' });
     watch.observe(one);
     return () => watch.disconnect();
   }, []);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type FC } from 'react';
 import { brush, Inked } from '../../../lib/ghost/ink';
+import { watchView } from '../../../lib/in-view';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -48,7 +49,7 @@ export const GhostBand: FC<{ dye: readonly number[]; className?: string }> = ({ 
     };
     const box = new ResizeObserver(make);
     box.observe(face);
-    const view = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !s.seen) { s.seen = true; sweep(); } }, { threshold: 0.25 });
+    const view = watchView(entry => { if (entry.isIntersecting && !s.seen) { s.seen = true; sweep(); } }, { threshold: 0.25 });
     view.observe(face);
     return () => { box.disconnect(); view.disconnect(); cancelAnimationFrame(s.raf); s.sheets = []; };
   }, []);

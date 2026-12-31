@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, type FC } from 'react';
 import { GOLD, INK, Inked } from '../../../lib/ghost/ink';
+import { watchView } from '../../../lib/in-view';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -66,7 +67,7 @@ export const GhostInk: FC<{
     s.share = 0;
     const box = new ResizeObserver(() => (s.seen ? fit() : soon(fit)));
     box.observe(canvas);
-    const view = new IntersectionObserver(([entry]) => {
+    const view = watchView(entry => {
       if (!entry.isIntersecting || s.seen) return;
       s.seen = true;
       fit();

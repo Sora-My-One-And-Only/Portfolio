@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react'
 import { GAME_ANALYSES } from '../../../content/game-analysis';
 import type { Locale } from '../../../content/interface-copy';
 import { assetUrl } from '../../../lib/asset-url';
+import { watchView } from '../../../lib/in-view';
 import { WorldCanvas, type Pen } from '../WorldCanvas';
 
 /** 建物の高さ（並びの高さに対する割合） */
@@ -41,7 +42,7 @@ export const Skyline: FC<{ locale: Locale; now: number; onPick: (i: number) => v
   const [images, setImages] = useState<HTMLImageElement[]>([]), box = useRef<HTMLDivElement>(null), towers = useRef<Tower[]>(GAME_ANALYSES.map(() => ({ level: 0, at: 0, pictures: [] }))), size = useRef(''), born = useRef(0);
   // 絵は、この章に近づいてから読みこむ
   useEffect(() => {
-    const near = new IntersectionObserver(([entry]) => {
+    const near = watchView(entry => {
       if (!entry.isIntersecting) return;
       near.disconnect();
       const all = GAME_ANALYSES.map(one => Object.assign(new Image(), { src: assetUrl(one.cover) }));

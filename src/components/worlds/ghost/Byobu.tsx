@@ -3,6 +3,7 @@ import type { Glide } from '../../../hooks/useGlide';
 import type { ProjectSpec } from '../../../content/works';
 import { bamboo } from '../../../lib/ghost/bamboo';
 import { standUp } from '../../../lib/ghost/byobu';
+import { watchView } from '../../../lib/in-view';
 import { GhostInk } from './GhostInk';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +45,7 @@ export const Byobu: FC<{ works: readonly ProjectSpec[]; glide: Glide; doors: rea
     };
     const size = new ResizeObserver(() => { width = 0; });
     size.observe(box);
-    const view = new IntersectionObserver(([entry]) => { cancelAnimationFrame(raf); if (entry.isIntersecting) raf = requestAnimationFrame(step); }, { rootMargin: '20%' });
+    const view = watchView(entry => { cancelAnimationFrame(raf); if (entry.isIntersecting) raf = requestAnimationFrame(step); }, { rootMargin: '20%' });
     view.observe(box);
     raf = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(raf); size.disconnect(); view.disconnect(); };

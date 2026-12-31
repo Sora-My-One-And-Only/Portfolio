@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type FC, type ReactNode } from 'react';
 import { touch, type Egg, type Way } from '../../../lib/dive/deck';
+import { watchView } from '../../../lib/in-view';
 import { Spot } from '../Spot';
 
 /** 支援を呼ぶ、方向の並び。指すと、左から 1 つずつ灯る（飾り。打つ必要はない） */
@@ -15,7 +16,7 @@ export const DiveTape: FC<{ n: number }> = ({ n }) => <i className="dv-tape" dat
 export const Dropped: FC<{ className?: string; wait?: number; children: ReactNode }> = ({ className = '', wait = 0, children }) => {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const one = ref.current!, watch = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: '0px 0px -24% 0px' });
+    const one = ref.current!, watch = watchView(entry => { if (entry.isIntersecting) { one.setAttribute('data-in', ''); watch.disconnect(); } }, { rootMargin: '0px 0px -24% 0px' });
     watch.observe(one);
     return () => watch.disconnect();
   }, []);

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { NOTICED_MS, STANDS, comeCloser } from '../../lib/far-figure';
 import { LampContext } from '../../lib/lamp';
+import { watchView } from '../../lib/in-view';
 import { StudioMark } from '../common/StudioMark';
 
 /** 画面からこれだけ離れるまでは、立つ所を変えない。背が伸びた分が、画面の端からのぞかないようにする */
@@ -18,11 +19,11 @@ export const FarFigure: FC = () => {
     const figure = mark.current;
     if (!active || !figure) return;
     let timer = 0;
-    const near = new IntersectionObserver(([entry]) => {
+    const near = watchView(entry => {
       window.clearTimeout(timer);
       if (entry.isIntersecting) timer = window.setTimeout(() => { noticed.current = true; }, NOTICED_MS);
     });
-    const far = new IntersectionObserver(([entry]) => {
+    const far = watchView(entry => {
       if (entry.isIntersecting) return;
       const seen = noticed.current;
       noticed.current = false;

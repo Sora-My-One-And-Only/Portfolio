@@ -3,6 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import { INK, Inked } from '../../../lib/ghost/ink';
 import { CELL, strokeOut } from '../../../lib/ghost/kanji';
 import { letter, lineWidth, spellable } from '../../../lib/ghost/latin';
+import { watchView } from '../../../lib/in-view';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FACES: Record<Locale, string> = { ja: '"Yuji Boku"', zh: '"Ma Shan Zheng"', en: '"Marcellus"' };
@@ -67,7 +68,7 @@ export const GhostTitle: FC<{ text: string; locale: Locale; vertical?: boolean; 
       write();
     };
     void make();
-    const view = new IntersectionObserver(([entry]) => { if (entry.isIntersecting && !seen) { seen = true; write(); } }, { threshold: 0.3 });
+    const view = watchView(entry => { if (entry.isIntersecting && !seen) { seen = true; write(); } }, { threshold: 0.3 });
     view.observe(canvas);
     return () => { gone = true; cancelAnimationFrame(raf); clearTimeout(timer); view.disconnect(); };
   }, [text, locale, vertical, wrap, delay]);

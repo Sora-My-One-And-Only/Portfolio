@@ -5,6 +5,7 @@ import { village } from './scene-village';
 import { legacy } from './scene-legacy';
 import { metroArea } from './scene-metro-area';
 import { metroWorld } from './scene-metro-world';
+import { watchView } from '../../lib/in-view';
 
 /** 描く画素数の上限（2560×1440 ほど）。4K の画面で画素をそのまま描くと、絵を送るだけで 1 秒に数コマまで落ちることがある */
 const PIXELS = 3_700_000;
@@ -204,7 +205,7 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
     window.addEventListener('resize', onResize);
 
     // 画面外・別タブでは止める
-    const io = new IntersectionObserver(([entry]) => {
+    const io = watchView(entry => {
       visible = entry.isIntersecting;
       if (visible) {
         readPalette();

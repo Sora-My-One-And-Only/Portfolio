@@ -4,6 +4,7 @@ import { soundFX } from '../lib/sound';
 import { assetUrl } from '../lib/asset-url';
 import { read, write } from '../lib/reader-storage';
 import { visit } from '../lib/engagement';
+import { watchView } from '../lib/in-view';
 
 function useSlideVisit(projectId: string, safeIdx: number, total: number, zoomed: boolean) {
   const slideRef = useRef<HTMLDivElement>(null);
@@ -22,7 +23,7 @@ function useSlideVisit(projectId: string, safeIdx: number, total: number, zoomed
         }, 700);
       }
     };
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = watchView(entry => {
       visible = entry.intersectionRatio >= 0.4;
       observe();
     }, { threshold: 0.4 });

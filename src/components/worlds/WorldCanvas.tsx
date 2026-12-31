@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, type FC } from 'react';
+import { watchView } from '../../lib/in-view';
 
 export interface Pen {
   ctx: CanvasRenderingContext2D;
@@ -76,7 +77,7 @@ export const WorldCanvas: FC<{
     };
     const size = new ResizeObserver(fit);
     size.observe(canvas);
-    const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }, { rootMargin: '10%' });
+    const view = watchView(entry => { visible = entry.isIntersecting; if (visible) wake(); }, { rootMargin: '10%' });
     view.observe(canvas);
     document.addEventListener('visibilitychange', wake);
     for (const kind of ['pointermove', 'pointerdown', 'pointerup'] as const) addEventListener(kind, place, { passive: true });

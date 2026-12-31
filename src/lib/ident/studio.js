@@ -245,7 +245,9 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   }
   const watcher = new MutationObserver(select)
   watcher.observe(root, {attributes:true,attributeFilter:['class']})
-  const view = new IntersectionObserver(([entry]) => {
+  const view = new IntersectionObserver(entries => {
+    // Busy pages get this news in bundles: the newest one counts.
+    const entry = entries[entries.length-1]
     visible = entry.isIntersecting
     resume()
   })

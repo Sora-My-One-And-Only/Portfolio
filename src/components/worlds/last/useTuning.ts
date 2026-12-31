@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { soundFX } from '../../../lib/sound';
+import { watchView } from '../../../lib/in-view';
 
 /** 周波数が合うまでの長さ（ミリ秒）と、雑音の文字が入れ替わる間 */
 const TUNES_MS = 1500;
@@ -13,7 +14,7 @@ export function useTuning(text: string) {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setAt(1); return; }
     let timer = 0;
-    const seen = new IntersectionObserver(([entry]) => {
+    const seen = watchView(entry => {
       if (!entry.isIntersecting) return;
       seen.disconnect();
       soundFX.playWorld('special');
