@@ -49,7 +49,7 @@
   /* お礼 */
   .ps-ending { padding: 20vh 4vw 0; min-height: 100svh; row-gap: 34px; } .ps-ending-star { top: 36svh; width: 150vw; aspect-ratio: 1.15; } .ps-ending { overflow-x: clip; }
   .ps-ending h2 .ps-cut { font-size: min(76vw / var(--many), 22vw, 170px); max-width: 94vw; }
-  .ps-crew { height: 40svh; } .ps-crew > span { width: calc(var(--size) * 25vw); bottom: 44px; } .ps-crew > span:nth-child(odd) { bottom: 30px; } .ps-ending .world-colophon { position: absolute; left: 0; right: 0; bottom: 62px; padding: 10px 16px; clip-path: none; }
+  .ps-crew > span { width: calc(var(--size) * 25vw); bottom: 44px; } .ps-crew > span:nth-child(odd) { bottom: 30px; } .ps-ending .world-colophon { position: absolute; left: 0; right: 0; bottom: 62px; padding: 10px 16px; clip-path: none; }
 
   .world-persona > .relative.z-10:not(main) { padding: 116px 0 92px; } .world-persona > .relative.z-10:not(main) > :first-child { width: calc(100% - 16px); padding: 18px 16px 44px; } .world-persona > .relative.z-10:not(main) .card-3d-console { box-shadow: 5px 5px 0 #070607; border-width: 3px; }
 }
