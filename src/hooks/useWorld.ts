@@ -12,7 +12,10 @@ const WARM_MS = 900;
 
 /** 入れ替えたページが、もう見せられるか。背景の景色が描けるまで待つ（描けない端末では待たない） */
 function ready(place: Place | null) {
-  if (place === 'sora') return !!document.getElementById('about');
+  if (place === 'sora') {
+    const mark = document.querySelector<HTMLCanvasElement>('[data-seat="cover"] canvas');
+    return !!document.getElementById('about') && (!mark || !!mark.dataset.drawn);
+  }
   if (place) return !!document.documentElement.dataset.scene;
   const dark = document.querySelector('.cover-dark');
   // 飛んできたうさぎは、標志のうさぎに重なって降りるので、標志が描けるまで待つ

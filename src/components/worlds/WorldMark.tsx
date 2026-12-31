@@ -3,7 +3,7 @@ import { worlds } from '../../lib/ident/catalog.js';
 import { finest } from '../../lib/ident/device.js';
 import { load } from '../../lib/ident/editions.js';
 import { projector, restOf } from '../../lib/ident/studio.js';
-import type { WorldId } from '../../lib/worlds';
+import type { Place } from '../../lib/worlds';
 import { watchView } from '../../lib/in-view';
 
 /** 描く間隔（標志の動きと同じ、毎秒 30 コマ） */
@@ -23,8 +23,17 @@ const livedFor = (ms: number) => GENTLE * ms + (BRISK - GENTLE) * EASES_MS * (1 
  * その世界の標志を 1 つだけ見せる。標志の絵と動きは lib/ident が決めたものを、そのまま使う。
  * 現れるのは、はじめの 1 回だけ。整ったあとは、その形のまま、とぎれずに動き続ける（現れるところを、くり返さない）。飾りなので、押しても何も起きない。
  */
-export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }> = ({ world, day = false, className = '' }) => {
+export const WorldMark: FC<{
+  world: Place;
+  day?: boolean;
+  className?: string;
+  /** 飛んでくるうさぎが、この標志になる（lib/passage/landing.ts）。整った姿で始め、降りる（false になる）まで、そのまま待つ */
+  awaits?: boolean;
+}> = ({ world, day = false, className = '', awaits = false }) => {
   const ref = useRef<HTMLCanvasElement>(null);
+  // 昼夜を切り替えても、組み立て直して、もう一度現れたりしないよう、描くたびに読む
+  const latest = useRef({ day, awaits });
+  latest.current = { day, awaits };
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -33,14 +42,16 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
     const project = projector(canvas);
     let raf = 0;
     let clock = 0;
+    const whole = latest.current.awaits;
     let last = 0;
     let visible = true;
     /** 標志が現れ終わるところ。標志の束（lib/ident/editions.js）が届くまでは、わからない */
     let rest = 0;
-    load().then(() => { rest = restOf(index); }, (error: unknown) => { console.warn('World mark unavailable', error); });
+    load().then(() => { rest = restOf(index); if (whole) clock = rest / BRISK; }, (error: unknown) => { console.warn('World mark unavailable', error); });
     const show = (time: number, idle = 0) => {
       try {
-        project(index, time, 0, day, idle);
+        project(index, time, 0, latest.current.day, idle);
+        canvas.dataset.drawn = 'true';
         return true;
       } catch (error) {
         console.warn('World mark unavailable', error);
@@ -61,7 +72,7 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
         return;
       }
       if (now - last >= FRAME_MS) {
-        if (last) clock += Math.min(STEP_MS, now - last);
+        if (last && !latest.current.awaits) clock += Math.min(STEP_MS, now - last);
         last = now;
         if (!show(Math.min(rest, clock * BRISK), livedFor(Math.max(0, clock - rest / BRISK)))) return;
       }
@@ -84,7 +95,7 @@ export const WorldMark: FC<{ world: WorldId; day?: boolean; className?: string }
       document.removeEventListener('visibilitychange', wake);
       project.dispose();
     };
-  }, [world, day]);
+  }, [world]);
 
   return <canvas ref={ref} aria-hidden="true" className={`world-mark ${className}`} />;
 };

@@ -4,7 +4,7 @@ import type { Place } from '../worlds';
 import { CYBER } from './cyber';
 import { SKY } from './granblue';
 import { HOME } from './home';
-import { landing, seatOn } from './landing';
+import { landing, seatCanvas, seatOn } from './landing';
 import { KRATOS } from './kratos';
 import { LAST } from './last';
 import { OUTER } from './outer';
@@ -235,6 +235,9 @@ export async function travel(trip: Trip) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   };
+  // ページの標志から飛び立つときは、そこで動いている標志の姿から始める
+  const perch = !emblem && lands ? seatCanvas() : null;
+  if (perch) put(made.mark, perch);
   let skies = 0;
   const [wide, high] = [document.documentElement.clientWidth, innerHeight];
   if (emblem) {
@@ -265,7 +268,7 @@ export async function travel(trip: Trip) {
     const { program, textures } = made.program(place);
     let last = await frame();
     // 組み立てが済み、宇宙の絵が届くまでは、いまの画面のまま待つ
-    for (const start = last; !program.ready() || (emblem && !skies);) {
+    for (const start = last; !program.ready() || passage.prepared?.() === false || (emblem && !skies);) {
       last = await frame();
       if (last - start > PATIENCE * 1000) throw Error('passage timed out');
     }

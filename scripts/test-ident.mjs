@@ -83,14 +83,15 @@ test('Planned reels index each title once and start at the active palette', () =
   }
 })
 test('Both sets hold the same logos', () => {
-  const flown = new Set([...worlds.slice(1,6).map(w=>w.key), ...Object.keys(flat.editions)])
+  // The first seven are drawn by the classics' shader in the flat set, the studio logo ('sora', and 'return' within the reel) among them.
+  const flown = new Set([...worlds.slice(0,7).map(w=>w.key), ...Object.keys(flat.editions)])
   assert.deepEqual([...flown].sort(), Object.keys(drawn.editions).sort())
   // The flat ones are for those who should not have to fetch pictures.
   for (const edition of Object.values(flat.editions)) assert.equal(edition.maps, undefined)
 })
 
 test('The live player only programmes complete editions and plays each exactly once', () => each(() => {
-  const ready = [...new Set([...worlds.slice(1,6).map(w=>w.key), ...Object.keys(editions)])]
+  const ready = [...new Set([...worlds.slice(1,6).map(w=>w.key), ...Object.keys(editions)])].filter(key => key!=='sora' && key!=='return')
   for (const [key,edition] of Object.entries(editions)) {
     assert.equal(typeof edition.paint,'function',key)
     for (const suffix of ['Layer','Cut']) assert.ok(edition.shader.includes(key+suffix+'('),key)

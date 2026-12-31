@@ -461,7 +461,7 @@ return (index,u,flatDay=false,isFlat=false,now=u,over=false,day=flatDay,standIn=
   withState(()=>{
     if (!edition) specials[index](u,now)
     else {
-      tools.maps=standIn||picturesOf(worlds[index].key).images;tools.light=day
+      tools.maps=standIn||picturesOf(worlds[index].key).images;tools.light=day;tools.shaded=!isFlat
       edition[act](tools,u,now)
     }
   })

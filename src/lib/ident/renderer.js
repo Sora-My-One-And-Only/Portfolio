@@ -11,7 +11,7 @@ const fetchAhead = tape => tape.slice(0,3).every(pictured)
 // How long the incoming artwork needs the outgoing exposure. Each director
 // controls the timing of the actual reveal in its own drawing and shader.
 function overlap(i) {
- if (i === 6) return .4
+ if (i === 6 && !editions.return) return .4
  return editions[worlds[i].key]?.overlap ?? .3
 }
 
@@ -460,27 +460,32 @@ export function makeRenderer(canvas) {
  const maps=[]
  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
  function addMap(j,size=canvas.width){
-   gl.activeTexture(gl.TEXTURE0+j);maps[j]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,maps[j])
+   const map=gl.createTexture()
+   maps.push(map)
+   gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,map)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
    for(let wrap of [gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_S])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
    gl.texStorage2D(gl.TEXTURE_2D,1+Math.floor(Math.log2(size)),gl.RGBA8,size,size)
+   return map
  }
  addMap(0);addMap(1)
  // Editions with a `relief` drawing are lit as solid objects: their height goes into a third map.
- let heights=null,drawHeights
+ const reliefs=new Map()
  function raise(i,t,now){
-   if(!editions[keyOf(i)]?.relief)return
-   if(!heights){
-     heights=document.createElement('canvas')
-     // Relief is smooth, half the size is enough.
-     heights.width=heights.height=canvas.width>>1
-     drawHeights=makePlates(heights,'relief')
-     addMap(2,heights.width)
+   const edition=editions[keyOf(i)]
+   if(!edition?.relief)return
+   // Relief is smooth, half the size is enough; unless it holds single threads and hairs (`fine`).
+   const size=edition.fine?canvas.width:canvas.width>>1
+   if(!reliefs.has(size)){
+     const sheet=document.createElement('canvas')
+     sheet.width=sheet.height=size
+     reliefs.set(size,{sheet,draw:makePlates(sheet,'relief'),map:addMap(2,size)})
    }
-   drawHeights(i,t,false,false,now)
-   gl.activeTexture(gl.TEXTURE2)
-   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,heights)
+   const {sheet,draw,map}=reliefs.get(size)
+   draw(i,t,false,false,now)
+   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,map)
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,sheet)
    gl.generateMipmap(gl.TEXTURE_2D)
  }
  function upload(index,which,t,now,exposure=null,light=false){

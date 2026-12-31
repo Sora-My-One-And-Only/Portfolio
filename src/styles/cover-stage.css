@@ -16,6 +16,9 @@
   mask-image: linear-gradient(to right, var(--melt)), linear-gradient(to bottom, var(--melt)), radial-gradient(circle closest-side, #000 var(--round), rgb(0 0 0 / 0.5) calc(var(--round) + 12%), transparent calc(var(--round) + 26%));
   mask-composite: intersect;
 }
+/* 標志の用意に時間がかかったときだけ、線の標志を、代わりに浮かべる */
+.ident-late { animation: ident-late 600ms 3s both; }
+@keyframes ident-late { from { opacity: 0; } }
 /* 標志を読みやすくする暗がり。画布と同じ大きさだと、端がそろって枠に見えるので、ずっと広く、薄くする */
 .cover-logo::before {
   content: '';
