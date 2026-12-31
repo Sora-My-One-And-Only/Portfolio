@@ -13,14 +13,17 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import highrise  # noqa: E402
 from cloth import thin  # noqa: E402
 from craft import QUICK  # noqa: E402
+from curbside import coinbox, giveaway, hydrant, mailbox, meter, paints, pole, rubble, signal, streetlamp  # noqa: E402
+from downtown import BAND, awning, escape, facade, face, fascia, hull, letters, molding, plied, sash, shopfront, shutter, skins, wire  # noqa: E402
+from heap import Heap, R, S, T, TAU  # noqa: E402
 from kit import arguments, start  # noqa: E402
 from paintwork import noise  # noqa: E402
+from roadblock import barrier  # noqa: E402
 from sculpt import Clay, points  # noqa: E402
-from downtown import (BAND, awning, barrier, escape, facade, face, fascia, hull, hydrant, letters, mailbox, meter, molding, newsbox, plied, pole, rubble, sash, shopfront,
-                      shutter, signal, skins, streetlamp, wire)
-from heap import Heap, R, S, T, TAU  # noqa: E402
+from wreckage import shade  # noqa: E402
 
 LEFT, RIGHT = 0.25, 14.0        # 両側の壁の x
 KERB = (2.6, 11.4)              # 歩道のふちの x
@@ -236,29 +239,6 @@ def ruin():
     h.send('last-ruin', far=2.2, views=((285, 10), (225, 16)), floor=0)
 
 
-def tower(h, wide, deep, floors, key='concrete', step=3.4, broken_=0.22):
-    """高い建物。階ごとに、壁の帯と窓の帯が重なる。窓の奥は暗く、割れた所は空が抜けない"""
-    for turn, w, d in ((0, wide, deep), (90, deep, wide), (180, wide, deep), (270, deep, wide)):
-        with h.at(R('Z', turn), T(-w / 2, -d / 2, 0)):
-            n = round(w / 2.2)
-            for i in range(floors):
-                z = i * step
-                h.wall(key, (0, 0), (w, 0), z, z + 1.25, cell=5, tone=h.rng.uniform(0.86, 1.05))
-                h.add('dark', [(0, 0.35, z + 1.25), (w, 0.35, z + 1.25), (w, 0.35, z + step), (0, 0.35, z + step)], [(0, 1, 2, 3)])
-                h.add(key, [(0, 0, z + 1.25), (w, 0, z + 1.25), (w, 0.35, z + 1.25), (0, 0.35, z + 1.25)], [(0, 1, 2, 3)])
-                h.add(key, [(0, 0, z + step), (w, 0, z + step), (w, 0.35, z + step), (0, 0.35, z + step)], [(3, 2, 1, 0)])
-                for k in range(n):
-                    if h.rng.random() > broken_ + 0.3 * (math.sin(k * 0.9 + i * 0.35 + turn) > 0.7):
-                        l, r = w * k / n + 0.14, w * (k + 1) / n - 0.14
-                        h.add('dust' if h.rng.random() < 0.6 else 'glass', [(l, 0.16, z + 1.25), (r, 0.16, z + 1.25), (r, 0.16, z + step), (l, 0.16, z + step)], [(0, 1, 2, 3)])
-            for k in range(n + 1):
-                x = w * k / n
-                h.wall(key, (max(0, x - 0.16), -0.10), (min(w, x + 0.16), -0.10), 0, floors * step + 0.9, cell=16, tone=0.94)
-            h.wall(key, (0, 0), (w, 0), floors * step, floors * step + 0.9, cell=5)
-    top = floors * step
-    h.add(key, [(-wide / 2, -deep / 2, top + 0.4), (wide / 2, -deep / 2, top + 0.4), (wide / 2, deep / 2, top + 0.4), (-wide / 2, deep / 2, top + 0.4)], [(0, 1, 2, 3)])
-
-
 def far():
     """通りの奥：交差点の向こうの建物と、となりの建物に寄りかかった、高い建物"""
     h = skins(Heap(8))
@@ -273,15 +253,13 @@ def far():
     h.wall('brick', (LEFT - 9, 37), (LEFT, 37), 0, 11.95, cell=2)
     # 高い建物は、霧に溶けきらないよう、見た目の大きさを変えずに、入口のカメラのほうへ寄せて縮める
     near = (T(5.4, -3, 0.9), S(0.62), T(-5.4, 3, -0.9))
+    highrise.skins(h)
     with h.at(*near, T(39, 158, -1)):
-        tower(h, 17, 17, 16)
+        highrise.standing(h)
     # 寄りかかった建物。根もとは、くずれた階にうずもれている
     with h.at(*near, T(6.0, 150, -5), R('Y', 17), R('Z', 4)):
-        tower(h, 15, 15, 21, 'cement', broken_=0.38)
-    for x, y, w, d, n in ((-26, 120, 18, 14, 9), (72, 138, 20, 18, 12), (58, 96, 16, 16, 6), (-14, 178, 16, 16, 14)):
-        with h.at(*near, T(x, y, -1)):
-            tower(h, w, d, n, 'concrete' if n % 2 else 'cement')
-    h.send('last-far', far=2.5, views=((5, 5), (30, 12)), floor=-1)
+        highrise.leaning(h)
+    h.send('last-far', far=2.5, views=((5, 5), (30, 12)), floor=-1, touch=lambda made: shade(made, (-0.27, 0.9, 0.37)))  # 日の向きは year.ts の summer
 
 
 def cinema():
@@ -401,7 +379,7 @@ def ground():
 
 def gear():
     """道に残った物：信号・街灯・電線・消火栓・ポスト・防護柵"""
-    h = skins(Heap(11))
+    h = paints(skins(Heap(11)))
     # 交差点の角の柱から、道の上へ伸びる信号の腕。名前の札と、信号が 2 つ
     with h.at(T(11.9, CORNER - 0.7, 0)):
         pole(h, 6.6, 0.115)
@@ -427,15 +405,19 @@ def gear():
     for x, y, turn in ((11.7, 5.2, -90), (11.7, 8.0, -90), (11.72, 17.2, -90)):
         with h.at(T(x, y, 0), R('Z', turn), R('X', h.rng.normal(0, 4))):
             meter(h)
-    with h.at(T(12.1, 10.6, 0), R('Z', -84)):
+    with h.at(T(12.1, 10.66, 0), R('Z', -84)):
         mailbox(h)
-    for k, key in enumerate(('red', 'blue', 'yellow')):
-        with h.at(T(12.05, 9.7 - k * 0.56, 0), R('Z', -90 + h.rng.normal(0, 5)), R('X', (0, -3, 0)[k])):
-            newsbox(h, key)
-    # 防護柵。右の 1 つに、無線機が置いてある（street.ts）
-    for x, y, turn, tilt in ((4.35, 8.35, 6, 0), (4.0, 10.4, 78, 2.5), (10.0, 11.95, -5, 0), (7.4, 33.0, 4, 0), (4.1, 33.4, -5, 2)):
+    # 新聞の箱は、置いた会社も年もばらばら。1 つは隣に寄りかかり、1 つは扉が開いたまま
+    with h.at(T(12.08, 9.72, 0), R('Z', -87), R('Y', 3)):
+        coinbox(h, 'red')
+    with h.at(T(12.10, 9.10, 0), R('Z', -94)):
+        giveaway(h)
+    with h.at(T(12.00, 8.46, 0), R('Z', -84), R('X', -3)):
+        coinbox(h, 'yellow', 0.70, 108, True, 'DAILY')
+    # 防護柵。終わりの数は、欠け方。手前の 2 つは、夏と春のカメラから見える側の角が割れているものを選んだ。3 つめには、無線機が置いてある（street.ts）。奥の 2 つは、バスの向こうなので粗くする
+    for k, (x, y, turn, tilt, seed) in enumerate(((4.35, 8.35, 6, 0, 89), (4.0, 10.4, 78, 2.5, 1), (10.0, 11.95, -5, 0, 110), (7.4, 33.0, 4, 0, 3), (4.1, 33.4, -5, 2, 4))):
         with h.at(T(x, y, -0.23), R('Z', turn), R('X', tilt)):
-            barrier(h)
+            barrier(h, seed, seat=-0.65 if k == 2 else None, fine=1500 if k < 3 else 260)
     # 立ち入り禁止の札
     with h.at(T(4.2, 8.04, -0.15), R('Z', 6), R('X', -13)):
         h.box('ply', (-0.52, -0.02, 0.12), (0.52, 0, 0.78), 0.004, tone=1.1)

@@ -420,9 +420,11 @@ class Heap:
                         tree.links.new(way.outputs[0], b.inputs['Normal'])
             tree.links.new(colour, b.inputs['Base Color'])
 
-    def send(self, name, far=1.6, depth=1.0, floor=None, angle=52, views=((35, 12), (215, 20)), samples=48, size=900, also=()):
-        """陰りを焼き、.glb に書き出す。far は、陰りの届く長さ（m）。depth は濃さ。floor は、焼くときだけ置く地面の高さ。also は、いっしょに書き出す形（葉など）"""
+    def send(self, name, far=1.6, depth=1.0, floor=None, angle=52, views=((35, 12), (215, 20)), samples=48, size=900, also=(), touch=None):
+        """陰りを焼き、.glb に書き出す。far は、陰りの届く長さ（m）。depth は濃さ。floor は、焼くときだけ置く地面の高さ。also は、いっしょに書き出す形（葉など）。touch は、陰りを焼く前に、形に手を入れる関数"""
         obj = self.whole(name, angle)
+        if touch:
+            touch(obj)
         made = obj.data
         shade = made.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
         made.color_attributes.active_color = shade
