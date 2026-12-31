@@ -1,0 +1,37 @@
+/* 最後の見開き（components/home/ClosingSection.tsx）。左は連絡先、右はお礼と奥付。骨組みは book.css */
+
+.bk-closing { padding-bottom: clamp(56px, 9vh, 104px); }
+.bk-contact h2, .bk-ending h2 { font-size: clamp(34px, 3.5cqi, 64px); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+.bk-contact > .bk-lead { margin-top: 1.2cqi; }
+.bk-contact .bk-actions, .bk-ending > .bk-actions { margin-top: 0; }
+.bk-mail { align-self: flex-start; margin-top: 2cqi; font-size: clamp(20px, 2.05cqi, 38px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--c-accent) 70%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.28em; transition: color 0.2s; }
+.bk-mail:hover { color: var(--c-accent); }
+.bk-mail:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 6px; }
+/* 「写しました」に替わっても、ボタンの幅を変えない */
+.bk-copy { min-width: 8.4em; justify-content: center; }
+
+/* うさぎは、ページの下の端に座る */
+.bk-wave { display: block; width: 27cqi; height: auto; margin: 2.4cqi auto -1.2cqi; }
+.dark .bk-wave { filter: brightness(1.14); }
+
+.bk-colophon { margin-top: auto; padding-top: 4cqi; color: var(--c-ink-2); font-size: clamp(14.5px, 1.05cqi, 19px); line-height: 1.65; }
+.bk-colophon h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.9em; padding-bottom: 0.7em; border-bottom: 1px solid color-mix(in srgb, var(--c-ink) 40%, transparent); color: var(--c-ink); font-size: 1.5em; font-weight: 600; line-height: 1.4; }
+.bk-colophon h3 span { font-family: var(--font-sans); font-size: 0.68em; font-weight: 500; }
+.bk-colophon dl { margin-top: 0.7em; }
+.bk-colophon dl > div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); padding-block: 0.3em; }
+.bk-colophon dt { color: var(--c-ink-3); }
+.bk-colophon > p { margin-top: 0.9em; padding-top: 0.9em; border-top: 1px solid var(--c-rule); }
+.bk-colophon a, .bk-colophon button { color: var(--c-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--c-ink-3) 60%, transparent); text-underline-offset: 0.25em; cursor: pointer; transition: color 0.2s; }
+.bk-colophon a:hover, .bk-colophon button:hover { color: var(--c-accent); }
+.bk-colophon a:focus-visible, .bk-colophon button:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.bk-colophon-end { display: flex; flex-wrap: wrap; gap: 0.3em 1.6em; }
+
+@media (max-width: 899px) {
+  .bk-contact h2, .bk-ending h2 { font-size: 34px; }
+  .bk-contact > .bk-lead { margin-top: 12px; }
+  .bk-mail { margin-top: 22px; }
+  .bk-wave { width: min(58cqi, 260px); margin: 30px auto 0; }
+  .bk-ending { border-top: 1px solid var(--c-rule); }
+  .bk-leaf.bk-ending { padding-top: 34px; }
+  .bk-colophon { padding-top: 40px; }
+}

@@ -1,0 +1,212 @@
+/*
+ * 設定資料集（いつものサイトのトップページ）の、本としての骨組み：見開き・綴じ目・小口・ページ番号・図版・ボタン。
+ * 見開きの幅は、窓の高さからも決める（見開き 1 つが、だいたい 1 画面に収まるように）。
+ * 中の大きさは、窓ではなく見開きの幅（cqi）に合わせるので、大きな画面では、文字も図も一緒に大きくなる
+ */
+.bk {
+  --bk-w: max(1180px, (100svh - 72px) * 1.48);
+  --bk-gap: clamp(28px, 4vh, 48px);
+  --bk-top: clamp(56px, 9vh, 104px);
+  position: relative;
+  padding: var(--bk-top) clamp(18px, 1.9vw, 40px) 0;
+  /* 章へ飛んだときは、余白を通り越して、見開きの上の端を、ヘッダーのすぐ下に置く（lib/section-top.ts が読む） */
+  scroll-margin-top: calc(82px - var(--bk-top));
+  /* 数字の高さをそろえる（Cormorant の数字は、そのままだと 1 が大文字の I に見える） */
+  font-variant-numeric: lining-nums;
+}
+
+.bk-spread {
+  --page: var(--c-surface);
+  --texture: 72%;
+  --fold: 1;
+  position: relative;
+  z-index: 0;
+  container: spread / inline-size;
+  width: 100%;
+  max-width: var(--bk-w);
+  margin-inline: auto;
+  color: var(--c-ink);
+  box-shadow: 0 34px 60px -40px rgb(8 14 30 / 0.6), 0 10px 22px -16px rgb(8 14 30 / 0.4);
+}
+.dark .bk-spread { --texture: 95%; }
+.bk-spread + .bk-spread { margin-top: var(--bk-gap); }
+.bk-work + .bk-work { margin-top: calc(var(--bk-gap) * 1.5); }
+
+/* 作品の紙。企画書と同じ色の紙に刷ってあるように見せる */
+.bk-spread[data-paper='black'] {
+  --page: #0c0d10;
+  --texture: 97%;
+  --c-surface: #15171c;
+  --c-ink: #efe9dd;
+  --c-ink-2: #bfb8aa;
+  --c-ink-3: #968f82;
+  --c-rule: #2e3037;
+  --c-accent: #d9ae62;
+}
+.bk-spread[data-paper='sand'] {
+  --page: #f5ebd8;
+  --c-surface: #fbf5e8;
+  --c-ink: #2b1d14;
+  --c-ink-2: #5c4735;
+  --c-ink-3: #7a6350;
+  --c-rule: #dccbae;
+  --c-accent: #a5301f;
+}
+.dark .bk-spread[data-paper='sand'] {
+  --page: #211811;
+  --texture: 96%;
+  --c-surface: #2b2017;
+  --c-ink: #f3e6d0;
+  --c-ink-2: #cdbba0;
+  --c-ink-3: #a08d74;
+  --c-rule: #45352a;
+  --c-accent: #e9a15c;
+}
+
+/* 小口：重なったページの端と、いちばん外の布の表紙 */
+.bk-spread::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 5px -9px 3px;
+  border-inline: 3px solid color-mix(in srgb, var(--cover-accent) 62%, #0a1230);
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--page) 78%, #10162a) 0 1px, color-mix(in srgb, var(--page) 94%, #10162a) 1px 3px);
+}
+
+/* 綴じ目：左のページは沈みこみ、右のページは、すぐに立ち上がる */
+.bk-spread::before {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset-block: 0;
+  left: 50%;
+  width: 13cqi;
+  transform: translateX(-50%);
+  pointer-events: none;
+  /* 濃さは --fold で変える。opacity で薄めると、別の描き方になり、はじめて描く瞬間に、画面が 0.2 秒ほど止まる */
+  background: linear-gradient(90deg,
+    transparent, rgb(12 18 36 / calc(0.07 * var(--fold))) 39%, rgb(12 18 36 / calc(0.24 * var(--fold))) 49.7%, rgb(12 18 36 / calc(0.36 * var(--fold))) 50%,
+    rgb(255 255 255 / calc(0.2 * var(--fold))) 50.4%, rgb(12 18 36 / calc(0.045 * var(--fold))) 58%, transparent 82%);
+}
+
+/* 紙。小口の線より手前に重ねるため、見開きそのものではなく、中の紙に色を付ける */
+.bk-leaves {
+  position: relative;
+  background:
+    linear-gradient(color-mix(in srgb, var(--page) var(--texture), transparent) 0 0),
+    var(--page) url("../assets/textures/artbook-paper.webp") 0 0 / 384px 384px;
+}
+.bk-spread:not([data-bleed]) .bk-leaves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bk-leaf { display: flex; flex-direction: column; min-width: 0; padding: 3.7cqi 3.5cqi 4.8cqi 3.9cqi; }
+.bk-leaf + .bk-leaf { padding-inline: 3.5cqi 3.9cqi; }
+
+/* 柱とページ番号 */
+.bk-folio {
+  position: absolute;
+  inset: auto 3.9cqi 1.7cqi;
+  display: flex;
+  justify-content: space-between;
+  color: var(--c-ink-3);
+  font-size: clamp(13px, 0.94cqi, 16px);
+  line-height: 1;
+}
+.bk-folio b { font-family: var(--font-display); font-weight: 600; font-size: 1.35em; color: var(--c-ink-2); }
+.bk-folio span:first-child b { margin-right: 1em; }
+.bk-folio span:last-child b { margin-left: 1em; }
+
+/* 文字。日本語は、言葉の途中で折り返さない */
+.bk:lang(ja) { word-break: auto-phrase; }
+.bk-text, .bk-lead { font-size: clamp(15.5px, 1.16cqi, 21px); line-height: 1.85; text-wrap: pretty; }
+.bk-text { color: var(--c-ink-2); }
+.bk-leaf h4 {
+  margin-bottom: 1.1cqi;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.66cqi, 30px);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.bk-leaf > * + h4 { margin-top: 2.2cqi; }
+/* 区切りの線は、行のはじめに来たものだけ、箱の外へはみ出して見えなくなる */
+.bk-facts { display: flex; flex-wrap: wrap; row-gap: 0.45em; margin: 0 0 0.3cqi -1em; overflow: hidden; color: var(--c-ink-2); font-size: clamp(14px, 1.02cqi, 18px); line-height: 1; }
+.bk-facts li { margin-left: -1px; padding: 0.1em 1em; border-left: 1px solid color-mix(in srgb, var(--c-ink-3) 60%, transparent); }
+
+/* 図版 */
+.bk-plate-art { position: relative; display: block; width: 100%; overflow: hidden; text-align: left; background: var(--c-inset); }
+.bk-plate-art img { display: block; width: 100%; height: auto; transition: transform 0.9s cubic-bezier(0.19, 1, 0.22, 1); }
+button.bk-plate-art { cursor: pointer; }
+button.bk-plate-art:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+.bk-plate figcaption { margin-top: 0.65em; color: var(--c-ink-2); font-size: clamp(14px, 1.02cqi, 18px); line-height: 1.55; text-wrap: pretty; }
+.bk-plate figcaption strong { color: var(--c-ink); }
+.bk-plate-source {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.5em 0.85em 0.45em;
+  color: var(--c-ink);
+  background: var(--page);
+  font-size: clamp(13px, 0.94cqi, 16px);
+  line-height: 1.2;
+  transform: translateY(101%);
+  transition: transform 0.32s cubic-bezier(0.19, 1, 0.22, 1);
+}
+@media (hover: hover) {
+  button.bk-plate-art:hover img { transform: scale(1.02); }
+  button.bk-plate-art:hover .bk-plate-source { transform: none; }
+}
+button.bk-plate-art:focus-visible .bk-plate-source { transform: none; }
+
+/* ボタン */
+.bk-actions { display: flex; flex-wrap: wrap; gap: 0.8em; margin-top: auto; padding-top: 1.5cqi; font-size: clamp(15px, 1.1cqi, 19px); }
+.bk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.9em;
+  padding: 0.5em 1.3em;
+  border: 1px solid color-mix(in srgb, var(--c-ink) 34%, transparent);
+  color: var(--c-ink);
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.bk-btn svg { width: 1.15em; height: 1.15em; flex: none; }
+.bk-btn[data-main] { border-color: var(--c-ink); background: var(--c-ink); color: var(--page, var(--c-surface)); }
+.bk-btn:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.bk-btn[data-main]:hover { background: var(--c-accent); color: var(--page, var(--c-surface)); }
+.bk-btn:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; }
+
+/* 章のはじめ */
+.bk-opening {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 clamp(20px, 2.6vw, 48px);
+  max-width: var(--bk-w);
+  margin: 0 auto clamp(24px, 3.4vh, 40px);
+}
+.bk-opening h2 { font-size: clamp(34px, 3.7vw, 68px); font-weight: 600; line-height: 1.15; }
+.bk-opening-links { display: flex; flex-wrap: wrap; gap: 0.8em; font-size: clamp(15px, 1.1vw, 19px); }
+.bk-opening p { color: var(--c-ink-2); font-size: clamp(16px, 1.2vw, 21px); line-height: 1.7; }
+
+/* 1 ページずつ：綴じ目は左の端だけに残す */
+@media (max-width: 899px) {
+  .bk { --bk-gap: 24px; --bk-top: 56px; padding-inline: 14px; }
+  .bk-spread:not([data-bleed]) .bk-leaves { display: block; }
+  .bk-spread::before { left: 0; width: 26px; transform: none; background: linear-gradient(90deg, rgb(12 18 36 / 0.22), rgb(12 18 36 / 0.05) 45%, transparent); }
+  .bk-spread::after { inset: 4px -4px 3px 0; border-left: 0; border-right-width: 2px; }
+  .bk-leaf, .bk-leaf + .bk-leaf { padding: 32px 22px 34px 26px; }
+  .bk-leaf + .bk-leaf { padding-top: 8px; padding-bottom: 64px; }
+  .bk-leaf h4 { margin-bottom: 14px; }
+  .bk-leaf > * + h4 { margin-top: 34px; }
+  .bk-folio { inset: auto 22px 20px 26px; }
+  .bk-folio span:first-child { display: none; }
+  .bk-folio { justify-content: flex-end; }
+  .bk-facts { margin-bottom: 22px; }
+  .bk-actions { padding-top: 24px; }
+  .bk-actions .bk-btn { flex: 1 1 auto; justify-content: center; }
+  .bk-opening { display: block; padding-inline: 6px; }
+  .bk-opening p { margin: 10px 0 18px; }
+}

@@ -30,6 +30,11 @@ export function loadFonts(locale: Locale) {
   else window.addEventListener('load', later, { once: true });
 }
 
+/** 設定資料集（トップページ）に載せる作品の題名。企画書の表紙と同じ書体を、使う字の分だけ読み込む（1 書体 数 KB） */
+export function loadTitleFonts() {
+  if (import.meta.env.MODE !== 'offline') addSheet('Cinzel+Decorative:wght@700&family=Cinzel:wght@700&family=Rye&text=ARCHNEILOSUDPTYBK');
+}
+
 /** ゲームの世界ごとの書体。その世界に入るときだけ読み込む */
 const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   // 標志の細い SORA に合わせた、細い幾何学の書体

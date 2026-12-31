@@ -27,8 +27,8 @@
 }
 @keyframes cover-stitch { 0%, 52% { transform: rotate(0); } 72%, 100% { transform: rotate(360deg); } }
 
-/* 縫って作った標志（home/CoverMark）。画布の中は、上に六角形、下に名前がある。幅と高さの、せまいほうに合わせる */
+/* 縫って作った標志（home/CoverMark）。画布の中は、上に六角形、下に名前がある。帯（book-cover.css）の上に残った所の、幅と高さの、せまいほうに合わせる */
 .cover-stitched {
-  width: min(88vw, 74svh, 52rem);
+  width: min(88vw, (100svh - var(--obi)) * 0.86, 54rem);
   aspect-ratio: 1;
 }

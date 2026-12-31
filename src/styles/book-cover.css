@@ -1,0 +1,54 @@
+/*
+ * 設定資料集の表紙（components/home/CoverSection.tsx）と、下に巻いた帯（CoverObi.tsx）。
+ * 帯の高さは --obi。設計図の背景・トンボ・標志は、帯の上に残った所に収める（帯で半分に切れて見えないように）
+ */
+.cover-stage { --obi: clamp(112px, 13.5svh, 176px); height: 100svh; min-height: 480px; padding-bottom: var(--obi); }
+.cover-marks { inset: 2rem 2rem calc(var(--obi) + 2rem); }
+
+.cover-obi {
+  position: absolute;
+  z-index: 21;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  height: var(--obi);
+  padding-inline: clamp(28px, 5vw, 104px);
+  color: var(--cover-bg);
+  background:
+    linear-gradient(90deg, rgb(8 14 34 / 0.2), transparent 3%, transparent 97%, rgb(8 14 34 / 0.2)),
+    linear-gradient(color-mix(in srgb, var(--cover-accent) 86%, transparent) 0 0),
+    var(--cover-accent) url("../assets/textures/artbook-paper.webp") 0 0 / 384px 384px;
+  box-shadow: 0 -14px 26px -16px rgb(8 14 34 / 0.55), 0 -1px 0 rgb(8 14 34 / 0.22);
+  pointer-events: auto;
+}
+/* 上と下の、細い刷りの線 */
+.cover-obi::before { content: ''; position: absolute; inset: 7px 0; border-block: 1px solid color-mix(in srgb, currentColor 46%, transparent); pointer-events: none; }
+.cover-obi-title { font-family: var(--font-display); font-size: clamp(25px, 2.5vw, 50px); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.cover-obi-counts { margin-top: 0.35em; font-size: clamp(14.5px, 1.05vw, 20px); font-weight: 500; line-height: 1.5; }
+
+.cover-obi ul { display: flex; }
+.cover-obi li + li { border-left: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+.cover-obi button { position: relative; display: grid; gap: 0.2em; min-width: 7.2em; padding: 0.35em 1.5em; font-size: clamp(14.5px, 1.05vw, 20px); font-weight: 500; line-height: 1.3; text-align: left; cursor: pointer; }
+.cover-obi b { font-family: var(--font-display); font-size: 2em; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums; }
+.cover-obi button::after { content: ''; position: absolute; inset: auto 1.5em -0.15em; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 0 0; transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1); }
+.cover-obi button:hover::after, .cover-obi button:focus-visible::after { transform: none; }
+.cover-obi button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (max-width: 899px) {
+  .cover-stage { --obi: 196px; }
+  .cover-marks { inset: 1.25rem 1.25rem calc(var(--obi) + 1.25rem); }
+  .cover-obi { flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding-inline: 24px; }
+  .cover-obi-title { font-size: 23px; }
+  .cover-obi-counts { margin-top: 2px; font-size: 14px; }
+  .cover-obi ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .cover-obi li, .cover-obi li + li { border: 0; border-top: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+  .cover-obi button { display: flex; align-items: baseline; justify-content: space-between; width: 100%; min-width: 0; min-height: 40px; padding: 8px 0; font-size: 15px; }
+  .cover-obi b { font-size: 1.35em; }
+  .cover-obi button::after { inset-inline: 0; bottom: 0; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .cover-obi ul { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cover-stage { --obi: 158px; }
+}

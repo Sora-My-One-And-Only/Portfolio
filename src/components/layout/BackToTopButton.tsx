@@ -14,8 +14,10 @@ const LABEL: Record<Locale, { aria: string; title: string; text: string }> = {
 export const BackToTopButton: FC<{
   visible: boolean;
   locale: Locale;
+  /** 矢印だけの小さな形。設定資料集のトップページで、ページ番号に重ならないように使う */
+  compact?: boolean;
   onClick: () => void;
-}> = ({ visible, locale, onClick }) => {
+}> = ({ visible, locale, compact = false, onClick }) => {
   const label = LABEL[locale];
 
   return (
@@ -42,10 +44,10 @@ export const BackToTopButton: FC<{
           }}
           aria-label={label.aria}
           title={label.title}
-          className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 group flex items-center gap-2.5 px-4 py-3 bg-[var(--c-ink)] text-[var(--c-bg)] border border-[var(--c-ink)] hover:bg-[var(--c-accent)] hover:border-[var(--c-accent)] dark:hover:bg-[var(--c-accent)] dark:hover:border-[var(--c-accent)] dark:hover:text-white shadow-lg cursor-pointer select-none"
+          className={`fixed z-40 group flex items-center gap-2.5 ${compact ? 'bottom-4 right-2 w-10 h-10 justify-center' : 'bottom-6 right-6 sm:bottom-8 sm:right-8 px-4 py-3'} bg-[var(--c-ink)] text-[var(--c-bg)] border border-[var(--c-ink)] hover:bg-[var(--c-accent)] hover:border-[var(--c-accent)] dark:hover:bg-[var(--c-accent)] dark:hover:border-[var(--c-accent)] dark:hover:text-white shadow-lg cursor-pointer select-none`}
         >
           <ArrowUp className="w-4 h-4 text-[var(--c-accent)] group-hover:text-white transition-transform duration-200 group-hover:-translate-y-0.5" />
-          <span className="back-to-top-label text-xs font-mono tracking-[0.18em] whitespace-nowrap">{label.text}</span>
+          {!compact && <span className="back-to-top-label text-xs font-mono tracking-[0.18em] whitespace-nowrap">{label.text}</span>}
         </motion.button>
       )}
     </AnimatePresence>

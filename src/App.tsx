@@ -20,8 +20,7 @@ import { UniverseGate } from './components/cover/UniverseGate';
 import { CoverSection } from './components/home/CoverSection';
 import { AboutSection } from './components/home/AboutSection';
 import { WorksSection } from './components/home/WorksSection';
-import { ContactSection } from './components/home/ContactSection';
-import { EndingCreditsSection } from './components/home/EndingCreditsSection';
+import { ClosingSection } from './components/home/ClosingSection';
 import { GameAnalysisSection } from './components/analysis/GameAnalysisSection';
 import { WorldSite } from './components/worlds/WorldSite';
 
@@ -63,6 +62,8 @@ export default function App() {
     );
   }
 
+  const reseal = () => { showMain(); worlds.forget(); omote.reseal(); };
+
   // 里版は、宇宙の入口の 1 画面だけで始まる。流れている標志を押すと、その世界へ入る。
   // 原版の標志は、下の、いつものサイトの表紙へ、ほかは、そのゲームの世界のページへつながる（まだページのない標志は、押しても何も起きない）
   if (!worlds.place) {
@@ -93,24 +94,25 @@ export default function App() {
       />
 
       <PageStage nav={nav} scroll={scroll}>
-        <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} darkMode={darkMode} onLeave={worlds.leave} />
+        <CoverSection smoothScrollY={smoothScrollY} vh={vh} locale={locale} darkMode={darkMode} onLeave={worlds.leave} onGo={scrollToSection} />
         <AboutSection locale={locale} onOpenProfile={openProfilePage} />
         <WorksSection locale={locale} onOpenWorksList={openWorksListPage}
           onOpenIdeaBook={openIdeaBookPage}
           onOpenSpec={openSpecPage}
         />
         <GameAnalysisSection locale={locale} onOpen={openAnalysisPage} />
-        <ContactSection locale={locale} />
-        <EndingCreditsSection locale={locale} onReplay={() => scrollToSection('top')} />
+        <ClosingSection locale={locale} onReplay={() => scrollToSection('top')} onReseal={reseal} />
       </PageStage>
 
       <BackToTopButton
         visible={showBackToTop}
+        compact={page.kind === 'main'}
         locale={locale}
         onClick={returnToTop}
       />
 
-      <SiteFooter locale={locale} onReseal={() => { showMain(); worlds.forget(); omote.reseal(); }} />
+      {/* トップページでは、最後の見開きの奥付が、フッターを兼ねる */}
+      {page.kind !== 'main' && <SiteFooter locale={locale} onReseal={reseal} />}
     </div>
   );
 }

@@ -1,21 +1,22 @@
-import type { FC } from 'react';
-import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, type FC } from 'react';
+import { ArrowRight, Lightbulb } from 'lucide-react';
+import { PAGE } from '../../content/artbook/pages';
+import { IDEA_BOOK_COPY } from '../../content/idea-book';
 import type { Locale } from '../../content/interface-copy';
 import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
 import { EDITORIAL_COPY } from '../../content/site-copy';
+import { loadTitleFonts } from '../../lib/fonts';
 import { soundFX } from '../../lib/sound';
-import { EASE_OUT_EXPO } from '../../lib/motion';
-import { EditorialWorkSpread } from './EditorialWorkSpread';
-import { IdeaBookEntry } from '../ideas/IdeaBookEntry';
+import { ArcaneSpread } from './works/ArcaneSpread';
+import { DestinySpread } from './works/DestinySpread';
+import { SunderplateSpread } from './works/SunderplateSpread';
+import { ToolsSpread } from './works/ToolsSpread';
 
-/** トップページに大きく載せる作品の数（残りは「すべての作品」ページで） */
-const FEATURED_COUNT = 3;
+const TOOLS = ['level-builder', 'gs-particle-studio'];
+const TOOLS_TITLE: Record<Locale, string> = { ja: '自作ツール', zh: '自己做的工具', en: 'Tools I built' };
+const workOf = (id: string) => PROJECTS_DATA.find((p) => p.id === id)!;
 
-/**
- * CHAPTER 02. 作品設定資料集 (`#works`)
- * 左右交互の見開きレイアウトに、大きな図版と注釈を並べる
- */
+/** 作品の章 (`#works`)。作品ごとに、企画書の絵を並べた見開きを、違う版面で組む */
 export const WorksSection: FC<{
   locale: Locale;
   onOpenWorksList: () => void;
@@ -23,64 +24,27 @@ export const WorksSection: FC<{
   onOpenSpec: (proj: ProjectSpec, play?: boolean) => void;
 }> = ({ locale, onOpenWorksList, onOpenIdeaBook, onOpenSpec }) => {
   const c = EDITORIAL_COPY[locale];
+  useEffect(loadTitleFonts, []);
+  const spread = (id: string) => ({ project: workOf(id), locale, chapter: c.nav.works, onOpen: () => onOpenSpec(workOf(id)) });
 
   return (
-    <section
-      id="works"
-      className="section-lazy py-28 lg:py-40 border-t border-[var(--c-rule)]"
-    >
-      <div className="max-w-6xl mx-auto px-6 sm:px-12">
-        {/* 章の見出し */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-24 pb-10 rule-bottom"
-        >
-          <div className="max-w-3xl min-w-0">
-            <div className="text-xs font-mono tracking-[0.24em] text-[var(--c-accent)] mb-4 editorial-callout-line">
-              {c.worksChapter}
-            </div>
-            <h2 className="font-editorial text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight leading-[1.12] min-h-[1.15em]">
-              {c.worksTitle}
-            </h2>
-            <p className="mt-5 text-base sm:text-lg text-[var(--c-ink-2)] leading-relaxed min-h-[3.5rem]">
-              {c.worksLead}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 self-start lg:self-auto shrink-0">
-            <button
-              type="button"
-              onMouseEnter={() => soundFX.playBlip(580)}
-              onClick={onOpenWorksList}
-              className="inline-flex items-center justify-between gap-2.5 h-11 min-w-[220px] px-5 text-xs font-mono tracking-wider btn-3d-secondary cursor-pointer shrink-0 whitespace-nowrap"
-            >
-              <span>{c.viewAllWorks}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-            </button>
-            <IdeaBookEntry locale={locale} compact onOpen={onOpenIdeaBook} />
-          </div>
-        </motion.div>
-
-        {/* 作品の見開き（視差スクロール付き） */}
-        <div className="space-y-28 lg:space-y-36">
-          {PROJECTS_DATA.slice(0, FEATURED_COUNT).map((project, idx) => (
-            <EditorialWorkSpread
-              key={project.id}
-              project={project}
-              idx={idx}
-              locale={locale}
-              platePrefix={c.platePrefix}
-              annotationHeader={c.annotationHeader}
-              openSpecLabel={c.openSpec}
-              playNowLabel={c.playNowBtn}
-              onOpenSpec={onOpenSpec}
-            />
-          ))}
+    <section id="works" className="bk bk-works">
+      <header className="bk-opening">
+        <h2>{c.worksTitle}</h2>
+        <p>{c.worksLead}</p>
+        <div className="bk-opening-links">
+          <button type="button" className="bk-btn" onMouseEnter={() => soundFX.playBlip(620)} onClick={onOpenIdeaBook}>
+            <Lightbulb aria-hidden="true" />{IDEA_BOOK_COPY[locale].entry}
+          </button>
+          <button type="button" className="bk-btn" onMouseEnter={() => soundFX.playBlip(580)} onClick={onOpenWorksList}>
+            {c.viewAllWorks}<ArrowRight aria-hidden="true" />
+          </button>
         </div>
-      </div>
+      </header>
+      <ArcaneSpread {...spread('arcane-chronicle')} page={PAGE.arcane} />
+      <SunderplateSpread {...spread('sunderplate')} page={PAGE.sunderplate} />
+      <DestinySpread {...spread('destiny-breaker')} page={PAGE.destiny} />
+      <ToolsSpread tools={TOOLS.map(workOf)} locale={locale} chapter={c.nav.works} title={TOOLS_TITLE[locale]} page={PAGE.tools} onOpen={onOpenSpec} />
     </section>
   );
 };

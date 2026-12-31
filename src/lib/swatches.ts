@@ -57,6 +57,8 @@ export const FLAT = [
   ...['brightness(0.6)', 'brightness(0.6) saturate(0.5)', 'sepia(1) saturate(0.7) brightness(0.9)', 'sepia(1) saturate(0.7) brightness(0.9) contrast(0.9)', 'grayscale(1) contrast(1.5) brightness(1.1) sepia(1) hue-rotate(165deg) saturate(2.6)',
     'blur(1px)', 'blur(3px)', 'blur(5px)', 'drop-shadow(0 1px 1px #0002)', 'drop-shadow(0 1px 8px #0002)', 'brightness(0.8) drop-shadow(0 4px 6px #0002)'].map(change => pic(GLASS, `filter:${change}`)),
   svg(BLOB, `${TURN}filter:drop-shadow(0 1px 1px #0002)`), pic(GLASS, 'mix-blend-mode:multiply'), pic(GLASS, 'mix-blend-mode:screen'),
+  // 途中まで見せる絵と、絵の形に切り抜いた色（設定資料集の、線画から色へ替わるうさぎ）
+  pic(PHOTO, 'mask:linear-gradient(90deg,#000 40%,#0000 45%)'), box(`background:#0f01;mask:url(${GLASS}) 0 0/100% 100%,linear-gradient(90deg,#0000 40%,#000 45%);mask-composite:intersect`),
   // 角の丸い枠の中の、角の丸いもの
   box(CLIP, box(`${ROUND}${OVER}background:linear-gradient(${FEW})`)), box(CLIP, pic(GLASS, `${ROUND}${OVER}`)),
   // 文字は、大きくなると、描き方が替わる

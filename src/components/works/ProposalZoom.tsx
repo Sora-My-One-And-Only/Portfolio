@@ -19,6 +19,9 @@ export function ProposalZoom({ reader, title, locale }: ZoomProps) {
     <AnimatePresence>
       {zoomed && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
