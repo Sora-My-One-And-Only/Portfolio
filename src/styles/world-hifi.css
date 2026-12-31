@@ -1,0 +1,96 @@
+/* Hi-Fi RUSH の世界：立体で描いた漫画。白い紙に、墨の太い線・黄色い説明の枠・斜めに切れた題名。色・書体・題名・枠・ボタン・ヘッダー・ひとこと。章の部品の形は world-hifi-sections.css、広い版面は -wide.css、狭い版面は -phone.css、専用ページは -pages.css。
+   名前が hf-beat で始まる動きは、lib/hifi/beat の inTime が、始まりを、場面と同じ拍にそろえる（1 拍は 0.4545 秒） */
+
+html[data-world="hifi"] {
+  --hf-ink: #1a0f33;
+  --hf-paper: #fffdf4;
+  --hf-yellow: #ffd029;
+  --hf-red: #df1d38;
+  --hf-cyan: #42d6f0;
+  --hf-beat: 0.45455s;
+  --c-bg: #fffdf4;
+  --c-surface: #ffffff;
+  --c-inset: #f7f1e0;
+  --c-ink: #1a0f33;
+  --c-ink-2: #2f2350;
+  --c-ink-3: #54496f;
+  --c-rule: #cfc6da;
+  --c-accent: #c8142f;
+  --c-accent-2: #1a0f33;
+  --u: min(1vw, 1.72vh);
+  --hf-bar: clamp(54px, calc(var(--u) * 4.3), 78px);
+  --hf-text: clamp(15px, calc(var(--u) * 1.14), 27px);
+  --hf-small: clamp(13px, calc(var(--u) * 0.96), 22px);
+  --font-display: 'Kanit', sans-serif;
+  --font-sans: 'Kanit', sans-serif;
+  --font-mono: 'Kanit', sans-serif;
+}
+html[data-world="hifi"]:lang(ja) { --font-display: 'Monomaniac One', 'Noto Sans JP', sans-serif; --font-sans: 'Noto Sans JP', sans-serif; --font-mono: 'Noto Sans JP', sans-serif; }
+html[data-world="hifi"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="hifi"], html[data-world="hifi"] body { background: var(--c-bg); }
+.world-hifi { font-family: var(--font-sans); font-size: var(--hf-text); font-weight: 500; line-height: 1.75; color: var(--c-ink); } .world-hifi:lang(en) { line-height: 1.5; }
+.world-hifi ::selection { background: var(--hf-ink); color: #fff; }
+.world-hifi :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--hf-ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+/* 章が縦に流れる版面（data-flow）では、画布もページと一緒に流れる。高さは、lib/stage/hifi/world の ROOM と、必ずそろえる。現れるときは、にじませず、ぱっと出す */
+.world-hifi .world-scene { transition: opacity 60ms linear; } .world-hifi .world-scene[data-flow] { position: absolute; height: 142vh; will-change: transform; }
+
+/* 題名：太い斜めの字を、まん中で斜めに断ち切って、上と下を、少しずらす。拍のたびに、切れ目が、わずかに開く */
+.hf-title, .hf-thanks h2 { margin: 0; width: max-content; max-width: 100%; font-family: var(--font-display); font-weight: 400; line-height: 1.12; letter-spacing: 0; white-space: nowrap; }
+.hf-title:lang(ja), .hf-thanks:lang(ja) h2, .hf-plate b:lang(ja), .hf-side > p:lang(ja) { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; }
+.hf-split { position: relative; display: inline-block; padding: 0.02em 0.16em 0.06em 0.10em; transform: skewX(-10deg); color: transparent; } .hf-title:lang(zh) { font-weight: 900; } .hf-title:lang(en) { font-style: italic; font-weight: 900; line-height: 1; } .hf-split:lang(en) { transform: none; }
+.hf-split::before, .hf-split::after { content: attr(data-text) / ""; position: absolute; inset: 0; padding: inherit; color: var(--word, var(--hf-ink)); text-shadow: 0.055em 0.055em 0 var(--drop, var(--hf-red)); pointer-events: none; }
+/* 切り口は、幅の割合でなく em で書く：長い題名でも角度が寝ず、切れるのは 1〜2 文字だけで、取り消し線に見えない */
+.hf-split::before { clip-path: polygon(-0.6em -0.6em, calc(50% + 1.40em) -0.6em, calc(50% - 1.48em) 1.8em, -0.6em 1.8em); translate: 0.05em -0.04em; } .hf-split::after { clip-path: polygon(calc(50% + 1.48em) -0.6em, calc(100% + 0.8em) -0.6em, calc(100% + 0.8em) 1.8em, calc(50% - 1.40em) 1.8em); translate: -0.05em 0.04em; }
+@media (prefers-reduced-motion: no-preference) { .hf-split::before { animation: hf-beat-up calc(var(--hf-beat) * 2) linear infinite; } .hf-split::after { animation: hf-beat-low calc(var(--hf-beat) * 2) linear infinite; } }
+@keyframes hf-beat-up { 0%, 40%, 100% { translate: 0.05em -0.04em; } 5% { translate: 0.10em -0.085em; } } @keyframes hf-beat-low { 0%, 40%, 100% { translate: -0.05em 0.04em; } 5% { translate: -0.10em 0.085em; } }
+.hf-role, .hf-summary, .hf-shout-lead, .hf-job, .hf-tagline, .hf-cap p { margin: 0; }
+:where(.world-hifi :is(main, .hf-torn)) h3 { margin: 0; font-family: var(--font-sans); font-weight: 800; line-height: 1.32; } :where(.world-hifi :is(main, .hf-torn)) h3:lang(zh) { font-weight: 900; } :where(.world-hifi :is(main, .hf-torn)) h3:lang(en) { font-weight: 600; line-height: 1.16; }
+
+/* 描き文字の擬音 */
+.hf-sfx { position: absolute; z-index: 2; pointer-events: none; color: var(--word, #fff); font-family: var(--font-display); font-weight: 400; line-height: 1; white-space: nowrap; } .hf-sfx:lang(zh) { font-weight: 900; } .hf-sfx:lang(en) { font-weight: 900; font-style: italic; } .hf-sfx b { display: inline-block; font-weight: inherit; -webkit-text-stroke: 0.17em var(--hf-ink); paint-order: stroke fill; transform: rotate(var(--tilt, -10deg)) skewX(-12deg); filter: drop-shadow(0.05em 0.06em 0 var(--hf-ink)); }
+@media (prefers-reduced-motion: no-preference) { .hf-sfx b { animation: hf-beat-shout calc(var(--hf-beat) * 4) linear infinite; } } @keyframes hf-beat-shout { 0%, 72%, 100% { scale: 1; } 75% { scale: 1; } 77.5% { scale: 1.13; } 92% { scale: 1; } }
+
+/* 説明の枠：漫画の、語り手の声。黄色か白の紙に、墨の線と、墨の影 */
+.hf-cap { position: relative; border: 3px solid var(--hf-ink); background: #fff; box-shadow: 5px 5px 0 var(--hf-ink); } .hf-lead, .hf-job { background: var(--hf-yellow); font-weight: 500; }
+.hf-job { width: fit-content; font-weight: 800; } .hf-job:lang(zh) { font-weight: 900; } .hf-job:lang(en) { font-weight: 600; }
+/* 吹き出し */
+.hf-say, .hf-voice span { position: relative; border: 3px solid var(--hf-ink); border-radius: 50% / 54%; background: #fff; color: var(--hf-ink); font-weight: 800; text-align: center; } :is(.hf-say, .hf-voice):lang(en) { font-weight: 600; }
+.hf-say::after { content: ""; position: absolute; left: 24%; top: calc(100% - 7px); width: 30px; height: 34px; background: linear-gradient(to bottom left, transparent 50%, var(--hf-ink) 50.5%) 0 0 / 100% 100% no-repeat; clip-path: polygon(22% 0, 100% 0, 0 100%); } .hf-say::before { content: ""; position: absolute; z-index: 1; left: calc(24% + 8px); top: calc(100% - 9px); width: 20px; height: 25px; background: #fff; clip-path: polygon(6% 0, 92% 0, 2% 100%); }
+/* 着く前の文章と、着いた瞬間。拍に合わせて、場面の格子と一緒に打ちこまれる（data-in は、場面が付ける） */
+:root[data-scene='on'] .world-hifi :is([data-land]:not([data-cell], [data-in]), [data-cell]:not([data-in]) > *) { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { :root[data-scene='on'] .world-hifi [data-land][data-in]:not([data-cell]) { animation: hf-land 150ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; } } @keyframes hf-land { from { opacity: 0; transform: scale(1.16) rotate(-1.4deg); } }
+
+/* 格子：場面がある間は、うしろの画布が描く。届くまでと、描けない端末では、色だけの格子にする */
+.hf-cell { --tone: #42d6f0; --dots: #1d86d8; } :root:not([data-scene='on']) .hf-cell { border: 5px solid var(--hf-ink); background: radial-gradient(circle at 50% 50%, var(--dots) 32%, transparent 34%) 0 0 / 11px 11px, linear-gradient(100deg, var(--tone), var(--dots)); background-blend-mode: normal; }
+
+/* ボタン：斜めの札に、墨の影。指すと浮き、押すと、影の上へ、どんと沈む */
+.world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3.0)); padding: 0.4em 1.5em 0.44em; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--label, #fff); font-family: var(--font-sans); font-size: var(--hf-text); font-weight: 800; line-height: 1.25; letter-spacing: 0; text-shadow: none; white-space: nowrap; transform: none; cursor: pointer; } .world-hifi:lang(en) :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { font-weight: 600; } .world-hifi:lang(zh) :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { font-weight: 700; }
+.world-hifi :is(.btn-3d-secondary, .world-more :where(button)) { --label: var(--hf-ink); --plate: #fff; }
+.world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 3px solid var(--hf-ink); background: var(--plate, var(--hf-red)); box-shadow: 4px 4px 0 var(--hf-ink); transform: skewX(-9deg); }
+.world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: none; }
+.world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { color: var(--hf-ink); transform: none; translate: -2px -2px; } .world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::before { background: var(--hf-yellow); box-shadow: 7px 7px 0 var(--hf-ink); } .world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 4px 4px; } .world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active::before { box-shadow: 0 0 0 var(--hf-ink); }
+@media (prefers-reduced-motion: no-preference) { .world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: translate 90ms cubic-bezier(0.2, 0.9, 0.3, 1.4); } .world-hifi :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { transition: box-shadow 90ms; } }
+.world-hifi .world-actions, .world-hifi .world-more { gap: 14px 18px; }
+/* 押した手もとに散る、短い線（lib/hifi/tick が body に置く） */
+.hf-tick { position: fixed; z-index: 90; width: 0; height: 0; pointer-events: none; } .hf-tick i { position: absolute; left: 0; top: -4px; width: 20px; height: 8px; border: 2px solid #1a0f33; background: #ffd029; clip-path: polygon(0 32%, 100% 0, 100% 100%, 0 68%); transform-origin: 0 50%; rotate: calc(var(--i) * 51.4deg - 16deg); animation: hf-tick 300ms cubic-bezier(0.1, 0.8, 0.3, 1) both; } @keyframes hf-tick { from { transform: translateX(9px) scaleX(0.2); } 45% { transform: translateX(20px) scaleX(1); } to { transform: translateX(44px) scaleX(0); } }
+
+/* ---- ヘッダー：斜めに切った、白い札の列。いまの章は、墨の札になる ---- */
+.hf-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--hf-bar); padding: 0 22px 0 20px; color: var(--hf-ink); pointer-events: none; } .hf-header > * { pointer-events: auto; }
+.hf-home { position: relative; isolation: isolate; display: grid; place-items: center; flex: none; width: 52px; height: 42px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; } .hf-home::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 3px solid var(--hf-ink); background: var(--hf-red); box-shadow: 3px 3px 0 var(--hf-ink); transform: skewX(-10deg); } .hf-home:hover { color: var(--hf-ink); } .hf-home:hover::before { background: var(--hf-yellow); }
+.hf-nav { position: relative; isolation: isolate; display: flex; align-items: stretch; margin-left: auto; height: 42px; padding: 0 10px; } .hf-nav::before, .hf-header .world-tools::before { content: ""; position: absolute; z-index: -1; inset: 0; border: 3px solid var(--hf-ink); background: #fff; box-shadow: 3px 3px 0 var(--hf-ink); transform: skewX(-10deg); }
+.hf-nav > button { position: relative; isolation: isolate; padding: 0 1.2em; border: 0; background: none; color: var(--hf-ink); font-family: var(--font-sans); font-size: var(--hf-small); font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer; } .hf-nav > button:lang(en) { font-weight: 600; } .hf-nav > button:lang(zh) { font-weight: 700; }
+.hf-nav > button::before { content: ""; position: absolute; z-index: -1; inset: 3px 1px; background: var(--hf-ink); transform: skewX(-10deg) scaleY(0); } .hf-nav > button:hover::before { transform: skewX(-10deg) scaleY(1); background: var(--hf-yellow); } .hf-nav > button[aria-current]::before { transform: skewX(-10deg) scaleY(1); background: var(--hf-ink); } .hf-nav > button[aria-current] { color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .hf-nav > button::before { transition: transform 90ms cubic-bezier(0.2, 0.9, 0.3, 1.2); } }
+.hf-header .world-tools { position: relative; isolation: isolate; gap: 2px; margin-left: 18px; height: 42px; padding: 0 14px; } .hf-header .world-tool { border: 0; border-radius: 0; background: none; color: inherit; } .hf-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .hf-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: var(--hf-ink); } .hf-header .world-tools button { font-family: var(--font-sans); font-weight: 800; } .hf-header .world-tools :is([aria-pressed='true'], [aria-current], [aria-checked='true']) { color: #fff !important; } .hf-header .world-tool:hover { background: var(--hf-yellow); }
+
+/* 場面の中のものを押すための、見えないボタンと、ひとこと */
+.hf-spot { position: fixed; z-index: 14; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .world-scene[data-flow] ~ .hf-spot { position: absolute; } .hf-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .hf-spot { display: none; }
+.hf-carried { z-index: 85; } .hf-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: contain; }
+.hf-voice { position: fixed; z-index: 34; left: 50%; top: 0; width: max-content; max-width: min(17em, 84vw); margin: 0; translate: -50% -100%; font-size: clamp(16px, calc(var(--u) * 1.24), 30px); line-height: 1.42; pointer-events: none; } .hf-voice span { display: block; padding: 0.9em 1.7em 1.0em; }
+.hf-voice span::after { content: ""; position: absolute; left: 50%; top: calc(100% - 6px); width: 22px; height: 24px; background: var(--hf-ink); clip-path: polygon(0 0, 100% 0, 20% 100%); } .hf-voice span::before { content: ""; position: absolute; z-index: 1; left: calc(50% + 4px); top: calc(100% - 8px); width: 14px; height: 18px; background: #fff; clip-path: polygon(0 0, 100% 0, 18% 100%); }
+@media (prefers-reduced-motion: no-preference) { .hf-voice span { animation: hf-land 150ms cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; } }
+
+/* 斬った前のページの、文章の写し（lib/hifi/slash） */
+.hf-torn { position: fixed; z-index: 30; inset: 0; overflow: hidden; pointer-events: none; } .hf-half { position: absolute; inset: 0; will-change: transform; } .hf-torn :is(*, ::before, ::after) { animation: none !important; transition: none !important; }
+.hf-slash { position: absolute; left: -10vw; top: calc(50% - 1.6vh); width: 120vw; height: 3.2vh; background: #fff; clip-path: polygon(0 50%, 30% 22%, 62% 0, 100% 46%, 100% 54%, 56% 100%, 24% 74%); transform-origin: 0 50%; }

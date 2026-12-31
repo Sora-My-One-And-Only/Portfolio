@@ -1,0 +1,39 @@
+/* Hi-Fi RUSH の世界：スマホ・タブレット・縦に長い窓。縦に読む漫画：格子が、窓に入ってくるたびに、拍に合わせて打ちこまれる */
+
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .world-hifi { --u: min(2.05vw, 1.15vh); --hf-tab: 0px; --side: clamp(18px, 5.2vw, 64px); --gap: clamp(20px, 5.4vw, 50px); padding-bottom: var(--hf-tab); }
+  .hf-chapter { padding: calc(var(--hf-bar) + clamp(20px, 5.4vw, 56px)) var(--side) clamp(40px, 11vw, 100px); } .hf-in, .hf-works-in { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--gap); } .hf-title { font-size: clamp(38px, 11.4vw, 96px); } .hf-title:lang(en) { font-size: clamp(33px, 9.8vw, 88px); }
+  .hf-lead { justify-self: start; padding: 0.7em 1.1em 0.8em; line-height: 1.7; } .hf-lead:lang(en) { line-height: 1.5; }
+
+  /* 表紙：上に標志、下から兔が飛び出し、いちばん下に、数える 3 枚と、客席 */
+  .hf-top { height: calc(100svh - var(--hf-tab)); min-height: 520px; padding: 0; } .hf-top .hf-in { position: absolute; inset: 0; display: block; } .hf-top .hf-in > * { position: absolute; } .hf-top .hf-in > .hf-cell { inset: 7px; } .hf-hero { left: 15vw; right: -3vw; bottom: 7.5svh; height: 53svh; } .hf-mob { left: 0; right: 0; bottom: 0; height: 11svh; }
+  .hf-mark { left: 50%; top: calc(var(--hf-bar) + 5.6svh); width: min(74vw, 37svh); translate: -50% 0; } .hf-top .hf-job { left: 16px; top: calc(var(--hf-bar) + 1.2svh); padding: 0.3em 0.9em 0.36em; font-size: clamp(14px, 4vw, 30px); line-height: 1.4; rotate: -1.2deg; }
+  .hf-tagline { left: 4.5vw; top: calc(var(--hf-bar) + 9svh + min(74vw, 37svh)); width: max-content; max-width: 11.5em; padding: 0.95em 1.5em 1.0em; font-size: clamp(13px, 3.5vw, 26px); line-height: 1.45; text-wrap: balance; rotate: -1.6deg; } .hf-tagline::after { left: 62%; } .hf-tagline::before { left: calc(62% + 8px); } .hf-jaan { right: 6vw; bottom: 17svh; --word: #ffd029; --tilt: -14deg; font-size: min(12vw, 7svh); }
+  .hf-count { left: 16px; bottom: 3.4svh; display: flex; gap: 2px; } .hf-count .hf-cell { width: min(24vw, 13svh); height: min(17vw, 9.2svh); }
+
+  /* プロフィール */
+  .hf-facts { padding: 0.2em 1.1em; } .hf-facts dl > div { grid-template-columns: 5.6em minmax(0, 1fr); padding: 0.5em 0; } .hf-facts small { display: inline-block; margin-left: 0.5em; }
+  .hf-band { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3.2vw, 30px) clamp(8px, 2vw, 20px); margin: 6px clamp(6px, 2vw, 20px) 10px; } .hf-member { height: min(56vw, 36svh); } .hf-plate { left: -10px; bottom: 9px; font-size: clamp(13px, 3.5vw, 24px); padding: 0.4em 1.0em 0.46em 0.8em; } .hf-about [data-cell='cafe'] { order: 2; height: min(66vw, 44svh); } .hf-member .hf-sfx { font-size: clamp(24px, 7vw, 54px); }
+
+  /* 作品：絵 → 5 枚の札 → 説明 → 兔 */
+  .hf-works-lead { order: 1; } .hf-grab { order: 2; aspect-ratio: 1376 / 816; margin-top: 4px; } .hf-road { order: 3; height: clamp(38px, 10vw, 84px); margin: calc(var(--gap) * -0.72) 0 calc(var(--gap) * -0.88); } .hf-set { order: 4; height: clamp(74px, 21vw, 170px); } .hf-set li { flex: 1 1 0; min-width: 0; margin-right: -1.6%; } .hf-set button { height: 100%; } .hf-notes { order: 5; padding: clamp(16px, 4.6vw, 40px) clamp(16px, 4.6vw, 42px) clamp(22px, 5.6vw, 46px); } .hf-works-in > [data-cell='solo'] { order: 6; height: min(62vw, 42svh); } .hf-more { order: 7; } .hf-more .world-more { display: flex; flex-wrap: wrap; }
+  .hf-note { gap: clamp(9px, 2.5vw, 20px); } .hf-note h3 { font-size: clamp(21px, 5.9vw, 44px); } .hf-note .world-actions { margin-top: 6px; } .hf-note .world-actions > * { max-width: 100%; } .hf-bang .hf-split { font-size: min(13vw, 10svh); } .hf-metrics > div { padding-block: 0.5em; }
+
+  /* ゲーム分析：題名を押すと、そのまま記事が開く */
+  .hf-analysis .hf-title { font-size: clamp(33px, 9.4vw, 88px); } .hf-analysis .hf-title:lang(ja) { font-size: clamp(30px, 8.6vw, 84px); } .hf-analysis-lead { order: 1; } .hf-sleeve { order: 2; } .hf-tales { order: 3; margin-top: calc(var(--gap) * -1 - 3px); padding: clamp(16px, 4.6vw, 40px) clamp(16px, 4.6vw, 42px) clamp(20px, 5.4vw, 44px); } .hf-tale { gap: clamp(8px, 2.4vw, 18px); } .hf-tale h3 { font-size: clamp(20px, 5.4vw, 42px); } .hf-analysis [data-cell='deck'] { order: 4; height: min(66vw, 46svh); } .hf-tracks { order: 5; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 4vw, 40px); } .hf-side > p { font-size: clamp(22px, 6.2vw, 46px); line-height: 1.35; } .hf-side ol { border-top: 3px solid var(--hf-ink); border-bottom: 3px solid var(--hf-ink); } .hf-side button { min-height: 52px; font-size: clamp(13px, 3.5vw, 24px); } .hf-side button span { overflow: visible; white-space: normal; } .hf-all { order: 6; justify-self: start; }
+
+  /* 連絡先：上でラッパを吹き、叫び声が、下の吹き出しになる */
+  .hf-contact { padding: 0; } .hf-contact .hf-in { min-height: calc(100svh - var(--hf-tab)); padding: calc(var(--hf-bar) + clamp(20px, 5.4vw, 56px)) var(--side) 34px; gap: 0; } .hf-contact [data-cell='horn'] { position: absolute; inset: 7px; } .hf-contact .hf-title { --word: #fff; --drop: var(--hf-ink); order: 1; } .hf-singer { order: 2; height: min(96vw, 48svh); margin-top: 6px; } .hf-blare { right: 7vw; top: calc(var(--hf-bar) + clamp(84px, 25vw, 190px)); --word: #ffd029; --tilt: -12deg; font-size: min(11vw, 7svh); }
+  .hf-shout { order: 3; position: relative; justify-self: center; display: grid; justify-items: center; gap: 12px; width: min(72vw, 560px); margin-top: clamp(34px, 9vw, 80px); padding: clamp(26px, 7vw, 56px) 4px clamp(30px, 8vw, 64px); text-align: center; } .hf-mail { padding-block: 6px; font-size: clamp(18px, 5.2vw, 40px); } .hf-shout .world-actions { justify-content: center; } .hf-contact [data-cell='card'] { order: 4; justify-self: end; width: clamp(122px, 34vw, 250px); height: clamp(156px, 43.5vw, 320px); margin-top: clamp(46px, 13vw, 110px); }
+
+  /* お礼 */
+  .hf-ending { height: calc(100svh - var(--hf-tab)); min-height: 560px; padding: 0; } .hf-ending .hf-in { position: absolute; inset: 0; display: block; } .hf-ending .hf-in > * { position: absolute; } .hf-ending .hf-in > .hf-cell { inset: 7px; } .hf-band-seat { left: 0; right: 0; top: 22svh; height: 52svh; } .hf-stalls { left: 0; right: 0; bottom: 0; height: 22svh; } .hf-thanks { left: 0; right: 0; top: calc(var(--hf-bar) + 3.4svh); display: grid; justify-items: center; text-align: center; } .hf-thanks h2 { font-size: clamp(38px, 11.4vw, 104px); } .hf-thanks:lang(ja) h2 { font-size: clamp(27px, 8.2vw, 80px); } .hf-thanks h2 > span[data-word] { display: block; } .hf-thanks:lang(en) h2 { font-size: clamp(34px, 9.8vw, 92px); } .hf-bye { left: var(--side); right: var(--side); bottom: calc(50px + 1.4svh); } .hf-bye .world-actions { justify-content: center; } .hf-ending .world-colophon { left: var(--side); right: auto; bottom: 16px; max-width: calc(100% - var(--side) * 2); }
+}
+/* 下の端の、章の札 */
+@media (max-width: 767px) {
+  .world-hifi { --hf-tab: 60px; } .hf-header { height: var(--hf-bar); padding: 0 12px; justify-content: space-between; } .hf-home { width: 48px; height: 42px; } .hf-header .world-tools { margin-left: auto; padding: 0 10px; }
+  .hf-nav { position: fixed; z-index: 41; inset: auto 0 0; height: calc(var(--hf-tab) + env(safe-area-inset-bottom)); margin: 0; padding: 0 4px env(safe-area-inset-bottom); } .hf-nav::before { inset: 0 -6px -6px; box-shadow: none; transform: none; } .hf-nav > button { flex: 1 1 auto; min-width: 0; padding: 0 4px; font-size: 13px; } .hf-nav > button::before { inset: 9px 3px 6px; }
+  /* 札が細いので、名前は、目には見せない（選ぶと、下の説明に出る） */
+  .hf-set button span { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } .hf-set button[aria-current] { translate: 0 -7px; }
+}
+@media (max-width: 1023px) and (max-height: 700px) { .hf-mark { width: min(64vw, 35svh); } .hf-tagline { top: calc(var(--hf-bar) + 8svh + min(64vw, 35svh)); } .hf-hero { height: 50svh; } }

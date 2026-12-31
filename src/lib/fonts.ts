@@ -84,6 +84,8 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   fallout: (locale) => ({ ja: 'League+Gothic&family=Noto+Sans+JP:wght@500;700;900&family=DotGothic16', zh: 'League+Gothic&family=Noto+Sans+SC:wght@500;700;900&family=DotGothic16', en: 'League+Gothic&family=Libre+Franklin:wght@500;700;900&family=DotGothic16' })[locale],
   miside: (locale) => ({ ja: 'Zen+Maru+Gothic:wght@500;700;900&family=Chango', zh: 'Noto+Sans+SC:wght@500;700;900&family=Chango', en: 'Chango&family=Nunito:wght@600;700;900' })[locale],
   mgs: (locale) => ({ ja: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Noto+Sans+JP:wght@200;300;400;700&family=Big+Shoulders+Stencil:wght@800', zh: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Noto+Sans+SC:wght@200;300;400;700&family=Big+Shoulders+Stencil:wght@800', en: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Big+Shoulders+Stencil:wght@800' })[locale],
+  splat: (locale) => ({ ja: 'Dela+Gothic+One&family=M+PLUS+1:wght@500;800', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Bagel+Fat+One&family=Rubik:wght@500;700;800' })[locale],
+  hifi: (locale) => ({ ja: 'Monomaniac+One&family=Noto+Sans+JP:wght@500;800;900', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Kanit:ital,wght@0,400;0,500;0,600;1,800;1,900' })[locale],
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {
