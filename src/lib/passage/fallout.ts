@@ -46,19 +46,25 @@ vec3 fibre(float d, float wide, vec2 p) { return mix(vec3(0.90, 0.86, 0.77), vec
 
 void main() {
   ${PLACE}
-  float strips = aspect < 1.0 ? 4.0 : 7.0;
-  if (time < INSIDE) {
+  float strips = aspect < 1.0 ? 4.0 : 7.0, wide = 2.0 * aspect / strips, in_ = 0.0, g = 1.0, t = 0.0, d = 9.0, m = 0.0, core = 0.0, lip = 0.0, e = 9.0; vec2 q = p; bool laying = time < INSIDE, sheet = true;
+  if (laying) {
     // 左の列から順に、巻いた紙を、上から下へ、ほどきながら貼っていく
-    float wide = 2.0 * aspect / strips, k = floor((p.x + aspect) / wide), in_ = p.x + aspect - k * wide, g = clamp((time / INSIDE - k / strips * 0.50) / (0.50 + 0.50 / strips), 0.0, 1.0); g = g * g * (3.0 - 2.0 * g); float r = 0.054, edge = 1.0 + r * 1.6 - g * (2.0 + r * 3.4), t = (edge - p.y) / r; vec3 c;
-    if (t < -1.0) c = poster(p, strips) * (1.0 - 0.30 * exp((t + 1.0) * 1.6)); else if (t < 1.0) { float h = sqrt(1.0 - t * t); c = BACK * (0.44 + 0.62 * clamp(h * 0.8 - t * 0.45, 0.0, 1.0)) * (1.0 - 0.3 * exp(-min(in_, wide - in_) / 0.004)); } else c = over(space(p), emblem(p)) * (1.0 - 0.50 * exp(-(t - 1.0) * 0.85) * ease(0.0, 0.03, g));
+    float k = floor((p.x + aspect) / wide), r = 0.054; in_ = p.x + aspect - k * wide; g = clamp((time / INSIDE - k / strips * 0.50) / (0.50 + 0.50 / strips), 0.0, 1.0); g = g * g * (3.0 - 2.0 * g); t = (1.0 + r * 1.6 - g * (2.0 + r * 3.4) - p.y) / r; sheet = t < -1.0;
+  } else if (arrive > 0.0) {
+    // 着いたあと：広告が、3 か所から破れて広がり、残った切れはしは、はがれて落ちる
+    float drop = max(0.0, arrive - 0.42); q += vec2(0.03 * sin(p.x * 3.0) * drop, 3.4 * drop * drop); d = torn(q, arrive); m = noise(q * 60.0); float n = rough(q * 13.0 + 11.0);
+    core = 0.004 + 0.016 * n * m + 0.004 * m; lip = max(0.0, n - 0.50) * 0.20; e = d + max(0.0, rough(q * vec2(6.0, 4.0) + 31.0) - 0.50) * 0.40 * (1.0 - ease(0.5, 0.9, arrive)); t = (d - core) / max(lip, 0.001); sheet = d > 0.0 && d >= core && (lip <= 0.010 || t >= 1.0);
+  }
+  // 広告の絵は、要る所を決めてから、1 度だけ描く。場合ごとに書くと、その数だけ展開されて、はじめて入るときの組み立てに 4 秒かかる
+  vec3 c = vec3(0.0); if (sheet) c = poster(q, strips);
+  if (laying) {
+    if (sheet) c *= 1.0 - 0.30 * exp((t + 1.0) * 1.6); else if (t < 1.0) { float h = sqrt(1.0 - t * t); c = BACK * (0.44 + 0.62 * clamp(h * 0.8 - t * 0.45, 0.0, 1.0)) * (1.0 - 0.3 * exp(-min(in_, wide - in_) / 0.004)); } else c = over(space(p), emblem(p)) * (1.0 - 0.50 * exp(-(t - 1.0) * 0.85) * ease(0.0, 0.03, g));
     color = vec4(c, 1.0); return;
   }
-  // 着いたあと：広告が、3 か所から破れて広がり、残った切れはしは、はがれて落ちる
-  float drop = max(0.0, arrive - 0.42); vec2 q = p + vec2(0.03 * sin(p.x * 3.0) * drop, 3.4 * drop * drop); float d = torn(q, arrive), n = rough(q * 13.0 + 11.0), m = noise(q * 60.0), core = 0.004 + 0.016 * n * m + 0.004 * m, lip = max(0.0, n - 0.50) * 0.20, under = max(0.0, rough(q * vec2(6.0, 4.0) + 31.0) - 0.50) * 0.40 * (1.0 - ease(0.5, 0.9, arrive)), e = d + under;
-  if (arrive <= 0.0) { color = vec4(poster(p, strips), 1.0); return; }
-  if (d > 0.0) { float t = (d - core) / max(lip, 0.001); vec3 c; if (d < core) c = fibre(d, core, q); else if (lip > 0.010 && t < 1.0) { float r = sqrt(max(0.0, 1.0 - (t * 2.0 - 1.0) * (t * 2.0 - 1.0))); c = BACK * (0.62 + 0.44 * r + 0.10 * (1.0 - t)); } else c = poster(q, strips) * (lip > 0.010 ? 1.0 - 0.42 * exp(-(d - core - lip) / 0.012) : 1.0); color = vec4(c, 1.0); return; }
+  if (arrive <= 0.0) { color = vec4(c, 1.0); return; }
+  if (d > 0.0) { if (d < core) c = fibre(d, core, q); else if (!sheet) { float r = sqrt(max(0.0, 1.0 - (t * 2.0 - 1.0) * (t * 2.0 - 1.0))); c = BACK * (0.62 + 0.44 * r + 0.10 * (1.0 - t)); } else if (lip > 0.010) c *= 1.0 - 0.42 * exp(-(d - core - lip) / 0.012); color = vec4(c, 1.0); return; }
   float shadow = smoothstep(-0.032, 0.010, torn(q + vec2(-0.018, 0.026), arrive)) * 0.50;
-  if (e > 0.0) { vec3 c = mix(OLDER, OLDER * vec3(0.72, 0.80, 0.92), step(0.5, fract((q.x * 0.6 - q.y) / 0.155))); color = vec4(mix(vec3(0.95, 0.91, 0.82), c, smoothstep(0.0, 0.004 + 0.008 * m, e)) * (1.0 - shadow), 1.0); return; }
+  if (e > 0.0) { c = mix(OLDER, OLDER * vec3(0.72, 0.80, 0.92), step(0.5, fract((q.x * 0.6 - q.y) / 0.155))); color = vec4(mix(vec3(0.95, 0.91, 0.82), c, smoothstep(0.0, 0.004 + 0.008 * m, e)) * (1.0 - shadow), 1.0); return; }
   color = vec4(vec3(0.0), max(shadow, smoothstep(-0.030, 0.008, e) * 0.4) * (1.0 - ease(0.72, 1.0, arrive)));
 }`;
 

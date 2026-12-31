@@ -3,7 +3,7 @@ import { makeEcho, type Echo, type Hub } from './echo';
 import { FILL_SECONDS, HOME, makeFlow, makePieces } from './pieces';
 import { readWorld } from './pictures';
 import { PIECE, PIECE_VERTEX } from './piece-shader';
-import { makeSpace } from './space';
+import { gasLoad, makeSpace } from './space';
 import { MARKS, WORLDS } from './worlds';
 
 /** 描く画素数の上限。重い端末では、ここからさらに粗くする */
@@ -11,6 +11,12 @@ const PIXELS = 3_700_000;
 const COARSEST = 0.45;
 /** 1 コマがこれより遅い状態が続いたら、粗くする */
 const SLOW_MS = 23;
+/**
+ * とても遅い端末（CPU に付いた小さな GPU など）の見分け方。この長さの間、1 コマ残らず ms より遅ければ、aim に収まる粗さまで一度に下げる。
+ * 絵を読みこんでいる間は、ふつうの端末でもつかえるので、loading より遅いコマだけを数える
+ */
+const HEAVY = { ms: 60, loading: 150, frames: 3, length: 800, aim: 16 };
+const FRESH = { frames: 0, length: 0, least: Infinity };
 /** 絵を、同時に何枚まで読みこむか */
 const AT_ONCE = 3;
 /** 標志のない世界の絵を、出番の前に何枚まで用意しておくか。止めた 1 枚を見せるときは、画面に行き渡る分をまとめて用意する */
@@ -23,6 +29,9 @@ const ASK_MS = 120;
 const UNSEEN = 2.6;
 
 export type Multiverse = ReturnType<typeof createMultiverse>;
+
+/** とても遅い端末で足りた粗さ。世界のページから戻るたびに、また重い絵から始めないよう、開いている間は覚えておく */
+let enough = 1;
 
 /** 宇宙に漂う、世界のかけら。描けない端末では、エラーを投げる */
 export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean; calm: boolean }) {
@@ -57,8 +66,9 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
   /** 標志の画布。その光と動きを、うしろの宇宙へ伝える */
   let source: HTMLCanvasElement | undefined;
   let clock = 20;
-  let quality = 1;
+  let quality = enough;
   let slowFor = 0;
+  let heavy = FRESH;
   let askedAt = -ASK_MS;
   let full = [2, 2];
   /** 組み立て終わったと分かったもの。二度と尋ねない */
@@ -108,14 +118,30 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
     }
   }
 
+  /** その粗さで描くときの、画面に対する割合 */
+  const share = (coarse: number) => Math.min(1, Math.sqrt(PIXELS / (full[0] * full[1]))) * coarse;
   function fit() {
-    const scale = Math.min(1, Math.sqrt(PIXELS / (full[0] * full[1]))) * quality;
+    const scale = share(quality);
     canvas.width = Math.max(2, Math.round(full[0] * scale));
     canvas.height = Math.max(2, Math.round(full[1] * scale));
   }
-  /** 遅いコマが続く端末では、少し粗く描く。絵を読みこんでいる間と、窓が裏にある間（ブラウザがわざと遅くする）は、数えない */
+  /** 1 コマが least ミリ秒かかる端末で、HEAVY.aim に収まる粗さまで下げる */
+  function lighten(least: number) {
+    const load = (coarse: number) => gasLoad(full[0] * full[1] * share(coarse) ** 2, coarse), now = load(quality);
+    while (quality > COARSEST && (least * load(quality)) / now > HEAVY.aim) quality = Math.max(COARSEST, quality - 0.05);
+    enough = quality;
+    heavy = FRESH;
+    slowFor = 0;
+    fit();
+  }
+  /** 遅いコマが続く端末では、少し粗く描く。窓が裏にある間（ブラウザがわざと遅くする）は、数えない */
   function pace(delta: number) {
-    if (waiting || quality <= COARSEST || !document.hasFocus()) return;
+    if (quality <= COARSEST || !document.hasFocus()) return;
+    // 下の 40 コマを待つと、とても遅い端末では、十何秒も紙芝居になる。つかえただけのコマと見分けるため、続けて遅いときだけ、いちばん速かったコマに合わせる
+    if (delta >= (waiting ? HEAVY.loading : HEAVY.ms)) heavy = { frames: heavy.frames + 1, length: heavy.length + delta, least: Math.min(heavy.least, delta) };
+    else if (!waiting) heavy = FRESH;
+    if (heavy.frames >= HEAVY.frames && heavy.length >= HEAVY.length) return lighten(heavy.least);
+    if (waiting) return;
     slowFor = delta > SLOW_MS ? slowFor + 1 : Math.max(0, slowFor - 1);
     if (slowFor < 40) return;
     slowFor = 0;

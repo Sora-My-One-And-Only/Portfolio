@@ -4,6 +4,10 @@ import { GRAIN, NEBULA, NOISE_SIZE, SPREAD, STAR, STARS, STAR_VERTEX } from './s
 
 /** 星雲はぼんやりした物なので、小さく描いて広げる（画素数の上限） */
 const GAS_PIXELS = 330_000;
+/** 画面の画素数と粗さから決まる、星雲の縦横の割合 */
+const shrink = (pixels: number, quality: number) => Math.min(0.5, Math.sqrt(GAS_PIXELS / pixels)) * quality;
+/** 星雲の画素数。1 コマの重さは、ほとんどこの数で決まるので、粗さを選ぶときの見積もりに使う */
+export const gasLoad = (pixels: number, quality: number) => pixels * shrink(pixels, quality) ** 2;
 
 export interface Moment { clock: number; aspect: number; sway: [number, number]; day: boolean; quality: number; echo: Echo }
 
@@ -44,7 +48,7 @@ export function makeSpace(gl: WebGL2RenderingContext) {
       const { width, height } = gl.canvas;
       gl.bindVertexArray(empty);
       if (!volume) bake();
-      const scale = Math.min(0.5, Math.sqrt(GAS_PIXELS / (width * height))) * quality;
+      const scale = shrink(width * height, quality);
       gl.activeTexture(gl.TEXTURE0);
       gas.resize(Math.max(2, Math.round(width * scale)), Math.max(2, Math.round(height * scale)));
       gl.bindFramebuffer(gl.FRAMEBUFFER, gas.frame);
