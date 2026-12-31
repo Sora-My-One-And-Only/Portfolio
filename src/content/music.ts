@@ -58,4 +58,5 @@ export const WORLD_TRACKS: Record<WorldId, Record<Locale, string>> = {
   hifi: { ja: '4 で、とべ', zh: '数到四就跳', en: 'Jump on Four' },
   mario: { ja: 'ぼうしの旅', zh: '帽子的旅行', en: 'The Hat Goes Travelling' },
   kirby: { ja: 'ほおばりびより', zh: '一口吞下的好天气', en: 'One Big Mouthful' },
+  forest: { ja: 'なにもしない日', zh: '今天什么也不用做', en: 'A Day with Nothing to Do' },
 };

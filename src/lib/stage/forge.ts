@@ -6,11 +6,11 @@ export type Tint = string | ((x: number, y: number, z: number) => Color);
 interface Place { at?: Vector3Tuple; turn?: Vector3Tuple; size?: number | Vector3Tuple }
 const [m, q, e, c] = [new Matrix4(), new Quaternion(), new Euler(), new Color()];
 
-/** 形 1 つに、色と場所を付ける */
+/** 形 1 つに、色と場所を付ける。写しは clone で作らない（角の丸い箱などは、写すたびに、使わない箱をもう 1 つ組み立ててしまう）。1 色のときは、色を 1 度だけ読む */
 export function part(shape: BufferGeometry, tint: Tint, { at = [0, 0, 0], turn = [0, 0, 0], size = 1 }: Place = {}) {
-  const one = shape.index ? shape.toNonIndexed() : shape.clone(), spot = one.getAttribute('position'), paint = new Float32Array(spot.count * 3);
+  const one = shape.index ? shape.toNonIndexed() : new BufferGeometry().copy(shape), spot = one.getAttribute('position'), paint = new Float32Array(spot.count * 3), plain = typeof tint === 'string' ? c.set(tint) : null;
   for (const name of Object.keys(one.attributes)) if (!['position', 'normal', 'uv'].includes(name)) one.deleteAttribute(name);
-  for (let i = 0; i < spot.count; i++) { const t = typeof tint === 'string' ? c.set(tint) : tint(spot.getX(i), spot.getY(i), spot.getZ(i)); paint.set([t.r, t.g, t.b], i * 3); }
+  for (let i = 0; i < spot.count; i++) { const t = typeof tint === 'string' ? plain! : tint(spot.getX(i), spot.getY(i), spot.getZ(i)); paint[i * 3] = t.r; paint[i * 3 + 1] = t.g; paint[i * 3 + 2] = t.b; }
   one.setAttribute('color', new BufferAttribute(paint, 3));
   return one.applyMatrix4(m.compose(new Vector3(...at), q.setFromEuler(e.set(...turn)), typeof size === 'number' ? new Vector3(size, size, size) : new Vector3(...size)));
 }

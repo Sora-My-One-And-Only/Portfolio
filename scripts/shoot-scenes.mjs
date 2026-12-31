@@ -19,7 +19,7 @@ const SIZE = { width: 512, height: 384 };
 /** かけらの絵の大きさ（ほかのかけらと同じ。scripts/make-cover-worlds.py） */
 const PIECE = { width: 960, height: 540 };
 
-/** どの景色を写すか：at はページのどこまで送るか（0〜1）、x は絵の真ん中にする所（画面の幅を 1 とする）、wait は待つ長さ（ミリ秒） */
+/** どの景色を写すか：at はページのどこまで送るか（0〜1）、x は絵の真ん中にする所（画面の幅を 1 とする）、wait は待つ長さ（ミリ秒）、when は、ページに信じさせる日時（訪問者の時計で空や季節が変わる世界は、いつ動かしても同じ絵になるように決めておく） */
 const SHOTS = {
   // いつものサイトは、夜の配色の設計図にする（昼のままだと、白い球になって、白い標志が見えない）
   sora: { at: 0, x: 0.5, scene: '#cover canvas, main canvas', first: `document.querySelector('[aria-label="Toggle Light/Dark Theme"]').click()` },
@@ -37,17 +37,21 @@ const SHOTS = {
   // 街は、紙に刷った写真として、画面の要素で敷いてある
   mario: { at: 1, x: 0.56, wait: 7000, scene: '.world-scene, .mo-photo-evening, .mo-photo-evening *', piece: true },
   kirby: { at: 0, x: 0.69, piece: true },
+  forest: { at: 0, x: 0.62, wait: 4000, when: '2026-07-10T11:00', piece: true },
 };
 mkdirSync(out, { recursive: true });
 const { work, send, run, close } = await openChrome(bin);
 try {
+  await send('Page.enable'); // これがないと、下の when の仕掛けが動かない
   await send('Emulation.setDeviceMetricsOverride', { ...VIEW, deviceScaleFactor: 1, mobile: false });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
   await send('Page.navigate', { url: SITE });
   await sleep(1500);
   await run("sessionStorage.setItem('sora-reader-v1:omote-warned','1');localStorage.setItem('sora-reader-v1:unsealed','1')");
-  for (const [id, { at, x, wait = 1500, scene = '.world-scene', first, piece }] of Object.entries(SHOTS)) {
+  for (const [id, { at, x, wait = 1500, scene = '.world-scene', first, piece, when }] of Object.entries(SHOTS)) {
     if (only.length && !only.includes(id)) continue;
+    // 時計はふつうに進めたまま、はじまりの日時だけをずらす
+    const watch = when && await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date, off = +new Real('${when}') - Real.now(); globalThis.Date = class extends Real { constructor(...all) { if (all.length) super(...all); else super(Real.now() + off); } static now() { return Real.now() + off; } }; }` });
     await send('Page.navigate', { url: `${SITE}?world=${id}` });
     await sleep(1500);
     // 景色が見え始めるまで待つ
@@ -66,6 +70,7 @@ try {
     const save = (filter, { width: w, height: h }, folder) => execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', png, '-vf', `${filter}scale=${w}:${h}:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', join(folder, `${id}.webp`)]);
     save(`crop=${width}:${VIEW.height}:${left}:0,`, SIZE, out);
     if (piece) save('', PIECE, pieces);
+    if (watch) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: watch.identifier });
     console.log(id);
   }
 } finally {
