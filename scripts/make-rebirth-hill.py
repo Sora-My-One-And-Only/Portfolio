@@ -16,84 +16,21 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent / 'scenes'))
-from kit import arguments, lamp, material, mesh, shoot, sky, slab, start, tuft  # noqa: E402
+from craft import ready  # noqa: E402
+from kit import arguments, lamp, material, mesh, shoot, sky, start, tuft  # noqa: E402
+from rebirth_sword import sword as forge  # noqa: E402
 
 out, *rest = arguments()
 width = int(rest[0]) if rest else 2400
 random.seed(7)
 root = start().collection
+ready()
 
 
-# ---- 大剣。x が幅、z が高さ、y が厚み。地面は z = 0 ----
-steel = material('steel', (0.40, 0.45, 0.50), 0.27, 1.0, bump=((46, 3.2, 46), 0.16))
-honed = material('honed', (0.80, 0.86, 0.90), 0.15, 1.0, bump=((40, 40, 2.0), 0.10))
-brass = material('brass', (0.52, 0.33, 0.10), 0.36, 1.0, bump=((9, 9, 9), 0.35))
-leather = material('leather', (0.16, 0.030, 0.026), 0.62, 0.0, bump=((60, 60, 60), 0.5))
-iron = material('iron', (0.10, 0.11, 0.12), 0.42, 1.0)
-
+# ---- 大剣（scripts/scenes/rebirth_sword.py）。x が幅、z が高さ、y が厚み。地面は z = 0 ----
 sword = bpy.data.objects.new('sword', None)
 root.objects.link(sword)
-parts = []
-TOP, LOW, EDGE, BACK, THICK = 2.62, -0.30, -0.150, 0.215, 0.030
-
-plate = bpy.data.curves.new('plate', 'CURVE')
-plate.dimensions, plate.fill_mode, plate.extrude, plate.bevel_depth, plate.bevel_resolution = '2D', 'BOTH', THICK - 0.006, 0.006, 3
-
-
-def outline(points):
-    s = plate.splines.new('POLY')
-    s.points.add(len(points) - 1)
-    for p, (x, z) in zip(s.points, points):
-        p.co = (x, z, 0, 1)
-    s.use_cyclic_u = True
-
-
-outline([(EDGE, LOW), (BACK, LOW), (BACK, TOP), (EDGE, TOP)])
-for z in (2.40, 2.13):
-    outline([(0.060 + 0.066 * math.cos(a), z + 0.066 * math.sin(a)) for a in [math.tau * i / 48 for i in range(48)]])
-body = bpy.data.objects.new('plate', plate)
-body.data.materials.append(steel)
-body.rotation_euler = (math.pi / 2, 0, 0)
-root.objects.link(body)
-parts.append(body)
-
-# 研いだ刃先：板から、まっすぐ薄くなる
-TIP = -0.300
-parts.append(mesh('edge', [(EDGE + 0.004, -THICK, LOW), (EDGE + 0.004, THICK, LOW), (TIP, 0, LOW), (EDGE + 0.004, -THICK, TOP), (EDGE + 0.004, THICK, TOP), (TIP + 0.02, 0, TOP - 0.02)],
-                  [(0, 2, 5, 3), (2, 1, 4, 5), (3, 5, 4)], [honed]))
-# 板と刃先の境目の、浅い溝
-parts.append(slab('groove', (EDGE - 0.004, -THICK - 0.002, LOW), (EDGE + 0.006, THICK + 0.002, TOP), iron, 0.001))
-# 穴の縁の、はめこんだ輪
-for z in (2.40, 2.13):
-    bpy.ops.mesh.primitive_torus_add(location=(0.060, 0, z), rotation=(math.pi / 2, 0, 0), major_radius=0.070, minor_radius=0.010, major_segments=64)
-    ring = bpy.context.object
-    ring.scale = (1, 1, 3.3)
-    ring.data.materials.append(brass)
-    bpy.ops.object.shade_smooth()
-    parts.append(ring)
-# つば・留め具・柄・柄頭
-parts.append(slab('guard', (-0.345, -0.075, TOP - 0.01), (0.262, 0.075, TOP + 0.115), brass, 0.016))
-parts.append(slab('band', (-0.352, -0.082, TOP + 0.038), (0.269, 0.082, TOP + 0.066), iron, 0.004))
-parts.append(slab('collar', (-0.115, -0.062, TOP + 0.11), (0.075, 0.062, TOP + 0.20), brass, 0.014))
-for x in (-0.27, 0.19):
-    bpy.ops.mesh.primitive_uv_sphere_add(location=(x, -0.074, TOP + 0.052), radius=0.024, segments=24, ring_count=12)
-    bpy.context.object.data.materials.append(iron)
-    bpy.ops.object.shade_smooth()
-    parts.append(bpy.context.object)
-AXIS, GRIP, LONG = -0.020, TOP + 0.20, 0.86
-bpy.ops.mesh.primitive_cylinder_add(location=(AXIS, 0, GRIP + LONG / 2), radius=0.040, depth=LONG, vertices=32)
-bpy.context.object.data.materials.append(leather)
-parts.append(bpy.context.object)
-# 柄に巻いた革：少し傾けた輪を重ねる
-turns = 25
-for i in range(turns):
-    bpy.ops.mesh.primitive_torus_add(location=(AXIS, 0, GRIP + LONG * (i + 0.5) / turns), rotation=(0.0, 0.30, 0), major_radius=0.039, minor_radius=0.0185, major_segments=32, minor_segments=12)
-    wrap = bpy.context.object
-    wrap.scale = (1.05, 1, 1)
-    wrap.data.materials.append(leather)
-    bpy.ops.object.shade_smooth()
-    parts.append(wrap)
-parts.append(slab('pommel', (AXIS - 0.072, -0.062, GRIP + LONG), (AXIS + 0.072, 0.062, GRIP + LONG + 0.105), brass, 0.02))
+parts = forge()
 for part in parts:
     part.parent = sword
 sword.location = (2.02, 0.55, 0.06)

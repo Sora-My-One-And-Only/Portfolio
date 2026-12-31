@@ -1,6 +1,6 @@
 """
-Portal 2 の世界に置く小物を、はじめから自分で作る：兔の印の箱・穴を開ける道具・ラジオ・工作機械の腕・ケーキ・配管と換気扇。
-長さは m、足もとが原点、正面が -y（道具だけは、握る所が原点）。
+Portal 2 の世界に置く小物を、はじめから自分で作る：ラジオ・工作機械の腕・ケーキ・配管と換気扇。
+長さは m、足もとが原点、正面が -y。兔の印の箱と床のボタンは make_crate.py、手に持つ道具は make_opener.py。
 
 使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_lab.py -- [名前 …]
 できたら: node scripts/pack-models.mjs portal
@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from kit import arguments, bevel, mesh, slab, start  # noqa: E402
 from shapes import lathe  # noqa: E402
 from craft import Skin, bent, craft, painted, pipe, plain, torus  # noqa: E402
+from panels import bolt, limb, rolled, turned  # noqa: E402
 
 RANDOM = random.Random(11)
 TAU = math.tau
@@ -71,32 +72,6 @@ def oval(rx, rz, at=(0, 0), turn=0.0, power=2.0, parts=40):
     return spots
 
 
-def loft(name, rings, mat, start_=0.0, end=360.0, thick=0.0, sides=40):
-    """前後（y）に長い殻。rings は（y, 横の半径, 縦の半径）。start_〜end（度）の間だけを張る。0 度が +x、90 度が上"""
-    a, b = math.radians(start_), math.radians(end)
-    whole = end - start_ >= 360
-    count = sides if whole else sides + 1
-    verts, faces = [], []
-    for y, rx, rz in rings:
-        verts += [(rx * math.cos(a + (b - a) * i / sides), y, rz * math.sin(a + (b - a) * i / sides)) for i in range(count)]
-    for k in range(len(rings) - 1):
-        for i in range(sides):
-            j = (i + 1) % count
-            faces.append((k * count + i, k * count + j, (k + 1) * count + j, (k + 1) * count + i))
-    if whole and not thick:
-        faces += [tuple(range(count)), tuple(reversed(range((len(rings) - 1) * count, len(rings) * count)))]
-    made = mesh(name, verts, faces, [mat], smooth=True)
-    made.data.update()
-    middle = made.data.polygons[len(faces) // 2]
-    if middle.normal.dot(Vector((middle.center.x, 0, middle.center.z))) < 0:
-        made.data.flip_normals()
-    if thick:
-        solid = made.modifiers.new('thick', 'SOLIDIFY')
-        solid.thickness, solid.offset = thick, -1
-        bevel(made, thick * 0.35, 2)
-    return made
-
-
 def across(name, radius, x0, x1, at, mat, sides=36, soft=0.006):
     """横（x）に寝かせた円柱。at は（y, z）"""
     made = lathe(name, [(0, x0), (radius - soft, x0), (radius, x0 + soft), (radius, x1 - soft), (radius - soft, x1), (0, x1)], mat, sides)
@@ -104,97 +79,82 @@ def across(name, radius, x0, x1, at, mat, sides=36, soft=0.006):
     return made
 
 
-def crate():
-    """兔の印の箱：角を守る当てものと、面ごとの丸い札"""
-    pale, inner, metal = white('pads', 0.9), painted('core', (0.17, 0.18, 0.19), 0.5, 0.2), steel()
-    rose, ink, cream = painted('rose', (0.80, 0.30, 0.42), 0.42, amount=0.35), painted('ink', (0.055, 0.06, 0.075), 0.4), painted('cream', (0.78, 0.76, 0.72), 0.4, amount=0.3)
-    h = 0.525
-    bevel(slab('core', (-0.445, -0.445, h - 0.445), (0.445, 0.445, h + 0.445), inner, 0), 0.03)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            for sz in (-1, 1):
-                lo, hi = zip(*[sorted((s * h, s * 0.215)) for s in (sx, sy, sz)])
-                one = slab('pad', lo, hi, pale, 0)
-                bevel(one, 0.05, 4)
-                one.location.z += h
-    for axis in range(3):
-        for a in (-1, 1):
-            for b in (-1, 1):
-                lo, hi = [0, 0, 0], [0, 0, 0]
-                lo[axis], hi[axis] = -0.20, 0.20
-                for k, s in zip([k for k in range(3) if k != axis], (a, b)):
-                    lo[k], hi[k] = sorted((s * 0.485, s * 0.37))
-                one = slab('bar', lo, hi, metal, 0)
-                bevel(one, 0.02, 3)
-                one.location.z += h
-    faces = [(0, 0, 0), (0, 0, 90), (0, 0, 180), (0, 0, 270), (-90, 0, 0), (90, 0, 0)]
-    for turn in faces:
-        parts = []
-        for profile, mat in (([(0.330, 0.40), (0.330, 0.478), (0.316, 0.492), (0.268, 0.492), (0.256, 0.478), (0.256, 0.40)], rose), ([(0.258, 0.44), (0.252, 0.468), (0, 0.468)], cream)):
-            one = lathe('badge', profile, mat, 64)
-            one.matrix_world = Matrix.Rotation(math.pi / 2, 4, 'X')
-            parts.append(one)
-        # 兔の顔：片方の耳は立ち、片方は垂れる。目は、ボタンを縫いとめた ×
-        at = lambda one: place(one, (0, -0.466, -0.030))
-        parts += [at(plate('head', oval(0.120, 0.094, (0, -0.030), 0, 2.5), 0.018, ink)), at(plate('ear', oval(0.036, 0.100, (0.068, 0.115), -16, 2.3), 0.015, ink)), at(plate('ear', oval(0.036, 0.092, (-0.128, 0.040), -28, 2.3), 0.015, ink))]
-        for x in (-0.050, 0.050):
-            for tilt in (45, -45):
-                parts.append(at(place(plate('eye', oval(0.0075, 0.028, (0, 0), tilt, 4, 16), 0.008, rose if x > 0 else cream, 0), (x, -0.016, -0.024))))
-        for one in parts:
-            place(one, (0, 0, h), turn)
-
-
-def opener():
-    """穴を開ける道具：白い殻の間に光る管、先には、穴と同じ形の輪"""
-    pale, dark, metal = white('shell', 0.35), black(), steel()
-    glow = shining('OpenerGlow', (1.0, 0.20, 0.015))
-    body = [(0.165, 0.030, 0.030), (0.150, 0.066, 0.064), (0.115, 0.092, 0.088), (0.060, 0.104, 0.099), (0.0, 0.103, 0.098), (-0.060, 0.090, 0.086), (-0.105, 0.072, 0.070), (-0.120, 0.064, 0.062)]
-    for a, b in ((-62, 56), (124, 242)):
-        loft('shell', body, pale, a, b, 0.009, 28)
-    loft('core', [(y, rx * 0.84, rz * 0.84) for y, rx, rz in body], dark)
-    # 上の溝に収まる、光る管
-    loft('lamp', [(0.095, 0.017, 0.017), (-0.075, 0.017, 0.017)], glow, sides=20).location.z = 0.082
-    for y in (0.100, 0.055, 0.010, -0.035, -0.080):
-        torus('hoop', (0, y, 0.082), (0, 1, 0), 0.024, 0.0055, metal, 8, 24)
-    # 首と、冷やすためのひれ
-    loft('neck', [(-0.10, 0.050, 0.050), (-0.215, 0.040, 0.040)], dark)
-    for y in (-0.135, -0.155, -0.175, -0.195):
-        loft('fin', [(y, 0.060, 0.060), (y - 0.007, 0.060, 0.060)], metal)
-    loft('collar', [(-0.210, 0.052, 0.052), (-0.232, 0.052, 0.052), (-0.246, 0.040, 0.040)], pale)
-    loft('spark', [(-0.246, 0.020, 0.020), (-0.262, 0.012, 0.012)], glow, sides=20)
-    # 左右の腕が、縦長の輪を支える
+def halves(lo, hi, seam, soft, mat):
+    """真ん中（y = 0）で 2 つに割れた箱。割れ目のふちは、細く丸める"""
     for s in (-1, 1):
-        pipe('prong', [(s * 0.036, -0.200, 0), (s * 0.088, -0.250, 0), (s * 0.094, -0.310, 0), (s * 0.066, -0.356, 0)], [0.013, 0.012, 0.010, 0.008], dark, 12)
-        pipe('knuckle', [(s * 0.079, -0.236, 0), (s * 0.091, -0.262, 0)], 0.017, pale, 14)
-        pipe('hose', [(s * 0.070, 0.05, -0.080), (s * 0.095, -0.05, -0.085), (s * 0.075, -0.14, -0.065), (s * 0.040, -0.185, -0.035)], 0.008, dark, 10)
-    ring = lambda wide, y: [(math.cos(i / 48 * TAU) * wide, y, math.sin(i / 48 * TAU) * wide * 1.62) for i in range(48)]
-    pipe('ring', ring(0.062, -0.360), 0.0085, pale, 12, closed=True)
-    pipe('rim', ring(0.0525, -0.360), 0.0040, glow, 8, closed=True)
-    # うしろの蓋と、小さな明かり
-    loft('cap', [(0.150, 0.048, 0.046), (0.172, 0.044, 0.042), (0.178, 0.034, 0.032)], dark)
-    for i in range(3):
-        slab('mark', (-0.018 + i * 0.013, 0.1765, -0.004), (-0.010 + i * 0.013, 0.181, 0.004), glow, 0.001)
-    slab('grip', (-0.020, 0.0, -0.200), (0.020, 0.055, -0.080), dark, 0.012)
+        half = slab('case', lo, hi, mat, 0)
+        bevel(half, soft, 5)
+        block = slab('block', *((lo[0] - 1, -1, -1), (hi[0] + 1, seam, 2)) if s > 0 else ((lo[0] - 1, -seam, -1), (hi[0] + 1, 1, 2)), mat, 0)
+        trim = half.modifiers.new('cut', 'BOOLEAN')
+        trim.operation, trim.object, trim.solver, block.hide_render = 'DIFFERENCE', block, 'EXACT', True
+        lip = half.modifiers.new('lip', 'BEVEL')
+        lip.width, lip.segments, lip.limit_method, lip.angle_limit = 0.0025, 2, 'ANGLE', math.radians(60)
 
 
 def radio():
-    """持ち運べる小さなラジオ：桟のある前面・目盛りの窓・取っ手・伸びるアンテナ"""
-    pale, dark, metal, amber = white('case', 0.7), black(), steel(), painted('amber', (0.80, 0.27, 0.04), 0.42)
-    slab('case', (-0.200, -0.075, 0.012), (0.200, 0.075, 0.235), pale, 0.032)
-    slab('mouth', (-0.178, -0.080, 0.036), (0.020, -0.060, 0.205), dark, 0.012)
-    for i in range(7):
-        slab('slat', (-0.168, -0.086, 0.050 + i * 0.021), (0.010, -0.072, 0.060 + i * 0.021), metal, 0.003)
-    slab('window', (0.040, -0.081, 0.135), (0.176, -0.060, 0.203), shining('Scale', (0.95, 0.62, 0.25)), 0.006)
-    slab('needle', (0.096, -0.085, 0.139), (0.100, -0.075, 0.199), dark, 0)
-    for x in (0.074, 0.142):
-        knob = lathe('knob', [(0.026, 0), (0.024, 0.016), (0.021, 0.022), (0, 0.022)], amber if x > 0.1 else dark, 24)
-        knob.matrix_world = Matrix.Translation((x, -0.074, 0.085)) @ Matrix.Rotation(math.pi / 2, 4, 'X')
-    pipe('handle', [(-0.150, 0, 0.215), (-0.150, 0, 0.262), (-0.115, 0, 0.285), (0.055, 0, 0.285), (0.090, 0, 0.262), (0.090, 0, 0.215)], 0.0095, dark, 10)
-    pipe('aerial', [(0.165, 0.045, 0.22), (0.205, 0.045, 0.36)], 0.0055, metal, 8)
-    pipe('aerial', [(0.205, 0.045, 0.36), (0.245, 0.045, 0.50)], 0.0035, metal, 8)
-    lathe('tip', [(0, 0), (0.007, 0.004), (0.007, 0.012), (0, 0.016)], metal, 12, (0.245, 0.045, 0.496))
-    for x in (-0.15, 0.15):
-        slab('foot', (x - 0.02, -0.05, 0), (x + 0.02, 0.05, 0.02), dark, 0.004)
+    """持ち運べる小さなラジオ：前と後ろに割れる殻・丸いスピーカー・目盛りの窓・取っ手。2 本のアンテナは、兔の耳になる"""
+    pale, dark, metal, amber = white('case', 0.55), black(), steel(), painted('amber', (0.80, 0.27, 0.04), 0.42)
+    ink, front = painted('ink', (0.050, 0.055, 0.070), 0.4), (0, -1, 0)
+    halves((-0.200, -0.075, 0.014), (0.200, 0.075, 0.235), 0.0022, 0.034, pale)
+    slab('seam', (-0.193, -0.010, 0.021), (0.193, 0.010, 0.228), dark, 0.026)
+    # 丸いスピーカー：輪・くぼんだ網・真ん中の兔の印
+    at = (-0.088, -0.0745, 0.1235)
+    turned('ring', rolled(0.0830, -0.004, 0.0075, 0.0028, 3, 0.0705), metal, at, sides=56)
+    turned('net', [(0.0710, 0.0052), (0.0690, 0.0008), (0, 0.0040)], dark, at, sides=48)
+    # 網の輪は、太く少なくする（細かいと、遠くで見たときに、ちらついて見える）
+    for r in (0.0375, 0.0555):
+        turned('wave', rolled(r + 0.0042, 0.0002, 0.0056, 0.0014, 2, r - 0.0042), pale, at, sides=48)
+    turned('dome', [(0.0245, 0.0010), (0.0245, 0.0050), (0.0225, 0.0068), (0, 0.0084)], pale, at, sides=36)
+    for outline in (oval(0.0125, 0.0098, (0, -0.0035)), oval(0.0036, 0.0105, (0.0070, 0.0118), -16), oval(0.0036, 0.0096, (-0.0134, 0.0040), -28)):
+        place(plate('hare', outline, 0.0022, ink, 0.0005), (at[0], at[1] - 0.0070, at[2] - 0.0010))
+    for i in range(8):
+        a = (i + 0.5) / 8 * TAU
+        bolt((at[0] + math.cos(a) * 0.0768, at[1] - 0.0075, at[2] + math.sin(a) * 0.0768), front, 0.0026, dark, metal, 0.0009, a, 10)
+    # 目盛りの窓：枠・光る板・目盛り・針
+    slab('frame', (0.030, -0.0805, 0.138), (0.182, -0.060, 0.204), metal, 0.006)
+    slab('window', (0.036, -0.0818, 0.144), (0.176, -0.060, 0.198), shining('Scale', (0.95, 0.58, 0.20)), 0.004)
+    for i in range(13):
+        tall = 0.018 if i % 4 == 0 else 0.010
+        slab('tick', (0.0448 + i * 0.0100, -0.0826, 0.190 - tall), (0.0460 + i * 0.0100, -0.0812, 0.190), ink, 0)
+    slab('needle', (0.0955, -0.0838, 0.147), (0.0985, -0.0812, 0.195), painted('red', (0.62, 0.02, 0.015), 0.35), 0.0006)
+    # つまみ：ぎざぎざのふちと、指す線
+    for x, size, mat in ((0.066, 0.0215, dark), (0.146, 0.0265, amber)):
+        spot = (x, -0.0745, 0.0880)
+        turned('seat', rolled(size * 1.18, -0.002, 0.0030, 0.0010), metal, spot, sides=36)
+        turned('knob', [(size, 0.002), (size, 0.0150), (size * 0.90, 0.0185), (size * 0.55, 0.0190), (size * 0.48, 0.0172), (0, 0.0172)], mat, spot, sides=36)
+        for i in range(18):
+            a = i / 18 * TAU
+            place(slab('rib', (-0.0011, -0.0160, size * 0.97), (0.0011, -0.0035, size * 1.055), mat, 0.0005), spot, (0, math.degrees(a), 0))
+        place(slab('line', (-0.0012, -0.0197, size * 0.50), (0.0012, -0.0180, size * 0.88), pale, 0.0004), spot, (0, 28 if x > 0.1 else -36, 0))
+    for i in range(3):
+        slab('key', (0.052 + i * 0.038, -0.0805, 0.036), (0.082 + i * 0.038, -0.060, 0.050), (amber, pale, pale)[i], 0.0035)
+    # 取っ手：両端の軸に留めた、握る所の太い棒
+    for x in (-0.150, 0.150):
+        turned('hinge', rolled(0.0130, -0.0100, 0.0100, 0.0020), metal, (x, 0, 0.236), (1, 0, 0), 28)
+        limb('arm', [(x, 0, 0.236), (x * 0.97, 0, 0.268), (x * 0.86, 0, 0.292)], [(0.018, 0.012), (0.016, 0.011), (0.017, 0.012)], dark, (0, 1, 0), 0.4)
+    limb('handle', [(-0.129, 0, 0.292), (-0.105, 0, 0.297), (0, 0, 0.299), (0.105, 0, 0.297), (0.129, 0, 0.292)], [(0.020, 0.015), (0.024, 0.018), (0.024, 0.018), (0.024, 0.018), (0.020, 0.015)], dark, (0, 1, 0), 0.45, 4)
+    # 兔の耳になるアンテナ：うしろの軸から V に開き、片方は途中で少し折れる
+    turned('swivel', rolled(0.0165, 0, 0.0140, 0.0030), dark, (0, 0.050, 0.232), (0, 0, 1), 28)
+    for s, turn, fold in ((-1, 17, 0), (1, 21, 34)):
+        a = math.radians(turn)
+        root = Vector((s * 0.010, 0.050, 0.244))
+        way = Vector((s * math.sin(a), 0, math.cos(a)))
+        knee = root + way * 0.150
+        b = math.radians(turn + fold)
+        tip = knee + Vector((s * math.sin(b), 0, math.cos(b))) * 0.105
+        pipe('aerial', [root - way * 0.008, root + way * 0.020], 0.0062, metal, 14)
+        pipe('aerial', [root + way * 0.016, root + way * 0.092], 0.0044, metal, 12)
+        pipe('aerial', [root + way * 0.088, knee], 0.0033, metal, 12)
+        turned('joint', rolled(0.0052, -0.0050, 0.0050, 0.0012), metal, knee, (0, 1, 0), 16)
+        pipe('aerial', [knee, tip], 0.0026, metal, 10)
+        turned('tip', [(0.0065 * math.sin(k / 8 * math.pi), 0.0065 - 0.0065 * math.cos(k / 8 * math.pi)) for k in range(9)], amber, tip, (tip - knee), 16)
+    for x in (-0.150, 0.150):
+        for y in (-0.046, 0.046):
+            turned('foot', rolled(0.0150, 0, 0.018, 0.0025), dark, (x, y, 0), (0, 0, 1), 20)
+        for z in (0.045, 0.205):
+            bolt((x * 1.10, 0.0752, z), (0, 1, 0), 0.0042, metal, dark, 0.0012, x + z, 10)
+    for i in range(6):
+        slab('vent', (-0.070, 0.066, 0.080 + i * 0.016), (0.070, 0.0762, 0.087 + i * 0.016), dark, 0.003)
 
 
 def manipulator():
@@ -355,7 +315,7 @@ def ducts():
 
 
 MAKERS = {
-    'crate': (crate, 1024, ((28, 16), (215, 24))), 'opener': (opener, 1024, ((165, 34), (40, 18))), 'radio': (radio, 512, ((28, 18), (205, 24))),
+    'radio': (radio, 1024, ((28, 18), (205, 24))),
     'manipulator': (manipulator, 1024, ((40, 12), (220, 16))), 'cake': (cake, 1024, ((20, 28), (20, 60))), 'cakeslice': (cakeslice, 512, ((60, 24), (240, 24))), 'ducts': (ducts, 1024, ((25, 14), (335, 20))),
 }
 if __name__ == '__main__':

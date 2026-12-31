@@ -6,7 +6,7 @@
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 source = Path(sys.argv[1])
 out = Path(__file__).resolve().parent.parent / 'src/assets/textures/rift'
@@ -23,7 +23,9 @@ for name, file in (('hall', 'hall-a'), ('dawn', 'hall-b')):
 maps = Image.open(source / 'hall-a-map.png').convert('L')
 w, h = maps.width, maps.height // 3
 # 奥行きは、手前ほど明るくする。光る所と、風で揺れる所は、縦に 2 枚並べる（色に分けて入れると、圧縮で混ざる）
-save('deep', ImageOps.invert(maps.crop((0, 0, w, h))).resize((960, 540), Image.LANCZOS).convert('RGB'), 88)
+deep = ImageOps.invert(maps.crop((0, 0, w, h))).resize((960, 540), Image.LANCZOS)
+# 門の細い縁が、ずれたときに引きのばされないよう、手前へ少し広げてから、ならす
+save('deep', deep.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.8)).convert('RGB'), 88)
 save('lights', maps.crop((0, h, w, h * 3)).resize((960, 1080), Image.LANCZOS).convert('RGB'), 84)
 for name, quality in (('dial', 84), ('wheel', 80), ('lock', 88), ('frame', 90), ('hoop', 86), ('banner', 82), ('q', 84), ('w', 84), ('e', 84), ('r', 84)):
     image = Image.open(source / f'{name}.png')

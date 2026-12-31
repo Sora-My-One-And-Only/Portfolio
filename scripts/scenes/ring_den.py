@@ -13,7 +13,9 @@ import kit
 from hextech import blocks, lathe, painted
 from kit import lamp
 from pelt import ball, bar
-from ring_kit import boulders, pointed, standing, voussoirs, wall
+from ring_kit import pointed, standing, voussoirs
+from ring_stone import hewn, lying, upright, wall
+from ring_wild import rocks
 
 # 隠れ家の口：壁の手前の面での、真ん中と、半分の幅・曲がり始める高さ・ふちの石の幅
 MIDDLE, HALF, SPRING, BAND = -6.86, 0.44, 1.14, 0.20
@@ -55,17 +57,15 @@ def carve(one, tool):
 def open_wall():
     """石像をどけて、壁に口をあける。ふちの石のうしろは、部屋のぶんだけ広くくり抜く"""
     for one in list(bpy.data.objects):
-        if one.type != 'MESH' or not one.name.startswith(('plinth', 'lump', 'ear')):
-            continue
-        at = np.array([v.co for v in one.data.vertices]).mean(0)
-        if -7.6 < at[0] < -4.8:
+        if one.get('guardian') and one.matrix_world.translation.x < 0:
             bpy.data.objects.remove(one)
-    front = bpy.data.objects['front']
-    carve(front, cutter(HALF + BAND - 0.015, SPRING, FACE - 0.5, FACE + 2.0))
+    fronts = [bpy.data.objects[name] for name in ('front', 'front-joints')]
+    for front in fronts:
+        carve(front, cutter(HALF + BAND - 0.015, SPRING, FACE - 0.5, FACE + 2.0))
     # 広間の左の壁の、はしも、部屋の中へ突き出している
     side = [one for one in bpy.data.objects if one.name.startswith('side') and len(one.data.vertices) and np.mean([v.co.x for v in one.data.vertices]) < 0]
-    for one in (front, *side):
-        (x0, x1), (y0, y1), (z0, z1) = (-10.0, MIDDLE + HALF + BAND + 0.1), (FACE + (0.46 if one is front else 0.05), FACE + 2.0), (-0.4, 2.6)
+    for one in (*fronts, *side):
+        (x0, x1), (y0, y1), (z0, z1) = (-10.0, MIDDLE + HALF + BAND + 0.1), (FACE + (0.46 if one in fronts else 0.05), FACE + 2.0), (-0.4, 2.6)
         carve(one, kit.mesh('cutter', [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], kit.BOX, []))
 
 
@@ -118,15 +118,15 @@ def rug(wool, stripe):
 def den(stone, old, dark):
     open_wall()
     shift = lambda u, v, w: (MIDDLE + u, FACE + 0.20 + w, v - 0.06)
-    standing('door', voussoirs(shift, HALF, SPRING, BAND, 0.52, stone, 6), 0.0, stone, 0.025, 0.010)
+    hewn('door', upright(voussoirs(shift, HALF, SPRING, BAND, 0.52, stone, 6), 0.0), stone, 0.020, 3, 0.035, 0.007, 0.035)
     # 口と、大きなアーチの柱のあいだの、すき間をふさぐ石
     tall = (0.52, 0.44, 0.50, 0.46, 0.40)
-    blocks('fill', [((-5.98 + 0.012 * (-1) ** k, FACE + 0.52, sum(tall[:k]) + h / 2 - 0.10), (0.50, 0.92, h * 0.955), 0, (0, 0)) for k, h in enumerate(tall)], old, 0.035, 0.010)
+    hewn('fill', lying([((-5.98 + 0.012 * (-1) ** k, FACE + 0.52, sum(tall[:k]) + h / 2 - 0.10), (0.50, 0.92, h * 0.955), 0, (0, 0)) for k, h in enumerate(tall)]), old)
     # 奥の小部屋。カメラは真ん中にあるので、口からは、左の奥が見える
     wall((-7.8, 8.7, -0.1), 0.0, 5.0, 3.2, old, (), (0.62, 0.34), 0.5, None, 'end')
     wall((-10.0, 7.0, -0.1), math.pi / 2, 4.6, 3.2, old, (), (0.62, 0.34), 0.5, None, 'left')
     blocks('roof', [((-7.8, 6.9, 2.75), (5.4, 4.0, 0.3), 0, (0, 0))], old, 0.03, 0.0)
-    blocks('floor-in', [((-9.4 + 0.92 * i, 5.3 + 0.80 * j, -0.14), (0.88, 0.76, 0.36), 0, (0, 0)) for i in range(5) for j in range(4)], stone, 0.03, 0.012)
+    hewn('floor-in', lying([((-9.4 + 0.92 * i, 5.3 + 0.80 * j, -0.14), (0.88, 0.76, 0.36), 0, (0, 0)) for i in range(5) for j in range(4)]), stone)
     wood = painted('crate', (0.020, 0.012, 0.007), (0.165, 0.095, 0.050), (0.46, 0.30, 0.16), 0.85, edge=0.02, vary=0.2, grain=(1, 8, 8))
     wool = painted('wool', (0.010, 0.016, 0.016), (0.062, 0.092, 0.086), (0.20, 0.24, 0.20), 0.95, edge=0.02, vary=0.0, grain=(9, 9, 9))
     stripe = painted('stripe', (0.080, 0.062, 0.038), (0.330, 0.270, 0.170), (0.62, 0.54, 0.38), 0.95, edge=0.02, vary=0.0, grain=(9, 9, 9))
@@ -155,6 +155,6 @@ def den(stone, old, dark):
     standing('guard', [(put(0.92), (0.44, 0.070, 0.060), lean)], 0, gold, 0.014, 0)
     bar('grip', [put(0.93), put(1.20)], 0.026, dark, 8)
     ball('pommel', put(1.24), 0.048, gold)
-    boulders([(-6.95, 2.40), (-4.80, 3.62), (-7.05, 3.30), (-4.92, 3.05)], [0.16, 0.13, 0.20, 0.09], lambda x, y: np.zeros(np.shape(x)), old)
+    rocks(lambda x, y: np.zeros(np.shape(x)), np.array([(-6.95, 2.40), (-4.80, 3.62), (-7.05, 3.30), (-4.92, 3.05)]), np.array([0.16, 0.13, 0.20, 0.09]), old)
     # 足もとの、小さな祝福（光の束は、サイトの側で描く）
     lamp('POINT', 34, (1.0, 0.68, 0.28), (-4.55, 2.30, 0.50), (0, 0, 0), 0.14)

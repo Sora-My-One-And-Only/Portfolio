@@ -1,16 +1,19 @@
-import { BoxGeometry, Color, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Vector2 } from 'three';
+import { BoxGeometry, Color, InstancedMesh, Matrix4, MeshBasicMaterial, type Group, type MeshStandardMaterial } from 'three';
+import stand from '../../../assets/models/portal/button.pack?url';
+import lid from '../../../assets/models/portal/button_cap.pack?url';
 import crate from '../../../assets/models/portal/crate.pack?url';
 import wireless from '../../../assets/models/portal/radio.pack?url';
 import { drift } from '../drift';
 import { calm } from '../egg';
 import { wind } from '../leaves';
 import type { Gate } from '../gate';
-import { model } from '../load';
+import { isMesh, model } from '../load';
 import { put } from '../put';
 import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
-import { ENTRY, reach } from './arms';
+import { ENTRY } from './arms';
 import { chamber, framed, lightPanel, shell, skins, walls } from './panels';
+import { reach, rigs } from './rig';
 import { PINS, turret, wake } from './turret';
 
 const EXIT: Gate = { at: [1.2, 1.8, -12], turn: 0, size: [1.96, 3.2], color: '#ff7a14' };
@@ -18,7 +21,8 @@ const EXIT: Gate = { at: [1.2, 1.8, -12], turn: 0, size: [1.96, 3.2], color: '#f
 const PAD = [3.35, -6.2] as const;
 const sheets: Record<string, Sheet> = {};
 
-const ring = (points: [number, number][]) => new LatheGeometry([...points].reverse().map(([r, y]) => new Vector2(r, y)), 72);
+/** 光らせ方を変える質感を集める */
+const looks = (of: Group) => { const all = new Set<MeshStandardMaterial>(); of.traverse(one => { if (isMesh(one)) all.add(one.material); }); return [...all]; };
 
 /** 最後の試験室：立方体が落ちてきて、床の大きなボタンを押す。印の列が青から橙に変わり、出口の先に、外の光が見える */
 export const BUTTON: Room = {
@@ -28,7 +32,7 @@ export const BUTTON: Room = {
   sheets,
   async build(stage) {
     const { scene, each } = stage;
-    const [skin, box, radio, guard] = await Promise.all([skins(), model(crate), model(wireless), wake()]);
+    const [skin, rig, box, radio, base, cap, guard] = await Promise.all([skins(), rigs(), model(crate), model(wireless), model(stand), model(lid), wake()]);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 5 || column === 6) && row < 3) return null;
       if (side === 'roof' && (column === 7 || column === 8) && row === 4) return null;
@@ -37,10 +41,10 @@ export const BUTTON: Room = {
     scene.add(...walls(skin, chamber(10, 10, 5, { left: face('left'), right: face('right'), back: face('back'), floor: face('floor'), roof: face('roof') }), 41), framed(skin.pale, EXIT), shell([-7, -0.6, -13.2], [7, 9, 2]));
     scene.add(lightPanel([-2.4, 5.8, -4.2], [2.3, 0.6], { power: 100 }).group, lightPanel([3.35, 5.8, -8.6], [2.3, 0.6], { power: 95 }).group);
 
-    const base = new Mesh(ring([[0, 0.07], [0.94, 0.07], [0.98, 0.13], [1.04, 0.16], [1.12, 0.16], [1.30, 0.06], [1.34, 0]]), new MeshStandardMaterial({ color: '#aeb6bb', metalness: 0.55, roughness: 0.38 }));
-    const red = new MeshStandardMaterial({ color: '#c8140c', roughness: 0.28, emissive: new Color('#ff1a0a'), emissiveIntensity: 0.12 });
-    const cap = new Mesh(ring([[0, 0.20], [0.55, 0.195], [0.80, 0.17], [0.89, 0.12], [0.90, 0]]), red);
-    for (const one of [base, cap]) { one.position.set(PAD[0], 0, PAD[1]); one.castShadow = one.receiveShadow = true; }
+    // 台の小さな明かりは、床の印と同じ色に変わる。赤いふたは、沈むと明るくなる
+    const [lamps, reds] = [looks(base), looks(cap)];
+    for (const one of [base, cap]) one.position.set(PAD[0], 0, PAD[1]);
+    for (const one of reds) one.emissive = new Color('#ff1a0a');
     const heavy = put(box, [PAD[0], 7, PAD[1]], 0.55);
     scene.add(base, cap, heavy, put(radio, [-4.6, 0, -7.4], 0.9, 0.85));
 
@@ -56,7 +60,7 @@ export const BUTTON: Room = {
     path.forEach((_, i) => dots.setColorAt(i, cold));
     scene.add(dots);
 
-    const sign = reach(stage, skin, { at: [-2.15, 2.1, -6.7], turn: 0.14, size: [4.5, 3.4], root: [-6, 2.4, -8.9], joint: [-1.6, 0.3, -0.9] });
+    const sign = reach(stage, skin, rig, { at: [-2.15, 2.1, -6.7], turn: 0.14, size: [4.5, 3.4], root: [-6, 1.8, -9.0], bend: [-0.1, 1.0, -0.3] });
     sheets.sign4 = onto(sign.plate, 4.5, 3.4);
     scene.add(drift({ count: 160, size: 0.010, box: [10, 5, 10], flow: [0.01, -0.01, 0.01], stray: 0.4, color: '#ffffff', power: 0.8, opacity: 0.5, glow: true }));
 
@@ -76,10 +80,11 @@ export const BUTTON: Room = {
       }
       const down = height < 0.4 ? 1 : 0;
       pressed += (down - pressed) * (1 - Math.exp(-seconds * (down ? 9 : 5)));
-      heavy.position.y = height - 0.075 * pressed + 0.05;
+      heavy.position.y = height - 0.075 * pressed + 0.072;
       heavy.rotation.set(0.35 * Math.max(0, height - 0.6) * 0.2, 0.55, 0);
       cap.position.y = -0.075 * pressed;
-      red.emissiveIntensity = 0.12 + 0.6 * pressed;
+      for (const one of reds) one.emissiveIntensity = 0.06 + 0.34 * pressed;
+      for (const one of lamps) one.emissive.copy(cold).lerp(warm, pressed);
       const lit = pressed * (path.length + 6);
       path.forEach((_, i) => dots.setColorAt(i, tone.copy(cold).lerp(warm, Math.min(1, Math.max(0, lit - i)))));
       dots.instanceColor!.needsUpdate = true;

@@ -1,5 +1,5 @@
 """
-ELDEN RING の世界の土地と建物を組む道具：起伏・草・森・とがったアーチ・城・石橋・旅人。
+ELDEN RING の世界の土地と建物を組む道具：起伏・草・森・とがったアーチ・地図の城・石橋・岩・光る線。
 面の数が多い物（草・森・石積み）は、numpy でまとめて作る。
 """
 import math
@@ -65,8 +65,8 @@ def fan(name, high, eye, near, far, spread_, cells, mat, toward=0.0):
     return quick_mesh(name, verts, faces, mat, None, SOLID, True)
 
 
-def ground(name, turf, rock, light, slope=0.72, soft=0.16, fine=0.05, dark=0.5, rough=3.2):
-    """平らな所は草、急な所は岩に塗り分ける質感。rough は、岩肌の凹凸の深さ（遠くの山が、粘土のように見えないように）"""
+def ground(name, turf, rock, light, slope=0.72, soft=0.16, fine=0.05, dark=0.5, rough=3.2, crag=None):
+    """平らな所は草、急な所は岩に塗り分ける質感。rough は、岩肌の凹凸の深さ。crag は（深さ, 始まる高さ, 満ちる高さ）で、高い山の、縦に走る裂け目と、切り立った面"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     n, link = m.node_tree.nodes, m.node_tree.links.new
@@ -110,6 +110,24 @@ def ground(name, turf, rock, light, slope=0.72, soft=0.16, fine=0.05, dark=0.5, 
     dim = lambda c: tuple(v * dark for v in c)
     grass = mix(mix(dim(turf), turf, ramp(noise.outputs[0], 0.34, 0.66)), light, ramp(wide.outputs[0], 0.50, 0.74, 0.0, 0.7))
     stone = mix(dim(rock), rock, ramp(noise.outputs[0], 0.32, 0.66))
+    if crag:
+        deep, low, full = crag
+        lift, place, gully, cliff, much = (n.new(f'ShaderNode{k}') for k in ('SeparateXYZ', 'Mapping', 'TexNoise', 'Bump', 'Math'))
+        link(where.outputs['Object'], lift.inputs[0])
+        link(where.outputs['Object'], place.inputs[0])
+        place.inputs['Scale'].default_value = (1 / 62, 1 / 62, 1 / 150)
+        link(place.outputs[0], gully.inputs['Vector'])
+        gully.noise_type = 'RIDGED_MULTIFRACTAL'
+        gully.inputs['Detail'].default_value, gully.inputs['Roughness'].default_value, gully.inputs['Distortion'].default_value = 8, 0.62, 0.5
+        link(gully.outputs[0], cliff.inputs['Height'])
+        # 低い崖にも少し付け、草の生える平らな所は、なめらかなままにする
+        much.operation = 'MULTIPLY'
+        link(ramp(lift.outputs['Z'], low, full, deep * 0.3, deep), much.inputs[0])
+        link(ramp(split.outputs['Z'], slope - soft, slope + soft, 1.0, 0.25), much.inputs[1])
+        link(much.outputs[0], cliff.inputs['Distance'])
+        link(relief.outputs[0], cliff.inputs['Normal'])
+        link(cliff.outputs[0], b.inputs['Normal'])
+        stone = mix(dim(dim(rock)), stone, ramp(gully.outputs[0], 0.25, 1.15))
     link(mix(stone, grass, ramp(split.outputs['Z'], slope - soft, slope + soft)), b.inputs['Base Color'])
     return m
 
@@ -234,32 +252,6 @@ def mesh_of(name, verts, faces, mat):
     return kit.mesh(name, verts, faces, [mat])
 
 
-def wall(at, face, wide, tall, mat, holes=(), stone=(0.9, 0.42), deep=0.8, ragged=None, name='wall'):
-    """石積みの壁。holes は（真ん中の u, 下の v, 半幅, 曲がり始め）のとがった窓。ragged(u) は、崩れたあとの高さ"""
-    c, s = math.cos(face), math.sin(face)
-    place = lambda u, v, w: (at[0] + u * c - w * s, at[1] + u * s + w * c, at[2] + v)
-    shapes = [(a, b, (pointed(half, spring) if not rise else shallow(half, spring, *rise))) for a, b, half, spring, *rise in holes]
-    parts, v, row = [], 0.0, 0
-    while v < tall:
-        h = stone[1] * rng.uniform(0.85, 1.15)
-        u = -wide / 2 + (stone[0] / 2 if row % 2 else 0) - stone[0]
-        while u < wide / 2:
-            w = stone[0] * rng.uniform(0.75, 1.3)
-            mid, up = u + w / 2, v + h / 2
-            top = ragged(mid) if ragged else tall
-            inside = any(abs(mid - a) < float(shape(np.array(up - b))) + w * 0.42 and up > b for a, b, shape in shapes)
-            if up < top and not inside and -wide / 2 <= mid <= wide / 2:
-                parts.append((place(mid, up, rng.uniform(-0.05, 0.05) * deep), (w * 0.965, deep, h * 0.95), rng.uniform(-0.008, 0.008)))
-            u += w
-        v += h
-        row += 1
-    standing(name, parts, face, mat, 0.035, 0.018)
-    for a, b, half, spring, *rise in holes:
-        shift = lambda u, v, w, a=a, b=b: place(u + a, v + b, w)
-        standing(name + '-arch', lintel(shift, half, spring, *rise, 0.62, deep * 1.25) if rise else voussoirs(shift, half, spring, 0.42, deep * 1.25, mat), face, mat, 0.03)
-    return place
-
-
 def bridge(start, end, high, deck, span, mat, gaps=(), thick=5.0, deep=6.0):
     """谷を渡る石橋。とがったアーチが並び、gaps の番号の間は落ちている"""
     a, b = Vector((*start, 0)), Vector((*end, 0))
@@ -353,34 +345,6 @@ def boulders(places, sizes, high, mat, name='boulder', sunk=0.28):
     return tag(one, SOLID)
 
 
-def statue(x, y, z, face, mat, tall=2.0):
-    """台座の上に座る、耳の垂れたうさぎの石像"""
-    c, s = math.cos(face), math.sin(face)
-    turn = lambda px, py, pz: (x + px * c - py * s, y + px * s + py * c, z + pz)
-    blocks('plinth', [(turn(0, 0, 0.16), (1.30, 1.30, 0.32), face, (0, 0)), (turn(0, 0, 0.62), (1.02, 1.02, 0.66), face, (0, 0)), (turn(0, 0, 1.02), (1.20, 1.20, 0.16), face, (0, 0))], mat, 0.03, 0.01)
-
-    def lump(px, py, pz, rx, ry, rz, tilt=0.0):
-        verts, faces, n, m = [], [], 14, 20
-        for i in range(n + 1):
-            t = math.pi * i / n
-            for k in range(m):
-                a = math.tau * k / m
-                q = Vector((rx * math.sin(t) * math.cos(a), ry * math.sin(t) * math.sin(a), rz * math.cos(t)))
-                q = Vector((q.x, q.y * math.cos(tilt) - q.z * math.sin(tilt), q.y * math.sin(tilt) + q.z * math.cos(tilt)))
-                verts.append(turn(px + q.x, py + q.y, pz + q.z))
-        faces = [(i * m + k, (i + 1) * m + k, (i + 1) * m + (k + 1) % m, i * m + (k + 1) % m) for i in range(n) for k in range(m)]
-        tag(kit.mesh('lump', verts, faces, [mat], smooth=True), SOLID)
-
-    lump(0, -0.10, 1.10 + 0.36, 0.40, 0.46, 0.44, 0.2)
-    lump(0, 0.10, 1.10 + 0.72, 0.29, 0.28, 0.46, 0.18)
-    lump(0, 0.22, 1.10 + 1.18, 0.24, 0.29, 0.25)
-    for side in (-1, 1):
-        lump(0.30 * side, 0.12, 1.10 + 0.20, 0.17, 0.34, 0.20)
-        lump(0.13 * side, 0.36, 1.10 + 0.28, 0.085, 0.095, 0.30)
-        path = [(*turn(0.08 * side, 0.12, 2.48), 0.05, 0.05), (*turn(0.20 * side, 0.02, 2.62), 0.10, 0.07), (*turn(0.32 * side, 0.02, 2.46), 0.13, 0.07), (*turn(0.36 * side, 0.06, 2.12), 0.14, 0.07), (*turn(0.33 * side, 0.10, 1.80), 0.05, 0.04)]
-        sweep('ear', bow(path, 18), mat, 0.02, side=(-s, c, 0))
-
-
 # ---- 光る金の線：大きな輪の印と、地面に書いたサイン ----
 def ribbon(points, mat, z=0.0, thick=0.5, count=60, part=1, scale=1.0, at=(0, 0)):
     """筆で引いたような線。points は（x, y, 半分の幅）で、あいだをなめらかにつなぐ"""
@@ -429,46 +393,3 @@ def sigil(at, scale, mat, z=0.0, flat=0.35):
     for side in (-1, 1):
         x, y = 0.40 * side, 0.02
         ribbon([(x + 0.135 * math.cos(t), y + 0.135 * math.sin(t), 0.020 + 0.016 * abs(math.cos(t - 0.7))) for t in np.linspace(0, math.tau, 25)], mat, z, flat, 72, 1, scale, at)
-
-
-# ---- 旅人：うさぎの耳のついた頭巾と、長い外套 ----
-def traveller(x, y, z, face, cloth, dark, metal, tall=1.75, sit=False):
-    """face は、向いている方（z 回り、0 で +y）"""
-    parts = 44
-    rows = [(0.0, 0.46, 0.34), (0.10, 0.43, 0.31), (0.30, 0.36, 0.26), (0.52, 0.29, 0.21), (0.70, 0.25, 0.175), (0.80, 0.235, 0.15), (0.855, 0.14, 0.12)]
-    if sit:
-        rows = [(0.0, 0.62, 0.56), (0.10, 0.60, 0.52), (0.22, 0.50, 0.42), (0.36, 0.34, 0.28), (0.47, 0.27, 0.19), (0.55, 0.23, 0.15), (0.60, 0.14, 0.12)]
-    c, s = math.cos(face), math.sin(face)
-    turn = lambda px, py, pz: (x + px * c - py * s, y + px * s + py * c, z + pz)
-    verts, faces = [], []
-    for i, (h, rx, ry) in enumerate(rows):
-        loose = 1 - i / (len(rows) - 1)
-        for k in range(parts):
-            a = math.tau * k / parts
-            fold = 1 + (0.11 * math.sin(a * 7 + 0.6 * i) + 0.06 * math.sin(a * 13 + 1.3)) * loose
-            # 風で、裾が右へ流れる
-            blow = 0.0 if sit else 0.30 * loose ** 2 * max(0.0, math.cos(a - 0.35)) ** 0.8
-            verts.append(turn(rx * fold * math.cos(a) + blow, ry * fold * math.sin(a), h * tall + (0.03 * math.sin(a * 5) if i == 0 else 0)))
-    for i in range(len(rows) - 1):
-        faces += [(i * parts + k, i * parts + (k + 1) % parts, (i + 1) * parts + (k + 1) % parts, (i + 1) * parts + k) for k in range(parts)]
-    faces.append(tuple((len(rows) - 1) * parts + k for k in range(parts)))
-    tag(kit.mesh('cloak', verts, faces, [cloth], smooth=True), SOLID)
-    top = rows[-1][0] * tall
-    hood, hoods = [], []
-    for i in range(9):
-        t = math.pi * i / 8
-        for k in range(20):
-            a = math.tau * k / 20
-            hood.append(turn(0.150 * math.sin(t) * math.cos(a), 0.160 * math.sin(t) * math.sin(a) - 0.02, top + 0.115 + 0.165 * math.cos(t)))
-    hoods = [(i * 20 + k, i * 20 + (k + 1) % 20, (i + 1) * 20 + (k + 1) % 20, (i + 1) * 20 + k) for i in range(8) for k in range(20)]
-    tag(kit.mesh('hood', hood, hoods, [cloth], smooth=True), SOLID)
-    # 垂れた長い耳。先のほうがふくらむ
-    for side in (-1, 1):
-        path = [(*turn(0.05 * side, 0, top + 0.20), 0.055, 0.050), (*turn(0.115 * side, 0.0, top + 0.335), 0.092, 0.060), (*turn(0.205 * side, -0.02, top + 0.345), 0.118, 0.065), (*turn(0.285 * side, -0.03, top + 0.20), 0.134, 0.065), (*turn(0.315 * side, -0.03, top - 0.04), 0.124, 0.060), (*turn(0.29 * side, -0.02, top - 0.24), 0.040, 0.03)]
-        sweep('ear', bow(path, 18), cloth, 0.02, side=(-s, c, 0))
-    # 背中の大剣
-    if not sit:
-        lean = 0.52
-        for (u, w, wide_, long_, mat) in ((0.0, -0.245, 0.072, 1.05, metal), (0.615, -0.245, 0.33, 0.045, dark), (0.73, -0.245, 0.034, 0.20, dark)):
-            px, pz = math.sin(lean) * u, 0.60 * tall + math.cos(lean) * u
-            standing('sword', [(turn(px, w, pz), (wide_, 0.035, long_), -lean)], face, mat, 0.008, 0)

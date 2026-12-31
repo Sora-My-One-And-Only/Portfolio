@@ -176,6 +176,8 @@
   .rg-place { font-size: clamp(36px, 12vw, 64px); }
   .rg-cover-mark { left: 50%; top: 21.6%; width: min(80vw, 34.5svh); }
   .rg-cover .rg-place { left: 50%; bottom: 66px; font-size: clamp(26px, 7.4vw, 54px); }
+  /* 題名が、明るい石段の上に重なるので、金の光ではなく、暗がりをにじませて読ませる */
+  .rg-cover .rg-place > span { text-shadow: 0 0 4px rgb(12 11 7 / 0.9), 0 0 13px rgb(12 11 7 / 0.9), 0 2px 26px rgb(12 11 7 / 0.85); }
   .rg-about { grid-template-columns: minmax(0, 1fr); padding: 96px 20px 60px; gap: 44px; }
   .rg-runes i { width: min(38vw, 250px); }
   .rg-rune-words { min-height: 200px; }
