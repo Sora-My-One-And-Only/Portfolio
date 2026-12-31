@@ -3,6 +3,7 @@ export const WORLD_IDS = [
   'strand', 'cyber', 'portal', 'outer', 'well', 'ring', 'sky', 'kratos', 'pair', 'rift', 'rebirth', 'rescue', 'last',
   'ghost', 'astro', 'persona', 'nier', 'zelda', 'xvi', 'dive', 'arc', 'scarlet', 'ryza',
   'walk', 'gta6', 'rdr2', 'wilds', 'siege', 'sifu', 'ori', 'doctor', 'dmc', 'arcane',
+  'control', 'fallout', 'miside', 'mgs',
 ] as const;
 export type WorldId = typeof WORLD_IDS[number];
 /** 標志から行ける所。原版の標志（sora）は、いつものサイトの表紙へつながる */
@@ -43,10 +44,14 @@ export const WORLD_DARK: Record<WorldId, boolean> = {
   doctor: true,
   dmc: true,
   arcane: false,
+  control: true,
+  fallout: false,
+  miside: false,
+  mgs: true,
 };
 
 /** 音（効果音・曲・彩蛋の音）が、まだできていない世界。ほかの世界の音で代わりにせず、静かなままにする。できたら、ここから外す */
-const SILENT: ReadonlySet<Place> = new Set<Place>([]);
+const SILENT: ReadonlySet<Place> = new Set<Place>(['control', 'fallout', 'miside', 'mgs']);
 export const hasSound = (place: Place) => !SILENT.has(place);
 
 export const isWorld = (key: string | null | undefined): key is WorldId => WORLD_IDS.includes(key as WorldId);

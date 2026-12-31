@@ -20,7 +20,7 @@ export const WildsAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
         <div className="mw-hunter">
           <div className="mw-card" data-hung>
             <div className="mw-card-head"><Title>{c.aboutTitle}</Title><p className="mw-lead">{c.aboutLead}</p></div>
-            <div className="mw-window" data-view="portrait"><span>{WILDS_WORDS[locale].hunter}</span></div>
+            <div className="mw-window"><i data-view="portrait" aria-hidden /><span>{WILDS_WORDS[locale].hunter}</span></div>
             <dl className="mw-self">{getSummaryRows(locale).map(row => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}{row.sub && <small>{row.sub}</small>}</dd></div>)}</dl>
             <Prop of="seal" className="mw-seal" />
           </div>

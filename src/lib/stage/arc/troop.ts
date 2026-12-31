@@ -1,14 +1,15 @@
 import { Group, Scene } from 'three';
-import { idle, raider, type Closet } from './raider';
+import { type Closet, idle, type Raider, raider } from './raider';
 import { lamps } from './tone';
 
 /** 表紙の 3 羽。円の半径を 3 とした大きさで、原点は円の真ん中。前の 1 羽だけが色つきで、うしろの 2 羽は、橙と青の 2 色刷り */
 export function troop(kit: Closet) {
   const scene = new Scene(), all = new Group(), print = { chapter: 0, inside: 'sun' as const };
-  lamps(scene, { reach: 7, from: [-2.4, 7.4, 9.6], power: 2.8 });
-  const cast = [raider(kit, print, { helmet: 'hand' }), raider(kit, { ...print, duo: 1 }, { helmet: 'head' }), raider(kit, { ...print, duo: 2 })], acts = [idle({ hold: 1 }), idle(), idle()];
-  const [me, left, right] = cast; me.all.position.set(-0.05, -3.42, 1.2); me.all.scale.setScalar(4.05); me.all.rotation.y = -0.16;
-  left.all.position.set(-1.72, -3.62, -1.6); left.all.scale.setScalar(4.5); left.all.rotation.y = 0.34; right.all.position.set(1.80, -3.80, -2.0); right.all.scale.setScalar(4.8); right.all.rotation.y = -0.42;
+  lamps(scene, { reach: 7, from: [-2.4, 7.4, 9.6], power: 3.5, sky: '#c3b0ea', earth: '#4a2440' });
+  const cast = [raider(kit, print, { helmet: 'hand' }), raider(kit, { ...print, duo: 1 }, { helmet: 'head', fold: 'none' }), raider(kit, { ...print, duo: 2 }, { headset: true, goggles: false, scarf: true, fold: 'right' })], acts = [idle({ hold: 1 }), idle(), idle()];
+  // 頭の真ん中（足もとから 1.05）が、円の少し下に来るように置く
+  const [me, left, right] = cast, stand = (one: Raider, x: number, y: number, z: number, size: number, turn: number) => { one.all.position.set(x, y - 1.05 * size, z); one.all.scale.setScalar(size); one.all.rotation.y = turn; };
+  stand(me, -0.05, -0.74, 1.2, 3.45, -0.14); stand(left, -1.72, -0.50, -1.4, 3.70, 0.32); stand(right, 1.78, -0.54, -1.9, 3.85, -0.40);
   all.add(...cast.map(one => one.all)); scene.add(all);
   return {
     scene, all, me,

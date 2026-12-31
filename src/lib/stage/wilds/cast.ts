@@ -1,15 +1,19 @@
-import { BoxGeometry, Color, ConeGeometry, CylinderGeometry, Group, type Scene, TorusGeometry, Vector3 } from 'three';
+import { Color, ConeGeometry, CylinderGeometry, Group, type Scene, type ShaderMaterial, TorusGeometry, Vector3 } from 'three';
 import { clamp, dice, mix, ramp } from '../maths';
 import { hop } from '../reel';
+import { KIND } from '../weave';
 import type { Beast } from './beast';
-import { barrel, type camp, pole } from './camp';
+import type { camp } from './camp';
+import { GRAIN } from './clad';
 import type { Smoke } from './dust';
-import { type feast, flaregun } from './feast';
-import { HERO, hunter, type Kit, type makings, type Pose, relaxed } from './hunter';
+import type { feast } from './feast';
+import { HERO, hunter, type Kit, type Makings, type Pose, relaxed } from './hunter';
 import { height, STOPS } from './land';
-import { light, stuff } from './look';
-import { bit, fuse, solid } from './make';
+import { light } from './look';
+import { band, bit, fuse, slab, solid } from './make';
 import type { Play } from './play';
+import { flaregun } from './weapons';
+import { barrel, lash, pole } from './woodwork';
 
 const PALS: Kit[] = [{ cloth: '#2f6f78', lining: '#3f8f93', ruff: '#efe3c6', coat: '#c9925a', arm: 'bow' }, { cloth: '#c8892c', lining: '#d9a441', ruff: '#7a5a3c', coat: '#8d8f96', arm: 'hammer' }, { cloth: '#5c7a38', lining: '#83a04a', ruff: '#d8bb8a', coat: '#6b4a34', arm: 'blade' }];
 type Arms = Pose['arms'];
@@ -17,11 +21,13 @@ const lerpArms = (a: Arms, b: Arms, k: number): Arms => [0, 1].map(i => [mix(a[i
 const DOWN: Arms = [[0.12, 0.22], [0.12, 0.22]], UP: Arms = [[2.75, 0.35], [2.75, 0.35]], LAP: Arms = [[0.62, 0.34], [0.62, 0.34]], EARS: Arms = [[2.55, 0.95], [2.55, 0.95]];
 
 /** 登場するうさぎたち：猟師と、3 人の仲間。章ごとの居場所と、彩蛋の芝居 */
-export function cast(scene: Scene, parts: Awaited<ReturnType<typeof makings>>, sets: { perch: Vector3; camp: ReturnType<typeof camp>; feast: ReturnType<typeof feast> }) {
-  const hero = hunter(parts, HERO), pals = PALS.map(kit => hunter(parts, kit)), pose = relaxed(), moves = pals.map(() => relaxed()), wood = stuff(), gun = solid(flaregun(), wood), at = new Vector3(), v = new Vector3();
-  const tuft = solid(fuse(Array.from({ length: 22 }, (_, i) => bit(new ConeGeometry(0.016, 0.46 + 0.22 * dice(i, 1), 3), (_x, y) => new Color('#8a5a1e').lerp(new Color('#e6bd62'), ramp(-0.2, 0.25, y)), { at: [(i - 10.5) * 0.024, 0.14, (dice(i, 2) - 0.5) * 0.08], turn: [0.1 * (dice(i, 3) - 0.5), 0, (10.5 - i) * 0.045] }))), wood);
-  const cart = new Group(); cart.add(solid(fuse([bit(new BoxGeometry(0.72, 0.05, 1.10), '#8a5c33', { at: [0, 0.32, 0] }), ...[-1, 1].flatMap(s => [bit(new BoxGeometry(0.04, 0.20, 1.10), '#7a4f2c', { at: [s * 0.36, 0.41, 0] }), pole([s * 0.26, 0.32, 0.5], [s * 0.24, 0.60, 1.25], 0.026), bit(new TorusGeometry(0.21, 0.030, 6, 20).rotateY(Math.PI / 2), '#5a3a20', { at: [s * 0.42, 0.21, -0.12] }), bit(new CylinderGeometry(0.030, 0.030, 0.10, 8).rotateZ(Math.PI / 2), '#4c4743', { at: [s * 0.42, 0.21, -0.12] }, 0.5, 0.8), ...[0, 1, 2].map(i => bit(new BoxGeometry(0.024, 0.40, 0.030), '#7a4f2c', { at: [s * 0.42, 0.21, -0.12], turn: [i * 1.047, 0, 0] }))])]), wood)); scene.add(cart);
-  const keg = solid(fuse(barrel([0, 0, 0], 0.9, [0, 0, 0], '#a0602c')), wood); scene.add(keg);
+export function cast(scene: Scene, parts: Makings, goods: ShaderMaterial, sets: { perch: Vector3; camp: ReturnType<typeof camp>; feast: ReturnType<typeof feast> }) {
+  const hero = hunter(parts, HERO), pals = PALS.map(kit => hunter(parts, kit)), pose = relaxed(), moves = pals.map(() => relaxed()), gun = solid(flaregun(), parts.gear), at = new Vector3(), v = new Vector3();
+  const tuft = solid(fuse(Array.from({ length: 22 }, (_, i) => bit(new ConeGeometry(0.016, 0.46 + 0.22 * dice(i, 1), 3), (_x, y) => new Color('#8a5a1e').lerp(new Color('#e6bd62'), ramp(-0.2, 0.25, y)), { at: [(i - 10.5) * 0.024, 0.14, (dice(i, 2) - 0.5) * 0.08], turn: [0.1 * (dice(i, 3) - 0.5), 0, (10.5 - i) * 0.045] }))), goods);
+  // 荷車：板を渡した台と、車軸・輻のある車輪
+  const METAL = 0.9 + KIND.steel, cart = new Group(); cart.add(solid(fuse([...[-2, -1, 0, 1, 2].map(i => bit(slab(0.138, 0.045, 1.10, 0.010), new Color('#a06f40').multiplyScalar(0.80 + 0.3 * dice(i + 3, 5)).getStyle(), { at: [i * 0.144, 0.32, 0] }, 0.14 + 0.011 * (i + 2), GRAIN.deep)), bit(new CylinderGeometry(0.022, 0.022, 0.92, 12).rotateZ(Math.PI / 2), '#6a635c', { at: [0, 0.21, -0.12] }, 0.5, METAL), ...[-1, 1].flatMap(s => [bit(slab(0.040, 0.20, 1.10, 0.012), '#8a5c36', { at: [s * 0.365, 0.42, 0] }, 0.16, GRAIN.deep), pole([s * 0.26, 0.32, 0.5], [s * 0.24, 0.60, 1.25], 0.028), ...lash([s * 0.26, 0.335, 0.56], 0.034, 3, 0.008, [Math.PI / 2 - 0.35, 0, 0]),
+    bit(new TorusGeometry(0.205, 0.024, 10, 36).rotateY(Math.PI / 2), '#8a5f38', { at: [s * 0.42, 0.21, -0.12], size: [1.35, 1, 1] }, 0.17, GRAIN.up), bit(band(0.225, 0.052, 0.006, 40).rotateZ(Math.PI / 2), '#6a635c', { at: [s * 0.42, 0.21, -0.12] }, 0.5, METAL), bit(new CylinderGeometry(0.042, 0.042, 0.10, 20).rotateZ(Math.PI / 2), '#6a635c', { at: [s * 0.42, 0.21, -0.12] }, 0.5, METAL), ...[0, 1, 2, 3].map(i => bit(slab(0.026, 0.40, 0.030, 0.008), '#96683c', { at: [s * 0.42, 0.21, -0.12], turn: [i * 0.785, 0, 0] }, 0.14 + 0.01 * i, GRAIN.up))])]), goods)); scene.add(cart);
+  const keg = solid(fuse(barrel([0, 0, 0], 0.9, [0, 0, 0], '#a0602c')), goods); scene.add(keg);
   hero.sling(); pals.forEach(one => one.sling()); hero.torso.add(tuft); hero.arms[1].add(gun); gun.position.set(0, -0.26, 0); gun.rotation.set(Math.PI, 0, 0); scene.add(hero.all, ...pals.map(one => one.all)); tuft.position.set(0, 0.98, -0.02); tuft.rotation.x = 0.06;
   let soot = 0; const said = { hero: new Vector3(), pals: new Vector3(), bird: new Vector3() };
   const put = (one: typeof hero, x: number, z: number, turn: number, lift = 0) => { one.all.position.set(x, height(x, z) + lift, z); one.all.rotation.y = turn; };

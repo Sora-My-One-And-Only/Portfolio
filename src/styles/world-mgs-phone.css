@@ -1,0 +1,36 @@
+/* 合金装备5 の世界：スマホ・タブレット・縦に長い窓。場面は、章ごとの帯の中にだけ見せ、文章は、箱の内側の、暗い段ボールに書く */
+
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .world-mgs { --u: min(2.05vw, 1.15vh); --mg-tab: 0px; --side: clamp(18px, 5.4vw, 60px); }
+  .mg-stage { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; } .mg-in { display: contents; } .mg-stage > *, .mg-in > * { grid-column: 1; } .mg-band { display: block; grid-row: 1; height: var(--band); pointer-events: none; }
+  /* 帯の下の地：箱の内側。上の端は、切り口が明るい */
+  .mg-chapter:not(.mg-ending) .mg-stage::before { content: ""; position: absolute; z-index: -1; inset: var(--band) 0 0; background: linear-gradient(rgb(12 8 4 / 0.90), rgb(26 17 8 / 0.80) 130px, rgb(14 9 5 / 0.88)), var(--mg-kraft) 0 0 / 420px; box-shadow: inset 0 2px 0 rgb(206 162 102 / 0.65); }
+  .mg-credits, .mg-side, .mg-foot, .mg-head, .mg-cast, .mg-tales, .mg-letter { position: relative; z-index: 13; margin-inline: var(--side); }
+  .mg-title { font-size: clamp(33px, 9.6vw, 78px); } .mg-title:lang(ja) { font-size: clamp(30px, 8.6vw, 72px); } .mg-lead { margin-top: 14px; } .mg-rows dd { font-size: 1.42em; } .mg-note h3, .mg-tale h3 { margin: 0.2em 0 0.5em; font-size: clamp(22px, 6vw, 42px); font-weight: 300; line-height: 1.36; } .mg-tale h3 { font-size: clamp(20px, 5.3vw, 38px); font-weight: 400; line-height: 1.45; }
+
+  .mg-top { --band: 46%; } .mg-top .mg-stage { height: calc(100svh - var(--mg-tab)); min-height: 480px; grid-template-rows: minmax(0, 1fr) 46%; } .mg-chapter.mg-top .mg-stage::before { inset: 0 0 46%; background: radial-gradient(110% 80% at 50% 46%, rgb(20 13 6 / 0.62), rgb(8 5 3 / 0.90)), var(--mg-kraft) 50% 100% / 420px; box-shadow: inset 0 -2px 0 rgb(206 162 102 / 0.65); } .mg-top .mg-band { grid-row: 2; height: auto; } .mg-name { position: relative; z-index: 1; grid-row: 1; align-self: end; display: grid; justify-items: center; padding: var(--mg-bar) 0 2.4svh; text-align: center; } .mg-mark { width: min(88vw, 37svh); height: auto; aspect-ratio: 1; margin-bottom: -0.6em; } .mg-job { padding: 0 16px; font-size: clamp(21px, 6vw, 46px); letter-spacing: 0.06em; } .mg-tagline { padding: 0 18px; }
+
+  .mg-about { --band: calc(min(70vw, 54vh) + var(--mg-bar)); } .mg-credits { grid-row: 2; padding: 26px 0 60px; } .mg-rows { display: grid; gap: 16px; margin-top: 26px; } .mg-rows > div:nth-child(even) { margin-left: 2.2em; } .mg-sides { display: grid; gap: 4px; margin-top: 34px; } .mg-sides button { min-height: 54px; } .mg-sides b { font-size: clamp(22px, 6.2vw, 44px); }
+
+  /* 作品：絵は、帯の中の、箱の幌に、ぴたりと重なる */
+  .mg-works { --band: calc(min(80vw, 74vh) + var(--mg-bar)); } .mg-shot { position: absolute; z-index: 13; left: 9vw; top: calc(var(--band) - 37vw - 23.06vw); width: 82vw; aspect-ratio: 16 / 9; }
+  .mg-side { grid-row: 2; padding-top: 26px; } .mg-notes { margin-top: 26px; padding-top: 22px; border-top: 1px solid rgb(245 243 236 / 0.34); } .mg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin: 20px 0 24px; } .mg-foot { grid-row: 3; padding: 34px 0 62px; } .mg-cargo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .mg-cargo button { min-height: 52px; } .mg-foot .world-more { margin-top: 26px; }
+
+  .mg-analysis { --band: calc(min(66vw, 60vh) + var(--mg-bar)); } .mg-film { position: absolute; z-index: 13; left: 4vw; top: calc(var(--mg-bar) + 2.6vw); width: 92vw; aspect-ratio: 1920 / 620; } .mg-head { grid-row: 2; padding-top: 26px; } .mg-tales { grid-row: 3; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgb(245 243 236 / 0.34); } .mg-tale .btn-3d-primary { margin-top: 20px; } .mg-cast { grid-row: 4; padding: 32px 0 62px; } .mg-cast ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .mg-cast li button { width: 100%; min-height: 44px; } .mg-cast .btn-3d-secondary { margin-top: 22px; }
+
+  .mg-contact { --band: calc(min(86vw, 58vh) + var(--mg-bar)); } .mg-letter { grid-row: 2; padding: 26px 0 70px; } .mg-mail { margin: 24px 0 22px; padding-block: 6px; font-size: clamp(20px, 5.6vw, 42px); }
+
+  /* お礼：帯は、章ぜんたい。字は、上の空に置く */
+  .mg-ending .mg-stage { height: calc(100svh - var(--mg-tab)); min-height: 560px; grid-template-rows: auto minmax(0, 1fr); } .mg-ending .mg-band { grid-row: 1 / 3; height: auto; } .mg-bye { position: relative; z-index: 14; grid-row: 1; display: grid; justify-items: start; gap: 16px; padding: calc(var(--mg-bar) + 2.4svh) var(--side) 0; color: #14202a; } .mg-thanks h2 { font-size: clamp(27px, min(8.4vw, 5.6svh), 74px); } .mg-thanks:lang(zh) h2 { font-size: clamp(44px, 15vw, 130px); } .mg-ending .mg-bye h2 > span[data-word] { display: block; width: fit-content; } .mg-ending .world-colophon { position: absolute; z-index: 14; left: 0; right: 0; bottom: 0; max-width: none; padding: 26px 16px 12px; background: linear-gradient(transparent, rgb(14 18 14 / 0.62)); }
+}
+@media (min-width: 640px) and (max-width: 1023px), (min-width: 640px) and (max-aspect-ratio: 11/10) { .mg-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; } .mg-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; } .mg-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } .mg-cargo { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mg-cast ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 狭い画面のヘッダー：章の名前は、下の端へ移す */
+@media (max-width: 1023px) {
+  /* 札の上を流れる間は、うしろの字が読めない濃さにする */ .mg-header:has(~ .relative.z-10:not(main))::before { inset-block-end: -20px; background: linear-gradient(rgb(6 8 10 / 0.96) 62%, rgb(6 8 10 / 0.82) 78%, transparent); }
+  .world-mgs { --mg-tab: 62px; padding-bottom: 62px; } .mg-header { padding: 0 6px; } .mg-header .world-tools { margin-left: auto; } .mg-home { width: 56px; } .world-mgs > .relative.z-10:not(main) > :first-child { width: calc(100% - 34px); }
+  .mg-nav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(62px + env(safe-area-inset-bottom)); margin: 0; padding: 0 4px env(safe-area-inset-bottom); background: linear-gradient(rgb(30 20 10 / 0.88), rgb(16 10 5 / 0.94)), var(--mg-kraft) 0 0 / 420px; box-shadow: inset 0 2px 0 rgb(206 162 102 / 0.65), 0 -8px 20px rgb(0 0 0 / 0.5); color: #fff; } .mg-nav > button { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 0.2em; font-size: clamp(12.5px, 3.3vw, 17px); letter-spacing: 0.02em; text-align: center; } .mg-nav span::after { left: -0.2em; right: -0.2em; }
+}
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) { @media (max-height: 700px) { .mg-top .mg-stage { grid-template-rows: minmax(0, 1fr) 42%; } .mg-chapter.mg-top .mg-stage::before { inset: 0 0 42%; } .mg-mark { width: min(76vw, 38svh); } } }
+/* 場面が描けない端末では、帯をたたむ */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) { :root[data-scene='off'] .mg-about, :root[data-scene='off'] .mg-contact { --band: calc(var(--mg-bar) + 12px); } :root[data-scene='off'] .mg-top .mg-stage { grid-template-rows: minmax(0, 1fr) 0; } :root[data-scene='off'] .mg-chapter.mg-top .mg-stage::before { inset: 0; } :root[data-scene='off'] .mg-name { align-self: center; } }

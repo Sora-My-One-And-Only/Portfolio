@@ -50,4 +50,8 @@ export const WORLD_TRACKS: Record<WorldId, Record<Locale, string>> = {
   doctor: { ja: '七つめの心拍', zh: '第七拍', en: 'The Seventh Beat' },
   dmc: { ja: '決め手は、まだ先', zh: '好戏还在后头', en: 'Save the Best Cut' },
   arcane: { ja: '七節の詠唱', zh: '七节咏唱', en: 'Seven Verses' },
+  control: { ja: '番号のない部屋', zh: '没有编号的房间', en: 'The Unnumbered Room' },
+  fallout: { ja: '明日の在庫はありません', zh: '明天已售罄', en: 'Tomorrow, Out of Stock' },
+  miside: { ja: 'ドアの向こうで待ってる', zh: '门的另一边，我在等', en: 'Waiting Behind the Door' },
+  mgs: { ja: '箱の中の夜', zh: '箱子里的夜', en: 'A Night in the Box' },
 };

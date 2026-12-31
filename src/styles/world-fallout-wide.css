@@ -1,0 +1,54 @@
+/* 辐射4 の世界：広い画面の版面。どの部品も、画面の真ん中からの場所（u）で置く。海報の色の面は、部品の場所を測って、同じ所に刷る（lib/stage/fallout/board） */
+
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .fo-stage { height: 100vh; min-height: 560px; } .fo-in { position: absolute; inset: 0; pointer-events: none; } .fo-in > * { position: absolute; pointer-events: auto; }
+  .fo-pane { display: block; pointer-events: none; }
+  html[data-scene='on'] .world-fallout [data-field] { background: none; }
+  .fo-title, .fo-name, .fo-text, .fo-tray, .fo-shot, .fo-keys, .fo-file, .fo-foot, .fo-daily, .fo-coupon, .fo-bye { left: calc(50% + var(--u) * var(--x)); top: calc(50% + var(--u) * var(--y)); } .fo-text, .fo-tray, .fo-shot, .fo-keys, .fo-file, .fo-foot, .fo-daily, .fo-coupon, .fo-bye { width: calc(var(--u) * var(--w)); }
+  .fo-title { --x: -46.5; --y: -22.4; font-size: calc(var(--u) * 3.9); } .fo-title:lang(en) { font-size: calc(var(--u) * 5.8); }
+
+  /* 表紙 */
+  .fo-top .fo-pane { left: calc(50% - var(--u) * 13); right: 0; top: 0; bottom: 0; } .fo-name { --x: -46.5; --y: -23.2; display: grid; justify-items: start; } .fo-badge { width: calc(var(--u) * 38); height: calc(var(--u) * 35.5); } .fo-sun { left: calc(var(--u) * 1); top: calc(var(--u) * -0.4); width: calc(var(--u) * 36); height: calc(var(--u) * 36); } .fo-mark { width: calc(var(--u) * 38); height: auto; aspect-ratio: 1; margin-top: calc(var(--u) * -1.2); } .fo-job { margin-left: calc(var(--u) * 2); padding: 0.26em 1em 0.30em 0.9em; font-size: calc(var(--u) * 2.9); } .fo-job:lang(en) { font-size: calc(var(--u) * 4.2); font-weight: 400; line-height: 1; } .fo-tagline { margin: calc(var(--u) * -0.1) 0 0 calc(var(--u) * 3.4); padding: 0.35em 1.4em 0.4em 1.2em; font-size: calc(var(--u) * 1.28); line-height: 1.6; }
+
+  /* プロフィール */
+  .fo-about .fo-pane { left: calc(50% + var(--u) * 1); right: 0; top: 0; bottom: 0; } .fo-text { --x: -45; --y: -15.4; --w: 45; padding: calc(var(--u) * 1.7) calc(var(--u) * 2.2) calc(var(--u) * 1.8); } .fo-rows { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: calc(var(--u) * 1.1) calc(var(--u) * 2); margin-top: calc(var(--u) * 1.4); }
+  .fo-tray { --x: -46; --y: 9.2; --w: 48; display: grid; grid-template-columns: 1.1fr 0.95fr 1.05fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 0.9); height: calc(var(--u) * 17.6); padding: calc(var(--u) * 1.3); } .fo-tray button:first-child { grid-row: 1 / 3; } .fo-tray button:nth-child(4) { grid-column: 2 / 4; }
+
+  /* 作品 */
+  .fo-shot { --x: -41; --y: -10.5; --w: 40; aspect-ratio: 1.52 / 0.856; } .fo-keys { --x: -34.5; --y: 16.5; --w: 27; gap: calc(var(--u) * 0.6); height: calc(var(--u) * 3.6); } .fo-works .fo-title { --x: 8; --y: -22.6; } .fo-file { --x: 9.5; --y: -14.8; --w: 37.5; height: calc(var(--u) * 29.6); } .fo-file .fo-note { padding: calc(var(--u) * 1.7) calc(var(--u) * 2.1); font-size: max(15px, calc(var(--u) * 1.16)); } .fo-file h3 { margin: 0.15em 0 0.35em; font-size: calc(var(--u) * 2.5); } .fo-file h3:lang(en) { font-size: calc(var(--u) * 3.3); }
+  .fo-facts { gap: calc(var(--u) * 0.9) calc(var(--u) * 1.6); margin: calc(var(--u) * 1.5) 0 calc(var(--u) * 1.8); } .fo-foot { --x: 9.5; --y: 16.4; --w: 37.5; padding: calc(var(--u) * 1.1) calc(var(--u) * 1.8) calc(var(--u) * 1.3); } .fo-foot .fo-lead { margin-bottom: calc(var(--u) * 0.9); font-size: var(--fo-small); font-weight: 700; line-height: 1.55; }
+
+  /* 分析 */
+  .fo-analysis .fo-pane { left: calc(50% + var(--u) * 13); right: 0; top: 0; bottom: 0; } .fo-daily { --x: -46.5; --y: -23.2; --w: 62; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) calc(var(--u) * 18.4); gap: 0 calc(var(--u) * 1.8); height: calc(var(--u) * 49.8); padding: calc(var(--u) * 0.8) calc(var(--u) * 1.8) calc(var(--u) * 1.6); } .fo-daily > header, .fo-line { grid-column: 1 / 3; } .fo-masthead { font-size: calc(var(--u) * 3.6); } .fo-masthead:lang(en) { font-size: calc(var(--u) * 5.6); } .fo-line { margin-top: calc(var(--u) * 0.5 + 5px); padding: calc(var(--u) * 0.45) 0; }
+  .fo-tales { padding-top: calc(var(--u) * 1); } .fo-tale { font-size: max(15px, calc(var(--u) * 1.16)); } .fo-tale h3 { margin: 0.08em 0 0.55em; font-size: calc(var(--u) * 2.25); } .fo-tale h3:lang(en) { font-size: calc(var(--u) * 2.9); } .fo-tale .fo-summary { margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.1); line-height: 1.7; } .fo-tale .fo-summary:lang(en) { line-height: 1.45; } .fo-index { display: grid; grid-auto-rows: minmax(min-content, 1fr); margin-top: calc(var(--u) * 1); padding-left: calc(var(--u) * 1.5); border-left: 1.5px solid var(--fo-ink); } .fo-index button { height: 100%; }
+
+  /* 連絡先 */
+  .fo-contact .fo-pane { left: calc(50% + var(--u) * 4); right: 0; top: 0; bottom: 0; } .fo-contact .fo-title { --y: -18.4; } .fo-coupon { --x: -44; --y: -11.4; --w: 48; padding: calc(var(--u) * 3) calc(var(--u) * 3.4) calc(var(--u) * 3.2); } .fo-coupon .fo-lead { max-width: calc(100% - var(--u) * 11); font-size: 1.12em; } .fo-mail { margin: calc(var(--u) * 2.0) 0 calc(var(--u) * 1.8); font-size: calc(var(--u) * 2.5); } .fo-stamp { position: absolute; right: calc(var(--u) * 2.6); top: calc(var(--u) * 2.4); width: calc(var(--u) * 8.6); height: calc(var(--u) * 8.6); }
+
+  /* お礼 */
+  .fo-ending .fo-pane { left: 0; right: 0; top: 0; bottom: 0; } .fo-bye { --x: -43; --y: -16; --w: 38; } .fo-board { padding: calc(var(--u) * 1.4) calc(var(--u) * 2.6) calc(var(--u) * 1.6); } .fo-board h2 { font-size: calc(var(--u) * 6.6); } .fo-board:lang(ja) h2 { font-size: calc(var(--u) * 3.3); } .fo-board:lang(en) h2 { font-size: calc(var(--u) * 7.6); } .fo-ending .world-actions { margin: calc(var(--u) * 1.7) 0 0 calc(var(--u) * 2.4); }
+}
+
+/* 横にあまり広くない窓（1430×1050・1024×768 など）：上下があいているので、文章の面を縦に伸ばす */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  .fo-about .fo-title { --y: -27; } .fo-text { --y: -20; } .fo-tray { --y: 12; } .fo-works .fo-title { --y: -26.6; } .fo-file { --y: -18.8; height: calc(var(--u) * 38); } .fo-foot { --y: 20.6; } .fo-daily { --y: -25; height: calc(var(--u) * 53); } .fo-contact .fo-title { --y: -20.4; } .fo-coupon { --y: -13.4; }
+}
+/* ふつうの横長の窓（1920×1080 など）：日本語の題名が 2 行になっても、ボタンが紙からはみ出さないよう、紙を高くする */
+@media (min-width: 1024px) and (min-aspect-ratio: 3/2) and (min-height: 801px) {
+  .fo-works .fo-title { --y: -24.6; } .fo-file { --y: -16.8; height: calc(var(--u) * 33); } .fo-foot { --y: 17.6; }
+}
+/* 低い窓（1280×720 など）：行を詰め、2 つのボタンを 1 行に並べる */
+@media (min-width: 1024px) and (min-aspect-ratio: 3/2) and (max-height: 800px) {
+  .fo-works .fo-title { --x: 6; --y: -24.4; } .fo-file { --x: 7.5; --y: -16.8; --w: 40; height: calc(var(--u) * 32.6); } .fo-file .fo-note { padding: calc(var(--u) * 1.3) calc(var(--u) * 1.8); font-size: 14px; } .fo-facts { gap: calc(var(--u) * 0.6) calc(var(--u) * 1.4); margin: calc(var(--u) * 1.0) 0 calc(var(--u) * 1.3); } .fo-foot { --x: 7.5; --y: 17.2; --w: 40; }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-width: 1360px) { .world-fallout :is(.fo-file, .fo-foot) :is(.world-actions, .world-more) { gap: 8px; } .world-fallout .fo-file :is(.btn-3d-primary, .btn-3d-secondary), .world-fallout .fo-foot .world-more button { padding-inline: 13px; font-size: 13px; } }
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-width: 1200px) { .fo-daily { --y: -26.6; height: calc(var(--u) * 58.6); } .fo-index button { font-size: 12px; } .fo-works .fo-title { --y: -29.4; } .fo-file { --y: -21.6; height: calc(var(--u) * 43.6); } .fo-foot { --y: 23.4; } }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+    .fo-chapter { --pinned: 1; } .fo-stage { position: sticky; top: 0; overflow: visible; } .fo-top { height: 118vh; } .fo-about { height: 155vh; } .fo-works { height: 440vh; } .fo-analysis { height: 165vh; } .fo-contact { height: 150vh; }
+    /* 海報は、画面に留まったまま、上から次のが貼られる。文章も、画面に留めて、海報と同じ形に切り抜く（lib/stage/fallout/world） */
+    html[data-scene='on'] .fo-in { position: fixed; } html[data-scene='on'] .fo-chapter:not([data-on]) .fo-in { opacity: 0; } html[data-scene='on'] .fo-chapter:not([data-now]) :is(.fo-in, .fo-in *) { pointer-events: none; }
+    html[data-scene='on'] .world-fallout:has(> main, .fo-chapter) .fo-header { background: none; }
+  }
+}

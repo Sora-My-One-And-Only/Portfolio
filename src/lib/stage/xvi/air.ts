@@ -1,14 +1,15 @@
-import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Mesh, Points, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Mesh, Points, ShaderMaterial, SphereGeometry, type Texture, Vector3 } from 'three';
 import { dice } from '../maths';
 import { light, SKY } from './light';
 
-/** 空：月・となりの赤い星・細かな星 */
-export function heavens() {
-  const dome = new Mesh(new SphereGeometry(800, 48, 32), new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: light,
+/** 空：月・となりの赤い星・細かな星。moon は、満月の絵 */
+export function heavens(moon: Texture) {
+  const dome = new Mesh(new SphereGeometry(800, 48, 32), new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: { ...light, moonMap: { value: moon } },
     vertexShader: 'varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: `${SKY} varying vec3 vD; void main() { vec3 d = normalize(vD), c = sky(d); float px = fwidth(d.x) + fwidth(d.y);
-      float m = acos(clamp(dot(d, MOON), -1.0, 1.0)), r = 0.0262, disc = smoothstep(r + px, r - px, m); vec3 q = (d - MOON) / r; float sea = 0.5 + 0.5 * sin(q.x * 2.6 + 1.6 * sin(q.y * 2.2 + 0.6)) * sin(q.y * 3.0 + q.x * 1.2 + 1.0);
-      c = mix(c, vec3(0.80, 0.90, 1.0) * (1.02 - 0.30 * sea) , disc * (1.0 - dawn));
+    fragmentShader: `${SKY} uniform sampler2D moonMap; varying vec3 vD; void main() { vec3 d = normalize(vD), c = sky(d); float px = fwidth(d.x) + fwidth(d.y);
+      float m = acos(clamp(dot(d, MOON), -1.0, 1.0)), r = 0.0272, disc = smoothstep(r + px * 0.7, r - px * 0.7, m); vec3 east = normalize(cross(MOON, vec3(0.0, 1.0, 0.0))), q = (d - MOON) / r; vec2 face = vec2(dot(q, east), dot(q, cross(east, MOON))); float far = min(1.0, length(face));
+      // 本物の月面のような海とクレーター。ふちは、わずかに暗い
+      float ground = texture2D(moonMap, 0.5 + face * 0.488).r; c = mix(c, vec3(0.86, 0.93, 1.0) * (0.16 + 1.05 * ground) * (1.0 - 0.28 * far * far * far), disc * (1.0 - dawn));
       // 赤い星。願いをかけると強く光り、細い光が月へ届く
       float s = acos(clamp(dot(d, STAR), -1.0, 1.0)), night = 1.0 - dawn; c += vec3(1.0, 0.16, 0.08) * night * (3.4 * exp(-s * s * 260000.0) + (0.16 + 0.8 * wish) * exp(-s * 95.0));
       vec3 way = MOON - STAR; float t = dot(d - STAR, way) / dot(way, way), off = length(d - STAR - way * t); c += vec3(1.0, 0.40, 0.26) * night * exp(-off * 900.0) * step(0.0, t) * step(t, 0.72) * smoothstep(0.0, 0.25, wish * 1.2 - t) * min(1.0, wish * 2.0) * 1.3;

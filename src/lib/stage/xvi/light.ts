@@ -1,4 +1,5 @@
-import { Color, Vector3 } from 'three';
+import { Color, Matrix4, type Texture, Vector3 } from 'three';
+import { cloudy } from '../noise';
 
 const turn = (yaw: number, up: number) => { const d = Math.PI / 180; return new Vector3(Math.sin(yaw * d) * Math.cos(up * d), Math.sin(up * d), -Math.cos(yaw * d) * Math.cos(up * d)); };
 /** 月と、そのとなりの赤い星の向き（表紙の立ち位置から見た、右への角度と高さ）。縦長の画面では、標志のうしろに隠れないよう、低い所へ下ろす */
@@ -22,6 +23,10 @@ export const light = {
   /** 赤い星の、願いの強さ */
   wish: { value: 0 },
   moonAt: { value: WIDE_NIGHT[0] }, starAt: { value: WIDE_NIGHT[1] },
+  /** 崖の上に落ちる影（lib/stage/sunlit）：光の来る向き・写した深さ・場所を読む行列・効き目 */
+  sunWay: { value: new Vector3(0, 0.3, -1) }, shadeMap: { value: null as Texture | null }, shadeView: { value: new Matrix4() }, shadeOn: { value: 0 },
+  /** 立体のもや。結晶の中を流れる光と、生地のむらに使う */
+  grain: { value: cloudy() },
 };
 export const night = (slim: boolean) => { [light.moonAt.value, light.starAt.value] = slim ? SLIM_NIGHT : WIDE_NIGHT; };
 const v3 = (v: Vector3) => `vec3(${v.toArray().map(x => x.toFixed(5)).join(', ')})`;

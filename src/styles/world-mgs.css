@@ -1,0 +1,66 @@
+/* 合金装备5 の世界：夜の映画。細い白い字と、その上に重なる赤い線。ボタンは、箱をとめる紙のテープ。色・書体・題名・ボタン・ヘッダー。部品の形は world-mgs-sections.css、広い版面は world-mgs-wide.css、狭い版面は world-mgs-phone.css */
+
+html[data-world="mgs"] {
+  --c-bg: #e9e6dd;
+  --c-surface: #f4f2ea;
+  --c-inset: #dcd8cb;
+  --c-ink: #17181a;
+  --c-ink-2: #37393b;
+  --c-ink-3: #5a5b5a;
+  --c-rule: rgb(23 24 26 / 0.24);
+  --c-accent: #a81a16;
+  --c-accent-2: #5f4a22;
+  --mg-red: #e0301f;
+  --mg-hot: #ff5140;
+  --mg-white: #f5f3ec;
+  --mg-dim: #c4c8c6;
+  --mg-night: #0a0d10;
+  --mg-kraft: url('../assets/surfaces/gpt/card-kraft-base.webp');
+  --mg-teeth: polygon(0 0.0%, 4px 7.1%, 0 14.3%, 4px 21.4%, 0 28.6%, 4px 35.7%, 0 42.9%, 4px 50.0%, 0 57.1%, 4px 64.3%, 0 71.4%, 4px 78.6%, 0 85.7%, 4px 92.9%, 0 100%, 100% 100.0%, calc(100% - 4px) 92.9%, 100% 85.7%, calc(100% - 4px) 78.6%, 100% 71.4%, calc(100% - 4px) 64.3%, 100% 57.1%, calc(100% - 4px) 50.0%, 100% 42.9%, calc(100% - 4px) 35.7%, 100% 28.6%, calc(100% - 4px) 21.4%, 100% 14.3%, calc(100% - 4px) 7.1%, 100% 0);
+  --u: min(1vw, 1.72vh);
+  --mg-bar: max(54px, 6.4vh);
+  --mg-text: clamp(15.5px, calc(var(--u) * 1.08), 26px);
+  --mg-small: clamp(13px, calc(var(--u) * 0.90), 22px);
+  --font-display: 'Josefin Sans', sans-serif;
+  --font-sans: 'Albert Sans', sans-serif;
+  --font-mono: 'Albert Sans', sans-serif;
+}
+html[data-world="mgs"]:lang(ja) { --font-display: 'Josefin Sans', 'Noto Sans JP', sans-serif; --font-sans: 'Albert Sans', 'Noto Sans JP', sans-serif; --font-mono: 'Albert Sans', 'Noto Sans JP', sans-serif; }
+html[data-world="mgs"]:lang(zh) { --font-display: 'Josefin Sans', 'Noto Sans SC', sans-serif; --font-sans: 'Albert Sans', 'Noto Sans SC', sans-serif; --font-mono: 'Albert Sans', 'Noto Sans SC', sans-serif; }
+
+html[data-world="mgs"], html[data-world="mgs"] body { background: var(--mg-night); }
+.world-mgs { background: var(--mg-night); font-family: var(--font-sans); font-size: var(--mg-text); font-weight: 400; line-height: 1.8; color: var(--mg-white); } .world-mgs:lang(en) { line-height: 1.55; }
+.world-mgs ::selection { background: var(--mg-red); color: #fff; }
+.world-mgs :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid var(--mg-hot); outline-offset: 4px; box-shadow: 0 0 0 4px rgb(8 9 10 / 0.7); }
+
+/* 題名：毎回の放映の頭に出る字幕。赤い「第何話」が、細い白い字のすぐ上に付く */
+.mg-title { position: relative; margin: 0; color: var(--mg-white); font-family: var(--font-display); font-size: var(--size, calc(var(--u) * 4.4)); font-weight: 200; line-height: 1.12; letter-spacing: 0.05em; } .mg-title:lang(en) { letter-spacing: 0.075em; text-transform: uppercase; font-weight: 300; line-height: 1.04; }
+.mg-title > span { display: block; width: fit-content; }
+.mg-ep { position: relative; z-index: 1; display: flex; align-items: center; gap: 1.1em; width: 100%; margin: 0 0 -0.05em; color: var(--mg-hot); font-family: 'Josefin Sans', sans-serif; font-size: max(13px, 0.27em); font-style: normal; font-weight: 600; line-height: 1.3; letter-spacing: 0.34em; text-transform: uppercase; white-space: nowrap; } .mg-ep::after { content: ""; flex: 1; height: 2px; margin-top: -0.24em; background: linear-gradient(90deg, var(--mg-red), var(--mg-red) 40%, transparent); transform-origin: 0 50%; }
+/* 漢字とかなは、題名の先頭の書体（Josefin Sans）の高さに合わせて置かれるので、行の上へ少しはみ出す。赤い字を横切らないよう、その分だけ下げる */
+.mg-title:not(:lang(en)) .mg-ep { margin-bottom: 0.2em; }
+.mg-lead { margin: 0; }
+.mg-role { margin: 0; color: var(--mg-dim); font-size: var(--mg-small); letter-spacing: 0.10em; line-height: 1.5; }
+
+/* ボタン：ちぎって貼った、紙のテープ。両端は、のこぎりの刃で切れている。指すと、少し引き出されて、字の下に赤い線が引かれる */
+.world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { --tape: linear-gradient(rgb(255 240 208 / 0.24), rgb(255 226 176 / 0.06) 40%, rgb(70 40 10 / 0.18)), var(--mg-kraft) 0 0 / 300px; --word: #1c1105; position: relative; z-index: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: max(44px, calc(var(--u) * 2.8)); padding: 0.4em 1.5em; border: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.5)); color: var(--word); font-family: var(--font-sans); font-size: var(--mg-small); font-weight: 600; line-height: 1.3; letter-spacing: 0.04em; transform: none; }
+.world-mgs :is(.btn-3d-secondary, .world-more :where(button)) { --tape: linear-gradient(#b3261b, #b3261b) 0 0 / 100% 4px no-repeat, linear-gradient(#b3261b, #b3261b) 0 100% / 100% 4px no-repeat, linear-gradient(#f3f0e7, #dbd6c9); }
+.world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--pull, 0px) * -1) 0 0; background: var(--tape); clip-path: var(--mg-teeth); pointer-events: none; }
+.world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: ""; position: absolute; left: 1.4em; right: 1.4em; bottom: calc(50% - 0.92em); height: 2px; background: #c4231a; scale: 0 1; transform-origin: 0 50%; pointer-events: none; }
+.world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { --pull: 10px; background: none; color: var(--word); transform: none; } .world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::after { scale: 1 1; } .world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { --pull: 16px; }
+@media (prefers-reduced-motion: no-preference) { .world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { transition: inset 170ms cubic-bezier(0.2, 0.9, 0.3, 1.3); } .world-mgs :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { transition: scale 220ms cubic-bezier(0.3, 0, 0.1, 1); } }
+.world-mgs .world-actions, .world-mgs .world-more { gap: 10px 20px; }
+
+/* ---- ヘッダー：字幕と同じ、細い字だけ ---- */
+.mg-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--mg-bar); padding: 0 14px 0 6px; color: var(--mg-white); } .mg-header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -34px; background: linear-gradient(rgb(6 8 10 / 0.72), rgb(6 8 10 / 0.42) 55%, transparent); pointer-events: none; }
+.mg-home { display: grid; place-items: center; flex: none; width: 60px; height: 100%; border: 0; background: none; color: inherit; cursor: pointer; }
+.mg-nav { display: flex; align-self: stretch; margin-left: auto; } .mg-nav > button { display: flex; align-items: center; padding: 0 1.3em; border: 0; background: none; color: inherit; font-family: var(--font-sans); font-size: var(--mg-small); font-weight: 400; line-height: 1.2; letter-spacing: 0.12em; white-space: nowrap; cursor: pointer; } .mg-nav > button:lang(en) { font-family: var(--font-display); text-transform: uppercase; }
+.mg-nav span { position: relative; } .mg-nav span::after { content: ""; position: absolute; left: -0.7em; right: -0.6em; bottom: -0.16em; height: 2px; background: var(--mg-hot); scale: 0 1; transform-origin: 0 50%; } .mg-nav > button:is(:hover, :focus-visible, [aria-current]) span::after { scale: 1 1; }
+@media (prefers-reduced-motion: no-preference) { .mg-nav span::after { transition: scale 260ms cubic-bezier(0.3, 0, 0.1, 1); } .mg-header { transition: color 300ms; } .mg-header::before { transition: opacity 300ms; } }
+.mg-header .world-tools { gap: 2px; margin-left: 18px; padding: 0; border: 0; background: none; align-items: center; color: inherit; } .mg-header .world-tool { border: 0; background: none; color: inherit; } .mg-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .mg-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: #b3261b; } .mg-header .world-tools button { color: inherit; font-family: var(--font-sans); font-weight: 600; } .mg-header .world-tools button:hover { text-decoration: underline; text-underline-offset: 4px; } .mg-header .world-tools :is([aria-pressed='true'], [aria-checked='true'], [aria-current='true']) { color: #fff !important; }
+
+/* 場面の中のものを押すための、見えないボタンと、場面の中の声（映画の字幕） */
+.mg-spot { position: fixed; z-index: 12; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50% !important; background: none; cursor: pointer; } .mg-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .mg-spot { display: none; }
+.mg-carried { z-index: 85; } .mg-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: cover; }
+.mg-voice { position: fixed; z-index: 34; left: 50%; top: 50%; width: max-content; max-width: min(24em, 88vw); margin: 0; translate: -50% -50%; color: #fff; font-size: clamp(17px, calc(var(--u) * 1.42), 34px); font-weight: 400; line-height: 1.5; letter-spacing: 0.05em; text-align: center; pointer-events: none; } .mg-voice span { display: block; padding: 0.35em 2.2em; background: linear-gradient(90deg, transparent, rgb(6 8 10 / 0.74) 18%, rgb(6 8 10 / 0.74) 82%, transparent); text-shadow: 0 1px 3px #000; }
+@media (prefers-reduced-motion: no-preference) { .mg-voice span { animation: mg-say 180ms ease-out backwards; } } @keyframes mg-say { from { opacity: 0; letter-spacing: 0.3em; } }

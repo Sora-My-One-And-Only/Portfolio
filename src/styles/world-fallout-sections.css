@@ -1,0 +1,44 @@
+/* 辐射4 の世界：各章の部品の、形と色（置き場所は、world-fallout-wide.css と world-fallout-phone.css） */
+
+.fo-chapter { position: relative; z-index: 1; } .fo-stage { position: relative; } .fo-band, .fo-pane { display: none; }
+/* 文章の下の、色の面。場面があって、広い画面のときは、海報に刷ってあるので、ここでは塗らない（world-fallout-wide.css） */
+.world-fallout [data-field] { background: var(--field, var(--fo-cream)); }
+.fo-badge { position: relative; } .fo-sun { --field: #2c5064; position: absolute; border-radius: 50%; } .fo-mark { position: relative; display: block; } .fo-job { --field: var(--fo-gold); margin: 0; font-family: var(--font-display); font-weight: 900; line-height: 1.25; white-space: nowrap; } .fo-tagline { margin: 0; font-weight: 700; }
+
+/* プロフィール */
+.fo-rows { margin: 0; } .fo-rows > div { min-width: 0; } .fo-rows dt { color: var(--c-accent); font-size: var(--fo-small); font-weight: 700; line-height: 1.4; } .fo-rows dd { margin: 0.05em 0 0; font-size: 1.16em; font-weight: 700; line-height: 1.42; } .fo-rows small { display: block; color: var(--c-ink-2); font-size: var(--fo-small); font-weight: 500; }
+.fo-tray button { position: relative; z-index: 0; display: grid; align-content: end; justify-items: start; min-width: 0; padding: 0.6em; border: 0; border-radius: calc(var(--u) * 1.2); background: none; color: var(--fo-ink); text-align: left; cursor: pointer; }
+.fo-tray button > span { position: relative; z-index: 0; display: grid; padding: 0.22em 0.9em 0.28em 0.7em; } .fo-tray button > span::before, .fo-tray button > span::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 3px; transform: skewX(-10deg); } .fo-tray button > span::before { background: var(--fo-white); translate: var(--dx, 0) var(--dy, 0); } .fo-tray button > span::after { border: 1.6px solid var(--fo-ink); translate: 3px 3px; }
+.fo-tray button:is(:hover, :focus-visible) { --dx: 6px; --dy: 6px; } .fo-tray button:is(:hover, :focus-visible) > span::before { background: var(--fo-gold); } @media (prefers-reduced-motion: no-preference) { .fo-tray button > span::before { transition: translate 170ms cubic-bezier(0.3, 1.7, 0.5, 1), background-color 120ms; } }
+.fo-tray b { font-family: var(--font-display); font-size: 1.2em; font-weight: 900; line-height: 1.3; } .fo-tray:lang(en) b { font-size: 1.7em; font-weight: 400; line-height: 1.02; letter-spacing: 0.01em; } .fo-tray small { font-size: var(--fo-small); font-weight: 700; line-height: 1.3; color: var(--c-accent); }
+
+/* 作品：テレビの画面・チャンネルの押しボタン・となりの説明 */
+.fo-shot { display: block; overflow: hidden; padding: 0; border: 0; border-radius: 5.2% / 9.2%; background: #0d1512; cursor: pointer; } .fo-shot img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.fo-keys { display: flex; margin: 0; padding: 0; list-style: none; } .fo-keys li { flex: 1 1 0; min-width: 0; } .fo-keys button { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: var(--fo-white); color: var(--fo-ink); font-family: var(--fo-num); cursor: pointer; box-shadow: inset 0 0 0 1.6px var(--fo-ink), inset 0 -0.34em 0 1.6px #d2c08f; } .fo-keys b { font-size: 1.5em; font-weight: 400; line-height: 1; translate: 0 -0.12em; }
+.fo-keys button[aria-current] { background: var(--fo-red); color: var(--fo-white); box-shadow: inset 0 0 0 1.6px var(--fo-ink), inset 0 0.2em 0 1.6px #8c2513; } .fo-keys button[aria-current] b { translate: 0 0.08em; } .fo-keys button:not([aria-current]):hover { background: var(--fo-gold); }
+.fo-keys span { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 8px); width: max-content; padding: 0.25em 0.8em; background: var(--fo-ink); color: var(--fo-white); font-family: var(--font-sans); font-size: var(--fo-small); font-weight: 700; line-height: 1.35; opacity: 0; translate: -50% 5px; pointer-events: none; } .fo-keys button:is(:hover, :focus-visible) span { opacity: 1; translate: -50% 0; }
+.fo-file { display: grid; } .fo-note { grid-area: 1 / 1; min-width: 0; } .fo-note[data-old] { pointer-events: none; } .fo-summary { margin: 0; } .fo-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; } .fo-facts dt { color: var(--c-ink-2); font-size: var(--fo-small); font-weight: 500; line-height: 1.4; } .fo-facts dd { margin: 0; font-weight: 700; line-height: 1.4; }
+
+/* 分析：1 部の新聞 */
+.fo-daily { --field: var(--fo-white); display: grid; } .fo-daily > header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1em; } .fo-daily > header i { font-size: var(--fo-small); font-style: normal; font-weight: 700; line-height: 1.3; } .fo-daily > header i:last-child { text-align: right; }
+.fo-masthead { margin: 0; font-family: var(--font-display); font-weight: 900; line-height: 1.2; letter-spacing: 0.04em; white-space: nowrap; } .fo-masthead:lang(en) { font-weight: 400; line-height: 0.98; letter-spacing: 0.015em; text-transform: uppercase; }
+.fo-line { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.2em; border-block: 1.5px solid var(--fo-ink); } .fo-line::before { content: ""; position: absolute; inset: -8px 0 auto; height: 4px; background: var(--fo-ink); } .fo-line .fo-lead { font-size: var(--fo-small); font-weight: 700; line-height: 1.5; }
+.fo-tales { display: grid; min-width: 0; } .fo-tale { grid-area: 1 / 1; min-width: 0; } .fo-photo { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; } .fo-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 620; }
+.fo-index { margin: 0; padding: 0; list-style: none; counter-reset: none; } .fo-index button { position: relative; z-index: 0; display: grid; grid-template-columns: 1.7em minmax(0, 1fr); align-items: center; width: 100%; min-height: 26px; padding: 0.24em 0.5em; border: 0; border-radius: 0; background: none; color: inherit; font-size: var(--fo-small); font-weight: 700; line-height: 1.28; text-align: left; cursor: pointer; } .fo-index li + li { border-top: 1px solid rgb(43 36 34 / 0.3); } .fo-index b { font-family: var(--fo-num); font-size: 1.35em; font-weight: 400; line-height: 1; } .fo-index button:hover { background: rgb(227 169 47 / 0.42); } .fo-index button[aria-current] { background: var(--fo-red); color: var(--fo-white); }
+
+/* 連絡先：切り取り線の付いた券 */
+.fo-coupon { position: relative; outline: 2.5px dashed var(--fo-ink); outline-offset: calc(var(--u) * -0.8); } .fo-mail { display: block; width: fit-content; color: var(--fo-ink); font-weight: 700; line-height: 1.3; font-variant-numeric: lining-nums; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--fo-tomato); text-underline-offset: 0.2em; overflow-wrap: anywhere; } .fo-mail:hover { text-decoration-color: var(--fo-gold); }
+.fo-stamp { display: grid; place-items: center; background: var(--fo-mint); color: var(--fo-ink); border-radius: 50%; } .fo-stamp svg { width: 72%; height: 72%; }
+
+/* お礼：板に書いた字 */
+.fo-board h2 { margin: 0; color: #fff3d2; font-family: var(--font-display); font-weight: 900; line-height: 1.22; text-shadow: 0 0.035em 0 rgb(60 24 10 / 0.55); } .fo-board:lang(en) h2 { font-weight: 400; line-height: 0.98; letter-spacing: 0.015em; text-transform: uppercase; } .fo-ending .fo-board h2 > span[data-word] { display: block; width: fit-content; }
+.fo-ending .world-colophon { --ink: #f3dfc6; --halo: #3b2430; z-index: 14; } :root:not([data-scene='on']) .fo-ending { background: linear-gradient(#6d5876, #c98a72 58%, #8d5442 58%, #6e4034); }
+
+/* 動き：チャンネルが替わると、画面の絵が縦に流れて、次の絵に合う。説明は、刷った紙がめくれる */
+@media (prefers-reduced-motion: no-preference) {
+  .fo-shot img[data-old] { animation: fo-roll-out 420ms cubic-bezier(0.5, 0, 0.9, 0.6) both; } .fo-shot img[data-fresh] { animation: fo-roll-in 460ms 250ms cubic-bezier(0.16, 0.9, 0.3, 1.03) backwards; }
+  .fo-shot[data-back] img { --way: -1; }
+  .fo-note[data-old], .fo-tale[data-old] { animation: fo-gone 130ms linear both; } .fo-note:not([data-old]):nth-child(2), .fo-tale:not([data-old]):nth-child(2) { animation: fo-print 360ms 180ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .fo-keys span { transition: opacity 120ms, translate 160ms cubic-bezier(0.3, 1.7, 0.5, 1); }
+}
+@keyframes fo-roll-out { to { translate: 0 calc(var(--way, 1) * 108%); } } @keyframes fo-roll-in { from { translate: 0 calc(var(--way, 1) * -108%); } } @keyframes fo-gone { to { opacity: 0; } } @keyframes fo-print { from { clip-path: inset(0 100% 0 0); translate: -10px 0; } to { clip-path: inset(-10px -20px -20px -10px); translate: 0 0; } }

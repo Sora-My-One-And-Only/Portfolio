@@ -1,11 +1,13 @@
 import { BoxGeometry, CapsuleGeometry, CylinderGeometry, Group, Mesh, PlaneGeometry, type Scene, SphereGeometry, Vector3, type Vector3Tuple } from 'three';
 import { clamp, mix, ramp } from '../maths';
-import { bit, fuse, solid } from '../parts';
+import { bit, fuse, lathe, solid } from '../parts';
 import { hop } from '../reel';
+import { KIND } from '../weave';
 import type { Smoke } from './dust';
-import { drone, hammerShape, note, plushShape, watcher } from './kit';
-import { type Den, plain, stuff } from './look';
+import { drone, hammerShape, note, plushShape, tools, watcher } from './kit';
+import { type Den, plain } from './look';
 import { FRONT, SASH, SLAB, WALLS } from './plan';
+import { SKIN, SUIT } from './outfit';
 import type { Play } from './play';
 import { between, type Makings, type Stance, standing, trooper } from './trooper';
 
@@ -17,9 +19,9 @@ const strut = (ph: number): Stance => { const foot = (a: number, s: number): Vec
 
 /** 登場するもの：うさぎの隊員と、大きな槌、偵察の車、壁の見張りカメラ、壁の中のぬいぐるみ。章ごとの居場所と、彩蛋の芝居 */
 export function cast(scene: Scene, parts: Makings, own: Den, last: Den, table: Vector3Tuple) {
-  const hero = trooper(own, parts), kit = stuff(own, { dirt: 0.14 }), hammer = solid(hammerShape(), kit), car = drone(own), guard = watcher(last), slip = note(), rope = solid(bit(new CylinderGeometry(0.013, 0.013, 1, 8).translate(0, 0.5, 0), '#c8752c', {}, 0.15), kit), pose = standing(), v = new Vector3(), u = new Vector3();
+  const hero = trooper(own, parts), kit = tools(own, parts.wear), hammer = solid(hammerShape(), kit), car = drone(own, parts.wear), guard = watcher(last, parts.wear), slip = note(), rope = solid(bit(new CylinderGeometry(0.013, 0.013, 1, 8).translate(0, 0.5, 0), '#c8752c', {}, 0.15, KIND.canvas), kit), pose = standing(), v = new Vector3(), u = new Vector3();
   // 壁の、ふさいだ跡：合板に、黄色いテープをばってんに貼ってある。はがれると、うしろに、布のうさぎがいる
-  const nook = new Group(), lid = new Group(), doll = solid(plushShape(), kit), arm = solid(fuse([bit(new CapsuleGeometry(0.052, 0.60, 6, 14).rotateX(PI / 2), '#2b4054', { at: [0, 0, -0.36] }), bit(new SphereGeometry(0.066, 16, 12), '#1a222b', { size: [1.05, 0.9, 1.1] }, 0.25), ...[-1, 0, 1].map(i => bit(new CapsuleGeometry(0.020, 0.05, 5, 9).rotateX(PI / 2), '#1a222b', { at: [i * 0.036, 0.030, 0.062], turn: [0.5, 0, 0] }, 0.25)), bit(new CapsuleGeometry(0.020, 0.045, 5, 9).rotateX(PI / 2), '#1a222b', { at: [0.02, -0.050, 0.050], turn: [-0.5, 0, 0] }, 0.25)]), kit);
+  const nook = new Group(), lid = new Group(), doll = solid(plushShape(), kit), arm = solid(fuse([bit(new CapsuleGeometry(0.052, 0.60, 6, 20).rotateX(PI / 2), SUIT, { at: [0, 0, -0.36] }, 0.12, KIND.canvas), bit(lathe([[0.050, -0.030], [0.060, -0.026], [0.060, 0.026], [0.050, 0.030]], 26).rotateX(PI / 2), '#161e26', { at: [0, 0, -0.075] }, 0.36, KIND.leather), bit(new SphereGeometry(0.066, 16, 12), SKIN, { size: [1.05, 0.9, 1.1] }, 0.36, KIND.leather), ...[-1, 0, 1].map(i => bit(new CapsuleGeometry(0.020, 0.05, 5, 9).rotateX(PI / 2), SKIN, { at: [i * 0.036, 0.030, 0.062], turn: [0.5, 0, 0] }, 0.36, KIND.leather)), bit(new CapsuleGeometry(0.020, 0.045, 5, 9).rotateX(PI / 2), SKIN, { at: [0.02, -0.050, 0.050], turn: [-0.5, 0, 0] }, 0.36, KIND.leather)]), kit);
   lid.add(solid(fuse([bit(new BoxGeometry(0.54, 0.42, 0.018), '#34495a', { at: [0, 0.21, 0] }, 0.3), ...[-1, 1].map((s, i) => bit(new BoxGeometry(0.60, 0.072, 0.005), '#f3b01d', { at: [0, 0.21, 0.012 + i * 0.005], turn: [0, 0, s * 0.64] }, 0.45))]), kit)); lid.position.y = -0.21;
   nook.add(new Mesh(new PlaneGeometry(0.46, 0.37).translate(0, 0, 0.004), plain({}, '', 'vec2 q = abs(vSpot.xy) / vec2(0.23, 0.185); c = mix(vec3(0.020, 0.026, 0.034), vec3(0.005, 0.007, 0.010), smoothstep(1.0, 0.7, max(q.x, q.y)));')), solid(fuse(([[0, 0.19, 0.50, 0.026], [0, -0.19, 0.50, 0.026], [-0.235, 0, 0.026, 0.38], [0.235, 0, 0.026, 0.38]] as const).map(([x, y, w, h], i) => bit(new BoxGeometry(w, h, 0.016), '#8c8a82', { at: [x, y, 0.006], turn: [0, 0, 0.02 * (i % 2 ? 1 : -1)] }))), kit), lid, doll, arm);
   guard.all.position.set(-1.52, 2.80, FRONT + 0.16); hero.all.add(hammer); scene.add(hero.all, car.all, guard.all, slip, rope, nook); const said = { hero: new Vector3(), low: new Vector3() }; let [walker, call, rolled, held] = [-9, 0, 0, false];

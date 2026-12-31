@@ -1,0 +1,37 @@
+/* 合金装备5 の世界：章の中の部品の形（広い版面でも、狭い版面でも同じもの） */
+
+.mg-chapter { position: relative; } .mg-stage { position: relative; } .mg-band { display: none; }
+.mg-mark { display: block; } .mg-job { margin: 0; font-family: var(--font-display); font-weight: 200; line-height: 1.25; letter-spacing: 0.10em; } .mg-job:lang(en) { font-weight: 300; text-transform: uppercase; } .mg-tagline { margin: 0.7em 0 0; color: #e6e4dc; letter-spacing: 0.06em; }
+
+/* プロフィール：出演者の字幕。小さな役の名前と、大きな、細い名前。右へ左へ、ずらして並べる */
+.mg-rows { margin: 0; } .mg-rows dt { color: var(--mg-dim); font-size: var(--mg-small); letter-spacing: 0.12em; line-height: 1.5; } .mg-rows dd { margin: 0; font-weight: 300; line-height: 1.35; letter-spacing: 0.03em; } .mg-rows small { display: block; color: #d8d9d4; font-size: max(13px, 0.62em); font-weight: 400; line-height: 1.5; }
+/* 箱の 4 つの面。指すと、赤い線が、字の上を走る */
+.mg-sides button { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 1em; width: 100%; padding: 0.34em 0; border: 0; background: none; color: inherit; font-family: var(--font-display); text-align: left; cursor: pointer; } .mg-sides b { font-weight: 200; line-height: 1.2; letter-spacing: 0.05em; } .mg-sides b:lang(en) { font-weight: 300; text-transform: uppercase; } .mg-sides small { flex: none; color: var(--mg-dim); font-family: var(--font-sans); font-size: var(--mg-small); font-weight: 400; letter-spacing: 0.04em; }
+.mg-sides button::before, .mg-sides button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgb(245 243 236 / 0.34); } .mg-sides button::after { height: 3px; bottom: -1px; background: var(--mg-hot); scale: 0 1; transform-origin: 0 50%; } .mg-sides button:is(:hover, :focus-visible)::after { scale: 1 1; } .mg-sides button:is(:hover, :focus-visible) small { color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .mg-sides button::after { transition: scale 340ms cubic-bezier(0.3, 0, 0.1, 1); } .mg-sides b { transition: letter-spacing 340ms cubic-bezier(0.3, 0, 0.1, 1); } .mg-sides button:is(:hover, :focus-visible) b { letter-spacing: 0.11em; } }
+
+/* 作品：絵は、場面の幌に刷ってある（場面がなければ、ここの絵が、そのまま見える） */
+.mg-shot, .mg-film { display: block; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; } .mg-shot img, .mg-film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } html[data-scene='on'] :is(.mg-shot, .mg-film) img { opacity: 0; } :is(.mg-shot, .mg-film) img[data-old] { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-scene='on']) :is(.mg-shot, .mg-film) img[data-fresh] { animation: mg-show 300ms ease-out backwards; } } @keyframes mg-show { from { opacity: 0; } }
+.mg-notes, .mg-tales { display: grid; } .mg-notes > *, .mg-tales > * { grid-area: 1 / 1; min-width: 0; } :is(.mg-note, .mg-tale)[data-old] { opacity: 0; pointer-events: none; }
+.mg-note h3, .mg-tale h3 { font-family: var(--font-display); text-wrap: balance; } .mg-summary { margin: 0; }
+.mg-facts { margin: 0; } .mg-facts dt { color: var(--mg-dim); font-size: var(--mg-small); letter-spacing: 0.06em; line-height: 1.5; } .mg-facts dd { margin: 0; font-weight: 600; line-height: 1.5; }
+@media (prefers-reduced-motion: no-preference) {
+  /* 前の文章は、箱と一緒に、上へ引き上げられる。次の文章は、字幕のように、間のあいた字が、つまって出てくる */
+  .mg-note[data-old] { opacity: 1; animation: mg-lift 420ms cubic-bezier(0.8, 0, 1, 0.6) 220ms forwards; } .mg-note[data-fresh] { animation: mg-subtitle 380ms ease-out 760ms backwards; } .mg-note[data-fresh] h3 { animation: mg-close 620ms cubic-bezier(0.2, 0.7, 0.2, 1) 760ms backwards; }
+  .mg-tale[data-old] { opacity: 1; animation: mg-out 110ms linear forwards; } .mg-tale:not([data-old]) { animation: mg-subtitle 260ms ease-out 150ms backwards; }
+}
+@keyframes mg-lift { to { opacity: 0; transform: translateY(-34vh); } } @keyframes mg-out { to { opacity: 0; } } @keyframes mg-subtitle { from { opacity: 0; } } @keyframes mg-close { from { letter-spacing: 0.30em; } }
+/* 荷物の札：箱に吹きつけた番号と、作品の名前。いま見ている箱にだけ、赤い線 */
+.mg-cargo { display: flex; margin: 0; padding: 0; list-style: none; } .mg-cargo button { position: relative; display: flex; align-items: center; gap: 0.7em; width: 100%; padding: 0.55em 0 0.45em; border: 0; background: none; color: var(--mg-white); font-family: var(--font-sans); font-size: var(--mg-small); font-weight: 400; line-height: 1.3; text-align: left; cursor: pointer; } .mg-cargo i { flex: none; font-family: 'Big Shoulders Stencil', sans-serif; font-size: 1.9em; font-style: normal; font-weight: 800; line-height: 1; }
+.mg-cargo button::before, .mg-cargo button::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgb(245 243 236 / 0.45); } .mg-cargo button::after { top: -1px; height: 3px; background: var(--mg-hot); scale: 0 1; transform-origin: 0 50%; } .mg-cargo button:is(:hover, :focus-visible, [aria-current])::after { scale: 1 1; } .mg-cargo button[aria-current] { font-weight: 600; } .mg-cargo button[aria-current] i { color: #ff8b78; }
+@media (prefers-reduced-motion: no-preference) { .mg-cargo button::after { transition: scale 320ms cubic-bezier(0.3, 0, 0.1, 1); } }
+
+/* 記事：終わりに流れる、出演者の名前のような一覧 */
+.mg-cast ol { margin: 0; padding: 0; list-style: none; } .mg-cast li button { position: relative; padding: 0.24em 0; border: 0; background: none; color: #dfe0da; font-family: var(--font-sans); font-size: var(--mg-text); font-weight: 400; line-height: 1.4; letter-spacing: 0.03em; text-align: left; cursor: pointer; } .mg-cast li span { position: relative; } .mg-cast li span::after { content: ""; position: absolute; left: -0.4em; right: -0.4em; bottom: -0.10em; height: 2px; background: var(--mg-hot); scale: 0 1; transform-origin: 0 50%; } .mg-cast li button:is(:hover, :focus-visible, [aria-current]) { color: #fff; } .mg-cast li button:is(:hover, :focus-visible, [aria-current]) span::after { scale: 1 1; } .mg-cast li button[aria-current] { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .mg-cast li span::after { transition: scale 260ms cubic-bezier(0.3, 0, 0.1, 1); } }
+
+.mg-mail { position: relative; display: block; width: fit-content; max-width: 100%; color: inherit; font-family: var(--font-sans); font-weight: 300; font-variant-numeric: lining-nums; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; } .mg-mail::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.10em; height: 2px; background: var(--mg-hot); scale: 0 1; transform-origin: 0 50%; } .mg-mail:is(:hover, :focus-visible)::after { scale: 1 1; } @media (prefers-reduced-motion: no-preference) { .mg-mail::after { transition: scale 380ms cubic-bezier(0.3, 0, 0.1, 1); } }
+
+/* お礼：朝の空の上の、濃い字 */
+.mg-thanks h2 { margin: 0; font-family: var(--font-display); font-weight: 200; line-height: 1.18; letter-spacing: 0.04em; } .mg-thanks:lang(en) h2 { font-weight: 300; text-transform: uppercase; } .mg-ending .world-colophon { --ink: #f3f0e6; --halo: rgb(30 36 30 / 0.55); }

@@ -3,7 +3,8 @@ import { boardArt } from '../../siege/boards';
 import { dice } from '../maths';
 import { bit, fuse, solid } from '../parts';
 import { primed, print } from '../print';
-import { TILES } from './kit';
+import type { Wear } from '../weave';
+import { TILES, tools } from './kit';
 import { den, face, light, stuff } from './look';
 import { type Shard, slabs, splinter } from './shards';
 import type { Skins } from './walls';
@@ -13,11 +14,11 @@ type Prop = keyof typeof TILES;
 /** 1 色だけの、光の面の絵 */
 export const dot = (v: number): Texture => { const one = new DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); one.needsUpdate = true; return one; };
 /** 撮るための部屋。いつも、左上から照らす */
-export function studio(white: Texture, way = new Vector3(-0.50, 0.62, 0.62)) { const room = den(white), to = way.clone().normalize(), flat = Math.hypot(to.x, to.z); room.toSun.value.copy(to); face(room, [to.x * 14, to.y * 14, to.z * 14], [-to.x / flat, 0, -to.z / flat], { map: white, size: [60, 60], open: 1 }); room.gateU.value.set(-to.z / flat, 0, to.x / flat); room.gateSize.value = new Vector2(60, 60); room.box.value.set(99, 99, -99, 99); room.sunTone.value.setRGB(2.7, 2.2, 1.7); room.cool.value.setRGB(0.34, 0.44, 0.58); room.mist.value = 0; return room; }
+export function studio(white: Texture, way = new Vector3(-0.50, 0.62, 0.62)) { const room = den(white), to = way.clone().normalize(), flat = Math.hypot(to.x, to.z); room.toSun.value.copy(to); face(room, [to.x * 14, to.y * 14, to.z * 14], [-to.x / flat, 0, -to.z / flat], { map: white, size: [60, 60], open: 1 }); room.gateU.value.set(-to.z / flat, 0, to.x / flat); room.gateSize.value = new Vector2(60, 60); room.box.value.set(99, 99, -99, 99); room.sunTone.value.setRGB(1.05, 0.86, 0.68); room.cool.value.setRGB(0.075, 0.098, 0.13); room.mist.value = 0; return room; }
 
 /** 小物と、切り替えのときに打ちつけられる板と、鋼の板を、1 回だけ絵に起こす。fill は、あとから出てきた部品にも、毎コマ、足りない分だけ貼る */
-export async function props(renderer: WebGLRenderer, skins: Skins, rest: () => Promise<void>) {
-  const white = dot(255), room = studio(white), made = new Map<Prop, HTMLCanvasElement>(), look = stuff(room, { dirt: 0.14 }), veil = light.veil.value; light.veil.value = 0;
+export async function props(renderer: WebGLRenderer, skins: Skins, wear: Wear, rest: () => Promise<void>) {
+  const white = dot(255), room = studio(white), made = new Map<Prop, HTMLCanvasElement>(), look = tools(room, wear), veil = light.veil.value; light.veil.value = 0;
   const shot = async (one: Mesh, [w, h]: [number, number], wide: number) => { const scene = new Scene(), eye = new OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.1, 40); eye.position.z = 12; scene.add(one); await primed(renderer, scene, eye); const out = print(renderer, scene, eye, wide, Math.round(wide * h / w)); one.geometry.dispose(); await rest(); return out; };
   for (const name of Object.keys(TILES) as Prop[]) { const one = solid(TILES[name](), look); one.rotation.set(0.20, name === 'hammer' ? 0 : -0.42, 0); made.set(name, await shot(one, [2.9, 2.9], 300)); }
   // 板 3 通り：両端が割れた、長い板と釘。鋼の板 1 枚。画面いっぱいに出るので、部屋と同じ暗さに落とす（明るいと、切り替わるたびに、まぶしい）

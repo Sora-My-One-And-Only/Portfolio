@@ -1,10 +1,10 @@
 import { BackSide, Mesh, PerspectiveCamera, Scene, ShaderMaterial, SphereGeometry, type WebGLRenderer } from 'three';
 import type { View } from '../views';
-import { hunter, type makings, relaxed } from './hunter';
+import { hunter, type Makings, relaxed } from './hunter';
 import { AIR, light } from './look';
 
 /** ハンターカードの、動く半身像。カードの窓の向こうに、猟師が、ほんとうに立っている */
-export function portrait(parts: Awaited<ReturnType<typeof makings>>) {
+export function portrait(parts: Makings) {
   const scene = new Scene(), camera = new PerspectiveCamera(25, 1, 0.1, 60), me = hunter(parts), pose = relaxed(); me.sling(); me.all.rotation.y = Math.PI - 0.30; scene.add(me.all);
   // うしろは、傾いた日の、かすんだ空と草の色だけ
   const back = new Mesh(new SphereGeometry(20, 24, 16), new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: { ...light }, vertexShader: 'varying vec3 way; void main() { way = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `${AIR} varying vec3 way; void main() { vec3 d = normalize(way); float a = atan(d.x, d.z); vec3 sky = mix(vec3(0.98, 0.72, 0.40), vec3(0.42, 0.52, 0.66), smoothstep(0.0, 0.42, d.y)), hill = mix(vec3(0.62, 0.38, 0.20), vec3(0.86, 0.60, 0.33), smoothstep(-0.05, 0.10, d.y)); vec3 c = mix(sky, hill, smoothstep(0.004, -0.004, d.y - 0.075 - 0.03 * sin(a * 7.0) - 0.022 * sin(a * 17.0 + 1.0))); c = mix(c, vec3(0.78, 0.50, 0.17), smoothstep(0.0, -0.05, d.y)); gl_FragColor = show(c * 0.62);

@@ -1,43 +1,72 @@
-import { BoxGeometry, CylinderGeometry, Group, PlaneGeometry, Scene, SphereGeometry } from 'three';
+import { type BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, Group, Scene, SphereGeometry, TorusGeometry, type Vector3Tuple } from 'three';
 import { LANES } from '../../arc/deck';
-import { part, weld } from '../forge';
-import { dice } from '../maths';
-import { slab } from './finds';
+import { dice, mix } from '../maths';
+import { band, bit, fuse, lathe, leaf, slab, taper } from '../parts';
+import type { Dye, Looks } from './looks';
 import { idle, raider, type Closet } from './raider';
-import { gel, lamps, solid } from './tone';
+import { BRASS, CLOTH, CREAM, HIDE, INK, KNIT, METAL, ORANGE, PAINT, plate, RUBBER, RUST, SKIN, STEEL, TEAL, WOOD } from './stock';
+import { gel, halos, lamps, solid } from './tone';
 
-const deep = Math.PI / 2;
+const TAU = Math.PI * 2, HALF = Math.PI / 2, FLOOR = -1.93, BACK = -2.6;
+/** 家にいる 2 羽の、服と毛の色 */
+const PIPER: Dye = { suit: '#2f7f86', vest: '#b4512a', fur: '#c49a70' }, PAL: Dye = { suit: '#6a58a0', vest: '#d0a83e', fur: '#d6cfd2' };
+const [LEAF, TIP] = [new Color('#2c6a3e'), new Color('#8fc255')];
+
+/** 部屋の作り：床板・壁板・腰板の桟・配管 */
+const shell = (): BufferGeometry[] => [
+  ...Array.from({ length: 11 }, (_, i) => bit(slab(0.592, 0.10, 5.6, 0.014), ['#b06a44', '#a05c3a', '#bb7450', '#96543a'][Math.floor(dice(i, 1) * 4)], { at: [-3.0 + i * 0.600, FLOOR - 0.05, -0.1] }, 0.07 + i * 0.037, WOOD.deep)), bit(slab(7.4, 1.3, 0.16, 0.020), '#7a3f2c', { at: [0, FLOOR - 0.75, 2.74] }, 0.21, WOOD.across), bit(slab(7.4, 0.11, 0.24, 0.024), '#c98a5c', { at: [0, FLOOR - 0.045, 2.76] }, 0.33, WOOD.across),
+  ...Array.from({ length: 13 }, (_, i) => bit(slab(7.6, 0.408, 0.08, 0.016), ['#5b4a63', '#54445c', '#62506a'][Math.floor(dice(i, 2) * 3)], { at: [0, FLOOR + 0.205 + i * 0.415, BACK] }, 0.06 + i * 0.031, WOOD.across)), bit(slab(7.6, 0.16, 0.10, 0.020), '#3f3048', { at: [0, FLOOR + 0.09, BACK + 0.08] }, 0.29, WOOD.across),
+  // 天井近くの管と、曲がって下りる管
+  ...[0, 1].flatMap(i => [bit(new CylinderGeometry(0.085 - i * 0.025, 0.085 - i * 0.025, 7.6, 22).rotateZ(HALF), i ? BRASS : TEAL, { at: [0, 2.52 - i * 0.20, BACK + 0.22] }, i ? 0.7 : 0.42, i ? METAL : PAINT), ...[-1.9, -0.6, 0.7, 2.0].map(x => bit(band(0.090 - i * 0.025, 0.060, 0.016, 26).rotateZ(HALF), STEEL, { at: [x, 2.52 - i * 0.20, BACK + 0.22] }, 0.62, METAL))]),
+];
+/** 棚と、集めてきたもの。glass には、びん */
+function shelf(glass: BufferGeometry[]): BufferGeometry[] {
+  const at = (x: number, k: number): [number, number] => [x, 0.505 + k * 0.92], wide = 2.35, mid = 1.70, z = -2.26, jarred = (x: number, k: number, r: number, h: number, fill: string) => { const [px, py] = at(x, k); glass.push(bit(lathe([[0.001, 0], [r * 0.92, 0], [r, 0.02], [r, h * 0.80], [r * 0.80, h * 0.90], [r * 0.80, h], [r * 0.72, h], [r * 0.72, h * 0.88], [r * 0.92, h * 0.78], [r * 0.92, 0.03], [0.001, 0.02]], 34), '#a8dcea', { at: [px, py, z] }, 0.95, 0.1)); return [bit(lathe([[0.001, 0.026], [r * 0.88, 0.026], [r * 0.88, h * 0.56], [0.001, h * 0.60]], 28), fill, { at: [px, py, z] }, 0.4), bit(lathe([[0.001, h], [r * 0.88, h], [r * 0.90, h + 0.012], [r * 0.90, h + 0.055], [0.001, h + 0.062]], 28), BRASS, { at: [px, py, z] }, 0.7, METAL)]; };
+  const tin = (x: number, k: number, r: number, h: number, tint: string) => { const [px, py] = at(x, k); return [bit(lathe([[0.001, 0], [r, 0], [r * 1.03, 0.010], [r, 0.022], [r, h - 0.022], [r * 1.03, h - 0.010], [r, h], [r * 0.92, h - 0.012], [0.001, h - 0.012]], 34), tint, { at: [px, py, z] }, 0.46, PAINT), bit(band(r + 0.002, h * 0.44, 0.003, 34), CREAM, { at: [px, py + h * 0.48, z] }, 0.2), ...LANES.map((lane, i) => bit(band(r + 0.005, 0.014, 0.003, 34), lane, { at: [px, py + h * 0.38 + i * 0.021, z] }, 0.3))]; };
+  const books = (x: number, k: number, list: [number, number, string][]) => { let far = x; return list.map(([w, h, tint], i) => { const one = bit(slab(w, h, 0.26, 0.016), tint, { at: [far + w / 2, at(0, k)[1] + h / 2, z], turn: [0, 0, i === list.length - 1 ? -0.10 : 0] }, 0.32, SKIN); far += w + 0.006; return one; }); };
+  // 小さな無線機
+  const [rx, ry] = at(2.36, 1), radio = [bit(slab(0.46, 0.28, 0.20, 0.034), TEAL, { at: [rx, ry + 0.14, z] }, 0.44, PAINT), bit(lathe([[0.001, 0.014], [0.080, 0.012], [0.090, 0]], 32).rotateX(HALF), CREAM, { at: [rx - 0.105, ry + 0.145, z + 0.098] }, 0.3), ...[-0.045, -0.015, 0.015, 0.045].map(y => bit(slab(0.130, 0.010, 0.008, 0.003), INK, { at: [rx - 0.105, ry + 0.145 + y, z + 0.110] }, 0.3)), ...[0.055, 0.145].map(x => bit(lathe([[0.001, 0.030], [0.024, 0.028], [0.028, 0]], 22).rotateX(HALF), BRASS, { at: [rx + x, ry + 0.085, z + 0.098] }, 0.7, METAL)), bit(slab(0.170, 0.060, 0.010, 0.004), '#f6d69a', { at: [rx + 0.100, ry + 0.190, z + 0.100] }, 0.6), bit(new CylinderGeometry(0.005, 0.007, 0.52, 8), STEEL, { at: [rx + 0.200, ry + 0.52, z], turn: [0, 0, -0.24] }, 0.7, METAL)];
+  // 鉢植え：たれ下がる葉
+  const [gx, gy] = at(0.86, 1), plant = [bit(lathe([[0.001, 0], [0.085, 0], [0.095, 0.010], [0.120, 0.150], [0.134, 0.155], [0.136, 0.185], [0.118, 0.188], [0.110, 0.160], [0.001, 0.158]], 30), '#c4623a', { at: [gx, gy, z] }, 0.2, SKIN), ...Array.from({ length: 13 }, (_, i) => { const a = i * 2.4, long = 0.30 + 0.20 * dice(i, 5), fall = 0.24 + 0.5 * dice(i, 6); return bit(leaf((u, v) => { const w = 0.052 * Math.sin(Math.min(1, v * 0.97 + 0.03) * Math.PI) ** 0.7, x = (u - 0.5) * 2; return [x * w, long * (1.2 * v - fall * 2.0 * v * v), long * v * 0.95 - 0.02 * Math.abs(x)]; }, 6, 12, 0.007), (_, y) => LEAF.clone().lerp(TIP, Math.min(1, Math.max(0, 0.3 + y * 2))), { at: [gx, gy + 0.165, z], turn: [0, a, 0] }, 0.40); })];
+  return [...[0, 1].flatMap(k => [bit(slab(wide, 0.075, 0.50, 0.014), k ? '#b0714a' : '#a56642', { at: [mid, at(0, k)[1] - 0.0375, z] }, 0.15 + k * 0.2, WOOD.across), ...[-0.92, 0.92].flatMap(x => [bit(slab(0.038, 0.26, 0.038, 0.010), RUST, { at: [mid + x, at(0, k)[1] - 0.20, BACK + 0.075] }, 0.44, PAINT), bit(taper([[mid + x, at(0, k)[1] - 0.29, BACK + 0.09], [mid + x, at(0, k)[1] - 0.20, BACK + 0.24], [mid + x, at(0, k)[1] - 0.08, BACK + 0.42]], () => 0.017, 14, 8), RUST, {}, 0.44, PAINT)])]),
+    ...jarred(0.78, 0, 0.115, 0.34, '#d8452c'), ...tin(1.08, 0, 0.115, 0.28, '#3f7f86'), ...jarred(1.36, 0, 0.100, 0.42, '#e0a02c'), ...books(1.53, 0, [[0.075, 0.38, '#7a2f22'], [0.058, 0.34, '#2f5a62'], [0.085, 0.42, '#b5862e'], [0.062, 0.36, '#4a3a78'], [0.070, 0.33, '#8a4a2a']]), ...tin(2.22, 0, 0.125, 0.33, RUST), ...jarred(2.54, 0, 0.105, 0.30, '#4f8a3a'), ...plant, ...books(1.18, 1, [[0.080, 0.36, '#2f6a70'], [0.066, 0.42, '#a8432a'], [0.090, 0.38, '#c9a23c'], [0.060, 0.35, '#5a3a68']]), ...tin(1.86, 1, 0.105, 0.26, ORANGE), ...radio];
+}
+/** 床の上：編んだ敷物・木箱・道具の棚・壁の旗 */
+function things(): BufferGeometry[] {
+  const RUG = [CREAM, CREAM, '#d9c39c', CREAM, '#7a3a5a', '#8a4566', '#7a3a5a', CREAM, ...LANES, CREAM, '#7a3a5a', '#d9c39c'], at: Vector3Tuple = [0, -1.655, 0.12], left: Vector3Tuple = [-2.12, 0, -1.05];
+  return [...RUG.flatMap((tint, i) => { const r = 0.10 + i * 0.150; return bit(new TorusGeometry(r, 0.079, 9, 84).rotateX(HALF), tint, { at: [0, FLOOR + 0.018, 0.62], size: [1, 0.52, 0.80] }, 0.1, KNIT); }), ...Array.from({ length: 64 }, (_, i) => { const a = i / 64 * TAU; return bit(new CapsuleGeometry(0.016, 0.095, 3, 7).rotateZ(HALF), CREAM, { at: [Math.cos(a) * 2.30, FLOOR + 0.022, 0.62 + Math.sin(a) * 2.30 * 0.80], turn: [0, -a, 0] }, 0.1, KNIT); }),
+    // 腰かけの木箱：板・角の桟・持ち手の穴・4 本の線
+    ...[-0.180, 0, 0.180].map((y, i) => bit(slab(1.00, 0.172, 0.74, 0.014), ['#c08a58', '#ad7848', '#c89464'][i], { at: [at[0], at[1] + y, at[2]] }, 0.11 + i * 0.08, WOOD.across)), ...[-1, 1].flatMap(x => [-1, 1].map(z => bit(slab(0.090, 0.555, 0.060, 0.012), '#8f5c38', { at: [x * 0.462, at[1], at[2] + z * 0.360] }, 0.25 + x * 0.07, WOOD.up))), ...[-1, 1].flatMap(x => [-0.215, 0.215].map(y => bit(new SphereGeometry(0.0135, 10, 8), STEEL, { at: [x * 0.462, at[1] + y, at[2] + 0.392], size: [1, 1, 0.6] }, 0.6, METAL))), ...LANES.map((lane, i) => bit(slab(0.080, 0.155, 0.008, 0.002), lane, { at: [-0.155 + i * 0.104, at[1], at[2] + 0.372], turn: [0, 0, -0.42] }, 0.25, CLOTH)),
+    // 左：鉄の道具棚と、その上の角灯・やかん
+    bit(slab(1.02, 0.86, 0.60, 0.030), TEAL, { at: [left[0], FLOOR + 0.46, left[2]] }, 0.44, PAINT), ...[0, 1, 2].flatMap(i => { const y = FLOOR + 0.20 + i * 0.262; return [bit(slab(0.92, 0.236, 0.030, 0.012), '#3c929a', { at: [left[0], y, left[2] + 0.300] }, 0.46, PAINT), bit(slab(0.26, 0.030, 0.040, 0.012), BRASS, { at: [left[0], y + 0.030, left[2] + 0.330] }, 0.7, METAL), bit(plate(0.17, 0.060, 0.008, 0.008, 0.002), CREAM, { at: [left[0] + 0.30, y + 0.030, left[2] + 0.318] }, 0.3)]; }), bit(slab(1.06, 0.045, 0.64, 0.014), RUST, { at: [left[0], FLOOR + 0.905, left[2]] }, 0.42, PAINT),
+    bit(lathe([[0.001, 0], [0.150, 0], [0.172, 0.020], [0.176, 0.100], [0.140, 0.190], [0.075, 0.222], [0.070, 0.240], [0.020, 0.262], [0.022, 0.285], [0.001, 0.292]], 40), RUST, { at: [left[0] + 0.24, FLOOR + 0.93, left[2]] }, 0.5, PAINT), bit(taper([[left[0] + 0.07, FLOOR + 1.04, left[2]], [left[0] - 0.02, FLOOR + 1.10, left[2]], [left[0] - 0.06, FLOOR + 1.20, left[2]]], t => 0.032 - 0.014 * t, 18, 12), RUST, {}, 0.5, PAINT), bit(new TorusGeometry(0.135, 0.0125, 8, 30, Math.PI), INK, { at: [left[0] + 0.24, FLOOR + 1.13, left[2]] }, 0.4),
+    bit(lathe([[0.001, 0], [0.070, 0], [0.076, 0.012], [0.070, 0.045], [0.050, 0.055]], 28), BRASS, { at: [left[0] - 0.30, FLOOR + 0.93, left[2] + 0.08] }, 0.7, METAL), bit(lathe([[0.050, 0.215], [0.074, 0.222], [0.060, 0.262], [0.024, 0.290], [0.001, 0.294]], 28), BRASS, { at: [left[0] - 0.30, FLOOR + 0.93, left[2] + 0.08] }, 0.7, METAL), bit(new TorusGeometry(0.056, 0.0055, 6, 24), BRASS, { at: [left[0] - 0.30, FLOOR + 1.255, left[2] + 0.08] }, 0.7, METAL), ...[0, 1, 2, 3].map(i => bit(new CylinderGeometry(0.0045, 0.0045, 0.17, 6), BRASS, { at: [left[0] - 0.30 + Math.cos(i * HALF + 0.78) * 0.066, FLOOR + 1.065, left[2] + 0.08 + Math.sin(i * HALF + 0.78) * 0.066] }, 0.7, METAL)),
+    // 壁の布の旗：4 本の線が、折れて上がる
+    bit(new CylinderGeometry(0.022, 0.022, 1.30, 12).rotateZ(HALF), '#a8693e', { at: [-1.42, 1.76, BACK + 0.12] }, 0.2, WOOD.across), bit(leaf((u, v) => [(u - 0.5) * 1.12, -v * 1.02 - 0.03 * Math.sin(u * Math.PI), 0.030 * Math.sin(u * 13 + v * 1.4) * (0.3 + v)], 26, 12, 0.012), '#3a2450', { at: [-1.42, 1.75, BACK + 0.13] }, 0.1, CLOTH), ...LANES.map((lane, i) => bit(taper([[-1.86 + i * 0.085, 0.80, BACK + 0.21], [-1.86 + i * 0.085, 1.10, BACK + 0.20], [-1.60 + i * 0.085, 1.42 - i * 0.02, BACK + 0.20], [-1.13 + i * 0.03, 1.60 - i * 0.075, BACK + 0.21]], () => 0.030, 40, 8, 0.35), lane, {}, 0.1, CLOTH)),
+    // 天井から下がる灯りの、傘と線
+    bit(new CylinderGeometry(0.011, 0.011, 1.6, 8), RUBBER, { at: [0.42, 2.78, 0.1] }, 0.3), bit(lathe([[0.050, 0.330], [0.070, 0.330], [0.078, 0.250], [0.130, 0.205], [0.420, 0.030], [0.435, 0.008], [0.425, 0.000], [0.408, 0.020], [0.120, 0.186], [0.060, 0.236]], 52), RUST, { at: [0.42, 1.74, 0.1] }, 0.46, PAINT), bit(new CylinderGeometry(0.052, 0.052, 0.10, 20), BRASS, { at: [0.42, 1.93, 0.1] }, 0.7, METAL),
+    // 右の手前：革の丸い腰かけと、巻いた毛布の束
+    bit(lathe([[0.001, 0], [0.300, 0], [0.345, 0.050], [0.350, 0.150], [0.300, 0.235], [0.180, 0.268], [0.001, 0.274]], 44), HIDE, { at: [2.42, FLOOR, -0.55] }, 0.32, SKIN), ...[0.052, 0.170].map(y => bit(new TorusGeometry(0.349, 0.0060, 6, 54).rotateX(HALF), '#d8a868', { at: [2.42, FLOOR + y, -0.55] }, 0.2, SKIN))];
+}
+
 /** 地下の家。最後の丸い窓の中だけに見える。窓の半径を 3 とした大きさで、原点は窓の真ん中 */
-export function home(kit: Closet) {
-  const scene = new Scene(), room = new Group(), print = { chapter: 5, inside: 'ring' as const }, skin = gel({ ...print, rough: 0.85 }), lit = gel({ ...print, lamp: true });
-  lamps(scene, { from: [0.8, 6.5, 5.5], key: '#ffc98c', power: 3.6, rim: 1.5, sky: '#c78a9a', earth: '#4a1f34', fill: 1.15, reach: 5 });
-  const wood = (i: number) => ['#8a4a34', '#96543a', '#7d4030'][i % 3];
-  room.add(solid(weld([
-    part(new PlaneGeometry(9, 8), '#6b3a62', { at: [0, 1.2, -2.6] }), part(new BoxGeometry(9, 2.4, 0.2), '#4b2233', { at: [0, -3.24, 2.6] }), ...Array.from({ length: 10 }, (_, i) => part(new BoxGeometry(0.92, 0.10, 6), wood(i), { at: [-4.3 + i * 0.95, -1.98, -0.2] })),
-    // 棚と、拾ってきたもの
-    ...[0.55, 1.45].map(y => part(slab(2.3, 0.08, 0.5, 0.02), '#5b2d2a', { at: [1.75, y, -2.3] })), ...Array.from({ length: 9 }, (_, i) => { const h = 0.24 + 0.28 * dice(i, 2); return part(i % 3 === 1 ? new CylinderGeometry(0.12, 0.12, h, 16) : slab(0.24, h, 0.24, 0.03), ['#3f7f86', '#e9dcc2', '#c5542a', '#d9a441', '#75824c'][i % 5], { at: [0.82 + (i % 5) * 0.45, (i < 5 ? 0.59 : 1.49) + h / 2, -2.25] }); }),
-    // 腰かけの箱・敷物・机
-    part(slab(1.0, 0.56, 0.8, 0.04), '#b5793f', { at: [0, -1.65, 0.15] }), part(slab(0.98, 0.05, 0.05, 0.01), '#7d4030', { at: [0, -1.60, 0.56] }), ...LANES.map((lane, i) => part(new CylinderGeometry(2.25 - i * 0.24, 2.25 - i * 0.24, 0.02, 48), lane, { at: [0, -1.920 + i * 0.012, 0.55], size: [1, 1, 0.52] })), part(new CylinderGeometry(1.29, 1.29, 0.02, 48), '#efe0c4', { at: [0, -1.872, 0.55], size: [1, 1, 0.52] }),
-    part(slab(0.9, 0.72, 0.62, 0.04), '#5b6a72', { at: [-2.15, -1.57, -0.95] }), part(slab(0.62, 0.40, 0.5, 0.04), '#c5542a', { at: [-2.05, -1.01, -0.95], turn: [0, 0.3, 0] }), part(new CylinderGeometry(0.012, 0.012, 2.2, 6), '#2a1630', { at: [0.55, 3.0, -0.2] }), part(new CylinderGeometry(0.10, 0.42, 0.30, 26, 1, true), '#c5542a', { at: [0.55, 1.82, -0.2] })]), skin));
-  // 吊るした灯り
-  room.add(solid(weld([part(new SphereGeometry(0.15, 18, 14), '#ffe6b0', { at: [0.55, 1.72, -0.2] }), ...Array.from({ length: 13 }, (_, i) => { const k = i / 12 * 2 - 1; return part(new SphereGeometry(0.052, 12, 10), [...LANES, '#ffe6b0'][i % 5], { at: [k * 3.0, 2.10 + 0.55 * k * k, -2.4] }); })]), lit));
-  const [me, piper, pal] = [raider(kit, print, { pack: false }), raider(kit, print, { pack: false, flute: true, goggles: false }), raider(kit, print, { pack: false, goggles: true })], poses = [idle({ sit: 1 }), idle({ sit: 1, flute: 1 }), idle({ sit: 1 })];
-  me.all.position.set(0.02, -1.62, 0.22); piper.all.position.set(-1.62, -1.96, 0.75); piper.all.rotation.y = 0.55; pal.all.position.set(1.64, -1.96, 0.70); pal.all.rotation.y = -0.55; for (const one of [me, piper, pal]) { one.all.scale.setScalar(2.30); room.add(one.all); }
-  scene.add(room);
+export function home(kit: Closet, looks: Looks) {
+  const scene = new Scene(), room = new Group(), print = { chapter: 5, inside: 'ring' as const }, glass: BufferGeometry[] = [], tool = looks.tool(print); lamps(scene, { from: [0.8, 6.5, 5.5], key: '#ffcf96', power: 3.9, rim: 1.3, sky: '#c4a4c0', earth: '#5a2a34', fill: 1.35, reach: 5 });
+  // 豆電球の線：2 か所でとめて、たるませる
+  const hang = (x: number) => { const k = x < 0.4 ? (x + 3) / 3.4 : (x - 0.4) / 2.6; return 2.30 - 0.42 * 4 * k * (1 - k) * (x < 0.4 ? 1 : 0.7); }, bulbs = Array.from({ length: 15 }, (_, i) => { const x = -2.7 + i * 0.385; return { at: [x, hang(x) - 0.10, BACK + 0.36] as Vector3Tuple, hue: [...LANES, '#ffdf9a'][i % 5] }; }), cord = Array.from({ length: 41 }, (_, i): Vector3Tuple => { const x = mix(-3, 3, i / 40); return [x, hang(x), BACK + 0.36]; });
+  const goods = shelf(glass); room.add(solid(fuse([...shell(), ...goods, ...things(), bit(taper(cord, () => 0.0095, 120, 6), RUBBER, {}, 0.3), ...bulbs.map(({ at: [x, y, z] }) => bit(new CylinderGeometry(0.020, 0.024, 0.05, 12), RUBBER, { at: [x, y + 0.070, z] }, 0.3))]), tool)); const jars = solid(fuse(glass), looks.glass(print)); jars.castShadow = false; jars.renderOrder = 4; room.add(jars);
+  const lamp = [0.42, 1.80, 0.1] as Vector3Tuple, lantern = [-2.42, FLOOR + 1.06, -0.97] as Vector3Tuple; room.add(solid(fuse([bit(new SphereGeometry(0.115, 24, 18), '#fff0c8', { at: lamp }), bit(lathe([[0.001, -0.06], [0.030, -0.05], [0.036, 0], [0.022, 0.055], [0.001, 0.07]], 18), '#ffe0a0', { at: lantern }), ...bulbs.map(({ at, hue }) => bit(new SphereGeometry(0.043, 14, 10), hue, { at, size: [1, 1.25, 1] }))]), gel({ ...print, lamp: true })), halos([{ at: [lamp[0], lamp[1] - 0.05, 0.4], size: 1.50, hue: '#ffb45a', power: 0.42 }, { at: lantern, size: 0.75, hue: '#ffa040', power: 0.42 }, ...bulbs.map(({ at, hue }) => ({ at, size: 0.27, hue, power: 0.42 }))], print));
+  const wears = { pack: false, print }, [me, piper, pal] = [raider(kit, print, wears), raider(kit, print, { ...wears, flute: true, goggles: false, fold: 'none', dye: PIPER }), raider(kit, print, { ...wears, scarf: true, mug: true, goggles: false, headset: true, fold: 'right', dye: PAL })], poses = [idle({ perch: 1 }), idle({ sit: 1, flute: 1 }), idle({ sit: 1, mug: 1 })];
+  // 腰かける高さは、足の裏が床に着くところ
+  me.all.position.set(0.02, 0, 0.30); piper.all.position.set(-1.60, 0, 0.86); piper.all.rotation.y = 0.50; pal.all.position.set(1.62, 0, 0.82); pal.all.rotation.y = -0.50; for (const one of [me, piper, pal]) { one.all.scale.setScalar(1.80); room.add(one.all); }
+  // 少し見下ろして、床と敷物を見せる
+  room.rotation.x = 0.13; scene.add(room);
   return {
     scene, room, piper,
     /** play：笛を吹いている強さ */
     tick(time: number, play: number, near: number) {
-      const beat = Math.sin(time * 5.2) * play; poses[0].turn = -0.55 * Math.max(play, near) + 0.10 * Math.sin(time * 0.5); poses[0].tilt = 0.10 * beat; poses[2].turn = -0.30 * play + 0.12 * Math.sin(time * 0.6 + 2); poses[2].tilt = -0.10 * beat; poses[1].flute = Math.max(0.25, play, near * 0.8); poses[1].turn = 0.06 * beat;
-      [me, piper, pal].forEach((one, i) => { one.pose(poses[i], time + i * 1.7); one.all.position.y = [-1.68, -1.98, -1.98][i] + 0.05 * Math.abs(beat) * (i ? 1 : 0.6); });
+      const beat = Math.sin(time * 5.2) * play; poses[0].turn = -0.55 * Math.max(play, near) + 0.10 * Math.sin(time * 0.5); poses[0].tilt = 0.10 * beat; poses[2].turn = -0.30 * play + 0.12 * Math.sin(time * 0.6 + 2); poses[2].tilt = -0.10 * beat; poses[1].flute = Math.max(play, near * 0.35); poses[1].turn = 0.06 * beat;
+      [me, piper, pal].forEach((one, i) => { one.pose(poses[i], time + i * 1.7); one.all.position.y = [-1.655, FLOOR + 0.055, FLOOR + 0.055][i] + 0.05 * Math.abs(beat) * (i ? 1 : 0.6); });
     },
   };
-}
-/** 路線図の上を走る、小さな車。車輪の下が原点で、右を向いている */
-export function trolley(kit: Closet) {
-  const all = new Group(), turn = new Group(), skin = gel({ chapter: 3 }), wheels = [0, 1, 2, 3].map(i => { const one = solid(weld([part(new CylinderGeometry(0.115, 0.115, 0.07, 20).rotateX(deep), '#2c2036'), part(new CylinderGeometry(0.05, 0.05, 0.085, 12).rotateX(deep), '#d9a441'), part(new BoxGeometry(0.17, 0.03, 0.078), '#f3ead6')]), skin); one.position.set(i % 2 ? 0.27 : -0.27, 0.115, i > 1 ? 0.27 : -0.27); return one; });
-  turn.add(solid(weld([part(slab(0.92, 0.36, 0.56, 0.07), '#c8512a', { at: [0, 0.38, 0] }), part(slab(1.0, 0.07, 0.64, 0.03), '#e9dcc2', { at: [0, 0.57, 0] }), ...LANES.map((lane, i) => part(slab(0.86, 0.032, 0.012, 0.004), lane, { at: [0, 0.47 - i * 0.046, 0.286] }))]), skin), ...wheels); all.add(turn);
-  const rider = raider(kit, { chapter: 3 }, { goggles: true, pack: true }); rider.all.scale.setScalar(0.96); rider.all.position.set(0, 0.40, 0); turn.add(rider.all); const act = idle(); let way = 1;
-  return { all, turn, /** speed：右へ進むのが正 */
-  tick(time: number, speed: number, dt: number) { const fast = Math.min(1, Math.abs(speed) / 9); act.droop += (fast * 0.75 - act.droop) * (1 - Math.exp(-dt * 6)); act.up = 0.15 * (1 - fast); act.hands += ((fast > 0.55 ? 1 : 0) - act.hands) * (1 - Math.exp(-dt * 5)); if (Math.abs(speed) > 0.4) way += (Math.sign(speed) - way) * (1 - Math.exp(-dt * 9)); rider.all.rotation.y = deep * 0.62 * way; act.turn = -0.35 * way * (1 - fast) + 0.12 * Math.sin(time * 0.7); rider.pose(act, time); wheels.forEach(one => { one.rotation.z -= speed * dt / 0.115 * 0.55; }); turn.position.y = 0.018 * fast * Math.abs(Math.sin(time * 21)); } };
 }

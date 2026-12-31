@@ -1,16 +1,17 @@
 import { Scene } from 'three';
 import { clamp } from '../maths';
-import { trolley } from './home';
+import type { Looks } from './looks';
 import type { Closet } from './raider';
 import type { Ribbon } from './ribbon';
 import type { Route } from './route';
 import { lamps } from './tone';
 import { nearest } from './trace';
+import { trolley } from './trolley';
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** ゲーム分析：路線図の上を、うさぎの車が、選んだ駅まで走る。ほかの線へは、幹まで戻って乗り換える */
-export function ride(kit: Closet) {
-  const scene = new Scene(), { sun } = lamps(scene, { reach: 3, from: [-3, 5, 8], fill: 1.7, rim: 1.4, sky: '#fff2df', earth: '#c9a68a' }), car = trolley(kit); scene.add(car.all);
+export function ride(kit: Closet, looks: Looks) {
+  const scene = new Scene(), { sun } = lamps(scene, { reach: 3, from: [-3, 5, 8], fill: 1.7, rim: 1.4, sky: '#fff2df', earth: '#c9a68a' }), car = trolley(kit, looks); scene.add(car.all);
   let [lane, s, speed, angle, slipX, slipY, key] = [-1, 0, 0, 0, 0, 0, ''];
   return {
     scene,

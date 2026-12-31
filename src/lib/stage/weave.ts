@@ -34,3 +34,12 @@ ${kinds.map(one => `if (kind == ${KIND[one] / 2}) { lay3(${one}Mat, spot, dx, dy
     drop() { names.forEach(one => { const left = (users.get(one) ?? 1) - 1; users.set(one, left); if (!left) { void open.get(one)?.then(map => map.dispose()); open.delete(one); } }); },
   };
 }
+/** 縫い目。seam は、線からの離れ d と、線に沿った長さ s（どちらも m）から、溝と糸の濃さを返す。sew で、色と照りに縫い付ける */
+export const SEAM = `vec2 seam(float d, float s) { float t = abs(fract(s * 30.0) - 0.5) / 30.0; return vec2(smoothstep(0.0055, 0.0010, abs(d)), smoothstep(0.0046, 0.0026, length(vec2(abs(d) - 0.0125, max(0.0, t - 0.0095))))); }
+void sew(inout vec3 c, inout float shine, vec2 k, vec3 thread) { c = mix(c * (1.0 - 0.72 * k.x), thread, k.y); shine = mix(shine, 0.18, k.y); }`;
+/** 毛の、目と鼻のまわりだけ短くする長さ（lib/stage/doll の face に合わせる）。near が、いちばん近い縁までの離れ */
+export const FACE = 'float near = min(length(vec3(abs(position.x), position.yz) - vec3(0.0975, 0.018, -0.214)) - 0.050, length(position - vec3(0.0, -0.050, -0.246)) - 0.014);';
+/** 耳の内側の、うすい桃色。vStuff が、耳の幅と長さ */
+export const PINK = 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.21, 0.23), smoothstep(0.34, 0.20, abs(vStuff.x - 0.5)) * smoothstep(0.05, 0.16, vStuff.y) * smoothstep(0.92, 0.72, vStuff.y) * 0.85);';
+/** 帯の形（strip）で、uv に貼った生地の傾き by を、面 p の上の向きに直す */
+export const ALONG = 'vec3 along(vec3 n, vec3 p, vec2 q, vec2 by) { vec3 a = cross(dFdy(p), n), b = cross(n, dFdx(p)), t = a * dFdx(q.x) + b * dFdy(q.x), u = a * dFdx(q.y) + b * dFdy(q.y); return (t * by.x + u * by.y) * inversesqrt(max(max(dot(t, t), dot(u, u)), 1e-20)); }';

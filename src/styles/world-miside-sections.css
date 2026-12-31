@@ -1,0 +1,32 @@
+/* 米塔の世界：章の部品の形。広い画面・狭い画面の、どちらでも同じもの */
+
+.mi-chapter { position: relative; } .mi-stage { position: relative; overflow: hidden; } .mi-band { display: none; }
+
+/* 表紙 */
+.mi-name { display: grid; justify-items: center; } .mi-mark { display: block; width: 100%; height: auto; aspect-ratio: 1; } /* 職業：標志の棚の下に付けた、名札 */
+.mi-job { width: max-content; margin: 0; padding: 0.26em 1.15em 0.32em; border: 3px solid var(--mi-white); border-radius: 999px; background: linear-gradient(#dc2f68, #b31450); box-shadow: 0 0 0 2px var(--mi-plum), 0 4px 0 2px var(--mi-plum); color: #fff; font-family: var(--font-display); font-weight: 900; line-height: 1.25; letter-spacing: 0.04em; } .mi-job:lang(en) { font-weight: 400; letter-spacing: 0.01em; }
+.mi-tagline { width: max-content; max-width: 88vw; margin: 0; color: var(--mi-plum); font-weight: 900; line-height: 1.4; }
+
+/* プロフィール：見出しは、小さな札。写真の下の白い所に、名前 */
+.mi-rows, .mi-facts { margin: 0; } .mi-rows dt, .mi-facts dt { color: var(--c-ink-3); font-size: var(--mi-small); font-weight: 700; line-height: 1.4; } .mi-rows dd, .mi-facts dd { margin: 0; font-weight: 700; line-height: 1.45; } .mi-rows small { display: block; color: var(--c-ink-2); font-size: var(--mi-small); font-weight: 500; }
+.mi-photo { --paper: linear-gradient(135deg, #ffd0d2, #f59fb0); position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; aspect-ratio: 0.86; padding: 0; border: 0; background: none; color: var(--mi-plum); font-family: inherit; text-align: center; cursor: pointer; } .mi-photo > i { position: absolute; inset: 0; border-radius: 3px; background: var(--snap, var(--paper)) 50% 13.3% / 86.8% 64.3% no-repeat, #fffaf3; box-shadow: 0 5px 14px rgb(90 20 50 / 0.24); } .mi-photo > span { position: relative; display: grid; align-content: center; min-height: 28.5%; padding: 0 4px 1px; } .mi-photo b { font-weight: 900; line-height: 1.22; } .mi-photo small { font-weight: 700; line-height: 1.25; color: var(--c-ink-3); }
+.mi-photo:nth-child(2) { --paper: linear-gradient(135deg, #cfe8f8, #8cc6ee); } .mi-photo:nth-child(3) { --paper: linear-gradient(135deg, #e2d0f2, #b48fd0); } .mi-photo:nth-child(4) { --paper: linear-gradient(135deg, #fbe3b4, #f0b83c); } .mi-photo:is(:hover, :focus-visible) b { color: var(--mi-berry); }
+
+/* 作品：窓に見える絵と、カセット */
+.mi-pane { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; } .mi-pane img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; } .mi-pane img[data-old] { z-index: 0; } .mi-pane img:last-child { z-index: 1; }
+.mi-carts { margin: 0; padding: 0; list-style: none; } .mi-carts button { position: relative; display: block; width: 100%; height: 100%; padding: 20% 9% 9%; border: 0; border-radius: 9px; background: linear-gradient(rgb(255 255 255 / 0.30), transparent 40%), var(--cart, #e2512f); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35), 0 3px 8px rgb(80 20 60 / 0.26); cursor: pointer; } .mi-carts img { display: block; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; } .mi-carts li:nth-child(2) { --cart: #b48fd0; } .mi-carts li:nth-child(3) { --cart: #d81f57; } .mi-carts li:nth-child(4) { --cart: #4f86bd; } .mi-carts li:nth-child(5) { --cart: #f0b83c; }
+.mi-notes { position: relative; display: grid; } .mi-note { grid-area: 1 / 1; min-width: 0; } .mi-note[data-old] { opacity: 0; pointer-events: none; } .mi-summary { margin: 0; }
+.mi-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (prefers-reduced-motion: no-preference) { .mi-note[data-old] { animation: mi-gone 210ms ease-in both; } .mi-note[data-fresh] { animation: mi-come 420ms 330ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; } .mi-pane img[data-fresh] { animation: mi-fade 320ms ease-out backwards; } } @keyframes mi-gone { from { opacity: 1; } to { opacity: 0; } } @keyframes mi-come { from { opacity: 0; translate: 0 10px; } } @keyframes mi-fade { from { opacity: 0; } }
+
+/* 分析：棚のカセットの札と、日よけに刷った記事 */
+.mi-rack { margin: 0; padding: 0; list-style: none; } .mi-rack button { display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; padding: 2px 13px; border: 0; border-radius: 7px; background: #fff6ec; color: var(--mi-plum); font-family: inherit; font-weight: 900; line-height: 1.22; text-align: center; font-feature-settings: "palt"; cursor: pointer; } .mi-rack button[aria-current] { color: var(--mi-berry); }
+.mi-tale h3 { color: var(--mi-plum); } .mi-art { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .mi-art img { display: block; width: 100%; height: auto; } .mi-tale[data-old] { opacity: 0; pointer-events: none; }
+
+/* 連絡先：届いた言葉と、返事 */
+.mi-bubble { position: relative; margin: 0; border-radius: 1.3em; background: var(--mi-white); color: var(--c-ink); } .mi-bubble::after { content: ""; position: absolute; left: -0.42em; bottom: 0.62em; width: 1.2em; height: 1.1em; border-radius: 0 0 1em 0; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.mi-reply { background: #ffe1e3; } .mi-reply::after { left: auto; right: -0.42em; border-radius: 0 0 0 1em; clip-path: polygon(0 0, 100% 100%, 0 100%); } .mi-mail { display: block; width: fit-content; max-width: 100%; color: var(--mi-plum); font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: lining-nums; text-decoration: underline; text-decoration-color: rgb(189 26 87 / 0.45); text-decoration-thickness: 2px; text-underline-offset: 0.24em; } .mi-mail:hover { color: var(--mi-berry); }
+
+/* お礼 */
+.mi-thanks h2 { margin: 0; color: #fff3f4; font-family: var(--font-display); font-weight: 900; line-height: 1.36; text-shadow: 0 2px 0 #7b1f5c; } .mi-thanks:lang(en) h2 { font-weight: 400; line-height: 1.1; } .mi-ending .mi-bye h2 > span[data-word] { display: block; }
+.mi-ending .world-colophon { --ink: #4a1f4d; --halo: rgb(240 205 224 / 0.9); z-index: 14; }
