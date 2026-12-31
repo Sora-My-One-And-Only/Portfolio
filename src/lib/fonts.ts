@@ -87,8 +87,10 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   splat: (locale) => ({ ja: 'Dela+Gothic+One&family=M+PLUS+1:wght@500;800', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Bagel+Fat+One&family=Rubik:wght@500;700;800' })[locale],
   hifi: (locale) => ({ ja: 'Monomaniac+One&family=Noto+Sans+JP:wght@500;800;900', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Kanit:ital,wght@0,400;0,500;0,600;1,800;1,900' })[locale],
   mario: (locale) => ({ ja: 'Noto+Sans+JP:wght@500;700;900', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Titan+One&family=DM+Sans:opsz,wght@9..40,500..800' })[locale],
+  kirby: (locale) => ({ ja: 'Cherry+Bomb+One&family=M+PLUS+Rounded+1c:wght@500;700;800;900', zh: 'Chiron+GoRound+TC:wght@500;700;900|M+PLUS+Rounded+1c:wght@500;700;900&text=%EF%BC%8C%E3%80%82%E3%80%81%EF%BC%9A%EF%BC%9B%EF%BC%81%EF%BC%9F', en: 'DynaPuff:wght@700&family=Fredoka:wght@500;600' })[locale],
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {
-  if (import.meta.env.MODE !== 'offline') addSheet(WORLD_FONTS[world](locale));
+  // 記号だけを別の書体から借りる世界は、一覧を「|」で 2 つに分けてある（借りる字を絞る text= は、その一覧の書体ぜんぶに効くため）
+  if (import.meta.env.MODE !== 'offline') WORLD_FONTS[world](locale).split('|').forEach(addSheet);
 }

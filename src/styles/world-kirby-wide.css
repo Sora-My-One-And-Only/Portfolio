@@ -1,0 +1,51 @@
+/* 星之卡比 探索发现 の世界：広い窓の版面。通りは横へ進み、章ごとに、もちが次の物へ飛び移る。文章は、地平線（窓の 68 %）より上の、空に置く。
+   条件は lib/kirby/link.ts の WIDE とそろえる */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .kb-stage { height: 100vh; min-height: 560px; } .kb-in { height: 100%; } .kb-band { position: absolute; inset: 0; } .kb-page { position: absolute; }
+  /* 表紙 */
+  .kb-top .kb-seat { left: calc(69% - min(23vw, 38.5vh)); bottom: 14%; width: min(46vw, 77vh); aspect-ratio: 2.9 / 1.96; }
+  .kb-mark { position: absolute; left: calc(27% - var(--u) * 17); top: calc(var(--kb-bar) + var(--u) * 0.4); width: calc(var(--u) * 34) !important; }
+  .kb-slogan { position: absolute; left: 0; top: calc(var(--kb-bar) + var(--u) * 31.4); width: 54%; text-align: center; } .kb-tagline { font-size: calc(var(--u) * 2.2); } .kb-job { margin-top: calc(var(--u) * 0.5); font-size: calc(var(--u) * 1.4); }
+  /* プロフィール */
+  .kb-about .kb-seat { left: calc(22% - min(11.5vw, 18.75vh)); bottom: 3.5%; width: min(23vw, 37.5vh); aspect-ratio: 1.24 / 2.05; }
+  .kb-about .kb-page { left: 42%; right: 6.5%; top: calc(var(--kb-bar) + var(--u) * 2.4); } .kb-about .kb-lead { margin-top: calc(var(--u) * 1.1); } .kb-about .kb-lead { font-size: calc(var(--u) * 1.24); } .kb-facts { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.36); } .kb-facts dt { font-size: max(12px, calc(var(--u) * 1.1)); }
+  .kb-tags { position: absolute; left: 42%; right: 6.5%; bottom: calc(var(--u) * 2.2); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--u) * 1.5); }
+  /* 作品 */
+  .kb-works .kb-title:lang(en) { font-size: calc(var(--u) * 3.7); }
+  .kb-works .kb-seat { left: calc(70% - min(22vw, 34vh)); top: calc(54.4vh - min(12.5vw, 19.32vh)); width: min(44vw, 68vh); height: min(25vw, 38.64vh); }
+  .kb-works-in { position: absolute; left: 5%; width: 35.5%; top: calc(var(--kb-bar) + var(--u) * 1.9); bottom: 0; } .kb-works-lead { margin-top: calc(var(--u) * 0.6); }
+  .kb-notes { margin-top: calc(var(--u) * 1.5); } .kb-note h3 { margin-top: calc(var(--u) * 0.6); } .kb-note .kb-summary { margin-top: calc(var(--u) * 0.6); } .kb-metrics { margin-top: calc(var(--u) * 0.6); } .kb-note .world-actions { margin: calc(var(--u) * 1.1) -6px 0; }
+  .kb-fence { position: absolute; left: calc(var(--u) * 0.6); bottom: calc(var(--u) * 1.4); width: 89%; } .kb-more { position: absolute; left: calc(100% + 24vw); bottom: calc(var(--u) * 1.6); width: max-content; }
+  /* 分析 */
+  .kb-analysis .kb-seat { left: calc(28% - min(19vw, 34.2vh)); bottom: 18%; width: min(38vw, 68.4vh); aspect-ratio: 1.995 / 1.34; }
+  .kb-analysis .kb-page { left: 53.5%; right: 5%; top: calc(var(--kb-bar) + var(--u) * 1.7); } .kb-analysis .kb-title { font-size: calc(var(--u) * 4.4); } .kb-analysis-lead { margin-top: calc(var(--u) * 0.8); } .kb-cover-card { width: 84%; margin-top: calc(var(--u) * 1.0); } .kb-tales { margin-top: calc(var(--u) * 1.0); } .kb-tale h3 { margin-top: calc(var(--u) * 0.6); } .kb-tale .kb-summary { margin-top: calc(var(--u) * 0.6); } .kb-reads { margin: calc(var(--u) * 1.0) -6px 0; }
+  /* 連絡先・お礼 */
+  .kb-contact .kb-seat { left: calc(72% - min(8.5vw, 14.1vh)); bottom: 4.5%; width: min(17vw, 28.2vh); aspect-ratio: 1 / 2.2; }
+  .kb-contact .kb-page { left: 9%; width: 48%; top: calc(var(--kb-bar) + var(--u) * 8); } .kb-contact .kb-title { font-size: calc(var(--u) * 6.4); } .kb-contact .kb-lead { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.4); } .kb-mail { margin-top: calc(var(--u) * 2.4); font-size: calc(var(--u) * 2.6); } .kb-call :is(.world-actions, div) { margin-top: calc(var(--u) * 1.6); }
+  .kb-ending .kb-seat { left: calc(74% - min(9vw, 14.2vh)); bottom: 12%; width: min(18vw, 28.4vh); aspect-ratio: 1.3 / 2.9; }
+  .kb-ending .kb-page { left: 9%; width: 50%; top: calc(var(--kb-bar) + var(--u) * 9); } .kb-ending .kb-title { font-size: calc(var(--u) * 6.2); } .kb-ending .world-actions, .kb-ending .kb-page > div { margin-top: calc(var(--u) * 3); }
+}
+/* 小さめの窓：2 つのボタンが、横に並びきるように、詰める */
+@media (min-width: 1024px) and (max-width: 1400px) and (min-aspect-ratio: 11/10) { .world-kirby .kb-note .world-actions :is(.btn-3d-primary, .btn-3d-secondary) { padding-inline: 1.05em; } }
+@media (min-width: 1024px) and (max-width: 1240px) and (min-aspect-ratio: 3/2) { .kb-works-lead { display: none; } .kb-notes { margin-top: calc(var(--u) * 0.9); } .kb-works .kb-title { font-size: calc(var(--u) * 4.0); } .kb-note h3 { font-size: calc(var(--u) * 1.8); } }
+/* 横に長い窓：物を少し小さくして、頭の上の吹き出しと、足もとの小さな子の場所を空け、分析の文章は、草にかからないように詰める */
+@media (min-width: 1024px) and (min-aspect-ratio: 3/2) {
+  .kb-contact .kb-seat { left: calc(72% - min(8.5vw, 12.6vh)); bottom: 5.5%; width: min(17vw, 25.2vh); } .kb-about .kb-seat { left: calc(22% - min(11.5vw, 17.6vh)); bottom: 7%; width: min(23vw, 35.2vh); }
+  .kb-analysis .kb-page { top: calc(var(--kb-bar) + var(--u) * 1.0); } .kb-analysis .kb-title { font-size: calc(var(--u) * 4.0); } .kb-analysis-lead { margin-top: calc(var(--u) * 0.6); } .kb-cover-card { width: 68%; } .kb-tales { margin-top: calc(var(--u) * 0.8); } .kb-tale h3 { margin-top: calc(var(--u) * 0.45); } .kb-tale .kb-summary { margin-top: calc(var(--u) * 0.45); }
+}
+/* 縦に長めの窓：物を右下へ寄せ、文章の列を細く、下へ長くする */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  html[data-world='kirby'] { --kb-text: max(13.5px, calc(var(--u) * 1.24)); --kb-small: max(12px, calc(var(--u) * 1.04)); }
+  .kb-mark { left: calc(26% - var(--u) * 19.5); width: calc(var(--u) * 39) !important; } .kb-slogan { top: calc(var(--kb-bar) + var(--u) * 36.2); width: 52%; } .kb-works-lead { margin-top: calc(var(--u) * 1.1); } .kb-analysis-lead { margin-top: calc(var(--u) * 1.2); }
+  .kb-analysis .kb-page { top: calc(var(--kb-bar) + var(--u) * 2.8); } .kb-cover-card { width: 90%; margin-top: calc(var(--u) * 1.5); } .kb-tales { margin-top: calc(var(--u) * 1.7); } .kb-tale h3 { margin-top: calc(var(--u) * 0.9); font-size: calc(var(--u) * 2.15); } .kb-tale .kb-summary { margin-top: calc(var(--u) * 0.9); font-size: calc(var(--u) * 1.36); } .kb-reads { margin-top: calc(var(--u) * 1.8); }
+  .kb-works .kb-seat { left: calc(71.5% - 20.5vw); top: calc(57vh - 11.65vw); width: 41vw; height: 23.3vw; } .kb-works-in { width: 29%; } .kb-works .kb-metrics { grid-template-columns: minmax(0, 1fr); } .kb-more { left: calc(100% + 28vw); } .kb-fence { width: 34vw; }
+  @media (max-width: 1100px) { .kb-fence button { font-size: 11.5px; letter-spacing: -0.03em; } }
+}
+/* 章を画面に留める版面：文章は、画面に固定しておく。もちが飛び立つと消えて、次の場所が見えてきたら出る（いつ出すかは lib/stage/kirby/world.ts の data-on） */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (prefers-reduced-motion: no-preference) {
+    .kb-chapter { --pinned: 1; } .kb-stage { position: sticky; top: 0; } .kb-top { height: 118vh; } .kb-about { height: 150vh; } .kb-works { height: 440vh; } .kb-analysis { height: 165vh; } .kb-contact { height: 145vh; }
+    html[data-scene='on'] .kb-in { position: fixed; inset: 0 0 auto; height: 100vh; min-height: 560px; } html[data-scene='on'] .kb-chapter:not([data-on]) .kb-in { pointer-events: none; } html[data-scene='on'] .kb-chapter:not([data-on]) .kb-in * { pointer-events: none !important; }
+    html[data-scene='on'] .kb-in > :not(.kb-band) { transition: opacity 140ms, translate 420ms cubic-bezier(0.3, 1.5, 0.5, 1); } html[data-scene='on'] .kb-chapter:not([data-on]) .kb-in > :not(.kb-band) { opacity: 0; translate: 0 26px; transition: opacity 110ms, translate 110ms ease-in; }
+  }
+}

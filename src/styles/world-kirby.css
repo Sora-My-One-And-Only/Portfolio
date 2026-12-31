@@ -1,0 +1,74 @@
+/* 星之卡比 探索发现 の世界：草に埋もれた海辺の商店街を、小さなもちが、ひと口ずつほおばっていく。文章は、空に直に書く。題名は、ふくらんだ黄色い字で、ふれると、どれも、つぶれて、はね返る。
+   色・書体・題名・ボタン・つり看板・ひとこと。章の部品の形は world-kirby-sections.css、広い版面は -wide.css、狭い版面は -phone.css、専用ページは -pages.css */
+
+html[data-world="kirby"] {
+  --kb-ink: #12306b;
+  --kb-cream: #fff3df;
+  --kb-yellow: #ffd21f;
+  --kb-red: #cb3a22;
+  --c-bg: #fff9ef;
+  --c-surface: #ffffff;
+  --c-inset: #f6efdf;
+  --c-ink: #12306b;
+  --c-ink-2: #2a4579;
+  --c-ink-3: #435b8a;
+  --c-rule: #dfe3ea;
+  --c-accent: #cb3a22;
+  --c-accent-2: #0d6cb0;
+  --u: min(1vw, 1.72vh);
+  --kb-bar: clamp(58px, calc(var(--u) * 4.8), 92px);
+  --kb-text: clamp(15px, calc(var(--u) * 1.14), 27px);
+  --kb-small: clamp(13px, calc(var(--u) * 0.96), 22px);
+  --font-display: 'DynaPuff', system-ui, sans-serif;
+  --font-sans: 'Fredoka', sans-serif;
+  --font-mono: 'Fredoka', sans-serif;
+}
+html[data-world="kirby"]:lang(ja) { --font-display: 'Cherry Bomb One', 'M PLUS Rounded 1c', sans-serif; --font-sans: 'M PLUS Rounded 1c', sans-serif; --font-mono: 'M PLUS Rounded 1c', sans-serif; }
+/* 中国語の丸い書体は繁体字のもので、「，」や「。」が、字の枠のまんなかに来る。句読点だけ、左下に付く書体で補う */
+html[data-world="kirby"]:lang(zh) { --font-display: 'M PLUS Rounded 1c', 'Chiron GoRound TC', 'Noto Sans SC', sans-serif; --font-sans: 'M PLUS Rounded 1c', 'Chiron GoRound TC', 'Noto Sans SC', sans-serif; --font-mono: var(--font-sans); }
+
+html[data-world="kirby"], html[data-world="kirby"] body { background: #6cc6fb; }
+.world-kirby { --ink: var(--kb-ink); font-family: var(--font-sans); font-size: var(--kb-text); font-weight: 500; line-height: 1.78; color: var(--c-ink); } .world-kirby:lang(en) { line-height: 1.5; }
+.world-kirby ::selection { background: var(--kb-ink); color: #fff; }
+.world-kirby :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--kb-ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+
+/* 題名：紺の縁・白い縁・黄色い面の 3 枚重ね。縁は、どの字の後ろにも通るように、字の奥（z-index の負）に置く */
+.kb-title { position: relative; isolation: isolate; margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 5.0); font-weight: 900; line-height: 1.12; letter-spacing: 0; font-synthesis: none; } .kb-title:lang(en) { font-weight: 700; } .kb-title:lang(ja) { font-weight: 900; }
+.kb-letters { display: block; } .kb-word { display: inline-block; white-space: nowrap; } .kb-word + .kb-word { margin-left: 0.3em; } .kb-title:lang(ja) .kb-word + .kb-word { margin-left: 0; }
+.kb-letters i { position: relative; top: calc(sin(var(--n) * 2.1rad + 0.5rad) * 0.055em); display: inline-block; margin: 0 0.012em; background: linear-gradient(#ffee8c 18%, #ffd21f 52%, #ffb50f 88%); background-clip: text; -webkit-background-clip: text; color: transparent; font-style: normal; transform-origin: 50% 88%; }
+.kb-letters i::before, .kb-letters i::after { content: attr(data-c); position: absolute; left: 0; top: 0; color: transparent; pointer-events: none; }
+/* 縁は、同じ字を、円の上に少しずつずらして重ねた影（text-stroke では、画の角から、細いとげが出る） */
+.kb-letters i::before { z-index: -2; text-shadow: #12306b 0.1250em 0.0350em, #12306b 0.1207em 0.0674em, #12306b 0.1083em 0.0975em, #12306b 0.0884em 0.1234em, #12306b 0.0625em 0.1433em, #12306b 0.0324em 0.1557em, #12306b 0 0.1600em, #12306b -0.0324em 0.1557em, #12306b -0.0625em 0.1433em, #12306b -0.0884em 0.1234em, #12306b -0.1083em 0.0975em, #12306b -0.1207em 0.0674em, #12306b -0.1250em 0.0350em, #12306b -0.1207em 0.0026em, #12306b -0.1083em -0.0275em, #12306b -0.0884em -0.0534em, #12306b -0.0625em -0.0733em, #12306b -0.0324em -0.0857em, #12306b 0em -0.0900em, #12306b 0.0324em -0.0857em, #12306b 0.0625em -0.0733em, #12306b 0.0884em -0.0534em, #12306b 0.1083em -0.0275em, #12306b 0.1207em 0.0026em; }
+.kb-letters i::after { z-index: -1; text-shadow: #fff 0.0680em 0, #fff 0.0628em 0.0260em, #fff 0.0481em 0.0481em, #fff 0.0260em 0.0628em, #fff 0 0.0680em, #fff -0.0260em 0.0628em, #fff -0.0481em 0.0481em, #fff -0.0628em 0.0260em, #fff -0.0680em 0, #fff -0.0628em -0.0260em, #fff -0.0481em -0.0481em, #fff -0.0260em -0.0628em, #fff 0em -0.0680em, #fff 0.0260em -0.0628em, #fff 0.0481em -0.0481em, #fff 0.0628em -0.0260em; }
+.kb-lead, .kb-role, .kb-summary, .kb-job, .kb-tagline { margin: 0; }
+:where(.world-kirby main) h3 { margin: 0; font-family: var(--font-sans); font-weight: 900; line-height: 1.32; } :where(.world-kirby main) h3:lang(en) { font-weight: 600; line-height: 1.14; }
+
+/* ボタン：題名の字と同じ、黄色い面・白い縁・紺の縁。指すと、つぶれて、はね返る */
+.world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { --face: linear-gradient(#ffe56a, #ffc81c); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3.1)); margin: 6px; padding: 0.36em 1.5em 0.42em; border: 0; border-radius: 99px; background: var(--face); box-shadow: 0 0 0 3.5px #fff, 0 0 0 6.5px var(--kb-ink), 0 9px 0 0 rgb(18 48 107 / 0.20); color: var(--kb-ink); font-family: var(--font-sans); font-size: var(--kb-text); font-weight: 800; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; } .world-kirby:lang(en) :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { font-weight: 600; }
+.world-kirby :is(.btn-3d-secondary, .world-more :where(button)) { --face: linear-gradient(#ffffff, #e9f5ff); }
+.world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: none; }
+.world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { transform: none; box-shadow: 0 0 0 3.5px #fff, 0 0 0 6.5px var(--kb-ink), 0 9px 0 0 rgb(18 48 107 / 0.20); filter: brightness(1.05); }
+.world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { scale: 1.05 0.84; }
+.world-kirby .world-actions, .world-kirby .world-more { gap: 10px 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more button, .kb-tag, .kb-home) { transition: scale 220ms cubic-bezier(0.3, 2.4, 0.5, 1); } .world-kirby :is(.btn-3d-primary, .btn-3d-secondary, .world-more button, .kb-tag, .kb-home):is(:hover, :focus-visible) { animation: kb-jelly 520ms ease-out; }
+}
+@keyframes kb-jelly { 0% { scale: 1 1; } 22% { scale: 1.07 0.84; } 46% { scale: 0.95 1.10; } 70% { scale: 1.025 0.96; } 100% { scale: 1 1; } }
+
+/* ---- ヘッダー：軒からつった看板。いまの章の下には、のびるもち ---- */
+.kb-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--kb-bar); padding: 6px 22px 0 20px; color: var(--kb-ink); pointer-events: none; } .kb-header > * { pointer-events: auto; }
+.kb-home { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(#ffe56a, #ffc81c); box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--kb-ink); color: var(--kb-ink); cursor: pointer; }
+.kb-nav, .kb-header .world-tools { position: relative; height: 46px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 2.5px var(--kb-ink); }
+.kb-nav::before, .kb-header .world-tools::before { content: ""; position: absolute; z-index: -1; left: 26px; right: 26px; bottom: 100%; height: 30px; border: solid var(--kb-ink); border-width: 0 2.5px; pointer-events: none; }
+.kb-nav { isolation: isolate; display: flex; align-items: center; margin-left: auto; padding: 0 5px; }
+.kb-nav > button { position: relative; z-index: 1; display: grid; place-items: center; height: 36px; padding: 0 1.15em 1px; border: 0; border-radius: 99px; background: none; color: var(--kb-ink); font-family: var(--font-sans); font-size: var(--kb-small); font-weight: 800; line-height: 1.2; white-space: nowrap; cursor: pointer; } .kb-nav:lang(en) > button { font-weight: 600; } .kb-nav > button:not([aria-current]):hover { background: #dff1ff; }
+.kb-blob { position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 99px; background: linear-gradient(#ffe56a, #ffc81c); } .kb-blob[data-none] { opacity: 0; scale: 1 0.2; }
+@media (prefers-reduced-motion: no-preference) { .kb-blob { transition: left 520ms cubic-bezier(0.5, 1.5, 0.5, 1), right 210ms cubic-bezier(0.3, 0.8, 0.4, 1), opacity 160ms, scale 300ms cubic-bezier(0.3, 2.2, 0.5, 1); } .kb-blob[data-way='-1'] { transition: left 210ms cubic-bezier(0.3, 0.8, 0.4, 1), right 520ms cubic-bezier(0.5, 1.5, 0.5, 1), opacity 160ms, scale 300ms cubic-bezier(0.3, 2.2, 0.5, 1); } .kb-nav > button { transition: background-color 140ms; } }
+.kb-header .world-tools { gap: 2px; margin-left: 16px; padding: 0 10px; } .kb-header .world-tool { border: 0; border-radius: 99px; background: none; color: inherit; } .kb-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .kb-header .world-tools div > span[aria-hidden='true'] { border-radius: 99px; background: var(--kb-ink); } .kb-header .world-tools div button { font-family: var(--font-sans); font-weight: 800; color: var(--kb-ink); } .kb-header .world-tools div button[aria-pressed='true'], .kb-header .world-tools div button[aria-current] { color: #fff !important; } .kb-header .world-tool:hover { background: #dff1ff; }
+
+/* 通りの物を押すための、見えないボタンと、ひとこと */
+.kb-spot { position: fixed; z-index: 34; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .kb-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .kb-spot { display: none; }
+.kb-voice { position: fixed; z-index: 38; left: 50%; top: 0; width: max-content; max-width: min(17em, 84vw); margin: 0; translate: -50% -100%; font-size: clamp(16px, calc(var(--u) * 1.22), 30px); line-height: 1.5; pointer-events: none; }
+.kb-voice span { position: relative; display: block; margin-bottom: 14px; padding: 0.62em 1.35em 0.7em; border-radius: 1.7em; background: #fff; box-shadow: 0 0 0 3px var(--kb-ink); color: var(--kb-ink); font-weight: 800; text-align: center; text-wrap: balance; } .kb-voice:lang(en) span { font-weight: 600; } .kb-voice span::before, .kb-voice span::after { content: ""; position: absolute; left: 50%; top: 100%; width: 24px; height: 15px; translate: -50% 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: var(--kb-ink); } .kb-voice span::after { top: calc(100% - 4px); background: #fff; }
+html:not(:lang(en)) .kb-voice { word-break: keep-all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .kb-voice span { animation: kb-pop 380ms cubic-bezier(0.3, 1.9, 0.5, 1) both; transform-origin: 50% 120%; } } @keyframes kb-pop { from { opacity: 0; scale: 1.2 0.3; } }

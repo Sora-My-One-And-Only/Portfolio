@@ -1,0 +1,45 @@
+/* 星之卡比 探索发现 の世界：スマホ・タブレット・縦に長い窓。文章は空の色の地に置き、その下（作品と分析では、題名と説明の間）に、通りの絵が見える帯を開ける。章の境目は、雲でつなぐ。
+   空の色（--sky）は、帯の絵の、上の端の色。lib/stage/kirby/world.ts が、章ごとに書き込む */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  html[data-world="kirby"] { --u: min(2.05vw, 1.15vh); --kb-text: clamp(15.5px, 4.1vw, 22px); --kb-small: clamp(13px, 3.45vw, 18px); }
+  .world-kirby { --kb-tab: 0px; --side: clamp(20px, 5.8vw, 72px); padding-bottom: var(--kb-tab); }
+  .kb-chapter { --puff: clamp(96px, 28vw, 230px); --head: calc(var(--kb-bar) + clamp(18px, 6vw, 56px)); overflow-x: clip; } .kb-in { display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; } .kb-in > *, .kb-works-in > *, .kb-page > * { padding-inline: var(--side); }
+  .kb-top { --day: #6cc6fb; z-index: 6; } .kb-about { --day: #6cc6fb; z-index: 5; } .kb-works { --day: #6cc6fb; --next: #ffe2ab; z-index: 4; } .kb-analysis { --day: #ffe2ab; --next: #ffbfa6; z-index: 3; } .kb-contact { --day: #ffbfa6; z-index: 2; } .kb-ending { --day: #3a4596; z-index: 1; }
+  .kb-band { position: relative; height: calc(60vw + 34vh); min-height: 420px; padding: 0; } .kb-seat { left: 0; right: 0; margin-inline: auto; } .kb-band::before { content: ""; position: absolute; inset: -1px 0 auto; height: 24%; background: linear-gradient(var(--sky, var(--day)), transparent); }
+  /* 地：章の頭と、帯の下。境目には、雲の岸を並べて、草の上にかぶせる（章は、先のものほど上に重ねる） */
+  .kb-in::before, :is(.kb-works, .kb-analysis) .kb-in::after { content: ""; z-index: -1; grid-column: 1; background: var(--sky, var(--day)); } .kb-in::before { grid-row: 1 / 3; } :is(.kb-works, .kb-analysis) .kb-in::after { grid-row: 4 / 7; background: linear-gradient(var(--sky, var(--day)) 40%, var(--next)); }
+  .kb-chapter:not(.kb-ending) .kb-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--puff) * -0.46); height: var(--puff); background: url('../assets/worlds/kirby/bank.webp') 30% 0 / auto 100% repeat-x; } .kb-about .kb-band::after { background-position-x: 74%; } .kb-works .kb-band::after { background-position-x: 6%; } .kb-analysis .kb-band::after { filter: sepia(0.45) saturate(1.5) hue-rotate(-12deg); } .kb-contact .kb-band::after { filter: sepia(0.62) saturate(2.4) hue-rotate(-42deg) brightness(0.93); }
+  .kb-title { font-size: clamp(42px, 12.6vw, 104px); } .kb-title:lang(en) { font-size: clamp(38px, 11.4vw, 96px); } .kb-title + .kb-lead { margin-top: 0.9em; }
+
+  /* 表紙：標志と言葉は空に、その下で、もちが車を含んでいる */
+  .kb-top .kb-in { grid-template-rows: auto auto minmax(0, 1fr); height: calc(100svh - var(--kb-tab)); min-height: 560px; } .kb-top .kb-mark { grid-area: 1 / 1; justify-self: center; width: min(74vw, 40svh) !important; margin-top: calc(var(--kb-bar) - 4px); padding: 0; } .kb-slogan { grid-area: 2 / 1; padding-top: 4px; text-align: center; } .kb-tagline { font-size: clamp(19px, 5.4vw, 42px); } .kb-job { margin-top: 0.35em; font-size: clamp(14px, 3.9vw, 28px); }
+  .kb-top .kb-band { grid-area: 3 / 1; height: auto; min-height: 0; } .kb-top .kb-seat { bottom: calc(var(--puff) * 0.46); height: min(68%, 58vw); aspect-ratio: 2.9 / 1.96; }
+
+  /* 自己紹介 */
+  .kb-about .kb-page { grid-area: 1 / 1; padding-top: var(--head); } .kb-page > * { padding-inline: 0; } .kb-facts { margin-top: 1.1em; } .kb-facts > div { grid-template-columns: 6.6em minmax(0, 1fr); } .kb-facts:lang(en) > div { grid-template-columns: 7.4em minmax(0, 1fr); }
+  .kb-tags { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 26px; } .kb-tag { padding-bottom: 0; } .kb-tag::before { content: none; } .kb-tag > span { min-height: clamp(68px, 18vw, 120px); }
+  .kb-about .kb-band { grid-area: 3 / 1; } .kb-about .kb-seat { bottom: 9%; height: 62%; aspect-ratio: 1.24 / 2.05; }
+
+  /* 作品と分析：題名 → 通りの帯 → 選んだものの説明 */
+  .kb-works-in, .kb-analysis .kb-page { display: contents; } :is(.kb-works, .kb-analysis) .kb-title { grid-area: 1 / 1; padding: var(--head) var(--side) 0; } .kb-works .kb-works-lead, .kb-analysis .kb-analysis-lead { grid-area: 2 / 1; padding-inline: var(--side); } :is(.kb-works, .kb-analysis) .kb-band { grid-area: 3 / 1; }
+  .kb-works .kb-seat { bottom: 24%; width: min(78%, 66vh); aspect-ratio: 1.76; } .kb-fence { grid-area: 4 / 1; gap: 7px; margin: clamp(56px, 15vw, 120px) var(--side) 0; padding: 0; } .kb-notes { grid-area: 5 / 1; padding: 26px var(--side) 0; } .kb-more { grid-area: 6 / 1; justify-content: center; padding: 34px 0 clamp(30px, 8vw, 80px); }
+  .kb-note h3, .kb-tale h3 { margin-top: 0.5em; font-size: clamp(22px, 6.0vw, 42px); } .kb-note .kb-summary, .kb-tale .kb-summary { margin-top: 0.6em; } .kb-metrics { grid-template-columns: minmax(0, 1fr); margin-top: 0.7em; } .kb-metrics > div { grid-template-columns: 6.6em minmax(0, 1fr); } .kb-note .world-actions, .kb-reads { margin: 1.0em -6px 0; }
+  .kb-analysis .kb-title:lang(ja) { font-size: clamp(33px, 10.2vw, 88px); } .kb-analysis .kb-seat { bottom: 15%; width: min(78%, 66vh); aspect-ratio: 1.995 / 1.34; } .kb-cover-card { grid-area: 4 / 1; justify-self: center; width: calc(100% - var(--side) * 2); margin-top: clamp(58px, 16vw, 130px); padding: clamp(9px, 2.4vw, 18px); border-radius: clamp(22px, 6vw, 44px); } .kb-cover-card img { border-radius: clamp(14px, 4vw, 30px); } .kb-tales { grid-area: 5 / 1; padding: 20px var(--side) clamp(10px, 3vw, 40px); }
+
+  /* 連絡先・お礼 */
+  :is(.kb-contact, .kb-ending) .kb-page { grid-area: 1 / 1; padding-top: var(--head); } :is(.kb-contact, .kb-ending) .kb-in::before { grid-row: 1; } :is(.kb-contact, .kb-ending) .kb-band { grid-area: 2 / 1; } .kb-mail { margin-top: calc(1.0em - 9px); padding-block: 9px; font-size: clamp(19px, 5.6vw, 42px); } .kb-call > div { margin-top: calc(1.0em - 9px); }
+  /* お礼は、表紙と同じく、ちょうど 1 画面にする。画面より高いと、いちばん下まで送ったとき、題名がヘッダーの下へ隠れる */
+  .kb-ending .kb-in { grid-template-rows: auto minmax(270px, 1fr); min-height: calc(100svh - var(--kb-tab)); } .kb-ending .kb-band { height: auto; min-height: 0; }
+  .kb-contact .kb-seat { bottom: 8%; height: 62%; aspect-ratio: 1 / 2.2; } .kb-ending .kb-seat { bottom: 12%; height: 74%; aspect-ratio: 1.3 / 2.9; } .kb-ending .kb-title:lang(ja) { font-size: clamp(31px, 9.4vw, 80px); } .kb-ending .kb-title:lang(ja) .kb-word { display: table; } .kb-ending .world-actions { margin: 24px -6px 0; } .kb-ending .world-colophon { position: absolute; left: var(--side); right: auto; bottom: 12px; padding: 0; }
+}
+/* 垣根は、いまの 1 枚だけに名前を書き、ほかは番号にする（5 つの名前は、横に並びきらない） */
+@media (max-width: 767px) {
+  .kb-fence { counter-reset: post; } .kb-fence::before, .kb-fence::after { left: -8px; right: -8px; height: 9px; bottom: 12px; } .kb-fence::before { bottom: 36px; } .kb-fence li { flex: 1 1 0; counter-increment: post; } .kb-fence li:has([aria-current]) { flex-grow: 3.6; } .kb-fence button { height: 62px; padding: 6px 4px 2px; border-radius: 24px 24px 6px 6px / 20px 20px 6px 6px; font-size: 14px; } .kb-fence button[aria-current] { height: 74px; } .kb-fence button:not([aria-current])::before { content: counter(post); font-size: 17px; } .kb-fence button:not([aria-current]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .world-kirby { --kb-tab: 62px; } .kb-header { height: var(--kb-bar); padding: 4px 12px 0; justify-content: space-between; } .kb-home { width: 44px; height: 44px; } .kb-header .world-tools { height: 44px; margin-left: auto; } .kb-header .world-tools::before, .kb-nav::before { content: none; }
+  .kb-nav { position: fixed; z-index: 41; inset: auto 0 0; justify-content: space-between; height: calc(var(--kb-tab) + env(safe-area-inset-bottom)); margin: 0; padding: 0 8px env(safe-area-inset-bottom); border-radius: 0; box-shadow: 0 -2.5px 0 var(--kb-ink); } .kb-nav > button { flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 6px; font-size: 13.5px; } .kb-blob { top: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .kb-nav > button { padding-inline: 0.85em; } .kb-fence { width: auto; } .kb-fence button { height: 74px; font-size: 14px; border-radius: 30px 30px 6px 6px / 24px 24px 6px 6px; } .kb-fence button[aria-current] { height: 90px; } .kb-fence::before { bottom: 44px; height: 10px; } .kb-fence::after { bottom: 14px; height: 10px; } }
+/* 景色の描けない端末では、何も映らない帯を、空けておかない */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  :root[data-scene='off'] :is(.kb-about, .kb-contact, .kb-ending) .kb-band { height: clamp(90px, 24vw, 200px); min-height: 0; } :root[data-scene='off'] .kb-ending .kb-in { grid-template-rows: auto auto; min-height: 0; } :root[data-scene='off'] :is(.kb-works, .kb-analysis) .kb-band { height: auto; min-height: 0; padding: clamp(84px, 22vw, 150px) 0 calc(var(--puff) * 0.62); } :root[data-scene='off'] :is(.kb-works, .kb-analysis) .kb-seat { position: relative; bottom: auto; }
+}
