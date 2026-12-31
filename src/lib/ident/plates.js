@@ -452,16 +452,17 @@ const tools={c,at,fade,cut,clip,crop,withState,fill,stroke,seg,oval,arc,shine,da
 // With `over` the picture goes on top of what is there already.
 // `day` only tells an edition which page it is on (tools.light): its shader may do the rest.
 return (index,u,flatDay=false,isFlat=false,now=u,over=false,day=flatDay,standIn=null)=>{
-  flatLight=flatDay;tar=isFlat&&index===1
+  const edition=editions[worlds[index].key]
+  flatLight=flatDay;tar=isFlat&&index===1&&!edition
   c.resetTransform(); if(!over)c.clearRect(0,0,mask.width,mask.height)
   const scale=mask.width/192
   c.setTransform(scale,0,0,scale,36*scale,11*scale)
   c.lineCap=c.lineJoin='round'
   withState(()=>{
-    if (specials[index]) specials[index](u,now)
+    if (!edition) specials[index](u,now)
     else {
       tools.maps=standIn||picturesOf(worlds[index].key).images;tools.light=day
-      editions[worlds[index].key][act](tools,u,now)
+      edition[act](tools,u,now)
     }
   })
 }

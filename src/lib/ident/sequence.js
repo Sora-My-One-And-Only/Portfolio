@@ -8,18 +8,20 @@ const reels = [
  'scarlet finals city wave',
  'ghost rice ink blade sifu',
  'siege wildlands hunt dive pubg nocturne',
- 'xv forza gt dusk island',
+ 'xv forza gt dusk forest',
  'factory farm bauhaus knights obelisk king',
  'tether arc rain nomans aurora cobbles',
  'xvi tales hell huntworld souls lacquer',
  'magic glass nouveau ryza berry',
  'rebirth split horizon astro ratchet klein',
  'crimson wukong wolong oni tea clay',
- 'puff pocket dance paper nordic walk',
+ 'kirby pocket dance paper nordic walk',
  'anno origins rembrandt morandi quiet diner',
  'chaos zelda reef lavender impression rothko',
  'rdr2 gta6 dmc persona',
  'wilds ori arcane doctor nier',
+ 'mario splat hifi miside',
+ 'mgs control fallout',
 ].map(reel => reel.split(' '))
 
 export function playlist(palette = '') {

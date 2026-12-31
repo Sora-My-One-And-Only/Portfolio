@@ -60,8 +60,8 @@ const entries = [
   ['rice', 'Sakuna: Of Rice and Ruin', ''],
   ['zelda', 'The Legend of Zelda', 'g07'],
   ['pocket', 'Pokémon', 'g08'],
-  ['puff', 'Kirby', 'g09'],
-  ['island', 'Animal Crossing', 'g10'],
+  ['kirby', 'Kirby and the Forgotten Land', 'g09'],
+  ['forest', 'Animal Crossing: New Horizons', 'g10'],
   ['gt', 'Gran Turismo', 'g21'],
   ['nouveau', 'Art Nouveau', 'c01'],
   ['wave', 'Ukiyo-e', 'c02'],
@@ -97,6 +97,14 @@ const entries = [
   ['doctor', 'Rhythm Doctor', ''],
   ['dmc', 'Devil May Cry 5', ''],
   ['arcane', 'ARCANE CHRONICLE', ''],
+  // These have a logo, but no page yet.
+  ['control', 'Control', ''],
+  ['fallout', 'Fallout 4', ''],
+  ['miside', 'MiSide', ''],
+  ['mgs', 'Metal Gear Solid V', ''],
+  ['splat', 'Splatoon 3', ''],
+  ['hifi', 'Hi-Fi Rush', ''],
+  ['mario', 'Super Mario Odyssey', ''],
 ]
 export const worlds = entries.map(([key, name, palette], index) => ({ key, name, palette, index }))
 export const variants = worlds.filter(w => w.index !== 0 && w.index !== 6)

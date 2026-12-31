@@ -3,6 +3,8 @@ import type { Locale } from '../../content/interface-copy';
 import { WORLD_COPY } from '../../content/worlds';
 import { useCurtain } from '../../hooks/useCurtain';
 import { curtain } from '../../lib/curtain';
+import { finest } from '../../lib/ident/device.js';
+import { load } from '../../lib/ident/editions.js';
 import { landing, useLanding } from '../../lib/passage/landing';
 import type { Emblem } from '../../lib/passage/run';
 import { placeOf, type Place } from '../../lib/worlds';
@@ -52,10 +54,10 @@ export const StudioIdent: FC<{
       if (active) setPlaying(false);
       console.error('Studio ident unavailable', error);
     };
-    void import('../../lib/ident/studio.js').then(({ playCover }) => {
+    void Promise.all([import('../../lib/ident/studio.js'), load()]).then(([{ playCover }]) => {
       if (!active || !ref.current) return;
       const canvas = ref.current;
-      canvas.width = canvas.height = Math.max(480, Math.min(960, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1) * 1.45)));
+      canvas.width = canvas.height = Math.max(480, Math.min(finest(), Math.round(canvas.clientWidth * (window.devicePixelRatio || 1) * 1.45)));
       player.current = playCover(canvas, (name: string) => {
         if (!active) return;
         setPlaying(true);

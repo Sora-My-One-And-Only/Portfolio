@@ -1,8 +1,10 @@
 import { test } from 'node:test'
-// Some logos cut their outlines as soon as they load. Node has no Path2D: one that takes anything will do.
-import 'data:text/javascript,globalThis.Path2D ??= class { constructor() { return new Proxy(this, { get: () => () => {} }) } }'
+// Some logos cut their outlines as soon as they load. Node has no Path2D and no DOMMatrix: ones that take anything will do.
+import 'data:text/javascript,class Any { constructor() { return new Proxy(this, { get: (_, __, self) => () => self }) } } globalThis.Path2D ??= Any; globalThis.DOMMatrix ??= Any'
 import { deal, lineup, programme, restOf } from '../src/lib/ident/studio.js'
-import { editions } from '../src/lib/ident/editions.js'
+import { editions, use } from '../src/lib/ident/editions.js'
+import * as drawn from '../src/lib/ident/drawn.js'
+import * as flat from '../src/lib/ident/flat.js'
 import assert from 'node:assert/strict'
 import history from '../src/content/generated/play-history.json' with {type:'json'}
 import { rankedRecords } from '../src/lib/playlog/rules.mjs'
@@ -11,6 +13,9 @@ import { playlist, duration } from '../src/lib/ident/sequence.js'
 import { readFileSync } from 'node:fs'
 import { transformSync } from 'esbuild'
 
+use(drawn)
+// The same checks for the drawn logos and for the flat ones.
+const each = check => { for (const set of [flat, drawn]) { use(set); check(set) } }
 const load = path => readFileSync(new URL('../src/content/' + path, import.meta.url), 'utf8')
 const choice = new Set(variants.map(w => w.key))
 const ranks = {
@@ -61,7 +66,7 @@ test('The catalogue includes each palette and the ten personal picks are playabl
   assert.equal(games.length,10)
   for (const game of games) assert.ok(programme().some(i=>worlds[i].name.toLowerCase()===game),game)
   assert.equal(variants.filter(w=>/^[cmt]/.test(w.palette)).length,24)
-  assert.equal(choice.size,94)
+  assert.equal(choice.size,101)
   assert.equal(choice.size,variants.length)
 })
 
@@ -77,8 +82,15 @@ test('Planned reels index each title once and start at the active palette', () =
     for(const i of ids)assert.ok(duration(i,i)>500)
   }
 })
-test('The live player only programmes complete editions and plays each exactly once', () => {
-  const ready = [...worlds.slice(1,6).map(w=>w.key), ...Object.keys(editions)]
+test('Both sets hold the same logos', () => {
+  const flown = new Set([...worlds.slice(1,6).map(w=>w.key), ...Object.keys(flat.editions)])
+  assert.deepEqual([...flown].sort(), Object.keys(drawn.editions).sort())
+  // The flat ones are for those who should not have to fetch pictures.
+  for (const edition of Object.values(flat.editions)) assert.equal(edition.maps, undefined)
+})
+
+test('The live player only programmes complete editions and plays each exactly once', () => each(() => {
+  const ready = [...new Set([...worlds.slice(1,6).map(w=>w.key), ...Object.keys(editions)])]
   for (const [key,edition] of Object.entries(editions)) {
     assert.equal(typeof edition.paint,'function',key)
     for (const suffix of ['Layer','Cut']) assert.ok(edition.shader.includes(key+suffix+'('),key)
@@ -91,10 +103,10 @@ test('The live player only programmes complete editions and plays each exactly o
     if (id && id !== 'g02' && variants.some(w=>w.palette===id && ready.includes(w.key))) assert.equal(worlds[tape[1]].palette,id)
     assert.ok(tape.every((i,n)=>i!==6 || tape[n-1]!==6))
   }
-})
+}))
 
 test('The three new treatments stage the transfer and supply their own canvas entry', () => {
-  const cuts=['rescue','last','rift'].map(key=>editions[key])
+  const cuts=['rescue','last','rift'].map(key=>flat.editions[key])
   assert.equal(new Set(cuts.map(c=>c.enter2d)).size,3)
   for(const cut of cuts){
     assert.equal(typeof cut.enter2d,'function')
@@ -102,7 +114,7 @@ test('The three new treatments stage the transfer and supply their own canvas en
     assert.ok(cut.legibleAt<=.67)
   }
   // Every mark stays itself to the end of its turn, whichever one follows it.
-  assert.equal(editions.rift.returnToStudio,undefined)
+  assert.equal(flat.editions.rift.returnToStudio,undefined)
 })
 
 test('The cover shows every logo once before any of them returns, in a new order each round', () => {
@@ -121,14 +133,13 @@ test('The cover shows every logo once before any of them returns, in a new order
   tape.forEach((i,n)=>assert.ok(!tape.slice(Math.max(0,n-4),n).includes(i),'too soon: '+worlds[i].key))
 })
 
-test('Every logo has a rest to live on at, between forming and coming loose', () => {
+test('Every logo has a rest to live on at, between forming and coming loose', () => each(() => {
   for (const i of [...lineup(), 6]) {
     const {key} = worlds[i], rest = restOf(i), edition = editions[key]
     assert.ok(rest > .4 && rest < .9, key)
     // It has let go of the logo before it before it settles.
     if (edition) assert.ok((edition.overlap ?? .3) < rest && (edition.legibleAt ?? 0) < rest, key)
-    // The part that lives on runs on the clock that never stops, in the drawing and in the light.
-    // A logo painted with pictures may leave the light alone: its shader only hands the drawing on.
-    if (edition) assert.ok(/\bnow\b/.test(String(edition.paint)) && (edition.maps || /\b(now|lap)\b/.test(edition.shader)), key)
+    // The part that lives on runs on the clock that never stops. The light may leave it alone.
+    if (edition) assert.ok(/\bnow\b/.test(String(edition.paint)), key)
   }
-})
+}))

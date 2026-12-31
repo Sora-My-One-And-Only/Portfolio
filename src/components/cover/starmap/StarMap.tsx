@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type FC, type Keyboar
 import type { Locale } from '../../../content/interface-copy';
 import { WORLD_COPY } from '../../../content/worlds';
 import { useCurtain } from '../../../hooks/useCurtain';
+import { modest } from '../../../lib/ident/device.js';
 import { useLanding } from '../../../lib/passage/landing';
 import { soundFX } from '../../../lib/sound';
 import type { Place } from '../../../lib/worlds';
@@ -9,10 +10,13 @@ import { CLUSTERS, indexOf, SPOTS } from './places';
 import { useStarMap } from './useStarMap';
 import '../../../styles/cover-starmap.css';
 
-const pictures = import.meta.glob<string>('../../../assets/emblems/{small,scenes}/*.webp', { eager: true, import: 'default', query: '?url' });
-const pictureOf = (id: Place, kind: 'small' | 'scenes') => pictures[`../../../assets/emblems/${kind}/${id}.webp`];
-/** 球の中に見せるのは、それぞれの世界のページの背景（scripts/shoot-scenes.mjs で写したもの）。ゲームの画像は使わない */
-const PICTURES = SPOTS.map(({ id }) => ({ scene: pictureOf(id, 'scenes'), emblem: pictureOf(id, 'small') }));
+const pictures = import.meta.glob<string>('../../../assets/emblems/{small,flat/small,scenes}/*.webp', { eager: true, import: 'default', query: '?url' });
+const pictureOf = (id: Place, kind: 'small' | 'flat/small' | 'scenes') => pictures[`../../../assets/emblems/${kind}/${id}.webp`];
+/**
+ * 球の中に見せるのは、それぞれの世界のページの背景（scripts/shoot-scenes.mjs で写したもの）。ゲームの画像は使わない。
+ * 標志は、入口で流れているのと同じ組（lib/ident/device.js）のものにする
+ */
+const picturesOf = () => SPOTS.map(({ id }) => ({ scene: pictureOf(id, 'scenes'), emblem: pictureOf(id, modest() ? 'flat/small' : 'small') }));
 
 /** 標志が落ち着いてから、ボタンを出す（ミリ秒） */
 const APPEARS_MS = 1500;
@@ -48,6 +52,7 @@ export const StarMap: FC<{
   const [root, canvas, icon, knob] = [useRef<HTMLDivElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLButtonElement>(null)];
   const seats = useRef<(HTMLButtonElement | null)[]>([]);
   const [open, setOpen] = useState(false);
+  const [images] = useState(picturesOf);
   const [origin, setOrigin] = useState(0);
   const [picked, setPicked] = useState<Place | null>(null);
   const [going, setGoing] = useState<Place | null>(null);
@@ -68,7 +73,7 @@ export const StarMap: FC<{
     return () => window.clearTimeout(timer);
   }, [covered, flying]);
 
-  const { pull, front, spread } = useStarMap({ open, picked: pointed, origin, diving: going !== null }, PICTURES, {
+  const { pull, front, spread } = useStarMap({ open, picked: pointed, origin, diving: going !== null }, images, {
     root, canvas, icon, stage, seats,
     onArrive() {
       if (going) onEnter(going);
@@ -192,8 +197,8 @@ export const StarMap: FC<{
               if (event.detail && touched.current !== id) { touched.current = id; face(id); pick(id); } else go(id);
             }}
           >
-            {settled && <img className="starmap-view" src={pictureOf(id, 'scenes')} alt="" width={512} height={384} draggable={false} decoding="async" />}
-            {settled && <img src={pictureOf(id, 'small')} alt="" width={192} height={192} draggable={false} decoding="async" />}
+            {settled && <img className="starmap-view" src={images[i].scene} alt="" width={512} height={384} draggable={false} decoding="async" />}
+            {settled && <img src={images[i].emblem} alt="" width={192} height={192} draggable={false} decoding="async" />}
           </button>
         ))}
       </div>

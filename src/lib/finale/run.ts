@@ -5,8 +5,8 @@ import skyUrl from '../../assets/illustrations/finale-sky.webp';
 import worldsUrl from '../../assets/illustrations/finale-worlds.webp';
 import type { FinaleSounds } from '../audio/finale-sounds';
 import { curtain } from '../curtain';
-import { worlds as editions } from '../ident/catalog.js';
-import { lineup, projector } from '../ident/studio.js';
+import { modest } from '../ident/device.js';
+import { finest, load, projector } from '../ident/studio.js';
 import { read, write } from '../reader-storage';
 import { takeChapterPictures } from './chapter-picture';
 import { takePagePicture } from './page-picture';
@@ -31,8 +31,6 @@ const MOST_PASSED = 0.3;
 const WAKES = 0.9;
 /** 標志の組み立てを待つ、いちばん長い時間（ミリ秒） */
 const WARM_MS = 2500;
-/** 入口の標志の画布の、いちばん大きい 1 辺（components/cover/StudioIdent.tsx） */
-const EMBLEM_SIDE = 960;
 /** 飛び散るものの動きは、1 コマに大きく進めると乱れる */
 const MOST_STEP = 0.05;
 
@@ -42,9 +40,11 @@ async function open(url: string) {
   await image.decode();
   return image;
 }
-/** 標志の絵（scripts/shoot-emblems.mjs）。はじめの 1 枚が SORA STUDIO で、ほかは、めくりきれる数だけを、開くたびに選び直す */
-const emblems = import.meta.glob<string>('../../assets/emblems/large/*.webp', { eager: true, query: '?url', import: 'default' });
-const [ownUrl, ...rest] = lineup().map(index => emblems[`../../assets/emblems/large/${editions[index].key}.webp`]).filter(Boolean);
+/** 標志の絵（scripts/shoot-emblems.mjs）。はじめの 1 枚が SORA STUDIO で、ほかは、めくりきれる数だけを、開くたびに選び直す。このあと着く入口と、同じ組の絵にする */
+const emblems = import.meta.glob<string>('../../assets/emblems/{large,flat/large}/*.webp', { eager: true, query: '?url', import: 'default' });
+const folder = `../../assets/emblems/${modest() ? 'flat/' : ''}large/`;
+const { [`${folder}sora.webp`]: ownUrl, ...others } = Object.fromEntries(Object.entries(emblems).filter(([path]) => path.startsWith(folder)));
+const rest = Object.values(others);
 for (let i = rest.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
   [rest[i], rest[j]] = [rest[j], rest[i]];
@@ -65,9 +65,10 @@ prepareFinale().catch(() => { art = undefined; });
  * 笑い声だけの、画面が動かない間に 1 度組み立てて、端末に覚えさせておく。
  */
 async function warmEmblem() {
+  await load();
   const canvas = document.createElement('canvas');
   // 描き方の用意は、描く大きさによって変わるので、入口で使う大きさにしておく
-  canvas.width = canvas.height = EMBLEM_SIDE;
+  canvas.width = canvas.height = finest();
   const project = projector(canvas);
   project.rehearse();
   // 組み立ては、待つのをやめても裏で進む。遅い端末で、笑い声のあとの、何も起きない間を長くしすぎない

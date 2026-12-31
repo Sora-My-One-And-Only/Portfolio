@@ -1,14 +1,16 @@
 import { makeRenderer } from './renderer.js'
 import { worlds } from './catalog.js'
 import { playlist } from './sequence.js'
-import { editions } from './editions.js'
-import { firsts } from './firsts.js'
+import { editions, firsts } from './editions.js'
+export { load } from './editions.js'
+export { finest } from './device.js'
 
 // A logo has three parts. It forms (its pose runs from 0 to its rest), it lives on at rest
 // for as long as it is shown (the pose stands still, only the living clock goes on), and it
 // comes loose (from its rest to 1) while the next one takes over from it.
+// Everything below needs the logos to be there: wait for `load` first.
 const RESTS = [.7,.76,.76,.7,.76,.72,.7]
-export const restOf = i => RESTS[i] ?? editions[worlds[i].key].rest
+export const restOf = i => editions[worlds[i].key]?.rest ?? RESTS[i]
 
 // Import these only after the inner cover mounts. Editions own their whole image
 // and transition. The projector deals only in transparent, registered exposures.
