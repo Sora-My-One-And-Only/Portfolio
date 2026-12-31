@@ -44,6 +44,7 @@ import { MISIDE } from './miside';
 import { MGS } from './mgs';
 import { SPLAT } from './splat';
 import { HIFI } from './hifi';
+import { MARIO } from './mario';
 
 /** 入る世界ごとの道のり。世界のページを足したら、ここにも、その世界らしい入り方を足す */
 const PASSAGES: Record<Place, Passage> = {
@@ -87,6 +88,7 @@ const PASSAGES: Record<Place, Passage> = {
   mgs: MGS,
   splat: SPLAT,
   hifi: HIFI,
+  mario: MARIO,
 };
 
 /** 押した標志：いま動いている画布・整った形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため） */
