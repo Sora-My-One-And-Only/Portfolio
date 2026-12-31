@@ -56,4 +56,5 @@ export const WORLD_TRACKS: Record<WorldId, Record<Locale, string>> = {
   mgs: { ja: '箱の中の夜', zh: '箱子里的夜', en: 'A Night in the Box' },
   splat: { ja: 'まだ ぬってない', zh: '还没涂到那边', en: 'Not Painted Yet' },
   hifi: { ja: '4 で、とべ', zh: '数到四就跳', en: 'Jump on Four' },
+  mario: { ja: 'ぼうしの旅', zh: '帽子的旅行', en: 'The Hat Goes Travelling' },
 };

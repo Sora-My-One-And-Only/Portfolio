@@ -86,6 +86,7 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
   mgs: (locale) => ({ ja: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Noto+Sans+JP:wght@200;300;400;700&family=Big+Shoulders+Stencil:wght@800', zh: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Noto+Sans+SC:wght@200;300;400;700&family=Big+Shoulders+Stencil:wght@800', en: 'Josefin+Sans:wght@200;300;400;600&family=Albert+Sans:wght@300;400;600&family=Big+Shoulders+Stencil:wght@800' })[locale],
   splat: (locale) => ({ ja: 'Dela+Gothic+One&family=M+PLUS+1:wght@500;800', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Bagel+Fat+One&family=Rubik:wght@500;700;800' })[locale],
   hifi: (locale) => ({ ja: 'Monomaniac+One&family=Noto+Sans+JP:wght@500;800;900', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Kanit:ital,wght@0,400;0,500;0,600;1,800;1,900' })[locale],
+  mario: (locale) => ({ ja: 'Noto+Sans+JP:wght@500;700;900', zh: 'Noto+Sans+SC:wght@500;700;900', en: 'Titan+One&family=DM+Sans:opsz,wght@9..40,500..800' })[locale],
 };
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {

@@ -1,0 +1,85 @@
+/* 超级马力欧 奥德赛 の世界：4 色で刷った、旅の手引き。生成りの紙に、赤・青・黄・紺のインク。平たい刷り物のほうが、ふつうの姿で、指すと、紙からふくらんで、本物になる。
+   色・書体・題名・ボタン・ヘッダー・ひとこと。章の部品の形は world-mario-sections.css、広い版面は -wide.css、狭い版面は -phone.css、専用ページは -pages.css */
+
+html[data-world="mario"] {
+  --mo-paper: #fff7e8;
+  --mo-red: #cf2f1c;
+  --mo-blue: #00718f;
+  --mo-yellow: #ffc42e;
+  --mo-navy: #23213f;
+  --mo-green: #217a48;
+  --c-bg: #fff7e8;
+  --c-surface: #fffcf4;
+  --c-inset: #f8ecd3;
+  --c-ink: #23213f;
+  --c-ink-2: #3a3756;
+  --c-ink-3: #4e4963;
+  --c-rule: #e2d2b2;
+  --c-accent: #c22a18;
+  --c-accent-2: #00718f;
+  --u: min(1vw, 1.72vh);
+  --mo-bar: clamp(54px, calc(var(--u) * 4.4), 82px);
+  --mo-text: clamp(15px, calc(var(--u) * 1.14), 27px);
+  --mo-small: clamp(13px, calc(var(--u) * 0.96), 22px);
+  --font-display: 'Titan One', sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'DM Sans', sans-serif;
+}
+html[data-world="mario"]:lang(ja) { --font-display: 'Noto Sans JP', sans-serif; --font-sans: 'Noto Sans JP', sans-serif; --font-mono: 'Noto Sans JP', sans-serif; }
+html[data-world="mario"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', sans-serif; --font-mono: 'Noto Sans SC', sans-serif; }
+
+html[data-world="mario"], html[data-world="mario"] body { background: var(--c-bg); }
+.world-mario { font-family: var(--font-sans); font-size: var(--mo-text); font-weight: 500; line-height: 1.78; color: var(--c-ink); } .world-mario:lang(en) { line-height: 1.55; }
+.world-mario ::selection { background: var(--mo-red); color: #fff7e8; }
+.world-mario :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--mo-navy); outline-offset: 3px; box-shadow: 0 0 0 3px var(--mo-paper); }
+/* 画布は、文章と写真の手前に重ねる（帽子も、その影も、紙の上に落ちる）。押すことは、下へ通す。章が縦に流れる版面（data-flow）では、ページと一緒に流れる。高さは、lib/stage/mario/world の ROOM とそろえる */
+.world-mario > .world-scene { z-index: 30; pointer-events: none; transition: opacity 160ms linear; } .world-mario > .world-scene[data-flow] { position: absolute; height: 142vh; will-change: transform; }
+/* 帽子をかぶって暗くなるときは、ヘッダーごと、すっぽり */
+.world-mario[data-hooded='near'] > .world-scene { z-index: 80; }
+/* 帽子が手前へ来る前に、かばんの札は、先に消しておく（場面の前に重なっているため） */
+.world-mario[data-hooded] .mo-stickers { opacity: 0; transition: opacity 130ms; }
+/* かぶりきるまでは、去るページを薄くしない */
+.world-mario[data-hooded] > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }
+.world-mario > main { z-index: auto; }
+
+/* 題名：1 文字ずつ、別のインクで、少し傾けて刷る。重なった所は、色が混ざる */
+.mo-title { margin: 0; font-family: var(--font-display); font-weight: 400; line-height: 1.08; letter-spacing: 0; } .mo-title:is(:lang(zh), :lang(ja)) { font-weight: 900; }
+.mo-letters { display: block; } .mo-word { display: inline-block; white-space: nowrap; } .mo-word + .mo-word { margin-left: 0.26em; } .mo-title:lang(ja) .mo-word + .mo-word { margin-left: 0; }
+.mo-letters i { --turn: -5deg; --drop: 0em; display: inline-block; margin: 0 -0.03em; color: #df3823; font-style: normal; mix-blend-mode: multiply; transform: translateY(var(--drop)) rotate(var(--turn)); }
+.mo-letters i:nth-child(5n + 2) { --turn: 4deg; --drop: 0.05em; color: #0083a6; } .mo-letters i:nth-child(5n + 3) { --turn: -2deg; --drop: -0.04em; color: #f5ab00; } .mo-letters i:nth-child(5n + 4) { --turn: 6deg; --drop: 0.03em; color: #2b2a55; } .mo-letters i:nth-child(5n) { --turn: -4deg; --drop: -0.02em; color: #278f55; }
+.mo-word:nth-child(even) i:nth-child(5n + 1) { color: #0083a6; } .mo-word:nth-child(even) i:nth-child(5n + 2) { color: #df3823; } .mo-word:nth-child(even) i:nth-child(5n + 3) { color: #2b2a55; } .mo-word:nth-child(even) i:nth-child(5n + 4) { color: #f5ab00; }
+.mo-lead, .mo-role, .mo-summary, .mo-job, .mo-tagline, .mo-letter p { margin: 0; }
+:where(.world-mario main) h3 { margin: 0; font-family: var(--font-sans); font-weight: 900; line-height: 1.34; } :where(.world-mario main) h3:lang(en) { font-weight: 800; line-height: 1.16; letter-spacing: -0.01em; }
+
+/* ボタン：平たく刷った色の札。指すと、紙から、つやのある琺瑯の札になってふくらみ、押すと、また平たくなる */
+.world-mario :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { --ink: var(--mo-red); --line: rgb(255 247 232 / 0.72); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(46px, calc(var(--u) * 3.1)); padding: 0.4em 1.55em 0.44em; border: 0; border-radius: 99px; background: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px var(--line); color: #fff7e8; font-family: var(--font-sans); font-size: var(--mo-text); font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; cursor: pointer; }
+.world-mario :is(.btn-3d-secondary, .world-more :where(button)) { --ink: #fffcf4; --line: var(--mo-blue); color: #00617b; }
+.world-mario :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before, .world-mario :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: none; }
+.world-mario :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { translate: 0 -3px; transform: none; box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px var(--line), inset 0 3px 3px rgb(255 255 255 / 0.62), inset 0 -5px 7px rgb(60 10 20 / 0.34), 2px 5px 5px rgb(50 25 30 / 0.20), 6px 14px 16px rgb(50 25 30 / 0.22); }
+.world-mario :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 0; scale: 0.985; box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4.5px var(--line); }
+@media (prefers-reduced-motion: no-preference) { .world-mario :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: translate 260ms cubic-bezier(0.3, 2.2, 0.5, 1), scale 160ms cubic-bezier(0.3, 2.2, 0.5, 1), box-shadow 160ms; } }
+.world-mario .world-actions, .world-mario .world-more { gap: 12px 14px; }
+
+/* 白い縁の写真。紙の上に、少し傾けて置いてある */
+.mo-photo { margin: 0; padding: calc(var(--u) * 0.95); background: #fffdf8; box-shadow: 0 1px 2px rgb(70 40 30 / 0.28), 3px 7px 20px rgb(70 40 30 / 0.20); } .mo-photo img { display: block; width: 100%; height: auto; }
+.mo-seat { display: block; pointer-events: none; }
+
+/* ---- ヘッダー：手引きの耳。白い紙の札に、章の名前。いまの章だけ、赤い札が、ふくらんでいる ---- */
+.mo-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--mo-bar); padding: 0 22px 0 20px; color: var(--mo-navy); pointer-events: none; } .mo-header > * { pointer-events: auto; }
+.mo-home { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--mo-red); box-shadow: inset 0 0 0 3px var(--mo-red), inset 0 0 0 4.5px rgb(255 247 232 / 0.8), 1px 3px 8px rgb(50 25 30 / 0.24); color: #fff7e8; cursor: pointer; } .mo-home:hover { translate: 0 -2px; box-shadow: inset 0 0 0 3px var(--mo-red), inset 0 0 0 4.5px rgb(255 247 232 / 0.8), inset 0 3px 3px rgb(255 255 255 / 0.6), inset 0 -5px 7px rgb(60 10 20 / 0.36), 3px 8px 12px rgb(50 25 30 / 0.3); }
+.mo-nav, .mo-header .world-tools { height: 46px; border-radius: 99px; background: #fffcf4; box-shadow: 0 1px 2px rgb(70 40 30 / 0.24), 2px 5px 14px rgb(70 40 30 / 0.16); }
+.mo-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; padding: 0 5px; }
+.mo-nav > button { position: relative; display: grid; place-items: center; height: 36px; padding: 0 1.15em 1px; border: 0; border-radius: 99px; background: none; color: var(--mo-navy); font-family: var(--font-sans); font-size: var(--mo-small); font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; } .mo-nav > button:hover { background: #f8e6bd; } .mo-nav > button[aria-current] { background: #00718f; color: #fff7e8; box-shadow: inset 0 2px 2px rgb(255 255 255 / 0.5), inset 0 -3px 5px rgb(60 10 20 / 0.34), 1px 3px 5px rgb(50 25 30 / 0.22); }
+.mo-header .world-tools { gap: 2px; margin-left: 12px; padding: 0 10px; } .mo-header .world-tool { border: 0; border-radius: 99px; background: none; color: inherit; } .mo-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .mo-header .world-tools div > span[aria-hidden='true'] { border-radius: 99px; background: var(--mo-red); } .mo-header .world-tools div button { font-family: var(--font-sans); font-weight: 700; color: var(--mo-navy); } .mo-header .world-tools div button[aria-pressed='true'], .mo-header .world-tools div button[aria-current] { color: #fff7e8 !important; } .mo-header .world-tool:hover { background: #f8e6bd; }
+/* いまの章の札が、帽子をかぶる */
+.mo-nav > button[aria-current]::after { content: ""; position: absolute; left: -10px; top: -14px; width: 44px; height: 28px; background: url('../assets/scenes/mario/hat.webp') center / contain no-repeat; rotate: -13deg; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .mo-nav > button[aria-current]::after { animation: mo-hat-on 460ms cubic-bezier(0.3, 1.7, 0.5, 1) backwards; } } @keyframes mo-hat-on { from { opacity: 0; translate: -6px -26px; rotate: -48deg; } }
+@media (prefers-reduced-motion: no-preference) { .mo-nav > button, .mo-home { transition: background-color 140ms, color 140ms, box-shadow 200ms, translate 260ms cubic-bezier(0.3, 2.2, 0.5, 1); } }
+
+/* 紙の上の物を押すための、見えないボタンと、ひとこと */
+.mo-spot { position: fixed; z-index: 34; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 34% !important; background: none; cursor: pointer; } .world-scene[data-flow] ~ .mo-spot { position: absolute; } .mo-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .mo-spot { display: none; }
+.mo-carried { z-index: 85; } .mo-carried img { width: 100%; height: 100%; opacity: 1 !important; object-fit: contain; }
+.mo-voice { position: fixed; z-index: 38; left: 50%; top: 0; width: max-content; max-width: min(18em, 84vw); margin: 0; translate: -50% -100%; font-size: clamp(16px, calc(var(--u) * 1.24), 30px); line-height: 1.5; pointer-events: none; }
+.mo-voice span { position: relative; display: block; padding: 0.7em 1.4em 0.78em; border-radius: 1.6em; background: #fffdf8; box-shadow: 0 1px 2px rgb(70 40 30 / 0.3), 3px 8px 18px rgb(70 40 30 / 0.24); color: var(--mo-navy); font-weight: 700; text-align: center; text-wrap: balance; } .mo-voice span::after { content: ""; position: absolute; left: 50%; top: calc(100% - 1px); width: 26px; height: 18px; translate: -50% 0; background: #fffdf8; clip-path: polygon(0 0, 100% 0, 42% 100%); }
+html:lang(zh) .mo-voice { word-break: keep-all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .mo-voice span { animation: mo-pop 320ms cubic-bezier(0.3, 1.9, 0.5, 1) both; transform-origin: 50% 120%; } } @keyframes mo-pop { from { opacity: 0; scale: 0.5; } }

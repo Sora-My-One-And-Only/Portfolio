@@ -1,0 +1,47 @@
+/* 超级马力欧 奥德赛 の世界：スマホ・タブレット・縦に長い窓。手引きを、縦に折りたたんで読む。帽子は、いま読んでいる章の物へ、先に飛んでいく */
+
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .world-mario { --u: min(2.05vw, 1.15vh); --mo-tab: 0px; --side: clamp(20px, 5.6vw, 70px); --gap: clamp(16px, 4.6vw, 44px); padding-bottom: var(--mo-tab); }
+  .mo-chapter, .mo-stage, .mo-in { position: relative; } .mo-chapter { overflow-x: clip; } .mo-in { padding: calc(var(--mo-bar) + clamp(24px, 7vw, 70px)) var(--side) clamp(30px, 8vw, 80px); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--gap); }
+  .mo-title { font-size: clamp(42px, 13.4vw, 112px); } .mo-title:lang(en) { font-size: clamp(36px, 10.8vw, 96px); } .mo-over { position: absolute; inset: 0; z-index: 35; pointer-events: none; } .mo-over > * { pointer-events: auto; }
+
+  /* 表紙：標志 → 大通りの写真 → 赤い帯。車は、写真と帯の境目に止まる */
+  .mo-top .mo-in { display: block; height: calc(100svh - var(--mo-tab)); min-height: 520px; padding: 0; } .mo-top .mo-in > * { position: absolute; } .mo-mark { left: 50%; top: calc(var(--mo-bar) + 0.6svh); width: min(70vw, 38svh); translate: -50% 0; }
+  .mo-photo-avenue { left: calc(50% - min(56vw, 33svh)); top: calc(var(--mo-bar) + min(70vw, 38svh) + 2.4svh); width: min(112vw, 66svh); rotate: 3deg; padding: 9px; }
+  .mo-band { z-index: 1; left: -8vw; right: -8vw; bottom: calc(1.4svh + 1.4vw); height: clamp(84px, 25vw, 168px); rotate: -3deg; } .mo-slogan { z-index: 2; left: var(--side); right: 8px; bottom: calc(1.4svh + 1.4vw); height: clamp(84px, 25vw, 168px); display: grid; align-content: center; rotate: -3deg; } .mo-job { font-size: clamp(19px, 5.9vw, 44px); } .mo-job:lang(en) { font-size: clamp(18px, 5.4vw, 40px); } .mo-tagline { margin-top: 0.25em; font-size: clamp(13px, 3.7vw, 26px); line-height: 1.4; }
+  /* 物の載る場所は、置いた位置をそのまま測るので、translate でずらさない */
+  .mo-seat-cab { left: 0; right: 0; margin-inline: auto; bottom: calc(1.4svh + clamp(84px, 25vw, 168px) + 3.4vw); width: min(78vw, 40svh); height: min(40vw, 20.5svh); }
+
+  /* 自己紹介：宿の写真の前の、旅行かばん。札は、かばんの革に貼ってある */
+  .mo-about .mo-title, .mo-contact .mo-title { order: -2; } .mo-about-lead { order: -1; }
+  .mo-photo-hotel { justify-self: center; width: 84%; padding: 9px; rotate: 3deg; margin-top: 6px; } .mo-seat-case { justify-self: center; width: 100%; max-width: 640px; height: min(61vw, 420px); margin-top: calc(min(61vw, 420px) * -0.72); } .mo-ticket { order: 1; margin-top: 6px; rotate: -1deg; }
+  .mo-stickers { width: min(66vw, 470px); height: min(33vw, 235px); font-size: clamp(12px, 3.1vw, 22px); } .mo-stickers { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+  /* 作品：広告箱 → 5 つの停留所 → 説明 */
+  .mo-works-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); } .mo-grab { margin: clamp(104px, 29vw, 236px) 4% clamp(38px, 11vw, 92px); } .mo-hold { height: auto; aspect-ratio: 16 / 9.1; } .mo-notes { order: 1; } .mo-more { order: 2; } .mo-stops { grid-template-columns: repeat(5, auto); justify-content: space-between; } .mo-stops button { gap: 5px; padding-inline: 1px; font-size: clamp(12px, 2.9vw, 20px); } .mo-note h3, .mo-tale h3 { margin-top: 0.15em; font-size: clamp(22px, 5.9vw, 44px); } .mo-summary { margin-top: 0.55em; } .mo-metrics { gap: 0.7em 1.2em; margin-top: 1.0em; } .mo-note .world-actions, .mo-reads { margin-top: 1.2em; } .mo-note .world-actions > * { max-width: 100%; } .mo-more { display: flex; flex-wrap: wrap; }
+
+  /* ゲーム分析：上に、選んである 1 枚。下は、回る棚と、12 本の名前（押すと、そのまま記事が開く） */
+  .mo-analysis .mo-title { font-size: clamp(36px, 11vw, 100px); } .mo-analysis .mo-title:lang(ja) { font-size: clamp(28px, 8.4vw, 80px); } .mo-analysis .mo-title:lang(en) { font-size: clamp(33px, 9.6vw, 88px); } .mo-card { order: 1; width: 100%; rotate: 0.8deg; } .mo-tales { order: 2; }
+  .mo-photo-hats { position: absolute; left: -22vw; bottom: clamp(70px, 26vw, 240px); width: 78vw; padding: 9px; rotate: -5deg; } .mo-seat-rack { position: absolute; left: 1.5vw; bottom: clamp(24px, 7vw, 70px); width: 45vw; height: min(108vw, 860px); } .mo-list { position: relative; order: 3; margin: clamp(30px, 9vw, 90px) 0 0 44vw; display: grid; align-content: center; min-height: min(108vw, 860px); padding: 0.5em 0.4em; border-radius: 20px; background: rgb(255 247 232 / 0.94); } .mo-list button { min-height: clamp(36px, 9.4vw, 62px); font-size: clamp(13px, 3.5vw, 24px); }
+
+  /* 連絡先：郵便箱の足もとに、封筒が立てかけてある */
+  .mo-contact .mo-in { min-height: calc(100svh - var(--mo-tab)); } .mo-photo-post { justify-self: center; width: 90%; padding: 9px; rotate: -3deg; } .mo-seat-post { justify-self: center; width: min(56vw, 480px); height: min(86vw, 740px); margin-top: calc(min(86vw, 740px) * -0.52); }
+  .mo-letter { padding: clamp(28px, 7.4vw, 60px) clamp(26px, 7vw, 60px) clamp(28px, 7.4vw, 56px); rotate: -1.2deg; } .mo-letter-lead { padding-right: clamp(66px, 19vw, 150px); } .mo-mail { margin-top: 1.15em; font-size: clamp(18px, 5.1vw, 40px); } .mo-letter > div { margin-top: 1.2em; } .mo-stamp { right: clamp(22px, 6vw, 50px); top: clamp(22px, 6vw, 50px); width: clamp(52px, 15vw, 116px); height: clamp(62px, 18vw, 140px); outline-width: 5px; box-shadow: 0 0 0 6px #e6d6b8; } .mo-postmark { display: none; }
+
+  /* お礼：夕方の写真の前で、うさぎがおじぎをする */
+  .mo-ending .mo-in { display: block; height: calc(100svh - var(--mo-tab)); min-height: 560px; padding: 0; overflow: clip; } .mo-ending .mo-in > * { position: absolute; } .mo-photo-evening { left: 50%; bottom: -3svh; width: max(190vw, 150svh); translate: -55% 0; rotate: -1.4deg; } .mo-thanks, .mo-ending .world-actions { z-index: 36; } .mo-thanks { left: var(--side); top: calc(var(--mo-bar) + 3.4svh); padding: 0.7em 1.2em; rotate: -3deg; } .mo-thanks .mo-title { font-size: clamp(38px, 11.6vw, 100px); } .mo-thanks .mo-title:lang(ja) { font-size: clamp(25px, 7.6vw, 68px); } .mo-thanks .mo-title:lang(ja) .mo-word { display: table; } .mo-thanks .mo-title:lang(en) { font-size: clamp(30px, 8.6vw, 84px); }
+  .mo-seat-hare { left: 0; right: 0; margin-inline: auto; bottom: calc(66px + 9svh); width: 70vw; height: min(47svh, 118vw); } .mo-ending .world-actions { left: 12px; right: 12px; bottom: calc(46px + 1.4svh); display: flex; justify-content: center; } .mo-ending .world-colophon { left: var(--side); right: auto; bottom: 14px; max-width: calc(100% - var(--side) * 2); }
+}
+@media (max-width: 379px) { .mo-ending .world-actions { gap: 8px; } .world-mario .mo-ending .world-actions :is(.btn-3d-primary, .btn-3d-secondary) { min-height: 44px; padding-inline: 0.95em; font-size: 13px; } }
+/* 背の低いスマホ：タクシーの帽子が、標志の看板に掛からないように、標志を小さくし、通りの写真とタクシーを下げる */
+@media (max-width: 767px) and (max-height: 700px) { .mo-mark { top: calc(var(--mo-bar) - 1.4svh); width: min(62vw, 33svh); } .mo-photo-avenue { top: calc(var(--mo-bar) + min(62vw, 33svh) + 2.6svh); } .mo-seat-cab { width: min(70vw, 34svh); height: min(36vw, 17.5svh); } }
+/* 物が描けない端末では、載るはずだった場所を、空けておかない */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  :root[data-scene='off'] :is(.mo-seat-post, .mo-seat-rack, .mo-photo-hats) { display: none; } :root[data-scene='off'] .mo-grab { margin: 4px 0 clamp(10px, 3vw, 30px); } :root[data-scene='off'] .mo-list { margin: 0; min-height: 0; padding: 0; background: none; }
+}
+/* 下の端の、章の札 */
+@media (max-width: 767px) {
+  .world-mario { --mo-tab: 60px; } .mo-header { height: var(--mo-bar); padding: 0 12px; justify-content: space-between; } .mo-home { width: 44px; height: 44px; } .mo-header .world-tools { height: 44px; margin-left: auto; }
+  .mo-nav { position: fixed; z-index: 41; inset: auto 0 0; height: calc(var(--mo-tab) + env(safe-area-inset-bottom)); margin: 0; padding: 0 6px env(safe-area-inset-bottom); border-radius: 0; box-shadow: 0 -1px 2px rgb(70 40 30 / 0.2), 0 -5px 16px rgb(70 40 30 / 0.16); } .mo-nav > button { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 6px; font-size: 13px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .mo-nav > button { padding-inline: 0.9em; } }

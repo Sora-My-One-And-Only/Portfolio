@@ -1,0 +1,59 @@
+/* 超级马力欧 奥德赛 の世界：章の部品の形。置き場所は、-wide.css と -phone.css が決める */
+
+/* 表紙：赤い帯に、肩書きとひとこと */
+.mo-band { background: #cf2f1c; } .mo-mark { display: block; width: 100%; }
+.mo-job { color: #fff7e8; font-weight: 900; line-height: 1.2; } .mo-job:lang(en) { font-family: var(--font-display); font-weight: 400; } .mo-tagline { color: #fff1cf; font-weight: 700; line-height: 1.5; }
+
+/* 自己紹介：切り取り線のついた切符 */
+.mo-ticket { position: relative; margin: 0; padding: 0.9em 1.5em 0.95em 2.4em; background: #ffd36a; color: #2d2338; -webkit-mask: radial-gradient(circle at 0 50%, transparent 0.62em, #000 0.66em) 0 0 / 100% 1.72em; mask: radial-gradient(circle at 0 50%, transparent 0.62em, #000 0.66em) 0 0 / 100% 1.72em; }
+.mo-ticket > div { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 0 1.2em; padding: 0.52em 0; } .mo-ticket > div + div { border-top: 2px dashed rgb(45 35 56 / 0.26); } .mo-ticket:lang(en) > div { grid-template-columns: 7.4em minmax(0, 1fr); }
+.mo-ticket dt { color: #9c2212; font-size: 0.86em; font-weight: 700; line-height: 1.9; } .mo-ticket dd { margin: 0; font-weight: 700; line-height: 1.55; } .mo-ticket small { display: block; color: #55405a; font-size: 0.84em; font-weight: 500; }
+
+/* 旅行かばんに貼った、4 枚の札。形も色も、1 枚ずつ違う */
+.mo-stickers { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2% 3%; }
+.mo-sticker { --a: #e4422b; --b: #fff3d6; --text: #fff7e8; position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--text); font-family: var(--font-sans); cursor: pointer; filter: drop-shadow(0 1px 1px rgb(30 10 5 / 0.45)); }
+.mo-sticker::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--a); box-shadow: inset 0 0 0 0.42em var(--b), inset 0 0 0 0.62em var(--a), inset 0 0 0 0.74em var(--b); } .mo-sticker > span { position: relative; display: grid; gap: 0.1em; justify-items: center; padding: 0 1.2em; } .mo-sticker b { font-size: 1.44em; font-weight: 900; line-height: 1.2; } .mo-sticker:lang(en) b { font-family: var(--font-display); font-weight: 400; font-size: 1.36em; } .mo-sticker small { color: inherit; font-size: 1em; font-weight: 700; line-height: 1.4; }
+.mo-sticker[data-kind='intro'] { --a: #cf2f1c; border-radius: 50% / 50%; rotate: -2.5deg; } .mo-sticker[data-kind='qa'] { --a: #ffc42e; --b: #23213f; --text: #23213f; border-radius: 0.6em; rotate: 1.6deg; } .mo-sticker[data-kind='playlog'] { --a: #fff3d6; --b: #00718f; --text: #00566d; border-radius: 1.4em 1.4em 0.4em 0.4em; rotate: 1.2deg; } .mo-sticker[data-kind='skills'] { --a: #00718f; border-radius: 99em; rotate: -1.8deg; }
+.mo-sticker:is(:hover, :focus-visible) { scale: 1.06; rotate: 0deg; z-index: 1; filter: drop-shadow(2px 6px 6px rgb(30 10 5 / 0.5)); } .mo-sticker:is(:hover, :focus-visible)::before { box-shadow: inset 0 0 0 0.42em var(--b), inset 0 0 0 0.62em var(--a), inset 0 0 0 0.74em var(--b), inset 0 0.9em 0.8em -0.4em rgb(255 255 255 / 0.55), inset 0 -1em 1em -0.4em rgb(40 10 10 / 0.35); } .mo-sticker:active { scale: 0.99; }
+@media (prefers-reduced-motion: no-preference) { .mo-sticker { transition: scale 300ms cubic-bezier(0.3, 2.0, 0.5, 1), rotate 300ms cubic-bezier(0.3, 2.0, 0.5, 1), filter 200ms; } }
+
+/* 作品：広告箱の中の、巻き取り紙。1 枚は、生成りの余白のついた広告 */
+.mo-grab { cursor: grab; touch-action: pan-y; } .mo-grab:active { cursor: grabbing; } .mo-hold { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: inherit; } .mo-reel { position: absolute; inset: 0; display: block; overflow: hidden; background: #f3e4c6; transform-origin: 0 0; } .mo-reel::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 9px 12px -7px rgb(60 15 10 / 0.55), inset 7px 0 10px -7px rgb(60 15 10 / 0.35); }
+.mo-bill { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.5%; background: #fff7e8; } .mo-bill img { width: 100%; height: 100%; object-fit: contain; }
+:root:not([data-scene='on']) .mo-hold { outline: 14px solid var(--mo-red); outline-offset: 0; }
+@media (prefers-reduced-motion: no-preference) { .mo-bill[data-old] { animation: mo-roll-out 560ms cubic-bezier(0.6, 0, 0.3, 1.0) both; } .mo-bill[data-fresh] { animation: mo-roll-in 560ms cubic-bezier(0.6, 0, 0.25, 1.06) both; } .mo-bill[data-way='-1'] { --way: -1; } }
+@media (prefers-reduced-motion: reduce) { .mo-bill[data-old] { display: none; } }
+@keyframes mo-roll-out { to { transform: translateY(calc(var(--way, 1) * -100%)); } } @keyframes mo-roll-in { from { transform: translateY(calc(var(--way, 1) * 100%)); } }
+.mo-reads { display: flex; flex-wrap: wrap; gap: 10px 12px; } .mo-notes, .mo-tales { display: grid; } .mo-note, .mo-tale { grid-area: 1 / 1; } :is(.mo-note, .mo-tale)[data-old] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { :is(.mo-note, .mo-tale)[data-old] { animation: mo-lift 130ms linear both; } :is(.mo-note, .mo-tale)[data-fresh] > * { animation: mo-print 300ms cubic-bezier(0.2, 0.8, 0.3, 1) 140ms both; } :is(.mo-note, .mo-tale)[data-fresh] > :nth-child(2) { animation-delay: 180ms; } :is(.mo-note, .mo-tale)[data-fresh] > :nth-child(3) { animation-delay: 220ms; } :is(.mo-note, .mo-tale)[data-fresh] > :nth-child(n + 4) { animation-delay: 260ms; } }
+@media (prefers-reduced-motion: reduce) { :is(.mo-note, .mo-tale)[data-old] { display: none; } }
+/* 版が、わずかにずれて重なり、ぴたりと合う */
+@keyframes mo-lift { to { opacity: 0; } } @keyframes mo-print { from { opacity: 0; translate: 7px 5px; } }
+.mo-role { color: #b02814; font-size: var(--mo-small); font-weight: 700; line-height: 1.5; }
+.mo-metrics { display: grid; grid-template-columns: 1fr 1fr; margin: 0; } .mo-metrics dt { color: #00657f; font-size: var(--mo-small); font-weight: 700; line-height: 1.5; } .mo-metrics dd { margin: 0; font-weight: 700; line-height: 1.45; }
+/* 路線図：赤い点線の上の、5 つの停留所。いまの所に、赤い帽子の印 */
+.mo-stops { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; } .mo-stops::before { content: ""; position: absolute; left: 10%; right: 10%; top: 13px; height: 5px; background: repeating-linear-gradient(90deg, #df3823 0 14px, transparent 14px 23px); }
+.mo-stops button { position: relative; display: grid; justify-items: center; gap: 7px; width: 100%; padding: 0 0.3em 4px; border: 0; background: none; color: var(--mo-navy); font-family: var(--font-sans); font-size: var(--mo-small); font-weight: 700; line-height: 1.32; cursor: pointer; } .mo-stops i { width: 30px; height: 30px; border: 5px solid var(--mo-paper); border-radius: 50%; background: #fffcf4; box-shadow: inset 0 0 0 4px #df3823; } .mo-stops button:hover i { box-shadow: inset 0 0 0 4px #df3823, inset 0 0 0 7px #ffc42e; } .mo-stops [aria-current] { color: #b02814; } .mo-stops [aria-current] i { background: #df3823; box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.6), inset 0 -4px 5px rgb(60 10 20 / 0.4), 1px 3px 4px rgb(50 25 30 / 0.35); }
+
+/* ゲーム分析：棚から抜いた、大きな絵はがき（絵は切らない） */
+.mo-card { position: relative; display: block; padding: 0; border: 0; background: none; cursor: pointer; } .mo-card > span { display: block; padding: calc(var(--u) * 0.72); background: #fffdf8; box-shadow: 0 1px 2px rgb(70 40 30 / 0.3), 3px 8px 20px rgb(70 40 30 / 0.22); } .mo-card > [data-old] { position: absolute; inset: 0; } .mo-card img { display: block; width: 100%; height: auto; }
+@media (prefers-reduced-motion: no-preference) { .mo-card > [data-old] { animation: mo-card-out 420ms cubic-bezier(0.5, 0, 0.8, 0.5) both; } .mo-card > [data-fresh] { animation: mo-card-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.12) 90ms both; } .mo-card > [data-way='-1'] { --way: -1; } }
+@media (prefers-reduced-motion: reduce) { .mo-card > [data-old] { display: none; } }
+/* 飛んでいった絵はがきは、見えなくなっても、次に替えるまで残っている。見出しの上で押せてしまわないようにする */
+.mo-card > [data-old] { pointer-events: none; }
+@keyframes mo-card-out { to { opacity: 0; transform: translate(24%, calc(var(--way, 1) * -34%)) rotate(calc(var(--way, 1) * 9deg)); } } @keyframes mo-card-in { from { opacity: 0; transform: translate(-46%, 12%) rotate(-7deg) scale(0.42); } }
+.mo-list { margin: 0; padding: 0; list-style: none; } .mo-list button { display: flex; align-items: center; gap: 0.6em; width: 100%; padding: 0.30em 0.7em; border: 0; border-radius: 99px; background: none; color: var(--mo-navy); font-family: var(--font-sans); font-size: var(--mo-small); font-weight: 700; line-height: 1.35; text-align: left; cursor: pointer; } .mo-list button::before { content: ""; flex: none; width: 0.62em; height: 0.62em; border-radius: 50%; background: #0083a6; } .mo-list li:nth-child(3n + 2) button::before { background: #df3823; } .mo-list li:nth-child(3n) button::before { background: #f5ab00; } .mo-list button:hover { background: #f8e6bd; } .mo-list [aria-current] { background: var(--mo-blue) !important; color: #fff7e8; } .mo-list [aria-current]::before { background: #ffc42e !important; }
+
+/* 連絡先：航空便の封筒 */
+.mo-letter { position: relative; background: #fffdf8; box-shadow: 0 1px 2px rgb(70 40 30 / 0.3), 4px 10px 26px rgb(70 40 30 / 0.22); } .mo-letter::before { content: ""; position: absolute; inset: 0; padding: 12px; background: repeating-linear-gradient(-45deg, #df3823 0 18px, #fffdf8 18px 32px, #0083a6 32px 50px, #fffdf8 50px 64px); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.mo-mail { display: block; width: fit-content; max-width: 100%; border-bottom: 3px solid #df3823; color: var(--mo-navy); font-family: var(--font-sans); font-weight: 800; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; font-variant-numeric: lining-nums; } .mo-mail:hover { color: #b02814; }
+.mo-stamp { position: absolute; display: block; background: url('../assets/scenes/mario/avenue.webp') 46% 20% / 340% auto; outline: 7px solid #fffdf8; box-shadow: 0 0 0 8px #e6d6b8; } .mo-postmark { position: absolute; display: block; border: 3px solid rgb(35 33 63 / 0.55); border-radius: 50%; } .mo-postmark::before { content: ""; position: absolute; inset: 14%; border: 2px solid rgb(35 33 63 / 0.5); border-radius: 50%; } .mo-postmark::after { content: ""; position: absolute; left: 92%; top: 24%; width: 120%; height: 52%; background: repeating-linear-gradient(180deg, rgb(35 33 63 / 0.5) 0 3px, transparent 3px 11px); }
+
+/* お礼：夕方の写真の上に、題名を刷った紙片 */
+.mo-thanks { background: #fff7e8; box-shadow: 0 1px 2px rgb(30 10 30 / 0.4), 4px 9px 22px rgb(30 10 30 / 0.34); }
+.mo-ending .world-colophon { --ink: #ffeccb; --halo: rgb(38 24 62 / 0.75); }
+
+/* 旅行かばんの札：景色が届くまで（と、描けない端末）は、かばんの来る場所（--at。MarioAbout が測る）に、革の色の板を敷いて、貼っておく。届いたあとは、場面が、かばんの前の面へ、ぴったり貼り直す */
+.mo-stickers { transform: translate(var(--at, 0, 0)); } .mo-over { isolation: isolate; }
+:root:not([data-scene='on']) .mo-stickers::before { content: ""; position: absolute; z-index: -1; inset: -3.4em -2.8em -2.3em; border-radius: 0.95em; background: linear-gradient(transparent 1.7em, #7a3519 0 2em, transparent 0), linear-gradient(90deg, transparent 8%, #6b2d15 0 13%, transparent 0 87%, #6b2d15 0 92%, transparent 0), #a04c26; box-shadow: 0 2px 3px rgb(50 25 15 / 0.4), 4px 10px 22px rgb(50 25 15 / 0.3); }
+html[data-scene='on'] .mo-stickers:not([data-set]) { opacity: 0; pointer-events: none; }
