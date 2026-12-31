@@ -78,7 +78,11 @@ html[data-world="pair"]:lang(zh) {
 /* ---- 専用ページ：クリーム色の紙の上 ---- */
 .world-pair > .relative.z-10:not(main) { background: linear-gradient(180deg, rgb(251 241 220 / 0.86), rgb(251 241 220 / 0.97) 320px); padding-top: 34px; }
 .world-pair .sub-page-bar { border-bottom: 2px dashed #d6a86f; }
-.world-pair .sub-page-head { padding: 36px 40px; border-radius: 30px 38px 28px 40px; background: linear-gradient(97deg, var(--pr-red) 50%, var(--pr-blue) 50.1%); outline: var(--pr-stitch); outline-offset: -12px; box-shadow: 0 9px 0 #7d2a24; color: #fff; }
+/* 2 色の布を縫い合わせた、綿入りの題名の布。合わせ目は、少しくぼませる */
+.world-pair .sub-page-head { position: relative; isolation: isolate; padding: 36px 40px; border-radius: 30px 38px 28px 40px; background: linear-gradient(97deg, transparent calc(50% - 10px), rgb(45 12 8 / 0.42) 50%, transparent calc(50% + 10px)), linear-gradient(97deg, var(--pr-red) 50%, var(--pr-blue) 50.1%); outline: var(--pr-stitch); outline-offset: -12px; box-shadow: 0 9px 0 #7d2a24; color: #fff; }
+.world-pair .sub-page-head::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: inset(0 round 30px 38px 28px 40px); border: 1px solid transparent; border-image: url('../assets/textures/pair/puff.webp') 66 fill / 44px / 1px;
+  /* 文字の下では、照りを弱める（world-pair-sections.css の .pr-cloth と同じ） */
+  mask: linear-gradient(90deg, #000 14px, transparent 38px calc(100% - 38px), #000 calc(100% - 14px)), linear-gradient(#000 14px, transparent 34px calc(100% - 34px), #000 calc(100% - 14px)), linear-gradient(rgb(0 0 0 / 0.4) 0 0); }
 .world-pair .sub-page-head * { color: #fff; }
 .world-pair .sub-page-head > :first-child { font-size: 15px; letter-spacing: 0; }
 .world-pair .sub-page-head h1 { font-family: var(--font-display); font-size: clamp(32px, 5vw, 76px); font-weight: 800; line-height: 1.2; letter-spacing: 0; text-shadow: 0 4px 0 rgb(50 15 10 / 0.35); }
