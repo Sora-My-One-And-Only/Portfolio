@@ -1,5 +1,7 @@
+import { BPM } from './tempo';
+
 /** この世界の、たった 1 つの時計。楼も、標題も、ボタンも、格子の現れ方も、みんなこの拍に乗る */
-export const BPM = 132, BEAT = 60 / BPM;
+export const BEAT = 60 / BPM;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 /** いま何拍目か（小数は、拍の途中）。動きを減らす設定では、止まったまま */
 export const beatAt = (now = performance.now()) => (calm.matches ? 0 : now / 1000 / BEAT);

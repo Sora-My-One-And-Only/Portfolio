@@ -101,9 +101,27 @@ def seam(x):
     return s, e, near, float(match.max() / (np.linalg.norm(piece) * np.linalg.norm(area) + 1e-9))
 
 
+def bars(x, tempo, head):
+    """絵がいつも拍に乗っている世界の曲：小節の頭から始め、前後がいちばんよく似ている、別の小節の頭で戻る。
+    少しでも長さが違うと、繰り返すたびに絵とずれていくので、seam のように、波に合わせて戻る所を動かすことはしない"""
+    look, bar, half = heard(x), 240 / tempo * RATE, int(LOOK / 2 * RATE / HOP)
+    heads = [h for h in head * RATE + bar * np.arange(len(x) // bar) if half < h / HOP < len(look) - half - 1.5 * RATE / HOP]
+    best = (np.inf,)
+    for s in heads:
+        for e in heads:
+            if e - s >= SHORTEST * RATE:
+                i, j = round(s / HOP), round(e / HOP)
+                near = float(((look[i - half:i + half] - look[j - half:j + half]) ** 2).sum(1).mean())
+                best = min(best, (near - 0.004 * (e - s) / RATE, round(s), round(s) + round(e - s), near))
+    _, s, e, near = best
+    a, b = (x[at - int(0.9 * RATE):at + int(0.9 * RATE)].mean(1) for at in (s, e))
+    return s, e, near, float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9))
+
+
 def make(world):
     x = read(SOURCE / f'{world}.mp3')
-    s, e, near, wave = seam(x)
+    beat = getattr(WORLDS.get(world), 'BARS', None)
+    s, e, near, wave = bars(x, *beat) if beat else seam(x)
     n = int(BLEND * RATE)
     loop = x[s:e].copy()
     t = np.linspace(0, 1, n)[:, None]

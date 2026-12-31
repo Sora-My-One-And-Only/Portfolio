@@ -1,4 +1,5 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import { RETRY_MS, STEADY_MS } from '../../../lib/lost-canvas';
 import { sky } from '../../../lib/passage/sky';
 import { basisOf, FOCAL, framing, GLOBE, project, SHEET, type Framing, type View } from './camera';
 import { createGalaxy, type Galaxy, type Placed } from './galaxy';
@@ -59,7 +60,8 @@ export interface MapState {
 
 /**
  * 銀河を外から見る画面を動かす。開き具合に合わせて、目（camera.ts）・銀河（galaxy.ts）・行き先の標志・真ん中の標志を、いっしょに進める。
- * 閉じている間は、ボタンの中の銀河だけを描く。描けない端末では、暗い地の上に、標志だけを同じ場所へ並べる
+ * 閉じている間は、ボタンの中の銀河だけを描く。描けない端末では、暗い地の上に、標志だけを同じ場所へ並べる。
+ * 途中で描けなくなったら、少し待って、画布ごと作り直し（life を画布の key に渡す）、同じ眺めの続きから見せる
  */
 export function useStarMap(state: MapState, pictures: Picture[], { root, canvas, icon, stage, seats, onArrive }: {
   root: RefObject<HTMLDivElement | null>;
@@ -82,6 +84,10 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
   const front = useRef(1);
   /** 銀河の真ん中の、画面での場所と大きさ（px）。球のない所を押したとき、どの銀河を押したかを調べる */
   const spread = useRef<{ x: number; y: number; radius: number; deep: number }[]>([]);
+  /** 作り直した回数と、続けて失敗した回数と、作り直す前の眺め */
+  const [life, setLife] = useState(0);
+  const failures = useRef(0);
+  const kept = useRef({ phase: 0, dive: 0, time: 0, spin: 0, azimuth: CLUSTERS[1].ring, start: 0, lean: 0, done: false });
 
   useEffect(() => {
     const [box, screen, badge] = [root.current, canvas.current, icon.current];
@@ -91,12 +97,24 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     [badge.width, badge.height] = [ICON.wide, ICON.tall];
     const melt = small && melting(small);
     let galaxy: Galaxy | null = null;
-    const broken = (error: unknown) => { galaxy = null; box.dataset.plain = ''; console.warn('Star map unavailable', error); };
+    const born = performance.now();
+    let retry = 0;
+    /** この端末で、1 度は描けたか。はじめから描けない端末では、待っても変わらない */
+    let able = life > 0;
+    const broken = (error: unknown) => {
+      galaxy = null;
+      box.dataset.plain = '';
+      if (retry) return;
+      console.warn('Star map unavailable', error);
+      if (performance.now() - born > STEADY_MS) failures.current = 0;
+      const wait = RETRY_MS[failures.current++];
+      if (able && wait) retry = window.setTimeout(() => setLife(n => n + 1), wait);
+    };
     try { galaxy = createGalaxy(screen, SPOTS.length, SPOTS.length + CLUSTERS.length - 1); } catch (error) { broken(error); }
     let frame: Framing = framing(box.clientWidth, box.clientHeight, RING, CLUSTERS[1].size);
-    let [phase, dive, time, spin, drive] = [0, 0, 0, 0, 1];
-    let [azimuth, lean, vx, start, was] = [CLUSTERS[1].ring, 0, 0, 0, false];
-    let [raf, last, drew, done, asked, away] = [0, 0, 0, false, 0, false];
+    let { phase, dive, time, spin, azimuth, start, lean, done } = kept.current;
+    let [drive, vx, was] = [1, 0, false];
+    let [raf, last, drew, asked, away] = [0, 0, 0, 0, false];
     const [lit, dim] = [SPOTS.map(() => 0), SPOTS.map(() => 0)];
     const orbs = SPOTS.map((spot): Orb => ({ home: spot.home, foot: [0, 0, 0], tone: spot.tone, x: 0, y: 0, radius: 0, deep: 1, lit: 0, dim: 0, seen: 0, mark: 0, turn: 0, far: 0 }));
     // 行き先への綱のあとに、真ん中の銀河から、まわりの銀河への綱を並べる
@@ -212,10 +230,15 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
       const [wide, high] = [box.clientWidth, box.clientHeight];
       try {
         if (galaxy && !galaxy.ready()) { raf = requestAnimationFrame(loop); return; }
+        able ||= !!galaxy;
         // ボタンは、待ち時間（FURNISHES）が過ぎる前にも押せる。開いたら、すぐに絵の支度を始める（始めないと、閉じるまで、球の中が黒いままになる）
         if (galaxy && !furnished && (open || calm.matches || time > FURNISHES)) {
           furnished = true;
-          void galaxy.furnish(pictures).then(() => wake.current());
+          void galaxy.furnish(pictures).then(() => {
+            // 作り直したときは、球の中の絵がそろってから、標志だけの並びと替わる
+            if (galaxy) delete box.dataset.plain;
+            wake.current();
+          });
         }
         if (resting) {
           // 入れずに戻ってきたときは、はじめから
@@ -313,6 +336,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     calm.addEventListener('change', again);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(retry);
+      kept.current = { phase, dive, time, spin, azimuth, start, lean, done };
       wake.current = () => {};
       back();
       size.disconnect();
@@ -321,8 +346,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
       calm.removeEventListener('change', again);
       galaxy?.dispose();
     };
-  }, [root, canvas, icon, stage, seats, pictures]);
+  }, [root, canvas, icon, stage, seats, pictures, life]);
 
   useEffect(() => { wake.current(); });
-  return { pull, front, spread };
+  return { pull, front, spread, life };
 }

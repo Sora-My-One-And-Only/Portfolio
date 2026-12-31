@@ -1,10 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState, type FC, type RefObject } from 'react';
+import { RETRY_MS, STEADY_MS } from '../../lib/lost-canvas';
 import { runScene, type Runner, type SceneSpec, type Staged } from '../../lib/scene/runner';
-
-/** 途中で描けなくなったら、間を延ばしながら作り直す（ミリ秒）。続けてこれだけ失敗したら、景色なしで見せる */
-const RETRY_MS = [500, 2500, 8000];
-/** これだけ続けて描けたら、失敗の数を忘れる */
-const STEADY_MS = 20_000;
 
 /**
  * 世界のページのうしろに、ずっと留まる景色。スクロールに合わせて奥へ進む。
