@@ -1,0 +1,76 @@
+/* あつまれ どうぶつの森 の世界：大きな筒に巻いた 1 つの島が、手前へ回ってくる。空も季節も、訪問者の時計のとおり。文章は、島の物（旅券・ふきだし・展示の壁・手紙・垂れ幕）に書いてある。
+   色・書体・ボタン・ヘッダー・ふきだし・ひとこと。章の部品の形は world-forest-sections.css、広い版面は -wide.css、狭い版面は -phone.css、専用ページは -pages.css */
+
+html[data-world="forest"] {
+  --fr-ink: #57412e;
+  --fr-soft: #75593d;
+  --fr-paper: #fdf5e0;
+  --fr-teal: #11756a;
+  --fr-sun: #ffdf6b;
+  --fr-mint: #a6dccb;
+  --c-bg: #fbf4e1;
+  --c-surface: #fffdf5;
+  --c-inset: #f3ead2;
+  --c-ink: #57412e;
+  --c-ink-2: #6a5038;
+  --c-ink-3: #7a5e42;
+  --c-rule: #e6d8b8;
+  --c-accent: #11756a;
+  --c-accent-2: #b4502b;
+  --u: min(1vw, 1.72vh);
+  --fr-bar: clamp(60px, calc(var(--u) * 4.9), 94px);
+  --fr-text: max(13.5px, calc(var(--u) * 1.12));
+  --fr-small: max(12px, calc(var(--u) * 0.95));
+  --font-display: 'Caprasimo', Georgia, serif;
+  --font-sans: 'Quicksand', sans-serif;
+  --font-mono: 'Quicksand', sans-serif;
+}
+html[data-world="forest"]:lang(ja) { --font-display: 'Zen Maru Gothic', sans-serif; --font-sans: 'Zen Maru Gothic', sans-serif; --font-mono: 'Zen Maru Gothic', sans-serif; }
+/* 中国語の丸い書体は繁体字のもので、「，」や「。」が、字の枠のまんなかに来る。句読点だけ、左下に付く書体で補う */
+html[data-world="forest"]:lang(zh) { --font-display: 'M PLUS Rounded 1c', 'Chiron GoRound TC', 'Noto Sans SC', sans-serif; --font-sans: 'M PLUS Rounded 1c', 'Chiron GoRound TC', 'Noto Sans SC', sans-serif; --font-mono: var(--font-sans); }
+
+html[data-world="forest"], html[data-world="forest"] body { background: #8fd4f5; }
+.world-forest { --ink: var(--fr-ink); font-family: var(--font-sans); font-size: var(--fr-text); font-weight: 500; line-height: 1.8; color: var(--fr-ink); } .world-forest:lang(en) { font-weight: 600; line-height: 1.52; }
+.world-forest ::selection { background: var(--fr-teal); color: #fff; }
+.world-forest :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 3px solid var(--fr-teal); outline-offset: 3px; box-shadow: 0 0 0 3px #fffdf5; }
+
+.fr-title { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 3.1); font-weight: 900; line-height: 1.2; color: var(--fr-ink); } .fr-title:lang(en) { font-weight: 400; }
+:is(.fr-lead, .fr-role, .fr-summary, .fr-job, .fr-tagline, .fr-clock, .fr-to, .fr-from, .fr-code, .fr-issued) { margin: 0; }
+:where(.world-forest main) h3 { margin: 0; font-family: var(--font-sans); font-weight: 900; line-height: 1.36; } :where(.world-forest main) h3:lang(en) { font-family: var(--font-display); font-weight: 400; line-height: 1.16; }
+
+/* ボタン：島の人に返事をするときの、選ぶ言葉。指すと、黄色い絵筆でなぞって、左に、足あとがひとつ付く */
+.world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { --face: #fffdf5; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: max(44px, calc(var(--u) * 3.0)); margin: 0; padding: 0.4em 1.7em 0.46em; border: 0; border-radius: 1.6em 1.9em 1.7em 2.0em / 1.8em 1.6em 1.9em 1.6em; background: linear-gradient(var(--fr-sun), var(--fr-sun)) 0 0 / 0 100% no-repeat, var(--face); box-shadow: 0 3px 0 rgb(87 65 46 / 0.22); color: var(--fr-ink); font-family: var(--font-sans); font-size: var(--fr-text); font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+.world-forest .btn-3d-primary { --face: var(--fr-teal); color: #fff; }
+.world-forest :is(.btn-3d-secondary, .world-more :where(button)) { box-shadow: 0 0 0 2px rgb(87 65 46 / 0.20), 0 3px 0 rgb(87 65 46 / 0.16); }
+.world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::after { content: none; }
+.world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { content: ""; position: absolute; left: -0.45em; top: 50%; width: 1.55em; height: 1.5em; margin-top: -0.85em; background: radial-gradient(50% 50%, #57412e 92%, #57412e00) 50% 100% / 56% 50%, radial-gradient(50% 50%, #57412e 90%, #57412e00) 0 38% / 27% 32%, radial-gradient(50% 50%, #57412e 90%, #57412e00) 33% 0 / 26% 34%, radial-gradient(50% 50%, #57412e 90%, #57412e00) 67% 0 / 26% 34%, radial-gradient(50% 50%, #57412e 90%, #57412e00) 100% 38% / 27% 32%; background-repeat: no-repeat; opacity: 0; rotate: -18deg; scale: 1.7; pointer-events: none; }
+.world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { transform: none; background-size: 100% 100%, auto; color: var(--fr-ink); filter: none; box-shadow: 0 0 0 2px rgb(87 65 46 / 0.16), 0 3px 0 rgb(87 65 46 / 0.22); }
+.world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible)::before { opacity: 1; scale: 1; }
+.world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 2px; }
+.world-forest .world-actions, .world-forest .world-more { gap: 10px 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: background-size 260ms cubic-bezier(0.3, 0.7, 0.3, 1), color 120ms, translate 120ms; } .world-forest :is(.btn-3d-primary, .btn-3d-secondary, .world-more button)::before { transition: opacity 90ms 60ms, scale 200ms cubic-bezier(0.3, 1.8, 0.5, 1) 60ms; }
+}
+
+/* ---- ヘッダー：生成り色のポケット。章ごとの絵が、縁からのぞいていて、指すと、ぽんと跳ねる ---- */
+.fr-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--fr-bar); padding: 8px 22px 0 20px; color: var(--fr-ink); pointer-events: none; } .fr-header > * { pointer-events: auto; }
+.fr-home { display: grid; place-items: center; flex: none; width: 50px; height: 48px; padding: 0; border: 0; border-radius: 50% 46% 52% 48% / 48% 52% 46% 54%; background: var(--fr-paper); box-shadow: 0 3px 0 rgb(87 65 46 / 0.22); color: var(--fr-ink); cursor: pointer; }
+.fr-nav, .fr-header .world-tools { position: relative; height: 48px; border-radius: 26px 30px 28px 32px / 28px 25px 30px 25px; background: var(--fr-paper); box-shadow: 0 3px 0 rgb(87 65 46 / 0.22); }
+.fr-nav { display: flex; align-items: center; margin-left: auto; padding: 0 8px; }
+.fr-nav > button { position: relative; display: flex; align-items: center; gap: 0.35em; height: 38px; padding: 0 1.0em 1px 0.7em; border: 0; border-radius: 19px 21px 18px 22px; background: none; color: var(--fr-ink); font-family: var(--font-sans); font-size: var(--fr-small); font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; } .fr-nav > button[aria-current] { background: var(--fr-sun); }
+.fr-nav i { flex: none; width: 34px; height: 40px; margin-top: -8px; background: url('../assets/worlds/forest/icons.webp') 0 0 / 400% 100% no-repeat; transform-origin: 50% 90%; } .fr-nav > button[data-to='works'] i { background-position-x: 33.333%; } .fr-nav > button[data-to='analysis'] i { background-position-x: 66.667%; } .fr-nav > button[data-to='contact'] i { background-position-x: 100%; }
+@media (prefers-reduced-motion: no-preference) { .fr-nav > button:is(:hover, :focus-visible) i { animation: fr-hop 520ms cubic-bezier(0.3, 0.7, 0.4, 1); } .fr-nav > button { transition: background-color 160ms; } }
+@keyframes fr-hop { 0% { transform: none; } 18% { transform: scale(1.14, 0.82); } 46% { transform: translateY(-9px) scale(0.94, 1.10) rotate(-5deg); } 74% { transform: scale(1.08, 0.92); } 100% { transform: none; } }
+.fr-header .world-tools { gap: 2px; margin-left: 14px; padding: 0 10px; } .fr-header .world-tool { border: 0; border-radius: 50%; background: none; color: inherit; } .fr-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .fr-header .world-tools div > span[aria-hidden='true'] { border-radius: 99px; background: var(--fr-teal); } .fr-header .world-tools div button { font-family: var(--font-sans); font-weight: 700; color: var(--fr-ink); } .fr-header .world-tools div button[aria-pressed='true'], .fr-header .world-tools div button[aria-current] { color: #fff !important; } .fr-header .world-tool:hover { background: var(--fr-sun); }
+
+/* ---- 話す人の枠：ふんわりした、生成り色のふきだしと、名札 ---- */
+.fr-talk { position: relative; border-radius: calc(var(--u) * 3.6) calc(var(--u) * 4.8) calc(var(--u) * 3.9) calc(var(--u) * 5.2) / calc(var(--u) * 4.4) calc(var(--u) * 3.6) calc(var(--u) * 4.8) calc(var(--u) * 3.6); background: var(--fr-paper); box-shadow: 0 calc(var(--u) * 0.35) 0 rgb(87 65 46 / 0.20); }
+.fr-name { --hue: #e9a13c; position: absolute; z-index: 2; left: calc(var(--u) * 3.0); top: 0; padding: 0.10em 1.15em 0.18em; border-radius: 1.1em 1.3em 1.0em 1.2em; background: var(--hue); color: #3f2b1a; font-size: calc(var(--fr-text) * 1.08); font-weight: 900; line-height: 1.5; rotate: -4deg; translate: 0 -58%; } .fr-name:lang(en) { font-weight: 700; }
+.fr-name[data-who='biscuit'] { --hue: #f0a08c; } .fr-name[data-who='walnut'] { --hue: #d8b6e4; } .fr-name[data-who='clover'] { --hue: #8fd3c6; }
+
+/* 島の物を押すための、見えないボタンと、ひとこと */
+.fr-spot { position: fixed; z-index: 34; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .fr-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .fr-spot { display: none; }
+.fr-voice { position: fixed; z-index: 38; left: 50%; top: 0; width: max-content; max-width: min(18em, 84vw); margin: 0; translate: -50% -100%; font-size: clamp(15px, calc(var(--u) * 1.18), 28px); line-height: 1.55; pointer-events: none; }
+.fr-voice span { position: relative; display: block; margin-bottom: 14px; padding: 0.62em 1.5em 0.72em; border-radius: 1.6em 2.0em 1.7em 2.1em / 1.8em 1.6em 2.0em 1.6em; background: var(--fr-paper); box-shadow: 0 3px 0 rgb(87 65 46 / 0.24); color: var(--fr-ink); font-weight: 700; text-align: center; text-wrap: balance; } .fr-voice span::before { content: ""; position: absolute; left: 50%; top: calc(100% - 3px); width: 22px; height: 15px; translate: -50% 0; clip-path: path('M0 0 H22 C16 3 12 8 10 15 C8 8 5 3 0 0 Z'); background: var(--fr-paper); } .fr-voice[data-to] { max-width: min(18em, 57vw); } .fr-voice[data-to] span { margin-bottom: 0; } .fr-voice[data-to] span::before { left: -6px; top: 50%; translate: -50% -50%; rotate: 90deg; } .fr-voice[data-to='-1'] span::before { left: calc(100% + 6px); rotate: -90deg; }
+html:not(:lang(en)) .fr-voice { word-break: keep-all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .fr-voice span { animation: fr-pop 340ms cubic-bezier(0.3, 1.7, 0.5, 1) both; transform-origin: 50% 118%; } } @keyframes fr-pop { from { opacity: 0; scale: 0.4; } }

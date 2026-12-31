@@ -1,0 +1,17 @@
+/* あつまれ どうぶつの森 の世界：景色のない間。届くまでは、訪問者の時刻の空と芝の色（--fr-0〜4。書くのは ForestSite）、描けない端末では、夏の昼の島の絵。島の物の上に書いてある文章には、物のかわりの地を敷く */
+.world-forest::before { content: ""; position: fixed; z-index: 0; inset: 0; pointer-events: none; background: linear-gradient(var(--fr-0), var(--fr-1) 24%, var(--fr-2) 41%, var(--fr-3) 41.2%, var(--fr-4)); }
+:root[data-scene='off'] .world-forest:not(:has(> .relative.z-10:not(main)))::before { background: url('../assets/worlds/forest/still.webp') 50% 100% / cover; }
+
+:is(.fr-heading, .fr-easel, .fr-frames, .fr-letter, .fr-banner, .fr-pass) { isolation: isolate; } :is(.fr-heading, .fr-easel, .fr-frames, .fr-letter, .fr-banner, .fr-pass)::before { content: ""; position: absolute; z-index: -1; inset: 0; transition: opacity 700ms ease; } html[data-scene='on'] :is(.fr-heading, .fr-easel, .fr-frames, .fr-letter, .fr-banner, .fr-pass)::before { opacity: 0; }
+.fr-pass::before { border-radius: 10px; background: linear-gradient(90deg, transparent calc(50% - 26px), rgb(87 65 46 / 0.20) 50%, transparent calc(50% + 26px)), #f8ecce; box-shadow: 0 0 0 12px #1f8576, 0 6px 0 12px #15665b; }
+.fr-heading::before { border-radius: 6px; background: repeating-linear-gradient(transparent 0 25px, rgb(169 122 72 / 0.22) 25px 27px), #f3e2bf; box-shadow: 0 0 0 7px #cf9559, 0 5px 0 7px #a97a48; }
+.fr-easel::before { background: #fffaf0; box-shadow: 0 0 0 13px #cf9559, 0 6px 0 13px #a97a48; }
+.fr-frames::before { background: #93c9b4; box-shadow: 0 0 0 14px #96653f, 0 7px 0 14px #75492b; } .fr-frames img { transition: box-shadow 500ms; } html:not([data-scene='on']) .fr-frames img { box-shadow: 0 0 0 3px #e8b23e; }
+.fr-letter::before { inset: -11px; border: 11px solid transparent; background: linear-gradient(#fbf1da, #fbf1da) padding-box, repeating-linear-gradient(-45deg, #ea6a52 0 13px, #fbf1da 13px 24px, #4f9fb0 24px 37px, #fbf1da 37px 48px) border-box; box-shadow: 0 5px 0 rgb(87 65 46 / 0.18); }
+.fr-banner::before { background: linear-gradient(#e27c5c, #e27c5c) 0 9px / 100% 5px no-repeat, linear-gradient(#e27c5c, #e27c5c) 0 calc(100% - 9px) / 100% 5px no-repeat, linear-gradient(90deg, #eadbb8, #fdf5e0 16% 84%, #eadbb8); box-shadow: 0 4px 0 rgb(87 65 46 / 0.18); }
+html:not([data-scene='on']) .fr-leaves button { flex-direction: column; align-items: center; justify-content: flex-end; } html:not([data-scene='on']) .fr-leaves button::before { content: ""; flex: 0 1 auto; height: calc(100% - 2.2em); aspect-ratio: 272 / 320; background: url('../assets/worlds/forest/icons.webp') 33.333% 0 / 400% 100% no-repeat; } html:not([data-scene='on']) .fr-leaves button:not([aria-current])::before { scale: 0.8; transform-origin: 50% 100%; }
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .fr-pass::before { content: none; } :is(.fr-heading, .fr-easel, .fr-frames, .fr-letter, .fr-banner) { position: relative; }
+  /* 帯の 1 つずつに、島の絵の、違う所を見せる */
+  :root[data-scene='off'] .fr-band { background: url('../assets/worlds/forest/still.webp') var(--at, 50%) 100% / auto max(100%, 460px) no-repeat; } .fr-about { --at: 96%; } .fr-works { --at: 12%; } .fr-analysis { --at: 78%; } .fr-contact { --at: 100%; }
+}

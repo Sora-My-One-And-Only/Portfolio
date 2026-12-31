@@ -1,0 +1,42 @@
+/* あつまれ どうぶつの森 の世界の、章の部品：標志・あいさつ・時計・旅券・スタンプ・画架・葉っぱ・額・手紙・垂れ幕 */
+
+.fr-chapter { position: relative; } .fr-hold { position: relative; } .fr-lead { font-weight: 500; }
+.fr-role { width: fit-content; padding: 0.10em 0.95em 0.16em; border-radius: 1.0em 1.2em 0.9em 1.1em; background: var(--fr-teal); color: #fff; font-size: var(--fr-small); font-weight: 700; line-height: 1.6; }
+
+/* 表紙 */
+.fr-tagline { font-weight: 700; } .fr-tagline span { display: inline-block; } .fr-job { font-weight: 700; color: var(--fr-teal); }
+.fr-clock { width: max-content; padding: 0.5em 1.5em 0.6em 1.4em; border-radius: 1.6em 1.9em 1.7em 2.1em / 1.8em 1.6em 1.9em 1.6em; background: var(--fr-paper); box-shadow: 0 3px 0 rgb(87 65 46 / 0.20); color: var(--fr-ink); font-variant-numeric: tabular-nums; } .fr-clock time { display: flex; align-items: baseline; gap: 0.9em; } .fr-clock b { font-family: 'Quicksand', 'Zen Maru Gothic', var(--font-sans); font-size: calc(var(--u) * 2.5); font-weight: 700; line-height: 1.15; } .fr-clock span { font-size: var(--fr-text); font-weight: 700; white-space: nowrap; } .fr-clock i { margin-left: 0.7em; padding: 0.02em 0.62em 0.06em; border-radius: 0.8em; background: var(--fr-teal); color: #fff; font-size: 0.86em; font-style: normal; }
+
+/* 旅券 */
+.fr-pass { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .fr-leaf { position: relative; min-width: 0; }
+.fr-photo { display: block; aspect-ratio: 4 / 5; border-radius: 10px; background: #bfe6da url('../assets/worlds/forest/photo.webp') 50% 100% / cover; box-shadow: inset 0 0 0 4px #fffdf5, 0 0 0 1.5px rgb(87 65 46 / 0.22); }
+.fr-facts { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; } .fr-facts > div { padding: 0.36em 0 0.42em; border-bottom: 2px dotted rgb(87 65 46 / 0.30); } .fr-facts dt { font-size: var(--fr-small); font-weight: 700; line-height: 1.4; color: #0c6259; } .fr-facts dd { margin: 0; font-weight: 700; line-height: 1.42; } .fr-facts dd small { margin-left: 0.7em; font-size: 0.88em; font-weight: 700; color: var(--fr-soft); }
+.fr-code { overflow: hidden; font-family: 'Quicksand', monospace; font-size: var(--fr-small); font-weight: 700; letter-spacing: 0.16em; line-height: 1.5; white-space: nowrap; color: rgb(87 65 46 / 0.62); }
+.fr-stamps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .fr-stamp { --tint: #a13320; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; background: none; color: var(--tint); font-family: var(--font-sans); cursor: pointer; rotate: var(--lean, -5deg); } .fr-stamp[data-kind='qa'] { --tint: #185b78; --lean: 4deg; } .fr-stamp[data-kind='playlog'] { --tint: #1d623f; --lean: 3deg; } .fr-stamp[data-kind='skills'] { --tint: #683d8e; --lean: -4deg; }
+.fr-stamp > span { display: grid; align-content: center; justify-items: center; gap: 0.12em; box-sizing: border-box; border: calc(var(--u) * 0.24) solid currentColor; outline: max(1.5px, calc(var(--u) * 0.10)) solid currentColor; outline-offset: calc(var(--u) * -0.62); text-align: center; } .fr-stamp b { font-size: calc(var(--fr-text) * 1.10); font-weight: 900; line-height: 1.24; } .fr-stamp b:lang(en) { font-weight: 700; } .fr-stamp small { font-size: var(--fr-small); font-weight: 700; line-height: 1.3; }
+.fr-stamp[data-kind='intro'] > span, .fr-stamp[data-kind='playlog'] > span { border-radius: 50%; } .fr-stamp[data-kind='qa'] > span { border-radius: calc(var(--u) * 1.5); } .fr-stamp[data-kind='skills'] > span { border-radius: calc(var(--u) * 5) / calc(var(--u) * 4); }
+.fr-stamp:focus-visible { border-radius: 24px; }
+@media (prefers-reduced-motion: no-preference) { .fr-stamp { transition: rotate 260ms cubic-bezier(0.3, 1.8, 0.5, 1), scale 260ms cubic-bezier(0.3, 1.8, 0.5, 1); } } .fr-stamp:is(:hover, :focus-visible) { rotate: 0deg; scale: 1.07; }
+.fr-issued { font-size: var(--fr-small); font-weight: 700; color: var(--fr-soft); text-align: right; } .fr-issued b { margin-left: 0.8em; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 作品 */
+.fr-easel { touch-action: pan-y; } .fr-picture { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .fr-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; } .fr-picture img[data-old] { pointer-events: none; }
+.fr-notes, .fr-tales { display: grid; } :is(.fr-note, .fr-tale) { grid-area: 1 / 1; min-width: 0; } :is(.fr-note, .fr-tale)[data-old] { pointer-events: none; } .fr-note h3, .fr-tale h3 { font-size: calc(var(--u) * 1.9); }
+.fr-metrics { display: grid; margin: 0; } .fr-metrics > div { display: grid; align-items: baseline; padding: 0.20em 0 0.26em; border-bottom: 2px dotted rgb(87 65 46 / 0.26); } .fr-metrics dt { font-size: var(--fr-small); font-weight: 700; color: var(--fr-teal); } .fr-metrics dd { margin: 0; font-size: var(--fr-small); font-weight: 700; line-height: 1.45; }
+.fr-leaves { margin: 0; padding: 0; list-style: none; } .fr-leaves button { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 22px; background: none; font-family: var(--font-sans); cursor: pointer; } .fr-leaves span { max-width: 100%; padding: 0.24em 0.9em 0.32em; border-radius: 1.0em 1.2em 0.9em 1.1em; background: var(--fr-paper); box-shadow: 0 2px 0 rgb(87 65 46 / 0.22); color: var(--fr-ink); font-size: var(--fr-small); font-weight: 700; line-height: 1.3; } .fr-leaves button:hover span { background: #fff6cf; } .fr-leaves button[aria-current] span { background: var(--fr-sun); }
+
+/* 分析 */
+.fr-frames { display: grid; margin: 0; padding: 0; list-style: none; } .fr-frames li { min-width: 0; } .fr-frames button { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; background: none; font-family: var(--font-sans); cursor: pointer; } .fr-frames img { display: block; width: 100%; height: auto; } .fr-frames span { display: block; width: fit-content; max-width: 100%; margin-inline: auto; padding: 0.04em 0.9em 0.12em; border-radius: 0.8em; color: #463220; font-size: var(--fr-small); font-weight: 700; line-height: 1.5; text-align: center; white-space: nowrap; } .fr-frames button:hover span { background: #fff6cf; } .fr-frames button[aria-current] span { background: var(--fr-sun); }
+.fr-reads { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+
+/* 連絡先・お礼 */
+.fr-to { font-weight: 700; color: var(--fr-teal); } .fr-from { font-weight: 700; color: var(--fr-soft); text-align: right; }
+.fr-mail { display: block; width: fit-content; max-width: 100%; color: var(--fr-ink); font-weight: 700; font-variant-numeric: lining-nums; line-height: 1.3; text-decoration: underline wavy 2px #f0b429; text-underline-offset: 0.3em; overflow-wrap: anywhere; }
+.fr-banner { display: grid; place-items: center; text-align: center; } .fr-banner .fr-title span { display: inline-block; white-space: pre; } .fr-ending .fr-signs { pointer-events: none; } .fr-signs > * { width: fit-content; pointer-events: var(--hit, auto); } .fr-ending .world-colophon { --ink: #57412e; --halo: rgb(253 245 224 / 0.95); z-index: 40; pointer-events: var(--hit, auto); }
+
+/* 替わる文章：前のものは、すぐに引っこみ、次のものが、少し遅れて出る */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.fr-note, .fr-tale, .fr-picture img)[data-old] { animation: fr-out 100ms ease-in both; } :is(.fr-note, .fr-tale)[data-fresh] { animation: fr-in 320ms cubic-bezier(0.3, 1.4, 0.5, 1) 130ms backwards; } .fr-picture img[data-fresh] { animation: fr-fade 200ms ease-out 300ms backwards; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.fr-note, .fr-tale, .fr-picture img)[data-old] { opacity: 0; } }
+@keyframes fr-out { to { opacity: 0; } } @keyframes fr-in { from { opacity: 0; translate: 0 14px; } } @keyframes fr-fade { from { opacity: 0; } }

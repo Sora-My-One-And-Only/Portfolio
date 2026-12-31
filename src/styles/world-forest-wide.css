@@ -1,0 +1,43 @@
+/* あつまれ どうぶつの森 の世界：広い窓の版面。文章は、島の物の上に載っていて、島と一緒に回ってくる（回すのは lib/forest/plies.ts）。どの物も、窓の 80 % の高さにある地面に立っている。
+   条件は lib/forest/link.ts の WIDE とそろえる */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .fr-hold { height: 100vh; min-height: 560px; } .fr-view { position: relative; height: 100vh; min-height: 560px; overflow: hidden; pointer-events: none; /* どの章の枠も、窓いっぱいに重なっているので、押せるのは、中の部品だけにする */ } .fr-band { display: none; } .fr-ply, .fr-over { position: absolute; inset: 0; pointer-events: none; } :is(.fr-ply, .fr-over) > * { pointer-events: var(--hit, auto); }
+  .fr-ply > *, .fr-works-in > *, .fr-over > * { position: absolute; } .fr-works-in { inset: 0; pointer-events: none; } .fr-works-in > * { pointer-events: var(--hit, auto); }
+  /* 表紙 */
+  .fr-mark { left: 0; right: 0; top: calc(var(--fr-bar) - var(--u) * 0.6); width: calc(var(--u) * 39) !important; margin-inline: auto; }
+  .fr-greet { left: 0; right: 0; bottom: calc(var(--u) * 2.6); width: calc(var(--u) * 50); margin-inline: auto; padding: calc(var(--u) * 2.0) calc(var(--u) * 4.4) calc(var(--u) * 1.6); } .fr-tagline { font-size: calc(var(--u) * 1.72); line-height: 1.6; } .fr-job { margin-top: calc(var(--u) * 0.3); font-size: calc(var(--u) * 1.22); }
+  .fr-clock { left: calc(var(--u) * 2.4); bottom: calc(var(--u) * 2.6); }
+  /* 旅券 */
+  .fr-pass { left: calc(50% - var(--u) * 35); top: calc(80vh - var(--u) * 40.8); grid-template-rows: minmax(0, 1fr); width: calc(var(--u) * 63); height: calc(var(--u) * 37.4); } .fr-leaf { padding: calc(var(--u) * 2.0) calc(var(--u) * 2.4) calc(var(--u) * 2.9); }
+  .fr-self { display: grid; grid-template: auto minmax(0, 1fr) auto / calc(var(--u) * 12.4) minmax(0, 1fr); gap: calc(var(--u) * 1.2) calc(var(--u) * 1.8); align-items: start; } .fr-self .fr-facts { height: 100%; align-content: space-between; } .fr-self .fr-title { grid-column: 1 / 3; } .fr-code { grid-column: 1 / 3; } .fr-facts > div:first-child { padding-top: 0; }
+  .fr-visa { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(var(--u) * 0.7); } .fr-stamps { gap: calc(var(--u) * 0.6) calc(var(--u) * 1.2); } .fr-stamp > span { width: calc(var(--u) * 11.6); height: calc(var(--u) * 9.0); padding: calc(var(--u) * 0.8); } .fr-stamp:is([data-kind='intro'], [data-kind='playlog']) > span { width: calc(var(--u) * 9.8); height: calc(var(--u) * 9.8); }
+  /* 作品 */
+  .fr-heading { left: calc(50% - var(--u) * 45); top: calc(80vh - var(--u) * 42.2); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--u) * 1.6); height: calc(var(--u) * 5.4); padding: 0 calc(var(--u) * 2.0); } .fr-heading .fr-lead { max-width: calc(var(--u) * 30); }
+  .fr-easel { left: calc(50% - var(--u) * 45); top: calc(80vh - var(--u) * 34.6); width: calc(var(--u) * 46); height: calc(var(--u) * 26.84); }
+  .fr-tell { left: calc(50% + var(--u) * 5.4); top: calc(80vh - var(--u) * 37.6); width: calc(var(--u) * 41); min-height: calc(var(--u) * 27); padding: calc(var(--u) * 2.8) calc(var(--u) * 3.2) calc(var(--u) * 2.2); } .fr-note h3 { margin-top: calc(var(--u) * 0.6); } .fr-note .fr-summary { margin-top: calc(var(--u) * 0.5); } .fr-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(var(--u) * 1.6); margin-top: calc(var(--u) * 0.7); } .fr-metrics > div { grid-template-columns: auto minmax(0, 1fr); gap: 0.8em; } .fr-note .world-actions { margin-top: calc(var(--u) * 1.2); }
+  .fr-leaves { left: calc(50% - var(--u) * 46); bottom: calc(var(--u) * 1.6); display: grid; grid-template-columns: repeat(5, calc(var(--u) * 11.6)); gap: calc(var(--u) * 0.6); } .fr-leaves li { height: calc(var(--u) * 8.2); } .fr-more { right: calc(50% - var(--u) * 47); bottom: calc(var(--u) * 2.0); }
+  /* 分析 */
+  .fr-frames { left: calc(50% - var(--u) * 44.4); top: calc(80vh - var(--u) * 37.4); width: calc(var(--u) * 53); height: calc(var(--u) * 35.2); box-sizing: border-box; padding: calc(var(--u) * 1.8) calc(var(--u) * 2.0) calc(var(--u) * 0.8); grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 0.6) calc(var(--u) * 1.8); }
+  .fr-frames span { margin-top: calc(var(--u) * 0.35); }
+  .fr-guide { left: calc(50% + var(--u) * 11.8); top: calc(80vh - var(--u) * 39.8); width: calc(var(--u) * 35.6); padding: calc(var(--u) * 2.5) calc(var(--u) * 3.0) calc(var(--u) * 1.8); } .fr-guide .fr-lead { margin-top: calc(var(--u) * 0.5); } .fr-tales { margin-top: calc(var(--u) * 1.1); } .fr-tale h3 { margin-top: calc(var(--u) * 0.6); } .fr-tale .fr-summary { margin-top: calc(var(--u) * 0.5); } .fr-reads { margin-top: calc(var(--u) * 1.2); }
+  /* 連絡先・お礼 */
+  .fr-letter { left: calc(50% - var(--u) * 25); top: calc(80vh - var(--u) * 36.4); width: calc(var(--u) * 50); height: calc(var(--u) * 30); box-sizing: border-box; padding: calc(var(--u) * 3.2) calc(var(--u) * 4.6) calc(var(--u) * 2.2); display: flex; flex-direction: column; } .fr-letter .fr-title { margin-top: calc(var(--u) * 0.4); font-size: calc(var(--u) * 3.6); } .fr-letter .fr-lead { margin-top: calc(var(--u) * 0.8); font-size: calc(var(--u) * 1.24); } .fr-mail { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 2.1); } .fr-call > div { margin-top: calc(var(--u) * 1.7); } .fr-from { margin-top: auto; }
+  .fr-banner { left: calc(50% - var(--u) * 28); top: calc(41vh - var(--u) * 12); width: calc(var(--u) * 56); height: calc(var(--u) * 12); } .fr-banner .fr-title { font-size: calc(var(--u) * 6.2); } .fr-banner:lang(ja) .fr-title { font-size: calc(var(--u) * 3.75); line-height: 1.14; } .fr-banner:lang(en) .fr-title { font-size: calc(var(--u) * 5.1); } .fr-signs { left: 0; right: 0; bottom: calc(var(--u) * 2.0); display: flex; justify-content: center; }
+}
+/* 縦に長めの窓：物を、下へ伸ばして、字を大きくする */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  html[data-world='forest'] { --fr-text: max(13.5px, calc(var(--u) * 1.24)); --fr-small: max(12px, calc(var(--u) * 1.04)); }
+  .fr-mark { width: calc(var(--u) * 48) !important; } .fr-visa { grid-template-rows: auto minmax(0, 1fr); } .fr-issued { display: none; }
+}
+/* いちばん狭い、横長の窓 */
+@media (min-width: 1024px) and (max-width: 1180px) and (min-aspect-ratio: 11/10) {
+  .fr-self { grid-template-columns: calc(var(--u) * 9.2) minmax(0, 1fr); column-gap: calc(var(--u) * 1.2); } .fr-leaves { grid-template-columns: repeat(5, calc(var(--u) * 11.2)); gap: calc(var(--u) * 0.4); }
+}
+/* 島を回していける版面：章の終わりに、次の章まで回る分の長さを足す */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (prefers-reduced-motion: no-preference) {
+    .fr-chapter { --pinned: 1; } .fr-view { position: sticky; top: 0; } .fr-chapter:not(.fr-ending) { padding-bottom: 110vh; } .fr-top .fr-hold { height: 118vh; } .fr-about .fr-hold { height: 150vh; } .fr-works .fr-hold { height: 420vh; } .fr-analysis .fr-hold { height: 165vh; } .fr-contact .fr-hold { height: 145vh; } :root[data-scene='off'] .fr-chapter { padding-bottom: 0; }
+    html[data-scene='on'] .fr-view { position: fixed; inset: 0 0 auto; opacity: var(--seen, 1); } html[data-scene='on'] .fr-over { opacity: var(--over, 1); translate: 0 calc((1 - var(--over, 1)) * 40px); }
+    html[data-scene='on'] .fr-chapter[data-off] .fr-view { opacity: 0; } html[data-scene='on'] .fr-chapter:not([data-on]) { --hit: none; } html[data-scene='on'] .fr-chapter:not([data-on]) .fr-view * { pointer-events: none !important; }
+  }
+}
