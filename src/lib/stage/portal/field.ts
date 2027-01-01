@@ -28,8 +28,8 @@ export const FIELD: Room = {
   shadow: { around: [0, 0, -9], reach: 14 },
   async build(stage) {
     const { scene, each, light } = stage;
-    const [box, ears, far, soil, sweets, bump] = await Promise.all([model(crate), model(wheat), model(wheatFar), surface('leafy_grass', { tint: '#ffd27a' }), bake(), tiled(whiteBump, false)] as const);
-    scene.add(ground(soil, { size: [320, 320], cells: 160, tile: 3, height }));
+    const [box, ears, far, soil, sweets, bump] = await Promise.all([model(crate), model(wheat), model(wheatFar), surface('field_straw', { tint: '#ebd07c', bump: 1.2 }), bake(), tiled(whiteBump, false)] as const);
+    scene.add(ground(soil, { size: [320, 320], cells: 160, tile: 1.6, height }));
     const random = seeded(77);
     /** 目の前の扇形に、from から to（m）まで麦をまく。near が大きいほど、手前に寄せる */
     const sow = (many: number, from: number, to: number, near: number, size: number) => {

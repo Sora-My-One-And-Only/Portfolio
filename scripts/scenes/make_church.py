@@ -329,7 +329,7 @@ def church():
     h.skin('dark', None, tint=(0.012, 0.010, 0.009), rough=1.0, vary=0)
     # 色を少しずつ変えておく（まったく同じ質感は、まとめるときに 1 つにされてしまう）
     for i, name in enumerate(('glass-intro', 'glass-qa', 'glass-playlog', 'glass-skills', 'pane')):
-        h.skin(name, None, tint=(0.02, 0.02, 0.02), rough=0.3, vary=0, glow=((0.10 + i * 0.02, 0.16, 0.30), 1.0))
+        h.skin(name, None, tint=(0.02, 0.02, 0.02), rough=0.3, vary=0, glow=((0.10 + i * 0.02, 0.16, 0.30), 1.0), drawn=True)
 
     # ---- 内陣の 3 面：下は拱、上は高い窓 ----
     mid = (HALF + SIDE / 2) / 2

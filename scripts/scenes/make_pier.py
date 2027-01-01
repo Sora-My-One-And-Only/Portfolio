@@ -21,8 +21,8 @@ DECK, WIDE, MID = 0.66, 1.02, -2.9  # 板の高さ・幅の半分・桟橋の真
 
 
 def skins(h):
-    h.skin('plank', 'weathered_planks', 1.5, (0.62, 0.55, 0.49), 1.0, bump=1.4, vary=0.24)
-    h.skin('post', 'rough_wood', 0.85, (0.44, 0.37, 0.315), 1.0, bump=1.5, vary=0.16)
+    h.skin('plank', 'old_timber', 1.2, (0.50, 0.56, 0.64), 1.0, bump=1.3, vary=0.24)
+    h.skin('post', 'old_timber', 0.95, (0.32, 0.33, 0.34), 1.0, bump=1.4, vary=0.16)
     h.skin('rope', 'rope_yarn', 0.11, (0.60, 0.49, 0.34), 1.0, vary=0.08)
     h.skin('iron', 'rust_coarse_01', 0.6, (0.42, 0.34, 0.30), 1.0, 0.35, vary=0.1)
     h.skin('flame', None, tint=(1.0, 0.62, 0.28), rough=0.4, vary=0, glow=((1.0, 0.46, 0.13), 5.0))

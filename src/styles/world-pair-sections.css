@@ -172,7 +172,7 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
 @media (max-width: 1023px) {
   .pr-lead { font-size: 16px; }
   /* 前置きが 2 行になるとき、終わりの 1〜2 字だけを、次の行に残さない */
-  :is(.pr-works, .pr-analysis) > header .pr-lead { word-break: auto-phrase; text-wrap: balance; }
+  :is(.pr-works, .pr-analysis, .pr-contact) > header .pr-lead { word-break: auto-phrase; text-wrap: balance; }
   .pr-cover-mark { top: 44%; }
   .pr-cover .pr-title { bottom: 96px; padding-inline: 22px; }
   .pr-cover .pr-title > span + span { inset-inline: 22px; }
@@ -208,7 +208,8 @@ html:lang(zh) .pr-ending h2 { font-weight: 400; }
   .pr-cloth { --rim: 13px; }
   .pr-cloth strong, html:lang(en) .pr-cloth strong { font-size: 15px; }
   .pr-contact { grid-template: 'head head' auto 'label label' auto 'a b' auto / 1fr 1fr; gap: 34px 14px; padding: 90px 16px 80px; }
-  .pr-contact .world-actions > * { width: min(40vw, 230px); }
+  /* 余白を少し詰めて、320px 幅のスマホでも「メールを送る」が 1 行に収まるようにする */
+  .pr-contact .world-actions > * { width: min(40vw, 230px); padding-inline: 11%; }
   .pr-label { padding: 17px 34px; }
   /* ボタンの段に置き、左のボタンの裏から、右のボタンの裏へ渡す */
   .pr-thread { grid-area: 3 / 1 / 4 / 3; inset: 75% 0 auto; height: 360px; translate: 0 -51%; }
