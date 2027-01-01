@@ -1,6 +1,6 @@
 """
 ファイナルファンタジー VII の世界（src/lib/scene/rebirth-stream.ts）のお礼の章で、空を覆う隕石。
-大小の岩の板がずれて重なり、間の深い谷の底で、赤い熱が光る。まわりには、砕けた岩が浮いている。
+大小の岩の板がずれて重なり、間の深い谷の底で、赤い熱が光る。まわりには、砕けた岩が浮いている。岩の質感は rebirth_skins.py の rock。
 明かりごとに分けて撮るので、サイトの側で、熱を明滅させたり、下から緑の光で照らしたりできる。
 
 使い方: blender -b --factory-startup -P scripts/scenes/rebirth_meteor.py -- 出力の置き場所 [細かさ 0〜1] [body か stones だけ]
@@ -16,6 +16,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from craft import ready  # noqa: E402
 from kit import arguments, start  # noqa: E402
+from paintwork import pick_at, tile  # noqa: E402
+from rebirth_skins import rock  # noqa: E402
+import stuffed  # noqa: E402
 
 RNG = np.random.default_rng(23)
 PERM = RNG.permutation(4096)
@@ -24,6 +27,10 @@ WAYS /= np.linalg.norm(WAYS, axis=1, keepdims=True)
 LOOSE = RNG.random((4096, 3)).astype(np.float32)
 # 本体の絵に写す範囲（半径を 1 として：横幅・下の端・上の端）と、浮いている岩の絵の範囲
 BODY, CLOUD = (2.24, -1.12, 0.28), (2.80, -1.40, 0.28)
+# 岩肌の絵の高さ。面をほんとうに動かすのに使い、穴や段に影を落とさせる。点の並びより細かい模様は、先にならしておく
+STONE = tile(stuffed.ART / 's3-basalt/s-height.png', False)[..., :1]
+STONE = (STONE[0::2, 0::2] + STONE[1::2, 0::2] + STONE[0::2, 1::2] + STONE[1::2, 1::2]) / 4
+STONE -= np.median(STONE)
 
 
 def hashed(i, seed):
@@ -76,12 +83,25 @@ def step(a, b, x):
     return t * t * (3 - 2 * t)
 
 
+def unit(a):
+    return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
+
+
+def draped(spots, up, which, wide):
+    """岩肌の絵の中の場所。up の向きから投げかけ、向きとずれは、岩の番号 which ごとに変える（同じ模様がくり返して見えない）。wide は、絵 1 枚の幅"""
+    up = unit(up)
+    side = unit(np.cross(up, np.where(np.abs(up[:, 2:]) > 0.9, (1.0, 0.0, 0.0), (0.0, 0.0, 1.0))))
+    x, y = np.einsum('ij,ij->i', spots, side) / wide, np.einsum('ij,ij->i', spots, np.cross(up, side)) / wide
+    c, s = np.cos(LOOSE[which, 2] * math.tau), np.sin(LOOSE[which, 2] * math.tau)
+    return np.stack([x * c + y * s, y * c - x * s], 1) + WAYS[which, :2] * 7.3
+
+
 # 大きなくぼみ：真ん中（右・上。手前の面の上）と、半径・深さ
 PITS = [(-0.46, -0.30, 0.200, 0.105), (0.33, -0.48, 0.165, 0.090), (0.12, -0.10, 0.105, 0.062), (-0.12, -0.68, 0.115, 0.062), (0.70, -0.16, 0.130, 0.070), (-0.78, -0.42, 0.090, 0.050), (0.60, -0.70, 0.075, 0.040), (-0.26, 0.02, 0.060, 0.034)]
 
 
 def relief(way, seed=0, pits=True, rough=1.0):
-    """向き way の、面の高さと、熱と、色の明るさ"""
+    """向き way の、面の高さと、熱と、色の明るさと、岩肌の絵の中の場所"""
     warp = np.stack([layers(way * 2.4 + 5 * k, seed + 11 * k, 3) for k in range(3)], 1)
     p = way + 0.115 * warp
     high = 0.050 * noise(way * 1.35 + 2.0, seed + 40) + 0.024 * noise(way * 2.9, seed + 41)
@@ -92,7 +112,10 @@ def relief(way, seed=0, pits=True, rough=1.0):
     # 角を丸めないように、まっすぐ切り立たせる
     wall = np.clip((gap - wide * 0.34) / (wide * 0.46), 0, 1)
     # ずれは、谷の底でそろえる（境目で急に高さが変わると、面が引き伸ばされて、筋になる）
-    high += wall * ((LOOSE[who, 0] - 0.5) * 0.055 + tilt * 0.060) - 0.105 * (1 - wall)
+    lift = (LOOSE[who, 0] - 0.5) * 0.055 + tilt * 0.060
+    high += wall * lift - 0.105 * (1 - wall)
+    # 岩肌は、板ごとに、その真ん中の向きから貼る。切り立った壁では、下りた分だけ外へ広げる（絵が縦に引き伸ばされない）
+    skin = draped(way + unit(off) * ((1 - wall) * np.maximum(0, 0.105 + lift))[:, None], p * 2.35 - off, who, 0.52)
     # 板の中の、角ばった割れ
     gap2, who2, off2 = cells(p * 6.4 + 3.1, seed + 60)
     chip = step(0.02, 0.10, gap2)
@@ -126,7 +149,7 @@ def relief(way, seed=0, pits=True, rough=1.0):
     crack = (1 - step(0.0, 0.028, gap2)) * step(0.10, 0.45, noise(way * 3.9 + 31, seed + 102)) * wall * 0.8
     heat = np.clip(np.maximum(heat, crack), 0, 1) * (0.72 + 0.40 * noise(way * 14, seed + 103))
     tone = np.clip(0.42 + 2.6 * high + 0.22 * layers(way * 5, seed + 110, 3) + 0.16 * (LOOSE[who, 1] - 0.5) + 0.12 * (LOOSE[who2, 1] - 0.5), 0, 1)
-    return high.astype(np.float32), np.clip(heat, 0, 1).astype(np.float32), tone.astype(np.float32)
+    return high.astype(np.float32), np.clip(heat, 0, 1).astype(np.float32), tone.astype(np.float32), skin
 
 
 def crag(spots, seed=300, size=1.0):
@@ -153,21 +176,24 @@ def soften(a, reach):
     return a
 
 
-def ball(name, columns, rows, turn, tall, mat, shape, rough=crag):
-    """経度 turn・緯度 tall の範囲（度）の面。shape は、向きから、点・熱・明るさを返す。rough は、できた面を、もう一度、面の向きへ動かす量"""
+def ball(name, columns, rows, turn, tall, mat, shape, rough=crag, deep=0.024):
+    """
+    経度 turn・緯度 tall の範囲（度）の面。shape は、向きから、点・熱・明るさ・岩肌の絵の中の場所を返す。
+    rough は、できた面を、もう一度、面の向きへ動かす量、deep は、岩肌の絵の高さ 1 つ分
+    """
     a, b = np.radians(np.linspace(*turn, columns)), np.radians(np.linspace(*tall, rows))
     a, b = (one.ravel() for one in np.meshgrid(a, b))
     way = np.stack([np.sin(a) * np.cos(b), -np.cos(a) * np.cos(b), np.sin(b)], 1).astype(np.float32)
-    spots, heat, tone = shape(way)
+    spots, heat, tone, skin = shape(way)
     grid = spots.reshape(rows, columns, 3)
     # 動かす向きは、ならしておく（とがった角で向きが急に変わると、面が裂けたり、丸い玉になったりする）
     up = soften(np.cross(np.gradient(grid, axis=1), np.gradient(grid, axis=0)), max(2, columns // 220)).reshape(-1, 3)
     up /= np.maximum(np.linalg.norm(up, axis=1, keepdims=True), 1e-9)
     # 谷の底で光っている所は、荒らさない
-    more = rough(spots) * (1 - 0.8 * heat)
+    more = (0.35 * rough(spots) + deep * pick_at(STONE, *skin.T)[:, 0]) * (1 - 0.8 * heat)
     spots = spots + up * more[:, None]
     # 欠けた所は暗く、角は乾いて明るい
-    tone = np.clip(tone + 0.16 * more / max(float(np.std(more)), 1e-9), 0, 1)
+    tone = np.clip(0.52 + 0.7 * (tone - 0.52) + 0.09 * more / max(float(np.std(more)), 1e-9), 0, 1)
     made = bpy.data.meshes.new(name)
     k = np.arange((rows - 1) * columns).reshape(rows - 1, columns)[:, :-1].ravel()
     corners = np.stack([k, k + 1, k + columns + 1, k + columns], 1).ravel()
@@ -182,34 +208,11 @@ def ball(name, columns, rows, turn, tall, mat, shape, rough=crag):
     made.update()
     for key, value in (('heat', heat), ('tone', tone)):
         made.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', value)
+    made.attributes.new('skin', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.pad(skin, ((0, 0), (0, 1))).astype(np.float32).ravel())
     made.materials.append(mat)
     obj = bpy.data.objects.new(name, made)
     bpy.context.scene.collection.objects.link(obj)
     return obj
-
-
-def rock():
-    """黒ずんだ岩。高い所は乾いて明るく、谷は暗い。熱は、色を付けずに白く光らせる"""
-    m = bpy.data.materials.new('rock')
-    m.use_nodes = True
-    nodes, links = m.node_tree.nodes, m.node_tree.links
-    b = nodes['Principled BSDF']
-    tone, heat, ramp, power = nodes.new('ShaderNodeAttribute'), nodes.new('ShaderNodeAttribute'), nodes.new('ShaderNodeValToRGB'), nodes.new('ShaderNodeMath')
-    tone.attribute_name, heat.attribute_name = 'tone', 'heat'
-    stops = [(0.0, (0.030, 0.020, 0.022)), (0.32, (0.085, 0.056, 0.052)), (0.58, (0.200, 0.140, 0.120)), (0.80, (0.340, 0.255, 0.215)), (1.0, (0.500, 0.405, 0.345))]
-    while len(ramp.color_ramp.elements) < len(stops):
-        ramp.color_ramp.elements.new(0.5)
-    for one, (at, colour) in zip(ramp.color_ramp.elements, stops):
-        one.position, one.color = at, (*colour, 1)
-    links.new(tone.outputs['Fac'], ramp.inputs[0])
-    links.new(ramp.outputs[0], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = 0.82
-    b.inputs['Specular IOR Level'].default_value = 0.28
-    b.inputs['Emission Color'].default_value = (1, 1, 1, 1)
-    power.operation = 'MULTIPLY'
-    links.new(heat.outputs['Fac'], power.inputs[0])
-    links.new(power.outputs[0], b.inputs['Emission Strength'])
-    return m, power.inputs[1]
 
 
 def boulders(mat, fine):
@@ -234,8 +237,11 @@ def boulders(mat, fine):
 
             def shape(way, at=at, size=size, stretch=stretch, spin=spin, faces=faces, deep=deep, seed=seed, main=k == 0):
                 # いくつもの平らな面で、かたまりを切る
-                reach = np.min(deep / np.maximum(way @ faces.T, 0.08), axis=1)
-                spots = way * np.minimum(reach, 1.25)[:, None]
+                reach = deep / np.maximum(way @ faces.T, 0.08)
+                face = reach.argmin(axis=1)
+                spots = way * np.minimum(reach.min(axis=1), 1.25)[:, None]
+                # 割れた面 1 つずつに、岩肌を、別の向きで貼る
+                skin = draped(spots * size, faces[face], seed + face, 0.24)
                 tone = np.clip(0.40 + 0.30 * (np.linalg.norm(spots, axis=1) - 0.85) + 0.26 * layers(spots * 2.2 + seed, seed, 3), 0, 1)
                 heat = np.zeros(len(way), np.float32)
                 if main:
@@ -243,9 +249,9 @@ def boulders(mat, fine):
                     gap = cells(spots * 1.15 + 0.2 * noise(spots * 3 + seed, seed)[:, None] + seed, seed)[0]
                     heat = (1 - step(0.0, 0.045, gap)) * step(0.0, 0.25, noise(spots * 1.4 + seed, seed + 2))
                     spots = spots - way * (0.07 * (1 - step(0.0, 0.10, gap)))[:, None]
-                return ((spots * stretch) @ spin.T) * size + at, heat.astype(np.float32), tone.astype(np.float32)
+                return ((spots * stretch) @ spin.T) * size + at, heat.astype(np.float32), tone.astype(np.float32), skin
             sides = max(26, int((300 if k == 0 else 130) * fine))
-            made.append(ball('boulder', sides, sides // 2, (0, 360), (-89.5, 89.5), mat, shape, lambda spots, size=size, seed=seed: crag(spots, seed, size * 3.2)))
+            made.append(ball('boulder', sides, sides // 2, (0, 360), (-89.5, 89.5), mat, shape, lambda spots, size=size, seed=seed: crag(spots, seed, size * 3.2), 0.007))
     return made
 
 
@@ -310,8 +316,8 @@ if __name__ == '__main__':
     mat, heat = rock()
 
     def whole(way):
-        high, hot, tone = relief(way)
-        return way * (1 + high)[:, None], hot, tone
+        high, *rest = relief(way)
+        return way * (1 + high)[:, None], *rest
     body = ball('meteor', int(2300 * fine), int(1400 * fine), (-97, 97), (-90, 27), mat, whole)
     stones = boulders(mat, max(0.4, fine))
     print('BUILT', len(body.data.polygons), sum(len(one.data.polygons) for one in stones))

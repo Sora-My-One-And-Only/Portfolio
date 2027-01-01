@@ -15,6 +15,10 @@ html[data-world="pair"] {
   --pr-gold: #f3b233;
   /* 縁から少し内側を走る、手縫いの糸 */
   --pr-stitch: 2px dashed rgb(255 248 230 / 0.9);
+  /* 布と紙の目（scripts/make-pair-cloth.py）：生成りの木綿は、クリーム色の札と板に。リボンのうねと、漉いた紙は、透けるので、どの色にも重ねられる */
+  --pr-cotton: url('../assets/textures/pair/cloth-cream.webp') 0 0 / 187px;
+  --pr-rib: url('../assets/textures/pair/cloth-ribbon.webp') 0 0 / 36px;
+  --pr-paper: url('../assets/textures/pair/cloth-paper.webp') 0 0 / 320px;
   --font-display: 'Baloo 2', 'Mochiy Pop One', 'M PLUS Rounded 1c', sans-serif;
   --font-sans: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
   --font-mono: 'Baloo 2', 'M PLUS Rounded 1c', sans-serif;
@@ -32,7 +36,7 @@ html[data-world="pair"]:lang(zh) {
 .world-pair :is(.btn-3d-primary, .btn-3d-secondary) {
   border: 0;
   border-radius: 18px 22px 17px 24px;
-  background: var(--pr-red);
+  background: var(--pr-red) url('../assets/textures/pair/cloth-red.webp') 0 0 / 130px;
   outline: var(--pr-stitch);
   outline-offset: -7px;
   color: #fff;
@@ -40,19 +44,21 @@ html[data-world="pair"]:lang(zh) {
   box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -3px 5px rgb(60 10 5 / 0.25), 0 5px 0 #8d2018, 0 10px 16px rgb(70 35 15 / 0.32);
   transition: transform 360ms cubic-bezier(0.34, 1.7, 0.5, 1), box-shadow 200ms;
 }
-.world-pair .btn-3d-secondary { background: var(--pr-blue); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -3px 5px rgb(5 25 35 / 0.25), 0 5px 0 #144a5d, 0 10px 16px rgb(70 35 15 / 0.32); }
+.world-pair .btn-3d-secondary { background: var(--pr-blue) url('../assets/textures/pair/cloth-blue.webp') 0 0 / 130px; box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.22), inset 0 -3px 5px rgb(5 25 35 / 0.25), 0 5px 0 #144a5d, 0 10px 16px rgb(70 35 15 / 0.32); }
 .world-pair :is(.btn-3d-primary, .btn-3d-secondary):hover { transform: translateY(-3px) rotate(-2deg) scale(1.04); color: #fff; }
 .world-pair :is(.btn-3d-primary, .btn-3d-secondary):active { transform: translateY(4px); box-shadow: inset 0 3px 8px rgb(60 10 5 / 0.35), 0 1px 0 #6d1a13; }
-.world-pair .btn-3d-secondary:hover svg { color: inherit; }
-.world-pair .card-3d-console { border: 0; border-radius: 20px 26px 19px 28px; background: var(--c-surface); outline: 2px dashed #d6a86f; outline-offset: -9px; box-shadow: 0 8px 0 #e6cfa5, 0 14px 22px rgb(90 50 20 / 0.24); }
+/* 矢印や印は、字と同じ白にする（いつものサイトの赤のままだと、青い布に沈む） */
+.world-pair .btn-3d-secondary svg { color: inherit; }
+.world-pair .card-3d-console { border: 0; border-radius: 20px 26px 19px 28px; background: var(--c-surface) var(--pr-cotton); outline: 2px dashed #d6a86f; outline-offset: -9px; box-shadow: 0 8px 0 #e6cfa5, 0 14px 22px rgb(90 50 20 / 0.24); }
 /* 縫い目の内側に絵を収める。端まで広げると、縫い目が絵の下に隠れてしまう */
 .world-pair .card-3d-console > :is(button, div):first-child:has(> img, > picture) { width: calc(100% - 40px); margin: 20px 20px 0; border-radius: 12px; overflow: hidden; }
-.world-pair .card-3d-console:hover { transform: rotate(-0.6deg) scale(1.01); }
+/* 指した札は、少し傾く。記事の本文（見出し h2 のある札）は、読んでいる間ずっと指されているので、傾けない */
+.world-pair .card-3d-console:not(:has(h2)):hover { transform: rotate(-0.6deg) scale(1.01); }
 /* 縫い目も枠線で描いているので、Tab で来た所は、濃い 1 本の線に替えて見分けさせる */
 .world-pair :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 4px solid #17303a; outline-offset: 4px; }
 
 /* ---- ヘッダー：布の帯の下を、画面いっぱいのファスナーが走る。読み進めた所までが閉じている ---- */
-.pr-header { height: 62px; padding: 0 22px 8px; background: linear-gradient(180deg, #fff6e2, #f8e6c4); }
+.pr-header { height: 62px; padding: 0 22px 8px; background: linear-gradient(180deg, transparent 30%, rgb(226 180 108 / 0.30)), #fff6e2 var(--pr-cotton); }
 .pr-header .wh-home { color: var(--pr-red); }
 .pr-header > nav { gap: clamp(18px, 3vw, 54px); }
 .pr-header > nav button { height: 44px; font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--c-ink-2); transition: color 200ms, transform 320ms cubic-bezier(0.34, 1.8, 0.5, 1); }
@@ -70,7 +76,7 @@ html[data-world="pair"]:lang(zh) {
 
 @media (max-width: 1023px) {
   .pr-header { height: 58px; padding: 0 14px 8px; }
-  .pr-header > nav { position: fixed; gap: 0; height: calc(56px + env(safe-area-inset-bottom)); background: #fff2d8; border-top: 2px dashed #d6a86f; }
+  .pr-header > nav { position: fixed; gap: 0; height: calc(56px + env(safe-area-inset-bottom)); background: #fff2d8 var(--pr-cotton); border-top: 2px dashed #d6a86f; }
   .pr-header > nav button { height: 56px; font-size: 14px; }
   .world-pair { padding-bottom: 56px; }
 }
@@ -79,7 +85,8 @@ html[data-world="pair"]:lang(zh) {
 .world-pair > .relative.z-10:not(main) { background: linear-gradient(180deg, rgb(251 241 220 / 0.86), rgb(251 241 220 / 0.97) 320px); padding-top: 34px; }
 .world-pair .sub-page-bar { border-bottom: 2px dashed #d6a86f; }
 /* 2 色の布を縫い合わせた、綿入りの題名の布。合わせ目は、少しくぼませる */
-.world-pair .sub-page-head { position: relative; isolation: isolate; padding: 36px 40px; border-radius: 30px 38px 28px 40px; background: linear-gradient(97deg, transparent calc(50% - 10px), rgb(45 12 8 / 0.42) 50%, transparent calc(50% + 10px)), linear-gradient(97deg, var(--pr-red) 50%, var(--pr-blue) 50.1%); outline: var(--pr-stitch); outline-offset: -12px; box-shadow: 0 9px 0 #7d2a24; color: #fff; }
+.world-pair .sub-page-head { position: relative; isolation: isolate; padding: 36px 40px; border-radius: 30px 38px 28px 40px; --seam: linear-gradient(97deg, transparent calc(50% - 10px), rgb(45 12 8 / 0.42) 50%, transparent calc(50% + 10px)); background: var(--seam), var(--pr-red) url('../assets/textures/pair/cloth-red.webp') 0 0 / 130px; outline: var(--pr-stitch); outline-offset: -12px; box-shadow: 0 9px 0 #7d2a24; color: #fff; }
+.world-pair .sub-page-head::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--seam), var(--pr-blue) url('../assets/textures/pair/cloth-blue.webp') 0 0 / 130px; mask: linear-gradient(97deg, transparent 50%, #000 50.1%); }
 .world-pair .sub-page-head::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: inset(0 round 30px 38px 28px 40px); border: 1px solid transparent; border-image: url('../assets/textures/pair/puff.webp') 66 fill / 44px / 1px;
   /* 文字の下では、照りを弱める（world-pair-sections.css の .pr-cloth と同じ） */
   mask: linear-gradient(90deg, #000 14px, transparent 38px calc(100% - 38px), #000 calc(100% - 14px)), linear-gradient(#000 14px, transparent 34px calc(100% - 34px), #000 calc(100% - 14px)), linear-gradient(rgb(0 0 0 / 0.4) 0 0); }

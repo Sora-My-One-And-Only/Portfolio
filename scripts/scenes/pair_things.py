@@ -36,14 +36,14 @@ def lean(degrees):
         one.matrix_world = whole @ one.matrix_world
 
 
-def big(tint):
-    pair_buttons.button(tint)
+def big(tint, worn):
+    pair_buttons.button(tint, worn=worn)
     lean(15)
 
 
-def small(tint):
+def small(tint, worn):
     """並びの小さなボタンは、穴を寄せて、糸を十字に渡す。景色につるしたボタンと同じ"""
-    pair_buttons.button(tint, 0.225, 0.225, 0.085, False, True, 0.034)
+    pair_buttons.button(tint, 0.225, 0.225, 0.085, False, True, 0.034, worn)
     lean(9)
 
 
@@ -76,9 +76,9 @@ def shade(out, name, box, scale, samples):
 around = lambda half, edge: (-half[0] - edge, -half[1] - edge, half[0] + edge, half[1] + edge)
 # 名前：（作る物, 写す範囲（左, 下, 右, 上）, 1 m の画素数, 明るさの倍率（書かなければ 1）)
 SHAPES = {
-    'button-red': (lambda: big('#c92c20'), ROUND, 330 / RADIUS),
-    'button-blue': (lambda: big('#11729a'), ROUND, 330 / RADIUS),
-    **{f'small-{k}': (lambda tint=tint: small(tint), ROUND, 54 / RADIUS) for k, tint in enumerate(('#e8a01c', '#2f8dab', '#d23a2c', '#76993a', '#9560b8'))},
+    'button-red': (lambda: big('#c92c20', 0), ROUND, 330 / RADIUS),
+    'button-blue': (lambda: big('#11729a', 1), ROUND, 330 / RADIUS),
+    **{f'small-{k}': (lambda tint=tint, k=k: small(tint, k), ROUND, 54 / RADIUS) for k, tint in enumerate(('#e8a01c', '#2f8dab', '#d23a2c', '#76993a', '#9560b8'))},
     'frame': (pair_frame.frame, FRAME, 1000),
     'stitch': (pair_frame.sewn, STITCH, 2000),
     'book': (pair_binding.book, around(pair_binding.BOOK, 0.004), 1500, 1.85),

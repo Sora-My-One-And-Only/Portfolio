@@ -46,9 +46,9 @@ def main():
     for kind, name, wide in KINDS:
         colour = layer(folder, kind, 'colour')
         a = colour[..., 3:]
-        save(np.concatenate([bleed(colour[..., :3], a), a], -1), name, wide, 84)
+        save(np.concatenate([bleed(colour[..., :3], a), a], -1), name, wide, 78)
         light = np.concatenate([layer(folder, kind, one)[..., :1] * a for one in ('heat', 'below', 'rim')], -1)
-        save(light, f'{name}-light', wide, 80)
+        save(light, f'{name}-light', wide, 74)
 
 
 main()

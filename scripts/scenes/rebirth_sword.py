@@ -1,5 +1,5 @@
 """
-ファイナルファンタジー VII の世界の、花の丘に突き立つ大剣（scripts/make-rebirth-hill.py が使う）。
+ファイナルファンタジー VII の世界の、花の丘に突き立つ大剣（scripts/make-rebirth-hill.py が使う）。材質は rebirth_skins.py。
 x が幅、z が高さ、y が厚み。地面は z = 0。ねじで留めた当て板・二段のつば・革帯を巻いた柄まで、どれも形で作る。
 丘の花の並びを変えないように、random は使わず、ここだけの乱数で決める。
 """
@@ -9,6 +9,7 @@ import bpy
 import numpy as np
 
 from kit import bevel, mesh
+from rebirth_skins import brass, leather, plate, steel
 from shapes import lathe
 
 TOP, LOW, EDGE, BACK, THICK, TIP = 2.62, -0.30, -0.150, 0.215, 0.030, -0.300
@@ -18,65 +19,12 @@ TAU = math.tau
 RNG = np.random.default_rng(1997)
 
 
-# ---- 質感 ----
-def aged(name, colour, bright, dirt, rough, metal=1.0, near=0.030, bump=0.0):
-    """古びた金属や革。くぼみには汚れがたまり、よく当たる角は、こすれて明るい"""
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nodes, links = m.node_tree.nodes, m.node_tree.links
-    b = nodes['Principled BSDF']
-
-    def add(kind, inputs=None, out=0, **settings):
-        node = nodes.new(f'ShaderNode{kind}')
-        for key, value in settings.items():
-            setattr(node, key, value)
-        for key, value in (inputs or {}).items():
-            slot = node.inputs[key]
-            if isinstance(value, bpy.types.NodeSocket):
-                links.new(value, slot)
-            else:
-                slot.default_value = value
-        return node.outputs[out]
-
-    def ramp(value, low, high, a=0.0, c=1.0):
-        return add('MapRange', {0: value, 1: low, 2: high, 3: a, 4: c}, interpolation_type='SMOOTHSTEP')
-
-    def mix(amount, a, c):
-        node = nodes.new('ShaderNodeMix')
-        node.data_type = 'RGBA'
-        for slot, value in ((node.inputs['Factor'], amount), (node.inputs['A'], a), (node.inputs['B'], c)):
-            if isinstance(value, bpy.types.NodeSocket):
-                links.new(value, slot)
-            else:
-                slot.default_value = value
-        return node.outputs['Result']
-    at = add('TexCoord', out='Object')
-    broad = add('TexNoise', {'Vector': at, 'Scale': 7.0, 'Detail': 3.0})
-    deep = ramp(add('AmbientOcclusion', {'Distance': near}, 'AO', samples=12), 0.35, 0.95)
-    horn = ramp(add('AmbientOcclusion', {'Distance': 0.010}, 'AO', samples=12, inside=True, only_local=True), 0.80, 0.50)
-    colour_ = mix(ramp(broad, 0.35, 0.70), (*[c * 0.80 for c in colour], 1), (*colour, 1))
-    links.new(mix(deep, (*dirt, 1), mix(horn, colour_, (*bright, 1))), b.inputs['Base Color'])
-    links.new(ramp(deep, 0.0, 1.0, min(1, rough * 1.8), rough), b.inputs['Roughness'])
-    b.inputs['Metallic'].default_value = metal
-    if bump:
-        fine = add('TexNoise', {'Vector': at, 'Scale': 38.0, 'Detail': 4.0})
-        links.new(add('Bump', {'Strength': bump, 'Distance': 0.003, 'Height': fine}, 'Normal'), b.inputs['Normal'])
-    return m
-
-
-def cloud(across, along, wide, tall):
-    """なめらかなむら（0〜1）"""
-    grid = RNG.random((along + 2, across + 2))
-    x, z = np.linspace(0, across, wide), np.linspace(0, along, tall)
-    i, j = np.floor(x).astype(int), np.floor(z).astype(int)
-    u, v = x - i, z - j
-    u, v = u * u * (3 - 2 * u), (v * v * (3 - 2 * v))[:, None]
-    top, low = grid[j][:, i] * (1 - u) + grid[j][:, i + 1] * u, grid[j + 1][:, i] * (1 - u) + grid[j + 1][:, i + 1] * u
-    return top * (1 - v) + low * v
-
-
-def steel():
-    """刀身の色・つや・傷。1 画素が 1 mm の絵を、その場で作って貼る（右と左で、同じ絵を使う）"""
+# ---- 刀身に付ける印 ----
+def marks():
+    """
+    刀身の、置く所を決めた印。1 画素が 1 mm の絵を、その場で作る（右と左で、同じ絵を使う）。
+    返すのは、傷の高さの絵と、（傷の縁の光り・研いだ刃・磨き残し）を 3 つの色に入れた絵
+    """
     wide, tall = round((BACK - TIP) * 1000), round((TOP - LOW) * 1000)
     x, z = TIP + (np.arange(wide) + 0.5) / 1000, LOW + (np.arange(tall) + 0.5) / 1000
     high, shine = np.zeros((tall, wide), np.float32), np.zeros((tall, wide), np.float32)
@@ -100,43 +48,22 @@ def steel():
     # 斬り合いの跡：刃のほうから斜めに入る、大きな傷
     for cx, cz, turn, long, half, deep in ((0.00, 1.47, 0.62, 0.36, 0.0030, 0.8), (0.06, 1.405, 0.55, 0.20, 0.0018, 0.5), (0.05, 0.93, 0.74, 0.30, 0.0026, 0.7), (-0.06, 0.60, 0.48, 0.18, 0.0022, 0.6), (0.13, 1.10, -0.60, 0.14, 0.0018, 0.5)):
         cut(cx, cz, turn, long, half, deep)
-    X = np.broadcast_to(x, (tall, wide))
-    honed = np.clip((EDGE - 0.004 - X) / 0.004, 0, 1)
     # 刃の面は、鏡のように研いであるので、傷はごくわずか
     for _ in range(9):
         cut(RNG.uniform(TIP, EDGE), RNG.uniform(LOW, TOP), RNG.normal(0.35, 0.20), RNG.uniform(0.05, 0.11), RNG.uniform(0.0010, 0.0016), RNG.uniform(0.10, 0.25))
-    stain = 0.42 * cloud(3, 6, wide, tall) + 0.33 * cloud(7, 15, wide, tall) + 0.25 * cloud(16, 26, wide, tall)
-    stain = np.clip((stain - 0.30) / 0.42, 0, 1)
-    # 溝のそばと、当て板の下は、磨ききれずに黒ずむ
-    rim = np.exp(-np.abs(X - EDGE) / 0.018) * (X > EDGE) + np.exp(-np.clip(BACK - X, 0, 1) / 0.012)
-    stain = np.clip(stain + 0.55 * rim, 0, 1) * (1 - honed)
-    t = stain[..., None]
-    colour = np.array([0.60, 0.645, 0.685]) * (1 - t) + np.array([0.29, 0.325, 0.36]) * t
-    colour = colour * (1 - honed[..., None]) + np.array([0.80, 0.85, 0.89]) * honed[..., None]
-    colour = colour + (np.array([0.88, 0.92, 0.95]) - colour) * shine[..., None] * 0.5
-    rough = (0.25 + 0.20 * stain) * (1 - honed) + 0.17 * honed - 0.06 * shine
-    m = bpy.data.materials.new('steel')
-    m.use_nodes = True
-    nodes, links = m.node_tree.nodes, m.node_tree.links
-    b = nodes['Principled BSDF']
-    b.inputs['Metallic'].default_value = 1.0
+    X = np.broadcast_to(x, (tall, wide))
+    honed = np.clip((EDGE - 0.004 - X) / 0.004, 0, 1)
+    # 溝のそばと、背の角の内側は、磨ききれずに黒ずむ
+    left = np.clip(np.exp(-np.abs(X - EDGE) / 0.018) * (X > EDGE) + np.exp(-np.clip(BACK - X, 0, 1) / 0.012), 0, 1) * (1 - honed)
 
-    def picture(name, pixels, colours):
+    def picture(name, *layers):
         image = bpy.data.images.new(name, wide, tall, float_buffer=True, alpha=False)
         image.colorspace_settings.name = 'Non-Color'
         full = np.ones((tall, wide, 4), np.float32)
-        full[..., :3] = pixels if colours else pixels[..., None]
+        full[..., :3] = np.stack(layers, -1)
         image.pixels.foreach_set(full.ravel())
-        node = nodes.new('ShaderNodeTexImage')
-        node.image, node.interpolation, node.extension = image, 'Cubic', 'EXTEND'
-        return node.outputs[0]
-    links.new(picture('colour', colour, True), b.inputs['Base Color'])
-    links.new(picture('rough', rough, False), b.inputs['Roughness'])
-    relief = nodes.new('ShaderNodeBump')
-    relief.inputs['Strength'].default_value, relief.inputs['Distance'].default_value = 1.0, 0.0022
-    links.new(picture('high', high, False), relief.inputs['Height'])
-    links.new(relief.outputs[0], b.inputs['Normal'])
-    return m
+        return image
+    return picture('scars', high), picture('marks', shine, honed, left)
 
 
 # ---- 形 ----
@@ -214,12 +141,13 @@ def bolt(x, z, y, r, mat, dark):
 
 
 def strap(mat):
-    """柄に巻いた革帯。上の段の下の縁が、下の段の上にかぶさる"""
+    """柄に巻いた革帯。上の段の下の縁が、下の段の上にかぶさる。材質のために、帯の中の場所（spot）と、ひと巻きごとの濃さ（tone）を、点に持たせる"""
     turns, sides = 15.5, 56
     pitch = LONG / turns
     # 帯の断面：上の縁（下にもぐる）から、下の縁（上にかぶさる）まで。（高さ, 太さ）
     section = [(0.62, -0.004), (0.34, 0.0015), (0.0, 0.0050), (-0.34, 0.0076), (-0.52, 0.0080), (-0.58, 0.0068), (-0.60, 0.0040), (-0.60, -0.003)]
-    verts, count = [], round(turns * sides) + 1
+    verts, count, spots, tones = [], round(turns * sides) + 1, [], []
+    shade = RNG.random(int(turns) + 3)
     for i in range(count):
         t = i / sides
         a, s = TAU * t, t / turns
@@ -227,9 +155,13 @@ def strap(mat):
         for high, out in section:
             r = swell + out
             verts.append((AXIS + r * math.cos(a), r * 0.84 * math.sin(a), min(GRIP + LONG, max(GRIP, GRIP + pitch * t + high * pitch))))
+            spots.append((high * pitch, 0.0, a * 0.0495))
+            tones.append(np.interp(t, np.arange(len(shade)), shade))
     n = len(section)
     faces = [(i * n + k, (i + 1) * n + k, (i + 1) * n + k + 1, i * n + k + 1) for i in range(count - 1) for k in range(n - 1)]
     made = mesh('strap', verts, [face[::-1] for face in faces], [mat], smooth=True)
+    made.data.attributes.new('spot', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', np.array(spots, np.float32).ravel())
+    made.data.attributes.new('tone', 'FLOAT', 'POINT').data.foreach_set('value', np.array(tones, np.float32))
     core = lathe('core', [(0.047, GRIP - 0.01), (0.047, GRIP + LONG + 0.01)], mat, 40, (AXIS, 0, 0))
     core.scale[1] = 0.84
     return [made, core]
@@ -246,15 +178,30 @@ def emblem(mat):
     return made
 
 
+def settled(parts):
+    """どの部品も、回していない、剣の座標の形に直す（材質の絵が、部品ごとに違う向きで貼られないように）"""
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    made = []
+    for one in parts:
+        if not one.hide_render:
+            data = bpy.data.meshes.new_from_object(one.evaluated_get(deps), depsgraph=deps)
+            data.transform(one.matrix_world)
+            made.append(bpy.data.objects.new(one.name, data))
+    for one in parts:
+        bpy.data.objects.remove(one)
+    for one in made:
+        bpy.context.scene.collection.objects.link(one)
+    return made
+
+
 def sword():
     """大剣のぜんぶの部品。向きと場所は、呼ぶ側が、親にまとめて決める"""
-    blade_steel = steel()
-    dark = aged('dark steel', (0.110, 0.124, 0.142), (0.50, 0.54, 0.58), (0.018, 0.020, 0.023), 0.32)
-    inner = aged('plate steel', (0.175, 0.200, 0.228), (0.58, 0.62, 0.66), (0.028, 0.032, 0.037), 0.33)
-    brass = aged('brass', (0.560, 0.360, 0.115), (0.93, 0.72, 0.34), (0.060, 0.034, 0.014), 0.30, bump=0.05)
-    black = aged('black', (0.030, 0.032, 0.036), (0.18, 0.19, 0.20), (0.006, 0.006, 0.007), 0.45)
-    leather = aged('leather', (0.165, 0.034, 0.026), (0.42, 0.130, 0.080), (0.022, 0.007, 0.006), 0.55, 0.0, near=0.016, bump=0.22)
-    body, drills = blade(blade_steel)
+    dark = plate('dark steel', (0.110, 0.124, 0.142), (0.50, 0.54, 0.58), 0.31)
+    inner = plate('plate steel', (0.175, 0.200, 0.228), (0.58, 0.62, 0.66), 0.74)
+    black = plate('black', (0.030, 0.032, 0.036), (0.18, 0.19, 0.20), 0.52)
+    gold, hide = brass(), leather()
+    body, drills = blade(steel(*marks()))
     parts = [body, *drills]
 
     # 当て板：暗い鋼の縁の中に、明るい板をはめ、ねじで留める。下の端は、斜めに切る
@@ -265,44 +212,44 @@ def sword():
     parts.append(cutout('panel', panel, 0.0385, inner, 0.0022, [round_(0.060, z, 0.074) for z in HOLES]))
     for x, z in ((x0 + 0.044, 2.555), (x1 - 0.044, 2.555), (x0 + 0.044, 2.265), (x1 - 0.040, 1.985), (x0 + 0.056, 1.900), (x1 - 0.052, 1.835)):
         parts += bolt(x, z, 0.0385, 0.0115, dark, black)
-    parts += emblem(brass)
+    parts += emblem(gold)
     # 穴の縁：真鍮の輪と、宝玉をつかむ、3 つの小さな爪
     for z in HOLES:
-        parts += facing('socket ring', [(0.064, 0.0), (0.064, 0.040), (0.0665, 0.0465), (0.074, 0.0485), (0.081, 0.0465), (0.0845, 0.0410), (0.0845, 0.034)], 0.060, z, brass, 96)
+        parts += facing('socket ring', [(0.064, 0.0), (0.064, 0.040), (0.0665, 0.0465), (0.074, 0.0485), (0.081, 0.0465), (0.0845, 0.0410), (0.0845, 0.034)], 0.060, z, gold, 96)
         for k in range(3):
             a = TAU * k / 3 + math.pi / 2
             claw = mesh('claw', [(-0.010, -0.047, 0.052), (0.010, -0.047, 0.052), (0.010, 0.047, 0.052), (-0.010, 0.047, 0.052), (-0.013, -0.0515, 0.079), (0.013, -0.0515, 0.079), (0.013, 0.0515, 0.079), (-0.013, 0.0515, 0.079)],
-                        [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], [brass])
+                        [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], [gold])
             bevel(claw, 0.003)
             claw.rotation_euler, claw.location = (0, a, 0), (0.060, 0, z)
             parts.append(claw)
 
     # つば：真鍮の板 2 枚で、暗い帯をはさむ。両端は、角を落とした大きな留め金
     middle = (EDGE + BACK) / 2 - 0.074
-    parts.append(cutout('guard low', [(-0.335, TOP - 0.012), (0.250, TOP - 0.012), (0.250, TOP + 0.028), (-0.335, TOP + 0.028)], 0.074, brass, 0.005))
+    parts.append(cutout('guard low', [(-0.335, TOP - 0.012), (0.250, TOP - 0.012), (0.250, TOP + 0.028), (-0.335, TOP + 0.028)], 0.074, gold, 0.005))
     parts.append(cutout('guard band', [(-0.330, TOP + 0.020), (0.245, TOP + 0.020), (0.245, TOP + 0.082), (-0.330, TOP + 0.082)], 0.062, black, 0.002))
-    parts.append(cutout('guard high', [(-0.335, TOP + 0.074), (0.250, TOP + 0.074), (0.250, TOP + 0.104), (0.135, TOP + 0.112), (0.092, TOP + 0.138), (-0.132, TOP + 0.138), (-0.180, TOP + 0.112), (-0.335, TOP + 0.104)], 0.071, brass, 0.005))
+    parts.append(cutout('guard high', [(-0.335, TOP + 0.074), (0.250, TOP + 0.074), (0.250, TOP + 0.104), (0.135, TOP + 0.112), (0.092, TOP + 0.138), (-0.132, TOP + 0.138), (-0.180, TOP + 0.112), (-0.335, TOP + 0.104)], 0.071, gold, 0.005))
     for x in (-0.224, -0.137, 0.052, 0.139):
         parts += bolt(x, TOP + 0.051, 0.062, 0.0145, dark, black)
-    parts.append(cutout('guard heart', [(middle - 0.040, TOP + 0.024), (middle + 0.040, TOP + 0.024), (middle + 0.054, TOP + 0.051), (middle + 0.040, TOP + 0.078), (middle - 0.040, TOP + 0.078), (middle - 0.054, TOP + 0.051)], 0.076, brass, 0.006))
+    parts.append(cutout('guard heart', [(middle - 0.040, TOP + 0.024), (middle + 0.040, TOP + 0.024), (middle + 0.054, TOP + 0.051), (middle + 0.040, TOP + 0.078), (middle - 0.040, TOP + 0.078), (middle - 0.054, TOP + 0.051)], 0.076, gold, 0.006))
     for side, x in ((-1, -0.335), (1, 0.250)):
         out = lambda d: x + side * d
         cap = [(out(-0.046), TOP - 0.022), (out(0.014), TOP - 0.022), (out(0.034), TOP + 0.002), (out(0.034), TOP + 0.092), (out(0.010), TOP + 0.120), (out(-0.046), TOP + 0.120)]
-        parts.append(cutout('guard cap', cap if side > 0 else cap[::-1], 0.084, brass, 0.007))
+        parts.append(cutout('guard cap', cap if side > 0 else cap[::-1], 0.084, gold, 0.007))
         parts += bolt(out(-0.006), TOP + 0.049, 0.084, 0.020, dark, black)
 
     # 首：つばの上の台と、暗い輪
-    parts.append(cutout('neck', [(AXIS - 0.086, TOP + 0.130), (AXIS + 0.086, TOP + 0.130), (AXIS + 0.080, TOP + 0.160), (AXIS - 0.080, TOP + 0.160)], 0.060, brass, 0.006))
+    parts.append(cutout('neck', [(AXIS - 0.086, TOP + 0.130), (AXIS + 0.086, TOP + 0.130), (AXIS + 0.080, TOP + 0.160), (AXIS - 0.080, TOP + 0.160)], 0.060, gold, 0.006))
     for z0, flip in ((GRIP - 0.046, 1), (GRIP + LONG + 0.040, -1)):
-        for one, mat in (([(0.050, 0.000), (0.071, 0.000), (0.074, 0.004), (0.074, 0.014), (0.071, 0.018), (0.050, 0.018)], black), ([(0.050, 0.017), (0.067, 0.017), (0.070, 0.022), (0.068, 0.032), (0.0655, 0.035), (0.0655, 0.040), (0.068, 0.043), (0.066, 0.054), (0.060, 0.058), (0.050, 0.058)], brass)):
+        for one, mat in (([(0.050, 0.000), (0.071, 0.000), (0.074, 0.004), (0.074, 0.014), (0.071, 0.018), (0.050, 0.018)], black), ([(0.050, 0.017), (0.067, 0.017), (0.070, 0.022), (0.068, 0.032), (0.0655, 0.035), (0.0655, 0.040), (0.068, 0.043), (0.066, 0.054), (0.060, 0.058), (0.050, 0.058)], gold)):
             turned = lathe('ferrule', [(r, z0 + flip * z) for r, z in one][::flip], mat, 72, (AXIS, 0, 0))
             turned.scale[1] = 0.86
             parts.append(turned)
-    parts += strap(leather)
+    parts += strap(hide)
 
     # 柄頭：上へ広がってから、また細くなる重し
     base = GRIP + LONG + 0.034
-    parts.append(cutout('pommel', [(AXIS + dx, base + dz) for dx, dz in ((-0.060, 0.0), (0.060, 0.0), (0.084, 0.030), (0.084, 0.074), (0.062, 0.100), (-0.062, 0.100), (-0.084, 0.074), (-0.084, 0.030))], 0.062, brass, 0.007))
+    parts.append(cutout('pommel', [(AXIS + dx, base + dz) for dx, dz in ((-0.060, 0.0), (0.060, 0.0), (0.084, 0.030), (0.084, 0.074), (0.062, 0.100), (-0.062, 0.100), (-0.084, 0.074), (-0.084, 0.030))], 0.062, gold, 0.007))
     parts.append(cutout('pommel cap', [(AXIS + dx, base + dz) for dx, dz in ((-0.046, 0.094), (0.046, 0.094), (0.038, 0.118), (-0.038, 0.118))], 0.044, dark, 0.005))
     parts += bolt(AXIS, base + 0.052, 0.062, 0.021, dark, black)
-    return parts
+    return settled(parts)
