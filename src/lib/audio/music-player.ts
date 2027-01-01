@@ -11,6 +11,7 @@ interface Playback {
   hushed: boolean;
   /** ゲームの世界のページにいるあいだは、世界の曲に譲る */
   world: WorldId | null;
+  gate: boolean;
 }
 
 /** 1 つの再生要素を使い回し、連続操作でも最後に選んだ曲だけを鳴らす。 */
@@ -61,7 +62,7 @@ export class MusicPlayer {
   }
 
   private get enabled() {
-    return !this.state.hushed && !this.state.world && this.state.bgmEnabled && this.state.volume > 0;
+    return !this.state.hushed && !this.state.gate && !this.state.world && this.state.bgmEnabled && this.state.volume > 0;
   }
 
   private get level() {

@@ -1,6 +1,7 @@
 import { keepRenderer } from './keeper.js'
 import { worlds } from './catalog.js'
 import { playlist } from './sequence.js'
+import timing from './timing.json' with { type: 'json' }
 import { editions, firsts } from './editions.js'
 export { load } from './editions.js'
 export { finest } from './device.js'
@@ -37,7 +38,7 @@ export function projector(canvas) {
     return c
   }
   function show(i,time,prev,day,idle) {
-    const departure = i===6 && editions[worlds[prev].key]
+    const departure = i===6 && prev>=0 && editions[worlds[prev].key]
     const span=departure?.returnSpan ?? .4
     const resolve = time<span && departure?.returnToStudio
     if (resolve) {
@@ -71,6 +72,12 @@ export function projector(canvas) {
   }, {
     // Whether edition `i` can be drawn at once, without stopping the page to build it.
     ready: i => !keeper.lost && keeper.project.ready(i),
+    // Start a selected edition from the emblem in its own globe.
+    capture(i, day) {
+      if (keeper.lost) return
+      keeper.project(i, restOf(i), i, day)
+      keeper.project.hold()
+    },
     // Keep building the editions on this tape in the background. Call it again and again.
     prepare(tape) {
       if (keeper.lost) return
@@ -88,9 +95,10 @@ export function projector(canvas) {
     dispose: () => keeper.dispose(),
   })
 }
-// Every edition on the cover runs for this long (ms). Each is played evenly slower or
-// faster as a whole: no added hold, no added motion.
-const COVER_MS = 2500
+// Scene animation, its rendered score and the quiet backdrop use the same clock.
+export const COVER_MS = timing.coverMs
+// Keep the breathing pose visible before handing it to the world passage.
+const READ_MS = 440
 const STUDIO = 6
 // Every logo on the cover once: the studio logo, then each world in the order of the programme.
 export function lineup() {
@@ -117,7 +125,7 @@ export function deal(recent = []) {
 }
 // `night` keeps the night colours, for a cover that is dark in either theme.
 // `formed` opens on the finished studio logo: it has already formed above this canvas.
-export function playCover(canvas, onChange, fail, night = false, formed = false) {
+export function playCover(canvas, onChange, fail, night = false, formed = false, audio) {
   const root = document.documentElement
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const project = projector(canvas)
@@ -131,6 +139,8 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   let recent = [STUDIO]
   // The logo that was asked for, or -1 while the reel simply runs.
   let wanted = -1
+  let entrance = null
+  let presented = false
   // The one it opens on is the same studio logo.
   const there = () => wanted === here || (here === 0 && wanted === STUDIO)
   let time = motion.matches || formed ? restOf(0) : 0
@@ -191,12 +201,14 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     resume()
   }
   function frame(now) {
-    if (disposed || !visible || document.hidden || paused || held) return
+    if (disposed || (!visible && !entrance) || document.hidden || paused || held) return
     raf = requestAnimationFrame(frame)
     prepare()
     if (last && now-last < 1000/30-1) return
     const delta = last ? Math.min(82, now-last) : 0
     last = now
+    if (entrance) return presentFrame(delta)
+    if (presented) return
     // A logo that was asked for takes its place finished: the galaxy map hides the cover meanwhile.
     if (wanted >= 0 && !there() && project.ready(wanted)) return stand()
     // One that is still being built would stop the page: until it is done the logo lives on at
@@ -210,6 +222,10 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     const changed = time >= 1
     if (changed) {take(queue[0]); time = idle = linger = 0}
     draw(changed)
+    // Follow the displayed pose, including a delayed build. Never play a map preview
+    // or an offscreen portrait as a new entrance.
+    if (disposed || wanted >= 0 || (idle && time === rest)) audio?.stopMark()
+    else audio?.frame(worlds[here].key, worlds[queue[0]].key, time * COVER_MS / 1000)
   }
   function stand() {
     take(wanted)
@@ -218,9 +234,67 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     idle = 0
     draw(true)
   }
+  function finishEntrance(ok) {
+    const pending = entrance
+    entrance = null
+    presented = ok
+    audio?.stopMark(ok ? .047 : .012)
+    pending?.resolve(ok)
+  }
+  function presentFrame(delta) {
+    const shot = entrance
+    const key = worlds[wanted].key
+    const rest = restOf(wanted)
+    const end = editions[key]?.presentThrough ?? rest
+    if (!project.ready(wanted)) {
+      shot.wait += delta
+      // An unavailable image must not keep the map locked.
+      if (shot.wait > 4000) finishEntrance(false)
+      return
+    }
+    if (shot.begin) {
+      shot.begin = false
+      const changed = here !== wanted
+      if (changed) take(wanted)
+      if (shot.fromMap && here !== 0 && !shot.skip) {
+        try { project.capture(here, day) }
+        catch (error) { dispose(); fail(error); return }
+        previous = -1
+        time = 0
+        idle = 0
+      } else if (changed || time > end && end === rest) {
+        // A click just as the reel turns still belongs to the pressed logo.
+        previous = here
+        time = rest
+        idle = 0
+      }
+      if (here === 0 && shot.fromMap) time = .32
+      delta = 0
+    }
+    if (shot.skip) time = rest
+    else if (time < end) {
+      time = Math.min(end, time + delta / COVER_MS)
+      audio?.frame(key, key, time * COVER_MS / 1000)
+    } else {
+      if (!shot.read) audio?.stopMark(.045)
+      shot.read += delta
+      idle += delta / COVER_MS
+    }
+    draw(canvas.dataset.edition !== key)
+    // A playable coda already gives us the extra time to read this mark.
+    if (!disposed && (shot.skip || shot.read >= READ_MS || (end > rest && time >= end))) finishEntrance(true)
+  }
   // With reduced motion no frame comes by: the one that was asked for is put up as soon as it is built.
   function settle() {
     clearTimeout(settling)
+    if (paused && entrance && !disposed) {
+      prepare()
+      if (disposed) return
+      entrance.skip = true
+      presentFrame(60)
+      if (entrance) settling = setTimeout(settle,60)
+      return
+    }
     if (disposed || !paused || wanted < 0 || there()) return
     prepare()
     if (disposed) return
@@ -230,11 +304,13 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   function resume() {
     cancelAnimationFrame(raf)
     last = 0
-    if (opened && !disposed && visible && !document.hidden && !paused && !held) raf = requestAnimationFrame(frame)
+    if (opened && !disposed && (visible || entrance) && !document.hidden && !paused && !held) raf = requestAnimationFrame(frame)
+    else audio?.stopMark()
   }
   function setMotion() {
     paused = motion.matches
     if (paused) time = restOf(here)
+    settle()
     draw(true)
     resume()
   }
@@ -260,6 +336,8 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
   function dispose() {
     if (disposed) return
     disposed = true
+    if (entrance) finishEntrance(false)
+    audio?.stopMark()
     cancelAnimationFrame(raf)
     clearTimeout(opening)
     clearTimeout(settling)
@@ -280,9 +358,27 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
     // Show one finished logo and keep it, for someone who is choosing a world. null lets the
     // reel run on from it.
     show(key) {
+      if (entrance) return
+      presented = false
+      if (key !== null) audio?.stopMark()
       wanted = key === null ? -1 : key === 'sora' ? STUDIO : lineup().find(i => worlds[i].key === key) ?? -1
       settle()
     },
+    // Fly in and form the mark concurrently. A click on the running reel
+    // finishes the current entrance without replaying the part already seen.
+    present(key, fromMap) {
+      const index = worlds.findIndex(world => world.key === key)
+      if (disposed || entrance || index < 0) return Promise.resolve(false)
+      wanted = index
+      if (fromMap) audio?.stopMark()
+      audio?.prepareMark(key)
+      return new Promise(resolve => {
+        entrance = { fromMap, resolve, begin:true, skip:false, wait:0, read:0 }
+        if (!visible) resume()
+        settle()
+      })
+    },
+    skip() { if (entrance) entrance.skip = true },
     // The formed drawing of one edition, for the passage that leads into its world. Not its last
     // pose: by then many of them have flown apart or left altogether.
     portrait(key) {
@@ -290,7 +386,10 @@ export function playCover(canvas, onChange, fail, night = false, formed = false)
       still.width = still.height = canvas.width
       const index = worlds.findIndex(w => w.key === key)
       try {
-        project(index, restOf(index), index, day, index === here ? idle : 0)
+        // Keep a completed coda in the passage instead of undoing its action.
+        if (!(presented && index === here && time > restOf(here))) {
+          project(index, restOf(index), index, day, index === here ? idle : 0)
+        }
         still.getContext('2d').drawImage(canvas,0,0)
         draw()
       } catch (error) {

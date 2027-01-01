@@ -18,7 +18,7 @@ import { StarMap, type StarMapControl } from './starmap/StarMap';
 export const UniverseGate: FC<{
   locale: Locale;
   /** 標志を押した。その世界へ入る */
-  onEnter: (world: Place, emblem: Emblem) => void;
+  onEnter: (world: Place, emblem: Emblem) => Promise<void>;
   /** これから入るかもしれない世界（いまの標志と、次の標志）。入るときの絵を、先に用意しておくため */
   onNear: (...worlds: (Place | null)[]) => void;
 }> = ({ locale, onEnter, onNear }) => {
@@ -28,21 +28,52 @@ export const UniverseGate: FC<{
   const [showing, setShowing] = useState<Place | null>(null);
   /** 標志か銀河を押した。うさぎは、話をやめる */
   const [busy, setBusy] = useState(false);
+  const [entering, setEntering] = useState(false);
+  const locked = useRef(false);
+
+  async function enter(place: Place, key: string, flight?: Promise<void>) {
+    const player = ident.current;
+    if (!player || locked.current) return;
+    locked.current = true;
+    setEntering(true);
+    setBusy(true);
+    const skip = (event: KeyboardEvent) => { if (event.key === 'Escape') player.skip(); };
+    const again = (event: PointerEvent) => { if (event.button === 0 && event.isPrimary) player.skip(); };
+    window.addEventListener('keydown', skip);
+    window.addEventListener('pointerdown', again);
+    try {
+      // The camera is already in flight. A failed build cancels both, even
+      // if the camera is still waiting for the new drawing.
+      if (!await player.present(key, !!flight)) return;
+      await flight;
+      if (player !== ident.current) return;
+      const emblem = player.emblem(key);
+      if (emblem) await onEnter(place, emblem);
+    } finally {
+      window.removeEventListener('keydown', skip);
+      window.removeEventListener('pointerdown', again);
+      locked.current = false;
+      if (player === ident.current) {
+        player.show(null);
+        setEntering(false);
+      }
+    }
+  }
   return (
     <main className="cover-space cover-locked relative isolate flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[var(--cover-bg)] pointer-events-none" onClickCapture={() => setBusy(true)} onPointerDownCapture={() => setBusy(true)}>
       <div className="absolute inset-0"><MultiverseBackdrop stage={stage} /></div>
-      <div ref={stage} className="cover-logo relative z-20">
+      <div ref={stage} inert={entering} className="cover-logo relative z-20">
         <motion.div
           initial={{ opacity: 0, scale: 1.08 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.9, delay: 0.3, ease: EASE_OUT_EXPO }}
         >
-          <StudioIdent ref={ident} locale={locale} onShow={(world, next) => { setShowing(world); onNear(world, next); }} onEnter={(world, emblem) => { if (!map.current?.open()) onEnter(world, emblem); }} />
+          <StudioIdent ref={ident} locale={locale} onShow={(world, next) => { setShowing(world); onNear(world, next); }} onEnter={(world, key) => { if (!map.current?.open()) void enter(world, key); }} />
         </motion.div>
       </div>
       <GateVoice locale={locale} hushed={busy} />
-      <StarMap ref={map} locale={locale} stage={stage} showing={showing} onPreview={place => ident.current?.show(place)}
-        onEnter={place => { const emblem = ident.current?.emblem(place); if (emblem) onEnter(place, emblem); }} />
+      <StarMap ref={map} locale={locale} stage={stage} showing={showing} entering={entering} onPreview={place => ident.current?.show(place)}
+        onEnter={(place, flight) => enter(place, place, flight)} />
       <div className="cover-dark z-10" aria-hidden="true" />
     </main>
   );

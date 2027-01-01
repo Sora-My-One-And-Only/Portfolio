@@ -1,4 +1,5 @@
-// Hi-Fi RUSH, second version: an amplifier for a head, two horn loudspeakers for ears, woofers for eyes. Everything happens on the beat: 144 beats a minute are exactly six in one unit of time.
+// Hi-Fi RUSH. Six beats per exposure. The pick's six contacts also drive the sound render.
+import timing from '../timing.json' with { type: 'json' }
 // Modelled in Blender and inked like a comic: paint/hifi_set.py and paint/toon.py, paint/ink.py and paint/hifi_pack.py.
 import {clamp,lerp,ramp,S,out,back,since,fract,rnd,sprites,put,chip,through,inside,disc,fill,line} from '../kit.js'
 import {table} from '../tables/hifi.js'
@@ -10,7 +11,11 @@ export const notes={
 }
 export const overlap=.284
 export const legibleAt=.520
-export const rest=.625
+const stroke=timing.downstroke
+export const rest=stroke.rest
+// The full-size mark folds into the strings *after* its resting pose.
+// Let the sixth note ring until the pick lands in the last comic panel.
+export const presentThrough = rest + (1 - rest) * .79
 const {sin,cos,PI,abs,min,max,exp,pow,floor,round,hypot}=Math,TAU=PI*2
 const hit=(t,a,d,w)=>t<a?0:exp(-(t-a)/d)*sin((t-a)*w),bump=(m,a,b)=>m<=a||m>=b?0:sin((m-a)/(b-a)*PI)
 const s16=1/24,BEAT=1/6
@@ -33,7 +38,7 @@ const EYE=[[306,263],[469.3,263]],NOSE=[388.4,311.8],LAND=8*s16,SLAM=[9,10,11,12
 const Q=105.91,mx=x=>(x+3.665)*Q,my=z=>(3.6483-z)*Q,upper=x=>.52-.10*(1-(x/.92)**2)+.16*(abs(x)/.92)**3,lower=x=>.20-.13*(1-(x/.80)**2)
 const COLS=13,ROWS=5,LED=['#26d9ee','#26d9ee','#ffd62a','#ff9a1f','#ff4136']
 const TOSS=.375,EVERY=2
-const STRING=['#ff4136','#ff8a1f','#ffd021','#fff4dc','#22cfe6','#ff5fa2'],SY=i=>258+56*i,STRUM=i=>.345+.040*i
+const STRING=['#ff4136','#ff8a1f','#ffd021','#fff4dc','#22cfe6','#ff5fa2'],SY=i=>258+56*i,STRUM=i=>stroke.first+stroke.step*i
 let kept
 export function paint(T,t,now){
  const c=T.c,img=T.maps.sheet,u=c.canvas.width/800;if(!img)return
@@ -150,7 +155,7 @@ export function paint(T,t,now){
  function pick(){
   const G=(x,y)=>[400+.96*(x-394),404+.96*(y-400)],[ax,ay]=G(...NOSE),a=ramp(L,.02,.27),b=ramp(L,.300,.600),d=ramp(L,.600,.740),f=ramp(L,.740,.845);let x,y,s,r,k=1
   if(b<=0){const e=S(a,0,1);x=lerp(ax,486,e);y=lerp(ay,176,e)-96*4*e*(1-e);s=lerp(.96,3.0,back(ramp(a,0,.8),1.2));r=lerp(0,.62,e);k=cos(TAU*S(a,.05,.85))}
-  else if(d<=0){const e=b*b*(3-2*b)*.5+b*.5,i=clamp((L-.345)/.040,-1,6),m=fract(i);x=lerp(486,338,e);y=lerp(176,606,e);s=3.0;r=.62-.10*sin(clamp(i,0,5.5)*TAU)*(i>0?1:0)}
+  else if(d<=0){const e=b*b*(3-2*b)*.5+b*.5,i=clamp((L-stroke.first)/stroke.step,-1,6);x=lerp(486,338,e);y=lerp(176,606,e);s=3.0;r=.62-.10*sin(clamp(i,0,5.5)*TAU)*(i>0?1:0)}
   else {const e=d;x=lerp(338,400,out(e));y=lerp(606,628,e*e)-46*4*e*(1-e)-13*4*f*(1-f);s=lerp(3.0,2.5,e);r=lerp(.62,TAU-.14,S(e,0,1))+.06*hit(L,.74,.04,30);k=cos(TAU*e)}
   const z=s*max(.10,abs(k))*(k<0?-1:1)
   if(d>0){c.save();c.globalAlpha=.55*S(d,.5,1)*(1-.35*4*f*(1-f));c.translate(x+6,628+9);c.rotate(-.14);c.scale(s,s);c.translate(-NOSE[0],-NOSE[1]);spr('_pick');c.restore()}

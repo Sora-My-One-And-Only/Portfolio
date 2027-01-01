@@ -39,7 +39,7 @@ function flatPlayer(canvas, mask, drawMask) {
    const enter=editions[worlds[index].key]?.enter2d
    if(enter) {
      const key=[previous,light,spent].join()
-     if(cached!==key){
+     if(previous>=0&&cached!==key){
        paint(previous,1,spent)
        hold.clearRect(0,0,w,w)
        hold.drawImage(canvas,0,0)
@@ -52,7 +52,8 @@ function flatPlayer(canvas, mask, drawMask) {
      ctx.restore()
      return
    }
-   paint(previous,1,spent)
+   if(previous<0)ctx.drawImage(outgoing,0,0)
+   else paint(previous,1,spent)
    ctx.save()
    ctx.translate(w*.5,w*.5)
    const edge=(k-.5)*w*1.62
@@ -67,7 +68,14 @@ function flatPlayer(canvas, mask, drawMask) {
    ctx.resetTransform()
    ctx.clearRect(0,0,w,w)
    paint(index,u,idle);ctx.restore()
- },{ready:pictured,prepare:fetchAhead,dispose(){}})
+ },{
+   hold(){
+     hold.clearRect(0,0,w,w)
+     hold.drawImage(canvas,0,0)
+     cached=''
+   },
+   ready:pictured,prepare:fetchAhead,dispose(){}
+ })
 }
 
 export function makeRenderer(canvas) {

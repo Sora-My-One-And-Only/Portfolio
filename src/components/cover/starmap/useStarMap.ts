@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { RETRY_MS, STEADY_MS } from '../../../lib/lost-canvas';
 import { sky } from '../../../lib/passage/sky';
+import { soundFX } from '../../../lib/sound';
 import { basisOf, FOCAL, framing, GLOBE, project, SHEET, type Framing, type View } from './camera';
 import { createGalaxy, type Galaxy, type Placed } from './galaxy';
 import type { Orb, Picture, Rope } from './globes';
@@ -56,6 +57,8 @@ export interface MapState {
   origin: number;
   /** 行き先が決まった。その場所へ飛びこむ */
   diving: boolean;
+  /** 飛びこむ球と、そこから現れる標志がそろった */
+  aligned: boolean;
 }
 
 /**
@@ -114,6 +117,7 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     let frame: Framing = framing(box.clientWidth, box.clientHeight, RING, CLUSTERS[1].size);
     let { phase, dive, time, spin, azimuth, start, lean, done } = kept.current;
     let [drive, vx, was] = [1, 0, false];
+    let previousFront = front.current;
     let [raf, last, drew, asked, away] = [0, 0, 0, 0, false];
     const [lit, dim] = [SPOTS.map(() => 0), SPOTS.map(() => 0)];
     const orbs = SPOTS.map((spot): Orb => ({ home: spot.home, foot: [0, 0, 0], tone: spot.tone, x: 0, y: 0, radius: 0, deep: 1, lit: 0, dim: 0, seen: 0, mark: 0, turn: 0, far: 0 }));
@@ -176,6 +180,9 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     const place = (eye: ReturnType<typeof basisOf>, lift: number, wide: number, high: number) => {
       const { picked, origin, diving } = now.current;
       const anchor = Math.max(0, diving || picked >= 0 ? picked : origin);
+      // During a cold load keep the actual globe in view until its live
+      // drawing is available. The last logo on the reel belongs elsewhere.
+      const reveal = now.current.aligned ? smooth(dive, 0, 0.16) : 0;
       // 宇宙の中にいる間は、行き先の球が、画面のずっと外にある。画面に入ってくるころから寄せないと、標志が画面の外へ飛び出す
       const [shrink, shift] = [smooth(phase, 0.1, 0.72), smooth(phase, 0.5, 0.76)];
       spread.current = clusters.map(({ at, size }) => { const spot = project(at, eye, lift, wide, high); return { x: spot.x, y: spot.y, radius: spot.size * size, deep: spot.deep }; });
@@ -191,7 +198,7 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         const fade = 1 - (mine ? smooth(dive, 0.38, 0.72) : smooth(dive, 0, 0.4));
         Object.assign(orb, {
           foot, x, y, deep, radius, lit: lit[i], dim: dim[i], far: smooth(deep, frame.distance * 0.95, frame.distance + RING * 1.6) * 0.8 * (1 - lit[i]),
-          seen: seen * fade, mark: i === anchor ? smooth(phase, 0.72, 0.8) * (1 - smooth(dive, 0, 0.08)) : 1,
+          seen: seen * fade, mark: i === anchor ? smooth(phase, 0.72, 0.8) * (1 - reveal) : 1,
           turn: Math.sin(spot.angle + clusters[spot.home].spin - azimuth + time * 0.07),
         });
         Object.assign(rope, { end: [foot[0], foot[2], spot.rise], lit: lit[i], strength: (1 - 0.65 * dim[i]) * (1 - smooth(dive, 0.25, 0.55)), grown: smooth(phase, 0.5 + late, 0.8 + late) });
@@ -211,7 +218,7 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         const scale = dive > 0 ? mix(1, goal, held) : Math.min(mix(1, goal, held), 1 - 0.7 * smooth(phase, 0.02, 0.5));
         logo.style.transform = held + led > 0.001 ? `translate(${(x - wide / 2) * led}px, ${(y - high / 2) * led}px) scale(${scale})` : '';
         // 0 にすると、ブラウザが絵を手放し、また現れるときに描き直して、画面が止まる。目に見えない濃さを残す
-        logo.style.opacity = `${Math.max(1 - smooth(phase, 0.72, 0.8), smooth(dive, 0, 0.08), 0.002)}`;
+        logo.style.opacity = `${Math.max(1 - smooth(phase, 0.72, 0.8), reveal, 0.002)}`;
       });
       const aimed = picked >= 0 ? SPOTS[picked].home : 0;
       ropes.slice(SPOTS.length).forEach((rope, i) => Object.assign(rope, { lit: aimed === i + 1 ? 0.5 * lit[picked] : 0, strength: 0.8 * (1 - smooth(dive, 0.25, 0.55)), grown: smooth(phase, 0.42, 0.78) }));
@@ -270,8 +277,19 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         if (open && !diving && !leave(at)) { raf = requestAnimationFrame(loop); return; }
         if (diving) {
           back();
-          dive = calm.matches ? 1 : Math.min(1, dive + step / DIVES);
-        } else phase = calm.matches ? (open ? 1 : 0) : clamp(phase + (open ? step / OPENS : -step / CLOSES));
+          const limit = now.current.aligned ? 1 : 0.22;
+          dive = calm.matches ? (now.current.aligned ? 1 : 0) : Math.min(limit, dive + step / DIVES);
+        } else {
+          dive = 0;
+          phase = calm.matches ? (open ? 1 : 0) : clamp(phase + (open ? step / OPENS : -step / CLOSES));
+        }
+        if (!calm.matches) {
+          if (diving) soundFX.gate.travel('set', dive * DIVES);
+          else if (phase > 0 && phase < 1) {
+            if (open) soundFX.gate.travel('open', phase * OPENS);
+            else soundFX.gate.travel('close', (1 - phase) * CLOSES);
+          }
+        }
         if (phase === 0 || dive === 1) {
           if (dive === 1 && !done) { done = true; arrived.current(); }
           // 閉じきったら、止めておいた宇宙がそのまま続く
@@ -287,6 +305,12 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
           vx = 0;
         }
         was = held;
+        // ホイール、ドラッグを離したとき、奥の銀河を押したとき。1 回の移動に 1 音。
+        if (previousFront !== front.current && open && !diving && phase > .93 && picked < 0) {
+          const arc = CLUSTERS[front.current].ring - CLUSTERS[previousFront].ring;
+          soundFX.playMap('turn', Math.sign(Math.sin(arc)));
+        }
+        previousFront = front.current;
         if (held) azimuth -= x * DRAG;
         else if (!diving) {
           // 近いほうへ回る。止まっている間も、ごくゆっくり揺れて、奥行きが見える

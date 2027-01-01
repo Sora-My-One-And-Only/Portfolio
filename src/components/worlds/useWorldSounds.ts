@@ -14,11 +14,6 @@ const SETTLES_MS = 320;
  */
 export function useWorldSounds(id: WorldId, section: ScrollTarget | '', main: boolean) {
   useEffect(() => {
-    soundFX.setWorld(id);
-    return () => soundFX.setWorld(null);
-  }, [id]);
-
-  useEffect(() => {
     let over: Element | null = null;
     const onOver = (event: PointerEvent) => {
       const at = event.pointerType === 'mouse' && event.target instanceof Element ? event.target.closest(PRESSABLE) : null;
@@ -34,7 +29,7 @@ export function useWorldSounds(id: WorldId, section: ScrollTarget | '', main: bo
       document.removeEventListener('pointerover', onOver);
       document.removeEventListener('click', onClick);
     };
-  }, []);
+  }, [id]);
 
   // 着いたばかりの章と、専用ページから戻った章では鳴らさない（着いた音・戻った音が、もう鳴っているため）
   const heard = useRef<ScrollTarget | '' | null>(null);

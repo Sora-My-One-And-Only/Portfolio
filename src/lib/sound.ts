@@ -5,7 +5,7 @@ import { TRACKS, type MusicTrack } from '../content/music';
 import { DEFAULT_VOLUME, setMasterVolume } from './audio/master';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
-import type { MapCue } from './audio/star-map';
+import { GateSounds, type MapCue } from './audio/star-map';
 import { WorldBand } from './audio/world-band';
 import { WorldMusic } from './audio/world-music';
 import { WorldSounds, type EggSound } from './audio/world-sounds';
@@ -46,6 +46,7 @@ export interface SoundEngineSnapshot {
   /** 表版の音ぜんたいの音量（0〜1）。里版の曲の音量とは別 */
   omoteVolume: number;
   hushed: boolean;
+  gate: boolean;
   /** いまいるゲームの世界。その間は、選んだ曲の代わりに、世界の曲を流す */
   world: WorldId | null;
 }
@@ -65,6 +66,7 @@ function loadSettings(): SoundEngineSnapshot {
     volume: level('volume', 0.27),
     omoteVolume: level('omoteVolume', DEFAULT_VOLUME),
     hushed: false,
+    gate: false,
     world: null,
   };
 }
@@ -82,6 +84,7 @@ class SoundEngine {
     () => this.state.hushed,
   );
   private readonly worlds = new WorldSounds(() => this.state.sfxEnabled && !this.state.hushed, () => this.state.bgmPlaying);
+  readonly gate = new GateSounds(() => this.worlds.context());
   /** 場面の中の人たちの合奏。曲を切っている人にも、自分で押して起こしたものは聞こえるようにする */
   private readonly band = new WorldBand(() => this.worlds.context(), () => (this.state.hushed || !(this.state.bgmEnabled || this.state.sfxEnabled) ? 0 : this.state.volume ** 2 * WORLD_GAIN), () => this.worldMusic.sync());
   /** 合奏の間は、世界の曲は休む */
@@ -92,7 +95,7 @@ class SoundEngine {
   constructor() {
     setMasterVolume(this.state.omoteVolume);
     if (typeof window !== 'undefined') {
-      this.music = new MusicPlayer(this.state, () => this.stepTrack(1), playing => { if (!this.state.world) this.setPlaying(playing); });
+      this.music = new MusicPlayer(this.state, () => this.stepTrack(1), playing => { if (!this.state.world && !this.state.gate) this.setPlaying(playing); });
     }
   }
 
@@ -130,21 +133,11 @@ class SoundEngine {
     this.updateMusic('bgmEnabled');
   }
 
-  /** 表版のあいだ、曲の設定は残したまま止める（保存しない）。紙の効果音も鳴らさない */
-  setHushed(hushed: boolean) {
-    if (this.state.hushed === hushed) return;
-    this.state.hushed = hushed;
-    this.music?.sync();
-    this.worldMusic.sync();
-    this.band.sync();
-    this.worlds.refresh();
-    this.notify();
-  }
-
   setSfxEnabled(enabled: boolean) {
     this.state.sfxEnabled = enabled;
     save('sfxEnabled', enabled);
     if (!enabled) this.effects.mute();
+    this.gate.enable(enabled && this.state.gate);
     this.band.sync();
     this.worlds.refresh();
     this.notify();
@@ -203,20 +196,27 @@ class SoundEngine {
   prepareBand(name: string) { this.band.prepare(name); }
   /** 合奏の、曲の頭からの秒数。だれも鳴っていなければ null */
   get bandTime() { return this.band.time; }
-  setWorld(world: WorldId | null) {
-    this.state.world = world;
-    this.state.bgmPlaying = false;
+  /** 表版では里版の音を休ませる。宇宙の間も、原版で選んだ曲・繰り返しは変えない。 */
+  setScene(hushed: boolean, place: Place | null) {
+    const world = !hushed && place !== 'sora' ? place : null;
+    const gate = !hushed && place === null;
+    if (this.state.hushed === hushed && this.state.world === world && this.state.gate === gate) return;
+    Object.assign(this.state, { world, gate, hushed, bgmPlaying: false });
+    this.gate.enable(gate && this.state.sfxEnabled);
     this.worlds.setWorld(world);
     this.band.setWorld(world);
     this.music?.sync();
-    this.worldMusic.setWorld(world);
+    this.worldMusic.setWorld(gate ? 'gate' : world);
+    this.band.sync();
+    this.worlds.refresh();
     this.notify();
   }
   /** 標志から世界へ入る・世界から戻るときの音 */
   playPassage(place: Place, cue: 'enter' | 'arrive', level?: number, signal?: AbortSignal) { this.worlds.pass(place, cue, level, signal); }
   preparePassage(place: Place) { this.worlds.prepare(place); }
   /** 入口の、銀河を外から見る画面（cover/starmap） */
-  playMap(cue: MapCue, place?: number) { this.effects.playMap(cue, place); }
+  setMapOpen(open: boolean) { this.worldMusic.setMap(open); }
+  playMap(cue: MapCue, direction?: number) { this.gate.map(cue, direction); }
   playKnock() { this.effects.playKnock(); }
   playThump(force: number, pan: number) { this.effects.playThump(force, pan); }
   playPencil(ms: number, force: number, pan: number) { this.effects.playPencil(ms, force, pan); }
