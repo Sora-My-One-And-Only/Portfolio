@@ -2,6 +2,7 @@ import { NeutralToneMapping, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRend
 import { rest } from '../../rest';
 import type { Staged } from '../../scene/runner';
 import { soundFX } from '../../sound';
+import { strain } from '../../strain';
 import { compiled } from '../practice';
 import { bits } from './bits';
 import { cable } from './cable';
@@ -40,7 +41,8 @@ export const ASTRO_WORLD: Staged = {
 
     const scene = new Scene(), eye = rig(), camera = eye.camera, globe = planet(), ball = globe.ball, lamp = lights(light ? 1024 : 2048), back = sky();
     const parts: { green: ReturnType<typeof garden>; sign: ReturnType<typeof title>; folk: ReturnType<typeof crew>; pod: ReturnType<typeof pods>; face: ReturnType<typeof host>; dust: ReturnType<typeof bits>; cord: ReturnType<typeof cable> } = {} as never;
-    let [raf, last, clock, stopped, quality, slow, size] = [0, 0, 0, false, 1, 0, ''];
+    let [raf, last, clock, stopped, quality, size] = [0, 0, 0, false, 1, ''];
+    const weary = strain(25, 30, 0.84, 0.5);
     let [angle, fast, belt, whirl, chapter] = [0, 0, 0, 0, 0];
     let [seat, aside, old] = [null as Seat | null, 0, 2];
     let [shaken, warned, before, first] = [0, 0, new Vector3(), true];
@@ -190,8 +192,7 @@ export const ASTRO_WORLD: Staged = {
       if (seen(3)) lay('visor', face.pane.getWorldPosition(a), VISOR[0], 0);
 
       if (first) { first = false; onReady(); }
-      slow = gap > 25 && gap < 99 ? slow + 1 : Math.max(0, slow - 0.6);
-      if (slow > 30 && quality > 0.5) { quality *= 0.84; slow = -30; }
+      quality = weary(gap);
     }
     let lash = 0, spread = 0, room = 1.3;
 

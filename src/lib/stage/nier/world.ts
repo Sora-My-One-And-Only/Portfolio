@@ -1,6 +1,7 @@
 import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OrthographicCamera, Scene, type ShaderMaterial, WebGLRenderer } from 'three';
 import type { Staged } from '../../scene/runner';
 import { unit } from '../../nier/unit';
+import { strain } from '../../strain';
 import { compiled } from '../practice';
 import { crowd } from './crowd';
 import { field, type Field, type Press, type Stand } from './field';
@@ -45,7 +46,8 @@ export const NIER_WORLD: Staged = {
     const city = new Mesh(bricks); city.frustumCulled = false;
     scene.add(city, folk.all);
 
-    let [raf, last, clock, wake, stopped, quality, slow, size, layout] = [0, 0, 0, 0, false, 1, 0, '', ''];
+    let [raf, last, clock, wake, stopped, quality, size, layout] = [0, 0, 0, 0, false, 1, '', ''];
+    const weary = strain(25, 30, 0.84, 0.5);
     let [ground, look, base, first, many] = [null as Field | null, null as ShaderMaterial | null, 0, true, 0];
     const v: View = { wide: 2, high: 2, k: 24, x: 0, z: 0 }, mouse = { x: 0, y: 0, live: false };
     const point = (event: PointerEvent) => { if (event.pointerType !== 'mouse') return; mouse.x = event.clientX; mouse.y = event.clientY; mouse.live = true; };
@@ -126,8 +128,7 @@ export const NIER_WORLD: Staged = {
       camera.lookAt(v.x, 0, v.z);
       renderer.render(scene, camera);
       if (first) { first = false; wake = still_ ? 9 : 0; onReady(); }
-      slow = gap > 25 && gap < 99 ? slow + 1 : Math.max(0, slow - 0.6);
-      if (slow > 30 && quality > 0.5) { quality *= 0.84; slow = -30; }
+      quality = weary(gap);
     }
 
     const lost = (event: Event) => { event.preventDefault(); stop(); onFail(event); };
