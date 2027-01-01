@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { crown, tuft } from './leaves';
+import { crown } from './leaves';
 import { blob, CANDY, CHROME, GLOSS, join, LEAF, paint, RUBBER, spin, STONE, tube, VINYL } from './shapes';
 import { CABLE, JOINT, LED, SEAL, SHELL, SILVER } from './studio';
 
@@ -64,7 +64,6 @@ const hose = (line: Spot[], r: number, ribs: number, feet: [number, number][]) =
 /** 地面に生えている物・置いてある物の形 */
 export const KINDS: Record<string, () => BufferGeometry> = {
   tree: tree('#7d0f2c', '#ff4058'), lemon: tree('#a85600', '#ffcf2e'),
-  tuft: () => tuft([[-0.1, 0.44, 0.5, 0.5], [-0.02, 0.62, 0.22, -0.3], [0.06, 0.52, -0.3, 0.2], [0.13, 0.4, 0.6, -0.9], [0.02, 0.36, 0.7, 1.5]], '#0c6a1e', '#63cf2b'),
   daisy: () => join(paint(tube([[0, -0.05, 0], [0.02, 0.3, 0], [0, 0.57, 0.04]], () => 0.026, { seg: 7, round: 7 }), '#2c9a2a', LEAF), ...Array.from({ length: 8 }, (_, i) => petal(i)),
     paint(blob(0.1, 0.1, 0.06, 2, 14).translate(0, 0.6, 0.085), SUN, VINYL), ...Array.from({ length: 9 }, (_, i) => { const a = i * 2.4, r = 0.026 * Math.sqrt(i); return paint(blob(0.02, 0.02, 0.016, 2, 6).translate(Math.cos(a) * r, 0.6 + Math.sin(a) * r, 0.142 - r * 0.16), '#ff9d0a', VINYL); })),
   cactus: () => join(ribbed(blob(0.32, 0.8, 0.32, 2.6, 48).translate(0, 0.72, 0), 9, 0.13, '#0b6a4a', '#35cf86'), ...[[[0.2, 0.6, 0], [0.52, 0.62, 0], [0.55, 1.05, 0]], [[-0.2, 0.85, 0], [-0.48, 0.86, 0], [-0.5, 1.2, 0]]].map((line, i) => paint(tube(line as Spot[], () => 0.13 - i * 0.02, { seg: 14, round: 12 }), (_, y) => blend('#118557', '#35cf86', (y - 0.5) * 1.6), VINYL)),

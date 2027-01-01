@@ -1,5 +1,6 @@
 import { DynamicDrawUsage, Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
 import { KINDS } from './kinds';
+import type { Bare } from './lawn';
 import { plant } from './planet';
 import { spin } from './shapes';
 import { toy } from './studio';
@@ -15,18 +16,22 @@ const THINGS: Thing[] = [
   ['lamp', 4, -0.5, -0.1, 1.5], ['lamp', 4, 0.5, -0.1, 1.5], ['lamp', 4, -1, -0.1, 1.5], ['lamp', 4, 1, -0.1, 1.5],
   ['gem', 5, -0.62, 0.16, 2.2], ['gem', 5, 0.66, 0.3, 1.8, 1], ['gem', 5, -0.4, 0.52, 1.3, 2], ['tree', 5, 0.42, 0.04, 1.7], ['stone', 5, 0.2, 0.62, 1.3], ['stud', 5, -0.1, 0.5, 1.6],
   ['tree', 6, -0.8, 0.1, 1.3], ['lemon', 6, -0.64, 0.24, 0.95, 1], ['tree', 6, 0.82, 0.12, 1.5, 2], ['lemon', 6, 0.6, 0.04, 1], ['loop', 6, 0.66, 0.5, 1, -0.3], ['lamp', 6, -0.4, 0.02, 1.2], ['lamp', 6, 0.38, 0.02, 1.2],
-  // 草は、表紙とお礼の章に、株で寄せて生やす
-  ...Array.from({ length: 150 }, (_, i): Thing => { const clump = Math.floor(spin(i) * 26); const far = i % 5 === 4; return ['tuft', far ? 6 : 0, (spin(clump + 40) - 0.5) * (far ? 2.1 : 1.36) + (spin(i + 9) - 0.5) * 0.12, 0.02 + spin(clump + 80) * 0.78 + (spin(i + 19) - 0.5) * 0.08, (0.6 + spin(i + 29) * 0.7) * (far ? 1 : 0.66), spin(i + 39) * 3 - 1.5]; }),
 ];
 
-interface Item { kind: string; k: number; slot: number; size: number; spot: Vector3; base: Quaternion; pop: number; up: number; lean: Vector3; swing: Vector3; stiff: number; foot: boolean }
+/** 物の足もと（物の座標の、横・奥・半径）。芝は、ここをよけて生える */
+const FEET: Record<string, [x: number, z: number, r: number][]> = { tree: [[0, 0, 0.19]], lemon: [[0, 0, 0.19]], loop: [[-1.05, 0, 0.26], [1.02, 0.05, 0.26]], coil: [[-0.88, 0, 0.22], [0.86, -0.08, 0.22]], stone: [[0, 0, 0.5], [0.46, 0.16, 0.26]], stud: [[0, 0, 0.34]] };
+export const feet = (k: number): Bare[] => THINGS.filter(one => one[1] === k).flatMap(([kind, , lon, lat, size, yaw = 0]) => (FEET[kind] ?? []).map(([x, z, r]) => {
+  const [spot, base] = [new Vector3(), new Quaternion()]; plant(k, lon, lat, base, spot);
+  return { at: new Vector3(x * size, 0, z * size).applyQuaternion(base.multiply(new Quaternion().setFromAxisAngle(UP, yaw))).add(spot), r: r * size };
+}));
+
+interface Item { kind: string; k: number; slot: number; size: number; spot: Vector3; base: Quaternion; pop: number; up: number; lean: Vector3; swing: Vector3; stiff: number }
 
 /** 地面から生えているもの。手前へ回ってくると飛び出し、向こうへ回ると引っこむ。触れると、揺れて、つぶれて、戻る */
-export function garden(light = false) {
+export function garden() {
   const all = new Group(), skin = toy(), items: Item[] = [], sets = new Map<string, InstancedMesh>();
-  const things = light ? THINGS.filter(([kind], i) => kind !== 'tuft' || i % 2) : THINGS;
-  for (const kind of new Set(things.map(one => one[0]))) {
-    const mine = things.filter(one => one[0] === kind), mesh = new InstancedMesh(KINDS[kind](), skin, mine.length);
+  for (const kind of new Set(THINGS.map(one => one[0]))) {
+    const mine = THINGS.filter(one => one[0] === kind), mesh = new InstancedMesh(KINDS[kind](), skin, mine.length);
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.frustumCulled = false;
@@ -36,7 +41,7 @@ export function garden(light = false) {
       const [spot, base] = [new Vector3(), new Quaternion()];
       plant(k, lon, lat, base, spot);
       base.multiply(new Quaternion().setFromAxisAngle(UP, yaw));
-      items.push({ kind, k, slot, size, spot, base, pop: 0, up: 0, lean: new Vector3(), swing: new Vector3(), stiff: kind === 'tuft' || kind === 'daisy' ? 90 : 60, foot: kind === 'tuft' && !k && lat < 0.46 && Math.abs(lon) < 0.52 });
+      items.push({ kind, k, slot, size, spot, base, pop: 0, up: 0, lean: new Vector3(), swing: new Vector3(), stiff: kind === 'daisy' ? 90 : 60 });
     });
   }
   const [m, q, tilt, s, world, local] = [new Matrix4(), new Quaternion(), new Quaternion(), new Vector3(), new Vector3(), new Vector3()];
@@ -44,8 +49,8 @@ export function garden(light = false) {
     all,
     /** at を中心に、力を加える（つぶれて、はじける） */
     knock(at: Vector3, reach = 2.4, power = 7) { for (const one of items) { const d = one.spot.distanceTo(at); if (d < reach) one.up -= power * (1 - d / reach); } },
-    /** seen は、その章のものを出しておくか。push は、マウスのある所と、その速さ。roll は、星球の回る勢い。short は、立体の字の足もとの草の丈（小さい字が、草に隠れないように） */
-    tick(dt: number, turn: Quaternion, seen: (k: number) => boolean, push: { at: Vector3; by: Vector3 }, roll: Vector3, calm: boolean, short: number) {
+    /** seen は、その章のものを出しておくか。push は、マウスのある所と、その速さ。roll は、星球の回る勢い */
+    tick(dt: number, turn: Quaternion, seen: (k: number) => boolean, push: { at: Vector3; by: Vector3 }, roll: Vector3, calm: boolean) {
       for (const one of items) {
         world.copy(one.spot).applyQuaternion(turn);
         const goal = seen(one.k) && world.z > (one.pop > 0.5 ? -2.4 : -0.9) ? 1 : 0;
@@ -68,7 +73,7 @@ export function garden(light = false) {
         }
         q.copy(one.base).multiply(tilt.setFromAxisAngle(s.set(1, 0, 0), one.lean.x)).multiply(tilt.setFromAxisAngle(s.set(0, 0, 1), one.lean.z));
         const wide = one.size * Math.min(1.3, 0.35 + 0.65 * Math.max(0, one.pop) + (1 - one.pop) * 0.3);
-        mesh.setMatrixAt(one.slot, m.compose(one.spot, q, s.set(wide, one.size * one.pop, wide).multiplyScalar(one.foot ? short : 1)));
+        mesh.setMatrixAt(one.slot, m.compose(one.spot, q, s.set(wide, one.size * one.pop, wide)));
       }
       for (const mesh of sets.values()) mesh.instanceMatrix.needsUpdate = true;
     },

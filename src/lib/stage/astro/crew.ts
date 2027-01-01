@@ -17,6 +17,8 @@ const HOMES: Home[] = [
   { k: 0, lon: 0, lat: 0, size: 0.86, secret: 'letter', eyes: 'wide' }, { k: 1, lon: 0.36, lat: 0.84, size: 1.5, secret: 'cable', eyes: 'glad' }, { k: 2, lon: 0.13, lat: 0.3, size: 0.95, secret: 'spin', eyes: 'hurt' },
   { k: 3, lon: 0.0, lat: 0.1, size: 1.5, secret: 'knock', eyes: 'shut' }, { k: 5, lon: 0.5, lat: -0.05, size: 1.4, secret: 'tree', eyes: 'sleep' },
 ];
+/** 章 k の地面に立っているロボットの、場所と大きさ（芝が、足もとをよける） */
+export const stands = (k: number) => HOMES.filter(one => one.k === k && one.on === undefined && !one.secret).map(({ lon, lat, size }) => ({ lon, lat, size }));
 export const SECRETS = ['letter', 'cable', 'spin', 'knock', 'tree'] as const;
 /** お礼の章で、見つけたロボットが並ぶ所 */
 const ROW = [-0.2, -0.1, 0, 0.1, 0.2];

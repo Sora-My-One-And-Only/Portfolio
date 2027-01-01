@@ -1,8 +1,8 @@
 """
-宇宙机器人の世界の、星球の地面 3 枚を、くり返しの絵にまとめる：葉の草地（toy-lawn）・丸石（toy-pebbles）・色紙のかけら（toy-flakes）。
+宇宙机器人の世界の、星球の地面 2 枚を、くり返しの絵にまとめる：丸石（toy-pebbles）・色紙のかけら（toy-flakes）。芝は、絵を使わず、葉を 1 枚ずつ生やす（src/lib/stage/astro/lawn.ts）。
 どれも、新品のおもちゃのように、きれいなままにする（汚れ・錆び・ざらつきは入れない）。1 つにつき 2 枚：
   base＝色だけ。mat＝赤と緑が面の向き（右・上）、青がすき間の暗さ（1＝明るい）。
-草地と丸石は、標志のために GPT が描いた材質から取る。丸石は、絵の端で石が切れると、くり返したときに継ぎ目が見えるので、石を 1 つずつ抜き出して、丸ごと並べ直す。かけらは、ここで 1 枚ずつ重ねて作る。
+丸石は、標志のために GPT が描いた材質から取る。絵の端で石が切れると、くり返したときに継ぎ目が見えるので、石を 1 つずつ抜き出して、丸ごと並べ直す。かけらは、ここで 1 枚ずつ重ねて作る。
 くり返しの幅（星球の半径を 10 とした長さ）と、色の平均は、table.json に書き足す（着せる側は src/lib/stage/astro/soils.ts）。
 使い方: python scripts/make-astro-surfaces.py <標志の second フォルダ>
 """
@@ -48,13 +48,6 @@ def save(name, n, base, x, y, shade):
     bytes_of(np.stack([fit(x * .5 + .5), fit(y * .5 + .5), fit(shade)], -1)).save(OUT / f'{name}-mat.webp', quality=92, method=6)
     print(name, n, *((OUT / f'{name}-{kind}.webp').stat().st_size // 1000 for kind in ('base', 'mat')), 'KB')
     return [round(float(v), 4) for v in linear(colour).mean((0, 1))]
-
-
-def lawn():
-    """厚い葉が重なった草地"""
-    home = FROM / 'toy-lawn'
-    high = seen(home / 't-data.png')[..., 0]
-    return seen(home / 't-base.png'), *slopes(soft(high, 1.1), .017), step(-.1, .62, high)
 
 
 def parts(mask):
@@ -156,6 +149,6 @@ def flakes(n=1536, many=1500):
 
 
 table = json.loads((OUT / 'table.json').read_text('utf-8'))
-for name, n, wide, made in (('toy-lawn', 768, 3.2, lawn()), ('toy-pebbles', 640, 7.2, pebbles()), ('toy-flakes', 640, 6.4, flakes())):
+for name, n, wide, made in (('toy-pebbles', 640, 7.2, pebbles()), ('toy-flakes', 640, 6.4, flakes())):
     table[name] = {'size': [wide, wide], 'mean': save(name, n, *made)}
 (OUT / 'table.json').write_text(json.dumps(dict(sorted(table.items())), indent=1) + '\n', 'utf-8', newline='\r\n')
