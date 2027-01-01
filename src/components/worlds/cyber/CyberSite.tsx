@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { CurrentSection } from '../../../hooks/useActiveSection';
 import { CYBER_CITY } from '../../../lib/scene/cyber-city';
 import { PageStage } from '../../layout/PageStage';
 import { SceneBackdrop } from '../SceneBackdrop';
@@ -22,14 +23,14 @@ const CyberSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
     <div className="world world-cyber world-flows">
       <SceneBackdrop spec={CYBER_CITY} still={page.kind === 'main' ? null : 2.2} />
       <CyberPower />
-      <CyberMenu
+      <CurrentSection scroll={scroll}>{active => <CyberMenu
         locale={locale}
-        current={page.kind === 'main' ? scroll.activeNavSection : ''}
+        current={page.kind === 'main' ? active : ''}
         onTop={scroll.handleLogoClick}
         onNavigate={scroll.scrollToSection}
         onLocaleChange={nav.setLocale}
         onLeave={onLeave}
-      />
+      />}</CurrentSection>
       <PageStage nav={nav} scroll={scroll}>
         <CyberCover locale={locale} />
         <CyberAbout locale={locale} onOpenProfile={nav.openProfilePage} />

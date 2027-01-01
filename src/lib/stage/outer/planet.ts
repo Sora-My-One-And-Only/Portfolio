@@ -63,10 +63,12 @@ export function halo(radius: number, color: string, sun: Vector3, { thick = 1.08
   const shell = new Mesh(new SphereGeometry(radius * thick, 64, 40), new ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, side: FrontSide, blending: AdditiveBlending,
     uniforms: { hue: { value: new Color(color) }, power: { value: power }, edge: { value: Math.sqrt(1 - 1 / thick ** 2) }, sun: { value: sun } },
-    vertexShader: 'varying vec3 n, v; void main() { vec4 w = modelMatrix * vec4(position, 1.0); n = normalize(mat3(modelMatrix) * normal); v = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+    // MSAA で細い三角形の外へ補間すると内積が 1 を超え、光が白く弾ける。覆われた位置で補間し、余弦の範囲も守る。
+    vertexShader: 'centroid varying vec3 n, v; void main() { vec4 w = modelMatrix * vec4(position, 1.0); n = normalize(mat3(modelMatrix) * normal); v = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
     // 星の輪郭（edge）でいちばん濃く、外へ向かって消える
-    fragmentShader: `varying vec3 n, v; uniform vec3 hue, sun; uniform float edge, power; void main() { float f = max(dot(n, v), 0.0);
-  float a = f < edge ? smoothstep(0.0, edge, f) : pow(1.0 - (f - edge) / (1.0 - edge), ${tight.toFixed(1)});
+    fragmentShader: `centroid varying vec3 n, v; uniform vec3 hue, sun; uniform float edge, power; void main() {
+  float f = clamp(dot(n, v), 0.0, 1.0);
+  float a = f < edge ? smoothstep(0.0, edge, f) : pow((1.0 - f) / (1.0 - edge), ${tight.toFixed(1)});
   gl_FragColor = vec4(hue * power * a * a * smoothstep(-0.45, 0.6, dot(n, sun)), 1.0); }`,
   }));
   shell.renderOrder = 5;

@@ -41,7 +41,7 @@ export function wanderer(player: Traveller & { hit: () => number; awake: boolean
 float f(vec3 q) { return 0.55 * texture(grain, q).r + 0.29 * texture(grain, q * 2.1 + 0.3).r + 0.16 * texture(grain, q * 4.3 + 0.6).r; }
 void main() {
   float a = clock * 0.10, h = p.y * 1.4; vec3 q = p; q.xz = mat2(cos(a + h), -sin(a + h), sin(a + h), cos(a + h)) * q.xz;
-  float w = f(q * vec3(0.07, 0.15, 0.07) + clock * 0.004), k = clamp((w - 0.5) * 3.2 + 0.5, 0.0, 1.0), front = max(dot(normalize(n), normalize(v)), 0.0);
+  float w = f(q * vec3(0.07, 0.15, 0.07) + clock * 0.004), k = clamp((w - 0.5) * 3.2 + 0.5, 0.0, 1.0), front = clamp(dot(normalize(n), normalize(v)), 0.0, 1.0);
   vec3 c = mix(vec3(0.030, 0.036, 0.060), vec3(0.42, 0.47, 0.60), k) * (0.30 + 0.70 * front);
   c += vec3(0.30, 0.42, 0.75) * pow(1.0 - front, 2.2) * (0.35 + 0.5 * hover);
   float gone = 1.0 - much, hole = smoothstep(gone * 1.25 - 0.22, gone * 1.25, k * 0.7 + 0.3 * front);

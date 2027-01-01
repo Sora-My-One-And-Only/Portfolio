@@ -1,3 +1,4 @@
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { animate, useInView } from 'motion/react';
 import { FRONT_WORKS } from '../../../content/front-page';
@@ -29,10 +30,10 @@ export const KratosWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
   const c = EDITORIAL_COPY[locale];
   const orbit = useRef<HTMLDivElement>(null), bridge = useRef<HTMLElement>(null), turned = useRef(90);
   const near = useInView(orbit, { once: true, amount: 0.35 });
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useChapterChoice('works');
   const [aimed, setAimed] = useState<number | null>(null);
   /** 光の橋が届いて、絵が見えている作品 */
-  const [reached, setReached] = useState<number | null>(calm ? 0 : null);
+  const [reached, setReached] = useState<number | null>(calm ? active : null);
   const nameOf = (one: ProjectSpec) => one.title[locale].split(/｜|: /)[0];
   const project = FRONT_WORKS[active];
 

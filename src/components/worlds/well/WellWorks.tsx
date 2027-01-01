@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { soundFX } from '../../../lib/sound';
@@ -14,7 +15,7 @@ import { Candles } from './WellSecrets';
 /** 作品：部屋の壁画。隣の部屋へ移ると、絵が粗いドットから組み上がる */
 export const WellWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useChapterChoice('works');
   const project = FRONT_WORKS[active];
   const go = (i: number) => { soundFX.playTurn(); setActive((i + FRONT_WORKS.length) % FRONT_WORKS.length); };
   return (

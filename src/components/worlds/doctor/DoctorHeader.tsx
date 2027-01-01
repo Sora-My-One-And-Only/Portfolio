@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { DOCTOR_WORDS } from '../../../content/world-words/doctor';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上の帯：下の端が、そのまま 1 本の心電線になっている。いまいる章の所で、線が打つ */
 export const DoctorHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="hb-header">
       <button type="button" className="hb-home" onClick={scroll.handleLogoClick} aria-label={DOCTOR_WORDS[locale].home}><StudioMark frameless className="h-9 w-9" /></button>

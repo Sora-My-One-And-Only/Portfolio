@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { DMC_WORDS } from '../../../content/world-words/dmc';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -10,7 +11,8 @@ import { WorldTools } from '../WorldTools';
 const RANKS = ['C', 'B', 'A', 'S'];
 /** 上の帯：斜めに切った黒い鋼。章の名前の脇に、その章の等級が付く */
 export const DmcHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="dm-header">
       <button type="button" className="dm-home" onClick={scroll.handleLogoClick} aria-label={DMC_WORDS[locale].home}><StudioMark frameless className="h-9 w-9" /></button>

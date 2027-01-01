@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { MARIO_WORDS } from '../../../content/world-words/mario';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 手引きの耳：白い紙の札に、章の名前。いまの章の札は、青く刷られて、帽子をかぶる */
 export const MarioHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="mo-header">
       <button type="button" className="mo-home" onClick={scroll.handleLogoClick} aria-label={MARIO_WORDS[locale].home}><StudioMark frameless className="h-7 w-7" /></button>

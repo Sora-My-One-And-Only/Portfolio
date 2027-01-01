@@ -14,6 +14,7 @@
 
 /* ---- 切り抜いた字 */
 .ps-cut { display: block; font-size: inherit; line-height: 1; }
+.ps-plain { font-weight: 900; }
 .ps-cut > span[aria-hidden] { display: block; }
 .ps-cut b { display: inline-block; font-weight: inherit; white-space: nowrap; }
 .ps-cut:is(:lang(ja), :lang(zh)) b:not([data-latin]) { white-space: inherit; display: inline; }
@@ -40,8 +41,10 @@
 
 /* ---- 大きなメニュー：同じ言葉を 2 枚重ね、上の赤い 1 枚を、かけらの形に切り抜く */
 .ps-words { position: relative; }
+/* フォーカス時に貼り替える文字を、指を離す前のタップ対象にしない。 */
+button.ps-word > * { pointer-events: none; }
 .ps-word { position: absolute; display: block; padding: 0; border: 0; background: none; color: #fff; text-align: left; white-space: nowrap; cursor: pointer; transform: rotate(var(--tilt)); }
-.ps-words-red, .ps-words-rim { position: absolute; inset: 0; pointer-events: none; }
+.ps-words-red, .ps-words-rim { position: absolute; inset: 0; pointer-events: none; clip-path: inset(50%); }
 .ps-words-red { background: none; }
 /* 切り抜く前の色の面は、言葉の外まではみ出せるように、ずっと広く取る（切り抜きの座標は、はみ出さない箱のまま） */
 .ps-words-red::before, .ps-words-rim::before { content: ""; position: absolute; inset: -40vh -40vw; }
@@ -72,7 +75,7 @@
 .ps-nav button { position: relative; height: 100%; padding: 0 calc(var(--u) * 1.1); border: 0; background: none; color: #fff; font: 900 max(14px, calc(var(--u) * 0.98))/1 var(--font-display); cursor: pointer; }
 .ps-nav button > span { display: inline-block; transform: skewX(-10deg); }
 .ps-nav button[aria-current] { color: #070607; }
-.ps-nav-red { position: absolute; inset: 0; } .ps-nav-red::before { content: ""; position: absolute; inset: -30px -46px; background: var(--red); }
+.ps-nav-red { position: absolute; inset: 0; pointer-events: none; clip-path: inset(50%); } .ps-nav-red::before { content: ""; position: absolute; inset: -30px -46px; background: var(--red); }
 .ps-nav-red[hidden] { display: none; }
 .ps-header .world-tools { position: absolute; right: calc(var(--u) * 1.8); top: calc(var(--u) * 1.7); height: max(44px, calc(var(--u) * 3)); padding: 0 calc(var(--u) * 1.1); gap: 2px; background: #070607; clip-path: polygon(3% 4%, 98% 0, 100% 94%, 0 100%); }
 .ps-header .world-tool { border: 0; background: none; color: #fff; }

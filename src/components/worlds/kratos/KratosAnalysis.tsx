@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import { frontArticles } from '../../../content/front-page';
 import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
@@ -20,7 +21,7 @@ const LETTERS: readonly Piece[] = ['rune-f', 'rune-u', 'rune-th', 'rune-a', 'run
 /** ゲーム分析：世界の樹。枝から下がる 6 枚の板を指すと、幹のうろに、その記事の景色が映る */
 export const KratosAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
-  const [open, setOpen] = useState(1);
+  const [open, setOpen] = useChapterChoice('analysis', 1);
   const look = (i: number) => {
     if (i === open) return;
     soundFX.playBlip();

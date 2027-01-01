@@ -30,7 +30,7 @@ export const AstroAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
       <div className="as-shelf">
         <h2 className="as-title">{t.title}</h2>
         <p className="as-lead">{t.lead}</p>
-        <ul className="as-games">
+        <ul className="as-games" data-scroll-strip>
           {ARTICLES.map((item, i) => (
             <li key={item.id}><button type="button" aria-current={i === now || undefined} onPointerEnter={event => { if (event.pointerType === 'mouse') show(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) show(i); }} onClick={() => (i === now ? open() : show(i))}>{item.game[locale]}</button></li>
           ))}

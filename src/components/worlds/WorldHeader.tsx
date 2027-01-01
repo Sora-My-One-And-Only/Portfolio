@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../hooks/useActiveSection';
 import type { CSSProperties, FC, ReactNode } from 'react';
 import { WORLD_COPY } from '../../content/worlds';
 import type { Section } from '../../lib/navigation';
@@ -19,9 +20,10 @@ export const WorldHeader: FC<WorldSiteProps & {
   glyph?: (index: number, state: ChapterState) => ReactNode;
   children?: ReactNode;
 }> = ({ nav, scroll, onLeave, className, onNavigate, glyph, children }) => {
+  const activeSection = useActiveSection(scroll);
   const { locale } = nav;
   const chapters = chaptersOf(locale);
-  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === scroll.activeNavSection) : -1;
+  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === activeSection) : -1;
   return (
     <header className={`wh ${className}`} style={{ '--walked': (here + 1) / chapters.length } as CSSProperties}>
       <button type="button" className="wh-home" onClick={scroll.handleLogoClick} aria-label="Sora"><StudioMark frameless className="h-8 w-8" /></button>

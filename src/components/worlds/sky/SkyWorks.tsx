@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import pennant from '../../../assets/textures/sky/pennant.webp';
 import sail from '../../../assets/textures/sky/sail.webp';
 import { FRONT_WORKS } from '../../../content/front-page';
@@ -16,7 +17,7 @@ import { SkySheet } from './SkyVoyage';
 /** 作品：帆に大きく掲げた絵と、その横の依頼書。下の小旗を選ぶと、帆が張りかえられる */
 export const SkyWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useChapterChoice('works');
   const project = FRONT_WORKS[active];
   const go = (i: number) => {
     if (i === active) return;

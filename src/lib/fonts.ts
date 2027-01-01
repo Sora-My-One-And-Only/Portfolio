@@ -10,12 +10,18 @@ const LATIN = 'Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family
 const cjk = (region: 'JP' | 'SC') => `Noto+Sans+${region}:wght@400..500;700&family=Noto+Serif+${region}:wght@400;600..700`;
 
 /** スクリプトから足した一覧は、読み終わるのを待たずに画面が出る。届くまでは、端末の書体で読める */
-const added = new Set<string>();
+const added = new Map<string, Promise<void>>();
 function addSheet(families: string) {
-  if (added.has(families)) return;
-  added.add(families);
+  const previous = added.get(families);
+  if (previous) return previous;
   const href = `https://fonts.googleapis.com/css2?family=${families}&display=swap`;
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+  const ready = new Promise<void>(resolve => {
+    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+    link.onload = link.onerror = () => resolve();
+    document.head.append(link);
+  });
+  added.set(families, ready);
+  return ready;
 }
 
 /** 書体を読み込む。使っている言語の分を先に、もう片方（足りない字を補う分）は、ページが開き終わってから */
@@ -94,5 +100,5 @@ const WORLD_FONTS: Record<WorldId, (locale: Locale) => string> = {
 
 export function loadWorldFonts(world: WorldId, locale: Locale) {
   // 記号だけを別の書体から借りる世界は、一覧を「|」で 2 つに分けてある（借りる字を絞る text= は、その一覧の書体ぜんぶに効くため）
-  if (import.meta.env.MODE !== 'offline') WORLD_FONTS[world](locale).split('|').forEach(addSheet);
+  if (import.meta.env.MODE !== 'offline') return Promise.all(WORLD_FONTS[world](locale).split('|').map(addSheet));
 }

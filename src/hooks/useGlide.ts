@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { animate, useMotionValue, type MotionValue } from 'motion/react';
+import { watchWheel } from '../lib/glide-input';
 
 /** これだけ動いたら、押したのではなく、つかんで動かしたとみなす（px） */
 const GRIP = 7;
@@ -56,6 +57,11 @@ export function useGlide({ count, start = 0, axis = 'x', unit = 220, loop = fals
   const [index, setIndex] = useState(start);
   const [held, setHeld] = useState(false);
   const glide = useRef<ReturnType<typeof animate> | null>(null);
+  const release = useRef<(() => void) | null>(null);
+  useEffect(() => () => {
+    release.current?.();
+    glide.current?.stop();
+  }, []);
   const aim = useRef(start);
   const turned = useEffectEvent((next: number) => onTurn?.(next));
   const options = useRef({ count, unit, loop, spring, flick, axis });
@@ -99,62 +105,74 @@ export function useGlide({ count, start = 0, axis = 'x', unit = 220, loop = fals
   // 横送りだけを受け取る。縦の回転には触れないので、ページは、いつもどおりスクロールする
   useEffect(() => {
     const box = ref.current;
-    if (!box) return;
-    let sum = 0, rest = 0;
-    const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.2 || options.current.axis !== 'x') return;
-      event.preventDefault();
-      if (event.timeStamp < rest) return;
-      sum = event.timeStamp - rest > 400 ? event.deltaX : sum + event.deltaX;
-      if (Math.abs(sum) < 60) return;
-      tools.step(Math.sign(sum));
-      sum = 0;
-      rest = event.timeStamp + 260;
-    };
-    box.addEventListener('wheel', onWheel, { passive: false });
-    return () => box.removeEventListener('wheel', onWheel);
-  }, [tools]);
+    if (box && axis === 'x') return watchWheel(box, tools.step);
+  }, [axis, tools]);
 
   function onPointerDown(event: PointerEvent) {
     // 指で縦に動かすのは、ページのスクロールなので、縦の並びは、マウスのときだけつかめる
-    if (event.button !== 0 || (axis === 'y' && event.pointerType !== 'mouse')) return;
-    const box = ref.current!;
-    const along = (e: { clientX: number; clientY: number }) => (options.current.axis === 'x' ? e.clientX : e.clientY);
-    const from = along(event), grabbed = at.get(), id = event.pointerId;
+    if (!event.isPrimary || event.button !== 0 || (axis === 'y' && event.pointerType !== 'mouse')) return;
+    if (release.current || !ref.current) return;
+    const box = ref.current;
+    const along = axis === 'x' ? 'clientX' : 'clientY', across = axis === 'x' ? 'clientY' : 'clientX';
+    const from = event[along], cross = event[across], id = event.pointerId;
     const trace: [number, number][] = [[event.timeStamp, from]];
-    let moving = false;
-    glide.current?.stop();
+    let moving = false, grabbed = at.get();
     const move = (e: globalThis.PointerEvent) => {
       if (e.pointerId !== id) return;
-      const now = along(e);
-      if (!moving && Math.abs(now - from) < GRIP) return;
+      const now = e[along];
       if (!moving) {
+        const distance = Math.abs(now - from), sideways = Math.abs(e[across] - cross);
+        if (sideways > distance && sideways >= GRIP) return clear();
+        if (distance < GRIP || !box.isConnected) return;
+        glide.current?.stop();
+        grabbed = at.get();
         moving = true;
         setHeld(true);
-        box.setPointerCapture(id);
+        if (box.hasPointerCapture(id) || e.buttons) box.setPointerCapture(id);
       }
       trace.push([e.timeStamp, now]);
       while (trace.length > 2 && e.timeStamp - trace[0][0] > TRACE_MS) trace.shift();
       at.set(tools.pull(grabbed, now - from));
     };
-    const drop = (e: globalThis.PointerEvent) => {
-      if (e.pointerId !== id) return;
+    const clear = () => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', drop);
-      removeEventListener('pointercancel', drop);
-      if (!moving) return tools.settle(at.get());
+      removeEventListener('pointercancel', cancel);
+      removeEventListener('blur', cancel);
+      release.current = null;
+    };
+    const cancel = (e: globalThis.PointerEvent | FocusEvent) => {
+      if ('pointerId' in e && e.pointerId !== id) return;
+      clear();
+      if (!moving) return;
+      setHeld(false);
+      tools.settle(grabbed);
+    };
+    const drop = (e: globalThis.PointerEvent) => {
+      if (e.pointerId !== id) return;
+      clear();
+      if (!moving) return;
       setHeld(false);
       // 動かしたあとの「押した」は、品物を開く合図にしない
-      const swallow = (click: MouseEvent) => { click.stopPropagation(); click.preventDefault(); };
-      addEventListener('click', swallow, { capture: true, once: true });
-      window.setTimeout(() => removeEventListener('click', swallow, { capture: true }), 60);
+      const swallow = (click: MouseEvent) => {
+        if (click.detail && (!('pointerId' in click) || click.pointerId === id)) {
+          click.stopPropagation();
+          click.preventDefault();
+        }
+      };
+      box.addEventListener('click', swallow, { capture: true, once: true });
+      window.setTimeout(() => box.removeEventListener('click', swallow, { capture: true }), 60);
       const [then, where] = trace[0], [now, here] = trace.at(-1)!;
       const speed = e.timeStamp - now > 120 || now === then ? 0 : -(here - where) / (now - then) * 1000 / tools.length();
-      tools.settle(at.get() + speed * options.current.flick, speed);
+      // 指を離した直後のわずかな時間差で、何周も回り込むのを防ぐ。
+      const extra = Math.max(-1, Math.min(1, speed * options.current.flick));
+      tools.settle(at.get() + extra, Math.max(-10, Math.min(10, speed)));
     };
+    release.current = clear;
     addEventListener('pointermove', move);
     addEventListener('pointerup', drop);
-    addEventListener('pointercancel', drop);
+    addEventListener('pointercancel', cancel);
+    addEventListener('blur', cancel);
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -170,6 +188,6 @@ export function useGlide({ count, start = 0, axis = 'x', unit = 220, loop = fals
 
   return {
     at, index, held, go: tools.go, step: tools.step,
-    bind: { ref, onPointerDown, onKeyDown, onDragStart: event => event.preventDefault(), style: { touchAction: axis === 'x' ? 'pan-y' : 'auto' } },
+    bind: { ref, onPointerDown, onKeyDown, onDragStart: event => event.preventDefault(), style: { touchAction: axis === 'x' ? 'pan-y pinch-zoom' : 'auto' } },
   };
 }

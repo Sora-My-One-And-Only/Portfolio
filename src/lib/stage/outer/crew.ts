@@ -5,6 +5,7 @@ import flute from '../../../assets/models/outer/flute.pack?url';
 import harmonica from '../../../assets/models/outer/harmonica.pack?url';
 import piano from '../../../assets/models/outer/piano.pack?url';
 import whistle from '../../../assets/models/outer/whistle.pack?url';
+import { calm, keepDrawing } from '../egg';
 import { isMesh, model, solid } from '../load';
 import { bask, glow, type Glow } from './hearth';
 
@@ -66,6 +67,8 @@ export function traveller(who: Member, soon: Promise<unknown>): Traveller {
       Object.assign(skin, { map, normalMap, roughnessMap, metalnessMap } satisfies Record<string, Texture | null>);
       doll.geometry = solid(one);
     });
+    // 舞台の準備が早いと、旅人が届く前に静止画の描画が終わる。届いた姿をもう一度映す。
+    if (calm) keepDrawing();
   }).catch(error => console.warn(error));
   return { body, doll, fire, pose, hands };
 }

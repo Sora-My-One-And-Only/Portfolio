@@ -31,7 +31,7 @@ export const ArcWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIde
   const open: WorksProps['onOpen'] = (work, play) => { carry(area.current?.querySelector('.ar-shot img:last-child') ?? null, '.work-stage img', { ms: 820, className: 'ar-carried' }); onOpen(work, play); };
   return (
     <section id="works" className="ar-works" ref={area} data-pinned={pinned || undefined}>
-      <div className="ar-works-view" onPointerDownCapture={hand} onKeyDownCapture={hand}>
+      <div className="ar-works-view" {...glide.bind} onPointerDownCapture={hand} onKeyDownCapture={hand}>
         <Slid className="ar-works-head"><h2 className="ar-title">{c.worksTitle}</h2><p className="ar-lead">{c.worksLead}</p></Slid>
         <div className="ar-pack" data-run="pack" role="group" aria-label={words.pack}>
           {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="ar-find" data-n={i} data-run={`find-${i}`} aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); glide.go(i); }}><span>{one.title[locale].split(/｜|: /)[0]}</span></button>)}

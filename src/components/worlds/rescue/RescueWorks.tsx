@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { RESCUE_WORDS } from '../../../content/world-words/rescue';
@@ -18,7 +19,7 @@ const WORKS = FRONT_WORKS.slice(0, PLACES.length);
 /** 作品：開いたアタッシュケース。作品も持ち物も、升目にぴったり詰めてある。選んだ物の説明が、机の右に出る */
 export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useChapterChoice('works');
   const project = WORKS[at];
   const golden = useTold('gold') === 'yes';
   const pick = (i: number) => {

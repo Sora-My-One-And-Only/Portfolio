@@ -80,7 +80,7 @@ export const Skyline: FC<{ locale: Locale; now: number; onPick: (i: number) => v
     ctx.fillStyle = '#45413a'; ctx.fillRect(0, floor, w, 1);
   };
   return (
-    <div className="ni-skyline" ref={box} data-clear>
+    <div className="ni-skyline" ref={box} data-clear data-scroll-strip>
       <div className="ni-street">
         <WorldCanvas draw={draw} />
         <ul style={{ gridTemplateColumns: ARTICLES.map((_, i) => `minmax(0, ${shape(i)[1]}fr)`).join(' ') }}>

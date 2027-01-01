@@ -5,7 +5,7 @@ import type { ProfileTopic } from '../content/profile';
 import type { InterestIconId } from '../content/profile/interests';
 import { chapterOf, pageAddress, parseAddress, samePlace, type Page } from '../lib/navigation';
 import { visit } from '../lib/engagement';
-import { beyondSection } from '../lib/section-top';
+import { beyondSection, sectionStrip } from '../lib/section-top';
 import { soundFX } from '../lib/sound';
 import { useLocale } from './useSiteSettings';
 
@@ -18,7 +18,7 @@ function usePageTracking(page: Page) {
 }
 
 /** 来た道の 1 つ分。at は、そのページで見ていた所（トップページでは、章の頭からの距離） */
-interface Step { page: Page; at: number }
+interface Step { page: Page; at: number; left?: number }
 interface Place { page: Page; trail: Step[]; /** 戻ってきたページで、見ていた所 */ resume: number }
 
 /**
@@ -40,8 +40,10 @@ export function useNavigation() {
   function navigate(next: Page) {
     soundFX.playPageTurn();
     if (samePlace(page, next)) return setPlace({ page: next, trail, resume: 0 });
-    const at = page.kind === 'main' ? beyondSection(chapterOf(next)) : window.scrollY;
-    setPlace({ page: next, trail: [...trail, { page, at }], resume: 0 });
+    const chapter = chapterOf(next);
+    const at = page.kind === 'main' ? beyondSection(chapter) : window.scrollY;
+    const left = page.kind === 'main' ? sectionStrip(chapter)?.scrollLeft : undefined;
+    setPlace({ page: next, trail: [...trail, { page, at, left }], resume: 0 });
   }
 
   return {

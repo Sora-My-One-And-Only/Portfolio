@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { MISIDE_WORDS } from '../../../content/world-words/miside';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上に並ぶ、飴のような札。携帯のゲームの、部屋を選ぶ所と同じ形。いまの章だけ、色が付いて膨らんでいる */
 export const MisideHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="mi-header">
       <button type="button" className="mi-home" onClick={scroll.handleLogoClick} aria-label={MISIDE_WORDS[locale].home}><StudioMark frameless className="h-8 w-8" /></button>

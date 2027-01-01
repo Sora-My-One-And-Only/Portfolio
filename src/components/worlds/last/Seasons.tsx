@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import { useEffect, useState, type CSSProperties, type FC } from 'react';
 import { Ear } from 'lucide-react';
 import { LAST_COPY, WORLD_COPY } from '../../../content/worlds';
@@ -15,10 +16,11 @@ const LISTENS_MS = 6000;
  * 右端の耳のボタンは、ゲームの「聞き耳」。まわりの色と音が引いて、押せる所だけが白く浮かぶ
  */
 export const Seasons: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
+  const activeSection = useActiveSection(scroll);
   const { locale } = nav;
   const t = LAST_COPY[locale];
   const chapters = chaptersOf(locale);
-  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === scroll.activeNavSection) : -1;
+  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === activeSection) : -1;
   const [listening, setListening] = useState(false);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { RYZA_WORDS } from '../../../content/world-words/ryza';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上の端：章の名前が、調合の材料のように、1 本の金の線でつながっている。読み終えた所まで、玉に色が入る */
 export const RyzaHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, main = nav.page.kind === 'main', chapters = chaptersOf(locale), here = main ? chapters.findIndex(({ id }) => id === scroll.activeNavSection) : -1;
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, main = nav.page.kind === 'main', chapters = chaptersOf(locale), here = main ? chapters.findIndex(({ id }) => id === activeSection) : -1;
   return (
     <header className="rz-header">
       <button type="button" className="rz-home" onClick={scroll.handleLogoClick} aria-label={RYZA_WORDS[locale].home}><StudioMark frameless className="h-8 w-8" /></button>

@@ -15,6 +15,7 @@ const REACHED = 0.43;
 export function useSheet(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const page = root.current!, stages = CHAPTERS.map(id => page.querySelector<HTMLElement>(`#${id} > .ac-stage`)), off = watchNotes(page);
+    let previousWide: boolean | undefined;
     let raf = 0, before = '', movedAt = 0, free = false;
     const loop = (time: number) => {
       raf = requestAnimationFrame(loop);
@@ -31,7 +32,8 @@ export function useSheet(root: RefObject<HTMLElement | null>) {
       stages.forEach((stage, i) => {
         if (!stage) return;
         stage.toggleAttribute('data-here', Math.round(now.at) === i);
-        if (now.tops ? now.tops[i] < innerHeight * 0.84 : now.at > i - 0.45) stage.setAttribute('data-seen', '');
+        if (!stage.hasAttribute('data-seen') && (now.tops ? now.tops[i] < innerHeight * 0.84 : now.at > i - 0.45)) stage.setAttribute('data-seen', '');
+        if (!now.wide && previousWide === false) return;
         // ちょうどその章にいるときは、変形を外す（文字がいちばんくっきり出る）
         const own = home(i), still = !now.wide || (now.unit === own.unit && now.turn === own.turn && now.x === own.x);
         stage.style.transform = still ? '' : poseOf(i, now);
@@ -41,6 +43,7 @@ export function useSheet(root: RefObject<HTMLElement | null>) {
         stage.style.opacity = far < 1 ? far.toFixed(3) : '';
       });
       // 表紙の両脇の書きこみは、作品と連絡先の区画の上にある。表紙を離れたら、消えていく
+      previousWide = now.wide;
       stages[0]?.toggleAttribute('data-near', !now.wide || (now.at < 0.3 && (now.leap?.done ?? 1) > 0.75));
     };
     raf = requestAnimationFrame(loop);

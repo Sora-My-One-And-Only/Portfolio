@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import { useLayoutEffect, useRef, type FC } from 'react';
 import { RDR2_WORDS } from '../../../content/world-words/rdr2';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上の端：黒い地平線。小さな日が、読んでいる章の下まで、線の上を動いていく */
 export const Rdr2Header: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, main = nav.page.kind === 'main', way = useRef<HTMLElement>(null), now = main ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, main = nav.page.kind === 'main', way = useRef<HTMLElement>(null), now = main ? activeSection : '';
   useLayoutEffect(() => {
     const place = () => { const one = way.current?.querySelector<HTMLElement>('[aria-current]'), bar = way.current; if (!bar) return; bar.toggleAttribute('data-set', !one); if (one) bar.style.setProperty('--sun', `${one.offsetLeft + one.offsetWidth / 2}px`); };
     place(); addEventListener('resize', place); void document.fonts?.ready.then(place); return () => removeEventListener('resize', place);

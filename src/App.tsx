@@ -31,12 +31,12 @@ export default function App() {
     openIdeaBookPage, openProfilePage, openAnalysisPage,
   } = nav;
   const omote = useOmote(page.kind === 'main');
-  const scroll = useSectionScroll(page.kind === 'main', showMain);
   // 作品や記事への直接リンクで来た人には、入口を通さずに、いつものサイトを開く
   const [direct] = useState(() => page.kind !== 'main');
   const worlds = useWorld(locale, { sealed: omote.sealed, direct, showMain });
   /** 入口の標志から入った、ゲームの世界。表版の間は開かない */
   const world = !omote.sealed && isWorld(worlds.place) ? worlds.place : null;
+  const scroll = useSectionScroll(page.kind === 'main', showMain, world);
   const { darkMode, handleToggleTheme } = useTheme(omote.sealed ? omote.lampOut : world ? WORLD_DARK[world] : undefined);
   const {
     smoothScrollY, vh, isHeaderVisible, activeNavSection, showBackToTop,

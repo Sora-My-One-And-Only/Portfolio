@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { frontArticles } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
@@ -12,7 +13,7 @@ const ARTICLES = frontArticles('strand');
 /** ゲーム分析：左に題名の一覧、右に、いま指している記事の絵と要約が留まる */
 export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void }> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useChapterChoice('analysis');
 
   return (
     <section id="analysis" className="st-section st-analysis">
