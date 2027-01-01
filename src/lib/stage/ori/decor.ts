@@ -1,7 +1,7 @@
 import { bloomed, call } from '../../ori/link';
 import { PROFILE_TOPICS } from '../../../content/profile';
 import { clamp, mix } from '../maths';
-import { AREAS, sideX, type Spot } from './areas';
+import type { Spot } from './areas';
 import { LIGHT, type Glow } from './glow';
 import type { Knot } from './ribbon';
 import { signs, type View } from './spots';
@@ -48,5 +48,4 @@ export function decor(i: number, view: View, { stop, held, time, dt, tide, shine
   if (i === 5) for (let k = 0; k < 4; k++) { const u = (time * 0.028 + k * 0.27) % 1, a = k * 1.9; front.push({ kind: LIGHT.leaf, x: stop[0] + asp * (1.1 - 2.2 * u) + 0.10 * Math.sin(time * 0.7 + a), y: stop[1] + 0.75 - 0.95 * ((u * 1.3 + k * 0.23) % 1) + 0.05 * Math.sin(time * 1.1 + a), r: 0.034 + 0.012 * (k % 3), tint: [1, 0.90, 0.72], see: 0.9 * Math.min(1, u * 8, (1 - u) * 8), a: a + time * 0.6, b: 0.3 }); }
   return out;
 }
-export const lampOf = (i: number, asp: number): Spot => [sideX(AREAS[i].lamp.side, AREAS[i].lamp.x, asp), AREAS[i].lamp.y];
 export { EMBER, GOLD, ROSE };

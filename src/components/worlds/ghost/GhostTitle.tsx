@@ -3,6 +3,7 @@ import type { Locale } from '../../../content/interface-copy';
 import { INK, Inked } from '../../../lib/ghost/ink';
 import { CELL, strokeOut } from '../../../lib/ghost/kanji';
 import { letter, lineWidth, spellable } from '../../../lib/ghost/latin';
+import { spare } from '../../../lib/ghost/spare';
 import { watchView } from '../../../lib/in-view';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,6 +12,14 @@ const FACES: Record<Locale, string> = { ja: '"Yuji Boku"', zh: '"Ma Shan Zheng"'
 const PITCH = 0.93;
 /** 英字の大文字の高さと、行の高さ（px）。輪の字が、上下にはみ出す分を取る */
 const [CAP, LINE, PAD] = [132, 186, 16];
+
+/** 一度書いた題字。漢字は 1 字に 0.02 秒かかり、専用ページから戻るたびに書き直すと、入れ替わりの絵が止まるので、新しいものから 12 枚だけ取っておく */
+const written = new Map<string, CanvasRenderingContext2D>();
+function keep(name: string, sheet: CanvasRenderingContext2D) {
+  written.delete(name);
+  written.set(name, sheet);
+  if (written.size > 12) written.delete(written.keys().next().value!);
+}
 
 /** 英語の題を、長さのそろう所で 2 行に分ける */
 function halve(text: string) {
@@ -34,10 +43,8 @@ export const GhostTitle: FC<{ text: string; locale: Locale; vertical?: boolean; 
 
   useEffect(() => {
     const canvas = ref.current!;
-    let gone = false, raf = 0, timer = 0, sheet: Inked | null = null, seen = false;
-    const back = document.createElement('canvas');
-    [back.width, back.height] = [w, h];
-    const ctx = back.getContext('2d', { willReadFrequently: true })!;
+    const name = [text, locale, vertical, wrap].join('|');
+    let gone = false, raf = 0, timer = 0, sheet: Inked | null = null, seen = false, begun = false;
     const write = () => {
       // ページを離れる瞬間は、片付けより先に、要素が消えていることがある
       if (!sheet || !seen || gone || !root.current) return;
@@ -50,25 +57,35 @@ export const GhostTitle: FC<{ text: string; locale: Locale; vertical?: boolean; 
       };
       raf = requestAnimationFrame(step);
     };
-    const make = async () => {
+    const draw = async () => {
+      const back = document.createElement('canvas');
+      [back.width, back.height] = [w, h];
+      const ctx = back.getContext('2d', { willReadFrequently: true })!;
       if (latin) lines.forEach((line, i) => letter(ctx, line, PAD, i * LINE + (LINE - CAP) / 2, CAP, [i / lines.length, (i + 1) / lines.length], 3 + i * 7));
       else {
         await document.fonts.load(`${CELL}px ${FACES[locale]}`, text);
         for (const [i, char] of chars.entries()) {
-          if (gone) return;
+          if (gone) return null;
           const glyph = strokeOut(char, `${FACES[locale]}, serif`, { seed: i * 3 + char.charCodeAt(0) % 11, dry: [0.34, 0.62, 0.5, 0.78][i % 4], when: [i / chars.length, (i + 1) / chars.length], upright: !vertical });
           ctx.drawImage(glyph, vertical ? 0 : i * CELL * PITCH, vertical ? i * CELL * PITCH : 0);
-          // 1 字ずつ、画面を止めないように休みながら作る
-          await new Promise(next => { timer = window.setTimeout(next, 0); });
+          // 1 字ずつ、画面を止めないように休みながら作る。まだ見えていない題字は、もっとゆっくりでいい
+          await new Promise(next => { timer = window.setTimeout(next, seen ? 0 : 50); });
         }
       }
-      if (gone) return;
+      return ctx;
+    };
+    const make = async () => {
+      if (begun || gone) return;
+      begun = true;
+      const drawn = written.get(name) ?? await draw();
+      if (!drawn || gone) return;
+      keep(name, drawn);
       [canvas.width, canvas.height] = [w, h];
-      sheet = new Inked(ctx, canvas.getContext('2d')!, [ink]);
+      sheet = new Inked(drawn, canvas.getContext('2d')!, [ink]);
       write();
     };
-    void make();
-    const view = watchView(entry => { if (entry.isIntersecting && !seen) { seen = true; write(); } }, { threshold: 0.3 });
+    spare(() => void make());
+    const view = watchView(entry => { if (entry.isIntersecting && !seen) { seen = true; void make(); write(); } }, { threshold: 0.3 });
     view.observe(canvas);
     return () => { gone = true; cancelAnimationFrame(raf); clearTimeout(timer); view.disconnect(); };
   }, [text, locale, vertical, wrap, delay]);

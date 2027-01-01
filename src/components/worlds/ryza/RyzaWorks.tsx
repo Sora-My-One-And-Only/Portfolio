@@ -6,6 +6,7 @@ import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useMedia } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { link, WIDE } from '../../../lib/ryza/link';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
@@ -37,7 +38,7 @@ export const RyzaWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
           <p className="rz-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />
           <p className="rz-summary">{project.summary[locale]}</p>
-          <dl className="rz-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl className="rz-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <div className="rz-more"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>

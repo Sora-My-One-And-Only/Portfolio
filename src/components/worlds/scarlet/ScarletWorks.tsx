@@ -6,6 +6,7 @@ import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useMedia } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { WIDE } from '../../../lib/scarlet/wide';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
@@ -50,7 +51,7 @@ export const ScarletWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpe
           <p className="sc-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />
           <p className="sc-summary">{project.summary[locale]}</p>
-          <dl className="sc-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl className="sc-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <div className="sc-more"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>

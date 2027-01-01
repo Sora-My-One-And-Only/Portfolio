@@ -8,6 +8,7 @@ import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useMedia } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import { deck, FIRES } from '../../../lib/xvi/deck';
 import { WIDE } from '../../../lib/xvi/wide';
@@ -42,7 +43,7 @@ export const XviWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIde
           <p className="xv-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />
           <p className="xv-summary">{project.summary[locale]}</p>
-          <dl>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <div className="xv-steps" data-near="2">

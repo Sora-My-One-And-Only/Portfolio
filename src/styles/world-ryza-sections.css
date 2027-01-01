@@ -45,7 +45,7 @@
 .rz-ending { height: 100vh; min-height: 640px; overflow: clip; color: var(--rz-cream); background: #4a4384; } :root[data-scene='on'] .rz-ending { background: none; }
 .rz-bye { position: absolute; left: var(--rz-x); top: 21vh; width: 46vw; } .rz-bye h2 { margin: 0 0 calc(var(--u) * 2.2); font-family: var(--font-display); font-size: calc(var(--u) * 3.9); font-weight: 700; line-height: 1.32; color: var(--rz-cream); text-wrap: balance; } .rz-bye h2:lang(zh) { font-size: calc(var(--u) * 5.6); font-weight: 900; } .rz-bye h2:lang(en) { font-size: calc(var(--u) * 5.2); line-height: 1.08; }
 .world-ryza .rz-ending .btn-3d-primary, .world-ryza .rz-ending .btn-3d-primary:is(:hover, :focus-visible) { --face: linear-gradient(180deg, #ffe7b6, #f6bd76); --juice: #fff0cf; color: #2a2250; } .world-ryza .rz-ending .btn-3d-secondary, .world-ryza .rz-ending .btn-3d-secondary:is(:hover, :focus-visible) { --face: rgb(38 32 84 / 0.55); --juice: #6a559c; --line: #ffe0b0; color: var(--rz-cream); }
-.rz-ending .world-colophon { --ink: #fff0d8; --halo: #2f3358; }
+.rz-ending .world-colophon { --ink: #fffdf4; --halo: #1c2a48; }
 
 /* 広い版面の中で、狭い・低い画面：ボタンを 1 行に収め、輪の上の名前は、選んだものと指したものだけにする */
 @media (max-width: 1360px), (max-height: 760px) { .world-ryza .rz-works :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { gap: 0.4em; padding-inline: 1.1em; } .rz-work .world-actions, .rz-works .world-more { gap: 8px; } }

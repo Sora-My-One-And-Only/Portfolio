@@ -10,7 +10,7 @@ import { glow } from '../glow';
 import { journey, rest } from '../journey';
 import { nook } from '../nook';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { dress, undress } from '../skins';
 import { box, lay, seenAt, type View } from '../views';
 import { easel } from './easel';
@@ -26,9 +26,9 @@ import { turner } from './turn';
 
 /** 黒い板が画面をふさぐまでは、前の場面のまま待つ */
 function patient(still: () => number | null) { let last = still(); return () => { if (!blackPlate.falling()) last = still(); return last; }; }
-/** 彩蛋ごとの、長さ・ひとこと・動きを減らす設定のときに見せる形・ある章 */
 /** 着せる材質（assets/surfaces/gpt の名前） */
 const CLOTH: Record<keyof Cloth, string> = { cobble: 'cobble', ashlar: 'ashlar', brick: 'brick-orange', wood: 'wood-mahogany', plaster: 'plaster-worn' };
+/** 彩蛋ごとの、長さ・ひとこと・動きを減らす設定のときに見せる形・ある章 */
 const PLAYS: Record<Egg, Turn<DmcWord>> = {
   pizza: { long: 5.2, lines: [['olive', 1.9, 4.3]], still: [1.35, 3.4], chapter: 0 }, throttle: { long: 5.0, lines: [['rev', 1.9, 4.0]], still: [2.2, 3.4], chapter: 1 }, jukebox: { long: 5.4, lines: [['fix', 1.3, 3.7]], still: [1.6, 3.4], chapter: 2 },
   feather: { long: 5.0, lines: [['yield', 1.0, 3.7]], still: [2.0, 3.4], chapter: 3 }, phone: { long: 5.8, lines: [['closed', 1.7, 3.9]], still: [2.6, 3.4], chapter: 4 }, coin: { long: 4.7, lines: [['heads', 1.5, 3.7]], still: [2.0, 3.4], chapter: 5 },
@@ -63,8 +63,8 @@ export const DMC_WORLD: Staged = {
     [W, H] = [96, 60]; [raw, ...sheets].forEach(one => one.setSize(96, 60)); finish.size(96, 60); nooks?.size(96, 60);
     const whole = (i: number) => { wipe(); show(i, { x: 0, y: 0, w: W, h: H, on: true }, 0, 0.016, false); seal(i, sheets[i % 2]); }, slash = () => board.draw(renderer, sheets[0], sheets[1], cutOf(3), 0.5, true, W, H), asked: Promise<void>[] = [];
     // 頼むのは、場面ごとに間を空けて。できあがるのは、まとめて待つ。うさぎと剣は、いま出ていない場面の分も組み立てる
-    for (let i = 0; i < rooms.length && !gone(); i++) { asked.push(practice(renderer, () => { whole(i); rooms[i].scene.add(cast.me.all, cast.edge.all); cast.edge.all.visible = true; renderer.setRenderTarget(raw); renderer.render(rooms[i].scene, eyes[i]); })); await rest(); }
-    if (!gone()) asked.push(practice(renderer, slash)); await Promise.all(asked);
+    for (let i = 0; i < rooms.length && !gone(); i++) { asked.push(prepared(renderer, () => { whole(i); rooms[i].scene.add(cast.me.all, cast.edge.all); cast.edge.all.visible = true; renderer.setRenderTarget(raw); renderer.render(rooms[i].scene, eyes[i]); })); await rest(); }
+    if (!gone()) asked.push(prepared(renderer, slash)); await Promise.all(asked);
     for (let i = 0; i < rooms.length && !gone(); i++) { whole(i); await rest(); } if (!gone()) slash();
     return {
       sized(wide, high, by) { [W, H, scale] = [wide, high, by]; const [w, h] = [Math.round(wide * by), Math.round(high * by)]; renderer.setSize(w, h, false); [raw, ...sheets].forEach(one => one.setSize(w, h)); finish.size(w, h); nooks?.size(w, h); torn.clear(); tell(); },

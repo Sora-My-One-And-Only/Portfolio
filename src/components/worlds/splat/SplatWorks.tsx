@@ -4,6 +4,7 @@ import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { SPLAT_WORDS } from '../../../content/world-words/splat';
 import { useGlide } from '../../../hooks/useGlide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import { flood } from '../../../lib/splat/cover';
 import { link, PAIRS } from '../../../lib/splat/link';
@@ -37,7 +38,7 @@ export const SplatWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
       <Ink ink="a shots" className="sp-notes">{FRONT_WORKS.map((work, i) => (
         <article key={work.id} className="sp-note" data-now={i === shown || undefined} inert={i !== shown} aria-hidden={i !== shown || undefined}>
           <p className="sp-role">{work.roleTag[locale]}</p><WorkTitle title={work.title[locale]} as="h3" /><p className="sp-summary">{work.summary[locale]}</p>
-          <dl className="sp-metrics">{work.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl className="sp-metrics">{work.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
           <WorkActions project={work} locale={locale} onOpen={open} />
         </article>
       ))}</Ink>

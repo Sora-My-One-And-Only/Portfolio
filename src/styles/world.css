@@ -22,8 +22,17 @@ html[data-world] { transition: none; }
 .world:not(.world-pair, .world-well) > main:lang(ja) { word-break: auto-phrase; }
 /* 最後の行に、ひと言だけ残さない */
 .world:not(.world-pair, .world-well) > :is(main, .relative.z-10) { text-wrap-style: pretty; }
-/* 狭い画面の表は、ふつうに折り返す（学校名のような長い名前が 1 つの言葉として扱われ、枠からはみ出すため） */
-@media (max-width: 1023px) { .world > main dl { word-break: normal; } }
+/* うさぎのせりふ（main の外に置いてある）も、同じようにする */
+.world p[role='status'] { text-wrap-style: pretty; }
+.world p[role='status']:lang(ja) { word-break: auto-phrase; }
+/* 作品の副題は、途中で折らない（中国語では「露米／娅的冒险」のように、名前の中で切れるため）。入りきらないときは、まるごと次の行へ送る */
+:where(.world) h3 small { display: inline-block; }
+/* お礼の題名は、折り返すなら「ご覧いただき」と「ありがとうございます」の間で折る（「ありがとう／ございます」と切れないように） */
+:where(#ending h2) > :where([data-word]) { display: inline-block; }
+/* 狭い画面の表でも、言葉の途中では折らない。つなぎ目（lib/phrase.ts の JOINT）で折っても入りきらない長い言葉だけは、枠からはみ出さないように、途中で折る */
+@media (max-width: 1023px) { .world:not(.world-pair, .world-well) > main:lang(ja) dl { overflow-wrap: anywhere; } }
+/* pair と well も、表の中だけは同じにする（学校名が「専門／学校」と切れるため） */
+.world:is(.world-pair, .world-well) > main:lang(ja) dl { word-break: auto-phrase; overflow-wrap: anywhere; }
 
 .world-scene {
   position: fixed;
@@ -37,6 +46,11 @@ html[data-world] { transition: none; }
 }
 /* 企画書の題名は、「企画書」の途中で折らない（英語と中国語の画面では、日本語の折り返しの決まりが効かないため） */
 .world .proposal-head h2 { word-break: keep-all; overflow-wrap: anywhere; }
+/* いつものサイトの札は、指すと浮き上がる（editorial.css）。世界のページでは、押せる札だけを、世界ごとの動きで動かすので、ここで止めておく。
+   世界の側の決まりには、translate や rotate だけを書く：transform: none と並べると、公開するときに 1 つの transform にまとめられ、動きが付かなくなるか、消える */
+.world .card-3d-console:hover { transform: none; }
+/* 場面の中の物を指すボタン（Spot）は、章が変わっても同じ所に残る。Tab で着いたまま次の章へ進むと、何もない所に焦点の輪だけが浮くので、物が見えていない間は消す */
+.world [data-spot][data-away]:focus-visible { outline: none !important; box-shadow: none !important; }
 /* 縁を、札の内側に描いている世界がある。写真を端まで広げると、縁が隠れるので、内側に収める（どれだけ内側かは、その世界の --mat） */
 .world .card-3d-console > .cursor-zoom-in { width: calc(100% - var(--mat, 0px) * 2); margin: var(--mat, 0px) var(--mat, 0px) 0; }
 /* 専用ページの題名の上の短い線は、となりの字と同じ色にする（題名の板だけ、地の色が違う世界があるため） */

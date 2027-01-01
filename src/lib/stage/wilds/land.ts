@@ -25,9 +25,10 @@ function grow(x: number, z: number, y: number) {
 }
 
 const [X0, Z0, NX, NZ, STEP] = [-300, -640, 301, 361, 2];
-function sheet(nx: number, nz: number, x0: number, z0: number, step: number, at: (x: number, z: number) => number, seed: (x: number, z: number, y: number) => number) {
+/** 格子の面を 1 枚。点が 10 万を超えるので、60 行ごとに、画面を描かせる */
+async function sheet(nx: number, nz: number, x0: number, z0: number, step: number, at: (x: number, z: number) => number, seed: (x: number, z: number, y: number) => number, rest: () => Promise<void>) {
   const spot = new Float32Array(nx * nz * 3), tint = new Float32Array(nx * nz * 3), index = new Uint32Array((nx - 1) * (nz - 1) * 6);
-  for (let j = 0, n = 0; j < nz; j++) for (let i = 0; i < nx; i++, n++) { const [x, z] = [x0 + i * step, z0 + j * step], y = at(x, z); spot.set([x, y, z], n * 3); tint.set([seed(x, z, y), 1, 0], n * 3); }
+  for (let j = 0, n = 0; j < nz; j++) { if (j % 60 === 59) await rest(); for (let i = 0; i < nx; i++, n++) { const [x, z] = [x0 + i * step, z0 + j * step], y = at(x, z); spot.set([x, y, z], n * 3); tint.set([seed(x, z, y), 1, 0], n * 3); } }
   for (let j = 0, n = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++, n += 6) { const a = i + j * nx; index.set([a, a + nx, a + 1, a + 1, a + nx, a + nx + 1], n); }
   const one = new BufferGeometry(); one.setAttribute('position', new BufferAttribute(spot, 3)); one.setAttribute('color', new BufferAttribute(tint, 3)); one.setAttribute('uv', new BufferAttribute(new Float32Array(nx * nz * 2), 2)); one.setIndex(new BufferAttribute(index, 1)); one.computeVertexNormals();
   return one;
@@ -38,8 +39,8 @@ uniform sampler2D ground; uniform vec3 groundFrame;
 vec2 groundAt(vec2 p) { vec2 q = (p - groundFrame.xy) / groundFrame.z, f = fract(q); ivec2 i = ivec2(floor(q)); return mix(mix(texelFetch(ground, i, 0), texelFetch(ground, i + ivec2(1, 0), 0), f.x), mix(texelFetch(ground, i + ivec2(0, 1), 0), texelFetch(ground, i + ivec2(1, 1), 0), f.x), f.y).xy; }`;
 
 /** 地面。近くは土の質感、草の生えた遠くは、風の波がわたる草の色にする */
-export function land(soil: Dress) {
-  const near = sheet(NX, NZ, X0, Z0, STEP, height, grow), far = sheet(121, 121, -3000, -3400, 50, (x, z) => (x > X0 + 40 && x < X0 + (NX - 1) * STEP - 40 && z > Z0 + 40 && z < Z0 + (NZ - 1) * STEP - 40 ? -40 : height(x, z) - 0.6 + ramp(500, 1500, Math.hypot(x, z + 200)) * 70 * fbm(x / 420, z / 420, 3, 17)), () => 0.9);
+export async function land(soil: Dress, rest: () => Promise<void>) {
+  const near = await sheet(NX, NZ, X0, Z0, STEP, height, grow, rest); await rest(); const far = await sheet(121, 121, -3000, -3400, 50, (x, z) => (x > X0 + 40 && x < X0 + (NX - 1) * STEP - 40 && z > Z0 + 40 && z < Z0 + (NZ - 1) * STEP - 40 ? -40 : height(x, z) - 0.6 + ramp(500, 1500, Math.hypot(x, z + 200)) * 70 * fbm(x / 420, z / 420, 3, 17)), () => 0.9, rest);
   const spot = near.getAttribute('position'), tint = near.getAttribute('color'), data = new Float32Array(NX * NZ * 4);
   for (let n = 0; n < NX * NZ; n++) data.set([spot.getY(n), tint.getX(n), 0, 0], n * 4);
   const map = new DataTexture(data, NX, NZ, RGBAFormat, FloatType); map.minFilter = map.magFilter = NearestFilter; map.needsUpdate = true;

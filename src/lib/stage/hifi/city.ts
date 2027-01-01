@@ -1,4 +1,5 @@
 import { BoxGeometry, type BufferGeometry, Group, PlaneGeometry, type Vector3Tuple } from 'three';
+import { rest } from '../../rest';
 import { dice } from '../maths';
 import { lathe, slab } from '../parts';
 import { discard, drawn, join, piece } from './ink';
@@ -40,15 +41,16 @@ function build({ x, z, w, h, d, kind, hue, lit = 'cream', seed }: Block) {
 }
 
 const HUES: readonly Hue[] = ['orange', 'pink', 'yellow', 'grape', 'blue', 'cream', 'cyan', 'red', 'steel'], LITS: readonly Hue[] = ['cream', 'cyan', 'white', 'yellow'];
-/** 街ぜんたい。建物は、奥へ行くほど遅れて動く（真ん中の塔から、拍が広がっていくように見える） */
-export function city(toon: Toon, small: boolean) {
+/** 街ぜんたい。建物は、奥へ行くほど遅れて動く（真ん中の塔から、拍が広がっていくように見える）。建物が多いので、1 列ずつ、間に画面を描かせながら建てる */
+export async function city(toon: Toon, small: boolean) {
   const all = new Group(), parts: BufferGeometry[] = [];
   const add = (b: Block, strength = 0.030) => { const made = build(b), late = Math.hypot(b.x, b.z + 20) * 0.012; for (const one of made) { one.userData.hop = [b.x, b.z, strength * (0.8 + 0.5 * dice(b.x, b.z, 1)), late % 1]; parts.push(one); } };
   const rows = small ? [[-15, 9, 4.6], [-25, 9, 5.6], [-38, 9, 7.4]] : [[-14, 11, 4.3], [-21, 11, 5.0], [-30, 12, 6.2], [-42, 12, 8.0]];
-  rows.forEach(([z, many, gap], row) => { for (let i = 0; i < many; i++) { const x = (i - (many - 1) / 2) * gap + (dice(i, row, 3) - 0.5) * gap * 0.5, zz = z + (dice(i, row, 4) - 0.5) * 4, near = Math.abs(x) < 6.4 - row * 0.9; if (near && row < 3) continue; const w = gap * (0.62 + 0.26 * dice(i, row, 6)), h = (6.5 + 10 * dice(i, row, 7)) * (1 + row * 0.32) * (0.78 + 0.40 * Math.min(1, Math.abs(x) / 22)); add({ x, z: zz, w, h, d: w * 0.9, kind: pick(['flat', 'ribs', 'bands', 'flat', 'knob', 'drum', 'ribs', 'horn'] as const, i, row, 8), hue: pick(HUES, i, row, 9), lit: pick(LITS, i, row, 10), seed: i * 13 + row * 71 }); } });
+  for (const [row, [z, many, gap]] of rows.entries()) { await rest(); for (let i = 0; i < many; i++) { const x = (i - (many - 1) / 2) * gap + (dice(i, row, 3) - 0.5) * gap * 0.5, zz = z + (dice(i, row, 4) - 0.5) * 4, near = Math.abs(x) < 6.4 - row * 0.9; if (near && row < 3) continue; const w = gap * (0.62 + 0.26 * dice(i, row, 6)), h = (6.5 + 10 * dice(i, row, 7)) * (1 + row * 0.32) * (0.78 + 0.40 * Math.min(1, Math.abs(x) / 22)); add({ x, z: zz, w, h, d: w * 0.9, kind: pick(['flat', 'ribs', 'bands', 'flat', 'knob', 'drum', 'ribs', 'horn'] as const, i, row, 8), hue: pick(HUES, i, row, 9), lit: pick(LITS, i, row, 10), seed: i * 13 + row * 71 }); } }
+  await rest();
   // 手前の、低い屋上。街の足もとの、何もない地面が見えないようにする
   ([[-10.6, 2.3, 4.4, 'pink'], [-6.3, 1.5, 3.7, 'orange'], [-2.4, 2.5, 3.6, 'grape'], [1.6, 1.7, 4.0, 'yellow'], [5.8, 2.7, 3.9, 'blue'], [10.2, 1.9, 4.4, 'red']] as const).forEach(([x, h, w, hue], i) => add({ x, z: -5.6 - (i % 2) * 1.5, w, h, d: 3.0, kind: 'bands', hue, lit: i % 2 ? 'cyan' : 'cream', seed: 300 + i * 7 }, 0.045));
-  all.add(drawn(join(parts), toon));
+  all.add(drawn(join(parts), toon)); await rest();
   /** 真ん中の音の塔：4 つのスピーカーが、拍で前へ出る */
   const tower = new Group(), T = (shape: BufferGeometry, hue: Hue, at: Vector3Tuple, feel: Parameters<typeof piece>[3] = {}, turn: Vector3Tuple = [0, 0, 0]) => piece(shape, hue, { at, turn }, feel); tower.position.set(-1.6, 0, -25); tower.rotation.y = 0.12;
   tower.add(drawn(join([T(slab(6.6, 21, 5.4, 0.28), 'grape', [0, 10.5, 0], { bold: 1.4 }), T(slab(7.2, 0.8, 6.0, 0.2), 'yellow', [0, 21.2, 0], { bold: 1.1 }), T(slab(7.6, 1.4, 6.4, 0.2), 'navy', [0, 0.7, 0], { bold: 1.1 }), ...[-1, 1].flatMap(s => [T(slab(0.7, 20.4, 0.5, 0.12), 'orange', [s * 3.15, 10.6, 2.72], { bold: 0.8 })]), ...[4.0, 9.4, 14.8].flatMap((y, i) => [T(ring(i === 2 ? 1.70 : 2.24, 0.24, 40), 'yellow', [0, y, 2.80], { bold: 1.0, fold: 0, gloss: 1 }), ...[0, 1, 2, 3, 4, 5].map(k => T(rod(0.12, 0.2, 0.12, 6).rotateX(Math.PI / 2), 'cream', [Math.cos(k * 1.047 + 0.5) * (i === 2 ? 1.95 : 2.52), y + Math.sin(k * 1.047 + 0.5) * (i === 2 ? 1.95 : 2.52), 2.84], { bold: 0.4, fold: 0 }))]), ...[-1, 1].map(s => T(ring(0.62, 0.14, 26), 'red', [s * 1.5, 18.5, 2.8], { bold: 0.8, fold: 0 })), T(rod(0.10, 5, 0.05, 8), 'lead', [0, 24, 0]), T(ball(0.34, 14, 10), 'red', [0, 26.6, 0], { bold: 0.9, fold: 0, gloss: 1 })]), toon));
@@ -67,4 +69,4 @@ export function city(toon: Toon, small: boolean) {
     drop: () => discard(all),
   };
 }
-export type City = ReturnType<typeof city>;
+export type City = Awaited<ReturnType<typeof city>>;

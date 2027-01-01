@@ -4,6 +4,7 @@ import painted from '../../../assets/textures/ring/map.webp';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import type { ProjectSpec } from '../../../content/works';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -60,7 +61,7 @@ export const RingWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
             <p className="rg-role">{project.roleTag[locale]}</p>
             <WorkTitle title={project.title[locale]} as="h3" />
             <p>{project.summary[locale]}</p>
-            <dl>{project.metrics.map(metric => <div key={metric.label.en}><dt>{metric.label[locale]}</dt><dd>{metric.value[locale]}</dd></div>)}</dl>
+            <dl>{project.metrics.map(metric => <div key={metric.label.en}><dt>{metric.label[locale]}</dt><dd>{phrase(metric.value[locale], locale)}</dd></div>)}</dl>
             <WorkActions project={project} locale={locale} onOpen={onOpen} />
             <WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />
           </article>

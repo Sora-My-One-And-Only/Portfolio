@@ -25,6 +25,6 @@
 /* 下のタブ：章の名前の帯 */
 @media (max-width: 767px) {
   .world-ori { --or-tab: 62px; } html[data-world='ori'] body { padding-bottom: 62px; } .or-header { padding: 0 8px; } .or-header .world-tools { margin-left: auto; }
-  .or-nav { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; height: 62px; margin: 0; background: linear-gradient(rgb(14 9 46 / 0.90), #0e092e); box-shadow: 0 -1px 0 rgb(160 178 255 / 0.22); } .or-nav > button { flex: 1 1 0; min-width: 0; padding: 0 3px 10px; font-size: 12.5px; white-space: normal; } .or-nav > button:lang(en) { font-size: 13px; } .or-nav > button::after { top: auto; bottom: 6px; margin-top: 0; width: 22px; height: 22px; margin-left: -11px; }
+  .or-nav { position: fixed; z-index: 41; left: 0; right: 0; bottom: 0; height: 62px; margin: 0; background: linear-gradient(rgb(14 9 46 / 0.97), #0e092e); box-shadow: 0 -1px 0 rgb(160 178 255 / 0.22); } .or-nav > button { flex: 1 1 0; min-width: 0; padding: 0 3px 10px; font-size: 12.5px; white-space: normal; } .or-nav > button:lang(en) { font-size: 13px; } .or-nav > button::after { top: auto; bottom: 6px; margin-top: 0; width: 22px; height: 22px; margin-left: -11px; }
 }
 @media (max-width: 767px) and (max-height: 700px) { .or-top .or-stage { grid-template-rows: minmax(0, 1fr) 42%; } .or-mark { width: min(72vw, 34svh); margin-bottom: -0.8em; } .or-tagline { font-size: 14px; } }

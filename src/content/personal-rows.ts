@@ -1,3 +1,4 @@
+import { phrase } from '../lib/phrase';
 import type { Locale } from './interface-copy';
 import { PERSONAL_COPY } from './section-copy';
 import { PERSONAL, isFilled, SHOW_PLACEHOLDERS } from './personal';
@@ -62,12 +63,12 @@ export function getProfileRows(locale: Locale): PersonalRow[] {
   return [...getPersonalRows(locale), ...facts];
 }
 
-/** ホームに出す4項目：氏名・学校・卒業予定・志望職種 */
+/** ホームに出す4項目：氏名・学校・卒業予定・志望職種。狭い枠に入れる世界が多いので、学校名と卒業予定は、言葉の切れ目で折れるようにしておく（氏名には、目に見えない印も入れない） */
 export function getSummaryRows(locale: Locale): PersonalRow[] {
   const role = EDITORIAL_COPY[locale].profileFacts[1];
   const pick = getPersonalRows(locale).filter((row) => ['name', 'school', 'graduation'].includes(row.key));
   return [
-    ...pick.map((row) => ({ ...row, wide: row.key !== 'graduation' })),
+    ...pick.map((row) => ({ ...row, value: row.key === 'name' ? row.value : phrase(row.value, locale), wide: row.key !== 'graduation' })),
     { key: 'role', label: role.label, value: role.value, missing: false },
   ];
 }

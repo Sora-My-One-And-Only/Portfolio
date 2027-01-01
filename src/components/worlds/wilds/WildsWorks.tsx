@@ -8,6 +8,7 @@ import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useSwap } from '../../../hooks/useSwap';
 import { useMedia } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import { HOLDS, WIDE } from '../../../lib/wilds/link';
 import type { WorksProps } from '../props';
@@ -28,7 +29,7 @@ const Sheet: FC<{ i: number; locale: Locale; old?: boolean; way: number; onOpen:
       <div className="mw-paper" data-hung>
         <button type="button" className="mw-shot" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(project)}><img src={project.image} alt="" draggable={false} /></button>
         <div className="mw-order"><div><p className="mw-role"><span>{t.target}</span>{project.roleTag[locale]}</p><WorkTitle title={project.title[locale]} as="h3" /></div><p className="mw-summary">{project.summary[locale]}</p></div>
-        <dl className="mw-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+        <dl className="mw-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
         <WorkActions project={project} locale={locale} onOpen={onOpen} />
         <i className="mw-stamp" aria-hidden="true">{t.stamp}</i>
       </div>

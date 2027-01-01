@@ -15,8 +15,6 @@ const eggs = touchable<OriEgg>();
 export const { touch, onTouch, said, watchLine } = eggs;
 export const say = (line: Line | null) => eggs.say(line);
 
-/** 画面の部品から場面へ。works・print：いま見ている作品と記事の番号 */
-export const seen = { works: 0, print: 0 };
 let [calling, bud] = [false, null as ProfileTopic | null];
 /** 連絡先のボタンを指している間、門の文字が灯る */
 export const call = (on?: boolean) => (on === undefined ? calling : (calling = on));

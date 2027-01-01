@@ -1,6 +1,7 @@
 import { useEffect, useState, type FC } from 'react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import { cue } from '../../../lib/stage/cue';
 import type { WorksProps } from '../props';
@@ -33,7 +34,7 @@ export const PortalWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
             <p>{project.roleTag[locale]}</p>
             <WorkTitle title={project.title[locale]} as="h3" />
             <p>{project.summary[locale]}</p>
-            <dl>{project.metrics.map(metric => <div key={metric.label.en}><dt>{metric.label[locale]}</dt><dd>{metric.value[locale]}</dd></div>)}</dl>
+            <dl>{project.metrics.map(metric => <div key={metric.label.en}><dt>{metric.label[locale]}</dt><dd>{phrase(metric.value[locale], locale)}</dd></div>)}</dl>
             <WorkActions project={project} locale={locale} onOpen={onOpen} />
           </article>
           <WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />

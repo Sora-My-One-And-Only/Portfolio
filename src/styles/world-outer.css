@@ -25,6 +25,7 @@ html[data-world="outer"]:lang(zh) {
 
 /* ---- ボタン：木の札。焚き火に照らされた橙と、夜空の輪郭 ---- */
 .world-outer :is(.btn-3d-primary, .btn-3d-secondary) {
+  transform: none;
   border: 2px solid var(--c-accent);
   border-radius: 10px 14px 9px 15px / 14px 9px 15px 10px;
   background: var(--c-accent);
@@ -34,8 +35,8 @@ html[data-world="outer"]:lang(zh) {
   transition: background 200ms, color 200ms, rotate 260ms;
 }
 .world-outer .btn-3d-secondary { background: rgb(10 14 24 / 0.55); border-color: #8c98ae; color: var(--c-ink); }
-.world-outer .btn-3d-primary:hover { background: #ffc07f; border-color: #ffc07f; color: #221305; transform: none; rotate: -1.2deg; }
-.world-outer .btn-3d-secondary:hover { background: var(--c-ink); border-color: var(--c-ink); color: #131a29; transform: none; rotate: 1.2deg; }
+.world-outer .btn-3d-primary:hover { background: #ffc07f; border-color: #ffc07f; color: #221305; rotate: -1.2deg; }
+.world-outer .btn-3d-secondary:hover { background: var(--c-ink); border-color: var(--c-ink); color: #131a29; rotate: 1.2deg; }
 .world-outer .btn-3d-secondary:hover svg { color: inherit; }
 .world-outer .card-3d-console { border: 1px solid var(--c-rule); border-radius: 14px; background: rgb(23 32 51 / 0.94); box-shadow: none; }
 .world-outer .card-3d-console:hover { transform: none; border-color: var(--c-accent); }

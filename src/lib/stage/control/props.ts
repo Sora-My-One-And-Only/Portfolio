@@ -1,5 +1,5 @@
 import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, DynamicDrawUsage, Euler, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, PlaneGeometry, Quaternion, ShaderMaterial, SphereGeometry, type Texture, TorusGeometry, Vector2, Vector3, type Vector3Tuple } from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { roundBox } from '../roundbox';
 import { clay } from '../clay';
 import { shadowed } from '../doll';
 import { dice } from '../maths';
@@ -8,7 +8,7 @@ import { NOISE, stuff } from '../stuff';
 import { KIND, type Wear } from '../weave';
 import type { Makings } from './director';
 
-const block = (x: number, y: number, z: number, r = 0.012, n = 2) => new RoundedBoxGeometry(x, y, z, n, r), rod = (r: number, h: number, n = 20) => new CylinderGeometry(r, r, h, n), turned = (rows: [number, number][], n = 28) => new LatheGeometry(rows.map(([x, y]) => new Vector2(x, y)), n);
+const block = (x: number, y: number, z: number, r = 0.012, n = 2) => roundBox(x, y, z, n, r), rod = (r: number, h: number, n = 20) => new CylinderGeometry(r, r, h, n), turned = (rows: [number, number][], n = 28) => new LatheGeometry(rows.map(([x, y]) => new Vector2(x, y)), n);
 type Edge = Makings['edge'];
 /** 金物：少しすれた鋼の生地を着せる */
 const ORE = 1 + KIND.steel;

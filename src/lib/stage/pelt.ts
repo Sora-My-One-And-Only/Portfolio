@@ -9,10 +9,13 @@ let strands: Texture | null = null, users = 0;
 /** 毛の生え方。R は、その場所の毛の高さ（真ん中ほど高い、とがった形）、G は 1 本ごとの明るさ、B・A は倒れる向き */
 function sprout() {
   const data = new Uint8Array(SIDE * SIDE * 4), cell = SIDE / MANY, wrap = (n: number) => (n + MANY) % MANY, tuft = (x: number, y: number) => { const [a, b] = [x / MANY * Math.PI * 2, y / MANY * Math.PI * 2]; return 0.5 + 0.22 * Math.sin(a * 3 + Math.sin(b * 2) * 1.6) + 0.22 * Math.sin(b * 4 + Math.sin(a * 3) * 1.4) + 0.06 * Math.sin((a + b) * 7); };
+  // 毛 1 本ごとの、ずれ・高さ・明るさ・倒れる向きは、はじめに並べておく（点ごとに 9 本分を引き直すと、ここだけで 0.1 秒止まる）
+  const blades = new Float64Array(MANY * MANY * 6), reach = cell * 0.92;
+  for (let v = 0; v < MANY; v++) for (let u = 0; u < MANY; u++) blades.set([(dice(u, v, 1) - 0.5) * 0.8, (dice(u, v, 2) - 0.5) * 0.8, (0.62 + 0.38 * dice(u, v, 3)) * (0.66 + 0.42 * tuft(u, v)), dice(u, v, 4) * 255, dice(u, v, 5) * 255, dice(u, v, 6) * 255], (v * MANY + u) * 6);
   for (let y = 0; y < SIDE; y++) for (let x = 0; x < SIDE; x++) {
-    const [cx, cy] = [Math.floor(x / cell), Math.floor(y / cell)]; let [best, i, j] = [-1, 0, 0];
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const [u, v] = [wrap(cx + a), wrap(cy + b)], px = (cx + a + 0.5 + (dice(u, v, 1) - 0.5) * 0.8) * cell, py = (cy + b + 0.5 + (dice(u, v, 2) - 0.5) * 0.8) * cell, tall = (0.62 + 0.38 * dice(u, v, 3)) * (0.66 + 0.42 * tuft(u, v)), h = tall * (1 - Math.hypot(x + 0.5 - px, y + 0.5 - py) / (cell * 0.92)); if (h > best) [best, i, j] = [h, u, v]; }
-    data.set([Math.max(0, Math.min(1, best)) * 255, dice(i, j, 4) * 255, dice(i, j, 5) * 255, dice(i, j, 6) * 255], (y * SIDE + x) * 4);
+    const cx = Math.floor(x / cell), cy = Math.floor(y / cell); let best = -1, own = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const k = (wrap(cy + b) * MANY + wrap(cx + a)) * 6, dx = x + 0.5 - (cx + a + 0.5 + blades[k]) * cell, dy = y + 0.5 - (cy + b + 0.5 + blades[k + 1]) * cell, tall = blades[k + 2]; if (tall * (1 - Math.max(Math.abs(dx), Math.abs(dy)) / reach) <= best) continue; const h = tall * (1 - Math.hypot(dx, dy) / reach); if (h > best) { best = h; own = k; } }
+    const k = (y * SIDE + x) * 4; data[k] = Math.max(0, Math.min(1, best)) * 255; data[k + 1] = blades[own + 3]; data[k + 2] = blades[own + 4]; data[k + 3] = blades[own + 5];
   }
   const one = new DataTexture(data, SIDE, SIDE, RGBAFormat); one.wrapS = one.wrapT = RepeatWrapping; one.magFilter = LinearFilter; one.minFilter = LinearMipmapLinearFilter; one.generateMipmaps = true; one.anisotropy = 4; one.needsUpdate = true; return one;
 }

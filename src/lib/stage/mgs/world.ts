@@ -12,7 +12,7 @@ import { journey, rest } from '../journey';
 import { clamp } from '../maths';
 import { nook } from '../nook';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { print } from '../print';
 import { puffs } from '../puffs';
 import { skinUrl, tiling } from '../skins';
@@ -60,7 +60,7 @@ export const MGS_WORLD: Staged = {
     const arrive = (i: number) => { list[i].enter?.(); }, spotsOf = (i: number, camera: PerspectiveCamera, view: View) => ({ camera, view, spots: list[i].spots });
     /** 組み立てだけを裏で済ませ、そのあと小さく 1 度描いて、絵を送っておく */
     const once = () => { [W, H] = [96, 60]; const beat: Beat = { time: 1, dt: 0, calm: false, slim: false, at: () => -1, look: () => 0, gaze: [0, 0] }, busy: Beat = { ...beat, at: egg => (({ decoy: 1.6, lift: 0.8, goat: 3.6, drop: 2.0 }) as Partial<Record<Egg, number>>)[egg] ?? -1 }; list.forEach((_, i) => { for (const one of [beat, busy]) stage(i, one, full(), false); settle(1, true); }); set.shine.visible = true; renderer.setRenderTarget(raw); renderer.render(scene, eye); cap(); };
-    raw.setSize(96, 60); finish.size(96, 60); nooks?.size(96, 60); renderer.setSize(96, 60, false); if (!gone()) await practice(renderer, once); if (!gone()) { once(); await rest(); } list.forEach(one => one.enter?.()); if (!gone()) { hood.whole(innerWidth / innerHeight, TALL); lid.dress(print(renderer, front, flat, Math.round(Math.min(1430, innerWidth)), Math.round(Math.min(1430, innerWidth) * innerHeight / innerWidth * TALL))); }
+    raw.setSize(96, 60); finish.size(96, 60); nooks?.size(96, 60); renderer.setSize(96, 60, false); if (!gone()) await prepared(renderer, once); if (!gone()) { once(); await rest(); } list.forEach(one => one.enter?.()); if (!gone()) { hood.whole(innerWidth / innerHeight, TALL); lid.dress(print(renderer, front, flat, Math.round(Math.min(1430, innerWidth)), Math.round(Math.min(1430, innerWidth) * innerHeight / innerWidth * TALL))); }
     return {
       sized(w, h, by) { [W, H, scale] = [w, h, by]; const [a, b] = [Math.round(w * by), Math.round(h * by)]; renderer.setSize(a, b, false); raw.setSize(a, b); finish.size(a, b); nooks?.size(a, b); words = ''; },
       draw({ p, dt, time, main }) {

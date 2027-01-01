@@ -12,7 +12,7 @@ import { journey, rest } from '../journey';
 import { clamp, mix, ramp } from '../maths';
 import { nook } from '../nook';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { studio } from '../studio';
 import { box, lay as pin, seenAt, type View } from '../views';
 import { desk, SCREEN } from './desk';
@@ -89,7 +89,7 @@ export const MISIDE_WORLD: Staged = {
     const mouth = (i: number) => (i === 5 ? at.set(-0.05, 0.30, 0) : i === 0 ? (slim() ? at.set(0, -0.12, 0.3) : at.set(sheet.door - 0.42, 1.66, 0.2)) : i === 3 ? at.set(1.10, 0.80, 1.4) : (set.me.head.getWorldPosition(at), at.set(at.x - (i === 4 ? 0.30 : 0), at.y + 0.34, at.z)));
     /** 組み立てだけを裏で済ませ、そのあと小さく 1 度描いて、絵を送っておく */
     const once = () => { const mind: Mind = { ...mindOf(0), at: () => 1.9 }, view: View = { x: 0, y: 0, w: 96, h: 54, on: true }; [W, H] = [96, 54]; for (const i of [1, 2, 3, 4]) room(i, mind, view, 0, null, {}); settle(eye); door(1, 0.1, mind, view, false); door(1, 0.7, mind, view, false); away(4, 0.9, mind, view, false); settle(lens); };
-    raw.setSize(96, 54); finish.size(96, 54); nooks?.size(96, 54); renderer.setSize(96, 54, false); sheet = measure.take(!slim(), 96, 54, 1); const tools = { renderer, scene, set, looks: look, finish }, book = { value: null as ReturnType<typeof snapshots> | null }, shoot = () => { calmly(); book.value?.drop(); book.value = snapshots(tools); atlas.value = book.value.texture; }; if (!gone()) await practice(renderer, () => { once(); shoot(); drape(tools); }); if (!gone()) { shoot(); await rest(); once(); await rest(); calmly(); curtain.cloth(drape(tools)); set.fresh(); await rest(); }
+    raw.setSize(96, 54); finish.size(96, 54); nooks?.size(96, 54); renderer.setSize(96, 54, false); sheet = measure.take(!slim(), 96, 54, 1); const tools = { renderer, scene, set, looks: look, finish }, book = { value: null as ReturnType<typeof snapshots> | null }, shoot = () => { calmly(); book.value?.drop(); book.value = snapshots(tools); atlas.value = book.value.texture; }; await rest(); if (!gone()) { const room = prepared(renderer, once); await rest(); await Promise.all([room, prepared(renderer, () => { shoot(); drape(tools); })]); } if (!gone()) { shoot(); await rest(); once(); await rest(); calmly(); curtain.cloth(drape(tools)); set.fresh(); await rest(); }
     return {
       sized(w, h, by) { [W, H, scale] = [w, h, by]; const [a, b] = [Math.round(w * by), Math.round(h * by)]; renderer.setSize(a, b, false); raw.setSize(a, b); finish.size(a, b); nooks?.size(a, b); words = ''; },
       draw({ p, dt, time, main }) {

@@ -8,7 +8,7 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp } from '../maths';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { clear, count, LAST, leaves, meet, settle, shape, type Leaf } from './cells';
 import { coverRooms } from './cover-room';
 import type { Ground } from './ground';
@@ -38,7 +38,7 @@ export const HIFI_COMIC: Staged = {
     const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.autoClear = false;
     const wide = matchMedia(WIDE), root = canvas.closest<HTMLElement>('.world')!, list = { ...PLAYS, coffee: { ...PLAYS.coffee } }; let cup = -1;
     const pour = onTouch((egg, event) => { if (egg === 'coffee' && event === 'press' && acts.at('coffee') < 0) { cup = (cup + 1) % CUPS.length; list.coffee.lines = [[CUPS[cup], 0.3, 3.1]]; } }), acts = plays(list, onTouch, say, calm), k = kit(renderer, calm, small, acts), { pg } = k; await rest();
-    const cover = coverRooms(k); await rest(); const inner = pageRooms(k); await rest(); const show = showRooms(k), paint = { ...cover.paint, ...inner.paint, ...show.paint }; await rest();
+    const cover = await coverRooms(k); await rest(); const inner = pageRooms(k); await rest(); const show = await showRooms(k), paint = { ...cover.paint, ...inner.paint, ...show.paint }; await rest();
     let [W, H, scale, on, top, desk, begun, mark] = [4, 4, 1, -1, -1, '', 0, null as Element | null], pages: Leaf[] = [], cut: ReturnType<typeof torn> | null = null, [was, rush, aligned] = [0, 0, 0];
     /** その場で入れ替える版面か。そうでなければ、章は縦に流れ、画布もページと一緒に流れる */
     const pinned = () => HOLDS && !calm && wide.matches, flow = (yes: boolean) => { if (canvas.hasAttribute('data-flow') !== yes) { canvas.toggleAttribute('data-flow', yes); canvas.style.transform = ''; top = -1; } };
@@ -56,7 +56,7 @@ export const HIFI_COMIC: Staged = {
     /** 組み立てだけを裏で済ませ、そのあと小さく 1 度ずつ描いて、形を送っておく */
     const fake = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 96, height: 60 }), hasAttribute: () => false } as unknown as HTMLElement, dummy: Leaf = { el: document.createElement('div'), stage: fake, cells: [], pops: [], places: new Map(['hero', 'mob', 'singer', 'stage', 'stalls', 'road'].map(name => [name, fake])), scale: 1, up: 0 }, tiny = { x: 0, y: 0, w: 96, h: 60, hit: 0 };
     const once = (name: string) => { pg.begin(DESK, 0); if (name === 'sweep') inner.sweep(dummy); else paint[name](box(0, 0, 96, 60), tiny, dummy); pg.end(); }, names = [...Object.keys(paint), 'sweep'];
-    pg.size(96, 60, 1); Object.assign(k.now, { beat: 0.1, time: 0.1, clock: 1 }); if (!gone()) await practice(renderer, () => names.forEach(once)); for (const name of names) { if (gone()) break; once(name); await rest(); } if (!gone()) { pg.begin(DESK, 0); pg.keep(); pg.half(box(0, 0, 96, 60), [0, 0], 0); pg.end(); } flow(!pinned());
+    pg.size(96, 60, 1); Object.assign(k.now, { beat: 0.1, time: 0.1, clock: 1 }); if (!gone()) await prepared(renderer, () => names.forEach(once)); for (const name of names) { if (gone()) break; once(name); await rest(); } if (!gone()) { pg.begin(DESK, 0); pg.keep(); pg.half(box(0, 0, 96, 60), [0, 0], 0); pg.end(); } flow(!pinned());
 
     return {
       // 重い端末では画素が減っていくが、墨の線がぎざぎざの塊に見え始める手前で止める
