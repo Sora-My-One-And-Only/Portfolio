@@ -1,22 +1,19 @@
-import { AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, LineSegments, Mesh, ShaderMaterial, type Vector3 } from 'three';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, LineSegments, Mesh, ShaderMaterial, type Vector3 } from 'three';
 import { onto } from '../sheet';
-import { part, weld } from '../forge';
 import { clamp, mix, ramp, WATER } from './land';
-import { light, toon } from './look';
+import { light } from './look';
+import { forged } from './wear';
 
-/** 作品の絵を張る、鉄の板。大きさは、絵の比（16:9）に、縁の分を足したもの */
+/** 作品の絵の大きさ（16:9）。鉄の板（scripts/scenes/make_gear.py の plate）の枠は、この外側にある */
 export const [PLATE_W, PLATE_H] = [5.3, 2.981];
-const RIM = 0.13;
 
 /** 池に沈んだ 5 枚の鉄の板。いまの 1 枚だけが、磁力で持ち上がって、こちらを向く。となりへ移ると、大きく振れながら、水へ帰る */
-export function plates(many: number, mid: Vector3, face: number, splash: (x: number, z: number) => void) {
-  const all = new Group(), look = toon({ metal: true, soft: 0.14, paint: 'float rust = smoothstep(0.15, 0.75, sin(vSpot.x * 1.9 + 2.0 * sin(vSpot.y * 2.7)) * sin(vSpot.y * 2.3 + vSpot.x) + 0.25); base = mix(base, vec3(0.30, 0.15, 0.085), rust * 0.55);' });
-  const [w, h, d] = [PLATE_W + RIM * 2, PLATE_H + RIM * 2, 0.24], dark = '#5b5c60', pale = '#7b7c80', bolt = (x: number, y: number) => part(new BoxGeometry(0.12, 0.12, 0.06), '#8f8f92', { at: [x, y, d / 2 + 0.01], turn: [0, 0, 0.785] });
-  const shape = weld([part(new BoxGeometry(w, h, d), dark), ...[-1, 1].flatMap(s => [part(new BoxGeometry(w + 0.10, 0.17, d + 0.08), pale, { at: [0, s * h / 2, 0] }), part(new BoxGeometry(0.17, h + 0.10, d + 0.08), pale, { at: [s * w / 2, 0, 0] })]), ...[-1, 1].flatMap(x => [-1, 1].map(y => bolt(x * w / 2, y * h / 2)))]);
+export function plates(many: number, mid: Vector3, face: number, splash: (x: number, z: number) => void, shape: BufferGeometry) {
+  const all = new Group(), look = forged(['#33343a', '#8b8d97'], ['#33343a', '#8b8d97'], 0.7);
   all.position.copy(mid); all.rotation.y = face;
   const list = Array.from({ length: many }, () => { const seat = new Group(); seat.add(new Mesh(shape, look)); seat.traverse(one => one.layers.enable(1)); all.add(seat); return { seat, wet: true }; });
   return {
-    all, sheet: onto(list[0].seat, PLATE_W, PLATE_H, [0, 0, d / 2 + 0.03]), sheets: list.map(one => onto(one.seat, PLATE_W, PLATE_H, [0, 0, d / 2 + 0.03])),
+    all, sheet: onto(list[0].seat, PLATE_W, PLATE_H, [0, 0, 0.15]), sheets: list.map(one => onto(one.seat, PLATE_W, PLATE_H, [0, 0, 0.15])),
     /** at は、いまの位置（小数）。up は、磁力の強さ（章に着くと 1） */
     tick(at: number, up: number, time: number) {
       list.forEach(({ seat }, i) => {

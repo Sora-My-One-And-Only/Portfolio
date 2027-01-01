@@ -111,5 +111,16 @@
   },
   "pt": {
     "door": {"from": "own/pt-door.glb", "merge": false}
+  },
+  "zelda": {
+    "peaks": {"from": "own/zelda-peaks.glb"},
+    "slab": {"from": "own/zelda-slab.glb"},
+    "tower": {"from": "own/zelda-tower.glb"},
+    "stones": {"from": "own/zelda-stones.glb"},
+    "gear": {"from": "own/zelda-gear.glb"},
+    "hare": {"from": "own/zelda-hare.glb"},
+    "dragon": {"from": "own/zelda-dragon.glb"},
+    "treats": {"from": "own/zelda-treats.glb"},
+    "afar": {"from": "own/zelda-afar.glb"}
   }
 }

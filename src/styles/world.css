@@ -5,8 +5,9 @@ html[data-world] { transition: none; }
 
 .world {
   position: relative;
-  /* 傾けた部品や流れる帯が、画面の横へはみ出しても、横には動かないようにする */
-  overflow-x: clip;
+  /* 傾けた部品や流れる帯が、画面の横へはみ出しても、横には動かないようにする。下へも切る：景色の中の板に貼った要素（--sheet）は、カメラの
+     すぐ横を通りすぎると、見えないまま、何千 px にも引き伸ばされた形で残る。切らないと、お礼の章のあとに、何もない続きができる */
+  overflow: clip;
   min-height: 100vh;
   color: var(--c-ink);
 }

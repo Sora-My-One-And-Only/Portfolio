@@ -1,20 +1,14 @@
-import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, NormalBlending, PlaneGeometry, Points, ShaderMaterial, SphereGeometry, type Texture, TextureLoader } from 'three';
-import a from '../../../assets/scenes/zelda/cloud-a.webp';
-import b from '../../../assets/scenes/zelda/cloud-b.webp';
-import c from '../../../assets/scenes/zelda/cloud-c.webp';
-import bank from '../../../assets/scenes/zelda/cloud-bank.webp';
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, Group, Mesh, Points, ShaderMaterial, SphereGeometry } from 'three';
+import { clouds } from './clouds';
 import { AIR, light } from './look';
 import { dice } from './land';
 
 export const heaven = { top: { value: new Color() }, mid: { value: new Color() }, low: { value: new Color() }, cloudLit: { value: new Color() }, cloudShade: { value: new Color() }, cloudBack: { value: new Color() }, stars: { value: 0 }, moon: { value: 0 } };
 
-/** 雲の並び：絵・方角（度。0 が正面、右が正）・高さ（度）・幅（度）・流れる速さ */
-const CLOUDS: [number, number, number, number, number][] = [
-  [3, 34, 3.4, 74, 0.02], [3, -46, 2.2, 66, 0.02], [3, 118, 3, 80, 0.02], [3, -128, 3, 80, 0.02], [3, 180, 3, 80, 0.02],
-  [1, 40, 13, 34, 0.06], [0, 14, 9.5, 24, 0.05], [2, 58, 21, 22, 0.07], [0, -30, 17, 26, 0.06], [2, -8, 25, 17, 0.08], [1, -74, 13, 32, 0.05], [0, 88, 15, 30, 0.06], [1, 150, 14, 34, 0.05], [0, -140, 16, 30, 0.06],
-];
+/** いまの章（間は小数）。雲は、章ごとに入れ替わる */
+export const hour = { value: 0 };
 
-/** 空：高さで変わる 3 色と、太陽のまわりの明るさ。雲は、体積の光を先に計算しておいた絵に、時刻の色を付ける */
+/** 空：高さで変わる 3 色と、太陽のまわりの明るさ・星・雲 */
 export function sky() {
   const all = new Group(), dome = new Mesh(new SphereGeometry(4300, 48, 32), new ShaderMaterial({
     side: BackSide, depthWrite: false, uniforms: { ...light, ...heaven },
@@ -38,32 +32,7 @@ export function sky() {
     fragmentShader: 'uniform float stars; varying float k; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(0.85, 0.93, 1.0), smoothstep(1.0, 0.0, d) * stars * min(1.0, k)); }' }));
   stars.renderOrder = -9; stars.frustumCulled = false;
 
-  // 雲：1 枚ずつ、いつもカメラのほうを向く、遠くの板
-  const load = new TextureLoader(), maps = [a, b, c, bank].map(src => load.load(src)), clouds = maps.map((map: Texture, kind) => {
-    const list = CLOUDS.filter(one => one[0] === kind), shape = new InstancedBufferGeometry().copy(new PlaneGeometry(1, 1) as unknown as InstancedBufferGeometry);
-    shape.instanceCount = list.length;
-    shape.setAttribute('seat', new InstancedBufferAttribute(new Float32Array(list.flatMap(one => one.slice(1))), 4));
-    const mesh = new Mesh(shape, new ShaderMaterial({ transparent: true, depthWrite: false, blending: NormalBlending, uniforms: { ...light, ...heaven, map: { value: map }, ratio: { value: [760 / 340, 720 / 380, 640 / 260, 1600 / 300][kind] } },
-      vertexShader: `attribute vec4 seat; uniform float time, ratio; varying vec2 vUv; varying vec3 vWay;
-        void main() {
-          float az = radians(seat.x + seat.w * time), up = radians(seat.y); vUv = uv;
-          vec3 mid = vec3(sin(az) * cos(up), sin(up), -cos(az) * cos(up)), side = vec3(cos(az), 0.0, sin(az)), high = cross(side, mid);
-          float wide = 2.0 * tan(radians(seat.z) * 0.5);
-          vec3 p = (mid + side * position.x * wide + high * (position.y + 0.5) * wide / ratio) * 3900.0; vWay = p;
-          gl_Position = projectionMatrix * viewMatrix * vec4(p + cameraPosition, 1.0);
-        }`,
-      fragmentShader: `${AIR} uniform sampler2D map; uniform vec3 cloudLit, cloudShade, cloudBack; varying vec2 vUv; varying vec3 vWay;
-        void main() {
-          vec4 t = texture2D(map, vUv); vec3 w = normalize(vWay); float near = max(0.0, dot(w, sunWay));
-          vec3 c = mix(cloudShade * (0.62 + 0.38 * t.b), cloudLit, smoothstep(0.12, 0.92, t.r)) + cloudBack * t.g * (0.16 + 1.15 * pow(near, 7.0));
-          // 地平に近いほど、空気に溶ける
-          c = mix(c, mix(hazeCool, hazeWarm, pow(near, 4.0)), 0.72 * smoothstep(0.17, 0.0, w.y));
-          gl_FragColor = vec4(sink(c), t.a * smoothstep(-0.015, 0.05, w.y));
-          #include <colorspace_fragment>
-        }` }));
-    mesh.renderOrder = kind === 3 ? -8 : -7; mesh.frustumCulled = false;
-    return mesh;
-  });
-  all.add(stars, clouds[3], clouds[0], clouds[1], clouds[2]);
-  return { all, sized(scale: number) { (stars.material as ShaderMaterial).uniforms.scale.value = scale; }, seen(night: number) { stars.visible = night > 0.01; }, drop() { maps.forEach(map => map.dispose()); } };
+  const drifting = clouds(heaven, hour);
+  all.add(stars, drifting.all);
+  return { all, sized(scale: number) { (stars.material as ShaderMaterial).uniforms.scale.value = scale; }, seen(night: number) { stars.visible = night > 0.01; }, drop: drifting.drop };
 }

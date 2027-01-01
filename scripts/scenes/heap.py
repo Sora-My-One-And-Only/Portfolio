@@ -64,6 +64,9 @@ class Heap:
         glow は（色, 強さ）、clear は透ける割合。thin は、箔や押し筋のような、厚みのない物：まわりに陰りを落とさず、すぐ下の面の陰りを、そのまままとう
         """
         name = f'{art}#{key}' if art else key
+        # 1 つの台本でいくつも作ると、前のモデルと質感の名前が重なり、Blender が「.001」を付ける。サイトの側は名前で探すので、見つからず、何も出ない。前のほうの名前を空けておく
+        if old := bpy.data.materials.get(name):
+            old.name = f'{name}~'
         m = bpy.data.materials.new(name)
         m.use_nodes = True
         m.use_backface_culling = not two

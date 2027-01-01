@@ -1,29 +1,33 @@
-import { Color, Euler, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3 } from 'three';
+import { Group, Mesh, Vector3 } from 'three';
 import { deck, type Egg as EggName, onTouch, say } from '../../zelda/deck';
 import type { Board, Sheet } from '../sheet';
 import { campfire, signpost } from './camp';
 import { boulder, chest, dragon } from './eggs-far';
 import { cooking, type Act, type Egg, pebble } from './eggs-near';
-import { part, rock } from '../forge';
 import type { Hare } from './hare';
 import { beam, plates } from './iron';
 import { clamp, dice, height, PLACE, ramp, WATER } from './land';
-import { light, toon } from './look';
+import { light } from './look';
 import type { Places, Spots } from '../marks';
+import type { Pieces } from './pieces';
 import { facing, seat } from './route';
-import { pillar, powerOf, towers, wall } from './ruins';
+import { pillar, powerOf, type Relics, towers, wall } from './ruins';
+import { scatter, wild } from './stone';
 import { puffs } from './treats';
 
-const STONE_PAINT = 'base *= 0.92 + 0.16 * smoothstep(-0.4, 0.8, n.y); base = mix(base, vec3(0.26, 0.34, 0.10), smoothstep(0.72, 0.9, n.y) * 0.55);';
 /** 崖の縁・水ぎわ・丘に転がる、角の立った石 */
-function rocks() {
+function rocks(stones: Relics['stones']) {
   const spots: [number, number, number][] = [];
   for (let i = 0; i < 46; i++) { const x = -26 + dice(i, 1, 51) * 68, edge = -17 + Math.min(130, 0.012 * (x - 8) ** 2); spots.push([x, edge + 0.6 - dice(i, 2, 51) * 7, 0.35 + dice(i, 3, 51) ** 2 * 2.6]); }
   for (let i = 0; i < 30; i++) { const a = dice(i, 4, 51) * 6.283; spots.push([PLACE.pond[0] + Math.cos(a) * 60, PLACE.pond[1] + Math.sin(a) * 41, 0.3 + dice(i, 5, 51) ** 2 * 1.6]); }
   for (let i = 0; i < 30; i++) spots.push([-160 + dice(i, 6, 51) * 320, -120 - dice(i, 7, 51) * 800, 0.4 + dice(i, 8, 51) ** 3 * 3.4]);
-  const all = new InstancedMesh(part(rock(3, 2, 0.72, 0.30), '#ffffff'), toon({ flat: true, soft: 0.14, paint: STONE_PAINT }), spots.length), [m, q, e, c] = [new Matrix4(), new Quaternion(), new Euler(), new Color()];
-  spots.forEach(([x, z, s], i) => { all.setMatrixAt(i, m.compose(new Vector3(x, height(x, z) + s * 0.12, z), q.setFromEuler(e.set(dice(i, 9, 51) - 0.5, dice(i, 10, 51) * 6.283, dice(i, 11, 51) - 0.5)), new Vector3(s, s * (0.8 + dice(i, 12, 51) * 0.5), s))); all.setColorAt(i, c.set('#a4937c').lerp(new Color('#7d7466'), dice(i, 13, 51))); });
-  all.layers.enable(1); all.computeBoundingSphere();
+  const all = new Group(), look = wild({ size: 2.4 }), kinds = [stones.lone, stones.pair, stones.heap], sorts: Parameters<typeof scatter>[2][] = [[], [], []];
+  spots.forEach(([x, z, s], i) => {
+    // いくつか寄った石は、あまり傾けない（浮いて見えるため）
+    const kind = Math.floor(dice(i, 14, 51) * 2.99), tilt = kind ? 0.24 : 1;
+    sorts[kind].push({ at: [x, height(x, z) + s * 0.12, z], turn: [(dice(i, 9, 51) - 0.5) * tilt, dice(i, 10, 51) * 6.283, (dice(i, 11, 51) - 0.5) * tilt], size: [s, s * (0.8 + dice(i, 12, 51) * 0.5), s], tone: 0.82 + dice(i, 13, 51) * 0.28 });
+  });
+  all.add(...kinds.map((shape, i) => scatter(shape, look, sorts[i])));
   return all;
 }
 
@@ -32,16 +36,16 @@ export const PLACES: Places = Object.fromEntries(Object.entries({ about: [PLACE.
 export interface Tick { p: number; dt: number; time: number; main: boolean; calm: boolean; /** 縦長の画面。札・鉄の板・壁は、画面の部品のほうだけを出す */ slim: boolean }
 
 /** 章ごとの場所にあるもの（道しるべ・鍋・鉄の板・石の壁・塔・たき火）を並べて、毎コマ動かす */
-export function things(me: Hare, splash: (x: number, z: number) => void) {
-  const all = new Group(), camp = campfire(true), night = campfire(false), post = signpost(seat(1, 2.2, 5.1), facing(1, 17)), ray = beam();
+export function things(me: Hare, splash: (x: number, z: number) => void, old: Relics, kit: Pieces) {
+  const all = new Group(), camp = campfire(true, old.stones.lone, kit), night = campfire(false, old.stones.lone, kit), post = signpost(seat(1, 2.2, 5.1), facing(1, 17), old.stones.lone, kit), ray = beam();
   camp.all.position.copy(seat(1, -0.35, 6.9)); night.all.position.copy(seat(5, 1.7, 7.7));
-  const iron = plates(5, seat(2, 2.35, 9.0, 0.10), facing(2, 5), splash), tower = towers(new Vector3(PLACE.tower[0], height(...PLACE.tower) - 0.6, PLACE.tower[1]), [[-430, -1010], [330, -930], [-640, -1520], [760, -1480]]);
-  const slate = wall(seat(3, 0.95, 9.4), facing(3, 3)), perch = new Mesh(part(rock(12, 2, 0.34, 0.2), '#a4937c'), toon({ flat: true, soft: 0.14, paint: STONE_PAINT }));
-  perch.position.copy(seat(2, 1.7, 7.9)).y = WATER - 0.10; perch.scale.set(1.5, 1.2, 1.35); perch.layers.enable(1);
+  const iron = plates(5, seat(2, 2.35, 9.0, 0.10), facing(2, 5), splash, kit.plate), tower = towers(new Vector3(PLACE.tower[0], height(...PLACE.tower) - 0.6, PLACE.tower[1]), [[-430, -1010], [330, -930], [-640, -1520], [760, -1480]], old);
+  const slate = wall(seat(3, 0.95, 9.4), facing(3, 3), old.slab), perch = new Mesh(old.stones.perch, wild({ size: 2.1 }));
+  perch.position.copy(seat(2, 1.7, 7.9)).y = WATER - 0.10; perch.rotation.y = 0.5; perch.layers.enable(1);
   const lights = [PLACE.fork, PLACE.pond, PLACE.hill].map(([x, z]) => { const one = pillar(90, 1.1); one.position.set(x, Math.max(WATER, height(x, z)) - 1, z); return one; });
-  all.add(rocks(), camp.all, night.all, post.all, iron.all, ray.mesh, tower.all, slate.all, perch, ...lights);
+  all.add(rocks(old.stones), camp.all, night.all, post.all, iron.all, ray.mesh, tower.all, slate.all, perch, ...lights);
 
-  const puff = puffs(), eggs: Record<EggName, Egg> = { pebble: pebble(puff), pot: cooking(camp.all, seat(1, -1.75, 7.5), puff), chest: chest(me, puff, splash), boulder: boulder(me, puff), dragon: dragon(puff) };
+  const puff = puffs(), eggs: Record<EggName, Egg> = { pebble: pebble(puff, old.stones.lone, kit), pot: cooking(camp.all, seat(1, -1.75, 7.5), puff, kit), chest: chest(me, puff, splash, kit), boulder: boulder(me, puff, old.stones.boulder, kit), dragon: dragon(puff, kit.dragon) };
   all.add(puff.mesh, ...Object.values(eggs).map(egg => egg.all));
   const deaf = onTouch((name, event) => eggs[name][event]());
   let act: Act | null = null;
