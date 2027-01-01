@@ -39,7 +39,7 @@ export const PIECES: Record<Piece, readonly [number, number, number, number, num
 };
 /** 高さの絵の、0 と 1 が表す高さ（u） */
 export const [LOW, TOP] = [-0.8, 3.6];
-/** 胴の絵 1 枚の長さと幅、壁の板の絵 1 枚の大きさ（u） */
-export const [STRIP_LONG, STRIP_WIDE, WALL] = [10.3200, 8, 40];
+/** 胴の絵 1 枚の長さと幅（u） */
+export const [STRIP_LONG, STRIP_WIDE] = [10.3200, 8];
 /** まとめた絵の幅（画素） */
 export const SHEET = 4096;

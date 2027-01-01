@@ -44,7 +44,8 @@ export const KratosAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
             <Relief piece={CARVED[one]} lit={i === struck} /><span>{t.cards[one].title}</span>
           </button>
         ))}
-        <div className="kr-verse" aria-hidden="true"><div data-soot="0.72"><CardPreview key={topic} topic={topic} locale={locale} /></div></div>
+        {/* i は、4 つの名前の列のすす。たいまつが後ろを通っても、名前が読めるように */}
+        <div className="kr-verse" aria-hidden="true"><i data-soot="0.62" /><div data-soot="0.72"><CardPreview key={topic} topic={topic} locale={locale} /></div></div>
         <Raven at="about" locale={locale} />
       </div>
       <Boss rune="rune-w" />

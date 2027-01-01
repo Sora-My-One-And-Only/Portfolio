@@ -16,7 +16,7 @@ export const KratosCover: FC<{ locale: Locale }> = ({ locale }) => (
     <Relief piece="serpent" className="kr-head" lit />
     <div className="kr-cover-name">
       <WorldMark world="kratos" className="kr-cover-mark" />
-      <p data-soot="0.35">{EDITORIAL_COPY[locale].titleMain}</p>
+      <p data-soot="0.6">{EDITORIAL_COPY[locale].titleMain}</p>
     </div>
     <Boss rune="rune-m" />
     <Scar at="top" locale={locale} />

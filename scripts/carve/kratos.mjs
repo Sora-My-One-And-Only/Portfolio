@@ -7,6 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { BAND, Board, FLAT, TUBE, beside, clamp, curled, curve, look, LOW, measured, mix, move, noise, read, ring, slice, soft, step, straight, TOP, weave, widened } from './board.mjs';
 import { chisel, hatchet, mountain, pine, rabbit, voyage, waves } from './figures.mjs';
+import { boarded } from './planks.mjs';
 import { body, head, ROUND_TRIP } from './serpent.mjs';
 
 const ROUND = t => Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 3));
@@ -436,23 +437,11 @@ function doors(b) {
 // ---------------------------------------------------------------- 書き出し
 
 const CACHE = 'node_modules/.cache/scenes/kratos', OUT = 'src/assets/textures/kratos';
-/** 板壁の木目（Poly Haven の weathered_planks、CC0）。横・縦の傾きと、明るさ */
-async function planks(size) {
-  const from = 'D:/Blender-Studies/Portfolio-assets/textures/weathered_planks';
-  const get = name => sharp(`${from}/${name}`).resize(size, size).removeAlpha().toColourspace('srgb').raw().toBuffer();
-  const [nor, diff, disp] = [await get('nor.jpg'), await get('diff.jpg'), await get('disp.png')], n = size * size, tone = new Float32Array(n);
-  let sum = 0;
-  for (let i = 0; i < n; i++) { tone[i] = (diff[i * 3] * 0.30 + diff[i * 3 + 1] * 0.59 + diff[i * 3 + 2] * 0.11) / 255; sum += tone[i]; }
-  return { size, nor, tone, disp, mean: sum / n };
-}
 
 const [mode, ...names] = process.argv.slice(2);
-/** 壁の板 1 枚ぶんの絵が、何 u か */
-const WALL = 40;
 if (mode === 'look' || mode === 'doors') {
   await mkdir(CACHE, { recursive: true });
-  const wall = await planks(1024);
-  const grain = (x, y) => { const s = wall.size, i = ((Math.floor(y / WALL * s) % s + s) % s * s + (Math.floor(x / WALL * s) % s + s) % s); return [(wall.nor[i * 3] / 127.5 - 1) * 0.8, (wall.nor[i * 3 + 1] / 127.5 - 1) * 0.8, 0.35 + 0.65 * wall.tone[i] / wall.mean]; };
+  const grain = boarded();
   if (mode === 'doors') {
     const b = new Board(100, 56.25, 19.2);
     doors(b);
@@ -489,14 +478,12 @@ if (mode === 'look' || mode === 'doors') {
   const raw = { raw: { width: WIDE, height: TALL, channels: 3 } };
   const s = new Board(8, ROUND_TRIP, 32);
   strip(s);
-  const band = read(s), wall = await planks(1024), plank = new Uint8Array(1024 * 1024 * 3);
-  for (let i = 0; i < 1024 * 1024; i++) { plank[i * 3] = wall.nor[i * 3]; plank[i * 3 + 1] = wall.nor[i * 3 + 1]; plank[i * 3 + 2] = Math.round(clamp(wall.tone[i] / wall.mean * 0.5) * 255); }
+  const band = read(s);
   const save = (image, name, options) => image.avif({ chromaSubsampling: '4:4:4', effort: 5, ...options }).toFile(`${OUT}/${name}.avif`).then(i => console.log(name, i.width, i.height, Math.round(i.size / 1024), 'KB'));
   await Promise.all([
     save(sharp(form, raw), 'form', { quality: 62 }), save(sharp(coat, raw).resize(WIDE / 2), 'coat', { quality: 55 }),
     save(sharp(form, raw).resize(WIDE / 2), 'form-small', { quality: 62 }), save(sharp(coat, raw).resize(WIDE / 4), 'coat-small', { quality: 55 }),
     save(sharp(band.form, { raw: { width: band.w, height: band.h, channels: 3 } }), 'strip', { quality: 80 }),
-    save(sharp(plank, { raw: { width: 1024, height: 1024, channels: 3 } }), 'planks', { quality: 60 }),
   ]);
   const lines = items.sort((a, b) => a.name.localeCompare(b.name)).map(it => `  ${it.name.includes('-') ? `'${it.name}'` : it.name}: [${[it.x / WIDE, it.y / TALL, (it.x + it.pw) / WIDE, (it.y + it.ph) / TALL].map(v => v.toFixed(5)).join(', ')}, ${it.w}, ${it.h}],`);
   await writeFile('src/lib/scene/kratos-pieces.ts', `/** 彫り物を 1 枚にまとめた絵（assets/textures/kratos/form.avif と coat.avif）の、どこに何があるか。scripts/carve/kratos.mjs が書き出す（手で直さない） */
@@ -507,8 +494,8 @@ ${lines.join('\n')}
 };
 /** 高さの絵の、0 と 1 が表す高さ（u） */
 export const [LOW, TOP] = [${LOW}, ${TOP}];
-/** 胴の絵 1 枚の長さと幅、壁の板の絵 1 枚の大きさ（u） */
-export const [STRIP_LONG, STRIP_WIDE, WALL] = [${ROUND_TRIP.toFixed(4)}, 8, ${WALL}];
+/** 胴の絵 1 枚の長さと幅（u） */
+export const [STRIP_LONG, STRIP_WIDE] = [${ROUND_TRIP.toFixed(4)}, 8];
 /** まとめた絵の幅（画素） */
 export const SHEET = ${WIDE};
 `);

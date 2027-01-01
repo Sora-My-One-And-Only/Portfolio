@@ -1,5 +1,6 @@
+import { BOARDS } from './kratos-boards';
 import { KNOT } from './kratos-eye-shader';
-import { STRIP_LONG, STRIP_WIDE, LOW, TOP, WALL } from './kratos-pieces';
+import { STRIP_LONG, STRIP_WIDE, LOW, TOP } from './kratos-pieces';
 import { THINGS } from './kratos-things';
 
 /** 1 枚の画面に置ける、彫り物の数 */
@@ -21,7 +22,7 @@ precision highp float;
 in vec2 uv;
 layout(location = 0) out vec4 relief;
 layout(location = 1) out vec4 coat;
-uniform sampler2D form, paint, strip, planks;
+uniform sampler2D form, paint, strip;
 uniform vec2 sheet;
 uniform float unit, thick, bend, edge, slide, rise, scale, tailAt;
 uniform int many, under;
@@ -31,8 +32,10 @@ uniform vec4 eye;
 ${HEIGHTS}
 ${THINGS}
 ${KNOT}
+${BOARDS}
 vec2 n = vec2(0.0), mark = vec2(0.0);
-float h = 0.0, shade = 1.0, lit = 0.0, grain = 1.0;
+/** carved は、彫り物の上かどうか */
+float h = 0.0, shade = 1.0, lit = 0.0, grain = 1.0, carved = 0.0;
 
 /** 彫り物を 1 つ重ねる。高さのない所は、下にあるものが見えたまま */
 void lay(int i, vec2 at) {
@@ -49,6 +52,7 @@ void lay(int i, vec2 at) {
   m = vec2(m.x * way[i].x + m.y * way[i].y, m.y * way[i].x - m.x * way[i].y);
   n = mix(n, m, cover);
   h = mix(h, z * more[i].y, cover);
+  carved = max(carved, cover);
   shade = mix(shade, 1.0, cover) * c.x;
   mark = mix(mark, c.yz, cover);
   float shine = way[i].w * 0.45;
@@ -103,10 +107,14 @@ void main() {
   for (int i = 0; i < under; i++) lay(i, at);
   coil(at);
   for (int i = under; i < many; i++) lay(i, at);
-  // 板の木目。彫った面にも、同じ板の目が通る
-  vec2 wall = vec2(at.x - sheet.x * 0.5, at.y - rise) / unit / ${f(WALL)};
-  vec3 plank = texture(planks, wall).rgb;
-  n += (plank.xy * 2.0 - 1.004) * (lit > 0.98 ? 0.35 : 0.75);
+  // 壁の板。彫った面にも、同じ板の目と継ぎ目が通る。彫り物は、板を張ってから、面をそろえて彫ってあるので、板ごとの段や、手斧の跡は弱い
+  Plank plank = board(vec2(at.x, at.y - rise) * scale);
+  bool skin = lit > 0.98;
+  float bare = 1.0 - carved, iron = skin ? 0.0 : plank.iron * step(carved, 0.3);
+  n += plank.n * (skin ? 0.25 : mix(0.34, 0.92, bare));
+  h += skin ? 0.0 : plank.lift * mix(0.25, 1.0, bare) - 0.5 * plank.gap * bare + 0.14 * iron;
+  shade *= 1.0 - plank.gap * (skin ? 0.0 : mix(0.44, 0.94, bare));
+  shade *= 1.0 - 0.55 * plank.pit * bare * (1.0 - iron);
   // 節のまわりの板は、うしろから押されて、手前へ反る
   n.x += push * 1.15;
   h += abs(push) * 1.5;
@@ -124,5 +132,6 @@ void main() {
   float l = length(n);
   if (l > 0.985) n *= 0.985 / l;
   relief = vec4(n * 0.5 + 0.5, (h - LOW) / RANGE, shade);
-  coat = vec4(mark, plank.z * grain, lit);
+  // 明るさがいっぱいの所は、釘の鉄
+  coat = vec4(mark, iron > 0.5 ? 1.0 : min(mix(plank.tone, max(plank.tone, 0.42), carved) * grain, 0.95), lit);
 }`.replace('uniform sampler2D form', 'const float PI = 3.14159265;\nuniform sampler2D form');
