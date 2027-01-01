@@ -1,5 +1,6 @@
 import { rest } from '../rest';
 import type { Staged } from '../scene/runner';
+import { strain } from '../strain';
 
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = IDS.length - 1;
 export { rest };
@@ -23,7 +24,8 @@ export interface Trip { calm: boolean; small: boolean; gone: () => boolean }
 /** 章から章へ、1 つの場所の中を進んでいく 3D の世界の、毎コマの進め方。何を描くかは、make が作って返す */
 export function journey([canvas, still, onFail, onReady]: Parameters<Staged['run']>, { pixels, chase = 5 }: Options, make: (trip: Trip) => Promise<Rig>): ReturnType<Staged['run']> {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = matchMedia('(pointer: coarse)').matches || innerWidth < 800;
-  let [raf, last, time, stopped, quality, slow, size, p, first, warp, before, veil] = [0, 0, 0, false, 1, 0, '', -1, true, false, 0, 0], rig: Rig | null = null;
+  let [raf, last, time, stopped, quality, size, p, first, warp, before, veil] = [0, 0, 0, false, 1, '', -1, true, false, 0, 0], rig: Rig | null = null;
+  const weary = strain(25, 30, 0.84, 0.5);
 
   function fit() {
     const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)], scale = Math.min(2, devicePixelRatio || 1, Math.sqrt(pixels[+small] / (wide * high))) * quality, next = `${wide}x${high}@${scale}`;
@@ -64,8 +66,7 @@ export function journey([canvas, still, onFail, onReady]: Parameters<Staged['run
     } catch (error) { stop(); return onFail(error); }
     if (first) { first = false; onReady(); }
     // 重い端末では、画素を少しずつ減らす
-    slow = gap > 25 && gap < 99 ? slow + 1 : Math.max(0, slow - 0.6);
-    if (slow > 30 && quality > 0.5) { quality *= 0.84; slow = -30; }
+    quality = weary(gap);
   }
   const lost = (event: Event) => { event.preventDefault(); stop(); onFail(event); };
   function stop() {

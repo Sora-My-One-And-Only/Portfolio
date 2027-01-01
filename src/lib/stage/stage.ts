@@ -5,6 +5,7 @@ import {
 import { EffectComposer, type Pass } from 'postprocessing';
 import { SEAMS, whereAmI, type Moment, type Runner, type Staged } from '../scene/runner';
 import { cancelActiveSmoothScroll } from '../smooth-scroll';
+import { strain } from '../strain';
 import { breathe, setAir, type Air } from './air';
 import { CUE } from './cue';
 import { GradeEffect, type Grade } from './grade';
@@ -69,7 +70,6 @@ export interface Set3D extends Partial<Room> {
 
 /** 画素数の上限。力の弱い端末では、さらに下げる */
 const [PIXELS, PIXELS_LIGHT] = [2_300_000, 1_000_000];
-const [SLOWER, LOWEST, HEAVY_MS] = [0.84, 0.42, 22];
 /** 動きを減らす設定で、合図（cue.ts）のあとに描き続ける長さ。明かりが移りきるまで（ミリ秒） */
 const NUDGED_MS = 900;
 
@@ -114,7 +114,8 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   const frame = new Vector2();
 
   const [eye, aim, side, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-  let [raf, last, drawnAt, clock, chapter, scrolled, goal, aside, quality, slow, shut] = [0, 0, 0, 0, -1, -1, 0, -1, 1, 0, 0];
+  let [raf, last, ticked, drawnAt, clock, chapter, scrolled, goal, aside, quality, shut] = [0, 0, 0, 0, 0, -1, -1, 0, -1, 1, 0];
+  const weary = strain(22, 26, 0.84, 0.42);
   let [ready, shown, stopped] = [false, false, false];
   let [turns, nudged] = [CUE.turns, -NUDGED_MS];
   let mood: typeof moods[number] | undefined;
@@ -258,6 +259,8 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     if (stopped || document.hidden) return;
     raf = requestAnimationFrame(loop);
     if (!ready) return;
+    // 重いかどうかは、描かなかったコマも含めた間で見る。描いたコマどうしで計ると、専用ページのうしろで、わざと間引いた分まで重いと見なし、戻ったときに景色がぼやける
+    [quality, ticked] = [weary(time - ticked), time];
     try {
       const turned = scrollY !== scrolled;
       if (turned) {
@@ -312,8 +315,6 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
         // 仮の置き場所から、板の上へ移った分を、同じコマのうちに計算し直す
         if (sheets && !away) lay(sheets);
       }
-      slow = delta > HEAVY_MS && delta < 99 ? slow + 1 : Math.max(0, slow - 0.6);
-      if (slow > 26 && quality > LOWEST) { quality *= SLOWER; slow = -30; }
     } catch (error) {
       stop();
       onFail(error);

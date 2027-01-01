@@ -6,6 +6,7 @@ import { rest } from '../rest';
 import { flood } from '../splat/cover';
 import { link as told, PAIRS } from '../splat/link';
 import { clamp } from '../stage/maths';
+import { strain } from '../strain';
 import type { Staged } from './runner';
 import { art, drawer, gather, type Box, type Shown } from './splat-draw';
 import { eggs, type Hand } from './splat-eggs';
@@ -35,7 +36,8 @@ export const SPLAT_WALL: Staged = {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = matchMedia('(pointer: coarse)').matches || innerWidth < 800, root = canvas.parentElement!, html = document.documentElement;
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })!; let stopped = false; if (!gl) { queueMicrotask(() => onFail(Error('webgl2'))); return { pulse: () => false, stop() {} }; }
     const ink = field(gl), quick: Stamp[] = []; let raf = 0, pen: ReturnType<typeof drawer> | null = null, plan: Plan | null = null, road: Road | null = null, words: Word[] = [], runs: Run[] = [], beads: Bead[] = [], rings: { x: number; y: number; t: number; amp: number; long: number }[] = [], marks: Mark[] = [], dirty: Box[] = [], track = new Map<string, { sign: string; box: Box }>();
-    let [last, time, top, idle, scrolled, quality, slow, painted, swam, laid] = [0, 0, -1, 9, -1, 1, 0, 0, 0, ''], [first, main, stale, lang, posted, size] = [true, still() === null, true, '', '', ''], pointer: [number, number] | null = null, stroke: [number, number] | null = null, pair = 0, tide: { to: number; x: number; y: number; t: number; far: number } | null = null; const seen = new Set<number>(), swim = { it: swimmer(1, calm), unit: 1 };
+    const weary = strain(26, 26, 0.82, 0.5);
+    let [last, time, top, idle, scrolled, quality, painted, swam, laid] = [0, 0, -1, 9, -1, 1, 0, 0, ''], [first, main, stale, lang, posted, size] = [true, still() === null, true, '', '', ''], pointer: [number, number] | null = null, stroke: [number, number] | null = null, pair = 0, tide: { to: number; x: number; y: number; t: number; far: number } | null = null; const seen = new Set<number>(), swim = { it: swimmer(1, calm), unit: 1 };
     const chapterAt = (y: number) => { let i = 0; plan!.tops.forEach((t, k) => { if (y >= t) i = k; }); return i; }, span = (i: number) => Math.max(1, (plan!.tops[i + 1] ?? plan!.high) - plan!.tops[i]);
     const keep = (s: Stamp) => { if (s.shape !== 'burst' && s.shape !== 'drop') return; const i = chapterAt(s.y); marks.push({ chapter: i, x: s.x / plan!.wide, y: (s.y - plan!.tops[i]) / span(i), r: s.w / plan!.unit, team: s.team, seed: s.seed ?? 0, shape: s.shape }); if (marks.length > 260) marks.shift(); };
     const press = (...stamps: Stamp[]) => { ink.add(...stamps); for (const s of stamps) dirty.push(reach(s)); };
@@ -114,7 +116,7 @@ export const SPLAT_WALL: Staged = {
         if (main) place(spot, now_, y, H);
       } catch (error) { stop(); onFail(error); return; }
       if (first) { first = false; onReady(); setTimeout(() => { if (!stopped) flood.warm(); }, 1200); }
-      slow = gap > 26 && gap < 140 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 26 && quality > 0.5) { quality *= 0.82; slow = -30; }
+      quality = weary(gap);
     }
     const falls: Shown['beads'] = [];
     /** 文章や絵のある所か（そこには、訪問者の墨を落とさない） */
