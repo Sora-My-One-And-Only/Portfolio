@@ -55,8 +55,11 @@ vec4 lots(int a, int b) {
   n ^= n >> 13u;
   return vec4(uvec4(n, n >> 8u, n >> 16u, n >> 24u) & 255u) / 255.0;
 }
-struct Plank { vec2 n; float tone, gap, lift, iron, pit; };
-/** 場所 p（u。壁の真ん中が 0、下向きが正）の板。fine は、画面の 1u の画素数。tone は明るさ（0.5 がふつう）、gap は板のすき間、lift は出っぱり、iron は釘の頭、pit は釘のまわりの陰 */
+struct Plank { vec2 n; float tone, gap, lift, iron, pit, rust, age; };
+/**
+ * 場所 p（u。壁の真ん中が 0、下向きが正）の板。fine は、画面の 1u の画素数。tone は明るさ（0.5 がふつう）、gap は板のすき間、lift は出っぱり、iron は釘の頭、pit は釘のまわりの陰、
+ * rust は錆の染み、age は、雨風で木の色が抜けた度合い（0 は茶色、1 は銀色）
+ */
 Plank board(vec2 p, float fine) {
   p.x = mod(p.x - posts[0].x, ${f(ACROSS)}) + posts[0].x;
   // どの板の上か。端から比べる（半分ずつに絞って探すと、番地を変えながら読むことになり、かえって重い）
@@ -73,22 +76,28 @@ Plank board(vec2 p, float fine) {
   one.n = (c.xy * 2.0 - 1.004) * way + (lot.zw - 0.5) * vec2(0.10, 0.03) * (1.0 - one.gap);
   one.tone = c.z * (0.78 + 0.42 * fract(lot.x * 2.0));
   one.lift = 0.40 * fract(lot.y * 2.0) - 0.12;
+  // 色の抜け方は、板ごとに違う。出っぱった木目ほど、よく抜ける
+  one.age = clamp(1.35 * fract(lot.z * 5.0) - 0.30 + 0.55 * (c.z - 0.5), 0.0, 1.0);
   // 釘は、裏の横木の所に 2 本ずつ。継ぎ目では、上と下の板のどちらにも打つ
   float far = (v < 0.5 ? v : v - 1.0) * ${f(SHEET.long)}, rail = floor(p.y / ${f(RAIL)} + 0.5);
   bool right = t > 0.5, joint = abs(far) < ${f(RAIL / 2)};
   vec4 nail = lots(k * 2 + (right ? 1 : 0) + 400, int(rail) * 2 + (joint && far > 0.0 ? 1 : 0));
   vec2 d = vec2((right ? t - 1.0 : t) * post.y + (right ? 1.0 : -1.0), joint ? far - sign(far) * 1.25 : p.y - rail * ${f(RAIL)}) + (nail.xy - 0.5) * 0.55;
   float r = length(d), head = 0.31 + 0.09 * nail.z;
-  one.iron = 0.0;
-  one.pit = 0.0;
-  // 鉄の錆が、雨に溶けて流れた筋
-  if (d.y > 0.0 && d.y < 9.0) one.tone *= 1.0 - (0.18 + 0.30 * nail.w) * exp(-d.x * d.x / (0.035 + 0.016 * d.y)) * smoothstep(3.0 + 6.0 * nail.z, 0.4, d.y);
+  one.iron = one.pit = one.rust = 0.0;
+  // 鉄の錆が、雨に溶けて流れた筋。木目の谷を伝うので、細く分かれる
+  if (d.y > 0.0 && d.y < 9.0) {
+    float run = exp(-d.x * d.x / (0.045 + 0.022 * d.y)) * smoothstep(3.0 + 6.0 * nail.z, 0.4, d.y);
+    one.tone *= 1.0 - (0.14 + 0.24 * nail.w) * run;
+    one.rust = run * (0.35 + 0.65 * nail.w) * (1.35 - 0.8 * c.z);
+  }
   if (r < 1.1) {
     // 鍛冶屋が 4 回打って作った、角の立った頭
     float turn = nail.w * 6.28318, a = atan(d.y, d.x) + turn, side = (floor(a / 1.5708) + 0.5) * 1.5708 - turn;
     r *= 1.0 + 0.07 * cos(a * 4.0);
     one.iron = smoothstep(head + 0.03, head - 0.03, r);
     one.pit = smoothstep(head + 0.50, head, r);
+    one.rust = max(one.rust, 0.85 * one.pit * one.pit);
     vec2 slope = vec2(cos(side), -sin(side)) * 0.46 * smoothstep(0.24, 0.34, r / head) + vec2(d.x, -d.y) / max(r, 0.01) * 0.55 * smoothstep(0.78, 1.0, r / head);
     one.n = mix(one.n * (1.0 - 0.5 * one.pit), slope, one.iron);
   }

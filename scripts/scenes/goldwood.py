@@ -1,7 +1,7 @@
 """
 金色の大樹（goldtree.py）の、幹・根・枝。
 太さの違う何十本もの根が、遠くの地面からひと続きのまま集まり、ねじれながら絡みあって昇り、上でほどけて枝になる。
-根と根のすき間からは、内側の光が漏れる。長さは、高さ 100 の木として書く。
+根と根のすき間と、樹皮の深い割れ目からは、内側の光が漏れる。長さは、高さ 100 の木として書く。
 """
 import math
 
@@ -9,7 +9,11 @@ import bpy
 import numpy as np
 from mathutils import kdtree
 
+from ring_skin import adder, mix, picture, ramp, sums
+
 TAU = math.tau
+# 樹皮の絵 1 枚の、横と縦。遠くから見ても、裂けた樹皮の 1 枚ずつが分かる大きさにする
+PLATES = (17.0, 23.0)
 
 
 def curve(points, n):
@@ -24,7 +28,7 @@ def curve(points, n):
 
 
 def pipe(path, radii, sides=14, flute=0.0, phase=0.0):
-    """曲がりに沿った、ひと続きの管。flute は、樹皮のように縦へ走る溝の深さ。点・面・すじの高さ（0〜1）を返す"""
+    """曲がりに沿った、ひと続きの管。flute は、表のゆるい起伏の深さ。点・面・樹皮を貼る場所（横, 縦）を返す。貼り合わせの継ぎ目は、いつも幹の内側へ向ける"""
     way = np.gradient(path, axis=0)
     way /= np.linalg.norm(way, axis=1, keepdims=True) + 1e-9
     side, s = np.zeros_like(path), np.cross(way[0], (0.31, 0.17, 0.94))
@@ -32,16 +36,16 @@ def pipe(path, radii, sides=14, flute=0.0, phase=0.0):
         s = s - w * (s @ w)
         s /= np.linalg.norm(s) + 1e-9
         side[i] = s
-    up, a = np.cross(way, side), np.arange(sides) * TAU / sides
+    up, inner = np.cross(way, side), path * (-1, -1, 0)
+    back = np.unwrap(np.arctan2((inner * up).sum(1), (inner * side).sum(1)))
+    a = back[:, None] + np.arange(sides + 1) * TAU / sides
     along = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])[:, None]
-    drift = along * 0.21 + phase + 0.9 * np.sin(along * 0.31 + phase)
-    # 細い繊維の束に見えるよう、間隔の違うすじを重ねる（溝の数は、1 周で閉じる整数にする）
-    line = 0.5 * np.abs(np.cos(4 * a + drift * 0.6)) ** 0.7 + 0.3 * np.abs(np.cos(7 * a - drift * 0.9 + 1.7 * np.sin(along * 0.17 + a))) ** 0.6 + 0.2 * np.abs(np.cos(3 * a + drift * 1.4))
-    groove = 1 + flute * (0.40 * np.cos(3 * a + along * 0.13 + phase) + 0.9 * (line - 0.62))
-    ring = side[:, None] * np.cos(a)[None, :, None] + up[:, None] * np.sin(a)[None, :, None]
+    groove = 1 + flute * (0.55 * np.cos(2 * a + along * 0.13 + phase) + 0.45 * np.cos(3 * a - along * 0.21 + phase * 2.3))
+    ring = side[:, None] * np.cos(a)[..., None] + up[:, None] * np.sin(a)[..., None]
     verts = (path[:, None] + ring * (radii[:, None] * groove)[..., None]).reshape(-1, 3)
-    i, k = np.arange(len(path) - 1)[:, None] * sides, np.arange(sides)
-    return verts, np.stack([i + k, i + (k + 1) % sides, i + sides + (k + 1) % sides, i + sides + k], -1).reshape(-1, 4), np.broadcast_to(line, ring.shape[:2]).ravel()
+    i, k = np.arange(len(path) - 1)[:, None] * (sides + 1), np.arange(sides)
+    skin = np.stack([np.broadcast_to(np.arange(sides + 1) / sides * TAU * np.percentile(radii, 70) + phase * 5.3, a.shape), np.broadcast_to(along + phase * 11.7, a.shape)], -1).reshape(-1, 2)
+    return verts, np.stack([i + k, i + k + 1, i + sides + 2 + k, i + sides + 1 + k], -1).reshape(-1, 4), skin
 
 
 def tubes(a, b, ra, rb, sides):
@@ -87,7 +91,9 @@ def strands(rng):
             body = body * wide
             # 所々に、こぶ
             body = body * (1 + 0.10 * np.sin(u * 23 + k * 1.7) * np.sin(u * 9 + k)) + 0.015
-            out.append((path, body, round(n * 0.64) if reach else None))
+            # 細いつるは、多いと、わらの束に見える。3 本に 1 本だけを、太めにして残す
+            if reach or k % 3 == 0:
+                out.append((path, body if reach else body * 1.7, round(n * 0.64) if reach else None))
     return out
 
 
@@ -175,42 +181,36 @@ def thickness(places, parent, tip=0.055):
     return np.minimum(pipe_ ** (1 / 2.3) * 1.05, 0.95), steps
 
 
-def bark(scale, bright):
-    """金色の樹皮。左上からの光で明暗を付け、根のすき間からは、内側の光を漏らす"""
+def bark(scale, bright, at):
+    """金色の樹皮。左上からの光で明暗を付ける。浅い割れ目は暗く沈み、深い割れ目と、根のすき間からは、内側の光が漏れる。at は、根もとの場所"""
     m = bpy.data.materials.new('goldwood')
     m.use_nodes = True
-    nodes, links = m.node_tree.nodes, m.node_tree.links
-    b = nodes['Principled BSDF']
+    b, add = m.node_tree.nodes['Principled BSDF'], adder(m)
     b.inputs['Base Color'].default_value, b.inputs['Roughness'].default_value = (0, 0, 0, 1), 1.0
     # 自分で光る木なので、まわりの明かりは映さない
     b.inputs['Specular IOR Level'].default_value = 0.0
-
-    def add(kind, inputs=None, out=0, **settings):
-        node = nodes.new(f'ShaderNode{kind}')
-        for key, value in settings.items():
-            setattr(node, key, value)
-        for key, value in (inputs or {}).items():
-            slot = next(one for one in node.inputs if one.name == key and one.enabled) if isinstance(key, str) else node.inputs[key]
-            if isinstance(value, bpy.types.NodeSocket):
-                links.new(value, slot)
-            else:
-                slot.default_value = value
-        return node.outputs[out] if isinstance(out, int) else next(one for one in node.outputs if one.name == out and one.enabled)
-
-    ramp = lambda value, low, high, a=0.0, c=1.0: add('MapRange', {0: value, 1: low, 2: high, 3: a, 4: c}, interpolation_type='SMOOTHSTEP')
-    mix = lambda amount, a, c, kind='MIX': add('Mix', {'Factor': amount, 'A': a, 'B': c}, 'Result', data_type='RGBA', blend_type=kind)
-    grain = add('TexNoise', {'Vector': add('Mapping', {'Vector': add('TexCoord', out='Object'), 'Scale': tuple(v / scale for v in (0.9, 0.9, 0.11))}), 'Scale': 1.0, 'Detail': 5.0})
-    rough = add('Bump', {'Strength': 0.75, 'Distance': 0.55 * scale, 'Height': grain}, 'Normal')
-    lit = ramp(add('VectorMath', {0: rough, 1: (-0.66, -0.52, 0.54)}, 'Value', operation='DOT_PRODUCT'), -0.55, 0.90)
+    young, skin = add('Attribute', out=2, attribute_name='young'), add('Attribute', out=1, attribute_name='skin')
+    # 若い枝には、割れ目がない
+    old = ramp(add, young, 0.40, 0.18)
+    high = picture(add, 'bark', 'disp', add('Mapping', {'Vector': skin, 'Scale': (1 / PLATES[0], 1 / PLATES[1], 1)}))
+    wide = add('TexNoise', {'Vector': add('TexCoord', out='Object'), 'Scale': 0.16 / scale, 'Detail': 3.0})
+    rough = add('Bump', {'Strength': sums(add, 'MULTIPLY', old, 0.9), 'Distance': 0.62 * scale, 'Height': high}, 'Normal')
+    # 1 本ずつの根だけに明暗を付けると、幹ぜんたいが平らに見える。幹の丸みの向きも、混ぜる
+    round_ = add('VectorMath', {0: add('VectorMath', {0: add('VectorMath', {0: add('TexCoord', out='Object'), 1: tuple(at)}, operation='SUBTRACT'), 1: (1, 1, 0)}, operation='MULTIPLY')}, operation='NORMALIZE')
+    face = add('VectorMath', {0: rough, 1: add('VectorMath', {0: round_, 3: 0.75}, operation='SCALE')}, operation='ADD')
+    lit = ramp(add, add('VectorMath', {0: face, 1: (-0.66, -0.52, 0.54)}, 'Value', operation='DOT_PRODUCT'), -0.75, 1.25)
     open_ = add('AmbientOcclusion', {'Distance': 3.0 * scale}, 'AO', samples=12)
-    young, line = add('Attribute', out=2, attribute_name='young'), add('Attribute', out=2, attribute_name='line')
-    # すじの高い所は、磨いた金のように明るく、溝は、琥珀色に沈む
-    body = mix(lit, (0.050, 0.017, 0.0024, 1), (0.60, 0.295, 0.060, 1))
-    body = mix(add('Math', {0: ramp(line, 0.58, 0.90), 1: ramp(lit, 0.30, 0.85)}, operation='MULTIPLY'), body, (1.45, 0.95, 0.34, 1))
-    body = mix(young, body, (0.95, 0.56, 0.155, 1))
-    body = mix(ramp(open_, 0.20, 0.92), (0.012, 0.0035, 0.0005, 1), body)
-    # いちばん奥まったすき間だけを、光らせる
-    seam = add('Math', {0: ramp(open_, 0.40, 0.08), 1: ramp(grain, 0.40, 0.62)}, operation='MULTIPLY')
-    links.new(mix(seam, body, (3.2, 1.95, 0.62, 1)), b.inputs['Emission Color'])
+    own = add('NewGeometry', out='Random Per Island')
+    # 樹皮の面は、根ごとに、濃い金と、淡い金
+    body = mix(add, lit, (0.070, 0.022, 0.0028), mix(add, own, (0.44, 0.185, 0.029), (0.66, 0.315, 0.058)))
+    body = mix(add, sums(add, 'MULTIPLY', ramp(add, high, 0.62, 0.98), ramp(add, lit, 0.35, 0.90)), body, (1.10, 0.62, 0.165))
+    body = mix(add, young, body, (0.95, 0.56, 0.155))
+    split = sums(add, 'MULTIPLY', ramp(add, high, 0.50, 0.16), old)
+    body = mix(add, split, body, (0.034, 0.0095, 0.0012))
+    body = mix(add, ramp(add, open_, 0.20, 0.92), (0.012, 0.0035, 0.0005), body)
+    # 光が漏れるのは、深い割れ目の、ところどころと、いちばん奥まったすき間だけ
+    leak = sums(add, 'MULTIPLY', sums(add, 'MULTIPLY', ramp(add, high, 0.30, 0.06), old), ramp(add, wide, 0.40, 0.55))
+    seam = sums(add, 'MAXIMUM', leak, sums(add, 'MULTIPLY', ramp(add, open_, 0.40, 0.08), ramp(add, wide, 0.40, 0.56)))
+    m.node_tree.links.new(mix(add, seam, body, (3.1, 1.70, 0.40)), b.inputs['Emission Color'])
     b.inputs['Emission Strength'].default_value = 0.62 * bright
     return m

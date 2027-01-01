@@ -97,7 +97,7 @@ def high(x, y):
     return top * (1 - fall) + valley * fall + crag
 
 
-STONE = weathered(painted('stone', (0.020, 0.022, 0.018), (0.215, 0.205, 0.165), (0.52, 0.48, 0.36), 0.9, vary=0.30, grain=(1.1, 1.1, 1.1)))
+STONE = weathered(painted('stone', (0.020, 0.022, 0.018), (0.215, 0.205, 0.165), (0.52, 0.48, 0.36), 0.9, vary=0.30, grain=(1.1, 1.1, 1.1)), mossy=0.6)
 OLD = weathered(painted('old', (0.012, 0.016, 0.013), (0.130, 0.132, 0.105), (0.36, 0.34, 0.25), 0.9, vary=0.34, grain=(1.3, 1.3, 1.3)), 1.0, 0.03)
 CARVED = weathered(painted('carved', (0.018, 0.020, 0.016), (0.200, 0.192, 0.155), (0.50, 0.46, 0.34), 0.9, edge=0.02, grime=0.6, vary=0.0, grain=(2.4, 2.4, 2.4)), 0.35, 0.006)
 FAR = far(painted('far', (0.030, 0.032, 0.024), (0.200, 0.185, 0.140), (0.46, 0.41, 0.29), 0.95, edge=0.05, vary=0.18, grain=(0.12, 0.12, 0.12)), 7)
@@ -148,7 +148,7 @@ def traveller(x, y, z, face, pose):
     with moved(Matrix.Translation((x, y, z)) @ Matrix.Rotation(face + math.pi, 4, 'Z') @ Matrix.Scale(1.5, 4)):
         hare(pose)
     # 場面の光は強いので、外套の赤を沈める
-    for name in ('cloth', 'hem'):
+    for name in ('cloth', 'cloak', 'hem', 'twine'):
         tree = bpy.data.materials[name].node_tree
         slot = tree.nodes['Principled BSDF'].inputs['Base Color']
         dim = tree.nodes.new('ShaderNodeHueSaturation')

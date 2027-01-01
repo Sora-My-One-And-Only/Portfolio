@@ -13,83 +13,53 @@ import kit
 from cloth import capsule
 from hextech import SOLID, painted, tag
 from pelt import SIDES, ball, bar, loop, lump, moved
+from ring_skin import adder, mix, picture, ramp, sums
 
 # 壺の横顔：（半径, 高さ）
 OUTLINE = [(0.0, 0.0), (0.205, 0.0), (0.262, 0.018), (0.345, 0.095), (0.440, 0.215), (0.512, 0.360), (0.545, 0.525), (0.535, 0.690), (0.478, 0.850), (0.380, 0.965), (0.292, 1.030), (0.262, 1.075), (0.270, 1.125), (0.322, 1.170), (0.345, 1.205), (0.330, 1.232), (0.278, 1.222), (0.250, 1.170)]
 
 
 def clay(name, dirt, glaze=True):
-    """素焼き。dirt より下は、泥をかぶっている。glaze は、肩から垂れた釉薬"""
-    m = painted(name, (0.050, 0.022, 0.012), (0.330, 0.150, 0.078), (0.68, 0.40, 0.22), 0.88, edge=0.022, grime=0.55, vary=0.0, grain=(5, 5, 5), mottle=0.55)
-    n, link = m.node_tree.nodes, m.node_tree.links.new
-    b = n['Principled BSDF']
+    """
+    素焼き：ろくろの細い筋・小さなくぼみと欠け（ring_skin.py の石の絵から写す）・窯の火が当たった黒いむら・にじみ出て乾いた塩の白さ。
+    dirt より下は、泥をかぶっている。glaze は、肩から垂れた釉薬
+    """
+    m = painted(name, (0.050, 0.022, 0.012), (0.330, 0.150, 0.078), (0.68, 0.40, 0.22), 0.88, edge=0.022, grime=0.55, vary=0.0, grain=(5, 5, 5), mottle=0.40)
+    add, b, link = adder(m), m.node_tree.nodes['Principled BSDF'], m.node_tree.links.new
+    here = add('TexCoord', out='Object')
+    high = add('SeparateXYZ', {0: here}, 'Z')
+
+    def cloud(scale, detail=3.0, stretch=(1, 1, 1)):
+        return add('TexNoise', {'Vector': add('Mapping', {'Vector': here, 'Scale': stretch}), 'Scale': scale, 'Detail': detail})
+
+    tile = add('VectorMath', {0: here, 3: 1 / 0.85}, operation='SCALE')
+    worn, stain = picture(add, 'stone', 'disp', tile, 0.25), picture(add, 'stone', 'diff', tile, 0.25)
+    # 土の色。しみは石の絵から、半分だけ掛ける
     base = b.inputs['Base Color'].links[0].from_socket
-    where, split = n.new('ShaderNodeTexCoord'), n.new('ShaderNodeSeparateXYZ')
-    link(where.outputs['Object'], split.inputs[0])
-
-    def noise(scale, detail=3.0, stretch=(1, 1, 1)):
-        one, sized = n.new('ShaderNodeTexNoise'), n.new('ShaderNodeMapping')
-        sized.inputs['Scale'].default_value = stretch
-        one.inputs['Scale'].default_value, one.inputs['Detail'].default_value = scale, detail
-        link(where.outputs['Object'], sized.inputs[0])
-        link(sized.outputs[0], one.inputs['Vector'])
-        return one.outputs[0]
-
-    def maths(kind, a, c):
-        one = n.new('ShaderNodeMath')
-        one.operation = kind
-        for k, v in enumerate((a, c)):
-            if isinstance(v, (int, float)):
-                one.inputs[k].default_value = v
-            else:
-                link(v, one.inputs[k])
-        return one.outputs[0]
-
-    def ramp(x, lo, hi, a=0.0, c=1.0):
-        one = n.new('ShaderNodeMapRange')
-        one.interpolation_type = 'SMOOTHSTEP'
-        for key, value in (('From Min', lo), ('From Max', hi), ('To Min', a), ('To Max', c)):
-            one.inputs[key].default_value = value
-        link(x, one.inputs[0])
-        return one.outputs[0]
-
-    def mix(a, c, f):
-        one = n.new('ShaderNodeMix')
-        one.data_type = 'RGBA'
-        for key, v in (('A', a), ('B', c)):
-            if isinstance(v, tuple):
-                one.inputs[key].default_value = (*v, 1)
-            else:
-                link(v, one.inputs[key])
-        link(f, one.inputs['Factor'])
-        return one.outputs['Result']
-
-    rough = None
-    height = maths('MULTIPLY', noise(38, 5), 0.5)
+    base = mix(add, 0.60, base, add('VectorMath', {0: stain, 3: 2.0}, operation='SCALE'), 'MULTIPLY')
+    base = mix(add, ramp(add, cloud(1.7, 3.0), 0.56, 0.74, 0.0, 0.55), base, (0.085, 0.045, 0.030))
+    bloom = sums(add, 'MULTIPLY', ramp(add, cloud(2.6, 6.0, (1, 1, 0.45)), 0.50, 0.72), ramp(add, worn, 0.25, 0.70, 0.35, 1.0))
+    base = mix(add, sums(add, 'MULTIPLY', bloom, 0.42), base, (0.560, 0.400, 0.270))
+    # ろくろの筋は、ところどころ、なでて消えている
+    turned = sums(add, 'SINE', sums(add, 'ADD', sums(add, 'MULTIPLY', high, 290.0), sums(add, 'MULTIPLY', cloud(2.2, 2.0), 9.0)), 0.0)
+    turned = sums(add, 'MULTIPLY', turned, ramp(add, cloud(3.1, 2.0), 0.40, 0.62, 0.02, 0.15))
+    height = sums(add, 'ADD', sums(add, 'ADD', sums(add, 'MULTIPLY', worn, 0.95), sums(add, 'MULTIPLY', cloud(38, 5.0), 0.22)), turned if glaze else 0.0)
+    rough = ramp(add, worn, 0.20, 0.80, 0.98, 0.78)
     if glaze:
         # 釉薬のふちは、ところどころ、しずくの形に長く垂れる
-        runs = maths('ADD', split.outputs['Z'], maths('MULTIPLY', noise(3.4, 1.0, (1, 1, 0.10)), 0.62))
-        mask = ramp(runs, 1.125, 1.142)
-        deep = mix((0.010, 0.034, 0.026), (0.052, 0.128, 0.082), ramp(noise(9, 3, (1, 1, 0.25)), 0.35, 0.65))
-        base = mix(base, deep, mask)
-        rough = mask
-        # 釉薬は、肌より一段ふくらむ
-        height = maths('ADD', maths('MULTIPLY', height, ramp(runs, 1.10, 1.15, 1.0, 0.12)), maths('MULTIPLY', ramp(runs, 1.118, 1.160), 1.6))
-    mud = ramp(maths('ADD', split.outputs['Z'], maths('MULTIPLY', noise(6, 4), 0.34)), dirt + 0.20, dirt + 0.06)
-    base = mix(base, mix((0.030, 0.022, 0.014), (0.115, 0.082, 0.046), ramp(noise(14, 4), 0.3, 0.7)), mud)
+        runs = sums(add, 'ADD', high, sums(add, 'MULTIPLY', cloud(3.4, 1.0, (1, 1, 0.10)), 0.62))
+        coat = ramp(add, runs, 1.125, 1.142)
+        base = mix(add, coat, base, mix(add, ramp(add, cloud(9, 3.0, (1, 1, 0.25)), 0.35, 0.65), (0.010, 0.034, 0.026), (0.052, 0.128, 0.082)))
+        # 釉薬は、肌より一段ふくらみ、下のくぼみを埋める
+        height = sums(add, 'ADD', sums(add, 'MULTIPLY', height, ramp(add, runs, 1.10, 1.15, 1.0, 0.12)), sums(add, 'MULTIPLY', ramp(add, runs, 1.118, 1.160), 1.6))
+    mud = ramp(add, sums(add, 'ADD', high, sums(add, 'MULTIPLY', cloud(6, 4.0), 0.34)), dirt + 0.20, dirt + 0.06)
+    base = mix(add, mud, base, mix(add, ramp(add, cloud(14, 4.0), 0.3, 0.7), (0.030, 0.022, 0.014), (0.115, 0.082, 0.046)))
+    if glaze:
+        rough = add('Mix', {'Factor': coat, 'A': rough, 'B': ramp(add, mud, 0.0, 0.6, 0.13, 0.9)}, 'Result', data_type='FLOAT')
+    height = sums(add, 'ADD', height, sums(add, 'MULTIPLY', sums(add, 'MULTIPLY', mud, cloud(24, 5.0)), 1.3))
     link(base, b.inputs['Base Color'])
-    if rough is not None:
-        dry = ramp(mud, 0.0, 0.6, 0.13, 0.9)
-        one = n.new('ShaderNodeMix')
-        link(rough, one.inputs['Factor'])
-        one.inputs['A'].default_value = 0.86
-        link(dry, one.inputs['B'])
-        link(one.outputs['Result'], b.inputs['Roughness'])
-    height = maths('ADD', height, maths('MULTIPLY', maths('MULTIPLY', mud, noise(24, 5)), 1.3))
-    relief = n.new('ShaderNodeBump')
-    relief.inputs['Strength'].default_value, relief.inputs['Distance'].default_value = 0.8, 0.014
-    link(height, relief.inputs['Height'])
-    link(relief.outputs[0], b.inputs['Normal'])
+    link(rough, b.inputs['Roughness'])
+    link(add('Bump', {'Strength': 0.8, 'Distance': 0.014, 'Height': height}), b.inputs['Normal'])
     return m
 
 

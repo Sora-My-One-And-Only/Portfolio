@@ -55,20 +55,20 @@ def golden_tree(at, tall, seed=5, sprigs=24000, bright=1.0):
     """tall は、てっぺんまでの高さ。中では、高さ 100 の木として組む。sprigs は、写す小枝の数"""
     rng = np.random.default_rng(seed)
     scale, base = tall / 100.0, np.array(at)
-    wood = bark(scale, bright)
+    wood = bark(scale, bright, at)
     roots, crown = strands(rng), lobes(rng)
     roots += forks(roots, np.array([one[0] for one in crown if one[1][0] > 3.4]), rng)
 
-    def timber(name, verts, faces, young, line):
-        """young は、点ごとの若さ（細くて光る枝ほど 1）、line は、樹皮のすじの高さ"""
+    def timber(name, verts, faces, young, skin):
+        """young は、点ごとの若さ（細くて光る枝ほど 1）、skin は、樹皮を貼る場所"""
         made = quick_mesh(name, verts * scale + base, faces, wood, None, GLOW, True)
-        for key, value in (('young', young), ('line', line)):
-            made.data.attributes.new(key, 'FLOAT', 'POINT').data.foreach_set('value', value.astype(np.float32))
+        made.data.attributes.new('young', 'FLOAT', 'POINT').data.foreach_set('value', young.astype(np.float32))
+        made.data.attributes.new('skin', 'FLOAT2', 'POINT').data.foreach_set('vector', skin.astype(np.float32).ravel())
     starts = []
     for number, (path, wide, limb) in enumerate(roots):
-        verts, faces, line = pipe(path, wide, 56 if wide.max() > 1.5 else 28 if wide.max() > 0.5 else 6, 0.30 if wide.max() > 0.5 else 0.0, number * 1.9)
+        verts, faces, skin = pipe(path, wide, 56 if wide.max() > 1.5 else 28 if wide.max() > 0.5 else 8, 0.16 if wide.max() > 0.5 else 0.0, number * 1.9)
         young = np.clip((path[:, 2] - 44) / 46, 0, 1) * 0.55
-        timber('strand', verts, faces, np.repeat(young, len(verts) // len(path)), line)
+        timber('strand', verts, faces, np.repeat(young, len(verts) // len(path)), skin)
         if limb:
             starts += list(path[limb::3])
     places, parent = grow(starts, targets(crown, rng), 1.25, 30, 2.3)
@@ -76,6 +76,6 @@ def golden_tree(at, tall, seed=5, sprigs=24000, bright=1.0):
     thick, steps = thickness(places, parent)
     kids = np.nonzero(parent >= 0)[0]
     verts, faces = tubes(places[parent[kids]], places[kids], np.minimum(thick[parent[kids]], thick[kids] * 1.3), thick[kids], 7)
-    timber('branch', verts, faces, np.repeat(np.clip(0.42 + 0.55 * np.exp(-thick[kids] / 0.22), 0, 1), 14), np.full(len(verts), 0.7))
+    timber('branch', verts, faces, np.repeat(np.clip(0.42 + 0.55 * np.exp(-thick[kids] / 0.22), 0, 1), 14), np.zeros((len(verts), 2)))
     many = foliage(places, thick, crown, sprigs, bright, at, scale, quick_mesh, rng)
     print('TREE', len(places), 'nodes', many, 'sprigs')

@@ -5,43 +5,52 @@ ELDEN RING の世界の、積み石・石畳・がれき。箱を並べただけ
 import functools
 import math
 
-import bpy
 import numpy as np
 
 from goldtree import quick_mesh
 from hextech import SOLID
 from ring_kit import lintel, rng, voussoirs
+from ring_skin import adder, mix, picture, ramp, sums
 from ring_wild import Lumps
 
 
 # ---- 石の肌 ----
-def weathered(mat, size=1.0, deep=0.02):
-    """石の肌：うねり・小さなくぼみ・細い割れ目を、凹凸で足す。つながった石 1 つごとに、模様をずらす"""
-    n, link = mat.node_tree.nodes, mat.node_tree.links.new
-
-    def add(kind, inputs=None, out=0, **settings):
-        node = n.new(f'ShaderNode{kind}')
-        for key, value in settings.items():
-            setattr(node, key, value)
-        for key, value in (inputs or {}).items():
-            slot = next(one for one in node.inputs if one.name == key and one.enabled) if isinstance(key, str) else node.inputs[key]
-            if isinstance(value, bpy.types.NodeSocket):
-                link(value, slot)
-            else:
-                slot.default_value = value
-        return node.outputs[out]
-
-    own = add('Math', {0: add('NewGeometry', out='Random Per Island'), 1: 57.0}, operation='MULTIPLY')
-    at = add('VectorMath', {0: add('Mapping', {'Vector': add('TexCoord', out='Object'), 'Scale': (1 / size,) * 3}), 1: own}, operation='ADD')
-    wave = add('TexNoise', {'Vector': at, 'Scale': 2.2, 'Detail': 9.0, 'Roughness': 0.62})
-    pits = add('MapRange', {0: add('TexNoise', {'Vector': at, 'Scale': 11.0, 'Detail': 3.0}), 1: 0.30, 2: 0.44, 3: 0.0, 4: 1.0}, interpolation_type='SMOOTHSTEP')
-    bent = add('VectorMath', {0: at, 1: add('VectorMath', {0: add('TexNoise', {'Vector': at, 'Scale': 3.0, 'Detail': 5.0}, 'Color'), 1: (0.45, 0.45, 0.45)}, operation='MULTIPLY')}, operation='ADD')
-    split = add('MapRange', {0: add('TexVoronoi', {'Vector': bent, 'Scale': 0.85}, feature='DISTANCE_TO_EDGE'), 1: 0.0, 2: 0.022, 3: 0.0, 4: 1.0})
+def weathered(mat, size=1.0, deep=0.02, mossy=0.0):
+    """
+    石の肌：風化したくぼみ・はがれた割れ口・雨の筋・地衣を、描いた材質（ring_skin.py）から写し、まれに走る割れ目を足す。つながった石 1 つごとに、場所をずらす。
+    size は模様の大きさ、deep は凹凸の深さ（m）、mossy は、上を向いた石のふちから広がる、こけの多さ（0〜1）
+    """
+    add, b, link = adder(mat), mat.node_tree.nodes['Principled BSDF'], mat.node_tree.links.new
+    own, here = add('NewGeometry', out='Random Per Island'), add('TexCoord', out='Object')
+    at = add('VectorMath', {0: add('VectorMath', {0: here, 3: 1 / size}, operation='SCALE'), 1: sums(add, 'MULTIPLY', own, 57.0)}, operation='ADD')
+    tile = add('VectorMath', {0: at, 3: 1 / 1.6}, operation='SCALE')
+    # くぼみや割れ口が、どの石にも同じだけ並ぶと、模様に見える。荒れた石と、すり減ってなめらかな石を、まぜる
+    worn = ramp(add, sums(add, 'ADD', own, sums(add, 'MULTIPLY', add('TexNoise', {'Vector': at, 'Scale': 1.1, 'Detail': 2.0}), 0.9)), 0.62, 1.25, 0.16, 1.0)
+    skin = lambda kind, calm: mix(add, worn, calm, picture(add, 'stone', kind, tile, 0.2)) if kind == 'diff' else add('Mix', {'Factor': worn, 'A': calm, 'B': picture(add, 'stone', kind, tile, 0.2)}, 'Result', data_type='FLOAT')
+    cloud = add('TexNoise', {'Vector': at, 'Scale': 1.3, 'Detail': 4.0})
+    wave = add('TexNoise', {'Vector': at, 'Scale': 2.6, 'Detail': 7.0, 'Roughness': 0.55})
     # 割れ目は、所々にだけ走る
-    some = add('MapRange', {0: add('TexNoise', {'Vector': at, 'Scale': 0.9}), 1: 0.50, 2: 0.60, 3: 1.0, 4: 0.0})
-    split = add('Math', {0: split, 1: some}, operation='MAXIMUM')
-    tall = add('Math', {0: add('Math', {0: wave, 1: 1.5}, operation='MULTIPLY'), 1: add('Math', {0: add('Math', {0: pits, 1: 0.35}, operation='MULTIPLY'), 1: add('Math', {0: split, 1: 0.8}, operation='MULTIPLY')}, operation='ADD')}, operation='ADD')
-    link(add('Bump', {'Strength': 1.0, 'Distance': deep, 'Height': tall}), n['Principled BSDF'].inputs['Normal'])
+    bent = add('VectorMath', {0: at, 1: add('VectorMath', {0: add('TexNoise', {'Vector': at, 'Scale': 3.0, 'Detail': 5.0}, 'Color'), 1: (0.45, 0.45, 0.45)}, operation='MULTIPLY')}, operation='ADD')
+    split = sums(add, 'MAXIMUM', ramp(add, add('TexVoronoi', {'Vector': bent, 'Scale': 0.85}, feature='DISTANCE_TO_EDGE'), 0.0, 0.022), ramp(add, add('TexNoise', {'Vector': at, 'Scale': 0.9}), 0.52, 0.60, 1.0, 0.0))
+    tall = sums(add, 'ADD', sums(add, 'ADD', sums(add, 'MULTIPLY', skin('disp', 0.71), 1.45), sums(add, 'MULTIPLY', wave, 0.7)), sums(add, 'MULTIPLY', split, 0.7))
+    # 平均が灰色の絵なので、2 倍して掛ける。湿った所は、暗く、つやが出る
+    colour = mix(add, 1.0, b.inputs['Base Color'].links[0].from_socket, add('VectorMath', {0: skin('diff', (0.5, 0.5, 0.5)), 3: 2.0}, operation='SCALE'), 'MULTIPLY')
+    damp = ramp(add, cloud, 0.58, 0.40)
+    colour = mix(add, sums(add, 'MULTIPLY', damp, 0.55), colour, mix(add, 1.0, colour, (0.46, 0.50, 0.46), 'MULTIPLY'))
+    dry = sums(add, 'SUBTRACT', ramp(add, skin('rough', 0.73), 0.10, 0.95, 0.55, 0.98), sums(add, 'MULTIPLY', damp, 0.16))
+    if mossy:
+        rim = add('AmbientOcclusion', {'Distance': 0.15}, 'AO', samples=8, inside=True)
+        creep = sums(add, 'ADD', rim, sums(add, 'MULTIPLY', add('TexNoise', {'Vector': here, 'Scale': 3.1, 'Detail': 8.0, 'Roughness': 0.65}), 0.9))
+        up = ramp(add, add('SeparateXYZ', {0: add('NewGeometry', out='Normal')}, 2), 0.35, 0.80)
+        moss = sums(add, 'MULTIPLY', ramp(add, creep, 0.92 + 0.34 * mossy, 0.78 + 0.34 * mossy), up)
+        cushion = picture(add, 'moss', 'disp', add('VectorMath', {0: here, 3: 1 / 0.7}, operation='SCALE'), 0.2)
+        tuft = sums(add, 'ADD', sums(add, 'MULTIPLY', cushion, 0.6), sums(add, 'MULTIPLY', add('TexNoise', {'Vector': here, 'Scale': 34.0, 'Detail': 3.0}), 0.5))
+        colour = mix(add, moss, colour, mix(add, ramp(add, tuft, 0.25, 0.80), (0.014, 0.019, 0.006), (0.100, 0.108, 0.030)))
+        tall = add('Mix', {'Factor': moss, 'A': tall, 'B': sums(add, 'ADD', tuft, 1.9)}, 'Result', data_type='FLOAT')
+        dry = add('Mix', {'Factor': moss, 'A': dry, 'B': 1.0}, 'Result', data_type='FLOAT')
+    link(colour, b.inputs['Base Color'])
+    link(dry, b.inputs['Roughness'])
+    link(add('Bump', {'Strength': 1.0, 'Distance': deep, 'Height': tall}), b.inputs['Normal'])
     return mat
 
 
