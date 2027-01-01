@@ -1,13 +1,16 @@
+import { compactGraphics } from '../graphics';
 import { MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, type Object3D, type Texture } from 'three';
 import { isMesh, model, tiled } from './load';
 import { cloudy } from './noise';
 
 const all = import.meta.glob<string>('../../assets/surfaces/*.webp', { eager: true, query: '?url', import: 'default' });
+const mobile = import.meta.glob<string>('../../assets/compact/surfaces/*.webp', { eager: true, query: '?url', import: 'default' });
+const lite = typeof document === 'undefined' || compactGraphics();
 const opened = new Map<string, Promise<Texture>>();
 
 /** 同じ絵は、世界の中で 1 回だけ開く */
 function art(name: string) {
-  const url = all[`../../assets/surfaces/${name}.webp`];
+  const url = (lite ? mobile[`../../assets/compact/surfaces/${name}.webp`] : null) ?? all[`../../assets/surfaces/${name}.webp`];
   if (!opened.has(name)) opened.set(name, url ? tiled(url, name.endsWith('-diff')) : Promise.reject(new Error(`${name}: src/assets/surfaces/ にない`)));
   return opened.get(name)!;
 }
@@ -39,6 +42,18 @@ export async function clad(root: Object3D) {
     const [name, use] = skin.name.split('#');
     skin.color.multiplyScalar(ROOM);
     if (use === undefined) return;
+    if (lite) {
+      // 携帯の遠景では壁や床の色を優先し、細かな凹凸と光沢は頂点の法線と素材の定数で表す。
+      skin.map = await art(name + '-diff');
+      skin.normalMap = skin.roughnessMap = null;
+      // はげた塗りの絵は、塗りの所にだけ色を掛ける決まりなので、軽い画質でも同じ式を通す（そのまま掛けると、沈んで、さびまで染まる）
+      if (name === COAT) {
+        skin.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', COAT_PAINT); };
+        skin.customProgramCacheKey = () => 'clad coat lite';
+      }
+      skin.needsUpdate = true;
+      return;
+    }
     const bump = (skin.userData.bump as number | undefined) ?? 1;
     const [map, normalMap, roughnessMap] = await Promise.all(['diff', 'nor', 'rough'].map(kind => art(`${name}-${kind}`)));
     for (const one of [map, normalMap, roughnessMap]) one.wrapS = one.wrapT = RepeatWrapping;

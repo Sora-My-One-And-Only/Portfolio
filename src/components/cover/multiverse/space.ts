@@ -1,27 +1,24 @@
-import { link, SCREEN_VERTEX, target } from '../../../lib/finale/gl';
+import { CORNERS, link, SCREEN_VERTEX, target } from '../../../lib/finale/gl';
 import type { Echo } from './echo';
-import { GRAIN, NEBULA, NOISE_SIZE, SPREAD, STAR, STARS, STAR_VERTEX } from './space-shader';
+import { GRAIN, NEBULA, NOISE_SIZE, SETTLE, SPREAD, STAR, STARS, STAR_VERTEX } from './space-shader';
 
 /** 星雲はぼんやりした物なので、小さく描いて広げる（画素数の上限） */
 const GAS_PIXELS = 330_000;
-/** 画面の画素数と粗さから決まる、星雲の縦横の割合 */
-const shrink = (pixels: number, quality: number) => Math.min(0.5, Math.sqrt(GAS_PIXELS / pixels)) * quality;
-/** 星雲の画素数。1 コマの重さは、ほとんどこの数で決まるので、粗さを選ぶときの見積もりに使う */
-export const gasLoad = (pixels: number, quality: number) => pixels * shrink(pixels, quality) ** 2;
-
 export interface Moment { clock: number; aspect: number; sway: [number, number]; day: boolean; quality: number; echo: Echo }
 
 /** うしろの宇宙を描く係 */
 export function makeSpace(gl: WebGL2RenderingContext) {
   const grain = link(gl, SCREEN_VERTEX, GRAIN);
   const nebula = link(gl, SCREEN_VERTEX, NEBULA);
+  const settle = link(gl, SCREEN_VERTEX, SETTLE);
   const spread = link(gl, SCREEN_VERTEX, SPREAD);
   const stars = link(gl, STAR_VERTEX, STAR);
-  const gas = target(gl, 2, 2);
+  const [rough, gas] = [target(gl, 2, 2), target(gl, 2, 2)];
   const empty = gl.createVertexArray();
   let volume: WebGLTexture | undefined;
+  let sampled = -1;
 
-  /** むらの元を作る。128 段を続けて描くが、小さいので一瞬で済む */
+  /** むらの元を最初の一回だけ作る */
   function bake() {
     volume = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
@@ -42,31 +39,49 @@ export function makeSpace(gl: WebGL2RenderingContext) {
   }
 
   return {
-    programs: [grain, nebula, spread, stars],
+    programs: [grain, nebula, settle, spread, stars],
     /** 画面いっぱいに描く。かけらは、このあとに重ねる */
     draw({ clock, aspect, sway, day, quality, echo }: Moment) {
       const { width, height } = gl.canvas;
       gl.bindVertexArray(empty);
       if (!volume) bake();
-      const scale = shrink(width * height, quality);
+      // The distant gas moves slowly. Reuse its last exposure between samples,
+      // but move the nearer stars, world fragments and their wave every frame.
+      const scale = Math.min(0.5, Math.sqrt(GAS_PIXELS / (width * height)) * quality);
       gl.activeTexture(gl.TEXTURE0);
-      gas.resize(Math.max(2, Math.round(width * scale)), Math.max(2, Math.round(height * scale)));
-      gl.bindFramebuffer(gl.FRAMEBUFFER, gas.frame);
-      gl.viewport(0, 0, gas.width, gas.height);
-      gl.bindTexture(gl.TEXTURE_3D, volume!);
-      const put = nebula.use();
-      gl.uniform1i(put('grain'), 0);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, echo.texture);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.uniform1i(put('logo'), 1);
-      gl.uniform3fv(put('hub'), echo.hub);
-      gl.uniform2fv(put('wave'), echo.wave);
-      gl.uniform1f(put('surge'), echo.surge);
-      gl.uniform1f(put('aspect'), aspect);
-      gl.uniform1f(put('clock'), clock);
-      gl.uniform2fv(put('sway'), sway);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const small: [number, number] = [Math.max(2, Math.round(width * scale)), Math.max(2, Math.round(height * scale))];
+      const resized = rough.resize(...small);
+      gas.resize(...small);
+      const hz = quality < 0.6 ? 24 : quality < 0.85 ? 30 : 60;
+      if (resized || clock - sampled >= 1 / hz - 0.001) {
+        sampled = clock;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, rough.frame);
+        gl.viewport(0, 0, rough.width, rough.height);
+        gl.bindTexture(gl.TEXTURE_3D, volume!);
+        const put = nebula.use();
+        gl.uniform1i(put('grain'), 0);
+        const light = echo.light();
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, light);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1i(put('logo'), 1);
+        gl.uniform3fv(put('hub'), echo.hub);
+        gl.uniform2fv(put('wave'), echo.wave);
+        gl.uniform1f(put('surge'), echo.surge);
+        gl.uniform1f(put('aspect'), aspect);
+        gl.uniform1f(put('clock'), clock);
+        // Preserve the original ray length and density when taking fewer samples.
+        // Each full-detail step increases the distance from the virtual origin by 4.5%.
+        const layers = quality < 0.55 ? 18 : quality < 0.8 ? 28 : 48;
+        gl.uniform1i(put('layers'), layers);
+        gl.uniform1f(put('stride'), (1.045 ** (48 / layers) - 1) / 0.045);
+        gl.uniform2fv(put('sway'), sway);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, gas.frame);
+        gl.bindTexture(gl.TEXTURE_2D, rough.texture);
+        gl.uniform1i(settle.use()('gas'), 0);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, width, height);
@@ -85,7 +100,7 @@ export function makeSpace(gl: WebGL2RenderingContext) {
       gl.uniform2fv(star('wave'), echo.wave);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      gl.drawArrays(gl.POINTS, 0, STARS);
+      gl.drawArrays(gl.TRIANGLES, 0, STARS * CORNERS);
       gl.disable(gl.BLEND);
     },
   };

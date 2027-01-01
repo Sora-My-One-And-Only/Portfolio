@@ -3,8 +3,8 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { light, SKY } from './light';
 
 /** 夜の海。結晶と街が、縦に長くのびて映る */
-export function sea(small: boolean) {
-  const [wide, high] = small ? [320, 480] : [768, 432];
+export function sea(small: boolean, lite = false) {
+  const [wide, high] = lite ? [192, 256] : small ? [320, 480] : [768, 432];
   const water = new Reflector(new PlaneGeometry(1600, 1600), { textureWidth: wide, textureHeight: high, clipBias: 0.002, multisample: 0, shader: {
     name: 'xvi-sea', uniforms: { ...light, tDiffuse: { value: null }, color: { value: null }, textureMatrix: { value: null } },
     vertexShader: 'uniform mat4 textureMatrix; varying vec4 vUv4; varying vec3 vAt; void main() { vUv4 = textureMatrix * vec4(position, 1.0); vec4 w = modelMatrix * vec4(position, 1.0); vAt = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',

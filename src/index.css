@@ -18,6 +18,7 @@
  *   glow-frame.css         Steam 実績アイコンの光る枠
  *   cursor.css             独自のマウスカーソル
  *   admin.css              管理画面
+ *   omote-entry.css        表版専用のスタイルを以下の順にまとめて読む（components/omote/entry.ts）
  *   omote.css              表版の配色と、伏せ字・故障の動き
  *   omote-fit.css          表版の章を、どの大きさの画面でも 1 画面に収める割り付け
  *   omote-rabbit.css       表紙のうさぎの故障と、左目に隠れた文字
@@ -68,41 +69,5 @@
 @import "./styles/cursor.css";
 @import "./styles/admin.css";
 @import "./styles/world.css";
-@import "./styles/world-strand.css";
-@import "./styles/world-strand-sections.css";
-@import "./styles/world-strand-pages.css";
-@import "./styles/world-strand-profile.css";
-@import "./styles/world-cyber.css";
-@import "./styles/world-cyber-sections.css";
-@import "./styles/omote.css";
-@import "./styles/omote-fit.css";
-@import "./styles/omote-rabbit.css";
-@import "./styles/omote-gaze.css";
-@import "./styles/omote-tempers.css";
-@import "./styles/omote-voice.css";
-@import "./styles/omote-cursor.css";
-@import "./styles/omote-drift.css";
-@import "./styles/omote-title.css";
-@import "./styles/omote-sheet.css";
-@import "./styles/omote-sides.css";
-@import "./styles/omote-photo.css";
-@import "./styles/omote-dread.css";
-@import "./styles/omote-plea.css";
-@import "./styles/omote-veil.css";
-@import "./styles/omote-lamp.css";
-@import "./styles/omote-abyss.css";
-@import "./styles/omote-turned.css";
-@import "./styles/omote-warning.css";
-@import "./styles/omote-haunt.css";
-@import "./styles/omote-restless.css";
-@import "./styles/omote-prod.css";
-@import "./styles/omote-omens.css";
-@import "./styles/omote-illusions.css";
-@import "./styles/omote-nightmare.css";
-@import "./styles/omote-far.css";
-@import "./styles/omote-selected.css";
-@import "./styles/omote-pokes.css";
-@import "./styles/omote-talk.css";
-@import "./styles/omote-page-fx.css";
 
 @custom-variant dark (&:where(.dark, .dark *));

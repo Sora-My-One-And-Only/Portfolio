@@ -31,7 +31,21 @@ void main() {
 export function mixer(gl: WebGL2RenderingContext) {
   const program = link(gl, SCREEN_VERTEX, FRAGMENT), hollow = gl.createVertexArray(), names = ['street', 'streetGlow', 'room', 'roomGlow', 'bezel'] as const, sheets = names.map((_, i) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); const mip = i === 1 || i === 3; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); if (mip) gl.generateMipmap(gl.TEXTURE_2D); return t; });
   let rim: [number, number, number, number] = [0, 0, 1, 1], framed = '';
-  const load = (i: number, from: HTMLCanvasElement) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, sheets[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from); if (i === 1 || i === 3) gl.generateMipmap(gl.TEXTURE_2D); };
+  const sizes = sheets.map(() => [1, 1]);
+  const load = (i: number, from: HTMLCanvasElement) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, sheets[i]);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 4);
+    const size = sizes[i];
+    if (size[0] === from.width && size[1] === from.height) {
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, from);
+    } else {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from);
+      size[0] = from.width;
+      size[1] = from.height;
+    }
+    if (i === 1 || i === 3) gl.generateMipmap(gl.TEXTURE_2D);
+  };
   /** 踊っている間の、窓の枠。部屋の外側に、持ち手とぼたんの付いた監護仪を 1 台ぶん描いておく */
   const frame = (w: number, h: number) => { const key = `${w}x${h}`; if (key === framed) return; framed = key; const p = plate(w + 48, h + 58); casing(p, { x: 24, y: 34, w, h }, { rim: 11 }); load(4, p.paint()); rim = [24, 34, w + 48, h + 58]; };
   return {

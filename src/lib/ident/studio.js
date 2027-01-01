@@ -180,8 +180,9 @@ export function playCover(canvas, onChange, fail, night = false, formed = false,
   }
   function prepare() {
     try {
-      const ahead = [here, ...queue, STUDIO]
-      project.prepare(wanted >= 0 ? [wanted, ...ahead] : ahead)
+      // Limit compilation to the same window as decoded artwork. A chart
+      // selection goes straight to the front instead of waiting for the reel.
+      project.prepare(wanted >= 0 ? [wanted, here, queue[0]] : [here, ...queue.slice(0, 2)])
     } catch (error) {
       dispose()
       fail(error)
@@ -203,14 +204,19 @@ export function playCover(canvas, onChange, fail, night = false, formed = false,
   function frame(now) {
     if (disposed || (!visible && !entrance) || document.hidden || paused || held) return
     raf = requestAnimationFrame(frame)
-    prepare()
-    if (last && now-last < 1000/30-1) return
+    // Keep the actual frame interval as the audio clock, including on 120/165 Hz displays.
+    if (last && now-last < 8) return
     const delta = last ? Math.min(82, now-last) : 0
     last = now
-    if (entrance) return presentFrame(delta)
     if (presented) return
+    prepare()
+    if (disposed) return
+    if (entrance) return presentFrame(delta)
     // A logo that was asked for takes its place finished: the galaxy map hides the cover meanwhile.
     if (wanted >= 0 && !there() && project.ready(wanted)) return stand()
+    // Keep one completed exposure behind the globes. Selection, closing the
+    // chart and the entrance above all resume without a second animation loop.
+    if (wanted >= 0 && time === restOf(here) && project.ready(here)) return
     // One that is still being built would stop the page: until it is done the logo lives on at
     // rest. It never waits for more than one more turn.
     const step = delta / COVER_MS, rest = restOf(here)

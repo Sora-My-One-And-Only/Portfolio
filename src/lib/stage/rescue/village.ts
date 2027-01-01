@@ -1,4 +1,5 @@
-import { Group, PointLight, type Vector3Tuple } from 'three';
+import { compactGraphics } from '../../graphics';
+import { Group, InstancedMesh, PointLight, type Mesh, type Vector3Tuple } from 'three';
 import meadow from '../../../assets/models/plants/meadow.pack?url';
 import sprig from '../../../assets/models/plants/sprig.pack?url';
 import bottles from '../../../assets/models/rescue/bottles.pack?url';
@@ -20,13 +21,41 @@ import { built } from '../clad';
 import { drift } from '../drift';
 import { flame } from '../flame';
 import { ground, surface } from '../ground';
-import { dye, plant, seeded, wind, type Patch } from '../leaves';
-import { model } from '../load';
+import { field } from '../field';
+import { dye, seeded, wind, type Patch } from '../leaves';
+import { isMesh, model } from '../load';
 import { put } from '../put';
 import type { Room } from '../room';
 import { torch } from '../torch';
-import { henhouse } from './hen';
-import { merchant } from './merchant';
+import { henhouse, loadHen } from './hen';
+import { loadDealer, merchant } from './merchant';
+
+/** 同じ家の各壁や木をまとめる。変形や透明の並べ替えが必要な物は個別に描く。 */
+function batchScenery(root: Group) {
+  root.updateMatrixWorld(true);
+  const groups = new Map<string, Mesh[]>();
+  root.traverseVisible(one => {
+    if (!isMesh(one) || one instanceof InstancedMesh || one.material.transparent || one.morphTargetInfluences
+      || 'isSkinnedMesh' in one || one.matrixWorld.determinant() <= 0) return;
+    const id = [one.geometry.id, one.material.id, one.renderOrder, one.layers.mask].join('/');
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id)!.push(one);
+  });
+  const inverse = root.matrixWorld.clone().invert();
+  for (const parts of groups.values()) {
+    if (parts.length < 2) continue;
+    const first = parts[0];
+    const group = new InstancedMesh(first.geometry, first.material, parts.length);
+    group.layers.mask = first.layers.mask;
+    group.renderOrder = first.renderOrder;
+    group.receiveShadow = first.receiveShadow;
+    parts.forEach((part, i) => {
+      group.setMatrixAt(i, part.matrixWorld.clone().premultiply(inverse));
+      part.removeFromParent();
+    });
+    root.add(group);
+  }
+}
 
 /** 隠した物（彩蛋）の場所。動く物は、動かす側が書きかえる */
 const PINS: NonNullable<Room['pins']> = {};
@@ -39,15 +68,26 @@ export const VILLAGE: Room = {
   shadow: { around: [0, 0, -4], reach: 24 },
   async build(stage) {
     const { scene, each } = stage;
-    const [[house, tools, pit, stand, tall, bent], wares, [lawn, weeds, leaves], mud] = await Promise.all([
+    const lite = compactGraphics();
+    const [[house, tools, pit, stand, tall, bent], wares, [lawn, weeds, leaves], mud, chicken, dealer] = await Promise.all([
       Promise.all([farmhouse, yard, firepit, counter, bare, twisted].map(built)),
-      Promise.all([bottles, strongbox, medkit, pistol, rifle, knife, flash, shells].map(model)),
-      Promise.all([meadow, sprig, litter].map(model)), surface('brown_mud_leaves_01', { tint: '#b7ada0' })]);
+      Promise.all([bottles, strongbox, medkit, pistol, rifle, knife, flash, shells].map(stage.prop)),
+      Promise.all([meadow, sprig, litter].map(model)), surface('brown_mud_leaves_01', { tint: '#b7ada0' }),
+      loadHen(), loadDealer(),
+    ]);
     const height = (x: number, z: number) => 0.10 * Math.sin(x * 0.7 + z * 0.4) + 0.06 * Math.sin(z * 1.3 - x * 0.5) + 0.02 * Math.max(0, Math.abs(x) - 9) ** 1.6;
-    scene.add(ground(mud, { size: [90, 90], cells: 200, tile: 2.6, height }), put(house, [0, 0, 0]), put(tools, [0, 0, 0]),
+    const buildings = new Group();
+    buildings.add(ground(mud, { size: [90, 90], cells: lite ? 88 : 200, tile: 2.6, height }), put(house, [0, 0, 0]), put(tools, [0, 0, 0]),
       put(house, [15, -0.3, -22], 0.9), put(house, [-13, -0.2, -24], -0.5, 0.92), put(pit, [-5.3, 0.05, 6.1]),
       ...([[-9.5, -9, 0.4, 0.9], [11.5, -3.5, 2, 0.85], [-5, -19, 1.2, 1.1], [2, -24, 4.4, 1.2], [-15, -3, 5, 0.95], [19, -14, 2.6, 1.1]] as const).map(([x, z, turn, size]) => put(tall, [x, height(x, z), z], turn, size)),
       ...([[-13, 6.5, 2.4, 0.95], [8.6, -11.5, 0.5, 0.95], [-19, -11, 1.2, 1.15]] as const).map(([x, z, turn, size]) => put(bent, [x, height(x, z), z], turn, size)));
+    scene.add(buildings);
+    if (lite) {
+      // 村と庭は動かない。青い火、品物や人形はこの組の外で動かす。
+      batchScenery(buildings);
+      buildings.updateMatrixWorld(true);
+      buildings.traverse(part => { part.matrixAutoUpdate = false; part.matrixWorldAutoUpdate = false; });
+    }
     // 武器商人の台。品物は、台と一緒に向きを変える
     const stall = new Group();
     const top = 0.93;
@@ -66,19 +106,20 @@ export const VILLAGE: Room = {
       }
       return list;
     };
+    const plant = field(stage);
     const dry = dye('#a39271', 0.85);
-    scene.add(...plant(lawn, spots(2600, 1.5, 0.10), random, { skin: dry }), ...plant(weeds, spots(420, 1.9, 0.05), random, { skin: dry }),
-      ...plant(leaves, spots(3200, 1.05, 0.7).map(one => ({ ...one, y: one.y + 0.015, lean: 0.5 })), random, { sway: 0, upright: 0.3 }));
-    const camp = flame({ at: CAMP, size: [0.62, 0.95], core: '#ffd28a', edge: '#ff6a1c', power: 34, reach: 16, sparks: 50, shadow: true });
+    scene.add(...plant(lawn, spots(lite ? 440 : 2600, 1.5, 0.10), random, { skin: dry }), ...plant(weeds, spots(lite ? 115 : 420, 1.9, 0.05), random, { skin: dry }),
+      ...plant(leaves, spots(lite ? 390 : 3200, 1.05, 0.7).map(one => ({ ...one, y: one.y + 0.015, lean: 0.5 })), random, { sway: 0, upright: 0.3 }));
+    const camp = flame({ at: CAMP, size: [0.62, 0.95], core: '#ffd28a', edge: '#ff6a1c', power: 34, reach: 16, sparks: lite ? 22 : 50, shadow: !lite });
     // 武器商人のしるしの、青い火。台の上の鉢で燃えて、品物を照らす。縁の明かりは、ふつうの火の色
-    const blue = flame({ at: [4.13, 1.0, -5.52], size: [0.15, 0.36], core: '#c4e6ff', edge: '#2a6cff', power: 15, reach: 9, sparks: 16, shadow: true });
+    const blue = flame({ at: [4.13, 1.0, -5.52], size: [0.15, 0.36], core: '#c4e6ff', edge: '#2a6cff', power: 15, reach: 9, sparks: lite ? 10 : 16, shadow: !lite });
     const hung = new PointLight('#ffab5c', 6, 6, 1.8);
     hung.position.set(5.59, 1.62, -5.42);
-    scene.add(camp.fire, blue.fire, hung, drift({ count: 500, size: 0.02, box: [14, 6, 14], flow: [0.12, -0.02, 0.06], stray: 0.5, color: '#cfe0f0', power: 0.6, opacity: 0.5, glow: true }));
+    scene.add(camp.fire, blue.fire, hung, drift({ count: lite ? 160 : 500, size: 0.02, box: [14, 6, 14], flow: [0.12, -0.02, 0.06], stray: 0.5, color: '#cfe0f0', power: 0.6, opacity: 0.5, glow: true }));
     const lamp = torch(stage, { power: 190 });
-    await henhouse(stage, { height, fire: CAMP, pins: PINS });
+    henhouse(stage, { height, fire: CAMP, pins: PINS }, chicken);
     each(now => { wind.value = now.clock; camp.flicker(now.clock); blue.flicker(now.clock); });
     // 青い火の明かりを、さらに強めるので、火のあとに動かす
-    await merchant(stage, stall, blue, lamp, PINS);
+    merchant(stage, stall, blue, lamp, PINS, dealer);
   },
 };

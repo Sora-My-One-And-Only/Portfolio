@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import {
   BoxGeometry, BufferGeometry, Color, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshStandardMaterial, Path, Quaternion, Shape, ShapeGeometry, SpotLight, Vector2, Vector3,
   type Vector3Tuple,
@@ -13,16 +14,25 @@ import dark from '../../../assets/surfaces/painted_concrete_02-diff.webp';
 import darkBump from '../../../assets/surfaces/painted_concrete_02-nor.webp';
 import darkRough from '../../../assets/surfaces/painted_concrete_02-rough.webp';
 
+const lite = compactGraphics();
+const small = import.meta.glob<string>('../../../assets/compact/surfaces/{white_plaster_02,painted_concrete_02}-*.webp', { eager: true, import: 'default' });
+const shared = new Map<string, ReturnType<typeof tiled>>();
+
 /** パネル 1 枚の幅（m）。部屋の寸法は、すべてこの倍数 */
 export const TILE = 1.2;
 export const THICK = 0.14;
 /** パネル 1 枚の形。角と縁を、少し丸める */
-export const tile = () => new RoundedBoxGeometry(TILE - 0.018, TILE - 0.018, THICK, 2, 0.016);
+export const tile = () => lite ? new BoxGeometry(TILE - 0.018, TILE - 0.018, THICK) : new RoundedBoxGeometry(TILE - 0.018, TILE - 0.018, THICK, 2, 0.016);
 
 /** 白い壁と、黒い壁の質感。1 枚ごとに、絵の別の所を使う */
 export async function skins() {
-  const make = async (files: string[], color: Color, rough: number) => {
-    const [map, normalMap, roughnessMap] = await Promise.all(files.map((file, i) => tiled(file, i === 0)));
+  const make = async (name: string, files: string[], color: Color, rough: number) => {
+    const [map, normalMap, roughnessMap] = await Promise.all(files.map((file, i) => {
+      const key = '../../../assets/compact/surfaces/' + name + '-' + ['diff', 'nor', 'rough'][i] + '.webp';
+      const url = lite && small[key] ? small[key] : file;
+      if (!shared.has(url)) shared.set(url, tiled(url, i === 0).catch(error => { shared.delete(url); throw error; }));
+      return shared.get(url)!;
+    }));
     const skin = new MeshStandardMaterial({ map, normalMap, roughnessMap, color, roughness: rough, normalScale: new Vector2(0.7, 0.7) });
     skin.onBeforeCompile = shader => {
       shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
@@ -35,8 +45,8 @@ export async function skins() {
     return skin;
   };
   const [pale, black] = await Promise.all([
-    make([white, whiteBump, whiteRough], new Color(1.62, 1.72, 1.86), 0.82),
-    make([dark, darkBump, darkRough], new Color(0.42, 0.44, 0.47), 0.75),
+    make('white_plaster_02', [white, whiteBump, whiteRough], new Color(1.62, 1.72, 1.86), 0.82),
+    make('painted_concrete_02', [dark, darkBump, darkRough], new Color(0.42, 0.44, 0.47), 0.75),
   ]);
   return { pale, black };
 }

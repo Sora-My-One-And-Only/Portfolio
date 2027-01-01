@@ -31,9 +31,9 @@ export function lights(scene: Scene, { key, rim, side, near, sky, fog, small }: 
 }
 export const cast = <T extends Object3D>(one: T, catches = true) => { one.traverse(o => { if (o instanceof Mesh) { o.castShadow = true; o.receiveShadow = catches; } }); return one; };
 
-let soft: CanvasTexture | null = null;
+let soft: CanvasTexture<HTMLCanvasElement | OffscreenCanvas> | null = null;
 /** まん中が明るい、丸い光の絵 */
-export function halo() { if (soft) return soft; const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), pen = c.getContext('2d')!, g = pen.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.25, 'rgba(255,255,255,.62)'); g.addColorStop(0.6, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); pen.fillStyle = g; pen.fillRect(0, 0, 64, 64); soft = new CanvasTexture(c); return soft; }
+export function halo() { if (soft) return soft; const c = Object.assign((typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')), { width: 64, height: 64 }), pen = c.getContext('2d')!, g = pen.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.25, 'rgba(255,255,255,.62)'); g.addColorStop(0.6, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(255,255,255,0)'); pen.fillStyle = g; pen.fillRect(0, 0, 64, 64); soft = new CanvasTexture(c); return soft; }
 /** 舞い上がる火の粉 */
 export function embers(many: number, box: Vector3Tuple, mid: Vector3Tuple, hex = '#ff5a22') {
   const shape = new BufferGeometry(), spot = new Float32Array(many * 3), tint = new Float32Array(many * 3), base = new Color(hex); shape.setAttribute('position', new BufferAttribute(spot, 3)); shape.setAttribute('color', new BufferAttribute(tint, 3));

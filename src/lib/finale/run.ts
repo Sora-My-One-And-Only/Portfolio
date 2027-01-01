@@ -1,3 +1,4 @@
+import { decodedImage } from '../decoded-image';
 import handsUrl from '../../assets/illustrations/finale-hands.webp';
 import rabbitUrl from '../../assets/illustrations/finale-rabbit.webp';
 import shellUrl from '../../assets/illustrations/finale-shell.webp';
@@ -34,12 +35,6 @@ const WARM_MS = 2500;
 /** 飛び散るものの動きは、1 コマに大きく進めると乱れる */
 const MOST_STEP = 0.05;
 
-async function open(url: string) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  return image;
-}
 /** 標志の絵（scripts/shoot-emblems.mjs）。はじめの 1 枚が SORA STUDIO で、ほかは、めくりきれる数だけを、開くたびに選び直す。このあと着く入口と、同じ組の絵にする */
 const emblems = import.meta.glob<string>('../../assets/emblems/{large,flat/large}/*.webp', { eager: true, query: '?url', import: 'default' });
 const folder = `../../assets/emblems/${modest() ? 'flat/' : ''}large/`;
@@ -52,7 +47,7 @@ for (let i = rest.length - 1; i > 0; i--) {
 const emblemUrls = [ownUrl, ...rest.slice(0, MOST_FLIPS)];
 
 async function openAll() {
-  const [[hands, rabbit, shell, sky, worlds], [own, ...marks]] = await Promise.all([Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(open)), Promise.all(emblemUrls.map(open))]);
+  const [[hands, rabbit, shell, sky, worlds], [own, ...marks]] = await Promise.all([Promise.all([handsUrl, rabbitUrl, shellUrl, skyUrl, worldsUrl].map(decodedImage)), Promise.all(emblemUrls.map(decodedImage))]);
   return { hands, rabbit, shell, sky, worlds, own, marks };
 }
 /** 名前を探し始めた人のために、先に読み込んでおく */

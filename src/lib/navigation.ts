@@ -50,7 +50,7 @@ export function parseAddress(url: URL, projects: ProjectSpec[], articles: { id: 
 export function pageAddress(url: URL, page: Page, locale: Locale) {
   const address = new URL(url);
   const offline = address.protocol === 'file:';
-  const params = offline ? new URLSearchParams() : address.searchParams;
+  const params = offline ? new URLSearchParams(address.hash.slice(1)) : address.searchParams;
   params.delete('analysis');
   params.delete('work');
   if (page.kind === 'spec-detail') params.set('work', page.project.id);

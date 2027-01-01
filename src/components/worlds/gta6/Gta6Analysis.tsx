@@ -16,7 +16,7 @@ const ARTICLES = frontArticles('gta6');
 
 /** 最後に見ていた記事 */
 let last = 0;
-const Post: FC<{ i: number; on: boolean; label: string; name: string; onPick: () => void }> = ({ i, on, label, name, onPick }) => <button type="button" className="vi-tile vi-post" style={usePlace(`post-${i}`)} data-tile={`post-${i}`} aria-current={on || undefined} aria-label={label} onClick={onPick}><img src={assetUrl(ARTICLES[i].cover)} alt="" draggable={false} style={{ objectPosition: ARTICLES[i].focus }} /><b aria-hidden="true">{name}</b></button>;
+const Post: FC<{ i: number; on: boolean; label: string; name: string; onPick: () => void }> = ({ i, on, label, name, onPick }) => <button type="button" className="vi-tile vi-post" style={usePlace(`post-${i}`)} data-tile={`post-${i}`} aria-current={on || undefined} aria-label={label} onClick={onPick}><img loading="lazy" decoding="async" src={assetUrl(ARTICLES[i].cover)} alt="" draggable={false} style={{ objectPosition: ARTICLES[i].focus }} /><b aria-hidden="true">{name}</b></button>;
 
 /** ゲーム分析：記事の升と、1 台の電話。升を選ぶと、電話の画面が、上へ流れて、その記事で止まる */
 export const Gta6Analysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
@@ -35,7 +35,7 @@ export const Gta6Analysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
           <div className="vi-phone"><div className="vi-screen"><div className="vi-feed" style={{ '--now': now } as CSSProperties}>
             {ARTICLES.map((one, i) => <article key={one.id} inert={i !== now} aria-hidden={i !== now || undefined}>
               <p className="vi-from">{one.game[locale]}</p>
-              <button type="button" onClick={() => open(i)} tabIndex={-1} aria-hidden="true"><img src={assetUrl(one.cover)} alt="" width={1920} height={620} draggable={false} /></button>
+              <button type="button" onClick={() => open(i)} tabIndex={-1} aria-hidden="true"><img loading="lazy" decoding="async" src={assetUrl(one.cover)} alt="" width={1920} height={620} draggable={false} /></button>
               <h3>{phrase(one.title[locale])}</h3><p className="vi-summary">{one.summary[locale]}</p>
               <button type="button" className="btn-3d-primary" onClick={() => open(i)}>{GTA6_WORDS[locale].read}<ArrowRight className="h-4 w-4 shrink-0" /></button>
             </article>)}

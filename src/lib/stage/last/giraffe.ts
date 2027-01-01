@@ -1,3 +1,4 @@
+import compact from '../../../assets/compact/last/giraffe.pack?url';
 import { Group, MathUtils, Matrix4, Mesh, Quaternion, ShaderChunk, Vector2, Vector3, Vector4, type MeshStandardMaterial } from 'three';
 import giraffe from '../../../assets/models/last/giraffe.pack?url';
 import { letThrough } from '../leaves';
@@ -64,9 +65,9 @@ function moved(base: MeshStandardMaterial, name: string, uniforms: Uniforms, { h
   return skin;
 }
 
-export async function puppet() {
+export async function puppet(lite: boolean) {
   const parts: Record<string, Mesh<Mesh['geometry'], MeshStandardMaterial>> = {};
-  (await model(giraffe)).traverse(one => { if (isMesh(one)) parts[one.name.replace(/_\d+$/, '')] = one; });
+  (await model(lite ? compact : giraffe)).traverse(one => { if (isMesh(one)) parts[one.name.replace(/_\d+$/, '')] = one; });
   const bow = { value: [JOINT.clone(), JOINT.clone().addScaledVector(AXIS, PULL), new Vector3(), new Vector3()] };
   const [chew, curl] = [{ value: new Vector4() }, { value: new Vector2(1, 0.03) }];
   const bent = { head: BEND, normal: 'float along = dot(position - JOINT, AXIS); vec3 bowed = bowWay(clamp(along / ' + LONG.toFixed(2) + ', 0.0, 1.0)); if (along > 0.0) objectNormal = swing(objectNormal, bowed);', at: `if (along > 0.0) transformed = bowAt(along / ${LONG.toFixed(2)}) + swing(position - JOINT - AXIS * along, bowed);` };

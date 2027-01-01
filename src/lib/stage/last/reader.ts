@@ -1,8 +1,8 @@
 import { Group, MathUtils, Vector3, type Object3D, type Vector3Tuple } from 'three';
 import perch from '../../../assets/models/last/perch.pack?url';
-import { soundFX } from '../../sound';
+import type { Voice } from './voice';
+import { isMesh } from '../load';
 import { built } from '../clad';
-import { calm, isPointed, keepDrawing, poked, tell } from '../egg';
 import type { Stage } from '../room';
 import { plush, type Pose } from './plush';
 import { ARRIVAL } from './year';
@@ -21,11 +21,12 @@ const ease = (k: number, seconds: number) => 1 - Math.exp(-seconds * k);
 /**
  * 表紙の右手前。折れた防護柵に腰かけて、拾っただじゃれの本を読んでいる、うさぎの縫いぐるみ。
  * 押すと、ページをめくって、次のひとつを読み上げる：問い → 間 → 答え。言ったそばから、自分で笑う（字幕は LastEggs.tsx の Joke）。
- * soak は、街と同じ苔と雨だれを付ける
+ * soak は、街と同じ苔と雨だれを付ける。絵にした街（baked.ts）では付けず、軽い模型を使う。そのとき毛を生やすかは furry
  */
-export async function reader({ scene, camera, each, light }: Stage, pins: Record<string, Vector3Tuple>, soak: (root: Object3D) => void) {
-  const [{ root, pose }, seat] = await Promise.all([plush(light ? 6 : 10), built(perch)]);
-  soak(seat);
+export async function reader({ scene, camera, each, light }: Stage, pins: Record<string, Vector3Tuple>, soak: ((root: Object3D) => void) | null, { calm, poked, playEgg, isPointed, keepDrawing, tell }: Voice, furry = true) {
+  const [{ root, pose }, seat] = await Promise.all([plush(furry ? (light ? 6 : 10) : 0, !soak), built(perch)]);
+  if (soak) soak(seat);
+  else seat.traverse(one => { if (isMesh(one)) one.material.color.multiplyScalar(0.36); });
   const place = new Group().add(seat, root);
   place.traverse(one => { one.castShadow = false; });
   scene.add(place);
@@ -44,8 +45,8 @@ export async function reader({ scene, camera, each, light }: Stage, pins: Record
     root.rotation.y = face * 0.85;
     seat.rotation.y = face * 0.35 - 0.10;
   }
-  const flip = () => { turn = 0; soundFX.playEgg('page', { pan: 0.4, vary: 0.06 }); };
-  const answer = () => { phase = 2; since = laugh = 0; tell('reader', `${page}!`); soundFX.playEgg('chuckle', { pan: 0.4, vary: 0.05, wait: 0.25 }); };
+  const flip = () => { turn = 0; playEgg('page', { pan: 0.4, vary: 0.06 }); };
+  const answer = () => { phase = 2; since = laugh = 0; tell('reader', `${page}!`); playEgg('chuckle', { pan: 0.4, vary: 0.05, wait: 0.25 }); };
   const hush = () => { phase = 0; tell('reader', ''); };
 
   each((now, seconds) => {

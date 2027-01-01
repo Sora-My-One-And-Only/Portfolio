@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { loadWorldFonts } from '../lib/fonts';
 import type { Locale } from '../content/interface-copy';
 import { loadBackdrop } from '../components/home/CoverSection';
+import { loadGate } from '../components/entrances';
 import { WORLD_SITES } from '../components/worlds/sites';
 import type { Emblem } from '../lib/passage/run';
 import { isWorld, worldAddress, worldOf, type Place } from '../lib/worlds';
@@ -55,17 +56,37 @@ export function useWorld(locale: Locale, { sealed, direct, showMain }: {
   const settled = useRef(false);
   const prepare = useCallback((...places: (Place | null)[]) => {
     near.current = places.filter(place => place !== null);
-    if (settled.current) void passages().then(({ warm }) => warm(...near.current));
+    if (settled.current) {
+      void passages().then(({ warm }) => warm(...near.current)).catch(() => {});
+      if (near.current.includes('sora')) void loadBackdrop().catch(() => {});
+    }
   }, []);
   useEffect(() => {
-    if (sealed || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(() => {
+    if (sealed || settled.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // 直接開いた世界の読み込み・スクロールと、帰り道の WebGL の組み立てを競わせない。
+    let timer = 0;
+    const start = () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
       settled.current = true;
       prepare(...near.current);
-      void loadBackdrop().catch(() => {});
-    }, WARM_MS);
-    return () => window.clearTimeout(timer);
-  }, [sealed, prepare]);
+    };
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!shown || document.documentElement.dataset.scene) timer = window.setTimeout(start, WARM_MS);
+    };
+    const observer = new MutationObserver(schedule);
+    if (shown) {
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-scene'] });
+      window.addEventListener('scroll', schedule, { passive: true });
+    }
+    schedule();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', schedule);
+    };
+  }, [sealed, shown, prepare]);
 
   useEffect(() => {
     const onPop = () => {
@@ -81,14 +102,12 @@ export function useWorld(locale: Locale, { sealed, direct, showMain }: {
     if (busy.current) return;
     busy.current = true;
     if (isWorld(next)) loadWorldFonts(next, locale);
-    const load: (() => Promise<unknown>) | null = isWorld(next) ? WORLD_SITES[next] : next && loadBackdrop;
-    let site: 'loading' | 'loaded' | 'failed' = load ? 'loading' : 'loaded';
-    if (load) {
-      load().then(() => { site = 'loaded'; }, error => {
-        site = 'failed';
-        console.error('World unavailable', error);
-      });
-    }
+    const load = isWorld(next) ? WORLD_SITES[next] : next ? loadBackdrop : loadGate;
+    let site: 'loading' | 'loaded' | 'failed' = 'loading';
+    load().then(() => { site = 'loaded'; }, error => {
+      site = 'failed';
+      console.error('World unavailable', error);
+    });
     try {
       const { travel } = await passages();
       await travel({

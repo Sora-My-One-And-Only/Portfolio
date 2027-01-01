@@ -66,9 +66,11 @@ export interface Sheet extends View {
   /** 縦に流れる画面だけ：いま画面にかかっている章の紙（上から順に、2 枚まで）と、章の頭の高さ */
   pieces?: readonly Piece[];
   tops?: readonly number[];
+  lefts?: readonly number[];
 }
 
-const tops = () => CHAPTERS.map(id => document.getElementById(id)?.getBoundingClientRect().top);
+let measuredAt = -1;
+let position = NaN;
 let seen: Sheet = { at: 0, wide: WIDE.matches, ...home(0) };
 /** 飛び始めた所と時刻 */
 let leap: { view: View; at: number; since: number; long: number } | null = null;
@@ -77,13 +79,19 @@ const frameTime = () => Number(document.timeline.currentTime ?? performance.now(
 
 /** いまの見え方。専用ページを開いていて、章がない間は、最後に見ていた所のまま */
 export function sheet(): Sheet {
-  const top = tops(), w = wide(), h = innerHeight;
+  // 章の配置、絵の具、文字の更新は同じ一組の座標を見る。glue の書き込み後には再測定しない。
+  const time = frameTime();
+  if (measuredAt === time && position === scrollY) return seen;
+  const rects = CHAPTERS.map(id => document.getElementById(id)?.getBoundingClientRect());
+  const top = rects.map(r => r?.top), w = wide(), h = innerHeight;
   if (top.some(y => y === undefined)) return seen;
+  measuredAt = time;
+  position = scrollY;
   const y = top as number[];
-  if (!WIDE.matches) { leap = null; return seen = flow(y, w, h); }
+  if (!WIDE.matches) { leap = null; return seen = { ...flow(y, w, h), lefts: rects.map(r => r!.left) }; }
   let at = 0;
   for (let i = 1; i < 6; i++) at += unit(1 - y[i] / (h * (i === 5 ? LEAVE : TURN)));
-  const i = min(4, floor(at)), view = at === i ? home(i, w, h) : between(i, at - i, w, h), time = frameTime();
+  const i = min(4, floor(at)), view = at === i ? home(i, w, h) : between(i, at - i, w, h);
   // 目次や Tab で、いちどに離れた章へ飛んだとき：間の章をぜんぶ回らず、近いほうへ紙を回して、まっすぐ着く
   if (seen.wide && abs(at - seen.at) > 0.8) {
     const turn = seen.turn - 2 * PI * Math.round((seen.turn - view.turn) / (2 * PI));
@@ -161,8 +169,7 @@ export function inside(i: number): { from: (x: number, y: number) => [number, nu
 /** その座標が、いま画面のどこにあるか */
 export function lookAt(i: number, now: Sheet): View {
   if (now.wide) return { x: now.x, y: now.y, turn: now.turn - home(i).turn, unit: now.unit };
-  const stage = document.getElementById(CHAPTERS[i])?.getBoundingClientRect();
-  return { x: stage?.left ?? 0, y: stage?.top ?? 0, turn: 0, unit: FLOW };
+  return { x: now.lefts?.[i] ?? 0, y: now.tops?.[i] ?? 0, turn: 0, unit: FLOW };
 }
 /** 線の座標の点を、画面の px へ */
 export function toScreen([x, y]: readonly number[], view: View): [number, number] {

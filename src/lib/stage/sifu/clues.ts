@@ -38,7 +38,7 @@ export function clues({ me, crew }: Cast, small: boolean): Room & { look(rendere
   const room: ReturnType<typeof clues> = {
     all, wide: { pane: [0.415, 0.24, 0.42, 0.46], mid: [0, 0, 0], tall: 1.0, wide: PRINT.wide, far: 7.0, eye: 0 }, slim: { mid: [0, 0, 0], tall: 1.9, wide: PRINT.wide + 0.16, far: 7.0, eye: 0 }, shade: [new Vector3(0, 0, 0), 3.4], egg: 'shadow', spot, r: 0.42, mouth,
     async load(renderer, rest, gone) {
-      for (const [i, { cover }] of ARTICLES.entries()) { let bits: ImageBitmap; try { bits = await picture(assetUrl(cover)); } catch { continue; } if (gone()) return; const canvas = document.createElement('canvas'), w = small ? 720 : 1100, h = Math.round(w * 620 / 1920); canvas.width = w; canvas.height = h; const pen = canvas.getContext('2d')!; pen.imageSmoothingQuality = 'high'; pen.drawImage(bits, 0, 0, w, h); maps[i].image = canvas; maps[i].anisotropy = 8; maps[i].needsUpdate = true; renderer.initTexture(maps[i]); bits.close(); await rest(); }
+      for (const [i, { cover }] of ARTICLES.entries()) { let bits: ImageBitmap; try { bits = await picture(assetUrl(cover)); } catch { continue; } if (gone()) return; const canvas = (typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')), w = small ? 720 : 1100, h = Math.round(w * 620 / 1920); canvas.width = w; canvas.height = h; const pen = canvas.getContext('2d')!; pen.imageSmoothingQuality = 'high'; pen.drawImage(bits, 0, 0, w, h); maps[i].image = canvas; maps[i].anisotropy = 8; maps[i].needsUpdate = true; renderer.initTexture(maps[i]); bits.close(); await rest(); }
     },
     /** 影の形を写す。frame は、描く画布の大きさ、box は、影の落ちる所（画面に対する割合。左下が原点） */
     look(renderer, { time, at, look: seen, slim }, [w, h], box) {

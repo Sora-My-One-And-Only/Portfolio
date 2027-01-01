@@ -1,9 +1,13 @@
-import type { Object3D } from 'three';
+import type { Object3D, Vector3Tuple } from 'three';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { dye } from '../leaves';
 import type { Shot } from '../road';
 import { SKIES } from '../skies';
 import type { Mood } from '../stage';
+
+/** 画面の印の場所。彩蛋の分は、場面が動かす */
+export const PINS: Record<string, Vector3Tuple> = { intro: [4.2, 0.62, -8], qa: [4.5, 5.6, -26.7], playlog: [30, 50, -150], skills: [10.6, 2.6, -22], giraffe: [8, 1.6, 1], reader: [4.6, 0.6, 1.5] };
+export const WIDE = '(min-width: 1100px) and (min-aspect-ratio: 5/4)';
 
 /** 水面の高さ */
 export const FLOOD = -0.06;
@@ -13,16 +17,24 @@ export const [greens, crowns, vines] = [dye(), dye(), dye()];
 export const snow = { value: 0 };
 
 type Kind = 'water' | 'ice' | 'crown' | 'litter' | 'bloom' | 'snowfall' | 'leaves' | 'pollen' | 'song' | 'radio' | 'kerb';
-const seasonal = new Map<Kind, Object3D[]>();
-/** ある季節にだけ出す物として、覚えておく */
-export function show(kind: Kind, ...all: Object3D[]) {
-  seasonal.set(kind, [...seasonal.get(kind) ?? [], ...all]);
-  return all;
+const seasonal = new WeakMap<Object3D, Map<Kind, Object3D[]>>();
+/** 季節の物は今いる街だけに属する。入口へ帰った後も前の街を覚えておかない。 */
+export function seasonsFor(scene: Object3D) {
+  const groups = new Map<Kind, Object3D[]>();
+  seasonal.set(scene, groups);
+  return (kind: Kind, ...all: Object3D[]) => {
+    const group = groups.get(kind);
+    if (group) group.push(...all); else groups.set(kind, all.slice());
+    return all;
+  };
 }
 
 type Tone = [string, number];
-function season(on: Kind[], [grass, crown, vine]: [Tone, Tone, Tone], white = 0) {
-  for (const [kind, all] of seasonal) for (const one of all) one.visible = on.includes(kind);
+function season(scene: Object3D, on: Kind[], [grass, crown, vine]: [Tone, Tone, Tone], white = 0) {
+  for (const [kind, all] of seasonal.get(scene) ?? []) {
+    const visible = on.includes(kind);
+    for (const one of all) one.visible = visible;
+  }
   ([[greens, grass], [crowns, crown], [vines, vine]] as const).forEach(([skin, [colour, much]]) => { skin.colour.value.set(colour); skin.much.value = much; });
   snow.value = white;
 }
@@ -50,7 +62,7 @@ const summer: Mood = {
   sky: SKIES.noon, light: 1.9, seen: 1.1, haze: 0.9, rays: 0.55,
   sun: { color: '#ffdfae', power: 9 },
   grade: { exposure: 1.3, colour: 1.06, contrast: 0.12, shadow: [0, 0.006, 0.008], corner: 0.3, aside: [0.040, 0.046, 0.040, 0.86] },
-  enter: () => season(['water', 'crown', 'pollen', 'kerb'], [['#ffffe0', 0], ['#ffffd0', 0], ['#e6f0b8', 0]]),
+  enter: scene => season(scene, ['water', 'crown', 'pollen', 'kerb'], [['#ffffe0', 0], ['#ffffd0', 0], ['#e6f0b8', 0]]),
 };
 
 const autumn: Mood = {
@@ -71,7 +83,7 @@ const autumn: Mood = {
   sky: SKIES.dusk, light: 0.9, seen: 1, haze: 0.8,
   sun: { color: '#ffb868', power: 7.5 },
   grade: { exposure: 1.35, colour: 0.98, contrast: 0.14, corner: 0.4 },
-  enter: () => season(['water', 'crown', 'litter', 'leaves'], [['#c98a3a', 0.75], ['#e2762a', 0.85], ['#c2482a', 0.85]]),
+  enter: scene => season(scene, ['water', 'crown', 'litter', 'leaves'], [['#c98a3a', 0.75], ['#e2762a', 0.85], ['#c2482a', 0.85]]),
 };
 
 const winter: Mood = {
@@ -81,7 +93,7 @@ const winter: Mood = {
   sky: SKIES.overcast, light: 2.6, seen: 0.4, haze: 1, disc: 0.1,
   sun: { color: '#e8eef6', power: 1.6 },
   grade: { exposure: 1.25, colour: 0.72, contrast: 0.02, corner: 0.1 },
-  enter: () => season(['ice', 'snowfall', 'kerb'], [['#b9b2a2', 0.9], ['#ffffff', 0], ['#8d8a80', 0.9]], 1),
+  enter: scene => season(scene, ['ice', 'snowfall', 'kerb'], [['#b9b2a2', 0.9], ['#ffffff', 0], ['#8d8a80', 0.9]], 1),
 };
 
 const spring: Mood = {
@@ -91,7 +103,7 @@ const spring: Mood = {
   sky: SKIES.noon, light: 1.7, seen: 1.1, haze: 0.85,
   sun: { color: '#ffe9c4', power: 4.6 },
   grade: { exposure: 1.12, colour: 1.08, contrast: 0.1, corner: 0.35 },
-  enter: () => season(['water', 'crown', 'bloom', 'pollen', 'radio', 'kerb'], [['#f2ffc8', 0], ['#f4ffb4', 0], ['#e4f4b4', 0]]),
+  enter: scene => season(scene, ['water', 'crown', 'bloom', 'pollen', 'radio', 'kerb'], [['#f2ffc8', 0], ['#f4ffb4', 0], ['#e4f4b4', 0]]),
 };
 
 /** お礼の章のカメラ。手前に垂れたつたと、キリンの場所も、ここから決める（visit.ts） */
@@ -105,7 +117,7 @@ const farewell: Mood = {
   sky: SKIES.dusk, light: 1.5, seen: 1.1, haze: 0.9, rays: 0.8, clear: 4,
   sun: { color: '#ff9a52', power: 8 },
   grade: { exposure: 1.35, colour: 1.1, contrast: 0.12, corner: 0.35 },
-  enter: () => season(['water', 'crown', 'bloom', 'pollen', 'song', 'kerb'], [['#fff0c0', 0], ['#ffe9b0', 0], ['#e6e0a8', 0]]),
+  enter: scene => season(scene, ['water', 'crown', 'bloom', 'pollen', 'song', 'kerb'], [['#fff0c0', 0], ['#ffe9b0', 0], ['#e6e0a8', 0]]),
 };
 
 /** 夏は水と草、秋は落ち葉、冬は吹雪、春は花。終わりは、はじめと同じ場所の夕暮れ */

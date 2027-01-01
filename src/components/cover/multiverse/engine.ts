@@ -1,22 +1,14 @@
 import { link, type Program } from '../../../lib/finale/gl';
+import { spaceBudget } from '../space-budget';
 import { makeEcho, type Echo, type Hub } from './echo';
 import { FILL_SECONDS, HOME, makeFlow, makePieces } from './pieces';
 import { readWorld } from './pictures';
 import { PIECE, PIECE_VERTEX } from './piece-shader';
-import { gasLoad, makeSpace } from './space';
+import { makeSpace } from './space';
 import { MARKS, WORLDS } from './worlds';
 
 /** 描く画素数の上限。重い端末では、ここからさらに粗くする */
 const PIXELS = 3_700_000;
-const COARSEST = 0.45;
-/** 1 コマがこれより遅い状態が続いたら、粗くする */
-const SLOW_MS = 23;
-/**
- * とても遅い端末（CPU に付いた小さな GPU など）の見分け方。この長さの間、1 コマ残らず ms より遅ければ、aim に収まる粗さまで一度に下げる。
- * 絵を読みこんでいる間は、ふつうの端末でもつかえるので、loading より遅いコマだけを数える
- */
-const HEAVY = { ms: 60, loading: 150, frames: 3, length: 800, aim: 16 };
-const FRESH = { frames: 0, length: 0, least: Infinity };
 /** 絵を、同時に何枚まで読みこむか */
 const AT_ONCE = 3;
 /** 標志のない世界の絵を、出番の前に何枚まで用意しておくか。止めた 1 枚を見せるときは、画面に行き渡る分をまとめて用意する */
@@ -30,12 +22,9 @@ const UNSEEN = 2.6;
 
 export type Multiverse = ReturnType<typeof createMultiverse>;
 
-/** とても遅い端末で足りた粗さ。世界のページから戻るたびに、また重い絵から始めないよう、開いている間は覚えておく */
-let enough = 1;
-
 /** 宇宙に漂う、世界のかけら。描けない端末では、エラーを投げる */
-export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean; calm: boolean }) {
-  const made = canvas.getContext('webgl2', { alpha: false, depth: false, powerPreference: 'high-performance' });
+export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean; calm: boolean }, recovering = false) {
+  const made = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
   if (!made) throw Error('webgl2');
   const gl: WebGL2RenderingContext = made;
   const piece = link(gl, PIECE_VERTEX, PIECE);
@@ -66,9 +55,10 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
   /** 標志の画布。その光と動きを、うしろの宇宙へ伝える */
   let source: HTMLCanvasElement | undefined;
   let clock = 20;
-  let quality = enough;
-  let slowFor = 0;
-  let heavy = FRESH;
+  const budget = spaceBudget();
+  if (recovering) budget.recover();
+  /** 描く細かさ。動きを減らす設定では、止めた 1 枚を長く見せるので、いつも細かく描く */
+  const detail = () => (look.calm ? 1 : budget.scale);
   let askedAt = -ASK_MS;
   let full = [2, 2];
   /** 組み立て終わったと分かったもの。二度と尋ねない */
@@ -118,41 +108,18 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
     }
   }
 
-  /** その粗さで描くときの、画面に対する割合 */
-  const share = (coarse: number) => Math.min(1, Math.sqrt(PIXELS / (full[0] * full[1]))) * coarse;
   function fit() {
-    const scale = share(quality);
-    canvas.width = Math.max(2, Math.round(full[0] * scale));
-    canvas.height = Math.max(2, Math.round(full[1] * scale));
-  }
-  /** 1 コマが least ミリ秒かかる端末で、HEAVY.aim に収まる粗さまで下げる */
-  function lighten(least: number) {
-    const load = (coarse: number) => gasLoad(full[0] * full[1] * share(coarse) ** 2, coarse), now = load(quality);
-    while (quality > COARSEST && (least * load(quality)) / now > HEAVY.aim) quality = Math.max(COARSEST, quality - 0.05);
-    enough = quality;
-    heavy = FRESH;
-    slowFor = 0;
-    fit();
-  }
-  /** 遅いコマが続く端末では、少し粗く描く。窓が裏にある間（ブラウザがわざと遅くする）は、数えない */
-  function pace(delta: number) {
-    if (quality <= COARSEST || !document.hasFocus()) return;
-    // 下の 40 コマを待つと、とても遅い端末では、十何秒も紙芝居になる。つかえただけのコマと見分けるため、続けて遅いときだけ、いちばん速かったコマに合わせる
-    if (delta >= (waiting ? HEAVY.loading : HEAVY.ms)) heavy = { frames: heavy.frames + 1, length: heavy.length + delta, least: Math.min(heavy.least, delta) };
-    else if (!waiting) heavy = FRESH;
-    if (heavy.frames >= HEAVY.frames && heavy.length >= HEAVY.length) return lighten(heavy.least);
-    if (waiting) return;
-    slowFor = delta > SLOW_MS ? slowFor + 1 : Math.max(0, slowFor - 1);
-    if (slowFor < 40) return;
-    slowFor = 0;
-    quality = Math.max(COARSEST, quality * 0.8);
-    fit();
+    const scale = Math.min(1, Math.sqrt(PIXELS * detail() ** 2 / (full[0] * full[1])));
+    const width = Math.max(2, Math.round(full[0] * scale));
+    const height = Math.max(2, Math.round(full[1] * scale));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
   }
 
   function draw(heard: Echo) {
     const aspect = canvas.width / canvas.height;
     const sway: [number, number] = look.calm ? [0, 0] : [0.03 * Math.sin(clock * 0.17), 0.02 * Math.sin(clock * 0.23 + 1)];
-    space.draw({ clock, aspect, sway, day: look.day, quality, echo: heard });
+    space.draw({ clock, aspect, sway, day: look.day, quality: detail(), echo: heard });
     // 星は光を足して描くので、重ね方を毎回ここで決め直す。
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -225,7 +192,7 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
       shown = pick();
       const seconds = Math.min(delta, 60) / 1000;
       clock += seconds;
-      pace(delta);
+      if (!look.calm && budget.sample(first ? 0 : delta)) fit();
       const view = viewed();
       if (!look.calm) flow(shown, seconds, view);
       // 動きを減らす設定では、かけらが行き渡った所で止めた 1 枚を見せる。
@@ -236,7 +203,7 @@ export function createMultiverse(canvas: HTMLCanvasElement, look: { day: boolean
     },
     /** 絵を全部読み終えたか（動きを減らす設定では、ここまで描いたら止める） */
     get settled() { return !waiting; },
-    get state() { return { shown, quality, edition, ready: pictures.filter(Boolean).length, clock, flying: pieces.filter(one => one.age >= 0).length }; },
+    get state() { return { shown, quality: detail(), edition, ready: pictures.filter(Boolean).length, clock, flying: pieces.filter(one => one.age >= 0).length }; },
     dispose() {
       gone = true;
       gl.getExtension('WEBGL_lose_context')?.loseContext();

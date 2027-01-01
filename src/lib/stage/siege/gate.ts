@@ -1,12 +1,12 @@
 import { CanvasTexture, LinearMipmapLinearFilter, NoColorSpace } from 'three';
 
-const SIZE = 512;
+const SIZE = typeof document === 'undefined' ? 192 : 512;
 export type Point = [number, number];
 /** 多角形の広さ */
 export const spread = (poly: Point[]) => Math.abs(poly.reduce((sum, [x, y], i) => { const [u, v] = poly[(i + 1) % poly.length]; return sum + x * v - u * y; }, 0)) / 2;
 /** 光の入る面の絵。白い所から日が入る。cx・cy は真ん中（m）、wide・high は、絵 1 枚分の大きさ（m） */
 export function gate(sharp: number, [cx, cy]: Point, [wide, high]: Point) {
-  const canvas = document.createElement('canvas'), pen = (canvas.width = canvas.height = SIZE, canvas.getContext('2d')!), map = new CanvasTexture(canvas); map.colorSpace = NoColorSpace; map.anisotropy = sharp; map.minFilter = LinearMipmapLinearFilter;
+  const canvas = (typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')), pen = (canvas.width = canvas.height = SIZE, canvas.getContext('2d')!), map = new CanvasTexture(canvas); map.colorSpace = NoColorSpace; map.anisotropy = sharp; map.minFilter = LinearMipmapLinearFilter;
   const x = (v: number) => ((v - cx) / wide + 0.5) * SIZE, y = (v: number) => (0.5 - (v - cy) / high) * SIZE; pen.fillRect(0, 0, SIZE, SIZE);
   return {
     map, centre: [cx, cy] as Point, size: [wide, high] as Point, /** 開いている割合 */ open: 0,

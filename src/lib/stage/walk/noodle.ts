@@ -1,7 +1,8 @@
 import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, Mesh, type Material, Vector3 } from 'three';
+import { compactGraphics } from '../../graphics';
 
 /** 輪の数・先のまるみの段・輪の角の数。すぐ前に来る手足は細かく、動かない管（木の枝）は粗くする */
-const LIMB = [26, 3, 12] as const, TWIG = [9, 2, 8] as const, c = new Color();
+const lite = (typeof document === 'undefined' || compactGraphics()), LIMB = lite ? [8, 2, 6] as const : [26, 3, 12] as const, TWIG = lite ? [6, 1, 5] as const : [9, 2, 8] as const, c = new Color();
 const [P, T, N, B] = Array.from({ length: 4 }, () => new Vector3()), lane = Array.from({ length: LIMB[0] + 1 }, () => new Vector3());
 
 /** いくつかの点をなめらかに通る線の上の、u（0〜1）の場所 */

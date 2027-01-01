@@ -4,7 +4,7 @@ import { touchable } from '../touch';
 /** 広い版面の条件。world-siege-*.css の @media と、必ずそろえる */
 export const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 11/10)';
 /** 章を画面に留めて、うしろの場面だけを進められるか（world-siege-sections.css の、留める所の条件と同じ） */
-export const HOLDS = !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('animation-timeline: view()');
+export const HOLDS = typeof window !== 'undefined' && !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('animation-timeline: view()');
 /** 画面の部品と、うしろの場面とのやりとり。部品が書き、場面が毎コマ読む */
 export const link = {
   /** 作品：いま、何枚目の壁の前にいるか（移っている間は、その間の値） */

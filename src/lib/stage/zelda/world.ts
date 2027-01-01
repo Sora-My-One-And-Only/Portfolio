@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { Euler, Mesh, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Staged } from '../../scene/runner';
 import { gear } from './gear';
@@ -28,17 +29,18 @@ import { wood } from './wood';
  */
 export const ZELDA_WORLD: Staged = {
   run: (...args) => journey(args, { pixels: [2_100_000, 900_000], chase: 5.2 }, async ({ calm, small, gone }) => {
-    const [canvas, still] = args, renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const lite = compactGraphics();
+    const [canvas, still] = args, renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
     renderer.debug.checkShaderErrors = import.meta.env.DEV;
     renderer.setPixelRatio(1); renderer.autoClear = true; renderer.setClearColor('#7fb0c4');
-    const dom = marks(canvas, '.world-zelda'), scene = new Scene(), camera = new PerspectiveCamera(45, 1.6, 0.2, 9000), view = freshView(), heavens = sky(), shades = shadeMap(scene, light), mid = new Vector3(), ahead = new Vector3(), look = new Euler(0, 0, 0, 'YXZ');
+    const dom = marks(canvas, '.world-zelda'), scene = new Scene(), camera = new PerspectiveCamera(45, 1.6, 0.2, 9000), view = freshView(), heavens = sky(), shades = shadeMap(scene, light, lite), mid = new Vector3(), ahead = new Vector3(), look = new Euler(0, 0, 0, 'YXZ');
     let slim = !matchMedia(WIDE).matches;
 
     await rest(); const trees = grove();
     await rest(); const earth = await land(trees, rest), ground = { ground: { value: earth.map }, groundTone: { value: earth.tone }, groundFrame: { value: earth.frame }, groundSize: { value: earth.size } };
     await rest();
-    const grass = meadow(ground, small), water = lake(ground), near = plots(earth.near, earth.size.x, soil('close'), soil('away')), far = new Mesh(earth.far, soil('far'));
-    scene.add(heavens.all, near.all, far, water.water, ...grass.all, ...wood(trees, small));
+    const grass = meadow(ground, small, lite), water = lake(ground), near = plots(earth.near, earth.size.x, soil('close'), soil('away')), far = new Mesh(earth.far, soil('far'));
+    scene.add(heavens.all, near.all, far, water.water, ...grass.all, ...wood(trees, small, lite));
     const [hills, old, kit] = await Promise.all([peaks(), relics(), gear(), surfaces()]), me = hare(kit, 1.12);
     await rest(); const props = things(me, water.drop, old, kit); scene.add(hills, me.all, props.all);
     await rest(); setHour(0); viewAt(still() ?? 0, slim, view); me.pose(view.pose, 0, [1, 0]);
@@ -60,7 +62,7 @@ export const ZELDA_WORLD: Staged = {
         camera.getWorldDirection(ahead); const flat = Math.hypot(ahead.x, ahead.z) || 1;
         grass.follow(camera.position.x, camera.position.z, { x: ahead.x / flat, z: ahead.z / flat }, view.hare);
         mid.set(camera.position.x + ahead.x / flat * 15, view.air > 0.3 ? view.hare.y : view.hare.y + 1, camera.position.z + ahead.z / flat * 15);
-        if (main) dom.sync(camera, p, { sheets: props.sheets, spots: props.spots, places: PLACES });
+        if (main) dom.sync(camera, p, { sheets: slim ? undefined : props.sheets, spots: props.spots, places: PLACES });
         shades.draw(renderer, mid, view.air > 0.3 ? 46 : 26);
         renderer.render(scene, camera);
       },

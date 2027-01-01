@@ -1,3 +1,4 @@
+import { decodedImage } from '../decoded-image';
 import { calm } from '../stage/egg';
 
 /**
@@ -35,9 +36,7 @@ export function haunt(canvas: HTMLCanvasElement, urls: Record<string, string>): 
   let [from, to, began, seed, raf, idle, over] = ['', '', -1, 0, 0, 0, false];
 
   const loaded = Promise.all(Object.entries(urls).map(async ([name, url]) => {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
+    const image = await decodedImage(url);
     looks.set(name, [dye(image, '#ff2d4a'), dye(image, '#28e6f5'), image]);
   }));
 

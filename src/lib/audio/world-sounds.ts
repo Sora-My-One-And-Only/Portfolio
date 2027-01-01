@@ -1,6 +1,7 @@
 import { assetUrl } from '../asset-url';
 import { hasSound, type Place, type WorldId } from '../worlds';
 import { stringTone } from './pluck';
+import passageLevels from './passage-levels.json';
 
 /**
  * ゲームの世界のページで鳴る音の役目。どの世界も同じ役目をそろえ、音は世界ごとに別のものを使う（public/audio/worlds/<世界>/）。
@@ -33,6 +34,9 @@ const TRICKS: ReadonlySet<Place> = new Set(['strand', 'well', 'last', 'arcane'])
 
 /** 鳴らさないと決めた音。DEATH STRANDING は、黒い水から浮き上がったあとの、金具と吸いこむ息の音が、便器の水を流す音に聞こえた */
 const HUSHED: ReadonlySet<string> = new Set(['strand/arrive']);
+
+// 標志の直後に突出する紙・低音・金属音だけを整える。世界内の操作音はそのまま。
+const PASSAGE_LEVEL: Record<'enter' | 'arrive', Partial<Record<Place, number>>> = passageLevels;
 
 /** 何通りか作ってある音と、その数。2 つ目からは、ファイルの名前に -2・-3 と付く。何度も聞く音が、毎回まったく同じにならないよう、順に替えて鳴らす */
 const TAKES: Readonly<Record<string, number>> = { 'pt/chapter': 4, 'arcane/chapter': 2, 'arcane/eggs/flap': 2 };
@@ -126,7 +130,7 @@ export class WorldSounds {
 
   /** 出入りの音。どの世界にいるかに関わらず鳴らす。signal で、途中から静かに消せる */
   pass(place: Place, cue: 'enter' | 'arrive', level = 1, signal?: AbortSignal) {
-    this.sound(place, cue, level, signal);
+    this.sound(place, cue, level * (PASSAGE_LEVEL[cue][place] ?? 1), signal);
   }
 
   /** 出入りの音は、押す前に読んでおかないと、絵に遅れる */

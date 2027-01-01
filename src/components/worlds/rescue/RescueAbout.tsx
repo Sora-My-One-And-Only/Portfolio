@@ -27,7 +27,7 @@ export const RescueAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
         <ul className="rs-windows">
           {/* 場所は、窓に合わせて、背景のほうが動かす（lib/stage/rescue/church.ts の pins） */}
           {PROFILE_TOPICS.map(one => (
-            <li key={one} data-pin={one}>
+            <li key={one} data-pin={one} data-panel-pin>
               <button type="button" onPointerEnter={look(one)} onPointerLeave={look()} onFocus={look(one)} onBlur={look()} onClick={() => onOpenProfile(one)}>
                 <strong>{t.cards[one].title}</strong><span>{t.cards[one].lead}</span>
               </button>

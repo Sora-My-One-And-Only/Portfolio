@@ -26,7 +26,7 @@ export function watcher(room: Den, wear: Wear) {
 }
 /** レンズに貼られる、黄色い付せん。ばってんの目のうさぎが描いてある */
 export function note() {
-  const canvas = document.createElement('canvas'), pen = (canvas.width = canvas.height = 128, canvas.getContext('2d')!); pen.fillStyle = '#ffd34d'; pen.fillRect(0, 0, 128, 128); pen.fillStyle = 'rgb(160 110 0 / 0.16)'; pen.fillRect(0, 0, 128, 22); pen.strokeStyle = '#1b222a'; pen.lineWidth = 6; pen.lineCap = 'round';
+  const canvas = (typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')), pen = (canvas.width = canvas.height = 128, canvas.getContext('2d')!); pen.fillStyle = '#ffd34d'; pen.fillRect(0, 0, 128, 128); pen.fillStyle = 'rgb(160 110 0 / 0.16)'; pen.fillRect(0, 0, 128, 22); pen.strokeStyle = '#1b222a'; pen.lineWidth = 6; pen.lineCap = 'round';
   const line = (...way: number[]) => { pen.beginPath(); for (let i = 0; i < way.length; i += 2) pen.lineTo(way[i], way[i + 1]); pen.stroke(); }; for (const x of [44, 84]) { line(x - 9, 60, x + 9, 78); line(x + 9, 60, x - 9, 78); } line(58, 92, 64, 97, 70, 92); line(34, 48, 26, 14, 46, 40); line(94, 48, 102, 14, 82, 40); pen.beginPath(); pen.arc(64, 76, 39, 0, 6.283); pen.stroke();
   const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace; const one = new Mesh(new PlaneGeometry(0.15, 0.15), new MeshBasicMaterial({ map, side: 2, color: '#b8b8b8' })); return one;
 }

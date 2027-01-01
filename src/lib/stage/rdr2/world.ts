@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { type Camera, type Material, type Mesh, type PerspectiveCamera, type Scene, type Vector3, WebGLRenderer } from 'three';
 import { express } from '../../rdr2/express';
 import { type Egg, HOLDS, link, WIDE } from '../../rdr2/link';
@@ -29,7 +30,8 @@ const whole = (w: number, h: number): View => ({ x: 0, y: 0, w, h, on: true });
 /** レッド・デッド・リデンプション 2 の世界：日の沈む尾根から、焚き火、列車、電線、日の出まで。章ごとの場面を、画面の部品（data-view）の場所に刷る */
 export const RDR2_WORLD: Staged = {
   run: (canvas, still, ...rests) => journey([canvas, patient(still), ...rests], { pixels: [3_200_000, 1_300_000], chase: Infinity }, async ({ calm, gone }) => {
-    const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false;
+    const lite = compactGraphics();
+    const renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false;
     const herd = await stable(rest), crowd = await gang(rest), known = new Map<Light, Map<string, Material>>(); await rest();
     const ink = (lamp: Light, tone = '', teeth = 24) => { const key = `${tone}${teeth}`, all = known.get(lamp) ?? known.set(lamp, new Map()).get(lamp)!; return (all.get(key) ?? all.set(key, cut(lamp, { ...(tone && { tone }), teeth })).get(key)!) as ReturnType<typeof cut>; };
     const sit: Sitter = ({ coat, fur, hero }, lamp) => crowd({ coat: ink(lamp, coat), fur: ink(lamp, fur), hat: ink(lamp, hero ? '#1a0e0c' : '#23130e'), ears: ink(lamp, hero ? '#c4141b' : fur), bits: ink(lamp) }, !!hero);

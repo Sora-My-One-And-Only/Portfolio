@@ -9,7 +9,7 @@ import shells from '../../../assets/models/rescue/shells.pack?url';
 import bottom from '../../../assets/models/rescue/tray.pack?url';
 import { built } from '../clad';
 import { ground, surface } from '../ground';
-import { isMesh, model } from '../load';
+import { isMesh } from '../load';
 import type { Room, Stage } from '../room';
 import type { Sheet } from '../sheet';
 import { soundFX } from '../../sound';
@@ -36,7 +36,7 @@ const SPIN = 1.15;
 /** 机の上。横長の窓では、開いたアタッシュケースを置く。ほんものの持ち物が、作品と一緒に、升目に詰めてある（作品の置き場所は RescueWorks の PLACES）。拳銃は、押すと回る。表紙で拾った金のたまごも、ここに入る */
 export const CASE: Room = {
   sheets: { case: SHEET },
-  async build({ scene, each, mirror }) {
+  async build({ scene, each, mirror, prop }) {
     const lamp = new SpotLight('#ffdcae', 11.5, 6, 0.75, 0.9, 1.6);
     lamp.position.set(-0.8, 1.25, -0.15);
     lamp.target.position.set(0.05, 0, 0.3);
@@ -55,7 +55,7 @@ export const CASE: Room = {
     // スマホの画面は、どう持っても、横長の版面にはならない。かばんも持ち物も、読みこまない（小さな画面でも、表示を縮めている人には、横長の版面が出る）
     if (!broad.matches && Math.max(screen.width, screen.height) < 1100) return board;
     const [[tray, lid], [gun, long, blade, bomb, kit, rounds], envMap] = await Promise.all([
-      Promise.all([bottom, top].map(built)), Promise.all([pistol, rifle, knife, flash, medkit, shells].map(model)), mirror(...ROOM), board,
+      Promise.all([bottom, top].map(built)), Promise.all([pistol, rifle, knife, flash, medkit, shells].map(prop)), mirror(...ROOM), board,
     ]);
     scene.add(all);
     // ふたは、奥の縁を軸に開く

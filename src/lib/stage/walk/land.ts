@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry, DataTexture, LinearFilter, Mesh, MeshLambertMaterial, RedFormat } from 'three';
+import { compactGraphics } from '../../graphics';
 import { clamp, fbm, mix, noise, ramp } from '../maths';
 import { now } from './hours';
 import { dress } from './paint';
@@ -20,7 +21,7 @@ export function ground(x: number, z: number) {
 /** 草の生えぐあい（0〜1）。浜と、道の上には生えない */
 export const grassy = (x: number, z: number) => { const d = inland(x, z), [, level] = shore(z); return ramp(8, 14, d) * ramp(1.05, 1.9, level + ramp(14, 30, d)) * ramp(0.7, 1.7, offTrack(x, z)); };
 
-const [X0, Z0, W, D] = [-112, 62, 232, 318], CELL = 1.45;
+const [X0, Z0, W, D] = [-112, 62, 232, 318], CELL = (typeof document === 'undefined' || compactGraphics()) ? 2.8 : 1.45;
 /** 空の色（now の中の入れ物）を、ぬれた砂が映す */
 const SKY = { wkLow: { value: now.low }, wkTop: { value: now.top } };
 /** 1 つの材質を読む。遠くでは、同じ模様の並びが見えないよう、ずっと大きく敷いた絵へ、なだらかに替える */

@@ -22,8 +22,8 @@ export const TERMINAL: Room = {
   entry: { ...ENTRY, color: '#ff7a14' },
   exit: EXIT,
   sheets,
-  async build({ scene, each }) {
-    const [skin, arm, pipes] = await Promise.all([skins(), model(robot), model(duct)]);
+  async build({ scene, each, prop }) {
+    const [skin, arm, pipes] = await Promise.all([skins(), model(robot), prop(duct)]);
     const empty = new Set(['left 3 1', 'left 4 1', 'left 4 2', 'right 5 1', 'right 5 2', 'right 6 2', 'back 1 1', 'back 8 2', 'back 8 1', 'roof 2 4', 'roof 7 5', 'roof 7 6']);
     const face = (side: string) => (column: number, row: number) => {
       if (empty.has(`${side} ${column} ${row}`) || (side === 'back' && (column === 4 || column === 5) && row < 3)) return null;

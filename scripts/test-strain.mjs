@@ -23,8 +23,9 @@ test('軽い端末では、ときどきつかえても、景色の画素を減�
   for (let i = 0; i < 40; i++) assert.deepEqual([...drops(weary, 16.7, 20), ...drops(weary, 400, 2)], []);
 });
 
-test('重い端末では、景色の画素を減らす。1 コマに 0.1 秒以上かかる端末では、早めに、2 段まとめて', () => {
+test('重い端末では、景色の画素を減らす。とても遅い端末では、早めに、2 段まとめて', () => {
   assert.deepEqual(drops(fresh(), 40, 40), [[31, 0.84]]);
+  for (const gap of [60, 98]) assert.deepEqual(drops(fresh(), gap, 15), [[11, 0.706]], `${gap} ミリ秒`);
   for (const gap of [99, 130, 600]) assert.deepEqual(drops(fresh(), gap, 15), [[13, 0.706]], `${gap} ミリ秒`);
 });
 

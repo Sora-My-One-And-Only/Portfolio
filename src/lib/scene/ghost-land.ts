@@ -1,3 +1,4 @@
+import { compactGraphics } from '../graphics';
 import { picture } from '../finale/gl';
 import { mountain, PEAK } from '../ghost/mountain';
 import { wind } from '../ghost/wind';
@@ -79,9 +80,11 @@ export const GHOST_LAND: SceneSpec = {
   pixels: 2_600_000,
   async load(gl) {
     const canvas = document.createElement('canvas');
-    canvas.width = PEAK.width;
-    canvas.height = PEAK.height;
+    const ratio = compactGraphics() ? 0.5 : 1;
+    canvas.width = PEAK.width * ratio;
+    canvas.height = PEAK.height * ratio;
     const ctx = canvas.getContext('2d')!;
+    ctx.scale(ratio, ratio);
     mountain(ctx);
     began = 0;
     return { peak: picture(gl, canvas, true) };

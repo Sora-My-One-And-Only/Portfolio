@@ -10,7 +10,7 @@ export const notes={
 }
 export const overlap=.310,legibleAt=.580,rest=.660
 const {sin,cos,min,max,hypot,atan2,pow,exp,abs,PI,floor}=Math
-// ---- one life of the sun, in units of 2.5 s. The logo begins in the middle of a life.
+// ---- one life of the sun, in units of one exposure. The logo begins in the middle of a life.
 const P=3.0,A0=.87,OLD=1.70,FALL=1.95,BURST=2.08,WIDE=.92,AGAIN=2.46,CX=400,CY=318
 const mod=(a,b)=>((a%b)+b)%b
 const sunR=e=>{let r=84+30*pow(clamp(e/1.75),1.5);r=lerp(r,134,S(e,OLD,FALL));r=lerp(r,5,pow(clamp((e-FALL)/(BURST-FALL)),2));if(e>=BURST)r=5*(1-S(e,BURST,BURST+.05));if(e>AGAIN)r=84*S(e,AGAIN,P);return r}

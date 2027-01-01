@@ -66,14 +66,21 @@ export const isWorld = (key: string | null | undefined): key is WorldId => WORLD
 export const placeOf = (key: string | null | undefined): Place | null => (key === 'sora' || key === 'return' ? 'sora' : isWorld(key) ? key : null);
 
 /** アドレスの ?world= に書かれた所 */
-export const worldOf = (href: string) => placeOf(new URL(href).searchParams.get('world'));
+export function worldOf(href: string) {
+  const url = new URL(href);
+  if (url.protocol === 'file:' && url.hash) return placeOf(new URLSearchParams(url.hash.slice(1)).get('world'));
+  return placeOf(url.searchParams.get('world'));
+}
 
 export function worldAddress(href: string, world: Place | null) {
   const url = new URL(href);
-  if (world) url.searchParams.set('world', world);
-  else url.searchParams.delete('world');
+  const file = url.protocol === 'file:';
+  const params = file ? new URLSearchParams(url.hash.slice(1)) : url.searchParams;
+  if (world) params.set('world', world);
+  else params.delete('world');
   // 世界を移ったら、いつもトップページから始まる
-  url.searchParams.delete('work');
-  url.searchParams.delete('analysis');
+  params.delete('work');
+  params.delete('analysis');
+  if (file) url.hash = params.toString();
   return url;
 }

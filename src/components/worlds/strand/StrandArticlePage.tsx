@@ -36,8 +36,8 @@ export const StrandArticlePage: FC<ArticlePageProps> = ({ article, locale, backL
         <h1>{phrase(article.title[locale])}</h1>
         <ArticleInfo key={article.id} bodyRef={body} article={article} locale={locale} />
       </header>
-      <button type="button" className="st-article-view" onClick={() => setZoomed({ src: assetUrl(article.cover), caption: article.game[locale] })}>
-        <img src={assetUrl(article.cover)} alt={article.game[locale]} />
+      <button type="button" className="st-article-view" onClick={() => setZoomed({ src: assetUrl(article.fullCover ?? article.cover), caption: article.game[locale] })}>
+        <img src={assetUrl(article.fullCover ?? article.cover)} alt={article.game[locale]} />
       </button>
       <ImageCredit game={article.coverGame ?? article.game} credit={article.credit} locale={locale} className="st-article-credit" />
 

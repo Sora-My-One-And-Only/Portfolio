@@ -79,7 +79,8 @@ export function plant(source: Object3D, spots: Patch[], random: () => number, lo
   const lots = new Map<string, Patch[]>();
   for (const spot of spots) {
     const lot = `${Math.floor(random() * kinds.length)} ${Math.floor(spot.x / CHUNK)} ${Math.floor(spot.z / CHUNK)}`;
-    lots.set(lot, [...lots.get(lot) ?? [], spot]);
+    const group = lots.get(lot);
+    if (group) group.push(spot); else lots.set(lot, [spot]);
   }
   const [at, turn, size, up, tilt] = [new Vector3(), new Quaternion(), new Vector3(), new Vector3(0, 1, 0), new Quaternion()];
   return [...lots].map(([lot, spots]) => {

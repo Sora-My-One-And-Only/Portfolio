@@ -1,3 +1,4 @@
+import compact from '../../../assets/compact/last/reader.pack?url';
 import { Color, DoubleSide, Group, MathUtils, Mesh, Vector3, type MeshStandardMaterial } from 'three';
 import reader from '../../../assets/models/last/reader.pack?url';
 import { isMesh, model, solid } from '../load';
@@ -40,9 +41,9 @@ export interface Pose {
 }
 
 /** だじゃれの本を持つ、うさぎの縫いぐるみ。layers は、毛の層の数 */
-export async function plush(layers: number) {
+export async function plush(layers: number, lite: boolean) {
   const parts: Record<string, Mesh<Mesh['geometry'], MeshStandardMaterial>> = {};
-  (await model(reader)).traverse(one => { if (isMesh(one)) parts[one.name] = one; });
+  (await model(lite ? compact : reader)).traverse(one => { if (isMesh(one)) parts[one.name] = one; });
   const root = new Group(), torso = new Group(), head = new Group(), book = new Group();
   const cloth = parts.head.material.clone();
   // 点の色は、毛の生えている所の印。色には掛けない
@@ -58,6 +59,7 @@ export async function plush(layers: number) {
     skin.frustumCulled = false;
     // 地の布は、毛のあとに描く。毛で隠れた所は、塗らずに済む
     skin.renderOrder = 1;
+    if (!layers) return new Group().add(skin);
     return new Group().add(skin, pile(skin, { layers, long: 0.0085, fine: 0.0011, glow: 'vec3(0.20, 0.17, 0.12)', bend }));
   };
   const inside = (part: Group, at: Vector3) => { part.position.copy(at).negate(); return part; };

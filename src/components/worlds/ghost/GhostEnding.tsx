@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
 import { GHOST_WORDS } from '../../../content/world-words/ghost';
-import { ginkgo, LEAF_GOLDS } from '../../../lib/ghost/ginkgo';
+import { LEAF_GOLDS } from '../../../lib/ghost/ginkgo';
 import { INK } from '../../../lib/ghost/ink';
 import { wind } from '../../../lib/ghost/wind';
 import type { EndingProps } from '../props';
@@ -17,7 +17,7 @@ export const GhostEnding: FC<EndingProps> = ({ locale, onTop, onLeave }) => {
   return (
     <section id="ending" className="gh-ending">
       <button type="button" className="gh-tree" key={shaken ? 'again' : 'first'} data-shaken={shaken % 2 ? 'a' : shaken ? 'b' : undefined} aria-label={GHOST_WORDS[locale].shake} onClick={() => { setShaken(n => n + 1); wind.gust(3.2); }}>
-        <GhostInk ms={2600} dyes={DYES} draw={ginkgo} />
+        <GhostInk ms={2600} dyes={DYES} draw="ginkgo" />
       </button>
       <div className="gh-thanks">
         <ThanksTitle locale={locale} />

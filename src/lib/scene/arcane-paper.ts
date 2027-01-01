@@ -123,8 +123,9 @@ export const ARCANE_PAPER: SceneSpec = {
         const leaves: Leaf[] = papers.map((paper, i) => ({ ...circle_, view: up(paper), core: paper.core, clip: papers[1] && (i ? [papers[1].from + lift, 1e6] : [0, papers[1].from + lift]) }));
         // 見せないときは、書いた順を逆にたどって、線が引いていく
         CHAPTERS.forEach((_id, i) => {
-          const far = shown(i), own = up(lookAt(i, view)), base = view.wide ? home(i).unit : FLOW, drawn = far < 1 ? slots[i].map(t => t * far) : slots[i], { dial, whirl: gale, letter } = pages[i].boxes;
+          const far = shown(i);
           if (far <= 0 || !notes[i]) return;
+          const own = up(lookAt(i, view)), base = view.wide ? home(i).unit : FLOW, drawn = far < 1 ? slots[i].map(t => t * far) : slots[i], { dial, whirl: gale, letter } = pages[i].boxes;
           leaves.push({ lines: notes[i], view: own, drawn, base });
           // 章の中で、ひとりでに動くもの：作品の輪と、連絡先の風
           if (dial) leaves.push(round(own, dial, titles, drawn, base));

@@ -22,12 +22,35 @@ export function frame(renderer: WebGLRenderer, view: View, camera: PerspectiveCa
 }
 
 /** 場面の中のものを押せる、見えないボタンを、物の見えている所へ合わせる */
-export function lay(world: string, spots: { spots: Spots; camera: PerspectiveCamera; view: View }[], wide: number, high: number) {
-  const known = new Map(spots.flatMap(one => Object.entries(one.spots).map(([name, spot]) => [name, spot && one.view.on ? { ...one, spot } : null] as const)));
-  for (const one of document.querySelectorAll<HTMLElement>(`${world} [data-spot]`)) {
-    const item = known.get(one.dataset.spot!); if (!item) { one.setAttribute('data-away', ''); continue; }
-    const { x, y } = seenAt(item.spot.at, item.camera, item.view), far = -v.copy(item.spot.at).applyMatrix4(item.camera.matrixWorldInverse).z, r = Math.max(24, item.spot.r / far / Math.tan(item.camera.fov * Math.PI / 360) * item.view.h / 2);
-    one.toggleAttribute('data-away', far < 0.3 || x < -r * 0.4 || x > wide + r * 0.4 || y < 40 || y > high + r * 0.4);
-    one.style.transform = `translate(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px)`; one.style.width = one.style.height = `${(r * 2).toFixed(0)}px`;
+export type Targets = Record<string, { x: number; y: number; r: number } | null>;
+export function projectTargets(spots: { spots: Spots; camera: PerspectiveCamera; view: View }[], wide: number, high: number) {
+  const targets: Targets = {};
+  for (const item of spots) {
+    for (const [name, spot] of Object.entries(item.spots)) {
+      if (!spot || !item.view.on) { targets[name] = null; continue; }
+      const far = -v.copy(spot.at).applyMatrix4(item.camera.matrixWorldInverse).z;
+      const r = Math.max(24, spot.r / far / Math.tan(item.camera.fov * Math.PI / 360) * item.view.h / 2);
+      const { x, y } = seenAt(spot.at, item.camera, item.view);
+      targets[name] = far < 0.3 || x < -r * 0.4 || x > wide + r * 0.4 || y < 40 || y > high + r * 0.4 ? null : {x, y, r};
+    }
   }
+  return targets;
+}
+
+const placed = new WeakMap<HTMLElement, string>();
+export function placeTargets(world: string, targets: Targets) {
+  for (const one of document.querySelectorAll<HTMLElement>(`${world} [data-spot]`)) {
+    const hit = targets[one.dataset.spot!];
+    one.toggleAttribute('data-away', !hit);
+    if (!hit) continue;
+    const { x, y, r } = hit;
+    const move = `translate(${(x - r).toFixed(1)}px, ${(y - r).toFixed(1)}px)`;
+    const size = `${(r * 2).toFixed(0)}px`;
+    if (move !== placed.get(one)) { one.style.transform = move; placed.set(one, move); }
+    if (size !== one.style.width) one.style.width = one.style.height = size;
+  }
+}
+
+export function lay(world: string, ...args: Parameters<typeof projectTargets>) {
+  placeTargets(world, projectTargets(...args));
 }

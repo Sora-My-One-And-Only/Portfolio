@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { CylinderGeometry, Group, Mesh, PerspectiveCamera, Scene, SphereGeometry, Vector3 } from 'three';
 import { part, weld } from '../forge';
 import { dice, mix, ramp } from '../maths';
@@ -16,6 +17,7 @@ export const barrel = () => { const stave = (x: number, y: number, z: number) =>
 
 /** 連絡先：みんなの隠れ家の戸口。文章は、軒から下げた看板に書いてある */
 export function gate(kit: Closet) {
+  const lite = typeof document === 'undefined' || compactGraphics();
   const sky = air({ ...DAY, sun: [-0.52, 0.66, 0.62], glow: [0.5, 0.9, 0.7, 0.6] }, [20, 90]), scene = new Scene(), camera = new PerspectiveCamera(28, 1.778, 0.3, 60), land = ground(sky), sign = new Group(), plank = weld([...[0, 1, 2, 3].map(i => box([0, 0.92 - i * 0.613, 0], [4.10, 0.600, 0.09], ['#f7e6bd', '#f3dfb0', '#f8e9c4', '#f2dcab'][i])), ...[-1, 1].flatMap(s => [box([s * 1.86, 0, -0.06], [0.17, 2.5, 0.06], LEATHER), ...[0.92, 0.307, -0.307, -0.92].map(y => ball([s * 1.86, y, 0.05], 0.026, '#7b4f30', [1, 1, 0.5], 10)), ring([s * 1.45, 1.27, 0], 0.058, 0.014, GOLD, [0, 0, 0])])]);
   // 看板の四すみの、銅の巻き飾り
   const scrolls = weld([-1, 1].flatMap(s => [-1, 1].flatMap(t => [ring([s * 1.80, t * 1.03, 0.062], 0.075, 0.011, '#bf6f4e', [0, 0, 0]), ring([s * 1.66, t * 1.08, 0.062], 0.045, 0.009, '#bf6f4e', [0, 0, 0]), rod([s * 1.60, t * 1.115, 0.062], [s * 1.18, t * 1.115, 0.062], 0.008, '#bf6f4e', 0.003), rod([s * 1.875, t * 0.95, 0.062], [s * 1.875, t * 0.58, 0.062], 0.008, '#bf6f4e', 0.003)])));
@@ -24,7 +26,7 @@ export function gate(kit: Closet) {
   const light = drawn(weld([rod([0, 0.30, -0.24], [0, 0.30, 0], 0.016, NAVY), ring([0, 0.21, 0], 0.060, 0.010, NAVY, [0, 0, 0]), part(new CylinderGeometry(0.03, 0.12, 0.08, 6), NAVY, { at: [0, 0.12, 0] }), part(new CylinderGeometry(0.11, 0.09, 0.03, 6), NAVY, { at: [0, -0.15, 0] }), ...[0, 1, 2, 3, 4, 5].map(i => { const a = i / 6 * Math.PI * 2; return rod([Math.cos(a) * 0.088, -0.14, Math.sin(a) * 0.088], [Math.cos(a) * 0.100, 0.09, Math.sin(a) * 0.100], 0.008, NAVY); })]), sky, { thick: 0.0010 }), flame = new Mesh(part(new SphereGeometry(0.075, 16, 12), '#ffd27a', { size: [0.85, 1.2, 0.85] }), lamp(sky));
   const [dx, bx] = [1.90, 3.28]; entry.position.set(dx, 0, 0.02); glass.position.copy(entry.position); hook.position.set(-1.72, 3.62, 0.42); sign.position.y = -2.10; hook.add(sign); light.position.set(0.80, 2.10, 0.34); flame.position.copy(light.position); flame.position.y -= 0.03; tub.position.set(bx, 0, 0.92); inside.position.copy(tub.position); lid.position.set(bx, 0.94, 0.92); imp.all.position.set(bx, 0, 0.92); imp.all.scale.setScalar(0.92);
   const ivy: Puff[] = [[4.6, 3.75, 0.25, 0.42], [3.7, 3.95, 0.25, 0.36], [5.4, 3.5, 0.3, 0.52], [5.6, 2.7, 0.2, 0.40], [5.9, 1.9, 0.2, 0.34], [2.9, 4.05, 0.2, 0.28], [-5.2, 3.9, 0.3, 0.55], [-4.4, 4.0, 0.3, 0.40], [-5.7, 3.1, 0.2, 0.42], [-5.9, 0.35, 0.6, 0.55], [-5.0, 0.20, 0.7, 0.40], [5.7, 0.35, 0.5, 0.52]];
-  scene.add(backdrop(sky), land, front, entry, glass, hook, light, flame, tub, inside, lid, imp.all, puffs(sky, bloom(ivy, 9, 4, [0.22, 0.40]), { pal: sky.leaf, grain: 3.2, rag: 0.5, swell: 0.12, detail: 2 }), tufts(sky, strew(150, 9, [-7, 7], [0.25, 4.2], (x, z) => !(x > 0.7 && x < 3.2 && z < 1.6) && Math.hypot(x - bx, z - 0.92) > 0.42).map((at, i) => ({ at, size: 0.22 + 0.2 * dice(i, 7), tone: dice(i, 8) * 0.9 }))), drawn(flowers(strew(26, 21, [-5.4, 5.6], [0.6, 3.4], (x, z) => !(x > 0.7 && x < 3.2 && z < 1.8) && Math.hypot(x - bx, z - 0.92) > 0.5), 8), sky, { grain: 12, rag: 0.1, thick: 0.0008 }));
+  scene.add(backdrop(sky), land, front, entry, glass, hook, light, flame, tub, inside, lid, imp.all, puffs(sky, bloom(ivy, 9, 4, [0.22, 0.40]), { pal: sky.leaf, grain: 3.2, rag: 0.5, swell: 0.12, detail: lite ? 1 : 2 }), tufts(sky, strew(lite ? 74 : 150, 9, [-7, 7], [0.25, 4.2], (x, z) => !(x > 0.7 && x < 3.2 && z < 1.6) && Math.hypot(x - bx, z - 0.92) > 0.42).map((at, i) => ({ at, size: 0.22 + 0.2 * dice(i, 7), tone: dice(i, 8) * 0.9 }))), drawn(flowers(strew(lite ? 17 : 26, 21, [-5.4, 5.6], [0.6, 3.4], (x, z) => !(x > 0.7 && x < 3.2 && z < 1.8) && Math.hypot(x - bx, z - 0.92) > 0.5), 8), sky, { grain: 12, rag: 0.1, thick: 0.0008 }));
   cast(tub, 0.006); const [a, b] = [new Vector3(), new Vector3()];
   return {
     scene, camera, sky, board, tub,

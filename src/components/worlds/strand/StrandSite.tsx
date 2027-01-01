@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type FC } from 'react';
 import { CurrentSection } from '../../../hooks/useActiveSection';
+import '../../../styles/world-strand.css';
+import '../../../styles/world-strand-sections.css';
+import '../../../styles/world-strand-pages.css';
+import '../../../styles/world-strand-profile.css';
 import { useScanCues } from '../../../hooks/useScanCues';
 import { SCAN_SECONDS } from '../../../lib/scene/strand-scan';
 import { STRAND_TERRAIN } from '../../../lib/scene/strand-terrain';

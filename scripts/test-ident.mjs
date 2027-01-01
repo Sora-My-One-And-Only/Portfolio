@@ -188,7 +188,7 @@ function theatre(set, reduced = false) {
   const player = playCover(screen, () => {}, error => { throw error }, true, false, {
     frame(key, _, at) { sound.push([key, at]) }, stopMark() {}, prepareMark() {},
   })
-  function step(count) { for (let i = 0; i < count; i++) callback(clock += 40) }
+  function step(count, interval = 40) { for (let i = 0; i < count; i++) callback(clock += interval) }
   function close() {
     player.dispose()
     use(drawn)
@@ -199,6 +199,26 @@ function theatre(set, reduced = false) {
   }
   return { player, screen, sound, frames, ids, step, close }
 }
+
+test('The gate follows a smooth display clock and parks the finished chart preview', () => {
+  for (const hz of [60, 120, 165]) {
+    const { player, frames, sound, step, close } = theatre(drawn)
+    try {
+      step(hz, 1000 / hz)
+      assert.ok(sound.length >= 58, `Only ${sound.length} frames per second on ${hz} Hz`)
+      assert.ok(Math.abs(sound.at(-1)[1] - 1) < .03, 'A higher frame rate must not speed up the score')
+      player.show('hifi')
+      step(3)
+      assert.equal(frames.at(-1)[0], 'hifi')
+      const held = frames.length
+      step(60, 1000 / 60)
+      assert.equal(frames.length, held)
+      player.show(null)
+      step(5)
+      assert.ok(frames.length > held)
+    } finally { close() }
+  }
+})
 
 test('Choosing any globe plays its own entrance, holds it, and never splices in another logo', async () => {
   for (const set of [flat, drawn]) {

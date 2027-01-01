@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { BoxGeometry, Group, type Material, Mesh, SphereGeometry, Vector3 } from 'three';
 import { part, weld } from '../forge';
 import { clamp, mix, ramp } from '../maths';
@@ -7,6 +8,7 @@ import type { noodles } from './noodle';
 export interface Coat { head: string; ear: string; body: string; leg: string; eye?: string; cross?: string; tie?: [string, string]; long: number; round: [number, number]; face: number; flop: number }
 export const [RED, YELLOW, BLUE, GREEN, CREAM, INK] = ['#cf3b10', '#f6c235', '#3c6cb8', '#2f8f62', '#fff1dc', '#2a2626'];
 /** はじめの赤い 1 羽が、標志のうさぎ。あとの 4 羽は、その友だち */
+const lite = (typeof document === 'undefined' || compactGraphics());
 export const COATS: Coat[] = [
   { head: RED, ear: CREAM, body: CREAM, leg: INK, tie: [BLUE, YELLOW], long: 0.56, round: [0.25, 0.30], face: 0.31, flop: 1 },
   { head: YELLOW, ear: RED, body: BLUE, leg: YELLOW, long: 0.88, round: [0.22, 0.36], face: 0.27, flop: 0.55 },
@@ -21,17 +23,17 @@ const turnTo = (a: number, b: number) => { let d = (b - a) % 6.28318; if (d > 3.
 const [a, b, d, e, u] = Array.from({ length: 5 }, () => new Vector3()), UP = new Vector3(0, 1, 0);
 
 function headOf({ face: r, head, eye = '#ffffff', cross = INK }: Coat) {
-  const parts = [part(new SphereGeometry(r, 40, 28), head)];
+  const parts = [part(new SphereGeometry(r, lite ? 16 : 40, lite ? 11 : 28), head)];
   for (const s of [-1, 1]) {
     const [w, h] = [0.43 * s, 0.10], at = (k: number): [number, number, number] => [Math.sin(w) * Math.cos(h) * r * k, Math.sin(h) * r * k, Math.cos(w) * Math.cos(h) * r * k];
-    parts.push(part(new SphereGeometry(r * 0.355, 28, 18), eye, { at: at(0.93), turn: [-h, w, 0], size: [1, 1, 0.34] }));
+    parts.push(part(new SphereGeometry(r * 0.355, lite ? 11 : 28, lite ? 7 : 18), eye, { at: at(0.93), turn: [-h, w, 0], size: [1, 1, 0.34] }));
     for (const k of [-1, 1]) parts.push(part(new BoxGeometry(r * 0.43, r * 0.10, r * 0.05), cross, { at: at(1.045), turn: [-h, w, k * Math.PI / 4] }));
   }
   return weld(parts);
 }
 function bodyOf({ round: [rx, ry], body, tie }: Coat) {
-  const parts = [part(new SphereGeometry(1, 36, 26), body, { size: [rx, ry, rx * 0.94] })];
-  if (tie) { for (const s of [-1, 1]) parts.push(part(new SphereGeometry(1, 18, 14), tie[0], { at: [s * 0.115, ry * 0.86, rx * 0.80], turn: [0.35, s * 0.35, s * 0.18], size: [0.115, 0.078, 0.045] })); parts.push(part(new SphereGeometry(0.046, 16, 12), tie[1], { at: [0, ry * 0.86, rx * 0.92] })); }
+  const parts = [part(new SphereGeometry(1, lite ? 14 : 36, lite ? 10 : 26), body, { size: [rx, ry, rx * 0.94] })];
+  if (tie) { for (const s of [-1, 1]) parts.push(part(new SphereGeometry(1, lite ? 8 : 18, lite ? 6 : 14), tie[0], { at: [s * 0.115, ry * 0.86, rx * 0.80], turn: [0.35, s * 0.35, s * 0.18], size: [0.115, 0.078, 0.045] })); parts.push(part(new SphereGeometry(0.046, lite ? 8 : 16, lite ? 6 : 12), tie[1], { at: [0, ry * 0.86, rx * 0.92] })); }
   return weld(parts);
 }
 

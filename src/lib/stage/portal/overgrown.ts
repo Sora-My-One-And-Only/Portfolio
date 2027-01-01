@@ -1,3 +1,5 @@
+import { compactGraphics } from '../../graphics';
+import smallMoss from '../../../assets/compact/surfaces/concrete_moss-diff.webp';
 import { CanvasTexture, Group, HemisphereLight, type Object3D } from 'three';
 import crate from '../../../assets/models/portal/crate.pack?url';
 import ducts from '../../../assets/models/portal/ducts.pack?url';
@@ -70,7 +72,8 @@ export const OVERGROWN: Room = {
   sheets: { mark: [[-5.2, 5.75, -11.98], [-0.7, 5.75, -11.98], [-5.2, 1.25, -11.98]] },
   async build(stage) {
     const { scene, each, light } = stage;
-    const [skin, box, pipes, tool, radio, green, dug, ...plants] = await Promise.all([skins(), model(crate), model(ducts), model(opener), model(wireless), tiled(moss, true), dig(), ...[frond, meadow, sprig, bush, rosette].map(model)] as const);
+    const lite = compactGraphics();
+    const [skin, box, pipes, tool, radio, green, dug, ...plants] = await Promise.all([skins(), stage.prop(crate), stage.prop(ducts), model(opener), stage.prop(wireless), tiled(lite ? smallMoss : moss, true), dig(), ...[frond, meadow, sprig, bush, rosette].map(model)] as const);
     const random = seeded(21);
     const gone = new Set(['left 6 3', 'left 7 3', 'left 7 4', 'left 3 1', 'right 5 2', 'right 5 3', 'right 6 3', 'right 6 2', 'right 7 4', 'right 2 4', 'back 9 4', 'back 0 0', 'floor 1 5', 'floor 0 6', 'floor 8 4', 'floor 9 5', 'floor 9 6']);
     const face = (side: string) => (column: number, row: number) => {
@@ -94,7 +97,7 @@ export const OVERGROWN: Room = {
     const spots: Patch[][] = plants.map(() => []);
     // 隠れ家の戸の前だけは、踏まれて、草が低い
     const grow = (kind: number, x: number, z: number, size: number) => spots[kind].push({ x, y: 0, z, size: Math.abs(x) < 1.35 && z < -10.5 ? size * 0.32 : size });
-    for (let i = 0; i < (light ? 260 : 620); i++) {
+    for (let i = 0; i < (lite ? 96 : light ? 260 : 620); i++) {
       const [side, along] = [random() < 0.5 ? -1 : 1, random() * 11.4 + 0.4], deep = random() ** 2.2 * 2.6;
       grow(1, side * (5.95 - deep), -along, 1.5 + random());
       grow(1, random() * 11 - 5.5, -11.9 + random() ** 2 * 1.4, 1.4 + random() * 0.8);
@@ -106,9 +109,9 @@ export const OVERGROWN: Room = {
     const rimmed: Patch[] = [];
     for (let i = 0; i < 34; i++) { const a = random() * 4 | 0, t = random(); rimmed.push({ x: a < 2 ? 4.8 * t * 1.1 - 0.4 : a === 2 ? -1.1 : 4.9, y: 6.12, z: a < 2 ? (a ? -3.5 : -8.5) : -3.5 - 5 * t, size: 1.1, lean: 1.2 }); }
     scene.add(...plant(plants[0], rimmed, random), ...plant(plants[1], rimmed.map(one => ({ ...one, x: one.x + 0.15, size: 2 })), random));
-    const { beam, power } = shaft({ from: [[-0.6, 6.1, -8.4], [4.4, 6.1, -8.4], [-0.6, 6.1, -3.8]], way: [-3.4, -6.1, -1.5], map: dapple(), slices: light ? 12 : 30 });
+    const { beam, power } = shaft({ from: [[-0.6, 6.1, -8.4], [4.4, 6.1, -8.4], [-0.6, 6.1, -3.8]], way: [-3.4, -6.1, -1.5], map: dapple(), slices: lite ? 8 : light ? 12 : 30 });
     power.value = 0.3;
-    scene.add(beam, drift({ count: 420, size: 0.014, box: [11, 5.6, 11], flow: [0.02, -0.02, 0.02], stray: 0.5, color: '#fff6d8', power: 1.1, opacity: 0.7, glow: true }));
+    scene.add(beam, drift({ count: lite ? 130 : 420, size: 0.014, box: [11, 5.6, 11], flow: [0.02, -0.02, 0.02], stray: 0.5, color: '#fff6d8', power: 1.1, opacity: 0.7, glow: true }));
     carry(stage, tool, chapter => Math.max(LEAN.value, Math.min(1, Math.max(0, (chapter - 0.42) / 0.3))));
     tool.traverse(one => { if (isMesh(one)) { one.frustumCulled = false; one.material.emissiveIntensity = 2.6; } });
     await glint(stage, 'ruin', [tool, box, radio]);

@@ -1,17 +1,20 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshLambertMaterial, Raycaster, Vector3 } from 'three';
 import { weld } from '../forge';
+import { compactGraphics } from '../../graphics';
 import { dice, fbm, ramp } from '../maths';
+
 import { ground } from './land';
 import { dress } from './paint';
 import { ahead, aside, STOPS } from './route';
 import { named, per, type Soils } from './soil';
 
+const lite = (typeof document === 'undefined' || compactGraphics());
 /** 章の立ち止まる所から、前へ f、右へ s（m）の場所 */
 export function from(stop: number, f: number, s: number): [number, number] { const one = STOPS[stop], [x, z] = ahead(one.yaw); return [one.x + x * f - z * s, one.z + z * f + x * s]; }
 
 /** 花こう岩の大石。ばらばらな向きの面で削ってから、角をまるくする。世界の中の場所に、そのまま置いた形で返す。頂点の色は、赤＝足もとの暗さ、緑と青＝石ごとに決まる数（同じ割れ目が並んで見えないよう、絵のずれと回し方に使う） */
 function boulder(seed: number, x: number, z: number, [sx, sy, sz]: [number, number, number], sink = 0.34, fine = 1) {
-  const [nx, ny] = [Math.round(60 * fine), Math.round(34 * fine)], faces: Vector3[] = [], far: number[] = [];
+  const [nx, ny] = [Math.max(6, Math.round((lite ? 22 : 60) * fine)), Math.max(4, Math.round((lite ? 12 : 34) * fine))], faces: Vector3[] = [], far: number[] = [];
   for (const one of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { faces.push(new Vector3(...one as [number, number, number]).add(new Vector3(dice(seed, faces.length, 1) - 0.5, dice(seed, faces.length, 2) - 0.5, dice(seed, faces.length, 3) - 0.5).multiplyScalar(0.55)).normalize()); far.push(0.88 + dice(seed, faces.length, 4) * 0.2); }
   for (let i = 0; i < 9; i++) { const a = dice(seed, i, 5) * 6.28, h = dice(seed, i, 6) * 1.7 - 0.85; faces.push(new Vector3(Math.cos(a) * Math.sqrt(1 - h * h), h, Math.sin(a) * Math.sqrt(1 - h * h))); far.push(0.86 + dice(seed, i, 7) * 0.26); }
   const own = dice(seed, 3, 9), lay = dice(seed, 5, 9), spot = new Float32Array((nx + 1) * (ny + 1) * 3), shade = new Float32Array(spot.length), index: number[] = [], u = new Vector3(), turn = dice(seed, 9, 8) * 6.28, [c, s] = [Math.cos(turn), Math.sin(turn)], floor = ground(x, z), mid = floor + sy * (1 - sink * 2);

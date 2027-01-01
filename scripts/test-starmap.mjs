@@ -1,19 +1,45 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import { buildSync } from 'esbuild'
 
 const load = async contents => {
   const { outputFiles: [{ text }] } = buildSync({ stdin: { contents, resolveDir: 'src', loader: 'ts' }, bundle: true, format: 'esm', write: false, logLevel: 'error' })
   return import('data:text/javascript;base64,' + Buffer.from(text).toString('base64'))
 }
-const { WORLD_IDS, GROUPS, CLUSTERS, SPOTS, MANY, axesOf, footOf, outOf, basisOf, framing, project, RING } = await load(`
-  export { WORLD_IDS } from './lib/worlds';
+const { WORLD_IDS, hasSound, GROUPS, CLUSTERS, SPOTS, MANY, axesOf, footOf, outOf, basisOf, framing, project, RING } = await load(`
+  export { WORLD_IDS, hasSound } from './lib/worlds';
   export * from './components/cover/starmap/places';
   export { MANY } from './components/cover/starmap/galaxy-shader';
   export { basisOf, framing, project } from './components/cover/starmap/camera';
 `)
 const { flips, FLIP_FROM, LANDS, LOGO, END, MOST_FLIPS } = await load("export * from './lib/finale/score'")
+const { spaceBudget } = await load("export * from './components/cover/space-budget'")
+
+test('Chart and gate adapt independently, ignore a single stall and recover with sustained headroom', () => {
+  const chart = spaceBudget(false, false), gate = spaceBudget(false, false)
+  const start = gate.scale
+  for (const ms of [0, 16, 16, 180, 16, 16, 16]) gate.sample(ms)
+  assert.equal(gate.scale, start)
+  for (let i = 0; i < 10; i++) gate.sample(65)
+  assert.ok(gate.scale < start)
+  assert.equal(chart.scale, start)
+  for (let i = 0; i < 60; i++) gate.sample(12)
+  assert.ok(gate.scale < start)
+  for (let i = 0; i < 800; i++) gate.sample(12)
+  assert.equal(gate.scale, 1)
+  gate.recover()
+  const restored = gate.scale
+  assert.ok(restored < start)
+  for (let i = 0; i < 120; i++) gate.sample(12)
+  assert.equal(gate.scale, restored)
+  for (let i = 0; i < 130; i++) gate.sample(12)
+  assert.ok(gate.scale > restored)
+  assert.equal(spaceBudget(false, true).scale, 1)
+  const lite = spaceBudget(true, false)
+  for (let i = 0; i < 800; i++) lite.sample(12)
+  assert.ok(lite.scale <= start)
+})
 
 test('Every world hangs in exactly one galaxy, and no galaxy is crowded', () => {
   const placed = GROUPS.flatMap(group => group.places)
@@ -27,9 +53,23 @@ test('Every place on the map has its emblems and the backdrop of its own page', 
   const inUse = new Set(SPOTS.map(spot => `${spot.id}.webp`))
   // 標志は、ふつうの組と、2D の組（flat）の両方
   for (const kind of ['large', 'small', 'scenes', 'flat/large', 'flat/small']) {
-    for (const name of inUse) assert.ok(existsSync(`src/assets/emblems/${kind}/${name}`), `${kind}/${name}`)
+    for (const name of inUse) {
+      const file = `src/assets/emblems/${kind}/${name}`
+      assert.ok(existsSync(file), file)
+      // 読み込み中の、無地のキャンバスを撮ってしまった場合も弾く。
+      if (kind === 'scenes') assert.ok(statSync(file).size > 1024, file)
+    }
     // 使わなくなった絵を、置いたままにしない
     assert.deepEqual(readdirSync(`src/assets/emblems/${kind}`).filter(name => !inUse.has(name)), [])
+  }
+})
+test('World soundtracks and controls have their own audio', () => {
+  // まだ音のない世界（lib/worlds.ts の SILENT）は、静かなままにしてある
+  for (const id of WORLD_IDS.filter(hasSound)) {
+    for (const sound of ['air', 'back', 'bgm', 'chapter', 'done', 'enter', 'hover', 'open', 'select', 'turn']) {
+      const path = `public/audio/worlds/${id}/${sound}.mp3`
+      assert.ok(statSync(path).size > 0, path)
+    }
   }
 })
 test('Galaxies keep apart, and the one in front stays whole on every screen', () => {

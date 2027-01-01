@@ -1,0 +1,26 @@
+{
+  "enter": {
+    "sora": 0.42,
+    "strand": 0.47,
+    "well": 0.4,
+    "rebirth": 0.48,
+    "ring": 0.64,
+    "sky": 0.66,
+    "outer": 0.71,
+    "cyber": 0.72,
+    "nier": 0.8,
+    "zelda": 0.85,
+    "persona": 0.82,
+    "rescue": 0.87
+  },
+  "arrive": {
+    "sora": 0.35,
+    "ring": 0.32,
+    "pair": 0.56,
+    "rebirth": 0.5,
+    "well": 0.73,
+    "portal": 0.8,
+    "cyber": 0.82,
+    "outer": 0.86
+  }
+}

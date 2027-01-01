@@ -50,8 +50,8 @@ function field({ many, span, tall, wide, kind, from = 0 }: Crop, ground: Record<
   return mesh;
 }
 
-export function grass(ground: Record<string, { value: unknown }>, small: boolean) {
-  const many = (n: number) => Math.round(n * (small ? 0.28 : 1)), all = [
+export function grass(ground: Record<string, { value: unknown }>, small: boolean, lite: boolean) {
+  const many = (n: number) => Math.round(n * (lite ? 0.095 : small ? 0.28 : 1)), all = [
     field({ many: many(62000), span: 34, tall: 0.62, wide: 0.036, kind: 'blade' }, ground), field({ many: many(60000), span: 150, tall: 0.80, wide: 0.17, kind: 'tuft', from: 6 }, ground),
     field({ many: many(9000), span: 38, tall: 0.92, wide: 0.050, kind: 'ear', from: 2.6 }, ground), field({ many: many(15000), span: 52, tall: 1.12, wide: 0.115, kind: 'flower', from: 2.4 }, ground),
   ];

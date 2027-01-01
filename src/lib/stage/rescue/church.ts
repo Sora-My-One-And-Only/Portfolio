@@ -5,6 +5,7 @@ import pane from '../../../assets/scenes/rescue/glass-pane.webp';
 import playlog from '../../../assets/scenes/rescue/glass-playlog.webp';
 import qa from '../../../assets/scenes/rescue/glass-qa.webp';
 import skills from '../../../assets/scenes/rescue/glass-skills.webp';
+import { compactGraphics } from '../../graphics';
 import { built } from '../clad';
 import { CUE } from '../cue';
 import { drift } from '../drift';
@@ -44,6 +45,7 @@ const FLAMES: Vector3Tuple[] = [
   [3.55, 0.6, -18.6], [3.75, 0.5, -18.75], [3.36, 0.46, -18.8], [3.62, 0.54, -18.95],
 ];
 
+const smallGlass = import.meta.glob<string>('../../../assets/compact/glass/*.webp', { eager: true, import: 'default' });
 const PINS: Record<string, Vector3Tuple> = { intro: [-3.75, 8.35, -20.2], qa: [0, 8.35, -21.9], playlog: [3.75, 8.35, -20.2], skills: [0, 0.5, -17.6] };
 /** まわりから回りこむ光の強さ（world.ts の light と同じ） */
 export const AMBIENT = 0.16;
@@ -53,7 +55,13 @@ export const CHURCH: Room = {
   pins: PINS,
   async build(stage) {
     const { scene, each, light } = stage;
-    const [nave, plain, ...arts] = await Promise.all([built(church), ...[pane, ...WINDOWS.map(one => one.art)].map(url => tiled(url, true))]);
+    const lite = compactGraphics();
+    const windows = [{ name: 'glass-pane', art: pane }, ...WINDOWS];
+    const dusk = { value: 1 };
+    const [, nave, plain, ...arts] = await Promise.all([congregation(stage, PINS, dusk), built(church), ...windows.map(({ name, art }) => {
+      const small = smallGlass['../../../assets/compact/glass/' + name + '.webp'];
+      return tiled(lite && small ? small : art, true);
+    })]);
     const glass = new Map<string, MeshStandardMaterial>();
     nave.traverse(one => { if (isMesh(one) && /^(glass|pane)/.test(one.material.name)) glass.set(one.material.name, one.material); });
     const paint = (name: string, map: typeof plain, power: number) => {
@@ -89,8 +97,6 @@ export const CHURCH: Room = {
     });
     scene.add(drift({ count: 700, size: 0.018, box: [10, 9, 18], flow: [0.03, -0.03, 0.05], stray: 0.6, color: '#ffe9c4', power: 0.9, opacity: 0.6, glow: true }));
     // 鐘が鳴ると、明かりがいっせいに沈む
-    const dusk = { value: 1 };
-    await congregation(stage, PINS, dusk);
     each((now, seconds) => {
       wind.value = now.clock;
       scene.environmentIntensity = AMBIENT * dusk.value;

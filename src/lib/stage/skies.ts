@@ -1,10 +1,14 @@
+import { compactGraphics } from '../graphics';
 import type { Vector3Tuple } from 'three';
 
 /** 空の素材（scripts/make-skies.py が作る）。sun は、絵の中で太陽のある向き */
 export interface Sky { light: string; seen: string; sun: Vector3Tuple }
 
 const at = import.meta.glob<string>('../../assets/skies/*', { eager: true, query: '?url', import: 'default' });
-const sky = (name: string, sun: Vector3Tuple): Sky => ({ light: at[`../../assets/skies/${name}.hdr`], seen: at[`../../assets/skies/${name}.webp`], sun });
+const small = import.meta.glob<string>('../../assets/compact/skies/*', { eager: true, query: '?url', import: 'default' });
+const lite = typeof document === 'undefined' || compactGraphics();
+const image = (key: string) => (lite && small[`../../assets/compact/skies/${key}`]) || at[`../../assets/skies/${key}`];
+const sky = (name: string, sun: Vector3Tuple): Sky => ({ light: image(name + '.hdr'), seen: image(name + '.webp'), sun });
 
 export const SKIES = {
   noon: sky('kloofendal_48d_partly_cloudy_puresky', [0.537, 0.761, 0.364]),

@@ -1,9 +1,10 @@
+import { compactGraphics } from '../graphics';
 import { link, NOISE } from '../finale/gl';
 import { wind } from '../ghost/wind';
 import type { Moment, Painter } from './runner';
 
 /** 葉 1 枚の、縦横の分け目 */
-const GRID = 8;
+const GRID = compactGraphics() ? 4 : 8;
 
 const VERTEX = `#version 300 es
 precision highp float;

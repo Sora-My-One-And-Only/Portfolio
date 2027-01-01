@@ -26,12 +26,12 @@ function crown(leaves: number, big: number, seed: number) {
 }
 
 /** 木立。近くの木は葉を細かく、遠くの木は、大きな葉を少しだけ */
-export function wood(trees: ReturnType<typeof grove>, light: boolean) {
+export function wood(trees: ReturnType<typeof grove>, light: boolean, lite = false) {
   const bark = '#7a624c', trunk = weld([part(new CylinderGeometry(0.030, 0.060, 0.62, 7), bark, { at: [0, 0.29, 0], turn: [0, 0, 0.05] }), ...[0, 1, 2].map(i => part(new CylinderGeometry(0.012, 0.024, 0.36, 5), bark, { at: [Math.cos(i * 2.1) * 0.10, 0.60, Math.sin(i * 2.1) * 0.10], turn: [Math.sin(i * 2.1) * 0.62, 0, -Math.cos(i * 2.1) * 0.62] }))]);
   const sway = `vec4 foot = m * vec4(0.0, 0.0, 0.0, 1.0); float g = gust(foot.xz); p.x += (g - 0.4) * 0.05 * p.y * p.y + 0.006 * sin(time * 2.6 + p.y * 17.0 + p.x * 23.0); p.z += 0.02 * (g - 0.4) * p.y * p.y;`;
   const leaf = toon({ side: DoubleSide, soft: 0.13, sway, head: WIND, paint: 'n = normalize(vN);' }), barkLook = toon({ soft: 0.12 });
   const [m, q, up, c] = [new Matrix4(), new Quaternion(), new Vector3(0, 1, 0), new Color()], groups = [trees.filter(t => t.near), trees.filter(t => !t.near)];
-  return groups.flatMap((list, k) => [crown(k ? 240 : light ? 460 : 1500, k ? 0.115 : light ? 0.066 : 0.042, 5 + k), trunk].map((shape, kind) => {
+  return groups.flatMap((list, k) => [crown(lite ? (k ? 110 : 240) : k ? 240 : light ? 460 : 1500, lite ? (k ? 0.155 : 0.088) : k ? 0.115 : light ? 0.066 : 0.042, 5 + k), trunk].map((shape, kind) => {
     const mesh = new InstancedMesh(shape, kind ? barkLook : leaf, list.length);
     list.forEach((t, i) => { const s = t.big * (0.9 + 0.2 * dice(i, 5, 41)); mesh.setMatrixAt(i, m.compose(new Vector3(t.x, t.y - 0.1, t.z), q.setFromAxisAngle(up, dice(i, 4, 41) * 6.283), new Vector3(s * 1.12, s, s * 1.12))); mesh.setColorAt(i, c.setHSL(0, 0, 0.90 + 0.16 * dice(i, 6, 41))); });
     mesh.computeBoundingSphere();

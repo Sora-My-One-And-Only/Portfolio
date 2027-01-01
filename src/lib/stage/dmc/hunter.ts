@@ -15,7 +15,7 @@ export { between, STAND, type Stance } from '../doll';
 
 /** みんなで使い回す、粘土の形と、材料 */
 export async function makings(rest: () => Promise<void>, small = false) {
-  const { skull, trunk } = await clays(rest), wear = await weaves(['leather', 'steel', 'fur']);
+  const [wear, { skull, trunk }] = await Promise.all([weaves(['leather', 'steel', 'fur']), clays(rest)]);
   // 革：GPT の革を、三方向から貼る。縫い目は、溝と糸を、その場で描く
   const seam = SEAM, thread = 'vec3(0.42, 0.13, 0.09)';
   return { skull, trunk, wear, ...furs(wear, small), wisp: pelt({ wear, long: 0.008, layers: small ? 3 : 6, lie: 1.4, thick: 0.42, streak: 5, root: 0.7, sheen: '#cfdcff' }),

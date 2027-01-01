@@ -34,7 +34,7 @@ void main() {
     async load(renderer: WebGLRenderer, rest: () => Promise<void>, gone: () => boolean) {
       for (const [i, { image }] of FRONT_WORKS.entries()) {
         let bits: ImageBitmap; try { bits = await picture(image); } catch { continue; } if (gone()) return;
-        const canvas = document.createElement('canvas'), w = small ? 840 : 1280, h = Math.round(w * bits.height / bits.width); canvas.width = w; canvas.height = h; const pen = canvas.getContext('2d')!; pen.imageSmoothingQuality = 'high'; pen.drawImage(bits, 0, 0, w, h);
+        const canvas = (typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')), w = small ? 840 : 1280, h = Math.round(w * bits.height / bits.width); canvas.width = w; canvas.height = h; const pen = canvas.getContext('2d')!; pen.imageSmoothingQuality = 'high'; pen.drawImage(bits, 0, 0, w, h);
         const ratio = bits.width / bits.height, k = Math.min(SHOT.wide / ratio, SHOT.high); sizes[i].set(k * ratio, k); maps[i].image = canvas; maps[i].anisotropy = 8; maps[i].needsUpdate = true; renderer.initTexture(maps[i]); bits.close(); await rest();
       }
     },

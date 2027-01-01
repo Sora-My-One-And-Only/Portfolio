@@ -1,11 +1,11 @@
-import { link, SCREEN_VERTEX, target, type Program, type Target, type Uniforms } from '../../../lib/finale/gl';
+import { CORNERS, link, SCREEN_VERTEX, target, type Program, type Target, type Uniforms } from '../../../lib/finale/gl';
 import { BAKE, COMPOSE, FAR, GAS, GLOW_FRAGMENT, glowVertex, MANY, STARS_FRAGMENT, STARS_VERTEX } from './galaxy-shader';
 import { createGlobes, type Orb, type Rope } from './globes';
 import { FOCAL, type Basis } from './camera';
 import type { Cluster, Vec3 } from './places';
 
 /** 円盤の絵の細かさ */
-const MAP = 1024;
+const MAP = 768;
 /** 銀河 1 つの星の数。小さく描く間は、少しで足りる */
 const CROWD = 15_000;
 /** ガスは、画面のこの割合の細かさで描いて広げる。もともとぼやけた光なので、違いは見えない */
@@ -116,7 +116,10 @@ export function createGalaxy(canvas: HTMLCanvasElement, count: number, ropes: nu
       const { width, height } = canvas;
       const many = scene.clusters.length;
       arrange(scene);
-      gas.resize(Math.max(2, Math.round(width * COARSE)), Math.max(2, Math.round(height * COARSE)));
+      // Give the transparent clouds a separate budget. The fine lines and
+      // destination emblems still use the whole drawing buffer.
+      const scale = COARSE * (scene.clear ? 1 : Math.max(0.52, crowd));
+      gas.resize(Math.max(2, Math.round(width * scale)), Math.max(2, Math.round(height * scale)));
       gl.disable(gl.BLEND);
       screen(gas.frame, gas.width, gas.height);
       let at = look(programs.gas, scene);
@@ -157,26 +160,31 @@ export function createGalaxy(canvas: HTMLCanvasElement, count: number, ropes: nu
         at = look(programs.stars, scene);
         gl.uniform3fv(at('hues'), layout.hues);
         gl.uniform1f(at('scale'), Math.max(0.8, height / 1000));
+        gl.uniform2f(at('pixels'), width, height);
         gl.uniform1f(at('birth'), scene.birth);
         gl.uniform1f(at('veil'), scene.veil);
         gl.uniform1f(at('clear'), scene.clear ? 1 : 0);
         gl.uniform1i(at('distant'), 1);
-        if (!scene.clear) gl.drawArrays(gl.POINTS, 0, FAR);
+        if (!scene.clear) gl.drawArrays(gl.TRIANGLES, 0, FAR * CORNERS);
         gl.uniform1i(at('distant'), 0);
-        gl.drawArraysInstanced(gl.POINTS, 0, Math.round(CROWD * crowd), many);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, Math.round(CROWD * crowd) * CORNERS, many);
       }
       if (!scene.orbs.length) return;
-      scene.orbs.forEach(({ home, foot, tone, lit, seen }, i) => {
-        numbers.homes[i] = home;
-        numbers.marks.set([foot[0], foot[2], lit, seen], i * 4);
-        numbers.tones.set(tone, i * 3);
-      });
-      at = look(programs.glow, scene);
-      gl.uniform4fv(at('marks'), numbers.marks);
-      gl.uniform3fv(at('tones'), numbers.tones);
-      gl.uniform1iv(at('homes'), numbers.homes);
-      gl.uniform1f(at('veil'), scene.veil);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, scene.orbs.length);
+      // At the start of the zoom, the halos can cover most of the viewport
+      // even though the globes and threads are still wholly transparent.
+      if (scene.orbs.some(orb => orb.seen > 0.002)) {
+        scene.orbs.forEach(({ home, foot, tone, lit, seen }, i) => {
+          numbers.homes[i] = home;
+          numbers.marks.set([foot[0], foot[2], lit, seen], i * 4);
+          numbers.tones.set(tone, i * 3);
+        });
+        at = look(programs.glow, scene);
+        gl.uniform4fv(at('marks'), numbers.marks);
+        gl.uniform3fv(at('tones'), numbers.tones);
+        gl.uniform1iv(at('homes'), numbers.homes);
+        gl.uniform1f(at('veil'), scene.veil);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, scene.orbs.length);
+      } else if (!scene.ropes.some(rope => rope.grown > 0.002)) return;
       globes.draw(scene.orbs, scene.ropes, { look: at => aim(at, scene), width, height, ratio, time: scene.time, veil: shine });
     },
     dispose() { globes.close(); gl.getExtension('WEBGL_lose_context')?.loseContext(); },

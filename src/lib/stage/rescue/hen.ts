@@ -17,7 +17,7 @@ type Part = keyof typeof JOINTS;
 const PLUME = new Color(0.36, 0.205, 0.115);
 
 /** 部分ごとに回せる、めんどりの人形 */
-async function puppet() {
+export async function loadHen() {
   const source = await built(hen);
   const root = new Group(), joints = {} as Record<Part, Group>, frames = {} as Record<Part, Group>;
   for (const name of Object.keys(JOINTS) as Part[]) {
@@ -65,8 +65,8 @@ type Pose = Record<'pitch' | 'neck' | 'look' | 'tilt' | 'flap' | 'stride' | 'rea
 const REST: Pose = { pitch: 0, neck: 0, look: 0, tilt: 0, flap: 0, stride: 0, reach: 0 };
 
 /** たき火のそばの、めんどり。ふだんは、地面をつついて歩く。押すと、驚いて飛びのき、いた所に、たまごを残す */
-export async function henhouse({ scene, each, camera }: Stage, { height, fire, pins }: { height: (x: number, z: number) => number; fire: Vector3Tuple; pins: Record<string, Vector3Tuple> }) {
-  const { root, joints } = await puppet();
+export function henhouse({ scene, each, camera }: Stage, { height, fire, pins }: { height: (x: number, z: number) => number; fire: Vector3Tuple; pins: Record<string, Vector3Tuple> }, puppet: Awaited<ReturnType<typeof loadHen>>) {
+  const { root, joints } = puppet;
   const { mark, power } = shade(), eggs = clutch(scene, each, pins), random = seeded(29), hit = poked('hen', 'hen', 'cluck', 'pick', 'gold');
   root.scale.setScalar(SIZE);
   scene.add(root, mark);

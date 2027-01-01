@@ -26,7 +26,7 @@ export const WalkWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
     <Stop id="works" n={2} className="wk-works" area={area} long>
       <div className="wk-pull" {...glide.bind} onPointerDownCapture={hand} onKeyDownCapture={hand}>
         <div className="wk-head"><WalkTitle>{c.worksTitle}</WalkTitle><p className="wk-lead">{c.worksLead}</p></div>
-        {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="wk-shot" data-seat={`shot-${i}`} data-now={i === index || undefined} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index || undefined} aria-label={one.title[locale]} onClick={() => open(one)}><img src={one.image} alt="" draggable={false} /></button>)}
+        {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="wk-shot" data-seat={`shot-${i}`} data-now={i === index || undefined} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index || undefined} aria-label={one.title[locale]} onClick={() => open(one)}><img loading="lazy" decoding="async" src={one.image} alt="" draggable={false} /></button>)}
         <article className="wk-work wk-plate" data-seat="story">
           <p className="wk-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />

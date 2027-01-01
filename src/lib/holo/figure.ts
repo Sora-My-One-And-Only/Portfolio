@@ -1,6 +1,6 @@
 import { link, SCREEN_VERTEX } from '../finale/gl';
 import { GLOW, LINES_FRAGMENT, LINES_VERTEX } from './figure-shader';
-import { blank, inflating, type Grid, type Part, type Shape } from './shapes';
+import { blank, inflating, rabbit, type Grid, type Part, type Shape } from './shapes';
 import { watchView } from '../in-view';
 
 /** 形の作り方。parts があれば、部品ごとに分けて、すき間の時間に作っておける */
@@ -20,6 +20,8 @@ interface Held { at: WebGLTexture; hue: WebGLTexture }
 
 const SWEEP_MS = 1100;
 const GRID: Grid = { cols: 380, rows: 190 };
+// 「自己紹介」と「お礼」で同じ形。座標と色の配列だけを共有し、GPU の絵は画布ごとに持つ。
+let studioRabbit: Shape | undefined;
 /** 映像の真ん中（下からの割合）・上下の半分・光の出る足もと（上からの割合） */
 const [MIDDLE, SIZE, FOOT] = [0.57, 0.35, 0.93];
 /** 描く画素数の上限 */
@@ -53,7 +55,10 @@ export function runFigure(canvas: HTMLCanvasElement, shapes: Record<string, Make
     return { at: make(gl.RGBA32F, gl.FLOAT, shape.at), hue: make(gl.RGBA8, gl.UNSIGNED_BYTE, shape.hue) };
   };
   const get = (name: string) => {
-    if (!held.has(name)) held.set(name, hold(shapes[name](GRID)));
+    if (!held.has(name)) {
+      const make = shapes[name];
+      held.set(name, hold(make === rabbit ? studioRabbit ??= make(GRID) : make(GRID)));
+    }
     return held.get(name)!;
   };
 

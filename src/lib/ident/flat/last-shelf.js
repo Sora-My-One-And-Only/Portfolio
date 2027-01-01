@@ -1,3 +1,4 @@
+import { surface } from '../surface.js'
 // One shelf of the growth. It is built from nested copies of its own rippled lip: painted,
 // they run from rust at the root to cream at the edge; raised, they swell into a thick,
 // rolled rim that hangs over whatever has grown before it.
@@ -104,7 +105,7 @@ export function shelf(tools,t,now,[x,y,angle,r,w,id,delay],root,{raised,flinch,p
   }
   if(!keep)return place(()=>draw(tools))
   madeAt=moment
-  const picture=document.createElement('canvas'),pen=picture.getContext('2d')
+  const picture=surface(),pen=picture.getContext('2d')
   picture.width=Math.ceil(wide*fine);picture.height=Math.ceil(high*fine)
   pen.scale(picture.width/wide,picture.height/high);pen.translate(-left,-top);pen.lineCap=pen.lineJoin='round'
   draw(brush(pen,dye))

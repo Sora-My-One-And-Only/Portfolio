@@ -41,6 +41,7 @@ export const GhostBird: FC = () => {
   useEffect(() => {
     const canvas = ref.current!, ctx = canvas.getContext('2d')!;
     let perch = calm ? PERCHES.length - 1 : 0, away = 0, begun = 0, from: [number, number] = [0, 0], raf = 0, last = 0, look = -1, gone = false;
+    let pastFlap = NaN, pastTilt = NaN, pastLook = NaN;
     const mouse = { x: -999, y: -999 };
     const startle = (now: number, x: number, y: number) => { [begun, from] = [now, [x, y]]; away = 1; look = mouse.x > x ? -1 : 1; soundFX.playBlip(980); };
     const step = (now: number) => {
@@ -64,7 +65,10 @@ export const GhostBird: FC = () => {
         if (perch < PERCHES.length - 1 && Math.hypot(mouse.x - x, mouse.y - y + 16) < 92) startle(now, x, y);
       }
       canvas.style.transform = `translate(${(x - SIZE / 2).toFixed(1)}px, ${(y - SIZE * 0.72).toFixed(1)}px)`;
-      drawBird(ctx, flap, tilt, look);
+      if (flap !== pastFlap || tilt !== pastTilt || look !== pastLook) {
+        drawBird(ctx, flap, tilt, look);
+        pastFlap = flap; pastTilt = tilt; pastLook = look;
+      }
     };
     const move = (event: PointerEvent) => { mouse.x = event.clientX; mouse.y = event.clientY; };
     const press = (event: PointerEvent) => {

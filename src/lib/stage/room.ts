@@ -4,6 +4,7 @@ import type { Moment } from '../scene/runner';
 import { fillAir } from './air';
 import { hole, type Gate, type Hole } from './gate';
 import { SMALL } from './leaves';
+import { model } from './load';
 import { settled } from './practice';
 import type { Sheet } from './sheet';
 import { skyDome } from './sky';
@@ -24,6 +25,8 @@ export interface Room {
 }
 
 export interface Stage {
+  /** 別の章にもある小物を開く */
+  prop: typeof model;
   scene: Scene;
   camera: PerspectiveCamera;
   /** 空の丸天井。空に浮かべる物が、雲の場所を知るために見る */
@@ -74,7 +77,7 @@ function settle(scene: Scene) {
   };
 }
 
-export async function furnish(room: Room, camera: PerspectiveCamera, light: boolean, renderer: WebGLRenderer): Promise<Furnished> {
+export async function furnish(room: Room, camera: PerspectiveCamera, light: boolean, renderer: WebGLRenderer, lite = false, prop = model): Promise<Furnished> {
   const scene = new Scene();
   scene.fog = new FogExp2(0, 0.01);
   const [dome, sun] = [skyDome(), new DirectionalLight('#fff', 0)];
@@ -84,7 +87,7 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
   if (room.shadow) {
     const { around, reach } = room.shadow;
     sun.target.position.set(...around);
-    sun.castShadow = true;
+    sun.castShadow = !lite;
     sun.shadow.mapSize.setScalar(light ? 2048 : 4096);
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.5, far: reach * 4.5 });
     sun.shadow.bias = -0.0004;
@@ -93,11 +96,19 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
     sun.shadow.camera.layers.enable(SMALL);
   }
   const mirror: Stage['mirror'] = async (wall, panels) => (await studio(renderer, wall, panels)).texture;
-  await room.build({ scene, camera, dome, light, mirror, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
+  await room.build({ prop, scene, camera, dome, light, mirror, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
   acts.push(settle(scene));
   const door = room.exit && hole(room.exit);
   if (door) { scene.add(door.group); door.group.updateMatrixWorld(true); }
   fillAir(scene);
+  if (lite && !room.entry && !room.exit) {
+    // 各章の根は原点に固定。隠した骨格や天体まで毎コマたどらず、出てきた時に子まで更新する。
+    scene.updateMatrixWorld(true);
+    scene.matrixWorldAutoUpdate = false;
+    acts.push(() => {
+      for (const part of scene.children) if (part.visible && part.matrixWorldAutoUpdate) part.updateMatrixWorld();
+    });
+  }
   return { scene, dome, sun, acts, hole: door };
 }
 
@@ -105,8 +116,8 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
 const REHEARSAL = 30;
 const BATCH = 40;
 
-/** 物を少しずつ、小さな画布に描いてみる。形の送りこみと、影の描き手の組み立ては、はじめて描いたときに起きるので、入る前に済ませておく。時間のかかる、はじめて見る質感だけは 1 つずつ描き、残りはまとめる */
-async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, target: WebGLRenderTarget) {
+/** 物を少しずつ、小さな画布に描いてみる。初めての質感も数個まとめ、毎回街全体をたどり直す回数を抑える。 */
+async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, target: WebGLRenderTarget, gone: () => boolean) {
   const probe = camera.clone();
   probe.layers.set(REHEARSAL);
   const [first, others]: Object3D[][] = [[], []], lamps: (Light & { shadow?: LightShadow })[] = [], met = new Set<unknown>();
@@ -114,10 +125,12 @@ async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Perspecti
     if (one instanceof Light) lamps.push(one);
     else if ('material' in one) { (met.has(one.material) ? others : first).push(one); met.add(one.material); }
   });
-  const batches = [...first.map(one => [one]), ...Array.from({ length: Math.ceil(others.length / BATCH) }, (_, i) => others.slice(i * BATCH, (i + 1) * BATCH))];
+  const group = (items: Object3D[], n: number) => Array.from({ length: Math.ceil(items.length / n) }, (_, i) => items.slice(i * n, (i + 1) * n));
+  const batches = [...group(first, 8), ...group(others, BATCH)];
   for (const lamp of lamps) lamp.layers.enable(REHEARSAL);
   let since = performance.now();
   for (const batch of batches) {
+    if (gone()) break;
     const culled = batch.filter(one => one.frustumCulled);
     for (const one of culled) one.frustumCulled = false;
     for (const one of batch) one.layers.enable(REHEARSAL);
@@ -135,18 +148,41 @@ async function rehearse(renderer: WebGLRenderer, scene: Scene, camera: Perspecti
 }
 
 /** 質感のプログラムを裏で組み立て、絵と形を少しずつ GPU へ送っておく（入った瞬間に、まとめて止まらないように） */
-export async function warm(renderer: WebGLRenderer, { scene }: Furnished, camera: PerspectiveCamera) {
+export async function warm(renderer: WebGLRenderer, { scene, sun }: Furnished, camera: PerspectiveCamera, gone: () => boolean, lite = false) {
   const pictures = new Set<Texture>();
   scene.traverse(one => {
     if (one instanceof Mesh) for (const skin of [one.material].flat() as Material[]) for (const value of Object.values(skin)) if (value instanceof Texture && value.image) pictures.add(value);
   });
-  for (const one of pictures) { renderer.initTexture(one); await rest(); }
+  let since = performance.now();
+  for (const one of pictures) {
+    if (gone()) return;
+    renderer.initTexture(one);
+    if (performance.now() - since > 4) { await rest(); since = performance.now(); }
+  }
+  if (gone()) return;
   // 描く先が画面か、仕上げ前の絵かで、別のプログラムになる。実際に描くのと同じ種類の先を選んでから頼む
   const [target, before] = [new WebGLRenderTarget(4, 4, { type: HalfFloatType }), renderer.getRenderTarget()];
-  renderer.setRenderTarget(target);
-  renderer.compile(scene, camera);
-  renderer.setRenderTarget(before);
-  await settled(renderer);
-  await rehearse(renderer, scene, camera, target);
-  target.dispose();
+  // 下見で必要なのは影のプログラム。全ての小さな組ごとに 4096 角の影を描かず、
+  // 本番の 1 コマ目で初めて、本来の大きさの影を一度に描く。
+  const shadow = sun.shadow, full = sun.castShadow && !shadow.map ? shadow.mapSize.clone() : null;
+  if (full) shadow.mapSize.setScalar(32);
+  try {
+    renderer.setRenderTarget(target);
+    try { renderer.compile(scene, camera); } finally { renderer.setRenderTarget(before); }
+    await settled(renderer);
+    if (gone()) return;
+    if (!lite) return await rehearse(renderer, scene, camera, target, gone);
+    // 影を描かない端末では、プログラムの用意後に一度だけ描けばよい。
+    const old = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    try { renderer.render(scene, camera); } finally { renderer.setRenderTarget(old); }
+  } finally {
+    target.dispose();
+    if (full) {
+      shadow.map?.dispose();
+      shadow.map = null;
+      shadow.mapSize.copy(full);
+      shadow.needsUpdate = true;
+    }
+  }
 }

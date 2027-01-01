@@ -17,7 +17,8 @@ html[data-world] { transition: none; }
 /* 景色がまだ届いていない間と、描けない端末では、景色の明るさを当てにした文字が読めなくなる。
    そういう章は、--bare（景色がない間だけ 1。景色が現れるのに合わせて 0 へ）を濃さにして、文字のうしろに仮の地を敷く */
 @property --bare { syntax: '<number>'; inherits: false; initial-value: 0; }
-:where(.world section) { transition: --bare 900ms ease; }
+/* 仮の地を実際に敷く章だけで補間する。全ページの全 section で数値を動かさない。 */
+:where(.world :is(.lt-ending, .rb-contact, .rb-ending, .rs-ending, .st-shore, .st-ending, .pt-ending)) { transition: --bare 900ms ease; }
 :root:not([data-scene='on']) .world section { --bare: 1; }
 /* 日本語は、言葉の途中で行を変えない（「物／語」「乗れな／い」のように切れて、読みにくいため）。専用ページは、本文が長いので、題名だけにする。
    対応していないブラウザーでは、ふつうの折り返しになる。pair と well は、いまの見た目で決まりなので、変えない */

@@ -1,3 +1,4 @@
+import { surface } from './surface.js'
 import { makePlates } from './plates.js'
 import { editions } from './editions.js'
 import { worlds } from './catalog.js'
@@ -20,7 +21,7 @@ function flatPlayer(canvas, mask, drawMask) {
  const ctx=canvas.getContext('2d')
  if(!ctx)throw Error('2D canvas unavailable')
  const w=canvas.width
- const outgoing=document.createElement('canvas')
+ const outgoing=surface()
  outgoing.width=outgoing.height=w
  const hold=outgoing.getContext('2d')
  let cached=''
@@ -79,7 +80,7 @@ function flatPlayer(canvas, mask, drawMask) {
 }
 
 export function makeRenderer(canvas) {
- const mask=document.createElement('canvas')
+ const mask=surface()
  mask.width=mask.height=canvas.width
  const drawMask=makePlates(mask)
  const gl=canvas.getContext('webgl2',{alpha:true,preserveDrawingBuffer:true,premultipliedAlpha:true,antialias:false,depth:false})
@@ -486,7 +487,7 @@ export function makeRenderer(canvas) {
    // Relief is smooth, half the size is enough; unless it holds single threads and hairs (`fine`).
    const size=edition.fine?canvas.width:canvas.width>>1
    if(!reliefs.has(size)){
-     const sheet=document.createElement('canvas')
+     const sheet=surface()
      sheet.width=sheet.height=size
      reliefs.set(size,{sheet,draw:makePlates(sheet,'relief'),map:addMap(2,size)})
    }
@@ -513,7 +514,7 @@ export function makeRenderer(canvas) {
    gl.uniform1i(day,light?1:0)
    gl.drawArrays(gl.TRIANGLES,0,3)
  }
- const frozen=document.createElement('canvas')
+ const frozen=surface()
  frozen.width=frozen.height=canvas.width
  const still=frozen.getContext('2d')
  let last=''

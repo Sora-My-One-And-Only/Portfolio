@@ -14,8 +14,8 @@ const [PACE, ROUND] = [1.35, 142];
 const REST: [number, number, number, number][] = [[-10.5, -14, 2.55, 0.02], [14.5, -13, -2.5, 0.05], [6.9, -8.2, -2.95, 0], [-20, -25, 2.2, 0.03], [25, -24, -2.2, 0.02], [1.5, -34, 2.9, 0], [-6.6, -9.8, 2.9, 0], [34, -36, -2.6, 0]];
 
 /** 巨獣の群れ。表紙では、砂を巻き上げて草原を渡り、お礼の章では、寝そべっている */
-export function herd(scene: Scene, hide: Hide, small: boolean) {
-  const all: Beast[] = LINE.slice(0, small ? 5 : 8).map(([, , size, coat]) => beast(hide, size, COATS[coat])), moods = all.map(() => quiet()), foot = new Vector3(), next = all.map((_, i) => i * 0.4), order = all.map((_, i) => i); all.forEach(one => scene.add(one.all));
+export function herd(scene: Scene, hide: Hide, small: boolean, lite: boolean) {
+  const all: Beast[] = LINE.slice(0, lite ? 3 : small ? 5 : 8).map(([, , size, coat]) => beast(hide, size, COATS[coat])), moods = all.map(() => quiet()), foot = new Vector3(), next = all.map((_, i) => i * 0.4), order = all.map((_, i) => i); all.forEach(one => scene.add(one.all));
   let [walked, stop] = [74, 0];
   return {
     all,

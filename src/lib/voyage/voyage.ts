@@ -1,3 +1,4 @@
+import { decodedImage } from '../decoded-image';
 import cloudLight from '../../assets/textures/sky/cloud-light.webp';
 import cloudShape from '../../assets/textures/sky/cloud-shape.webp';
 import isles from '../../assets/textures/sky/isles.webp';
@@ -14,8 +15,7 @@ import { skyAt } from './skies';
 const CALM: Record<number, [number, number, number, number, number]> = { 1: [-0.27, 0.02, 0.36, 0.60, 0.86], 5: [0, 0.27, 0.56, 0.22, 0.62] };
 
 async function load(gl: WebGL2RenderingContext) {
-  const read = async (url: string) => { const image = new Image(); image.src = url; await image.decode(); return image; };
-  const [light, shape, ship, isle] = await Promise.all([cloudLight, cloudShape, ships, isles].map(read));
+  const [light, shape, ship, isle] = await Promise.all([cloudLight, cloudShape, ships, isles].map(decodedImage));
   const made = (image: HTMLImageElement, grey: boolean) => {
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);

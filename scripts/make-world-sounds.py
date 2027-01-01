@@ -6,6 +6,7 @@
 
 使い方: python scripts/make-world-sounds.py <元の音のフォルダ> <ffmpeg の場所> [世界 ...]
 世界を「strand/eggs」のように書くと、彩蛋の音だけを作る（ほかの音を書き直さない）
+「hifi/passage」のように書くと、入場と到着だけを作る
 """
 import subprocess
 import sys
@@ -14,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from cue_sounds import WORLDS as LATER
+from gate_audio.passages import SCORES, passage
 from egg_sounds import kratos, last, pair, rebirth, well
 
 SOURCE, FFMPEG, ONLY = Path(sys.argv[1]), sys.argv[2], sys.argv[3:]
@@ -266,16 +268,21 @@ def make(world, cue):
     name = f'{world}-{cue}'
     longest, fade, target = LATER[world].CUES[cue] if world in LATER else CUES.get(cue) or EGGS[world][cue]
     target += LEVELS.get(name, 0)
-    if name in MIXES:
+    if cue in ('enter', 'arrive') and world in SCORES:
+        x = passage(world, cue, longest, RATE)
+    elif name in MIXES:
         whole, parts = MIXES[name]
         x = np.zeros((int(whole * RATE), 2))
         for part, start, length, speed, level, at, *more in parts:
             keep, fall = [*more, None, None][:2]
-            piece = cut(read(part), start, length, abs(speed))[::1 if speed > 0 else -1]
+            raw = read(part)
+            if start is None:
+                start = 0 if cue == 'air' else onset(raw)
+            piece = cut(raw, start, length, abs(speed))[::1 if speed > 0 else -1]
             piece = between(piece, *keep) if keep else piece
-            piece = piece / np.abs(piece).max() * level
+            piece = piece / max(np.abs(piece).max(), 1e-9) * level
             piece[:88] *= np.linspace(0, 1, 88)[:, None]
-            tail = int(fall * RATE) if fall else 1300
+            tail = min(len(piece), int(fall * RATE) if fall else 1300)
             piece[-tail:] *= np.linspace(1, 0, tail)[:, None] ** (1.6 if fall else 1)
             begin = int(at * RATE)
             x[begin:begin + len(piece)] += piece[:len(x) - begin]
@@ -315,6 +322,6 @@ def make(world, cue):
 
 for world, _, part in (name.partition('/') for name in ONLY or [*WORLDS, *LATER, 'sora']):
     # いつものサイトへの出入りだけは、sora の 2 つの音を使う
-    for cue in ('enter', 'arrive') if world == 'sora' else LATER[world].CUES if world in LATER else [*([] if part == 'eggs' else CUES), *EGGS.get(world, {})]:
+    for cue in ('enter', 'arrive') if world == 'sora' or part == 'passage' else LATER[world].CUES if world in LATER else [*([] if part == 'eggs' else CUES), *EGGS.get(world, {})]:
         if f'{world}-{cue}' not in UNUSED:
             print(make(world, cue))

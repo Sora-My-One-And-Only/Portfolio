@@ -17,6 +17,16 @@ export const SCREEN_VERTEX = `#version 300 es
 uniform float flip;
 out vec2 uv; void main() { vec2 p = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0); uv = vec2(p.x, flip > 0.5 ? -p.y : p.y) * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 
+/**
+ * たくさんの小さな光の粒。1 粒を、三角形 2 枚（頂点 CORNERS つ）の四角で描く：mote() が何粒めか、corner() がその四隅（-1〜1。上が正）。
+ * 点（gl.POINTS）では描かない。Windows では、1 粒ずつ幾何シェーダーで四角に広げることになり、CPU に付いた小さな GPU では、数が多いとドライバーごと止まって、画面が何秒も固まる
+ */
+export const CORNERS = 6;
+export const MOTE = `
+int mote() { return gl_VertexID / ${CORNERS}; }
+vec2 corner() { int k = gl_VertexID % ${CORNERS}; return vec2(k == 1 || k > 3 ? 1.0 : -1.0, k == 2 || k == 3 || k == 5 ? 1.0 : -1.0); }
+`;
+
 export function link(gl: WebGL2RenderingContext, vertex: string, fragment: string): Program {
   // 終わる前に結果を尋ねると、組み立てが済むまで画面が固まる。頼む前に開いておくこと：あとから開くと、済んだかを尋ねるたびに、GPU の仕事が片づくまで待たされる
   const quick = gl.getExtension('KHR_parallel_shader_compile');

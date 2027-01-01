@@ -5,6 +5,7 @@ import {
   type SeenPoint,
 } from '../lib/omote';
 import { freshStart } from '../lib/fresh-start';
+import { previewEntry } from '../lib/preview-entry';
 import { signGuestbook } from '../lib/guestbook';
 import { takeOpenLink, watchOpenLink } from '../lib/open-link';
 import { endedByReload, readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
@@ -25,6 +26,13 @@ export function useOmote(startsAtTop: boolean) {
     return startsAtTop && !readUnsealed();
   });
   useEffect(watchOpenLink, []);
+  // 試遊中は、表に戻したあとにブラウザの履歴をたどっても、表示をアドレスに合わせる。
+  useEffect(() => {
+    if (!previewEntry) return;
+    const restore = () => setSealed(!readUnsealed());
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
   /** 最後の問いかけに「知りたい」と答えて、名前を探しているか */
   const [searching, setSearching] = useState(readSearching);
   /** 前に来てから、どれだけ経ったか */

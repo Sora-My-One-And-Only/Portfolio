@@ -27,7 +27,7 @@ export function mind() {
   return {
     /** 差し込みの場所（px） */
     crown: { x: 0, y: 0 },
-    tick(pen: Pen, view: View, names: View[], pick: number, on: number, time: number, dt: number, wind: Point) {
+    tick(pen: Pen, view: View, names: View[], pick: number, on: number, time: number, dt: number, wind: Point, width: number) {
       if (pick !== picked) { picked = pick; run = 0; } run += dt; const node = dots[nodes[pick]], r = Math.min(view.h / 3.12, view.w / 2.62), [cx, cy] = [view.x + view.w / 2 + 0.12 * r, view.y + view.h - 0.98 * r], ease = 1 - Math.exp(-dt * 3.2);
       const lean = Math.abs(wind.x - cx) < view.w && Math.abs(wind.y - cy) < view.h ? (wind.x - cx) / view.w * 0.25 : 0; yaw += (-Math.atan2(node.x, node.z + 0.55) * 0.62 + 0.10 * Math.sin(time * 0.5) + lean - yaw) * ease; nod += (0.10 * node.y + 0.05 * Math.sin(time * 0.37) - nod) * ease;
       const [c, s, cn, sn] = [Math.cos(yaw), Math.sin(yaw), Math.cos(nod), Math.sin(nod)], put = (x: number, y: number, z: number) => { const X = x * c + z * s, Z = z * c - x * s, Y = y * cn - Z * sn, k = r / (1 - (Z * cn + y * sn) * 0.13); return { x: cx + X * k, y: cy - Y * k }; };
@@ -39,7 +39,7 @@ export function mind() {
       // 名前から、記事の結び目まで：横に出てから、60 度に折れる
       names.forEach((name, i) => {
         const left = i < SIDE, mine = i === pick, goal = seen[nodes[i]], x = left ? name.x + name.w : name.x, y = name.y + name.h / 2, elbow = goal.x + (left ? -1 : 1) * Math.abs(goal.y - y) * 0.57735, bend = left ? Math.max(x + 6, elbow) : Math.min(x - 6, elbow), ink = mine ? INKS.red : INKS.grey, w = mine ? 2.2 : 1.1;
-        if (name.w > 1 && view.w < innerWidth * 0.8) { pen.line(x, y, bend, y, w, ink, mine ? 1 : 0.65); pen.line(bend, y, goal.x, goal.y, w, ink, mine ? 1 : 0.65); }
+        if (name.w > 1 && view.w < width * 0.8) { pen.line(x, y, bend, y, w, ink, mine ? 1 : 0.65); pen.line(bend, y, goal.x, goal.y, w, ink, mine ? 1 : 0.65); }
         const size = (mine ? 10 : 6.4) * fat, way = left ? 1 : -1; for (const [k, tint] of [[1.5, INKS.haze], [1, mine ? INKS.red : INKS.black]] as const) pen.fill([0, 1, 2].map(n => ({ x: goal.x + Math.sin(n * 2.094 + (way > 0 ? 0 : Math.PI)) * size * k, y: goal.y - Math.cos(n * 2.094 + (way > 0 ? 0 : Math.PI)) * size * k })), tint);
       });
       // 光の通り道

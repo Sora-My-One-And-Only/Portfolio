@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { AdditiveBlending, BufferGeometry, Color, Float32BufferAttribute, FrontSide, Group, IcosahedronGeometry, Matrix4, Mesh, Quaternion, ShaderMaterial, SphereGeometry, Vector3, type Object3D } from 'three';
 import { isMesh, model } from '../load';
 
@@ -21,7 +22,9 @@ export function skin(ball: Object3D) {
   ball.traverse(one => {
     if (!isMesh(one)) return;
     const [at, face] = [one.geometry.getAttribute('position'), one.geometry.getAttribute('normal')], turn = new Quaternion().setFromRotationMatrix(one.matrixWorld.clone().extractRotation(one.matrixWorld)), n = new Vector3();
-    for (let i = 0; i < at.count; i++) {
+    // 岩や木の候補を選ぶだけなので、縮小版は表面の全頂点をベクトルに展開しない。
+    const step = compactGraphics() ? Math.max(1, Math.floor(at.count / 3800)) : 1;
+    for (let i = 0; i < at.count; i += step) {
       const spot = new Vector3().fromBufferAttribute(at, i).applyMatrix4(one.matrixWorld), way = spot.clone().normalize();
       spots.push({ at: spot, way, flat: n.fromBufferAttribute(face, i).applyQuaternion(turn).normalize().dot(way) });
     }

@@ -20,7 +20,7 @@ export interface Grade {
 
 /** 露出・映画のフィルムのような明るい所の抑え方・色の調整・四隅の暗がり・章の間の幕・縞を消すゆらぎを、1 回でかける */
 export class GradeEffect extends Effect {
-  constructor() {
+  constructor(baked = false) {
     super('Grade', `uniform vec4 body, gone; uniform vec3 shadow, high, mist; uniform float corner, aside, veil;
 vec3 filmic(vec3 x) {
   const mat3 a = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
@@ -30,7 +30,7 @@ vec3 filmic(vec3 x) {
   return clamp(b * v, 0.0, 1.0);
 }
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
-  vec3 c = filmic(max(inputColor.rgb, 0.0) * body.x);
+  vec3 c = ${baked ? "clamp(inputColor.rgb, 0.0, 1.0)" : "filmic(max(inputColor.rgb, 0.0) * body.x)"};
   float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = grey + (c - grey) * body.y;
   c += shadow * pow(1.0 - grey, 3.0) + high * grey * grey;

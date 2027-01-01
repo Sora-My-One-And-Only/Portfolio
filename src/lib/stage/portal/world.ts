@@ -26,6 +26,7 @@ const pass = (chapter: number, [x, y, z]: [number, number, number], to: [number,
 /** Portal 2 の世界：壁の穴から穴へ、部屋をくぐって進む */
 export const PORTAL_CHAMBERS = staged({
   steady: true,
+  sheetsWhen: '(min-width: 1024px) and (min-aspect-ratio: 7/5), (min-width: 1240px) and (min-aspect-ratio: 13/10)',
   shade: { radius: 0.7, power: 2.6 },
   bloom: { power: 0.6, edge: 1 },
   moods: [

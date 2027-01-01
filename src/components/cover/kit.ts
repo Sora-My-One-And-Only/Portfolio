@@ -178,7 +178,7 @@ export type Scene = {
 };
 
 export class Kit {
-  ctx: CanvasRenderingContext2D;
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
   width = 0;
   height = 0;
   cs = G;
@@ -189,7 +189,7 @@ export class Kit {
   tag = '';
   reduceMotion = false;
 
-  constructor(ctx: CanvasRenderingContext2D) {
+  constructor(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) {
     this.ctx = ctx;
   }
 

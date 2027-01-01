@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { Color, Euler, HalfFloatType, PerspectiveCamera, Scene, Uniform, Vector3, WebGLRenderer } from 'three';
 import { BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
 import type { Staged } from '../../scene/runner';
@@ -37,16 +38,18 @@ class Film extends Effect {
 /** FINAL FANTASY XVI の世界：人に力を与え、人を食べつくす大きな結晶。章が進むたびに火が走って割れていき、最後には、なくなって、朝が来る */
 export const XVI_WORLD: Staged = {
   run: (...args) => journey(args, { pixels: [1_700_000, 700_000], chase: 4.6 }, async ({ calm, small, gone }) => {
+    const lite = compactGraphics();
     const [canvas] = args, renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1);
-    const dom = marks(canvas, '.world-xvi'), scene = new Scene(), camera = new PerspectiveCamera(42, 1.6, 0.3, 2000), look = new Euler(0, 0, 0, 'YXZ'), view = freshView(), veil = new Uniform(0), composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, multisampling: small ? 2 : 4 });
+    const dom = marks(canvas, '.world-xvi'), scene = new Scene(), camera = new PerspectiveCamera(42, 1.6, 0.3, 2000), look = new Euler(0, 0, 0, 'YXZ'), view = freshView(), veil = new Uniform(0), composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, multisampling: lite ? 0 : small ? 2 : 4 });
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new EffectPass(camera, new BloomEffect({ mipmapBlur: true, intensity: 0.85, luminanceThreshold: 1.0, luminanceSmoothing: 0.5, radius: 0.74 }), new Film(veil)));
+    if (lite) composer.addPass(new EffectPass(camera, new Film(veil)));
+    else composer.addPass(new EffectPass(camera, new BloomEffect({ mipmapBlur: true, intensity: 0.85, luminanceThreshold: 1.0, luminanceSmoothing: 0.5, radius: 0.74 }), new Film(veil)));
     let slim = !matchMedia(WIDE).matches; const fires = FIRES.map(one => new Color(one)), fire = new Color(), arrived = Array<number>(FACES).fill(0);
     const [wear, stone, slate, ashlar, veils, relief, moon] = await Promise.all([weaves(['leather', 'canvas', 'wool', 'steel']), dress('rock-coast', 0.105), dress('roof-slate', 1), dress('ashlar', 1), tiling(skinUrl('crystal-veil', 'mask'), false), tiling(skinUrl('crystal-face', 'mat'), false), tiling(skinUrl('moon-face', 'mask'), false)]);
     await rest(); const glass = await crystal(rest, veils, relief);
-    await rest(); const water = sea(small), dome = heavens(moon), sparks = embers(small), board = mirror(), cast = await eggs(rest, wear, stone, small), sheets = { ...SHEETS, mirror: board.sheet };
-    const [homes, isle] = town(slate, ashlar, stone), shades = shadeMap(scene, light), stand = new Vector3(), from = light.glowAt.value.clone().sub(LEDGE).normalize(); scene.add(...dome.all, homes, isle, glass.all, water, sparks.points, board.board, cast.all); camera.layers.enable(2);
+    await rest(); const water = sea(small, lite), dome = heavens(moon), sparks = embers(small || lite), board = mirror(), cast = await eggs(rest, wear, stone, small), sheets = { ...SHEETS, mirror: board.sheet };
+    const [homes, isle] = town(slate, ashlar, stone), shades = shadeMap(scene, light, lite), stand = new Vector3(), from = light.glowAt.value.clone().sub(LEDGE).normalize(); scene.add(...dome.all, homes, isle, glass.all, water, sparks.points, board.board, cast.all); camera.layers.enable(2);
     light.sunWay.value.copy(from); shades.draw(renderer, LEDGE, 5);
     const forget = pictures(FRONT_WORKS.map(one => one.image), glass.own, i => { arrived[i] = 1; });
     // 仕上げの絵まで、実際と同じ順に描いてみせて、組み立てておく
@@ -74,7 +77,7 @@ export const XVI_WORLD: Staged = {
         board.tick(main && !slim ? ramp(2.45, 2.96, p) * (1 - ramp(3.06, 3.5, p)) : 0, deck.cover, dt, calm); cast.tick({ p, dt, time, calm, slim, camera });
         // 崖の上の影：夜は結晶の光、朝は朝日から。入れ替わる間は、影を消しておく
         if (cast.ledge.visible) { const day = light.dawn.value; light.sunWay.value.copy(day > 0.5 ? SUN : from); shades.draw(renderer, stand.copy(LEDGE).add(cast.ledge.position).add(SHIFT), 5); light.shadeOn.value = ramp(0, 0.5, Math.abs(day - 0.5)); }
-        if (main) dom.sync(camera, p, { sheets, spots: cast.spots });
+        if (main) dom.sync(camera, p, { sheets: slim ? undefined : sheets, spots: cast.spots });
         composer.render(dt);
       },
       drop() { document.documentElement.removeAttribute('data-dawn'); forget(); cast.stop(); shades.drop(); wear.drop(); undress({ stone, slate, ashlar }); [veils, relief, moon].forEach(one => one.dispose()); board.drop(); glass.drop(); water.dispose(); composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); },

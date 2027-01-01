@@ -32,19 +32,26 @@ export function plank(w: number, h: number, [[x0, y0], [x1, y1], [x2, y2], [x3, 
 /** 画面の印と板を、世界の中の物に合わせるもの。カメラを動かすたびに呼ぶ */
 export function fasten(canvas: HTMLCanvasElement, camera: PerspectiveCamera) {
   const spot = new Vector3();
-  const flat = ([x, y, z]: Vector3Tuple) => { spot.set(x, y, z).project(camera); return [(spot.x + 1) / 2 * canvas.clientWidth, (1 - spot.y) / 2 * canvas.clientHeight]; };
+  const flat = ([x, y, z]: Vector3Tuple, w: number, h: number) => { spot.set(x, y, z).project(camera); return [(spot.x + 1) / 2 * w, (1 - spot.y) / 2 * h]; };
   /** 世界の中の場所を、画面の印に渡す */
-  const pin = (pins: Record<string, Vector3Tuple>) => pinDown(canvas, name => pins[name] && flat(pins[name]));
+  const pin = (pins: Record<string, Vector3Tuple>) => pinDown(canvas, (name, w, h) => pins[name] && flat(pins[name], w, h));
   /** 世界の中の板に、画面の要素をぴったり重ねる変形を渡す（広い画面の CSS だけが、transform に使う） */
   function lay(sheets: Record<string, Sheet>) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const moves: [HTMLElement, string, string | null][] = [];
     for (const one of document.querySelectorAll<HTMLElement>('[data-sheet]')) {
       const sheet = sheets[one.dataset.sheet!];
-      if (!sheet || !one.offsetWidth) continue;
+      if (!sheet) continue;
+      const width = one.offsetWidth, height = one.offsetHeight;
+      if (!width || !height) continue;
       const at = corners(sheet);
       // 目の前まで来た板と、うしろへ回った板は、薄れて消える（角が目のうしろへ回ると、形を計算できないため）
       const near = Math.min(...at.map(([x, y, z]) => -spot.set(x, y, z).applyMatrix4(camera.matrixWorldInverse).z));
-      one.style.setProperty('--near', MathUtils.smoothstep(near, NEAR[0], NEAR[1]).toFixed(3));
-      if (near > NEAR[0]) one.style.setProperty('--sheet', plank(one.offsetWidth, one.offsetHeight, at.map(flat)));
+      moves.push([one, MathUtils.smoothstep(near, NEAR[0], NEAR[1]).toFixed(3), near > NEAR[0] ? plank(width, height, at.map(pt => flat(pt, w, h))) : null]);
+    }
+    for (const [one, near, matrix] of moves) {
+      if (one.style.getPropertyValue('--near') !== near) one.style.setProperty('--near', near);
+      if (matrix && one.style.getPropertyValue('--sheet') !== matrix) one.style.setProperty('--sheet', matrix);
     }
   }
   return { pin, lay };

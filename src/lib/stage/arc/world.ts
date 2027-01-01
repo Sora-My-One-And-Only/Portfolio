@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { type Mesh, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { deck } from '../../arc/deck';
 import { sweep } from '../../arc/sweep';
@@ -29,8 +30,9 @@ function patient(still: () => number | null) { let last = still(); return () => 
 /** ARC Raiders の世界：1 枚の長い海報。4 本の色帯が、表紙から最後まで途切れずに走り、章ごとに、入口・枠・路線図・レール・家の窓になる */
 export const ARC_WORLD: Staged = {
   run: (canvas, still, ...rests) => journey([canvas, patient(still), ...rests], { pixels: [2_700_000, 1_150_000], chase: Infinity }, async ({ calm, small, gone }) => {
-    const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false; renderer.setClearColor('#120a1f'); renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
+    const lite = compactGraphics();
+    const renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
+    renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false; renderer.setClearColor('#120a1f'); renderer.shadowMap.enabled = !lite; renderer.shadowMap.type = PCFShadowMap;
     const dom = marks(canvas, '.world-arc'), camera = eye(), floor = ground(), band = ribbon(), tail = ribbon(), lines = new Scene(), behind = new Scene(), play = eggs(calm); lines.add(band.under, band.face); behind.add(tail.under, tail.face);
     await rest(); const [dressing, sand, stone] = await Promise.all([looks(renderer, small), dress('sand-ripple', 0.30), dress('rock-mesa', 0.17)]); await rest(); const kit = await closet(dressing, rest);
     await rest(); const crew = troop(kit); await rest(); const land = yard(dressing, sand, stone); await rest(); const lift = shaft(kit, dressing, small); await rest(); const den = home(kit, dressing); await rest(); const line = ride(kit, dressing);

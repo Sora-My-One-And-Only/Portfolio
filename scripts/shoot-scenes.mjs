@@ -55,8 +55,11 @@ try {
     const watch = when && await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const Real = Date, off = +new Real('${when}') - Real.now(); globalThis.Date = class extends Real { constructor(...all) { if (all.length) super(...all); else super(Real.now() + off); } static now() { return Real.now() + off; } }; }` });
     await send('Page.navigate', { url: `${SITE}?world=${id}` });
     await sleep(1500);
-    // 景色が見え始めるまで待つ
-    for (let i = 0; i < 40 && !(await run(`(s => !!s && getComputedStyle(s).opacity === '1')(document.querySelector('${scene}'))`)); i++) await sleep(250);
+    // 初回の読み込みが長引いても、空白や一つ前の世界で写真を置き換えない。
+    const ready = () => run(`new URL(location.href).searchParams.get('world') === '${id}' &&
+      (s => !!s && s.width && s.height && getComputedStyle(s).opacity === '1')(document.querySelector('${scene}'))`);
+    for (let i = 0; i < 180 && !await ready(); i++) await sleep(250);
+    if (!await ready()) throw Error(`景色を撮れませんでした: ${id}`);
     if (first) await run(first);
     // 文字のうしろに霧や暗がりを集める世界があるので、その印も外す
     await run(`document.querySelectorAll('.st-fog').forEach(one => one.classList.remove('st-fog'));

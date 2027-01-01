@@ -3,7 +3,6 @@ import { ArrowRight } from 'lucide-react';
 import { getSummaryRows } from '../../../content/personal-rows';
 import { PROFILE_COPY, PROFILE_TOPICS } from '../../../content/profile';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { SKETCHES } from '../../../lib/ghost/sketches';
 import { soundFX } from '../../../lib/sound';
 import { CardPreview } from '../../profile/ProfileCards';
 import type { AboutProps } from '../props';
@@ -43,7 +42,7 @@ export const GhostAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
                 <h3>{t.cards[topic].title}</h3>
                 <p>{t.cards[topic].lead}</p>
                 <div className="gh-maki-words"><CardPreview topic={topic} locale={locale} /></div>
-                <div className="gh-maki-sketch"><GhostInk ms={1100} delay={260} draw={SKETCHES[topic]} /></div>
+                <div className="gh-maki-sketch"><GhostInk ms={1100} delay={260} draw={topic} /></div>
                 <button type="button" className="gh-go">{t.openCard}<ArrowRight /></button>
               </div>
             </div>

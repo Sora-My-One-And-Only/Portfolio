@@ -1,3 +1,5 @@
+import { compactGraphics } from '../../graphics';
+import smallMural from '../../../assets/compact/portal/mural.webp';
 import {
   BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, LinearFilter, MathUtils, Matrix4, Mesh, MeshStandardMaterial, PointLight, Vector3, type Object3D, type Vector3Tuple,
 } from 'three';
@@ -38,7 +40,7 @@ export const lean: Mood['steer'] = (now, _, eye, aim) => {
 export const PINS: NonNullable<Room['pins']> = { den: [AT[0], HIGH / 2, AT[2]] };
 
 /** 絵とモデルを読みこむ */
-export const dig = () => Promise.all([model(burrow), model(backing), tiled(mural, true), tiled(running, true)] as const);
+export const dig = () => Promise.all([model(burrow), model(backing), tiled(compactGraphics() ? smallMural : mural, true), tiled(running, true)] as const);
 
 /** 壁の中は、入り口から奥へ行くほど、外の光が届かない */
 function cave(skin: MeshStandardMaterial, day: { value: number }, name: string) {

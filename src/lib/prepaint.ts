@@ -45,7 +45,16 @@ export async function prepaint(reading: boolean, meanwhile: () => void) {
   const papers = [[FLAT, 'opacity:0.004'], [PLAIN, 'opacity:0.004'], [LIFTED, '']] as const;
   const all = papers.flatMap(([samples], paper) => samples.map(sample => ({ sample, paper })));
   const size = touch ? PORTION : all.length;
+  let moving = false;
+  const pause = () => { moving = true; };
+  if (touch) addEventListener('scroll', pause, { passive: true });
   for (let from = 0; from < all.length; from += size) {
+    // 画面を動かしている間は、次の見本を描かない。1 回目の音の用意は待たせない。
+    if (from && moving) {
+      table.replaceChildren();
+      await rested();
+      moving = false;
+    }
     const now = all.slice(from, from + size);
     table.innerHTML = papers.map(([, look], paper) => `<div style="${SHEET}${look}">${now.filter(one => one.paper === paper).map(one => one.sample).join('')}</div>`).join('');
     await Promise.all([...table.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
@@ -54,5 +63,6 @@ export async function prepaint(reading: boolean, meanwhile: () => void) {
     if (!from) meanwhile();
     await frames(HOLD / 2);
   }
+  if (touch) removeEventListener('scroll', pause);
   table.remove();
 }
