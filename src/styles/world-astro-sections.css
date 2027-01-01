@@ -3,12 +3,12 @@
 .world-astro main > section { position: relative; min-height: 100vh; overflow: clip; }
 
 /* ---- 表紙：空に標志、地平に立体の字 ---- */
-.as-cover { --r: calc(var(--u) * 158); --top: 61vh; --ground: #4fc02c; }
+.as-cover { --r: calc(var(--u) * 158); --top: 61vh; --ground: #5db92a; }
 .as-cover-mark { position: absolute; left: 50%; top: calc(61vh - var(--u) * 51.5); width: calc(var(--u) * 34); height: calc(var(--u) * 34); translate: -50%; }
 .as-job { position: absolute; left: 0; right: 0; top: calc(61vh - var(--u) * 13); text-align: center; font: 800 calc(var(--u) * 11)/1.2 var(--font-display); color: #fff; text-shadow: 0 0.06em 0 var(--as-side); } html[data-scene='on'] .as-job { opacity: 0; }
 
 /* ---- プロフィール：右に星球がまるごと、左に言葉とキー ---- */
-.as-about { --x: 73%; --r: calc(var(--u) * 32); --top: calc(62vh - var(--r)); --ground: #ffae1f; display: grid; align-items: center; padding: 124px var(--as-x) 60px; }
+.as-about { --x: 73%; --r: calc(var(--u) * 32); --top: calc(62vh - var(--r)); --ground: #f5b56b; display: grid; align-items: center; padding: 124px var(--as-x) 60px; }
 .as-about-words { position: relative; width: min(46vw, 900px); }
 .as-about .as-lead { margin-top: 1.1em; }
 .as-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7em 2em; margin-top: 1.5em; } .as-facts dt { font-size: var(--as-small); color: var(--c-ink-2); } .as-facts dd { font-weight: 700; line-height: 1.5; } .as-facts small { display: block; font-size: var(--as-small); font-weight: 400; color: var(--c-ink-2); }
@@ -26,7 +26,7 @@
 @media (min-width: 1024px) and (max-width: 1279px) { .as-about { --x: 76%; } }
 
 /* ---- ゲーム分析：右に、地面から顔を出した大きなロボット ---- */
-.as-analysis { --x: 68%; --r: calc(var(--u) * 75); --top: 58vh; --ground: #ff6f90; }
+.as-analysis { --x: 68%; --r: calc(var(--u) * 75); --top: 58vh; --ground: #ff93ad; }
 .as-shelf { position: absolute; left: var(--as-x); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 30vw; padding: 104px 0 34px; }
 .as-shelf .as-title { white-space: nowrap; font-size: clamp(38px, min(3.7vw, 7.2vh), 104px); }
 .as-shelf .as-lead { margin-top: 0.7em; font-size: var(--as-small); line-height: 1.7; }
@@ -40,7 +40,7 @@
 @keyframes as-print { from { scale: 1.05 0.86; translate: -50% 12px; } }
 
 /* ---- 連絡先：左に星球、ケーブルの先に、ボタンの差し込み口 ---- */
-.as-contact { --x: 22.5%; --r: calc(var(--u) * 32); --top: calc(62vh - var(--r)); --ground: #b9a2ff; display: grid; align-items: center; padding: 120px var(--as-x) 60px; }
+.as-contact { --x: 22.5%; --r: calc(var(--u) * 32); --top: calc(62vh - var(--r)); --ground: #bda9f4; display: grid; align-items: center; padding: 120px var(--as-x) 60px; }
 .as-contact-words { position: relative; justify-self: end; width: min(46vw, 900px); }
 .as-contact .as-lead { margin-top: 1.1em; color: #fff; } .as-address { display: inline-block; margin-top: 1.1em; font: 700 clamp(18px, min(1.5vw, 2.8vh), 36px)/1.4 var(--font-sans); color: #fff; border-bottom: 3px solid var(--as-orange); overflow-wrap: anywhere; } .as-address:hover { color: var(--c-accent); }
 /* 差し込み口の付いた、白い台 */
@@ -49,13 +49,13 @@
 .as-socket > i { position: absolute; left: -56px; top: 50%; width: 60px; height: 44px; margin-top: -24px; }
 
 /* ---- お礼 ---- */
-.as-ending { --r: calc(var(--u) * 85); --top: 60vh; --ground: #41bff0; }
+.as-ending { --r: calc(var(--u) * 85); --top: 60vh; --ground: #cfe5f8; }
 .as-thanks { position: absolute; left: 50%; top: calc(60vh - var(--u) * 45); width: min(88vw, calc(var(--u) * 150)); translate: -50%; text-align: center; }
 .as-thanks h2 { font: 800 clamp(34px, min(5vw, 9vh), 128px)/1.24 var(--font-display); color: #fff; text-wrap: balance; text-shadow: 0 0.02em 0 #1735e8, 0 0.04em 0 #1735e8, 0 0.06em 0 #1431dc, 0 0.08em 0 #112bcb, 0 0.13em 0.12em rgb(4 10 80 / 0.5); } .as-thanks h2:lang(zh) { font-weight: 900; } .as-thanks h2:lang(en) { font-weight: 400; } .as-thanks span { display: inline-block; }
 .as-ending .world-actions { position: absolute; left: 0; right: 0; top: calc(60vh + var(--u) * 19); justify-content: center; }
 .world-astro .world-colophon { --ink: #fff; --halo: #1431c0; }
 /* 横長でない窓では、左下の隅まで、明るい空色の地面が来る */
 @media (max-aspect-ratio: 8/5) { .world-astro .world-colophon { --ink: #061a5c; --halo: #a8ddff; } }
-@media (min-width: 1024px) and (min-aspect-ratio: 7/5) and (max-aspect-ratio: 8/5) { .world-astro .world-colophon { margin-left: 5vw; } }
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 8/5) { .world-astro .world-colophon { margin-left: 5vw; } }
 /* 2 行に積む。横に並べると、星球の明るい縁にかかって読めない */
 @media (min-width: 1024px) { .world-astro .world-colophon > :not(.world-notice) { display: block; width: max-content; margin-left: 0; } }

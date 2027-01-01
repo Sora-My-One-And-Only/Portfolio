@@ -28,7 +28,8 @@ html[data-world="astro"] {
   --font-mono: 'LINE Seed JP', sans-serif;
 }
 html[data-world="astro"]:lang(ja) { --font-display: 'LINE Seed JP', sans-serif; }
-html[data-world="astro"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', 'LINE Seed JP', sans-serif; --font-mono: 'LINE Seed JP', 'Noto Sans SC', sans-serif; }
+/* 中国語は、どの文字も中国語の書体を先にする。日本語の書体を先にすると、そこにない簡体字だけが別の太さになる */
+html[data-world="astro"]:lang(zh) { --font-display: 'Noto Sans SC', sans-serif; --font-sans: 'Noto Sans SC', 'LINE Seed JP', sans-serif; --font-mono: var(--font-sans); }
 
 .world-astro { background: radial-gradient(120vmax 90vmax at 50% 56%, #1f3cf2, #1326b4 62%, #0b178a); font-size: var(--as-text); color: var(--c-ink); }
 .world-astro ::selection { background: var(--as-orange); color: var(--as-navy); }

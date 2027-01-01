@@ -2,8 +2,8 @@ import {
   AdditiveBlending, BufferAttribute, CanvasTexture, Color, CylinderGeometry, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicMaterial,
   Object3D, Quaternion, SRGBColorSpace, Vector3, type BufferGeometry, type Material,
 } from 'three';
-import { blob, join, paint, tube } from './shapes';
-import { CABLE, GLASS, GLOW, JOINT, LED, plastic, SHELL } from './studio';
+import { ahead, band, blob, CANDY, CHROME, front, join, outline, paint, RUBBER, tube } from './shapes';
+import { CABLE, GLASS, GLOW, JOINT, LED, plastic, SEAL, SHELL, SILVER, toy } from './studio';
 
 /** 兎のロボット 1 体の、いまの姿。背は、耳を除いて 1 */
 export interface Pose {
@@ -78,28 +78,59 @@ function eyePatch(rx: number, ry: number, rz: number, e: number, at: Vector3, w:
 }
 
 const SIDE = new Vector3(0, 0, 1);
-/** 耳：頭の上から弓なりに上がり、折れて垂れる。先には、青い輪と、光の出る口 */
+/** 耳：頭の上から弓なりに上がり、折れて垂れる。先には、銀の輪・青い輪・光の出る口。根もとは、黒いゴムの継ぎ手 */
 export const earShape = (side: number, seg = 28, round = 12) => {
   const way = ([[0, 0, 0], [0.07, 0.2, -0.02], [0.2, 0.38, -0.03], [0.37, 0.36, -0.01], [0.45, 0.17, 0.02], [0.465, 0.0, 0.03]] as const).map(([x, y, z]) => [x * side, y, z] as const);
   const long = tube(way, t => 0.052 + 0.062 * Math.sin(Math.min(1, t * 1.08) * Math.PI) ** 0.8, { flat: 0.62, side: SIDE, seg, round });
-  const tip = blob(0.066, 0.052, 0.05, 2.6, round + 4).translate(0.466 * side, 0.0, 0.03), ring = blob(0.078, 0.022, 0.062, 3, round + 4).translate(0.465 * side, 0.042, 0.03);
-  return join(paint(long, SHELL), paint(ring, JOINT), paint(tip, LED));
+  const tip = blob(0.066, 0.052, 0.05, 2.6, round + 2).translate(0.466 * side, 0.0, 0.03), ring = band(0.078, 0.024, 0.062, 3, round + 6).translate(0.465 * side, 0.04, 0.03), cuff = band(0.082, 0.011, 0.066, 3.2, round + 6).translate(0.465 * side, 0.072, 0.03), root = band(0.066, 0.03, 0.054, 2.6, round + 2).translate(0.002 * side, 0.012, 0);
+  return join(paint(long, SHELL), paint(ring, JOINT, CANDY), paint(cuff, SILVER, CHROME), paint(root, SEAL, RUBBER), paint(tip, LED));
 };
 /** 光の出る所（耳の根もとから見た場所） */
 const TIP = new Vector3(0.466, -0.04, 0.03);
 
-function body() {
-  const head = paint(blob(0.4, 0.33, 0.34, 2.7, 30).translate(0, 0.68, 0), SHELL);
-  const trunk = paint(blob(0.205, 0.2, 0.17, 2.2, 22).translate(0, 0.255, 0), (_, y, z) => y < 0.17 ? JOINT : z > 0.1 && y > 0.2 && y < 0.24 ? JOINT : SHELL);
-  const roots = [-1, 1].map(side => paint(blob(0.075, 0.045, 0.062, 2.4, 16).translate(0.145 * side, 0.965, 0), JOINT));
-  return join(head, trunk, ...roots);
+/** 体の丸みに沿わせた、青い胸当て。上が広く、下がすぼまる */
+function shield() {
+  const shape = blob(1, 1, 1, 2, 4).clone(), [m, n] = [10, 8], spots: number[] = [], index: number[] = [], [rx, ry, rz, e] = [0.205, 0.2, 0.17, 2.2];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) {
+    const t = j / n, y = 0.145 + t * 0.235, half = (0.05 + 0.095 * t ** 1.5) * Math.sqrt(1 - (1 - Math.min(1, t * 3.2)) ** 2) + 0.002, x = (i / m * 2 - 1) * half;
+    const z = rz * Math.max(0, 1 - Math.abs(x / rx) ** e - Math.abs((y - 0.255) / ry) ** e) ** (1 / e), edge = Math.min(1, (1 - Math.abs(i / m * 2 - 1)) * 4, t * 8 + 0.1);
+    spots.push(x, y, z + 0.0075 * edge - 0.002);
+    if (i < m && j < n) { const a = j * (m + 1) + i; index.push(a, a + 1, a + m + 1, a + 1, a + m + 2, a + m + 1); }
+  }
+  for (const name of Object.keys(shape.attributes)) shape.deleteAttribute(name);
+  shape.setAttribute('position', new BufferAttribute(new Float32Array(spots), 3));
+  shape.setIndex(index);
+  shape.computeVertexNormals();
+  return shape;
+}
+/** 面罩と、頭の殻が交わる線。継ぎ目のゴムの輪を、この線に沿わせる（面どうしの交わりは、ぎざぎざになるので、輪で隠す） */
+function rim() {
+  const head = front(0.4, 0.33, 0.34, 2.7, 0.68), frame = front(0.37, 0.28, 0.305, 3, 0.675, 0.064);
+  return Array.from({ length: 45 }, (_, i): [number, number, number] => {
+    const a = i / 44 * Math.PI * 2 - Math.PI / 2;
+    // 面罩の幅の外まで探すと、頭の外側で、もう一度交わってしまう
+    let [low, high] = [0.1, outline(a, 0.37, 0.28, 3)];
+    for (let k = 0; k < 22; k++) { const r = (low + high) / 2, [x, y] = [Math.cos(a) * r, 0.675 + Math.sin(a) * r]; if (frame(x, y) > head(x, y)) low = r; else high = r; }
+    const [x, y] = [Math.cos(a) * low, 0.675 + Math.sin(a) * low];
+    return [x, y, head(x, y)];
+  });
+}
+/** 頭と胴の、白い殻 */
+const body = () => join(paint(blob(0.4, 0.33, 0.34, 2.7, 30).translate(0, 0.68, 0), SHELL), paint(blob(0.205, 0.2, 0.17, 2.2, 20).translate(0, 0.255, 0), SHELL));
+/** 殻に付く、細かい部品。白い殻は、前と後ろの 2 枚が、細い継ぎ目で合わさっている。面罩は黒いゴムの輪にはまり、腰と肩は、ゴムの継ぎ手 */
+function trim() {
+  const seam = Array.from({ length: 33 }, (_, i): [number, number, number] => { const a = i / 32 * Math.PI * 2, r = outline(a, 0.3935, 0.3235, 2.7); return [Math.cos(a) * r, 0.68 + Math.sin(a) * r, -0.085]; });
+  return join(
+    paint(tube(seam, () => 0.0055, { seg: 56, round: 4, open: true }), '#7f8aac', RUBBER), paint(ahead(blob(0.37, 0.28, 0.305, 3, 28).translate(0, 0.675, 0.064), 0.1), GLASS), paint(tube(rim(), () => 0.0125, { seg: 64, round: 6, open: true }), SEAL, RUBBER),
+    paint(shield(), JOINT, CANDY), paint(band(0.2, 0.012, 0.167, 2.2, 22).translate(0, 0.145, 0), SEAL, RUBBER),
+    ...[-1, 1].flatMap(side => [paint(band(0.088, 0.02, 0.074, 2.8).translate(0.145 * side, 0.997, 0), SILVER, CHROME), paint(blob(0.07, 0.034, 0.058, 2.4, 14).translate(0.145 * side, 1.008, 0), JOINT, CANDY), paint(blob(0.05, 0.05, 0.05, 2, 10).translate(0.185 * side, 0.335, 0), SEAL, RUBBER)]));
 }
 function bow() {
   const wing = (side: number) => blob(0.1, 0.066, 0.038, 2.1, 18).rotateZ(side * 0.32).translate(0.095 * side, 0.385, 0.165);
   return join(wing(-1), wing(1), blob(0.036, 0.036, 0.04, 2, 12).translate(0, 0.385, 0.18));
 }
-const arm = () => join(paint(tube([[0, 0, 0], [0, -0.09, 0.01], [0, -0.18, 0.035]], () => 0.045, { seg: 12, round: 10 }), SHELL), paint(blob(0.062, 0.062, 0.062, 2, 14).translate(0, -0.2, 0.04), JOINT));
-const leg = () => join(paint(tube([[0, 0.02, 0], [0, -0.06, 0], [0, -0.11, 0.01]], () => 0.056, { seg: 10, round: 10 }), SHELL), paint(blob(0.078, 0.052, 0.115, 2.4, 16).translate(0, -0.125, 0.03), JOINT));
+const arm = () => join(paint(tube([[0, 0, 0], [0, -0.09, 0.01], [0, -0.17, 0.033]], t => 0.04 + 0.008 * Math.sin(t * Math.PI), { seg: 8, round: 12 }), SHELL), paint(band(0.052, 0.013, 0.052, 2.4, 14).rotateX(-0.22).translate(0, -0.146, 0.026), SILVER, CHROME), paint(blob(0.06, 0.062, 0.06, 2.2, 14).translate(0, -0.2, 0.04), JOINT, CANDY));
+const leg = () => join(paint(tube([[0, 0.02, 0], [0, -0.05, 0], [0, -0.1, 0.008]], () => 0.055, { seg: 7, round: 12 }), SHELL), paint(band(0.063, 0.013, 0.063, 2.4, 14).translate(0, -0.078, 0.004), SILVER, CHROME), paint(blob(0.078, 0.046, 0.112, 2.5, 16).translate(0, -0.121, 0.03), JOINT, CANDY), paint(blob(0.072, 0.012, 0.106, 2.6, 10).translate(0, -0.165, 0.03), LED));
 
 /** 光の筋：根もとほど明るく、下へ行くほど広がって消える */
 function jetShape() {
@@ -109,15 +140,9 @@ function jetShape() {
   return shape as BufferGeometry;
 }
 
-/** 灯りの色（LED）で塗った所だけを、光らせる */
-export function lit<M extends Material>(skin: M) {
-  skin.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vColor.r < 0.05 && vColor.g > 0.3) totalEmissiveRadiance += vColor.rgb * 1.7;'); };
-  return skin;
-}
-
 /** 兎のロボットたち。部品ごとに、まとめて一度に描く */
 export function crowd(many: number) {
-  const all = new Group(), sheet = eyeSheet(), tinted = lit(plastic('#ffffff', { vertexColors: true, roughness: 0.36 }));
+  const all = new Group(), sheet = eyeSheet(), tinted = toy();
   const cells = new InstancedBufferAttribute(new Float32Array(many * 2), 2), eyes = eyePatch(0.345, 0.255, 0.318, 3, new Vector3(0, 0.675, 0.064), 0.265, 0.15);
   eyes.setAttribute('cell', cells);
   const led = new MeshBasicMaterial({ map: sheet, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
@@ -126,30 +151,33 @@ export function crowd(many: number) {
   };
   const made = (shape: BufferGeometry, skin: Material, count = many, shadow = true) => { const one = new InstancedMesh(shape, skin, count); one.instanceMatrix.setUsage(DynamicDrawUsage); one.castShadow = shadow; one.receiveShadow = shadow; one.frustumCulled = false; all.add(one); return one; };
   const parts = {
-    body: made(body(), tinted), glass: made(blob(0.345, 0.255, 0.318, 3, 28).translate(0, 0.675, 0.064), plastic(GLASS, { roughness: 0.16, clearcoatRoughness: 0.03 }), many, false), eyes: made(eyes, led, many, false),
+    // 細かい部品は、殻の影にうもれるので、影を落とさない
+    body: made(body(), tinted), trim: made(trim(), tinted, many, false), glass: made(ahead(blob(0.345, 0.255, 0.318, 3, 28).translate(0, 0.675, 0.064), 0.1), plastic(GLASS, { roughness: 0.16, clearcoatRoughness: 0.03 }), many, false), eyes: made(eyes, led, many, false),
     bow: made(bow(), plastic('#ffffff')), right: made(earShape(1), tinted), left: made(earShape(-1), tinted), arms: made(arm(), tinted, many * 2), legs: made(leg(), tinted, many * 2),
     jets: made(jetShape(), new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }), many * 2, false),
   };
   const [root, part, m, tint, tip, inverse] = [new Object3D(), new Object3D(), new Matrix4(), new Color(), new Vector3(), new Matrix4()];
-  const NONE = new Matrix4().makeScale(0, 0, 0);
+  const NONE = new Matrix4().makeScale(0, 0, 0), singles = [parts.body, parts.trim, parts.glass, parts.eyes, parts.bow];
   const seat = (mesh: InstancedMesh, i: number, x: number, y: number, z: number, rx: number, ry: number, rz: number) => { part.position.set(x, y, z); part.rotation.set(rx, ry, rz); part.scale.setScalar(1); part.updateMatrix(); mesh.setMatrixAt(i, m.multiplyMatrices(root.matrix, part.matrix)); };
   return {
     all, sheet,
     set(poses: readonly Pose[]) {
-      poses.forEach((one, i) => {
-        const hidden = one.show < 0.02;
-        if (hidden) { for (const [name, mesh] of Object.entries(parts)) { mesh.setMatrixAt(i, NONE); if (/arms|legs|jets/.test(name)) mesh.setMatrixAt(i + many, NONE); } return; }
+      // 見えている子だけを、前から詰めて描く（いない章の子の分まで、GPU に頂点を数えさせない）
+      let i = -1;
+      for (const one of poses) {
+        if (one.show < 0.02) continue;
+        i++;
         const s = one.size * Math.min(1, one.show);
         root.position.copy(one.spot).addScaledVector(tip.set(0, 1, 0).applyQuaternion(one.turn), (one.hop + 0.17) * one.size * Math.min(1, one.show) - 0.02);
         root.quaternion.copy(one.turn);
         root.rotateX(one.nod); root.rotateZ(one.tilt);
         root.scale.set(s * (1 - one.squash * 0.5), s * (1 + one.squash), s * (1 - one.squash * 0.5));
         root.updateMatrix();
-        for (const mesh of [parts.body, parts.glass, parts.eyes, parts.bow]) mesh.setMatrixAt(i, root.matrix);
+        for (const mesh of singles) mesh.setMatrixAt(i, root.matrix);
         parts.bow.setColorAt(i, tint.set(one.bow));
         const eye = EYES.indexOf(one.eyes);
         cells.setXY(i, eye % 4, 1 - Math.floor(eye / 4));
-        for (const [mesh, side, k] of [[parts.right, 1, i], [parts.left, -1, i + many]] as const) {
+        for (const [mesh, side, k] of [[parts.right, 1, i * 2], [parts.left, -1, i * 2 + 1]] as const) {
           seat(mesh, i, 0.145 * side, 0.98, 0, one.sway, 0, -side * one.ears * 0.62);
           // 光は、耳の向きにかかわらず、足もとへまっすぐ落ちる
           if (one.jet > 0.02) { tip.set(TIP.x * side, TIP.y, TIP.z).applyMatrix4(part.matrix); part.position.copy(tip); part.rotation.set(0, 0, 0); part.scale.set(1, one.jet, 1); part.updateMatrix(); parts.jets.setMatrixAt(k, inverse.multiplyMatrices(root.matrix, part.matrix)); }
@@ -157,8 +185,8 @@ export function crowd(many: number) {
           seat(parts.arms, k, 0.2 * side, 0.335, 0, -one.stride * side - one.raise * 0.2, 0, side * (0.62 + one.raise * 2.1));
           seat(parts.legs, k, 0.095 * side, 0.1, 0, one.stride * side, 0, 0);
         }
-      });
-      for (const mesh of Object.values(parts)) mesh.instanceMatrix.needsUpdate = true;
+      }
+      for (const mesh of Object.values(parts)) { mesh.count = (i + 1) * (mesh === parts.arms || mesh === parts.legs || mesh === parts.jets ? 2 : 1); mesh.instanceMatrix.needsUpdate = true; }
       if (parts.bow.instanceColor) parts.bow.instanceColor.needsUpdate = true;
       cells.needsUpdate = true;
     },

@@ -4,14 +4,43 @@ import {
 } from 'three';
 import { reflected } from '../practice';
 
-/** 玩具の色。白い殻・黒いガラス・青い関節・灯り・橙の線 */
-export const SHELL = '#fbfcff', GLASS = '#04050c', JOINT = '#1f45ff', LED = '#19b4ff', GLOW = '#c8f3ff', CABLE = '#ff6a1a', NAVY = '#0b1c96';
+/** 玩具の色。白い殻・黒いガラス・青い金属の塗り・灯り・橙の線・銀の輪・継ぎ目の黒いゴム */
+export const SHELL = '#fbfbfd', GLASS = '#04050c', JOINT = '#0f7dff', LED = '#19b4ff', GLOW = '#c8f3ff', CABLE = '#ff6a1a', SILVER = '#eef1f8', SEAL = '#1d2130';
 
 /** つやのある樹脂。上に透明な塗りが 1 枚あるので、面が荒くても、窓の形がくっきり映る */
 export const plastic = (color: ColorRepresentation, more: MeshPhysicalMaterialParameters = {}) => new MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.09, ...more });
 
+/** 輪郭のすぐ内側では、透明な塗りの映りこみを弱める。青い壁だけが映って、白い殻のまわりに、とぎれとぎれの暗い線が出るため */
+export const EDGE = 'smoothstep(0.0, 0.34, dot(normal, normalize(vViewPosition)))';
+
+/**
+ * 1 つの物の中で、塊ごとに仕上げを変えられる玩具の質感。色（color）と仕上げ（make：金属・ざらつき・透明な塗り・蛇腹の山の番号）は、頂点が持つ（shapes.ts の paint）。
+ * 灯りの色（LED）で塗った所だけは、自分で光る
+ */
+export function toy(more: MeshPhysicalMaterialParameters = {}) {
+  const skin = plastic('#ffffff', { vertexColors: true, ...more });
+  skin.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 make; varying vec4 vMake;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMake = make;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMake;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vMake.y;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMake.x;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (vMake.w > 0.5) {
+        // 蛇腹：山はまるく、谷は細くて暗い。山の幅が数画素より細くなる遠さでは、なめらかな管へ戻す（縞が、ちらつくため）
+        float f = fract(vMake.w) * 2.0 - 1.0, wx = dFdx(vMake.w), wy = dFdy(vMake.w), near = smoothstep(0.42, 0.16, length(vec2(wx, wy)));
+        vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px), way = sign(dot(px, r1)) * (wx * r1 + wy * r2);
+        normal = normalize(normal + normalize(way + 1e-9) * f * f * f * 1.5 * near);
+        diffuseColor.rgb *= mix(1.0, mix(0.34, 1.0, smoothstep(1.0, 0.62, abs(f))), near);
+      }`)
+      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * 1.7 * smoothstep(0.28, 0.44, vColor.g) * step(vColor.r, 0.05) * step(vColor.g, vColor.b);')
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\nmaterial.clearcoat = vMake.z * ${EDGE};`);
+  };
+  return skin;
+}
+
 /** 画面の黒い縁。映りこみを抑えて、絵のまわりを静かにする */
-export const bezel = () => plastic(GLASS, { roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.5, envMapIntensity: 0.3 });
+export const bezel = () => plastic(GLASS, { roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.6, envMapIntensity: 0.14 });
 
 /** 映りこむ、撮影用の小部屋：青い壁に、大きな白い灯りを 3 枚 */
 export async function reflections(renderer: WebGLRenderer) {
@@ -19,7 +48,7 @@ export async function reflections(renderer: WebGLRenderer) {
   const wall = new Mesh(new SphereGeometry(20, 32, 24), new ShaderMaterial({
     side: BackSide,
     vertexShader: 'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'varying vec3 at; void main() { float h = at.y; vec3 c = mix(vec3(0.13, 0.18, 0.52), vec3(0.66, 0.72, 1.0), smoothstep(-0.7, 0.75, h)); gl_FragColor = vec4(c + vec3(0.12), 1.0); }',
+    fragmentShader: 'varying vec3 at; void main() { float h = at.y; vec3 c = mix(vec3(0.12, 0.25, 0.56), vec3(0.72, 0.84, 1.0), smoothstep(-0.7, 0.75, h)); gl_FragColor = vec4(c + vec3(0.12), 1.0); }',
   }));
   room.add(wall);
   const lamp = (x: number, y: number, z: number, w: number, h: number, power: number) => {
@@ -45,7 +74,7 @@ export function lights(map = 2048) {
   key.shadow.radius = 3.4;
   rim.position.set(9, 7, -12);
   front.position.set(3, 5, 20);
-  all.add(key, key.target, rim, front, new HemisphereLight('#ffffff', '#8fa6ff', 0.95));
+  all.add(key, key.target, rim, front, new HemisphereLight('#ffffff', '#a4c9ff', 0.95));
   const from = new Vector3(-0.5, 0.86, 0.62).normalize();
   return {
     all,

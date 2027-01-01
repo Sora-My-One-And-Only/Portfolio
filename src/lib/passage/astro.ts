@@ -4,7 +4,7 @@ import type { Passage } from './types';
 const FRAGMENT = `${HEAD}
 /** 狭い画面の版面なら 1（styles/world-astro-phone.css と同じ境目） */
 uniform float slim;
-const vec3 WHITE = vec3(0.965, 0.972, 1.0), ORANGE = vec3(1.0, 0.43, 0.10), GREEN = vec3(0.42, 0.93, 0.36);
+const vec3 WHITE = vec3(0.965, 0.972, 1.0), ORANGE = vec3(1.0, 0.43, 0.10), GREEN = vec3(0.45, 0.83, 0.29);
 
 /** ページと同じ、青い空。d は、星球の縁までの遠さ */
 vec3 sky_(vec2 p, float d) {
@@ -17,6 +17,22 @@ vec3 sky_(vec2 p, float d) {
   return c + vec3(0.7, 0.85, 1.0) * step(0.74, k) * smoothstep(0.034, 0.016, spot);
 }
 float square(float x) { return x * x; }
+/** ページの草地（lib/stage/astro/soils.ts）と同じ、厚い葉の重なり。n は、星球の面の向き。ふたが飛んで、輪の内側にページが見えたとき、地面がつながって見えるように */
+vec3 leafy(vec3 n) {
+  // 真上から測った角度を、そのまま升目にする。端でも、葉が伸びない
+  vec2 g = atan(n.xz, vec2(n.y)) * 17.0, id = floor(g);
+  vec3 c = GREEN * 0.42;
+  float top = -1.0;
+  for (int i = 0; i < 9; i++) {
+    vec2 k = id + vec2(i % 3 - 1, i / 3 - 1), d = g - k - 0.2 - 0.6 * vec2(hash(k + 1.7), hash(k + 4.1));
+    float high = hash(k + 8.3), far = length(d), petal = abs(cos(atan(d.y, d.x) * 2.5 + high * TAU)), rim = 0.30 + 0.56 * sqrt(petal) - far;
+    if (rim <= 0.0 || high < top) continue;
+    top = high;
+    c = GREEN * mix(0.62, 1.20, smoothstep(0.0, 0.46, far)) * (0.88 + 0.16 * high) * mix(0.62, 1.0, smoothstep(0.0, 0.09, rim)) * (1.0 - 0.16 * smoothstep(0.99, 1.0, petal));
+  }
+  // 地平の近くは、葉が細かくつぶれるので、平らな色へ戻す
+  return mix(GREEN * 0.92, c, smoothstep(0.04, 0.22, n.z));
+}
 /** つやのある樹脂の、光の当たり方。n は面の向き */
 vec3 gloss(vec3 tint, vec3 n) {
   float lit = clamp(dot(n, normalize(vec3(-0.35, 0.80, 0.55))) * 0.5 + 0.5, 0.0, 1.0), rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
@@ -89,7 +105,8 @@ void main() {
   vec3 c = sky_(p, hill);
   // 緑の星球。ページの表紙と、同じ所にある
   float ground = smoothstep(pixel, -pixel, hill);
-  vec3 grass = GREEN * mix(0.62, 1.06, smoothstep(-0.55, 0.0, hill)) + vec3(0.5, 0.6, 0.4) * exp(min(hill, 0.0) * 34.0) * 0.4;
+  vec2 from01 = vec2(p.x, p.y - top + big) / big;
+  vec3 grass = ground > 0.0 ? leafy(vec3(from01, sqrt(max(0.0, 1.0 - dot(from01, from01))))) * mix(0.94, 1.10, smoothstep(-0.55, 0.0, hill)) : vec3(0.0);
   float shadow = ease(0.55, 0.75, time) * exp(-square((p.x) / 0.36) - square((p.y - top + 0.035) / 0.05));
   c = mix(c, grass * (1.0 - 0.5 * shadow), ground);
   if (time <= 0.0) c = over(space(p), emblem(p));
