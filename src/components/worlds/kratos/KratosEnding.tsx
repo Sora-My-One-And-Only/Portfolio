@@ -13,7 +13,7 @@ export const KratosEnding: FC<EndingProps> = ({ locale, onTop, onLeave }) => (
     <Relief piece="tail" className="kr-tail" over />
     <div data-soot="0.5"><ThanksTitle locale={locale} /></div>
     <WorldEndingActions locale={locale} onTop={onTop} onLeave={onLeave} />
-    <WorldColophon world="kratos" locale={locale} />
+    <div className="kr-colophon" data-soot="0.6"><WorldColophon world="kratos" locale={locale} /></div>
     <Scar at="end" locale={locale} />
   </section>
 );

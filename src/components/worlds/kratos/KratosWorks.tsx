@@ -62,7 +62,7 @@ export const KratosWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
       </header>
       <div ref={orbit} className="kr-orbit" style={{ '--turn': 90 } as CSSProperties}>
         <Relief piece="wheel" className="kr-wheel" />
-        <p aria-hidden="true" data-soot="0.5">{/* 円に収まるように、くっついた 2 語の間でだけ折り返せるようにする */}{nameOf(PROJECTS_DATA[aimed ?? active]).replace(/([a-z])([A-Z])/g, '$1\u200b$2')}</p>
+        <p aria-hidden="true" data-soot="0.58">{/* 円に収まるように、くっついた 2 語の間でだけ折り返せるようにする */}{nameOf(PROJECTS_DATA[aimed ?? active]).replace(/([a-z])([A-Z])/g, '$1\u200b$2')}</p>
         <nav aria-label={c.worksTitle}>
           {PROJECTS_DATA.map((one, i) => (
             <button key={one.id} type="button" aria-label={nameOf(one)} aria-current={i === active || undefined} style={{ '--at': i * STEP - 90 } as CSSProperties} onPointerEnter={() => setAimed(i)} onPointerLeave={() => setAimed(null)} onFocus={() => setAimed(i)} onBlur={() => setAimed(null)} onClick={() => go(i)}>

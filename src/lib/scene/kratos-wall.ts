@@ -6,6 +6,7 @@ import planks from '../../assets/textures/kratos/planks.avif';
 import strip from '../../assets/textures/kratos/strip.avif';
 import { link, SCREEN_VERTEX } from '../finale/gl';
 import { finishOf, lattice, SCENE_HEAD } from './kit';
+import { boards } from './kratos-boards';
 import { CARVING, GIRTH, HEIGHTS, MANY, SEAMS as TURNS } from './kratos-carving';
 import { kratosEggs } from './kratos-eggs';
 import { KNOT, PEER } from './kratos-eye-shader';
@@ -25,7 +26,7 @@ let held: { gl: WebGL2RenderingContext; eggs: ReturnType<typeof kratosEggs> } | 
 const eggsOf = (gl: WebGL2RenderingContext) => (held?.gl === gl ? held : (held = { gl, eggs: kratosEggs(gl) })).eggs;
 
 function bake(gl: WebGL2RenderingContext): Baker {
-  const program = link(gl, SCREEN_VERTEX, CARVING), eggs = eggsOf(gl);
+  const program = link(gl, SCREEN_VERTEX, CARVING), eggs = eggsOf(gl), wall = boards(gl);
   const frame = gl.createFramebuffer();
   const made = [gl.createTexture(), gl.createTexture()];
   let had = [0, 0];
@@ -45,15 +46,17 @@ function bake(gl: WebGL2RenderingContext): Baker {
   };
 
   return {
-    ready: program.ready,
+    ready: () => [program.ready(), wall.ready()].every(Boolean),
     draw(textures, now, size) {
       fit(size);
       measure(now);
       eggs.step(now);
       const { wide, high, unit, girth, edge } = seen, scale = size[0] / wide, step = now.clock - ticked;
       ticked = now.clock;
-      const put = program.use(), { form, paint, strip: body, planks: wall } = textures, things = { thingForm: eggs.rack.form, thingCoat: eggs.rack.coat };
-      Object.entries({ form, paint, strip: body, planks: wall, ...things }).forEach(([name, texture], i) => {
+      // 表紙の頭を、道のりの 0 とする。壁の板も、ここから数える
+      const rise = document.getElementById('top')?.getBoundingClientRect().top ?? -scrollY, laid = wall.draw(textures.planks, size, -rise * scale, unit * scale);
+      const put = program.use(), { form, paint, strip: body } = textures, things = { thingForm: eggs.rack.form, thingCoat: eggs.rack.coat };
+      Object.entries({ form, paint, strip: body, ...laid, ...things }).forEach(([name, texture], i) => {
         gl.activeTexture(gl.TEXTURE1 + i);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniform1i(put(name), i + 1);
@@ -88,8 +91,6 @@ function bake(gl: WebGL2RenderingContext): Baker {
       const tops = SEAMS.slice(0, turns).map(id => document.getElementById(id)?.getBoundingClientRect().top);
       if (tops.every(top => top !== undefined)) tops.forEach((top, i) => { seam[i] = top; });
       const across = wide - 2 * edge - 2 * bend;
-      // 表紙の頭を、道のりの 0 とする
-      const rise = document.getElementById('top')?.getBoundingClientRect().top ?? -scrollY;
       gone[0] = seam[0] - rise - bend;
       for (let i = 1; i < turns; i++) gone[i] = gone[i - 1] + Math.PI * bend + across + seam[i] - seam[i - 1] - 2 * bend;
       gl.uniform1fv(put('seam'), seam);
@@ -133,17 +134,15 @@ ${KNOT}
 /** 空の光と、下からの照り返し */
 vec3 sky, low;
 const vec3 ALOFT = vec3(-0.65, 0.692, 0.314), FLAME = vec3(1.0, 0.56, 0.25);
-float tall(vec2 at, float blur) { return textureLod(relief, vec2(at.x, sheet.y - at.y) / sheet, blur).z * RANGE + LOW; }
 
-/** 明かりの届き具合。高く彫った所が、低い所へ影を落とす */
+/** 明かりの届き具合。高く彫った所が、低い所へ影を落とす。たどる歩幅（far の何割か）は、どの画素でも同じなので、割り算と log2 は、くり返しの外で 1 度だけ済ませる（弱い GPU では、この壁の明かりの 3 割が、ここで決まる） */
 float reach(vec2 at, float h, vec4 from, float far) {
-  vec2 d = from.xy - at;
-  float l = max(length(d) / unit, 0.001), go = min(l, far), dark = 0.0, before = 0.0, fine = unit * float(textureSize(relief, 0).x) / sheet.x;
-  vec2 way = d / l;
+  vec2 d = from.xy - at, foot = vec2(at.x, sheet.y - at.y) / sheet;
+  float l = max(length(d) / unit, 0.001), go = min(l, far), dark = 0.0, up = (from.z - h) / l, blur = log2(go * unit * float(textureSize(relief, 0).x) / sheet.x * 0.9);
+  vec2 way = vec2(d.x, -d.y) / l / sheet;
   for (int i = 1; i <= 14; i++) {
-    float s = float(i) / 14.0, t = go * s * mix(0.25, 1.0, s);
-    dark = max(dark, (tall(at + way * t, log2(max(1.0, (t - before) * fine * 0.9))) - h - 0.05 - (from.z - h) * t / l) / (0.10 + 0.16 * t));
-    before = t;
+    float s = float(i) / 14.0, q = float(i - 1) / 14.0, k = s * mix(0.25, 1.0, s), t = go * k;
+    dark = max(dark, (textureLod(relief, foot + way * t, max(0.0, blur + log2(k - q * mix(0.25, 1.0, q)))).z * RANGE + LOW - h - 0.05 - up * t) / (0.10 + 0.16 * t));
   }
   return 1.0 - clamp(dark, 0.0, 1.0);
 }
@@ -207,14 +206,23 @@ void main() {
   n.z = sqrt(max(0.03, 1.0 - dot(n.xy, n.xy)));
   n = normalize(n);
   float h = r.z * RANGE + LOW, ao = r.w, red = min(k.x, k.y), gold = k.x - red, glow = k.y - red;
-  bool skin = k.w > 0.98;
+  bool skin = k.w > 0.98, iron = k.z > 0.98;
   float lit = skin ? 0.0 : k.w > 0.48 ? (k.w - 0.5) / 0.45 : k.w / 0.45;
   vec3 ember = k.w > 0.48 && !skin ? vec3(1.0, 0.50, 0.10) : vec3(0.20, 0.66, 1.0);
   vec2 wall = at / unit;
 
+  // 文字のうしろは、すすで黒い。すすは、板のすき間と木目も埋めているので、字のうしろだけ、壁が静かになる
+  float dark = 0.0;
+  for (int i = 0; i < burnt; i++) dark = max(dark, burn[i] * smoothstep(min(4.6 * unit, max(soot[i].w * 1.8, 1.6 * unit)), 0.0, length(max(abs(at - soot[i].xy) - soot[i].zw, 0.0))));
+  float quiet = dark * smoothstep(0.65, 0.35, abs(h)) * 0.62;
+  n = normalize(vec3(n.xy * (1.0 - quiet), n.z));
+  ao = mix(ao, 0.92, quiet);
+
   // 板の色。古びたむらを足して、同じ板のくり返しに見せない
-  float tone = k.z * 2.0, old = fbm(wall / 17.0 + vec2(0.0, chapter * 0.7));
+  float tone = mix(k.z * 2.0, 0.95, quiet), old = fbm(wall / 17.0 + vec2(0.0, chapter * 0.7));
   vec3 base = vec3(0.215, 0.138, 0.090) * (0.22 + 0.80 * tone) * (0.72 + 0.56 * old);
+  // 釘の頭は、黒く錆びた鉄
+  if (iron) base = mix(vec3(0.052, 0.050, 0.052), vec3(0.105, 0.056, 0.034), old);
   if (skin) base = mix(base, vec3(0.105, 0.150, 0.155) * (0.45 + 0.6 * tone), 0.72);
   base = mix(base, vec3(0.42, 0.052, 0.028) * (0.55 + 0.5 * tone), red * 0.94);
   base = mix(base, vec3(0.66, 0.40, 0.105), gold * 0.95);
@@ -232,7 +240,7 @@ void main() {
   vec3 c = base * ao * (low + sky * max(0.0, dot(n, ALOFT)));
   // たいまつ
   vec2 fire = shine(at, n, h, torch, 13.5) * reach(at, h, torch, 7.0);
-  c += (base * fire.x * 6.4 + (gold * 3.2 + 0.05 + (skin ? 0.10 : 0.0)) * fire.y * 1.5) * FLAME * mix(0.55, 1.0, ao);
+  c += (base * fire.x * 6.4 + (gold * 3.2 + 0.05 + (skin ? 0.10 : iron ? 0.55 : 0.0)) * fire.y * 1.5) * FLAME * mix(0.55, 1.0, ao);
   // へさきの灯り
   vec2 small = shine(at, n, h, lamp, 4.6);
   c += (base * small.x * 5.0 + gold * small.y * 2.0) * vec3(1.0, 0.62, 0.26) * mix(0.4, 1.0, ao);
@@ -275,9 +283,7 @@ void main() {
       if (t > 0.0) c += vec3(0.24, 0.66, 1.0) * exp(-pow((far - w) / 0.75, 2.0)) * exp(-t * 1.25) * (0.35 + 0.65 * ao) * (0.35 + tone * 0.5);
     }
   }
-  // 文字のうしろは、すすで黒い。火を近づけても、文字が読めなくなるほどは明るくならない
-  float dark = 0.0;
-  for (int i = 0; i < burnt; i++) dark = max(dark, burn[i] * smoothstep(min(4.6 * unit, max(soot[i].w * 1.8, 1.6 * unit)), 0.0, length(max(abs(at - soot[i].xy) - soot[i].zw, 0.0))));
+  // すすの所は、火を近づけても、文字が読めなくなるほどは明るくならない
   c *= 1.0 - 0.45 * dark;
   c /= 1.0 + dark * 9.0 * max(c.r, c.b);
 

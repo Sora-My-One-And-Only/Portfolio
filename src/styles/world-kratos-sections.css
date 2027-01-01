@@ -39,9 +39,11 @@ html:lang(zh) .kr-title, html:lang(zh) .kr-ending h2 { font-weight: 900; }
 .kr-niches button span { font-size: var(--kr-text); font-weight: 700; line-height: 1.4; color: var(--c-ink-2); text-shadow: 0 0 6px #0f0906, 0 1px 3px #0f0906; transition: color 300ms; }
 .kr-niches button[data-struck] span { color: #fff; }
 /* 長さは題材ごとに違うので、高さには数えない。長いものは、下の余白へはみ出す */
-.kr-verse { grid-column: 1 / -1; height: calc(var(--u) * 11.4); padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6); }
-.kr-verse > * { zoom: 1.24; }
-@media (min-width: 2000px) { .kr-verse > * { zoom: 1.6; } }
+.kr-verse { position: relative; grid-column: 1 / -1; height: calc(var(--u) * 11.4); padding: calc(var(--u) * 0.4) calc(var(--u) * 0.6); }
+.kr-verse > div { zoom: 1.24; }
+/* 名前の列に重なるので、押すのはくぼみのほうへ通す */
+.kr-verse > i { position: absolute; inset: auto 0 100%; height: calc(var(--u) * 3); pointer-events: none; }
+@media (min-width: 2000px) { .kr-verse > div { zoom: 1.6; } }
 
 /* ---- 02 作品：世界を渡る輪と、光の橋 ---- */
 .kr-works { padding: calc(var(--rest) + var(--u) * 7.2) calc(var(--u) * 7) calc(var(--rest) + var(--u) * 5.6) calc(var(--u) * 54); }
@@ -118,6 +120,12 @@ html[lang='en'] .kr-hollow .kr-title { white-space: normal; }
 .kr-ending h2 { font-family: var(--font-display); font-weight: 400; font-size: calc(var(--u) * 4.1); line-height: 1.3; color: #fff0cb; text-shadow: 0 -1px 0 rgb(0 0 0 / 0.75), 0 2px 0 rgb(60 30 12 / 0.8), 0 0 calc(var(--u) * 1.6) rgb(20 10 5 / 0.95); }
 .kr-ending h2 span { display: inline-block; }
 .kr-ending .world-actions { justify-content: center; }
+/* 隅の署名のうしろも、すすで黒くする。すすは要素の大きさに合わせて付くので、署名と同じ大きさの箱で包む（置き場所は、ほかの世界の署名と同じ） */
+.kr-colophon { align-self: start; justify-self: start; text-align: left; }
+@media (min-width: 1024px) {
+  .kr-colophon { position: absolute; left: 28px; bottom: 20px; }
+  .world .kr-colophon .world-colophon { position: static; }
+}
 
 @media (max-width: 1023px) {
   .kr-title { font-size: 34px; }
