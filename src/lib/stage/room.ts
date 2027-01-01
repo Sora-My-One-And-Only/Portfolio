@@ -7,6 +7,7 @@ import { SMALL } from './leaves';
 import { settled } from './practice';
 import type { Sheet } from './sheet';
 import { skyDome } from './sky';
+import { studio, type Panel } from './studio';
 
 /** 1 つの場所。はじめて要るとき（か、手の空いたとき）に、組み立てる */
 export interface Room {
@@ -33,6 +34,8 @@ export interface Stage {
   reshade: () => void;
   /** 力の弱い端末か */
   light: boolean;
+  /** 手前の物だけに映りこませる部屋（studio.ts）。材料の envMap に渡す。空の丸天井だけを映すと、屋根の下の物は、どこを向いても同じ明るさで、塗りも金属も見分けがつかない */
+  mirror: (wall: string, panels: Panel[]) => Promise<Texture>;
 }
 
 /** 組み立て終わった場所。明かりの数で質感のプログラムが変わるので、場面（Scene）ごと分ける */
@@ -71,7 +74,7 @@ function settle(scene: Scene) {
   };
 }
 
-export async function furnish(room: Room, camera: PerspectiveCamera, light: boolean): Promise<Furnished> {
+export async function furnish(room: Room, camera: PerspectiveCamera, light: boolean, renderer: WebGLRenderer): Promise<Furnished> {
   const scene = new Scene();
   scene.fog = new FogExp2(0, 0.01);
   const [dome, sun] = [skyDome(), new DirectionalLight('#fff', 0)];
@@ -89,7 +92,8 @@ export async function furnish(room: Room, camera: PerspectiveCamera, light: bool
     sun.shadow.radius = 2.2;
     sun.shadow.camera.layers.enable(SMALL);
   }
-  await room.build({ scene, camera, dome, light, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
+  const mirror: Stage['mirror'] = async (wall, panels) => (await studio(renderer, wall, panels)).texture;
+  await room.build({ scene, camera, dome, light, mirror, each: act => acts.push(act), reshade: () => { sun.shadow.needsUpdate = true; } });
   acts.push(settle(scene));
   const door = room.exit && hole(room.exit);
   if (door) { scene.add(door.group); door.group.updateMatrixWorld(true); }

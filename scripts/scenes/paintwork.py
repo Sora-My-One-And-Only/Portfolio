@@ -59,10 +59,11 @@ def away(at, line, lot=400000):
     return out
 
 
-def maps(low, high=None, size=2048, reach=0.012, far=0.09, bumps=True, tag=None):
+def maps(low, high=None, size=2048, reach=0.012, far=0.09, bumps=True, tag=None, near=None):
     """
     low の絵の画素ごとの、場所（at）・面の向き（up）・ふさがれ具合（shade）と、細かい形 high から写した凹凸（way）を調べる。
     tag は、点に持たせた色の名前。部品の種類など、塗り分けに使う数を、そのまま写す
+    near（m）を渡すと、すぐ近くだけを見た、すき間（near）と、出っぱった角（proud）も調べる
     """
     scene = bpy.context.scene
     ready()
@@ -114,6 +115,12 @@ def maps(low, high=None, size=2048, reach=0.012, far=0.09, bumps=True, tag=None)
         read = tree.nodes.new('ShaderNodeAttribute')
         read.attribute_name = tag
         out['tag'] = shot('EMIT', 1, read.outputs['Color'])[..., :3]
+    for name, inside in (('near', False), ('proud', True)) if near else ():
+        # 角は、面の内側へ光を飛ばして、すぐ外へ抜ける所
+        look = tree.nodes.new('ShaderNodeAmbientOcclusion')
+        look.inside, look.samples, look.inputs['Distance'].default_value = inside, 16, near
+        seen = shot('EMIT', 4 if QUICK else 24, look.outputs['Color'])[..., 0]
+        out[name] = np.clip((0.97 - seen) / 0.42, 0, 1) if inside else seen
     way = shot('NORMAL', 8, apart=True)[..., :3] if high and bumps else np.zeros((size, size, 3), np.float32)
     # 細かい形のない所は、まっすぐ上を向いている
     empty = np.abs(way).sum(-1) < 0.2

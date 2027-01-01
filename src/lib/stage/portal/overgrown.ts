@@ -17,6 +17,7 @@ import type { Room, Stage } from '../room';
 import { shaft } from '../shaft';
 import { weather } from '../weather';
 import { den, dig, LEAN, PINS } from './den';
+import { glint } from './glint';
 import { chamber, framed, shell, skins, walls } from './panels';
 
 const EXIT = { at: [2.4, 1.8, -12] as [number, number, number], turn: 0, size: [1.96, 3.2] as [number, number], color: '#ff7a14' };
@@ -110,6 +111,7 @@ export const OVERGROWN: Room = {
     scene.add(beam, drift({ count: 420, size: 0.014, box: [11, 5.6, 11], flow: [0.02, -0.02, 0.02], stray: 0.5, color: '#fff6d8', power: 1.1, opacity: 0.7, glow: true }));
     carry(stage, tool, chapter => Math.max(LEAN.value, Math.min(1, Math.max(0, (chapter - 0.42) / 0.3))));
     tool.traverse(one => { if (isMesh(one)) { one.frustumCulled = false; one.material.emissiveIntensity = 2.6; } });
+    await glint(stage, 'ruin', [tool, box, radio]);
     each(now => { wind.value = now.clock; });
   },
 };

@@ -7,6 +7,7 @@ import type { Gate } from '../gate';
 import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
 import { ENTRY } from './arms';
+import { glint } from './glint';
 import { chamber, framed, lightPanel, shell, skins, walls } from './panels';
 import { reach, rigs } from './rig';
 
@@ -34,6 +35,7 @@ export const FLIP: Room = {
   async build(stage) {
     const { scene, each } = stage;
     const [skin, rig, ...shots] = await Promise.all([skins(), rigs(), ...FRONT_WORKS.map(one => shot(one.image))]);
+    await glint(stage, 'lab', rig.metal);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 3 || column === 4) && row < 3) return null;
       if (side === 'right' && column === 5 && row === 2) return null;

@@ -18,7 +18,8 @@ export async function rigs() {
   const rod = new Mesh(new CylinderGeometry(0.046, 0.046, 1, 20), new MeshStandardMaterial({ color: '#aeb6bd', metalness: 1, roughness: 0.24 }));
   const holds: Mesh[] = [];
   grip.traverse(one => { if (isMesh(one)) holds.push(one); });
-  return { base, tube, claw, bones, rod, holds: holds.map(one => ({ shape: solid(one), skin: one.material as MeshStandardMaterial })) };
+  // metal は、映りこみ（glint.ts）を着せる部品
+  return { base, tube, claw, bones, rod, metal: [base, tube, claw, bones, rod, grip], holds: holds.map(one => ({ shape: solid(one), skin: one.material as MeshStandardMaterial })) };
 }
 export type Rig = Awaited<ReturnType<typeof rigs>>;
 

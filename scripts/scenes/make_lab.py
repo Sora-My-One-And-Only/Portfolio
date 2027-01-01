@@ -16,6 +16,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import arguments, bevel, mesh, slab, start  # noqa: E402
 from shapes import lathe  # noqa: E402
+from coats import Suite, coat, coated, glow  # noqa: E402
 from craft import Skin, bent, craft, painted, pipe, plain, torus  # noqa: E402
 from panels import bolt, limb, rolled, turned  # noqa: E402
 
@@ -93,8 +94,9 @@ def halves(lo, hi, seam, soft, mat):
 
 def radio():
     """持ち運べる小さなラジオ：前と後ろに割れる殻・丸いスピーカー・目盛りの窓・取っ手。2 本のアンテナは、兔の耳になる"""
-    pale, dark, metal, amber = white('case', 0.55), black(), steel(), painted('amber', (0.80, 0.27, 0.04), 0.42)
-    ink, front = painted('ink', (0.050, 0.055, 0.070), 0.4), (0, -1, 0)
+    suite = Suite(0.0052, wear=0.6, dust=0.3)
+    pale, dark, metal, amber = suite.white('case'), suite.black(), suite.steel(), suite.dyed('amber', (0.80, 0.27, 0.04))
+    ink, front = suite.print_('ink', (0.050, 0.055, 0.070)), (0, -1, 0)
     halves((-0.200, -0.075, 0.014), (0.200, 0.075, 0.235), 0.0022, 0.034, pale)
     slab('seam', (-0.193, -0.010, 0.021), (0.193, 0.010, 0.228), dark, 0.026)
     # 丸いスピーカー：輪・くぼんだ網・真ん中の兔の印
@@ -112,11 +114,11 @@ def radio():
         bolt((at[0] + math.cos(a) * 0.0768, at[1] - 0.0075, at[2] + math.sin(a) * 0.0768), front, 0.0026, dark, metal, 0.0009, a, 10)
     # 目盛りの窓：枠・光る板・目盛り・針
     slab('frame', (0.030, -0.0805, 0.138), (0.182, -0.060, 0.204), metal, 0.006)
-    slab('window', (0.036, -0.0818, 0.144), (0.176, -0.060, 0.198), shining('Scale', (0.95, 0.58, 0.20)), 0.004)
+    slab('window', (0.036, -0.0818, 0.144), (0.176, -0.060, 0.198), coat('Scale', glow, colour=(0.95, 0.58, 0.20)), 0.004)
     for i in range(13):
         tall = 0.018 if i % 4 == 0 else 0.010
         slab('tick', (0.0448 + i * 0.0100, -0.0826, 0.190 - tall), (0.0460 + i * 0.0100, -0.0812, 0.190), ink, 0)
-    slab('needle', (0.0955, -0.0838, 0.147), (0.0985, -0.0812, 0.195), painted('red', (0.62, 0.02, 0.015), 0.35), 0.0006)
+    slab('needle', (0.0955, -0.0838, 0.147), (0.0985, -0.0812, 0.195), suite.print_('red', (0.62, 0.02, 0.015)), 0.0006)
     # つまみ：ぎざぎざのふちと、指す線
     for x, size, mat in ((0.066, 0.0215, dark), (0.146, 0.0265, amber)):
         spot = (x, -0.0745, 0.0880)
@@ -314,12 +316,13 @@ def ducts():
         pipe('wire', [(cx - x, front + 0.005, cz - z), (cx + x, front + 0.005, cz + z)], 0.0035, dark, 5)
 
 
+# 名前ごとの：作り方・絵の大きさ・撮る向き・（塗り重ねる物は）欠ける角の幅（m）
 MAKERS = {
-    'radio': (radio, 1024, ((28, 18), (205, 24))),
+    'radio': (radio, 1024, ((28, 18), (205, 24)), 0.0045),
     'manipulator': (manipulator, 1024, ((40, 12), (220, 16))), 'cake': (cake, 1024, ((20, 28), (20, 60))), 'cakeslice': (cakeslice, 512, ((60, 24), (240, 24))), 'ducts': (ducts, 1024, ((25, 14), (335, 20))),
 }
 if __name__ == '__main__':
     for name in arguments() or MAKERS:
         start()
-        make, size, views = MAKERS[name]
-        craft(name, make, size, views)
+        make, size, views, *near = MAKERS[name]
+        coated(name, make, size, *near, views) if near else craft(name, make, size, views)

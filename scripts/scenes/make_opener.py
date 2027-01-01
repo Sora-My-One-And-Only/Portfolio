@@ -10,21 +10,18 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import mesh, slab, start  # noqa: E402
-from craft import Skin, craft, painted, pipe, plain  # noqa: E402
+from coats import Suite, coat, coated, glow, rubber  # noqa: E402
+from craft import pipe, plain  # noqa: E402
 from panels import Hull, bellows, bolt, limb, rolled, turned  # noqa: E402
 
 TAU = math.tau
 HULL = Hull(0.045, 0.150, 0.215, 0.104, (2.4, 2.2), 1.0, 0.96)
 CORE = Hull(0.045, 0.142, 0.215, 0.091, (2.4, 2.4), 1.0, 0.96)
-
-
-def shining(name, colour, power=1.0):
-    # 地の色を暗くしておく。明るいままだと、光を足したときに白っぽく抜けて、色が残らない
-    return Skin(name, tuple(c * 0.25 for c in colour), 0.4).done(glow=(colour, 1.0), power=power)
 
 
 def smooth(points, parts=5):
@@ -199,28 +196,32 @@ def grip(dark, metal, rubber, amber):
     pipe('guard', smooth([(0, -0.030, -0.088), (0, -0.040, -0.110), (0, -0.026, -0.138), (0, 0.016, -0.143)]), 0.0042, metal, 10)
 
 
+def vents(at):
+    """外板の、通気の切れ込みのまわりで 1。切れ込みの間の細い桟まで塗りが欠けると、4 本の線が、ひとつの黒い染みに見えてしまう"""
+    angle = np.degrees(np.arctan2(at[:, 2], np.abs(at[:, 0])))
+    return np.clip((0.030 - np.abs(at[:, 1] + 0.012)) / 0.006, 0, 1) * np.clip((14 - np.abs(angle - 19.5)) / 3, 0, 1)
+
+
 def opener():
-    pale = painted('shell', (0.74, 0.75, 0.75), 0.30, dirty=0.42, vary=0.02, mottle=0.05, radius=0.0016, amount=0.35, reach=0.012, scale=3.0)
-    dark = painted('frame', (0.030, 0.032, 0.036), 0.40, 0.15, amount=0.4, radius=0.0012, reach=0.012, scale=3.0)
-    rubber = painted('rubber', (0.020, 0.021, 0.023), 0.72, 0.0, under=(0.05, 0.05, 0.055), under_metal=0.0, amount=0.3, radius=0.002, reach=0.010, scale=3.0)
-    metal = painted('steel', (0.33, 0.345, 0.36), 0.30, 0.9, under=(0.62, 0.62, 0.62), amount=0.45, radius=0.0012, reach=0.010, scale=3.0)
-    amber = painted('amber', (0.80, 0.25, 0.03), 0.38, amount=0.35, radius=0.0012, reach=0.010, scale=3.0)
-    ink = painted('ink', (0.045, 0.048, 0.055), 0.42, amount=0.2, radius=0.001, scale=3.0)
-    glow = shining('OpenerGlow', (1.0, 0.20, 0.015))
+    # 手に持って、近くで見る道具なので、欠けらも傷も細かい
+    suite = Suite(0.0055, wear=0.55)
+    pale, dark, steel, band = suite.white(spare=vents), suite.black(), suite.steel(), coat('rubber', rubber, grain=90.0)
+    amber, ink = suite.dyed('amber', (0.80, 0.25, 0.03)), suite.print_('ink', (0.045, 0.048, 0.055))
+    light = coat('OpenerGlow', glow, colour=(1.0, 0.20, 0.015))
     glass = plain('OpenerGlass', (0.92, 0.95, 0.98), 0.06, 0.0, clear=0.20)
     CORE.plate('core', -0.060, 0.150, 0, 359.99, dark, thick=0.001, r=0.0001, soft=0.0001, long=(10, 30), corner=1, rings=5)
-    shells(pale, dark, metal, metal)
-    lamp(pale, dark, metal, amber, glow, glass)
-    neck(pale, dark, metal, rubber, amber, glow)
-    ends = [claw(a, long, pale, dark, metal, amber, rubber, glow) for a, long in ((56, 0.176), (124, 0.176), (270, 0.138))]
-    cables(ends, dark, metal, amber)
-    grip(dark, metal, rubber, amber)
+    shells(pale, dark, steel, steel)
+    lamp(pale, dark, steel, amber, light, glass)
+    neck(pale, dark, steel, band, amber, light)
+    ends = [claw(a, long, pale, dark, steel, amber, band, light) for a, long in ((56, 0.176), (124, 0.176), (270, 0.138))]
+    cables(ends, dark, steel, amber)
+    grip(dark, steel, band, amber)
     # うしろの蓋の目盛り（3 つの弧）と、外板の兔の印
     for i in range(3):
         a0 = math.radians(205 + i * 46)
         arc = [(math.cos(a0 + k / 8 * 0.62) * 0.0295, 0.1748, math.sin(a0 + k / 8 * 0.62) * 0.0295) for k in range(9)]
-        pipe('mark', arc, 0.0021, glow, 8)
-    turned('stud', rolled(0.0075, 0.1740, 0.1790, 0.0015), metal, way=(0, 1, 0), sides=28)
+        pipe('mark', arc, 0.0021, light, 8)
+    turned('stud', rolled(0.0075, 0.1740, 0.1790, 0.0015), steel, way=(0, 1, 0), sides=28)
     for at, turn in ((36, 0.0), (144, 0.0)):
         for one in (oval(0.0102, 0.0130), oval(0.0128, 0.0040, -0.0208, 0.0062, 0.10), oval(0.0120, 0.0040, -0.0160, -0.0118, 0.75)):
             sticker(one, 0.070, at, ink, turn=turn)
@@ -228,4 +229,4 @@ def opener():
 
 if __name__ == '__main__':
     start()
-    craft('opener', opener, 2048, ((165, 34), (40, 18), (-150, 30), (0, 5)), angle=40, shade=0.6, far=0.12)
+    coated('opener', opener, 2048, 0.0045, ((165, 34), (40, 18), (-150, 30), (0, 5)), angle=40, shade=0.6, far=0.12)

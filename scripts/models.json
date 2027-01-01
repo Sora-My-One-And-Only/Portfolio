@@ -71,7 +71,7 @@
   },
   "portal": {
     "crate": {"from": "own/crate.glb", "keep": 0.36},
-    "button": {"from": "own/button.glb", "keep": 0.5},
+    "button": {"from": "own/button.glb", "rest": 512, "keep": 0.5},
     "button_cap": {"from": "own/button_cap.glb", "size": 512, "keep": 0.6},
     "opener": {"from": "own/opener.glb", "size": 2048, "rest": 1024, "keep": 0.6},
     "radio": {"from": "own/radio.glb", "size": 512, "keep": 0.4},
@@ -83,7 +83,7 @@
     "manipulator": {"from": "own/manipulator.glb"},
     "cake": {"from": "own/cake.glb"},
     "ducts": {"from": "own/ducts.glb"},
-    "turret": {"from": "own/turret.glb"},
+    "turret": {"from": "own/turret.glb", "rest": 512},
     "turret_ear": {"from": "own/turret_ear.glb", "size": 384},
     "turret_leg": {"from": "own/turret_leg.glb", "size": 256},
     "moonhare": {"from": "own/ow-moonhare.glb", "size": 512},
