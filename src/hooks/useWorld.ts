@@ -5,6 +5,7 @@ import { loadBackdrop } from '../components/home/CoverSection';
 import { WORLD_SITES } from '../components/worlds/sites';
 import type { Emblem } from '../lib/passage/run';
 import { isWorld, worldAddress, worldOf, type Place } from '../lib/worlds';
+import { soundFX } from '../lib/sound';
 
 const passages = () => import('../lib/passage/run');
 /** 表紙が落ち着いてから、入口の絵を先に組み立てる */
@@ -113,10 +114,12 @@ export function useWorld(locale: Locale, { sealed, direct, showMain }: {
   }
 
   const place: Place | null = world ?? (skipped ? 'sora' : null);
+  // 表版・宇宙・原版・各世界を一度に切り替える。間に原版の曲を一瞬挟まない。
+  useLayoutEffect(() => soundFX.setScene(sealed, place), [sealed, place]);
   return {
     /** いまいる所。入口にいるときは null */
     place,
-    enter: (id: Place, emblem: Emblem) => void pass(id, id, emblem),
+    enter: (id: Place, emblem: Emblem) => pass(id, id, emblem),
     /** 入口で、これから入るかもしれない世界の、入るときの絵を用意しておく */
     prepare,
     leave: () => { if (place) void pass(place, null, null); },

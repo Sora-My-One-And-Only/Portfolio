@@ -2,18 +2,19 @@ import { assetUrl } from '../asset-url';
 import { BPM } from '../hifi/tempo';
 import { hasSound, type WorldId } from '../worlds';
 
+type Score = WorldId | 'gate';
 /** 曲の前後に付けてある余り（秒）。繰り返しの継ぎ目を、この内側に置く（scripts/make-world-bgm.py の EDGE） */
 const EDGE = 0.25;
 /** 鳴り始め・消える・大きさを変える速さの目安（秒）。入るときは、出入りの音が終わるころに聞こえてくる */
 const [RISE, FALL, FOLLOW] = [1.5, 0.45, 0.12];
 /** 絵がいつも拍に乗っている世界の、1 小節の長さ（秒）。曲も、ちょうど小節の切れ目で繰り返すように切ってある */
-const BAR: Partial<Record<WorldId, number>> = { hifi: 4 * 60 / BPM };
+const BAR: Partial<Record<Score, number>> = { hifi: 4 * 60 / BPM };
 
 /**
  * at（音の時計の秒）に鳴り始めるとき、絵の時計では、小節の頭から何秒めか。拍のない世界では 0。
  * 音は、頼んでから耳に届くまで少し遅れるので（Bluetooth では 0.2 秒ほど）、いま耳に届いている音の時刻から数える
  */
-export function intoBar(world: WorldId, at: number, ctx: Pick<AudioContext, 'currentTime' | 'getOutputTimestamp'>) {
+export function intoBar(world: Score, at: number, ctx: Pick<AudioContext, 'currentTime' | 'getOutputTimestamp'>) {
   const bar = BAR[world];
   if (!bar) return 0;
   const { contextTime = 0, performanceTime = 0 } = ctx.getOutputTimestamp?.() ?? {};
@@ -22,14 +23,14 @@ export function intoBar(world: WorldId, at: number, ctx: Pick<AudioContext, 'cur
 }
 
 /** 音の時計で at になったら、曲の頭から into 秒の所を鳴らし、そのまま繰り返す */
-function spin(buffer: AudioBuffer, world: WorldId, gain: GainNode, at: number, into: number) {
-  const source = gain.context.createBufferSource(), bar = BAR[world];
+function spin(buffer: AudioBuffer, world: Score, out: AudioNode, at: number, into: number) {
+  const source = out.context.createBufferSource(), bar = BAR[world];
   source.buffer = buffer;
   source.loop = true;
   source.loopStart = EDGE;
   // 拍に乗っている世界では、読みとった長さがわずかに違っても、小節の数で決める。繰り返すたびに、絵からずれていかないように
   source.loopEnd = bar ? EDGE + Math.round((buffer.duration - 2 * EDGE) / bar) * bar : buffer.duration - EDGE;
-  source.connect(gain);
+  source.connect(out);
   const long = source.loopEnd - EDGE;
   source.start(at, EDGE + ((into % long) + long) % long);
   return { source, since: at - into };
@@ -40,30 +41,50 @@ function spin(buffer: AudioBuffer, world: WorldId, gain: GainNode, at: number, i
  * 再生要素（audio）だと、繰り返すたびに一瞬とぎれるので、音の波に開いてから回す。
  */
 export class WorldMusic {
-  private world: WorldId | null = null;
-  /** since は、曲の頭が鳴った（はずの）時刻。音の時計で数える */
-  private deck?: { world: WorldId; source: AudioBufferSourceNode; gain: GainNode; since: number };
+  private world: Score | null = null;
+  /** start は、鳴り始める時刻。since は、曲の頭が鳴った（はずの）時刻。どちらも音の時計で数える */
+  private deck?: { world: Score; source: AudioBufferSourceNode; gain: GainNode; start: number; since: number; distance?: BiquadFilterNode };
+  private outside = false;
   /** 頼んだ回数。読みこみ終わる前に世界が替わったら、鳴らさない */
   private asked = 0;
-  private loading: WorldId | null = null;
+  private loading: Score | null = null;
   private resting = false;
 
   /** context は、まだ操作していない人の画面では null。level は、いまの大きさ（切ってあれば 0）。rests は、ほかの曲に譲って、音だけ消しておくか */
   constructor(private readonly context: () => AudioContext | null, private readonly level: () => number, private readonly onPlaying: (value: boolean) => void, private readonly rests: () => boolean = () => false) {
-    if (typeof document === 'undefined') return;
+    if (typeof window === 'undefined') return;
     // 自動再生が許されない端末では、最初の操作を待つ
-    for (const kind of ['pointerdown', 'keydown'] as const) window.addEventListener(kind, () => { if (this.world && !this.deck) this.sync(); }, { passive: true });
-    document.addEventListener('visibilitychange', this.rejoin);
+    for (const kind of ['pointerdown', 'keydown', 'click'] as const) window.addEventListener(kind, () => { if (this.world && !this.deck) this.sync(); }, { passive: true });
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
+      if (this.world === 'gate') this.sync();
+      this.rejoin();
+    });
   }
 
-  setWorld(world: WorldId | null) {
+  setWorld(world: Score | null) {
     this.world = world;
+    this.outside = false;
     this.sync();
+  }
+
+  /** 銀河を外から眺める間は、同じ曲を止めず、少し遠くへ。 */
+  setMap(open: boolean) {
+    if (this.world !== 'gate' || this.outside === open) return;
+    this.outside = open;
+    const filter = this.deck?.distance;
+    filter?.frequency.setTargetAtTime(open ? 1750 : 16000, filter.context.currentTime, open ? .55 : .36);
+    this.sync();
+  }
+
+  private get volume() {
+    if (this.world !== 'gate') return this.level();
+    // 小さな打音を埋めず、銀河を開くとさらに一段引く。各世界の音量には触れない。
+    return document.hidden ? 0 : this.level() * (this.outside ? .6 : .72);
   }
 
   /** いまの世界と設定に合わせる */
   sync() {
-    const wanted = this.level() > 0 && this.world && hasSound(this.world) ? this.world : null;
+    const wanted = this.level() > 0 && this.world && (this.world === 'gate' || hasSound(this.world)) ? this.world : null;
     if (this.deck && this.deck.world !== wanted) this.stop();
     if (!wanted) {
       this.asked++;
@@ -74,7 +95,10 @@ export class WorldMusic {
       // 譲るとき・戻るときは、つまみを動かしたときより、ゆっくり替える
       const rests = this.rests(), speed = rests === this.resting ? FOLLOW : rests ? FALL : RISE;
       this.resting = rests;
-      this.deck.gain.gain.setTargetAtTime(rests ? 0 : this.level(), this.deck.gain.context.currentTime, speed);
+      // 再生直前にタブを隠したり銀河を開いたとき、予約した立ち上がりで元の音量に戻さない。
+      const { gain, start } = this.deck, now = gain.context.currentTime;
+      if (now < start) gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(rests ? 0 : this.volume, Math.max(now, start), speed);
       return;
     }
     if (this.loading === wanted) return;
@@ -91,22 +115,30 @@ export class WorldMusic {
     rate.linearRampToValueAtTime(on ? 0 : 1, now + (on ? 1.3 : 0.6));
   }
 
-  private async start(ctx: AudioContext, world: WorldId) {
+  private async start(ctx: AudioContext, world: Score) {
     const asked = ++this.asked;
     this.loading = world;
     try {
-      const answer = await fetch(assetUrl(`audio/worlds/${world}/bgm.mp3`));
+      const answer = await fetch(assetUrl(world === 'gate' ? 'audio/gate/bgm.mp3' : `audio/worlds/${world}/bgm.mp3`));
       if (!answer.ok) throw Error(String(answer.status));
+      if (asked !== this.asked) return;
       const buffer = await ctx.decodeAudioData(await answer.arrayBuffer());
       if (asked !== this.asked) return;
       const gain = ctx.createGain();
       gain.gain.value = 0;
       this.resting = this.rests();
-      gain.gain.setTargetAtTime(this.resting ? 0 : this.level(), ctx.currentTime + 0.1, RISE);
+      const start = ctx.currentTime + 0.1;
+      gain.gain.setTargetAtTime(this.resting ? 0 : this.volume, start, world === 'gate' ? .52 : RISE);
+      const distance = world === 'gate' ? ctx.createBiquadFilter() : undefined;
+      if (distance) {
+        distance.type = 'lowpass';
+        distance.Q.value = -3;
+        distance.frequency.value = this.outside ? 1750 : 16000;
+        distance.connect(gain);
+      }
       gain.connect(ctx.destination);
-      const at = ctx.currentTime + 0.1;
       // 出だしの小節の中で、絵と同じ拍の所から始める。ゆっくり聞こえてくるので、途中からでも、切れて聞こえない
-      this.deck = { world, gain, ...spin(buffer, world, gain, at, intoBar(world, at, ctx)) };
+      this.deck = { world, gain, start, distance, ...spin(buffer, world, distance ?? gain, start, intoBar(world, start, ctx)) };
       // 同じものを何度渡しても、1 つしか付かない
       ctx.addEventListener('statechange', this.rejoin);
       this.onPlaying(true);
@@ -131,15 +163,17 @@ export class WorldMusic {
     deck.gain.gain.setTargetAtTime(0, now, 0.025);
     deck.source.stop(at);
     Object.assign(deck, spin(deck.source.buffer!, deck.world, deck.gain, at, into + off));
-    deck.gain.gain.setTargetAtTime(this.resting ? 0 : this.level(), at, FOLLOW);
+    deck.gain.gain.setTargetAtTime(this.resting ? 0 : this.volume, at, FOLLOW);
   }, 300);
 
   private stop() {
-    const { source, gain } = this.deck!;
+    const { source, gain, world } = this.deck!;
     this.deck = undefined;
     const now = gain.context.currentTime;
-    gain.gain.setTargetAtTime(0, now, FALL);
-    source.stop(now + FALL * 7);
+    const fall = world === 'gate' ? .1 : FALL;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, fall);
+    source.stop(now + fall * 7);
     this.onPlaying(false);
   }
 }

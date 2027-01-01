@@ -10,7 +10,6 @@ import { takeOpenLink, watchOpenLink } from '../lib/open-link';
 import { endedByReload, readNightmare, saveNightmare, struggle, wakeUp, type Nightmare } from '../lib/nightmare';
 import { readVisitor, saveVisitor, type Visitor } from '../lib/omote-visitor';
 import { readAbsence, saveLastVisit } from '../lib/visitor-traces';
-import { soundFX } from '../lib/sound';
 import { useKnocking } from './useKnocking';
 
 const SITE_TITLE = 'Sora | Game Design Portfolio';
@@ -61,8 +60,6 @@ export function useOmote(startsAtTop: boolean) {
   // 描画の前に変えて、里版の題名（答えの名前）が一瞬でも見えるのを防ぐ。
   useLayoutEffect(() => { document.title = sealed ? PLAIN_TITLE : SITE_TITLE; }, [sealed]);
 
-  // 表版では里版の曲を鳴らさない（鳴らすのは useOmoteHum の低い音だけ）。
-  useEffect(() => soundFX.setHushed(sealed), [sealed]);
   useKnocking(sealed, lampOut);
   useEffect(() => { 
     if (!sealed) return;

@@ -90,6 +90,27 @@ test('ミュート中は選曲しても読み込まず、再訪時に設定を�
   assert.equal(after.audio.loop, true);
 });
 
+test('宇宙では原版の曲を流さず、世界から戻っても選曲とリピートを覚えている', () => {
+  const { soundFX, audio, unlock, tick, TRACKS } = setup();
+  soundFX.setScene(true, null);
+  soundFX.selectTrack(TRACKS[2].id);
+  soundFX.setRepeatOne(true);
+  soundFX.setScene(false, null);
+  unlock();
+  assert.equal(soundFX.getSnapshot().gate, true);
+  assert.equal(audio.src, '');
+  soundFX.setScene(false, 'sora');
+  tick(1100);
+  assert.equal(audio.src, './audio/' + TRACKS[2].id + '.mp3');
+  assert.equal(audio.loop, true);
+  soundFX.setScene(false, null);
+  tick(120);
+  assert.ok(audio.paused);
+  soundFX.setScene(true, null);
+  assert.equal(soundFX.getSnapshot().gate, false);
+  assert.equal(soundFX.getSnapshot().track, TRACKS[2]);
+});
+
 test('途中で曲や音量を変えても古いフェードが再生を再開しない', () => {
   const { soundFX, audio, unlock, tick, TRACKS } = setup();
   unlock();
@@ -148,4 +169,13 @@ test('Hi-Fi RUSH の曲は、絵と同じ拍の小節で、ちょうど繰り返
   const data = readFileSync('public/audio/worlds/hifi/bgm.mp3'), mark = data.subarray(0, 400).toString('latin1').search(/Info|Xing/), gaps = data.readUIntBE(mark + 141, 3);
   const bars = ((data.readUInt32BE(mark + 8) * 1152 - (gaps >> 12) - (gaps & 4095)) / 48000 - 0.5) * bpm / 240;
   assert.ok(bars > 24 && Math.abs(bars - Math.round(bars)) < 0.002, `${bars} 小節`);
+});
+
+test('順に替えて鳴らす音は、書いてある数だけ、ファイルがある', () => {
+  const [, takes] = readFileSync('src/lib/audio/world-sounds.ts', 'utf8').match(/ TAKES[^=]*= (\{[^}]*\});/);
+  const files = new Set(readdirSync('public/audio/worlds', { recursive: true }).map(file => file.replaceAll('\\', '/')));
+  // 番号のない元の音（chapter）があるものだけを、その何通りか（chapter-2）と見なす。fire-1 のような、初めから番号の名前は別
+  const found = [...files].filter(file => /-\d\.mp3$/.test(file) && files.has(file.replace(/-\d(?=\.mp3$)/, '')));
+  const named = Object.entries(JSON.parse(takes.replaceAll("'", '"'))).flatMap(([name, many]) => Array.from({ length: many - 1 }, (_, at) => `${name}-${at + 2}.mp3`));
+  assert.deepEqual(found.sort(), named.sort());
 });

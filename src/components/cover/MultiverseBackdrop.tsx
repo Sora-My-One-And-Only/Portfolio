@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState, type FC, type RefObject } from 'react';
 import { curtain } from '../../lib/curtain';
 import { sky } from '../../lib/passage/sky';
+import timing from '../../lib/ident/timing.json';
 import { watchView } from '../../lib/in-view';
 import { createMultiverse, type Multiverse } from './multiverse/engine';
 import { MARKS, SPACE, WORLDS } from './multiverse/worlds';
 
 /** 標志が動いていないとき（描けない端末など）に、自分で切り替える間隔 */
-const ALONE_MS = 2500;
+const ALONE_MS = timing.coverMs;
 /** 描けなくなったら、間を延ばしながら、何度でも作り直す。続けてこれだけ失敗したら、直るまでの間だけ、宇宙の絵を敷く */
 const STILL_AFTER = 5;
 const RETRY_MS = [60, 4000];
 const STEADY_MS = 10_000;
 /** 標志が切り替わる間だけ、画布の端を広く溶かす（動きが四角く切れて見えるため）。止まっている標志の耳や羽は欠けさせない */
 const MELT = { '--edge': ['8%', '17%', '17%', '8%'], '--round': ['104%', '84%', '84%', '104%'], offset: [0, 0.15, 0.6, 1] };
-const MELT_MS = 1300;
+const MELT_MS = timing.coverMs * .52;
 
 /**
  * 宇宙の入口の背景：宇宙の中で、標志からいくつもの世界のかけらが生まれ、まわりを回りながら、外へ流れていく。

@@ -4,6 +4,7 @@ import { WORLD_COPY } from '../../content/worlds';
 import { useCurtain } from '../../hooks/useCurtain';
 import { curtain } from '../../lib/curtain';
 import { finest, modest } from '../../lib/ident/device.js';
+import { soundFX } from '../../lib/sound';
 import { load } from '../../lib/ident/editions.js';
 import { landing, useLanding } from '../../lib/passage/landing';
 import type { Emblem } from '../../lib/passage/run';
@@ -15,14 +16,16 @@ type Player = ReturnType<typeof import('../../lib/ident/studio.js').playCover>;
 export interface IdentControl {
   /** この行き先の、整った標志にして、待たせる。null なら、そこからまた流れ始める（lib/ident/studio.js の show） */
   show: (place: Place | null) => void;
+  present: (key: string, fromMap: boolean) => Promise<boolean>;
+  skip: () => void;
   /** 入るときに渡す、この行き先の標志。まだ描けないうちは null */
-  emblem: (place: Place) => Emblem | null;
+  emblem: (key: string) => Emblem | null;
 }
 
 /** 標志。流れ続けていて、押すと、いま見えている標志の世界へ入る（原版の標志は、いつものサイトの表紙へ）。まだページのない標志は、押しても何も起きない */
 export const StudioIdent: FC<{
   locale: Locale;
-  onEnter: (world: Place, emblem: Emblem) => void;
+  onEnter: (world: Place, key: string) => void;
   /** 見えている標志が、切り替わった。next は、その次に出る標志の世界 */
   onShow?: (world: Place | null, next: Place | null) => void;
   ref?: Ref<IdentControl>;
@@ -45,10 +48,16 @@ export const StudioIdent: FC<{
     const now = player.current;
     return ref.current && now && { live: ref.current, portrait: now.portrait(key), hold: now.hold };
   };
-  useImperativeHandle(control, () => ({ show: place => player.current?.show(place), emblem }), []);
+  useImperativeHandle(control, () => ({
+    show: place => player.current?.show(place),
+    present: (key, fromMap) => player.current?.present(key, fromMap) ?? Promise.resolve(false),
+    skip: () => player.current?.skip(),
+    emblem,
+  }), []);
 
   useEffect(() => {
     let active = true;
+    soundFX.gate.prepare(modest());
     let forget: (() => void) | undefined;
     const failed = (error: unknown) => {
       if (active) setPlaying(false);
@@ -65,7 +74,7 @@ export const StudioIdent: FC<{
         const id = placeOf(key);
         setWorld(id && { id, key, name });
         shown.current?.(id, placeOf(canvas.dataset.next ?? ''));
-      }, failed, true, landing.awaited() || (curtain.covers('mark') && curtain.formed()));
+      }, failed, true, landing.awaited() || (curtain.covers('mark') && curtain.formed()), soundFX.gate);
       // 幕切れの絵が覆っている間は、はじめの標志のまま待ち、覆いが取れてから流れ始める
       if (curtain.covers('mark')) {
         player.current.hold(true);
@@ -103,8 +112,7 @@ export const StudioIdent: FC<{
           onClick={event => {
             // キーボードで押したときは、押し始めの記録がない
             const { id, key } = event.detail && pressed.current || world;
-            const made = emblem(key);
-            if (made) onEnter(id, made);
+            onEnter(id, key);
           }}
         />
       )}

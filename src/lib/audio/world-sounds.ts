@@ -34,8 +34,12 @@ const TRICKS: ReadonlySet<Place> = new Set(['strand', 'well', 'last', 'arcane'])
 /** 鳴らさないと決めた音。DEATH STRANDING は、黒い水から浮き上がったあとの、金具と吸いこむ息の音が、便器の水を流す音に聞こえた */
 const HUSHED: ReadonlySet<string> = new Set(['strand/arrive']);
 
+/** 何通りか作ってある音と、その数。2 つ目からは、ファイルの名前に -2・-3 と付く。何度も聞く音が、毎回まったく同じにならないよう、順に替えて鳴らす */
+const TAKES: Readonly<Record<string, number>> = { 'pt/chapter': 4, 'arcane/chapter': 2, 'arcane/eggs/flap': 2 };
+
 /** 彩蛋（押すと何か起きる物）の音は、eggs/ に置く。名前は、世界ごとに自由 */
-type File = WorldCue | 'air' | `eggs/${string}`;
+type File = WorldCue | `${WorldCue}-${number}` | 'air' | `eggs/${string}`;
+const take = (file: File, at: number) => (at ? `${file}-${at + 1}` : file) as File;
 /** level は大きさ、pan は左右（-1〜1）、rate は高さと速さ、wait は鳴るまでの秒数、vary は高さを散らす幅 */
 export interface EggSound { level?: number; pan?: number; rate?: number; wait?: number; vary?: number }
 
@@ -45,6 +49,8 @@ export class WorldSounds {
   private world: WorldId | null = null;
   private readonly buffers = new Map<string, Promise<AudioBuffer>>();
   private readonly last = new Map<WorldCue, number>();
+  /** 何通りかある音を、これまでに鳴らした回数 */
+  private readonly turns = new Map<string, number>();
   /** 最後に押した（離した）時刻 */
   private pressedAt = -Infinity;
   private air?: { source: AudioBufferSourceNode; gain: GainNode };
@@ -68,8 +74,8 @@ export class WorldSounds {
     for (const key of this.buffers.keys()) if (!key.startsWith(`${world}/`)) this.buffers.delete(key);
     this.breathe();
     if (!world || !this.isEnabled()) return;
-    if (this.ready()) for (const cue of FIRST) void this.load(world, cue);
-    window.setTimeout(() => { if (this.world === world && this.ready()) for (const cue of TRICKS.has(world) ? [...LATER, 'special'] as const : LATER) void this.load(world, cue); }, 2500);
+    if (this.ready()) for (const cue of FIRST) this.stock(world, cue);
+    window.setTimeout(() => { if (this.world === world && this.ready()) for (const cue of TRICKS.has(world) ? [...LATER, 'special'] as const : LATER) this.stock(world, cue); }, 2500);
   }
 
   /** 世界の中なら、その世界の音に置き換えて true を返す */
@@ -88,7 +94,7 @@ export class WorldSounds {
     const { world } = this, made = world && this.isEnabled() && !document.hidden ? this.ready() : null;
     if (!made) return;
     const { ctx, out } = made, asked = ctx.currentTime;
-    this.load(world!, `eggs/${name}`).then(buffer => {
+    this.load(world!, this.next(world!, `eggs/${name}`)).then(buffer => {
       if (this.world !== world || ctx.currentTime - asked > wait + 0.6) return;
       const source = ctx.createBufferSource(), gain = ctx.createGain(), side = ctx.createStereoPanner();
       source.buffer = buffer;
@@ -102,7 +108,7 @@ export class WorldSounds {
 
   /** 彩蛋の音は、はじめの 1 回が動きに遅れないよう、押される前に読んでおく */
   prepareEggs(names: readonly string[]) {
-    if (this.world && this.isEnabled() && this.ready()) for (const name of names) void this.load(this.world, `eggs/${name}`);
+    if (this.world && this.isEnabled() && this.ready()) for (const name of names) this.stock(this.world, `eggs/${name}`);
   }
 
   /** ギターの弦を 1 本はじく。録音ではなく、その場で作る（弦と和音の組み合わせが多いため） */
@@ -162,6 +168,18 @@ export class WorldSounds {
     return { ctx, out: this.out };
   }
 
+  /** 何通りかある音なら、次の番のもの */
+  private next(place: Place, file: File) {
+    const key = `${place}/${file}`, at = this.turns.get(key) ?? 0;
+    this.turns.set(key, at + 1);
+    return take(file, at % (TAKES[key] ?? 1));
+  }
+
+  /** 鳴らす前に読んでおく。何通りかある音は、ぜんぶ */
+  private stock(place: Place, file: File) {
+    for (let at = 0; at < (TAKES[`${place}/${file}`] ?? 1); at++) void this.load(place, take(file, at));
+  }
+
   private load(place: Place, file: File) {
     const key = `${place}/${file}`;
     let made = this.buffers.get(key);
@@ -187,7 +205,7 @@ export class WorldSounds {
     if (!made) return;
     this.last.set(cue, now);
     const { ctx, out } = made;
-    this.load(place, cue).then(buffer => {
+    this.load(place, this.next(place, cue)).then(buffer => {
       // 読みこみに手間取ったら、押してからずっとあとに鳴らさない
       if (signal?.aborted || (performance.now() - now > 600 && cue !== 'enter' && cue !== 'arrive')) return;
       const source = ctx.createBufferSource();

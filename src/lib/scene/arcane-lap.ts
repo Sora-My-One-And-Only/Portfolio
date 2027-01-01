@@ -1,8 +1,8 @@
 import { GOLD, TAU, brush, ramp } from './arcane-brush';
 import { soundFX } from '../sound';
-import { CRACK, struck, type Doodler } from './arcane-doodle';
+import { struck, type Doodler } from './arcane-doodle';
 import { POSES, between, gallop, hare, type Pose } from './arcane-hare';
-import { encore } from './arcane-paper';
+import { encore, flooded } from './arcane-paper';
 import { RING } from './arcane-sheet';
 
 /**
@@ -16,6 +16,8 @@ const BED = -35 * PI / 180;
 const FLOOR = 0.5 * (RING.outer + 0.006) / RING.rim, MIDDLE = 0.486;
 /** 目を覚ます・走る・跳びはねる・座って見届ける・また眠る（秒） */
 const WAKE = 0.85, RUN = 6, CHEER = 0.6, WATCH = 2.6, DOZE = 1.3;
+/** 放たれた色が、真ん中の絵のうしろから見え始める所（放ってから 0.9 秒ほど）。呪文の音は、ここに合わせる */
+const SHOWS = 0.275;
 /** 1 秒に何回跳ぶか */
 const STRIDE = 3.5;
 /** 4 つの星の印を通るたびの、鈴の高さ（レ・ファ♯・ラ・レ） */
@@ -27,7 +29,7 @@ const EDGE = '#fbf5e6';
 const pace = (t: number) => { const a = 0.09, v = 1 / (1 - a); return t < a ? v * t * t / (2 * a) : t > 1 - a ? 1 - v * (1 - t) ** 2 / (2 * a) : v * (t - a / 2); };
 
 export const lap: Doodler = calm => {
-  let since = -1, near = 0;
+  let since = -1, near = 0, spread = 0;
   /** 時計を進めながら、動きに合わせて鳴らす */
   const tick = (dt: number) => {
     const was = since, on = (at: number) => struck(was, was + dt, at), seal = (time: number) => floor((BED + pace(min(1, max(0, (time - WAKE) / RUN))) * TAU) / (PI / 2) - 0.5), side = sin(BED + pace(min(1, max(0, (was - WAKE) / RUN))) * TAU) * 0.6;
@@ -37,7 +39,10 @@ export const lap: Doodler = calm => {
     if (on(WAKE)) soundFX.playEgg('draw');
     if (since > WAKE && since < WAKE + RUN && floor((since - WAKE) * STRIDE) > floor((was - WAKE) * STRIDE)) soundFX.playEgg('pat', { level: 0.6, pan: side, vary: 0.1 });
     if (seal(since) > seal(was)) soundFX.playEgg('ting', { rate: NOTES[seal(since)] ?? 1, pan: side, vary: 0 });
-    if (on(WAKE + RUN + CHEER * 0.62 - CRACK)) soundFX.playEgg('cast');
+    // 跳びはねて放った色が、見え始めた瞬間に、呪文が響く
+    const out = flooded();
+    if (since > WAKE + RUN && spread < SHOWS && out >= SHOWS) soundFX.playEgg('cast');
+    spread = out;
   };
   return {
     sounds: ['pat', 'draw', 'ting', 'cast'],

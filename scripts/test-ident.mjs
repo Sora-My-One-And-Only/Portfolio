@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 // Some logos cut their outlines as soon as they load. Node has no Path2D and no DOMMatrix: ones that take anything will do.
 import 'data:text/javascript,class Any { constructor() { return new Proxy(this, { get: (_, __, self) => () => self }) } } globalThis.Path2D ??= Any; globalThis.DOMMatrix ??= Any'
-import { deal, lineup, programme, restOf } from '../src/lib/ident/studio.js'
+import { deal, lineup, programme, restOf, playCover } from '../src/lib/ident/studio.js'
 import { editions, use } from '../src/lib/ident/editions.js'
 import * as drawn from '../src/lib/ident/drawn.js'
 import * as flat from '../src/lib/ident/flat.js'
@@ -90,6 +90,15 @@ test('Both sets hold the same logos', () => {
   for (const edition of Object.values(flat.editions)) assert.equal(edition.maps, undefined)
 })
 
+test('Every released world can be reached from the logo sequence', async () => {
+  const source = readFileSync(new URL('../src/lib/worlds.ts', import.meta.url), 'utf8')
+  const js = transformSync(source, { loader: 'ts', format: 'esm' }).code
+  const { WORLD_IDS } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'))
+  // The studio's own logo belongs to the original site, not to a world.
+  assert.deepEqual([...WORLD_IDS].sort(), Object.keys(drawn.editions).filter(key => key !== 'sora' && key !== 'return').sort())
+  for (const id of WORLD_IDS) assert.ok(choice.has(id), id)
+})
+
 test('The live player only programmes complete editions and plays each exactly once', () => each(() => {
   const ready = [...new Set([...worlds.slice(1,6).map(w=>w.key), ...Object.keys(editions)])].filter(key => key!=='sora' && key!=='return')
   for (const [key,edition] of Object.entries(editions)) {
@@ -144,3 +153,110 @@ test('Every logo has a rest to live on at, between forming and coming loose', ()
     if (edition) assert.ok(/\bnow\b/.test(String(edition.paint)), key)
   }
 }))
+
+// Run the real 2D player on a manual clock. Stub only the individual paintings
+// so both edition lists can be checked without decoding their texture sheets.
+function theatre(set, reduced = false) {
+  use(set)
+  const ids = lineup()
+  let callback, clock = 0
+  const sound = [], frames = []
+  const entries = ids.concat(6).map(i => {
+    const key = worlds[i].key
+    return [key, {
+      rest: restOf(i), presentThrough: editions[key]?.presentThrough,
+      paint(_, t) { frames.push([key, t]) },
+    }]
+  })
+  use({ editions: Object.fromEntries(entries), firsts: [] })
+  // Also takes listeners: the keeper waits for the moment when the chip takes a canvas away.
+  const canvas = () => Object.assign(new EventTarget(), {
+    dataset: {}, width: 100, height: 100,
+    getContext(kind) { return kind === '2d' ? new Proxy({}, {get: () => () => {}}) : null },
+  })
+  const observer = class { observe() {} disconnect() {} }
+  const globals = {
+    document: Object.assign(new EventTarget(), { createElement: canvas, documentElement: {} }),
+    MutationObserver: observer, IntersectionObserver: observer,
+    matchMedia: () => Object.assign(new EventTarget(), { matches: reduced }),
+    requestAnimationFrame(fn) { callback = fn; return 1 },
+    cancelAnimationFrame() { callback = null },
+  }
+  const original = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
+  Object.assign(globalThis, globals)
+  const screen = canvas()
+  const player = playCover(screen, () => {}, error => { throw error }, true, false, {
+    frame(key, _, at) { sound.push([key, at]) }, stopMark() {}, prepareMark() {},
+  })
+  function step(count) { for (let i = 0; i < count; i++) callback(clock += 40) }
+  function close() {
+    player.dispose()
+    use(drawn)
+    for (const [key, value] of Object.entries(original)) {
+      if (value === undefined) delete globalThis[key]
+      else globalThis[key] = value
+    }
+  }
+  return { player, screen, sound, frames, ids, step, close }
+}
+
+test('Choosing any globe plays its own entrance, holds it, and never splices in another logo', async () => {
+  for (const set of [flat, drawn]) {
+    const { player, screen, sound, frames, ids, step, close } = theatre(set)
+    try {
+      for (const i of ids) {
+        const key = worlds[i].key
+        player.show(key)
+        step(2)
+        frames.length = sound.length = 0
+        const ready = player.present(key, true)
+        step(44)
+        assert.equal(screen.dataset.edition, key)
+        assert.equal(sound[0][0], key)
+        if (i !== 0) assert.equal(sound[0][1], 0, key)
+        assert.ok(frames.every(([k]) => k === key), key)
+        step(66)
+        assert.ok(await ready)
+        const rest = restOf(i)
+        if (set === drawn && key === 'hifi') {
+          assert.ok(sound.at(-1)[1] > 3.11, 'All six strings must sound')
+        } else {
+          assert.ok(frames.filter(([,t]) => t === rest).length >= 11, key)
+          assert.equal(frames.at(-1)[1], rest, key)
+        }
+        assert.ok(sound.every(([k,at], n) => k === key && (!n || at > sound[n-1][1])), key)
+        const seen = frames.length
+        step(3)
+        assert.equal(frames.length, seen, 'Do not restart the reel during the handoff')
+        player.show(null)
+      }
+    } finally { close() }
+  }
+})
+
+test('Centre clicks continue in place, repeat presses skip, disposal cancels, and reduced motion stays silent', async () => {
+  const { player, screen, step, sound, close } = theatre(flat)
+  try {
+    step(104)
+    const key = screen.dataset.edition
+    const start = sound.at(-1)[1]
+    const ready = player.present(key, false)
+    assert.equal(await player.present('hifi', true), false)
+    step(2)
+    assert.equal(sound.at(-1)[0], key)
+    assert.ok(sound.at(-1)[1] >= start)
+    player.skip()
+    step(1)
+    assert.equal(await ready, true)
+    player.show(null)
+    const closed = player.present('splat', true)
+    player.dispose()
+    assert.equal(await closed, false)
+  } finally { close() }
+  const calm = theatre(drawn, true)
+  try {
+    assert.equal(await calm.player.present('hifi', true), true)
+    assert.equal(calm.screen.dataset.edition, 'hifi')
+    assert.deepEqual(calm.sound, [])
+  } finally { calm.close() }
+})

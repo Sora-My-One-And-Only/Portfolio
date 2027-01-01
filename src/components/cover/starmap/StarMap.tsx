@@ -45,9 +45,10 @@ export const StarMap: FC<{
   showing: Place | null;
   /** 真ん中の標志を、この行き先のものにして待たせる。null なら、また流れ始める */
   onPreview: (place: Place | null) => void;
-  onEnter: (place: Place) => void;
+  entering: boolean;
+  onEnter: (place: Place, flight: Promise<void>) => Promise<void>;
   ref: Ref<StarMapControl>;
-}> = ({ locale, stage, showing, onPreview, onEnter, ref }) => {
+}> = ({ locale, stage, showing, onPreview, entering, onEnter, ref }) => {
   const t = WORLD_COPY[locale];
   const [root, canvas, icon, knob] = [useRef<HTMLDivElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLButtonElement>(null)];
   const seats = useRef<(HTMLButtonElement | null)[]>([]);
@@ -59,7 +60,9 @@ export const StarMap: FC<{
   const [settled, setSettled] = useState(false);
   const covered = useCurtain('mark');
   const flying = useLanding();
-  const shown = settled && !covered && !flying;
+  const shown = settled && !covered && !flying && !entering;
+  const landed = useRef<(() => void) | null>(null);
+  useEffect(() => () => landed.current?.(), []);
   /** 指で触れて選んだ行き先。もう一度押したら入る */
   const touched = useRef<Place | null>(null);
   /** 押し始めた所と、回したかどうか */
@@ -73,13 +76,9 @@ export const StarMap: FC<{
     return () => window.clearTimeout(timer);
   }, [covered, flying]);
 
-  const { pull, front, spread, life } = useStarMap({ open, picked: pointed, origin, diving: going !== null }, images, {
+  const { pull, front, spread, life } = useStarMap({ open, picked: pointed, origin, diving: going !== null, aligned: going === showing }, images, {
     root, canvas, icon, stage, seats,
-    onArrive() {
-      if (going) onEnter(going);
-      // ふつうは、入る絵が覆っている間に、この画面ごとなくなる。読みこめずに残ったときは、はじめに戻す
-      window.setTimeout(() => { setGoing(null); setOpen(false); setPicked(null); onPreview(null); }, RETURNS_MS);
-    },
+    onArrive() { landed.current?.(); },
   });
 
   /** となりの銀河を、目の前へ回す */
@@ -94,8 +93,17 @@ export const StarMap: FC<{
     setPicked(next);
     if (!next) return;
     onPreview(next);
-    soundFX.playMap('tick', indexOf(next));
   }
+  // A fast pass or an immediate click should not add the first few
+  // milliseconds of a hover sound to the downbeat of the entrance.
+  useEffect(() => {
+    if (!open || !picked || going) return;
+    const timer = window.setTimeout(() => {
+      const box = seats.current[indexOf(picked)]?.getBoundingClientRect();
+      soundFX.gate.focus(picked, box ? (box.left * 2 + box.width) / window.innerWidth - 1 : 0);
+    }, 65);
+    return () => window.clearTimeout(timer);
+  }, [open, picked, going]);
   function unfold(byKey: boolean) {
     const from = showing ?? 'sora';
     setOrigin(indexOf(from));
@@ -118,16 +126,28 @@ export const StarMap: FC<{
   }
   // 戻りきるまで、標志を待たせておく。流れると、小さくなっていた標志と、別のものになるため
   useEffect(() => {
-    if (open) return;
+    soundFX.setMapOpen(open);
+    if (open || entering) return;
     const timer = window.setTimeout(() => onPreview(null), RETURNS_MS);
     return () => window.clearTimeout(timer);
-  }, [open]);
-  function go(place: Place) {
-    if (going) return;
+  }, [open, entering]);
+  async function go(place: Place) {
+    if (going || landed.current || entering) return;
     setPicked(place);
-    onPreview(place);
     setGoing(place);
     soundFX.playMap('set');
+    const flight = new Promise<void>(resolve => { landed.current = resolve; });
+    try {
+      await onEnter(place, flight);
+    } finally {
+      landed.current = null;
+      if (root.current) {
+        setGoing(null);
+        setOpen(false);
+        setPicked(null);
+        touched.current = null;
+      }
+    }
   }
 
   useImperativeHandle(ref, () => ({ open: () => open }));
