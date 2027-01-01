@@ -149,6 +149,40 @@ def drape(cloth, bodies, frames=60, loose=0.0, bend=1.5, stiff=18, mass=0.35, pu
     return made
 
 
+class Sheet:
+    """
+    格子のまま計算する布。place(u, v) は、はじめの場所（u は横、v は縦。どちらも布の上の長さ m）。
+    落としたあとは、布の上の場所から、いまの場所と向きを引けるので、縁取り・刺しゅう・当て布を、しわに沿って置ける
+    """
+
+    def __init__(self, name, wide, long_, step, place):
+        self.nu, self.nv, self.wide, self.long = round(wide / step), round(long_ / step), wide, long_
+        us, vs = np.linspace(0, wide, self.nu + 1), np.linspace(0, long_, self.nv + 1)
+        n = self.nu + 1
+        quads = [(j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1) for j in range(self.nv) for i in range(self.nu)]
+        self.obj = mesh(name, [tuple(place(u, v)) for v in vs for u in us], quads, [], smooth=True)
+
+    def drop(self, bodies, **how):
+        """布を落とし、できた形を覚える（計算に使った物は消す）"""
+        done = drape(self.obj, bodies, **how)
+        self.keep(points(done))
+        bpy.data.objects.remove(done)
+        return self
+
+    def keep(self, at):
+        self.p = at.reshape(self.nv + 1, self.nu + 1, 3)
+        way = np.cross(np.gradient(self.p, axis=0), np.gradient(self.p, axis=1))
+        self.n = way / np.linalg.norm(way, axis=-1, keepdims=True)
+
+    def at(self, u, v, lift=0.0):
+        """布の上の (u, v) の、いまの場所。lift は、表へ浮かせる高さ（表は、v から u へ回した向き。右へ u、手前や下へ v を取れば、外側になる）"""
+        x, y = np.clip(u / self.wide, 0, 1) * self.nu, np.clip(v / self.long, 0, 1) * self.nv
+        i, j = min(int(x), self.nu - 1), min(int(y), self.nv - 1)
+        a, b = x - i, y - j
+        mix = lambda g: (g[j, i] * (1 - a) + g[j, i + 1] * a) * (1 - b) + (g[j + 1, i] * (1 - a) + g[j + 1, i + 1] * a) * b
+        return mix(self.p) + mix(self.n) * lift
+
+
 def thin(obj, faces):
     """面の数を、およそ faces 枚まで減らす"""
     obj.data.calc_loop_triangles()

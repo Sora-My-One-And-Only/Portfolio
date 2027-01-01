@@ -25,7 +25,7 @@ async function bellRope() {
     if (!isMesh(one)) return;
     const skin = one.material, [before, key] = [skin.onBeforeCompile, skin.customProgramCacheKey()], part = new Mesh(solid(one), skin);
     // 明かりの届かない所に垂れているので、自分の色で、ほんの少しだけ浮かせる
-    skin.emissive.copy(skin.color).multiplyScalar(0.10);
+    skin.emissive.copy(skin.color).multiplyScalar(0.13);
     skin.emissiveMap = skin.map;
     part.frustumCulled = false;
     rope.add(part);
@@ -34,6 +34,8 @@ async function bellRope() {
       Object.assign(shader.uniforms, { swing, drop });
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float swing, drop;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n  float low = 1.0 - transformed.y / 8.2;\n  transformed += vec3(swing * low * low, -drop, swing * 0.45 * low * low);');
+      // 紅白は、点の色で塗り分けてある。浮かせる光にも掛けないと、赤が白っぽくなる
+      shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance *= vColor.rgb;');
     };
     skin.customProgramCacheKey = () => `${key} rope`;
   });

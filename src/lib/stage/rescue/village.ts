@@ -75,10 +75,10 @@ export const VILLAGE: Room = {
     const hung = new PointLight('#ffab5c', 6, 6, 1.8);
     hung.position.set(5.59, 1.62, -5.42);
     scene.add(camp.fire, blue.fire, hung, drift({ count: 500, size: 0.02, box: [14, 6, 14], flow: [0.12, -0.02, 0.06], stray: 0.5, color: '#cfe0f0', power: 0.6, opacity: 0.5, glow: true }));
-    torch(stage, { power: 190 });
+    const lamp = torch(stage, { power: 190 });
     await henhouse(stage, { height, fire: CAMP, pins: PINS });
     each(now => { wind.value = now.clock; camp.flicker(now.clock); blue.flicker(now.clock); });
     // 青い火の明かりを、さらに強めるので、火のあとに動かす
-    await merchant(stage, stall, blue, PINS);
+    await merchant(stage, stall, blue, lamp, PINS);
   },
 };

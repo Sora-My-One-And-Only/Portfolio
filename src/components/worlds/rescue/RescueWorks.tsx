@@ -10,13 +10,16 @@ import { WorkActions } from '../WorkActions';
 import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
 
-/** かばんの升目（横 16・縦 10）での置き場所：行 / 列 / 行の終わり / 列の終わり。すき間の持ち物は、背景の実物（lib/stage/rescue/case.ts） */
-const PLACES = ['1 / 1 / 6 / 10', '1 / 10 / 5 / 17', '6 / 1 / 10 / 8', '5 / 10 / 8 / 15', '8 / 12 / 11 / 17'];
+/** かばんの升目（横 16・縦 10）での、作品 3 つの置き場所：行 / 列 / 行の終わり / 列の終わり。残りの升目には、背景の実物の持ち物が入る（lib/stage/rescue/case.ts） */
+const PLACES = ['1 / 1 / 6 / 10', '1 / 10 / 5 / 17', '5 / 10 / 9 / 17'];
+/** かばんに詰めるのは、場所のある分だけ。ほかは「すべての作品を見る」の先にある */
+const WORKS = FRONT_WORKS.slice(0, PLACES.length);
+
 /** 作品：開いたアタッシュケース。作品も持ち物も、升目にぴったり詰めてある。選んだ物の説明が、机の右に出る */
 export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [at, setAt] = useState(0);
-  const project = FRONT_WORKS[at];
+  const project = WORKS[at];
   const golden = useTold('gold') === 'yes';
   const pick = (i: number) => {
     if (i === at) return;
@@ -29,13 +32,13 @@ export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
         <header><h2>{c.worksTitle}</h2><p>{c.worksLead}</p></header>
         <div className="rs-case">
           <ul data-sheet="case">
-            {FRONT_WORKS.map((one, i) => (
+            {WORKS.map((one, i) => (
               <li key={one.id} style={{ gridArea: PLACES[i] }}>
                 <button type="button" aria-pressed={i === at} aria-label={one.title[locale]} onClick={() => pick(i)}><img src={one.image} alt="" /></button>
               </li>
             ))}
             {/* 背景の拳銃の上に重ねた、見えないボタン。押すと、指にかけたように回る（lib/stage/rescue/case.ts） */}
-            <li className="rs-gun" style={{ gridArea: '8 / 8 / 10 / 12' }}>
+            <li className="rs-gun" style={{ gridArea: '8 / 1 / 11 / 5' }}>
               <button type="button" data-quiet aria-label={RESCUE_WORDS[locale].pistol} onClick={() => poke('pistol')} onPointerEnter={() => point('pistol', true)} onPointerLeave={() => point('pistol', false)} />
             </li>
             {/* 表紙で拾った金のたまご。広い画面では、背景のかばんに実物が入る */}

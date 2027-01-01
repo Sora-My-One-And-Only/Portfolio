@@ -1,4 +1,4 @@
-import { Group, MathUtils, Mesh, type Vector3, type Vector3Tuple } from 'three';
+import { Group, MathUtils, Mesh, type SpotLight, type Vector3, type Vector3Tuple } from 'three';
 import dealer from '../../../assets/models/rescue/dealer.pack?url';
 import { soundFX } from '../../sound';
 import { calm, isPointed, keepDrawing, poked, tell } from '../egg';
@@ -23,13 +23,11 @@ export function approach(eye: Vector3, aim: Vector3) {
 }
 
 /** 武器商人の兎。青い火に触れると、火が高く上がって、台のうしろから、ぬっと立ち上がる。話しかけるたびに、次のひとことを言う（字幕は RescueAnalysis） */
-export async function merchant({ each }: Stage, stall: Group, blue: ReturnType<typeof flame>, pins: Record<string, Vector3Tuple>) {
-  const gaze = { value: 0 }, body = new Group();
+export async function merchant({ each }: Stage, stall: Group, blue: ReturnType<typeof flame>, lamp: SpotLight, pins: Record<string, Vector3Tuple>) {
+  const gaze = { value: 0 }, body = new Group(), power = lamp.intensity;
   for (const { shape, skin } of await folk(dealer, 'gaze', { gaze })) {
     const part = new Mesh(shape, skin);
     part.receiveShadow = true;
-    // 懐中電灯が近くから当たるので、布は、もとの色より暗くしておく
-    if (skin.name.includes('#')) skin.color.multiplyScalar(0.62);
     part.frustumCulled = false;
     body.add(part);
   }
@@ -61,8 +59,10 @@ export async function merchant({ each }: Stage, stall: Group, blue: ReturnType<t
     }
     flare *= Math.exp(-seconds * 1.9);
     warm += ((isPointed('flame') || here ? 1 : 0) - warm) * (1 - Math.exp(-seconds * 6));
-    blue.fire.scale.setScalar(1 + 0.22 * warm + 0.95 * flare);
-    blue.glow.intensity *= 1 + 0.35 * warm + 0.9 * flare;
+    // そばへ寄ると、火が体をかくし、外套が青白くとぶので、小さく、弱くする
+    const hush = visit.near * (1 - flare);
+    blue.fire.scale.setScalar((1 + 0.22 * warm + 0.95 * flare) * (1 - 0.40 * hush));
+    blue.glow.intensity *= (1 + 0.35 * warm + 0.9 * flare) * (1 - 0.56 * hush);
 
     const before = rise;
     rise = MathUtils.clamp(rise + (here && flare < 0.72 ? seconds / 0.95 : here ? 0 : -seconds / 0.7), 0, 1);
@@ -70,6 +70,8 @@ export async function merchant({ each }: Stage, stall: Group, blue: ReturnType<t
     if (rise === 1) left -= seconds;
     if (here && left < 0) { here = false; tell('dealer', ''); }
     body.visible = rise > 0;
+    // 懐中電灯は、寄るほど強く当たる。弱めないと、布も木も白くとぶ
+    lamp.intensity = power * MathUtils.lerp(1, 0.26, visit.near);
     if (!rise && !flare && !visit.near) return;
     // ぬっと、少し行きすぎてから落ち着く
     const up = here ? 1 - (1 - rise) ** 3 + 0.05 * Math.sin(Math.PI * rise) * rise : MathUtils.smoothstep(rise, 0, 1);
