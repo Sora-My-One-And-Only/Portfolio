@@ -64,16 +64,19 @@ vec3 layered(vec2 p) {
   if (e > 0.0) { float w = smoothstep(0.0, (2.0 + 4.0 * m) * unit, e); vec3 c = mix(older, older * vec3(0.72, 0.80, 0.92), step(0.5, fract((p.x * 0.6 + p.y) / (74.0 * unit)))); c *= 1.0 + dot(textureLod(creases, p / (520.0 * unit) + 0.41, 0.0).xy - 0.5, vec2(0.9, 1.2)) * 0.7; return mix(vec3(0.95, 0.91, 0.82), c * 0.94, w) * (1.0 - shade); }
   return real(now, p) * (1.0 - max(shade, smoothstep(-14.0 * unit, 4.0 * unit, e) * 0.4));
 }
-/** 広告がはがれたあと。残った 1 切れの下の端は、横の場所だけで決まるので、落ちていく紙の上の端と、ぴったり合う */
-vec3 bared(vec2 p) {
+/** 広告がはがれたあと。残った 1 切れの下の端は、横の場所だけで決まるので、落ちていく紙の上の端と、ぴったり合う。落ちていく紙の上なら、falls を立てて、紙の中での場所 q を返す（色は、main で付ける） */
+vec3 bared(vec2 p, out vec2 q, out bool falls) {
+  falls = false; q = p - vec2(0.0, fall);
   float x = p.x / unit, line = bar * 0.90 + ((rough(vec2(x * 0.021, 5.0)) - 0.5) * 24.0 + (noise(vec2(x * 0.13, 2.0)) - 0.5) * 7.0) * unit, lip = (2.0 + 6.0 * noise(vec2(x * 0.05, 8.0))) * unit, d = p.y - line; if (d < 0.0) return shown(sheetA, vec2(p.x, min(p.y, bar * 0.92))); if (d < lip) return fibre(lip - d, lip, p / unit);
-  vec2 q = p - vec2(0.0, fall); float e = q.y - line; bool dropping = fall < size.y * 1.4; if (dropping && e > 0.0) return e < lip ? fibre(e, lip, q / unit) : layered(q);
+  float e = q.y - line; bool dropping = fall < size.y * 1.4; if (dropping && e > 0.0) { if (e < lip) return fibre(e, lip, q / unit); falls = true; return vec3(0.0); }
   vec3 c = real(beyond, p) * (1.0 - 0.45 * exp(-(d - lip) / (7.0 * unit))); if (dropping) c *= 1.0 - 0.40 * exp(e / (24.0 * unit)); return c;
 }
-vec3 under(vec2 p) { return fall < -0.5 ? layered(p) : bared(p); }
-void main() { vec2 p = vec2(vUv.x, 1.0 - vUv.y) * size; vec3 c; if (roll <= 0.0) c = under(p); else {
-  float wide = size.x / strips, k = floor(p.x / wide), late = k / strips * 0.52, g = clamp((roll - late) / 0.48, 0.0, 1.0); g = g * g * (3.0 - 2.0 * g); float r = 24.0 * unit, edge = -r * 1.4 + g * (size.y + r * 3.0), t = (p.y - edge) / r;
-  if (t < -1.0) c = shown(sheetB, p) * (1.0 - 0.30 * exp((t + 1.0) * 1.6)); else if (t < 1.0) { float h = sqrt(1.0 - t * t), in_ = p.x - k * wide; c = back * (0.42 + 0.62 * clamp(h * 0.8 - t * 0.45, 0.0, 1.0)) * (1.0 - 0.3 * exp(-min(in_, wide - in_) / (2.0 * unit))); } else c = under(p) * (1.0 - 0.50 * exp(-(t - 1.0) * 0.85)); }
+/** layered は、ここで 1 度だけ呼ぶ：呼び出しを書いた数だけ、中身が展開されて、はじめて開いたときの組み立てに、20 秒以上かかる（Windows） */
+void main() { vec2 p = vec2(vUv.x, 1.0 - vUv.y) * size, at = p; vec3 c = vec3(0.0); float gloom = 1.0; bool seen = true, inside = fall < -0.5;
+  if (roll > 0.0) {
+    float wide = size.x / strips, k = floor(p.x / wide), late = k / strips * 0.52, g = clamp((roll - late) / 0.48, 0.0, 1.0); g = g * g * (3.0 - 2.0 * g); float r = 24.0 * unit, edge = -r * 1.4 + g * (size.y + r * 3.0), t = (p.y - edge) / r; seen = t >= 1.0;
+    if (t < -1.0) c = shown(sheetB, p) * (1.0 - 0.30 * exp((t + 1.0) * 1.6)); else if (t < 1.0) { float h = sqrt(1.0 - t * t), in_ = p.x - k * wide; c = back * (0.42 + 0.62 * clamp(h * 0.8 - t * 0.45, 0.0, 1.0)) * (1.0 - 0.3 * exp(-min(in_, wide - in_) / (2.0 * unit))); } else gloom = 1.0 - 0.50 * exp(-(t - 1.0) * 0.85); }
+  if (seen) { if (!inside) c = bared(p, at, inside); if (inside) c = layered(at); c *= gloom; }
   gl_FragColor = vec4(c, 1.0); }`;
 /** 列 k の、下の端の高さ（0〜1 を少しはみ出す）。画面の文章を、同じ形に切り抜くのに使う（WALL の edge と同じ式） */
 export const edgeOf = (k: number, strips: number, roll: number, high: number, unit: number) => { let g = Math.min(1, Math.max(0, (roll - k / strips * 0.52) / 0.48)); g = g * g * (3 - 2 * g); const r = 24 * unit; return -r * 1.4 + g * (high + r * 3); };
