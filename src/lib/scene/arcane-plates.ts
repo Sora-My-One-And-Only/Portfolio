@@ -1,3 +1,4 @@
+import { compactGraphics } from '../graphics';
 import { link, target, type Target } from '../finale/gl';
 import type { Box } from './arcane-draws';
 import { PLACE } from './arcane-ink';
@@ -10,7 +11,7 @@ import { sketcher, type Drawing } from './arcane-sketch';
  */
 
 /** 線画の横の画素数・持っておく絵の数 */
-const FINE = 1024, KEPT = 9;
+const FINE = compactGraphics() ? 384 : 1024, KEPT = 9;
 /** 筆の数。横長の記事の絵は、少ない筆で、大きくぬる */
 const STROKES = [0, 0, 7, 3];
 /** 色が落ちる・下書きが始まる・下書きの長さ・筆が始まる・筆の長さ（秒） */

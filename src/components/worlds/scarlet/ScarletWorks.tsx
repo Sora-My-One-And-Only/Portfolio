@@ -43,10 +43,10 @@ export const ScarletWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpe
       <div className="sc-works-view" {...glide.bind} data-held={glide.held || undefined} onPointerDownCapture={hand} onKeyDownCapture={hand}>
         <Torn className="sc-works-head"><CutTitle>{c.worksTitle}</CutTitle><p className="sc-lead">{c.worksLead}</p></Torn>
         <div className="sc-slices" ref={slices} role="group" aria-label={SCARLET_WORDS[locale].slices}>
-          {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="sc-slice" tabIndex={i === index ? -1 : 0} aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); glide.go(i); }}><u><img src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></u><span><b>{one.title[locale].split(/｜|: /)[0]}</b></span></button>)}
+          {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="sc-slice" tabIndex={i === index ? -1 : 0} aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); glide.go(i); }}><u><img loading="lazy" decoding="async" src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></u><span><b>{one.title[locale].split(/｜|: /)[0]}</b></span></button>)}
         </div>
         <Socket rope="work" live={ready} className="sc-work-socket" />
-        <button type="button" key={`shot-${project.id}`} className="sc-shot" aria-label={project.title[locale]} onClick={() => open(project)}><img src={project.image} alt="" draggable={false} style={{ objectPosition: project.focus }} /></button>
+        <button type="button" key={`shot-${project.id}`} className="sc-shot" aria-label={project.title[locale]} onClick={() => open(project)}><img loading="lazy" decoding="async" src={project.image} alt="" draggable={false} style={{ objectPosition: project.focus }} /></button>
         <article className="sc-work" key={project.id}>
           <p className="sc-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />

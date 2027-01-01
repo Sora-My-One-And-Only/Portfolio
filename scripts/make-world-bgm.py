@@ -119,7 +119,8 @@ def bars(x, tempo, head):
 
 
 def make(world):
-    x = read(SOURCE / f'{world}.mp3')
+    track = getattr(WORLDS.get(world), 'TRACK', world)
+    x = read(SOURCE / f'{track}.mp3')
     beat = getattr(WORLDS.get(world), 'BARS', None)
     s, e, near, wave = bars(x, *beat) if beat else seam(x)
     n = int(BLEND * RATE)

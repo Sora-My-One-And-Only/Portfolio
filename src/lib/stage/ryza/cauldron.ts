@@ -1,4 +1,5 @@
-import { DoubleSide, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, NoColorSpace, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, type Texture, TextureLoader } from 'three';
+import { SceneTextureLoader } from '../scene-textures';
+import { DoubleSide, Group, InstancedMesh, LinearFilter, Matrix4, Mesh, NoColorSpace, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Texture } from 'three';
 import { clamp, dice, mix, ramp } from '../maths';
 import { raw } from '../raw';
 import type { View } from '../views';
@@ -54,7 +55,17 @@ export function orbs(sky: Air) {
 
 /** 作品の絵が、ねじれながら釜へ吸いこまれ、ねじれながら出てくる。k = 0 で、画面の部品の絵とぴったり重なる */
 export function swallow(pictures: string[], upload: (one: Texture) => void) {
-  const loader = new TextureLoader(), maps: (Texture | null)[] = pictures.map(() => null), done = new Set<number>(), get = (i: number) => (maps[i] ??= Object.assign(loader.load(pictures[i], one => { upload(one); done.add(i); }), { colorSpace: NoColorSpace, minFilter: LinearFilter, generateMipmaps: false })), scene = new Scene();
+  const loader = new SceneTextureLoader();
+  const load = (src: string, ready: (one: Texture) => void) => {
+    if (typeof document !== 'undefined') return loader.load(src, ready);
+    const one = new Texture();
+    void fetch(src).then(response => response.blob())
+      .then(blob => createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }))
+      .then(image => { one.image = image; one.needsUpdate = true; ready(one); })
+      .catch(error => console.warn('No artwork', error));
+    return one;
+  };
+  const maps: (Texture | null)[] = pictures.map(() => null), done = new Set<number>(), get = (i: number) => (maps[i] ??= Object.assign(load(pictures[i], one => { upload(one); done.add(i); }), { colorSpace: NoColorSpace, minFilter: LinearFilter, generateMipmaps: false })), scene = new Scene();
   const m = new ShaderMaterial({ side: DoubleSide, uniforms: { rect: { value: [0, 0, 1, 1] }, mouth: { value: [0, 0, 1] }, k: { value: 0 }, map: { value: null }, mat: { value: 0 }, glow: { value: raw('#8fe9e2') } }, vertexShader: `uniform vec4 rect; uniform vec3 mouth; uniform float k; varying vec2 vUv; varying float vTurn, vNear;
     void main() {
       vUv = uv; float s = clamp(k * 1.86 - uv.y * 0.86, 0.0, 1.0), e = s * s * (3.0 - 2.0 * s), a = 6.2831853 * 1.25 * s * s; vec2 c = rect.xy + rect.zw * 0.5;

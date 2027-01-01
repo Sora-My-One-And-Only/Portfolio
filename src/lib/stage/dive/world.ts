@@ -1,4 +1,6 @@
-import { Group, type Mesh, NoColorSpace, Scene, TextureLoader, WebGLRenderer } from 'three';
+import { SceneTextureLoader } from '../scene-textures';
+import { compactGraphics } from '../../graphics';
+import { Group, type Mesh, NoColorSpace, Scene, WebGLRenderer } from 'three';
 import { deck } from '../../dive/deck';
 import { hatch } from '../../dive/hatch';
 import { WIDE } from '../../dive/wide';
@@ -35,7 +37,8 @@ function patient(still: () => number | null) { let last = still(); return () => 
 /** HELLDIVERS 2 の世界：6 枚の募集海報。降下ポッドだけは、海報をまたいで、右側をずっと落ちていく */
 export const DIVE_WORLD: Staged = {
   run: (canvas, still, ...rests) => journey([canvas, patient(still), ...rests], { pixels: [2_900_000, 1_100_000], chase: Infinity }, async ({ calm, gone }) => {
-    const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    const lite = compactGraphics();
+    const renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
     renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false; renderer.setClearColor('#0b0d11');
     const dom = marks(canvas, '.world-dive'), camera = eye(), frame: Frame = { aspect: 1.6, slim: false }, badge = emblem(256); badge.colorSpace = NoColorSpace;
     await rest(); const kit = await barracks(badge, rest);
@@ -43,7 +46,7 @@ export const DIVE_WORLD: Staged = {
     await rest(); const works = foundry(badge), pods = FRONT_WORKS.map((_, i) => pod(works, !i)), fall = new Scene(), row = new Group(), blaze = fire(works), dust = puffs();
     const pilot = recruit(kit, { hole: pods[0].hole }), host = recruit(kit, { wind: 0.7 }), stance = ease(), peek = ease();
     pilot.all.scale.set(1.42, 1.42, 0.5); pilot.all.position.set(0, -0.93, -0.06); pods[0].port.add(pilot.all); pods[0].body.add(blaze); pods.forEach(one => row.add(one.all)); fall.add(row, host.all, dust.one);
-    const loader = new TextureLoader(), textures = FRONT_WORKS.map((work, i) => loader.load(work.image, texture => { texture.colorSpace = NoColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; pods[i].pic.value = texture; pods[i].ready.value = 1; }));
+    const loader = new SceneTextureLoader(), textures = FRONT_WORKS.map((work, i) => loader.load(work.image, texture => { texture.colorSpace = NoColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; pods[i].pic.value = texture; pods[i].ready.value = 1; }));
     /** それぞれの着陸地点：落ちてくるまでの残り（1 は空の上、0 は着いた）と、開き具合 */
     const site = pods.map(() => ({ left: 1, open: 0, wait: 0 })), light = { site: 0, k: 0 }, shot: Sheet[] = pods.map(one => onto(one.screen, SCREEN.w, SCREEN.h, [0, 0, 0.01]));
     let [wideNow, highNow, shake, walk, was, hopping] = [2, 2, 9, 0, 0, 0];
@@ -100,7 +103,7 @@ export const DIVE_WORLD: Staged = {
         renderer.clear(); stamp(n, rise, next ? 1 : 0, podRise); if (next) stamp(n + 1, after, -1, podRise);
         if (!main) return;
         const near = Math.round(p); shift(camera, near === 0 && !frame.slim ? 0 : foot(near)); const here = clamp(Math.round(deck.at), 0, MANY - 1);
-        dom.sync(camera, p, { sheets: { shot: shot[here] }, spots: play.spots(near), places: frame.slim ? {} : Object.fromEntries(map.places.map((one, i) => [`star-${i}`, one])) });
+        dom.sync(camera, p, { sheets: frame.slim ? undefined : { shot: shot[here] }, spots: play.spots(near), places: frame.slim ? {} : Object.fromEntries(map.places.map((one, i) => [`star-${i}`, one])) });
         document.querySelector<HTMLElement>('.world-dive [data-sheet="shot"]')?.toggleAttribute('data-ready', site[here].open > 0.98);
       },
       drop() { play.stop(); textures.forEach(one => one.dispose()); badge.dispose(); fall.traverse(one => { (one as Mesh).geometry?.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); },

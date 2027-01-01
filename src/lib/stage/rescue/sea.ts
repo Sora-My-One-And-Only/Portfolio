@@ -19,7 +19,10 @@ export const SEA: Room = {
   shadow: { around: [0, 0, -6], reach: 18 },
   async build(stage) {
     const { scene, each } = stage;
-    const [deck, high, low] = await Promise.all([pier, crag, shoal].map(built));
+    const [[deck, high, low]] = await Promise.all([
+      Promise.all([pier, crag, shoal].map(built)),
+      angling(stage, PINS),
+    ]);
     scene.add(
       deck, put(high, [-14, 0, -23], 0.3, 1.1), put(high, [15.5, 0, -21], 1.75, 0.80), put(high, [27, -0.2, -40], 1.9, 1.25),
       put(low, [7.6, 0, -8.5], 0.4, 1.15), put(low, [-7.4, 0, -12.5], 2.7, 1.3), put(low, [10.6, -0.1, -13.5], 4.4, 0.8),
@@ -29,6 +32,5 @@ export const SEA: Room = {
     const sea = water({ size: [400, 400], at: [0, 0, -120], deep: '#14343c', murk: 1, ripple: 1.2 });
     scene.add(lamp, sea.plane, drift({ count: 260, size: 0.03, box: [16, 6, 16], flow: [0.4, 0.06, 0.1], stray: 0.6, color: '#ffdcae', power: 1.4, opacity: 0.6, glow: true }));
     each(now => { wind.value = now.clock; sea.flow(now.clock); });
-    await angling(stage, PINS);
   },
 };

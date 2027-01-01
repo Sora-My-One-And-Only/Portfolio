@@ -97,7 +97,7 @@ const entries = [
   ['doctor', 'Rhythm Doctor', ''],
   ['dmc', 'Devil May Cry 5', ''],
   ['arcane', 'ARCANE CHRONICLE', ''],
-  // These have a logo, but no page yet.
+  // Keep the positions of the older marks when adding new worlds.
   ['control', 'Control', ''],
   ['fallout', 'Fallout 4', ''],
   ['miside', 'MiSide', ''],

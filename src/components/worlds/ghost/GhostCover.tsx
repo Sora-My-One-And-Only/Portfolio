@@ -3,7 +3,6 @@ import type { Locale } from '../../../content/interface-copy';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { GHOST_WORDS } from '../../../content/world-words/ghost';
 import { useWide } from '../../../hooks/useWide';
-import { mountain, PEAK } from '../../../lib/ghost/mountain';
 import { rabbit } from '../../../lib/ghost/rabbit';
 import { wind } from '../../../lib/ghost/wind';
 import { soundFX } from '../../../lib/sound';
@@ -18,7 +17,7 @@ export const GhostCover: FC<{ locale: Locale }> = ({ locale }) => {
     <section id="top" className="gh-cover">
       <h1 className="sr-only">Sora Studio</h1>
       {/* 景色を描けない端末だけで見える、山（ふだんは、うしろの画布が描く） */}
-      <GhostInk className="gh-peak" ms={2600} draw={(ctx, w, h) => { ctx.scale(w / PEAK.width, h / PEAK.height); mountain(ctx); }} />
+      <GhostInk className="gh-peak" ms={2600} draw="mountain" />
       <WorldMark world="ghost" day className="gh-cover-mark" />
       <div className="gh-job">
         <GhostTitle as="p" text={EDITORIAL_COPY[locale].titleMain} locale={locale} vertical={wide} wrap={!wide} delay={1500} />

@@ -1,7 +1,6 @@
 import { useEffect, useRef, type FC, type ReactNode } from 'react';
 import type { Glide } from '../../../hooks/useGlide';
 import type { ProjectSpec } from '../../../content/works';
-import { bamboo } from '../../../lib/ghost/bamboo';
 import { standUp } from '../../../lib/ghost/byobu';
 import { watchView } from '../../../lib/in-view';
 import { GhostInk } from './GhostInk';
@@ -60,8 +59,8 @@ export const Byobu: FC<{ works: readonly ProjectSpec[]; glide: Glide; doors: rea
             <div key={j} ref={el => { leaves.current[j] = el; }} className="gh-leaf" data-side={side} data-front={pair === glide.index ? '' : undefined} data-gold={work ? undefined : ''}
               onPointerEnter={() => { pointed.current = pair; }} onPointerLeave={() => { pointed.current = -1; }} onClick={() => onPick(pair, side)}>
               {work
-                ? <span className="gh-silk"><img src={work.image} alt="" draggable={false} style={{ marginLeft: side ? '-100%' : 0 }} /></span>
-                : <><GhostInk className="gh-bamboo" ms={1400} draw={(ctx, w, h) => { ctx.translate(-side * w, 0); bamboo(ctx, w * 2, h); }} /><span className="gh-door">{doors[side]}</span></>}
+                ? <span className="gh-silk"><img loading="lazy" decoding="async" src={work.image} alt="" draggable={false} style={{ marginLeft: side ? '-100%' : 0 }} /></span>
+                : <><GhostInk className="gh-bamboo" ms={1400} draw={{ bamboo: side }} /><span className="gh-door">{doors[side]}</span></>}
               <i />
             </div>
           );

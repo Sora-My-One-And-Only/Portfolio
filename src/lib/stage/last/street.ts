@@ -1,4 +1,4 @@
-import { Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, type Object3D, type Vector3Tuple } from 'three';
+import { Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, type Object3D } from 'three';
 import bloom from '../../../assets/models/last/bloom.pack?url';
 import bus from '../../../assets/models/last/bus.pack?url';
 import cinema from '../../../assets/models/last/cinema.pack?url';
@@ -19,7 +19,7 @@ import frond from '../../../assets/models/plants/frond.pack?url';
 import meadow from '../../../assets/models/plants/meadow.pack?url';
 import sprig from '../../../assets/models/plants/sprig.pack?url';
 import litter from '../../../assets/models/trees/litter.pack?url';
-import street from '../../../assets/models/trees/street.pack?url';
+import streetTree from '../../../assets/models/trees/street.pack?url';
 import trail from '../../../assets/models/trees/trail.pack?url';
 import climber from '../../../assets/models/trees/vines.pack?url';
 import young from '../../../assets/models/trees/young.pack?url';
@@ -27,15 +27,17 @@ import moss from '../../../assets/surfaces/leafy_grass-diff.webp';
 import { thin } from '../air';
 import { built } from '../clad';
 import { drift } from '../drift';
-import { dye, leafy, plant, seeded, wind, type Patch } from '../leaves';
+import { field as planted } from '../field';
+import { dye, leafy, seeded, wind, type Look, type Patch } from '../leaves';
 import { isMesh, model, tiled } from '../load';
 import { put } from '../put';
-import { staged } from '../stage';
+import { staged, type Set3D } from '../stage';
 import { water } from '../water';
 import { weather } from '../weather';
 import { reader } from './reader';
 import { visitor } from './visit';
-import { FLOOD, YEAR, crowns, greens, show, snow, vines } from './year';
+import { voice } from './voice';
+import { FLOOD, YEAR, PINS, WIDE, crowns, greens, seasonsFor, snow, vines } from './year';
 
 /** 盛り上がった道（x, 通りの奥への長さ, 半径）・歩道のふち・交差点の手前の角。scripts/scenes/make_street.py と同じ */
 const ISLES = [[5.8, 0.9, 3.4], [4.4, 9.5, 1.7], [9.6, 17, 2.2], [3.6, 21, 2.4], [11, 7.4, 1.3], [6.6, 29, 2.6], [3, 45, 4]] as const;
@@ -65,28 +67,32 @@ function lush(x: number, z: number) {
   return Math.max(isle(x, -z), beyond, ...(-z < CORNER ? [near(0.5, 1.1), near(KERB[0], 1.0), near(KERB[1], 1.0), near(13.7, 1.2)] : []));
 }
 
-/** 画面の印の場所。彩蛋の分は、場面が動かす */
-const PINS: Record<string, Vector3Tuple> = { intro: [4.2, 0.62, -8], qa: [4.5, 5.6, -26.7], playlog: [30, 50, -150], skills: [10.6, 2.6, -22], giraffe: [8, 1.6, 1], reader: [4.6, 0.6, 1.5] };
-
 /** The Last of Us の世界：人のいなくなった大通りの 1 年 */
-export const LAST_STREET = staged({
+export const street = {
   moods: YEAR,
   cut: true,
   // world-last-sections.css の、横長の版面の条件とそろえる
-  wide: '(min-width: 1100px) and (min-aspect-ratio: 5/4)',
+  wide: WIDE,
   shadow: { around: [7, 0, -14], reach: 30 },
   // 建物には、陰りを焼きこんである。ここでは、草や車の足もとを沈めるだけ
   shade: { radius: 1.1, power: 2.2, least: 0.62 },
   bloom: { power: 0.6, edge: 1 },
   pins: PINS,
   counted: true,
-  async build(stage) {
+  async build(stage, sceneryOnly: boolean = false) {
     const { scene, each } = stage;
-    const [blocks, [cars, seat, set, flowers, tall, low, ferns, stems, shrubs, dead], [hung, wall, big, slim, side], green] = await Promise.all([
+    const show = seasonsFor(scene);
+    const surface = tiled(moss, true);
+    const [blocks, [cars, seat, set, flowers, tall, low, ferns, stems, shrubs, dead], [hung, wall, big, slim, side], soak] = await Promise.all([
       Promise.all([west, east, ruin, far, cinema, ground, gear, kerb].map(built)),
       Promise.all([Promise.all([wagon, bus].map(model)), ...[song, radio, bloom, reed, meadow, frond, sprig, bush, litter].map(model)]),
-      Promise.all([trail, climber, street, young, ivy].map(built)),
-      tiled(moss, true),
+      Promise.all([trail, climber, streetTree, young, ivy].map(built)),
+      surface.then(async green => {
+        const soak = (root: Object3D) => weather(root, { moss: green, tint: '#8c9670', top: 0.92, wall: 0.42, rise: 4, stain: 0.6, wet: FLOOD - 0.2, snow }, name => /^(glass|dark|black)/.test(name));
+        if (!sceneryOnly) await reader(stage, PINS, soak, voice);
+        return soak;
+      }),
+      !sceneryOnly && visitor(stage, PINS, false, voice),
     ]);
     const all = <T extends Object3D>(root: T, name: string, act: (one: Mesh<Mesh['geometry'], MeshStandardMaterial>) => void) => { root.traverse(one => { if (isMesh(one) && one.material.name === name) act(one); }); return root; };
 
@@ -96,7 +102,6 @@ export const LAST_STREET = staged({
     // もう 1 台は、日に焼けた砂色に
     wrecks[1].traverse(one => { if (isMesh(one)) { one.material = one.material.clone(); one.material.color.multiply(new Color(1.7, 1.12, 0.8)); } });
     const town = new Group().add(...blocks, ...wrecks);
-    const soak = (root: Object3D) => weather(root, { moss: green, tint: '#8c9670', top: 0.92, wall: 0.42, rise: 4, stain: 0.6, wet: FLOOD - 0.2, snow }, name => /^(glass|dark|black)/.test(name));
     soak(town);
     // 奥の 2 つの塔。霧を薄くしすぎると、手前の信号や道の札と、見分けがつかなくなる
     thin(blocks[3], 0.7);
@@ -124,8 +129,14 @@ export const LAST_STREET = staged({
     // 冬は、葉が落ちて、つると枝だけになる
     for (const one of [...trees, ...creepers]) one.traverse(leaf => { if (leaf.name === 'crown') show('crown', leaf); });
     scene.add(...trees, ...creepers);
+    // 木やつたが風に揺れるのは頂点シェーダー側。動かない街の行列は一度でよい。
+    for (const fixed of [town, ...trees, ...creepers]) {
+      fixed.updateWorldMatrix(true, true);
+      fixed.traverse(one => { one.matrixAutoUpdate = one.matrixWorldAutoUpdate = false; });
+    }
 
-    const random = seeded(7);
+    const random = seeded(7), scatter = planted(stage);
+    const plant = (source: Object3D, spots: Patch[], look?: Look) => scatter(source, spots, random, look);
     /** 茂りやすさ how に合わせて、count 株をまく。span は（x の範囲, z の範囲） */
     const spread = (count: number, size: number, how: number, [x0, x1, z0, z1]: Span = [0.3, 13.8, -29, 5]): Patch[] => {
       const spots: Patch[] = [];
@@ -138,12 +149,12 @@ export const LAST_STREET = staged({
     };
     const away: Span = [-1, 24, -74, -29];
     scene.add(
-      ...plant(low, [...spread(1500, 2.1, 1.2), ...spread(300, 3, 1.4, away)], random, { skin: greens }),
-      ...plant(tall, [...spread(420, 0.92, 1.8), ...spread(620, 1.5, 1.2, away)], random, { skin: greens }),
-      ...plant(stems, [...spread(260, 1.25, 1.4), ...spread(90, 2.4, 1, away)], random, { skin: greens }),
-      ...plant(ferns, spread(170, 1.05, 2), random, { skin: greens }),
-      ...plant(shrubs, [...spread(90, 3.4, 3), ...spread(110, 6, 2, away)], random, { skin: greens }),
-      ...show('bloom', ...plant(flowers, [...spread(760, 1.15, 1.3), ...spread(260, 1.7, 1.2, away)], random)));
+      ...plant(low, [...spread(1500, 2.1, 1.2), ...spread(300, 3, 1.4, away)], { skin: greens }),
+      ...plant(tall, [...spread(420, 0.92, 1.8), ...spread(620, 1.5, 1.2, away)], { skin: greens }),
+      ...plant(stems, [...spread(260, 1.25, 1.4), ...spread(90, 2.4, 1, away)], { skin: greens }),
+      ...plant(ferns, spread(170, 1.05, 2), { skin: greens }),
+      ...plant(shrubs, [...spread(90, 3.4, 3), ...spread(110, 6, 2, away)], { skin: greens }),
+      ...show('bloom', ...plant(flowers, [...spread(760, 1.15, 1.3), ...spread(260, 1.7, 1.2, away)])));
 
     // 秋：歩道と水面に散った葉。3 つの色をまぜる
     const fallen = (count: number): Patch[] => Array.from({ length: count }, () => {
@@ -152,7 +163,7 @@ export const LAST_STREET = staged({
       // 浮いた葉は、水面にぴったり寝かせる
       return land > FLOOD ? { x, y: land + 0.012 + random() * 0.03, z, size: 1.5, lean: 0.7 } : { x, y: FLOOD + 0.028, z, size: 1.5, lean: 0.05 };
     });
-    for (const [colour, count] of [['#d9581e', 900], ['#b3301a', 600], ['#e0a02c', 800]] as const) scene.add(...show('litter', ...plant(dead, fallen(count), random, { sway: 0, upright: 0.5, through: 0.3, skin: dye(colour, 0.85) })));
+    for (const [colour, count] of [['#d9581e', 900], ['#b3301a', 600], ['#e0a02c', 800]] as const) scene.add(...show('litter', ...plant(dead, fallen(count), { sway: 0, upright: 0.5, through: 0.3, skin: dye(colour, 0.85) })));
 
     // 冬：水は凍り、その上に、風の跡のある雪が積もる
     const field = new PlaneGeometry(70, 110, 140, 220).rotateX(-Math.PI / 2);
@@ -180,6 +191,7 @@ export const LAST_STREET = staged({
       const x = now.aspect < 0.9 ? 6.42 : 5.75;
       guitar.position.set(x, floor(x, -0.7), -0.7);
     });
-    await Promise.all([visitor(stage, PINS), reader(stage, PINS, soak)]);
   },
-});
+} satisfies Set3D;
+
+export const LAST_STREET = staged(street);

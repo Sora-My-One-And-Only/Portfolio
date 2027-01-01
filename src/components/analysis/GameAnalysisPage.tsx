@@ -64,14 +64,14 @@ export const GameAnalysisPage: FC<{
             type="button"
             onClick={() =>
               setLightbox({
-                src: assetUrl(article.cover),
+                src: assetUrl(article.fullCover ?? article.cover),
                 caption: article.game[locale],
               })
             }
             className="group relative block w-full overflow-hidden border-b border-[var(--c-rule)] bg-black/20 cursor-zoom-in text-left"
           >
             <img
-              src={assetUrl(article.cover)}
+              src={assetUrl(article.fullCover ?? article.cover)}
               alt={article.game[locale]}
               className="w-full aspect-[1920/620] object-cover group-hover:scale-[1.015] transition-transform duration-700"
             />

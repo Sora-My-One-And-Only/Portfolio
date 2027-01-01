@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, useRef, type FC } from 'react';
+import { compactGraphics } from '../../lib/graphics';
 import { watchView } from '../../lib/in-view';
+import { useEffect, useEffectEvent, useRef, type FC } from 'react';
 
 export interface Pen {
   ctx: CanvasRenderingContext2D;
@@ -38,6 +39,7 @@ export const WorldCanvas: FC<{
   useEffect(() => { again.current?.(); });
   useEffect(() => {
     const canvas = ref.current!, ctx = canvas.getContext('2d')!;
+    const lite = compactGraphics();
     const still = !live || (!game && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const pointer = { x: 0, y: 0, inside: false, down: false };
     let raf = 0, last = 0, t = still ? rest : 0, visible = false, scale = 1;
@@ -59,16 +61,21 @@ export const WorldCanvas: FC<{
       t += dt;
       frame(dt);
     };
-    again.current = still ? () => frame(0) : null;
+    again.current = still ? () => { if (visible) frame(0); } : null;
     const wake = () => { if (!still && !raf) raf = requestAnimationFrame(loop); };
+    let sized = false;
     const fit = () => {
+      if (!visible) return;
       const w = canvas.clientWidth, h = canvas.clientHeight;
-      scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / Math.max(1, w * h)));
-      canvas.width = Math.max(1, Math.round(w * scale));
-      canvas.height = Math.max(1, Math.round(h * scale));
+      scale = Math.min(devicePixelRatio || 1, lite ? 1 : 2, Math.sqrt((lite ? Math.min(PIXELS, 360_000) : PIXELS) / Math.max(1, w * h)));
+      const width = Math.max(1, Math.round(w * scale)), height = Math.max(1, Math.round(h * scale));
+      if (!sized || width !== canvas.width) canvas.width = width;
+      sized = true;
+      if (height !== canvas.height) canvas.height = height;
       frame(0);
     };
     const place = (event: PointerEvent) => {
+      if (!visible) return;
       const box = canvas.getBoundingClientRect(), zoom = canvas.clientWidth / (box.width || 1);
       pointer.x = (event.clientX - box.left) * zoom;
       pointer.y = (event.clientY - box.top) * zoom;
@@ -77,7 +84,11 @@ export const WorldCanvas: FC<{
     };
     const size = new ResizeObserver(fit);
     size.observe(canvas);
-    const view = watchView(entry => { visible = entry.isIntersecting; if (visible) wake(); }, { rootMargin: '10%' });
+    const view = watchView(entry => {
+      visible = entry.isIntersecting;
+      if (visible) { fit(); wake(); }
+      else pointer.inside = pointer.down = false;
+    }, { rootMargin: '10%' });
     view.observe(canvas);
     document.addEventListener('visibilitychange', wake);
     for (const kind of ['pointermove', 'pointerdown', 'pointerup'] as const) addEventListener(kind, place, { passive: true });

@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../lib/graphics';
 import { useEffect, useEffectEvent, useRef, useState, type FC, type RefObject } from 'react';
 import { RETRY_MS, STEADY_MS } from '../../lib/lost-canvas';
 import { runScene, type Runner, type SceneSpec, type Staged } from '../../lib/scene/runner';
@@ -14,6 +15,11 @@ export const SceneBackdrop: FC<{ spec: SceneSpec | Staged; still: number | null;
   const ref = useRef<HTMLCanvasElement>(null);
   const place = useRef(still);
   const [ready, setReady] = useState(false);
+  const thread = 'run' in spec && (spec.thread?.preferred || compactGraphics()) && typeof Worker !== 'undefined'
+    && typeof HTMLCanvasElement.prototype.transferControlToOffscreen === 'function'
+    && location.protocol !== 'file:' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? spec.thread : undefined;
+  const [local, setLocal] = useState(() => !!thread?.wide && matchMedia(thread.wide).matches);
+  const parallel = !local && thread;
   /** 作り直すときは、キャンバスごと替える（取り上げられたキャンバスには、二度と描けない） */
   const [life, setLife] = useState(0);
   const failures = useRef(0);
@@ -21,14 +27,27 @@ export const SceneBackdrop: FC<{ spec: SceneSpec | Staged; still: number | null;
   const pulsed = useEffectEvent(() => onPulse?.());
 
   useEffect(() => {
+    if (!thread?.wide) return;
+    const query = matchMedia(thread.wide);
+    const change = () => setLocal(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, [thread]);
+
+  useEffect(() => {
     const root = document.documentElement;
-    let [retry, steady, over] = [0, 0, false];
+    let [active, retry, steady] = [true, 0, 0];
     const fail = (error: unknown) => {
-      // 同じ景色の失敗は 1 度だけ数える。去ったあとに届いた失敗で、次の景色を止めない
-      if (over) return;
-      over = true;
+      if (!active) return;
+      active = false;
       setReady(false);
       window.clearTimeout(steady);
+      delete root.dataset.scene;
+      if (parallel) {
+        console.warn('Retrying scene locally', error);
+        setLocal(true);
+        return;
+      }
       const wait = RETRY_MS[failures.current++];
       // はじめから WebGL が使えない端末では、待っても変わらない
       if (wait === undefined || (life === 0 && error instanceof Error && /webgl/i.test(error.message))) {
@@ -36,26 +55,32 @@ export const SceneBackdrop: FC<{ spec: SceneSpec | Staged; still: number | null;
         console.warn('Scene unavailable', error);
         return;
       }
-      delete root.dataset.scene;
       retry = window.setTimeout(() => setLife(n => n + 1), wait);
     };
     const [canvas, stay] = [ref.current!, () => place.current];
     const show = () => {
+      if (!active) return;
       root.dataset.scene = 'on';
       setReady(true);
       steady = window.setTimeout(() => { failures.current = 0; }, STEADY_MS);
     };
-    const made = 'run' in spec ? spec.run(canvas, stay, fail, show) : runScene(canvas, spec, stay, fail, show, () => pulsed());
+    // 初期化時に同期的に失敗する GPU でも、本文やナビゲーションを残す。
+    let made: Runner | null = null;
+    try {
+      made = parallel ? parallel.run(canvas, stay, fail, show) : 'run' in spec ? spec.run(canvas, stay, fail, show) : runScene(canvas, spec, stay, fail, show, () => pulsed());
+    } catch (error) {
+      fail(error);
+    }
     if (runner) runner.current = made;
     return () => {
-      over = true;
+      active = false;
       window.clearTimeout(retry);
       window.clearTimeout(steady);
-      made.stop();
+      made?.stop();
       if (runner) runner.current = null;
       delete root.dataset.scene;
     };
-  }, [spec, runner, life]);
+  }, [spec, runner, parallel, life]);
 
-  return <canvas key={life} ref={ref} aria-hidden="true" className="world-scene" style={{ opacity: ready ? 1 : 0 }} />;
+  return <canvas key={parallel ? 'thread' : life} ref={ref} aria-hidden="true" className="world-scene" style={{ opacity: ready ? 1 : 0 }} />;
 };

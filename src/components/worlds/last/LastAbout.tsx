@@ -22,7 +22,7 @@ export const LastAbout: FC<AboutProps> = ({ locale, onOpenProfile }) => {
         <ul className="lt-prompts">
           {/* 印の場所は、街の中の物に合わせて、背景のほうが動かす（lib/stage/last/street.ts の pins） */}
           {PROFILE_TOPICS.map(topic => (
-            <li key={topic} data-pin={topic}>
+            <li key={topic} data-pin={topic} data-panel-pin>
               <button type="button" onClick={() => onOpenProfile(topic)}>
                 <i aria-hidden="true" /><strong>{t.cards[topic].title}</strong><span>{t.cards[topic].lead}</span>
               </button>

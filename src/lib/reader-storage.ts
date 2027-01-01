@@ -1,4 +1,7 @@
-const prefix = 'sora-reader-v1:';
+import { previewEntry } from './preview-entry';
+
+// 試遊中の訪問・謎解き・読み進めた位置を通常入口の記録に混ぜない。
+const prefix = previewEntry ? 'sora-reader-preview-v1:' : 'sora-reader-v1:';
 const memory = new Map<string, string>();
 
 // ストレージが制限された環境では、タブを閉じるまでメモリだけで動かす。

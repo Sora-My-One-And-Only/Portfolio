@@ -26,8 +26,8 @@ export function turner() {
       const a = Math.min(IDS.length - 1, Math.floor(shown + 0.0005)), f = clamp(shown - a); if (f < 0.002 || a === IDS.length - 1) return rest(a); if (f > 0.998) return rest(a + 1); return { a, b: a + 1, f, ...fronts(f), seam: -1, jump: false };
     },
     /** ふつうに流れるページのとき：章の境目を、そのまま、絵の境目にする */
-    flow(high: number): Now {
-      shown = -1; jump = null; const tops = IDS.map(id => document.getElementById(id)?.getBoundingClientRect().top ?? 9e9); let a = 0; tops.forEach((top, i) => { if (top <= 1) a = i; }); const next = tops[a + 1] / high;
+    flow(high: number, positions?: number[]): Now {
+      shown = -1; jump = null; const tops = positions ?? IDS.map(id => document.getElementById(id)?.getBoundingClientRect().top ?? 9e9); let a = 0; tops.forEach((top, i) => { if (top <= 1) a = i; }); const next = tops[a + 1] / high;
       return a + 1 < IDS.length && next < 1.06 ? { a, b: a + 1, f: clamp(1 - next), wet: NONE, dry: NONE, seam: next, jump: false } : rest(a);
     },
     reset() { shown = -1; jump = null; },

@@ -1,7 +1,7 @@
+import { compactGraphics, rasterBudget } from '../../graphics';
 import { BufferAttribute, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OrthographicCamera, Scene, type ShaderMaterial, WebGLRenderer } from 'three';
 import type { Staged } from '../../scene/runner';
 import { unit } from '../../nier/unit';
-import { strain } from '../../strain';
 import { compiled } from '../practice';
 import { crowd } from './crowd';
 import { field, type Field, type Press, type Stand } from './field';
@@ -35,8 +35,9 @@ function brick() {
 export const NIER_WORLD: Staged = {
   run(canvas, still, onFail, onReady) {
     const still_ = matchMedia('(prefers-reduced-motion: reduce)').matches, light = matchMedia('(pointer: coarse)').matches || innerWidth < 800;
+    const lite = compactGraphics();
     let renderer: WebGLRenderer;
-    try { renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (error) { queueMicrotask(() => onFail(error)); return { pulse: () => false, stop() {} }; }
+    try { renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' }); } catch (error) { queueMicrotask(() => onFail(error)); return { pulse: () => false, stop() {} }; }
     renderer.debug.checkShaderErrors = import.meta.env.DEV;
     renderer.setPixelRatio(1);
     renderer.setClearColor('#d8d3be');
@@ -46,15 +47,15 @@ export const NIER_WORLD: Staged = {
     const city = new Mesh(bricks); city.frustumCulled = false;
     scene.add(city, folk.all);
 
-    let [raf, last, clock, wake, stopped, quality, size, layout] = [0, 0, 0, 0, false, 1, '', ''];
-    const weary = strain(25, 30, 0.84, 0.5);
+    const budget = rasterBudget(lite, 25, 30, 0.5, 0.84, 30);
+    let [raf, last, clock, wake, stopped, size, layout] = [0, 0, 0, 0, false, '', ''];
     let [ground, look, base, first, many] = [null as Field | null, null as ShaderMaterial | null, 0, true, 0];
     const v: View = { wide: 2, high: 2, k: 24, x: 0, z: 0 }, mouse = { x: 0, y: 0, live: false };
     const point = (event: PointerEvent) => { if (event.pointerType !== 'mouse') return; mouse.x = event.clientX; mouse.y = event.clientY; mouse.live = true; };
     const leave = () => { mouse.live = false; };
 
     function fit() {
-      const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)], scale = Math.min(2, devicePixelRatio || 1, Math.sqrt((light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * quality, next = `${wide}x${high}@${scale}`;
+      const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)], scale = Math.min(lite ? 1 : 2, devicePixelRatio || 1, Math.sqrt((lite ? 400_000 : light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * budget.scale, next = `${wide}x${high}@${scale}`;
       if (next === size) return;
       const same = v.wide === wide && v.high === high;
       size = next;
@@ -121,6 +122,8 @@ export const NIER_WORLD: Staged = {
         if (s > 0.03) put(x, z, tall + y, s, s, 9);
       });
       bricks.instanceCount = many;
+      spot.clearUpdateRanges(); make.clearUpdateRanges();
+      spot.addUpdateRange(0, many * 4); make.addUpdateRange(0, many * 2);
       spot.needsUpdate = make.needsUpdate = true;
       look!.uniforms.lines.value = +unit.has('lines'); look!.uniforms.shades.value = +unit.has('shade');
       folk.tick(dt, calm, page === null);
@@ -128,7 +131,7 @@ export const NIER_WORLD: Staged = {
       camera.lookAt(v.x, 0, v.z);
       renderer.render(scene, camera);
       if (first) { first = false; wake = still_ ? 9 : 0; onReady(); }
-      quality = weary(gap);
+      budget.sample(gap, !calm && page === null);
     }
 
     const lost = (event: Event) => { event.preventDefault(); stop(); onFail(event); };

@@ -1,6 +1,5 @@
 import { MathUtils, Matrix4, Mesh, Quaternion, Vector3, type Vector3Tuple } from 'three';
-import { soundFX } from '../../sound';
-import { calm, isPointed, keepDrawing, mail, poked, tell } from '../egg';
+import type { Voice } from './voice';
 import type { Stage } from '../room';
 import { puppet, type Pose } from './giraffe';
 import { curtain, nibbled } from './strands';
@@ -27,10 +26,10 @@ const bump = (t: number, long: number) => t < long ? Math.sin(Math.PI * t / long
  * 夕暮れの通りで、右上に垂れたつたを引くと、キリンが葉をかき分けて顔を出し、もぐもぐ食べながら、こちらを見る。
  * なでる（顔の上でマウスを動かす・押す）と、目を細めて寄ってくる。ギターの弦を鳴らしても、聴きにくる
  */
-export async function visitor({ scene, camera, each }: Stage, pins: Record<string, Vector3Tuple>) {
+export async function visitor({ scene, camera, each }: Stage, pins: Record<string, Vector3Tuple>, lite: boolean, { calm, poked, playEgg, mail, isPointed, keepDrawing, tell }: Voice) {
   const frame = { tall: 1, wide: 1 };
   const place = (deep: number, inset: number, over: number, out: Vector3) => spot(deep, frame.wide * deep - inset, frame.tall * deep + over, out);
-  const [{ root, reach, pose }, vines] = await Promise.all([puppet(), curtain(place)]);
+  const [{ root, reach, pose }, vines] = await Promise.all([puppet(lite), curtain(place, lite)]);
   // 口にくわえた小枝。食べた分だけ、口の中へ入って、見えなくなる
   const bite = { value: 0 };
   const sprig = new Mesh(vines.sprig.shape, nibbled(vines.sprig.base, bite));
@@ -55,7 +54,7 @@ export async function visitor({ scene, camera, each }: Stage, pins: Record<strin
     come = true;
     tug = idle = 0;
     meal = 0;
-    soundFX.playEgg('leaves', { pan: 0.55 });
+    playEgg('leaves', { pan: 0.55 });
     tell('giraffe', 'here');
   };
   const leave = () => { come = false; tell('giraffe', ''); };
@@ -81,7 +80,7 @@ export async function visitor({ scene, camera, each }: Stage, pins: Record<strin
         idle = 0;
         love = Math.min(1, love + 0.4);
         // 押すたびに、違う返事：耳をはたく・鼻を鳴らす・自分の鼻をなめる
-        if (toy === 0) flick = blink = 0; else if (toy === 1) { snort = 0; soundFX.playEgg('snuffle', { pan: 0.4, vary: 0.05 }); } else lick = 0;
+        if (toy === 0) flick = blink = 0; else if (toy === 1) { snort = 0; playEgg('snuffle', { pan: 0.4, vary: 0.05 }); } else lick = 0;
         toy = (toy + 1) % 3;
       }
     }
@@ -103,7 +102,7 @@ export async function visitor({ scene, camera, each }: Stage, pins: Record<strin
     was.copy(hand);
     if (over) idle = 0;
     love = MathUtils.clamp(love + seconds * (rub * 0.9 - 0.16), 0, 1);
-    if (love > 0.92 && now.clock - met > 7) { met = now.clock; snort = 0; soundFX.playEgg('snuffle', { pan: 0.4, vary: 0.05 }); }
+    if (love > 0.92 && now.clock - met > 7) { met = now.clock; snort = 0; playEgg('snuffle', { pan: 0.4, vary: 0.05 }); }
     lean += ((over ? 1 : 0) - lean) * ease(2.5, seconds);
     nod += ((strums ? 1 : 0) - nod) * ease(strums ? 20 : 0.6, seconds);
 

@@ -7,7 +7,7 @@ import { drift } from '../drift';
 import { calm } from '../egg';
 import { wind } from '../leaves';
 import type { Gate } from '../gate';
-import { isMesh, model } from '../load';
+import { isMesh } from '../load';
 import { put } from '../put';
 import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
@@ -33,7 +33,7 @@ export const BUTTON: Room = {
   sheets,
   async build(stage) {
     const { scene, each } = stage;
-    const [skin, rig, box, radio, base, cap, guard] = await Promise.all([skins(), rigs(), model(crate), model(wireless), model(stand), model(lid), wake()]);
+    const [skin, rig, box, radio, base, cap, guard] = await Promise.all([skins(), rigs(), stage.prop(crate), stage.prop(wireless), stage.prop(stand), stage.prop(lid), wake()]);
     await glint(stage, 'lab', [box, radio, base, cap, ...guard, ...rig.metal]);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 5 || column === 6) && row < 3) return null;

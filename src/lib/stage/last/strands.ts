@@ -1,3 +1,4 @@
+import compact from '../../../assets/compact/last/strands.pack?url';
 import { InstancedMesh, MathUtils, Matrix4, Mesh, Quaternion, Vector3, Vector4, type MeshStandardMaterial } from 'three';
 import strands from '../../../assets/models/last/strands.pack?url';
 import { leafy, seeded } from '../leaves';
@@ -38,9 +39,9 @@ const HOOKS = [[2.18, 0.13, 1.0, 0.2, 0], [2.04, 0.30, 1.0, 0.5, 1], [2.30, 0.46
 const LEAVES = 16;
 
 /** 手前に垂れる、つたのすだれ。place は、奥行き・右の端からの距離・上の端からの高さを、世界の中の場所にする */
-export async function curtain(place: (deep: number, inset: number, over: number, out: Vector3) => Vector3) {
+export async function curtain(place: (deep: number, inset: number, over: number, out: Vector3) => Vector3, lite: boolean) {
   const parts: Record<string, Mesh<Mesh['geometry'], MeshStandardMaterial>> = {};
-  (await model(strands)).traverse(one => { if (isMesh(one)) parts[one.name.replace(/_\d+$/, '')] = one; });
+  (await model(lite ? compact : strands)).traverse(one => { if (isMesh(one)) parts[one.name.replace(/_\d+$/, '')] = one; });
   const shape = (name: string) => { const one = solid(parts[name]); return one.setAttribute('weight', one.getAttribute('color')).deleteAttribute('color'); };
   const base = parts.leaf.material, random = seeded(41);
   const long = [1.10, 0.86, 0.62];

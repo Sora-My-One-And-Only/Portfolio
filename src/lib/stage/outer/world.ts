@@ -96,8 +96,8 @@ export const OUTER_WORLD = staged({
       blaze.age.value = age;
       blaze.body.visible = chapter < 4.7;
 
-      const box = document.querySelector('.ow-chart')?.getBoundingClientRect(), high = innerHeight;
-      desk.whole.visible = !!box && box.bottom > -200 && box.top < high + 200 && chapter > 3 && chapter < 4.75;
+      const box = chapter > 3 && chapter < 4.75 ? document.querySelector('.ow-chart')?.getBoundingClientRect() : null, high = innerHeight;
+      desk.whole.visible = !!box && box.bottom > -200 && box.top < high + 200;
       if (box && desk.whole.visible) {
         const size = Math.min(box.width, box.height) * FILL * 2 / high;
         desk.whole.position.set((box.left + box.width / 2 - innerWidth / 2) / high * 2 * tan * DESK, (0.5 - (box.top + box.height * 0.50) / high) * 2 * tan * DESK, -DESK);

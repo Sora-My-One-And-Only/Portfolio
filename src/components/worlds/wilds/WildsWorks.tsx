@@ -27,7 +27,7 @@ const Sheet: FC<{ i: number; locale: Locale; old?: boolean; way: number; onOpen:
   return (
     <article className="mw-sheet" data-old={old || undefined} inert={old} aria-hidden={old || undefined} style={{ '--way': way } as object}>
       <div className="mw-paper" data-hung>
-        <button type="button" className="mw-shot" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(project)}><img src={project.image} alt="" draggable={false} /></button>
+        <button type="button" className="mw-shot" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(project)}><img loading="lazy" decoding="async" src={project.image} alt="" draggable={false} /></button>
         <div className="mw-order"><div><p className="mw-role"><span>{t.target}</span>{project.roleTag[locale]}</p><WorkTitle title={project.title[locale]} as="h3" /></div><p className="mw-summary">{project.summary[locale]}</p></div>
         <dl className="mw-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
         <WorkActions project={project} locale={locale} onOpen={onOpen} />
@@ -53,7 +53,7 @@ export const WildsWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
           <div className="mw-sign"><Title>{c.worksTitle}</Title><p className="mw-lead">{c.worksLead}</p></div>
           <div className="mw-now" {...bind} onPointerDownCapture={hand} onKeyDownCapture={hand}>{before !== now && <Sheet key={`old-${before}-${now}`} i={before} locale={locale} old way={way} onOpen={open} />}<Sheet key={now} i={now} locale={locale} way={way} onOpen={open} /></div>
           <ol className="mw-minis" aria-label={WILDS_WORDS[locale].sheets}>
-            {FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); go(i); }}><span className="mw-mini" data-hung><img src={one.image} alt="" draggable={false} /><b>{one.title[locale].split(/｜|: /)[0]}</b></span><Prop of="nail" className="mw-nail" /></button></li>)}
+            {FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); go(i); }}><span className="mw-mini" data-hung><img loading="lazy" decoding="async" src={one.image} alt="" draggable={false} /><b>{one.title[locale].split(/｜|: /)[0]}</b></span><Prop of="nail" className="mw-nail" /></button></li>)}
             <li className="mw-other"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></li>
           </ol>
         </div>

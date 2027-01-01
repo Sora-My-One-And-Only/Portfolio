@@ -7,7 +7,7 @@ import { type Cue, lake, palm, type Panel, type Rest, skyline, studio } from './
 export function aloft(ship: Awaited<ReturnType<typeof airship>>, words: { usual: string; odd: () => readonly [string, string] }): Panel & { turn: number; near: number; at: typeof ship.all.position } {
   const set = studio({ clouds: 1, key: [0.30, 0.55, 0.78], back: [-0.60, 0.45, -0.60] }), { scene } = set; scene.add(ship.all); let odd = false;
   const panel = { studio: set, turn: -1, near: 0, at: ship.all.position, tick(cue: Cue) {
-    const { time, hot } = cue, t = panel.turn, flip = t >= 0 && t > 0.7 && t < 8.4; if (flip !== odd) { odd = flip; if (odd) ship.board.write(...words.odd()); else ship.board.write(words.usual); } if (t >= 0 && t < 0.2) { const [text, face] = words.odd(); void document.fonts.load(`128px ${face}`, text); }
+    const { time, hot } = cue, t = panel.turn, flip = t >= 0 && t > 0.7 && t < 8.4; if (flip !== odd) { odd = flip; if (odd) ship.board.write(...words.odd()); else ship.board.write(words.usual); } if (typeof document !== 'undefined' && t >= 0 && t < 0.2) { const [text, face] = words.odd(); void document.fonts.load(`128px ${face}`, text); }
     // 字を替える間は、鼻先を振って、横腹をこちらへ見せ直す
     const spin = t < 0 ? 0 : Math.sin(ramp(0, 1.4, t) * Math.PI) * 0.9 + Math.sin(ramp(7.7, 9.1, t) * Math.PI) * 0.9; ship.slide.value.x = (time * 0.035) % 1; ship.all.position.set(Math.sin(time * 0.17) * 0.22, Math.sin(time * 0.6) * 0.07, 0); ship.all.rotation.set(0.03 * Math.sin(time * 0.8), -0.16 + 0.05 * Math.sin(time * 0.3) + spin, 0.035 * Math.sin(time * 0.5) + (hot + panel.near) * 0.05);
     set.aim({ eye: [0, -1.5, 10], at: [0, -0.06, 0], wide: 2.75, high: 1.36 }, cue); set.sky.own.horizon.value = -0.25; set.sky.own.span.value = 1.35;

@@ -22,10 +22,16 @@ export function approach(eye: Vector3, aim: Vector3) {
   aim.set(MathUtils.lerp(aim.x, ax, k), MathUtils.lerp(aim.y, ay, k), MathUtils.lerp(aim.z, az, k));
 }
 
+/** 村と一緒に読み込み、屋台と青い火ができてから取り付ける。 */
+export async function loadDealer() {
+  const gaze = { value: 0 };
+  return { gaze, parts: await folk(dealer, 'gaze', { gaze }) };
+}
+
 /** 武器商人の兎。青い火に触れると、火が高く上がって、台のうしろから、ぬっと立ち上がる。話しかけるたびに、次のひとことを言う（字幕は RescueAnalysis） */
-export async function merchant({ each }: Stage, stall: Group, blue: ReturnType<typeof flame>, lamp: SpotLight, pins: Record<string, Vector3Tuple>) {
-  const gaze = { value: 0 }, body = new Group(), power = lamp.intensity;
-  for (const { shape, skin } of await folk(dealer, 'gaze', { gaze })) {
+export function merchant({ each }: Stage, stall: Group, blue: ReturnType<typeof flame>, lamp: SpotLight, pins: Record<string, Vector3Tuple>, { gaze, parts }: Awaited<ReturnType<typeof loadDealer>>) {
+  const body = new Group(), power = lamp.intensity;
+  for (const { shape, skin } of parts) {
     const part = new Mesh(shape, skin);
     part.receiveShadow = true;
     part.frustumCulled = false;

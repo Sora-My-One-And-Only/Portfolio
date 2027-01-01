@@ -1,3 +1,6 @@
+import { compactGraphics } from '../graphics';
+
+const lite = typeof document === 'undefined' || compactGraphics();
 /** 道すじの 1 点。3 つ目は筆圧（1 が太さいっぱい。書かなければ 1） */
 export type Dot = readonly [x: number, y: number, press?: number];
 
@@ -38,7 +41,7 @@ interface Track { x: number[]; y: number[]; sx: number[]; sy: number[]; press: n
 function flowing({ path, wide }: Stroke): Track {
   const t: Track = { x: [], y: [], sx: [], sy: [], press: [], at: [], length: 0 };
   const get = (i: number) => path[Math.min(path.length - 1, Math.max(0, i))];
-  const fine = Math.max(1.4, wide * 0.05);
+  const fine = lite ? Math.max(4, wide * 0.15) : Math.max(1.4, wide * 0.05);
   for (let i = 0; i < path.length - 1; i++) {
     const [a, b, c, d] = [get(i - 1), get(i), get(i + 1), get(i + 2)];
     const n = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / fine));
@@ -70,7 +73,7 @@ function folded({ path, wide }: Stroke): Track {
     return [(-ay - by) / m, (ax + bx) / m];
   });
   way.forEach((_, i) => {
-    const [a, b] = [path[i], path[i + 1]], n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.max(1.2, wide * 0.06)));
+    const [a, b] = [path[i], path[i + 1]], n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (lite ? Math.max(4, wide * 0.15) : Math.max(1.2, wide * 0.06))));
     for (let k = i ? 1 : 0; k <= n; k++) {
       const u = k / n, mix = (p: number, q: number) => p + (q - p) * u;
       t.x.push(mix(a[0], b[0])); t.y.push(mix(a[1], b[1])); t.press.push(mix(a[2] ?? 1, b[2] ?? 1));
@@ -92,7 +95,7 @@ export function brush(ctx: CanvasRenderingContext2D, stroke: Stroke) {
   const t = straight ? folded(stroke) : flowing(stroke), n = t.x.length;
   t.x.forEach((x, i) => t.at.push(i ? t.at[i - 1] + Math.hypot(x - t.x[i - 1], t.y[i] - t.y[i - 1]) : 0));
   const length = t.at[n - 1] || 1, half = wide / 2;
-  const hairs = stroke.hairs ?? Math.max(9, Math.min(240, Math.round(wide / 1.5)));
+  const hairs = lite ? Math.min(stroke.hairs ?? 12, Math.max(3, Math.ceil(wide / 7))) : stroke.hairs ?? Math.max(9, Math.min(240, Math.round(wide / 1.5)));
   const long = wide * 2.4 + 30, short = wide * 0.9 + 12;
   // 毛ごとに、並ぶ場所・持っている墨・着く所と離れる所が違う
   const hair = Array.from({ length: hairs }, (_, i) => {
@@ -104,13 +107,28 @@ export function brush(ctx: CanvasRenderingContext2D, stroke: Stroke) {
       ends: length - cell(i, seed + 5) ** 1.6 * wide * (straight ? 0.55 : 1.25) * dry,
     };
   });
-  const wet = (i: number, k: number) => {
-    const { u, load, starts, ends } = hair[i], s = t.at[k];
-    if (s < starts || s > ends) return false;
-    const thirst = dry * (rise(from, 1.06, s / length) * 0.92 + (1 - Math.min(1, t.press[k])) * 0.2);
-    if (thirst < 0.03 && load > -0.05) return true;
+  // 同じ毛では横座標が一定で、縦の区間も何度も続く。粒の補間の両端だけを取り直す。
+  const column = (x: number) => {
+    const left = Math.floor(x), f = x - left, u = f * f * (3 - 2 * f);
+    const edge = (j: number) => cell(left, j) * (1 - u) + cell(left + 1, j) * u;
+    let row = -2, a = 0, b = 0;
+    return (y: number) => {
+      const j = Math.floor(y), f = y - j, v = f * f * (3 - 2 * f);
+      if (row !== j) { a = row + 1 === j ? b : edge(j); b = edge(j + 1); row = j; }
+      return a * (1 - v) + b * v;
+    };
+  };
+  const grainAt = hair.map(({ u }) => {
     const x = u * hairs * 0.5;
-    return grain(x / 3.1 + seed * 13, s / long) * 0.62 + grain(x / 1.2 + seed * 31, s / short) * 0.38 + load > thirst;
+    return [column(x / 3.1 + seed * 13), column(x / 1.2 + seed * 31)];
+  });
+  const thirstAt = t.at.map((s, k) => dry * (rise(from, 1.06, s / length) * 0.92 + (1 - Math.min(1, t.press[k])) * 0.2));
+  const wet = (i: number, k: number) => {
+    const { load, starts, ends } = hair[i], s = t.at[k];
+    if (s < starts || s > ends) return false;
+    const thirst = thirstAt[k];
+    if (thirst < 0.03 && load > -0.05) return true;
+    return grainAt[i][0](s / long) * 0.62 + grainAt[i][1](s / short) * 0.38 + load > thirst;
   };
   ctx.save();
   if (!stroke.paint) ctx.globalCompositeOperation = 'destination-over';
@@ -142,20 +160,37 @@ export function brush(ctx: CanvasRenderingContext2D, stroke: Stroke) {
 /** 墨・金・紙の色。CSS の --c-ink・--gh-gold・--c-bg と同じ */
 export const INK = [21, 19, 15] as const, GOLD = [205, 146, 30] as const;
 
+export interface InkMap {
+  out: ImageData; order: Uint32Array; alpha: Uint8Array;
+  starts: Uint32Array; left: Uint32Array; right: Uint32Array;
+}
+
 /** 書いた順番の付いた絵。to(0.5) で半分まで書いた所、to(1) で書き終わり。戻すこともできる。変わった点だけを塗るので、軽い */
 export class Inked {
   private readonly out: ImageData;
   private readonly order: Uint32Array;
   private readonly alpha: Uint8Array;
-  private readonly starts = new Uint32Array(257);
+  private readonly starts: Uint32Array;
+  private readonly left: Uint32Array;
+  private readonly right: Uint32Array;
+  private refresh = true;
   private shown = 0;
 
-  constructor(sheet: CanvasRenderingContext2D, private readonly face: CanvasRenderingContext2D, dyes: readonly (readonly number[])[] = [INK]) {
+  constructor(sheet: CanvasRenderingContext2D | InkMap, private readonly face: CanvasRenderingContext2D, dyes: readonly (readonly number[])[] = [INK]) {
+    if ('order' in sheet) {
+      this.out = sheet.out; this.order = sheet.order; this.alpha = sheet.alpha;
+      this.starts = sheet.starts; this.left = sheet.left; this.right = sheet.right;
+      return;
+    }
     const { width, height } = sheet.canvas, from = sheet.getImageData(0, 0, width, height).data;
     this.out = face.createImageData(width, height);
+    this.starts = new Uint32Array(257);
+    this.left = new Uint32Array(256);
+    this.right = new Uint32Array(256);
     const total = width * height, to = this.out.data;
     for (let i = 0; i < total; i++) if (from[i * 4 + 3]) this.starts[from[i * 4] + 1]++;
     for (let t = 0; t < 256; t++) this.starts[t + 1] += this.starts[t];
+    this.left.fill(width);
     const next = this.starts.slice(), count = this.starts[256];
     this.order = new Uint32Array(count);
     this.alpha = new Uint8Array(count);
@@ -164,14 +199,23 @@ export class Inked {
       if (!from[p + 3]) continue;
       const dye = dyes[Math.min(dyes.length - 1, Math.round(from[p + 1] / 60))];
       to[p] = dye[0]; to[p + 1] = dye[1]; to[p + 2] = dye[2];
-      const k = next[from[p]]++;
+      const time = from[p], x = i % width, k = next[time]++;
+      this.left[time] = Math.min(this.left[time], x);
+      this.right[time] = Math.max(this.right[time], x);
       this.order[k] = i;
       this.alpha[k] = from[p + 3];
     }
   }
 
+  /** Worker が作った順番を、筆跡を走査し直さずに渡す。 */
+  prepared(): InkMap {
+    const { out, order, alpha, starts, left, right } = this;
+    return { out, order, alpha, starts, left, right };
+  }
+
   /** 色だけを替える。形も順番もそのまま使い回すので、書き直すより、ずっと軽い */
   tint(dye: readonly number[]) {
+    this.refresh = true;
     const { data } = this.out;
     for (const i of this.order) { const p = i * 4; data[p] = dye[0]; data[p + 1] = dye[1]; data[p + 2] = dye[2]; }
   }
@@ -179,9 +223,22 @@ export class Inked {
   to(share: number) {
     const goal = Math.round(Math.min(1, Math.max(0, share)) * 256), { out, order, alpha, starts } = this;
     if (goal === this.shown) return;
-    const [a, b] = goal > this.shown ? [starts[this.shown], starts[goal]] : [starts[goal], starts[this.shown]], add = goal > this.shown;
-    for (let k = a; k < b; k++) out.data[order[k] * 4 + 3] = add ? alpha[k] : 0;
+    const add = goal > this.shown;
+    const lo = Math.min(goal, this.shown), hi = Math.max(goal, this.shown);
     this.shown = goal;
-    this.face.putImageData(out, 0, 0);
+    const { width, height } = out;
+    let left = width, right = 0, top = height, bottom = 0;
+    // 同じ時刻の点は左上から順に並んでいる。初回と色替え以外は変化した範囲だけを転写する。
+    for (let t = lo; t < hi; t++) {
+      const a = starts[t], b = starts[t + 1];
+      if (a === b) continue;
+      left = Math.min(left, this.left[t]);
+      right = Math.max(right, this.right[t]);
+      top = Math.min(top, Math.floor(order[a] / width));
+      bottom = Math.max(bottom, Math.floor(order[b - 1] / width));
+      for (let k = a; k < b; k++) out.data[order[k] * 4 + 3] = add ? alpha[k] : 0;
+    }
+    if (this.refresh) { this.face.putImageData(out, 0, 0); this.refresh = false; }
+    else if (left <= right) this.face.putImageData(out, 0, 0, left, top, right - left + 1, bottom - top + 1);
   }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { build } from 'vite';
+import { WORLD_IDS } from '../src/lib/worlds.ts';
 
 // 実際の公開用ディレクトリには書き込まない。
 async function bundle(mode) {
@@ -15,6 +16,42 @@ async function bundle(mode) {
 }
 
 const production = bundle('production');
+
+test('試遊用の入口と一覧は公開用ファイルに含めない', async () => {
+  const files = (await production).map(file => file.fileName);
+  for (const name of ['omote.html', 'ura.html', 'test.html']) assert.ok(!files.includes(name), name);
+  assert.ok(!files.some(name => /\.(?:pack|webp|hdr)\.js$/.test(name)));
+});
+
+test('入口の先読みは重複せず、表版・宇宙・各世界は必要になるまで取りに行かない', async () => {
+  const output = await production;
+  const html = output.find(file => file.fileName === 'index.html').source;
+  const names = [...html.matchAll(/rel="modulepreload"[^>]*href="\.\/([^"]+)"/g)].map(match => match[1]);
+  assert.ok(names.length);
+  assert.equal(names.length, new Set(names).size);
+  const chunks = new Map(output.filter(file => file.type === 'chunk').map(file => [file.fileName, file]));
+  const initial = new Set([...names, ...[...chunks.values()].filter(file => file.isEntry).map(file => file.fileName)]);
+  for (const name of initial) {
+    const file = chunks.get(name);
+    assert.ok(file, name);
+    for (const key of Object.keys(file.modules)) {
+      assert.doesNotMatch(key, /\/components\/(omote\/OmoteEntrance|cover\/UniverseGate|worlds\/\w+\/\w+Site)\.tsx$/);
+    }
+    for (const dep of file.imports) initial.add(dep);
+  }
+  const app = [...chunks.values()].find(file => file.facadeModuleId?.endsWith('/src/App.tsx'));
+  assert.ok(app && initial.has(app.fileName));
+  // 手で束ねた motion の部品と世界側の再公開が循環すると、motion.div が未定義のまま実行される。
+  const checked = new Set();
+  function checkOrder(name, chain) {
+    assert.ok(!chain.includes(name), [...chain, name].join(' -> '));
+    if (checked.has(name)) return;
+    for (const next of chunks.get(name).imports) checkOrder(next, [...chain, name]);
+    checked.add(name);
+  }
+  // 動的に開く世界も、標志の座標表と本体が別々の束で互いを待たないこと。
+  for (const name of chunks.keys()) checkOrder(name, []);
+});
 
 test('世界の場面の絵とモデルを、data: の URL にしない', async () => {
   // fetch で読むので、data: にすると、本番の CSP（connect-src）に止められて、場面がまるごと出なくなる。開発中は CSP がないので、気づけない
@@ -86,9 +123,21 @@ test('本番の管理画面が記事本文やプレイ履歴を読み込まな�
 
 test('オフライン版は解決済みのモジュールを HTML に埋め込む', async () => {
   const output = await bundle('offline');
+  const file = name => output.find(asset => asset.fileName === name).source;
+  for (const entry of ['omote', 'ura']) assert.ok(file(entry + '.html').includes('./index.html#entry=' + entry));
+  const ids = [...file('test.html').matchAll(/href="\.\/index\.html#entry=ura&amp;world=(\w+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids.sort(), ['sora', ...WORLD_IDS].sort());
   const html = output.find(file => file.fileName === 'index.html').source;
   assert.ok(html.includes('<script type="module">'));
   assert.ok(!html.includes('__VITE_PRELOAD__'));
   assert.ok(!/<script[^>]+src=/.test(html));
   assert.ok(!output.some(chunk => chunk.type === 'chunk'));
+  // file: の描画用データは必要になってから読み込み、元のバイト列がそのまま復元できる。
+  for (const ext of ['.webp', '.pack', '.hdr']) {
+    const asset = output.find(item => item.fileName.endsWith(ext));
+    const payload = file(asset.fileName + '.js').match(/^document\.currentScript\.mediaBytes="([A-Za-z0-9+/=]+)";$/)?.[1];
+    assert.ok(payload && !html.includes(payload), asset.fileName);
+    assert.ok(Buffer.from(payload, 'base64').equals(Buffer.from(asset.source)));
+  }
+  assert.ok(file('analysis/hero-re.webp.js'));
 });

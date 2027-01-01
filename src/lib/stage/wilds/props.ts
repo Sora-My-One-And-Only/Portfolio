@@ -1,8 +1,7 @@
 import { CylinderGeometry, ExtrudeGeometry, Group, type Mesh, OrthographicCamera, Path, PerspectiveCamera, Scene, type ShaderMaterial, Shape, SphereGeometry, TorusGeometry, Vector2, type Vector3Tuple, type WebGLRenderer } from 'three';
 import { SAG } from '../../wilds/cord';
-import { herdArt } from '../../wilds/stampede';
 import { dice } from '../maths';
-import { primed, print } from '../print';
+import { primed, impression } from '../print';
 import { KIND } from '../weave';
 import { beast, type Hide, quiet } from './beast';
 import { light } from './look';
@@ -27,18 +26,17 @@ const cord = () => fuse([0, Math.PI].map((turn, i) => bit(taper(Array.from({ len
 function studio() { light.sunWay.value.set(-0.42, 0.62, 0.66).normalize(); light.sunTone.value.set(2.5, 2.25, 1.95); light.skyTone.value.set(0.62, 0.66, 0.74); light.floorTone.value.set(0.32, 0.24, 0.17); light.hazeKey.value.x = 0; light.shadeOn.value = 0; light.bolt.value.w = 0; light.lamps.value.forEach(one => { one.w = 0; }); light.blobs.value.forEach(one => { one.w = 0; }); }
 
 /** 小物と、切り替えのときに駆けてくる獣を、1 回だけ絵に起こす。fill は、あとから出てきた部品にも、毎コマ、足りない分だけ貼る */
-export async function props(renderer: WebGLRenderer, hide: Hide, look: ShaderMaterial, rest: () => Promise<void>) {
-  const shaded = light.shadeOn.value, flat = (w: number, h: number) => { const eye = new OrthographicCamera(-w, w, h, -h, 0.1, 40); eye.position.z = 10; return eye; }, made = new Map<Prop, HTMLCanvasElement>();
-  const shot = async (name: Prop, one: Mesh, eye: OrthographicCamera, w: number, h: number) => { const scene = new Scene(); scene.add(one); await primed(renderer, scene, eye); studio(); made.set(name, print(renderer, scene, eye, w, h)); one.geometry.dispose(); await rest(); };
+export async function props(renderer: WebGLRenderer, hide: Hide, look: ShaderMaterial, rest: () => Promise<void>, lite: boolean) {
+  const shaded = light.shadeOn.value, flat = (w: number, h: number) => { const eye = new OrthographicCamera(-w, w, h, -h, 0.1, 40); eye.position.z = 10; return eye; }, made = new Map<Prop, ImageData>(), herdArt: ImageData[] = [];
+  const scale = lite ? 0.5 : 1;
+  const shot = async (name: Prop, one: Mesh, eye: OrthographicCamera, w: number, h: number) => { const scene = new Scene(); scene.add(one); await primed(renderer, scene, eye); studio(); made.set(name, impression(renderer, scene, eye, Math.round(w * scale), Math.round(h * scale))); one.geometry.dispose(); await rest(); };
   const pin = solid(nail(), look); pin.rotation.set(0.10, -0.16, 0.4); await shot('nail', pin, flat(1.15, 1.15), 72, 72); await shot('seal', solid(wax(), look), flat(1.18, 1.18), 220, 220);
   for (const i of [0, 1, 2]) await shot(`tag-${i}` as Prop, solid(tag(i * 7 + 3), look), flat(1.85, 1.42), 444, 341);
   await shot('cord', solid(cord(), look), flat(8, 1.2), 2400, 360);
   // 駆けてくる獣：正面から、足の運びを 2 通り
   const herd = new Group(), one = beast(hide, 1, { mane: '#47190f', maneTip: '#a8512a', buff: '#94693b', buffTip: '#dcbf86' }), mood = quiet(), eye = new PerspectiveCamera(27, 1.1, 0.5, 80), scene = new Scene(); herd.add(one.all); scene.add(herd); eye.position.set(0.8, 2.2, -17); eye.lookAt(0, 2.75, 0);
   await primed(renderer, scene, eye);
-  for (const step of [0.9, 0.9 + Math.PI]) { mood.step = step; mood.stride = 1; mood.pitch = 0.26; mood.bristle = 0.25; mood.ears = [step > 2 ? 0.5 : -0.5, 0.5]; one.set(mood, -50); studio(); light.sunWay.value.set(0.35, 0.75, 0.35).normalize(); light.sunTone.value.set(3.4, 2.5, 1.5); light.floorTone.value.set(0.66, 0.46, 0.28); herdArt.push(print(renderer, scene, eye, 572, 520)); await rest(); }
+  for (const step of [0.9, 0.9 + Math.PI]) { mood.step = step; mood.stride = 1; mood.pitch = 0.26; mood.bristle = 0.25; mood.ears = [step > 2 ? 0.5 : -0.5, 0.5]; one.set(mood, -50); studio(); light.sunWay.value.set(0.35, 0.75, 0.35).normalize(); light.sunTone.value.set(3.4, 2.5, 1.5); light.floorTone.value.set(0.66, 0.46, 0.28); herdArt.push(impression(renderer, scene, eye, 572 * scale, 520 * scale)); await rest(); }
   one.body.material.dispose(); one.locks.material.dispose(); light.shadeOn.value = shaded;
-  return {
-    fill() { for (const to of document.querySelectorAll<HTMLCanvasElement>('.world-wilds canvas[data-prop]:not([data-done])')) { const from = made.get(to.dataset.prop as Prop); if (!from) continue; to.width = from.width; to.height = from.height; to.getContext('2d')!.drawImage(from, 0, 0); to.setAttribute('data-done', ''); } },
-  };
+  return { made, herdArt };
 }

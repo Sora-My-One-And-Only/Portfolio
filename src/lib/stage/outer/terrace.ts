@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
 import source from '../../../assets/models/outer/terrace.pack?url';
 import { seeded } from '../leaves';
@@ -6,9 +7,9 @@ import { anyway, carved, halo, pebble, type Planet } from './planet';
 /** 段丘の星：赤銅色の台地が、棚田のように何段も重なり、低い所に青緑の湖がたまる。傾いた石の輪が、ゆっくり回る */
 export async function terrace(light: boolean): Promise<Planet> {
   const R = 10, sun = new Vector3(0, 0, 1), random = seeded(23), land = await carved(source, R);
-  const lake = new Mesh(new SphereGeometry(R * 0.945, 80, 56), new MeshStandardMaterial({ color: '#2bb5a6', roughness: 0.28, emissive: '#0d5a58', emissiveIntensity: 0.55 }));
+  const lake = new Mesh(new SphereGeometry(R * 0.945, compactGraphics() ? 40 : 80, compactGraphics() ? 28 : 56), new MeshStandardMaterial({ color: '#2bb5a6', roughness: 0.28, emissive: '#0d5a58', emissiveIntensity: 0.55 }));
 
-  const many = light ? 260 : 620, belt = new InstancedMesh(pebble(random), new MeshStandardMaterial({ color: '#d9a27c', roughness: 0.95, flatShading: true }), many);
+  const many = compactGraphics() ? 100 : light ? 260 : 620, belt = new InstancedMesh(pebble(random), new MeshStandardMaterial({ color: '#d9a27c', roughness: 0.95, flatShading: true }), many);
   const [seat, spin, spot, size] = [new Matrix4(), new Quaternion(), new Vector3(), new Vector3()];
   for (let i = 0; i < many; i++) {
     // 2 本の帯に分かれ、間に、すき間が見える

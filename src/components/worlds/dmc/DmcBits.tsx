@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../../lib/graphics';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FC, type ReactNode } from 'react';
 import type { Locale } from '../../../content/interface-copy';
 import { DMC_WORDS } from '../../../content/world-words/dmc';
@@ -7,10 +8,10 @@ import { rest } from '../../../lib/rest';
 import { Spot } from '../Spot';
 
 /** 刻むときの大きさ（px）。画面では、字の大きさに合わせて、伸び縮みする */
-const SIZE = 118, FONT: Record<Locale, string> = { ja: "900 SIZEpx 'Noto Serif JP'", zh: "900 SIZEpx 'Noto Serif SC'", en: "400 SIZEpx 'New Rocker'" };
+const SIZE = compactGraphics() ? 64 : 118, FONT: Record<Locale, string> = { ja: "900 SIZEpx 'Noto Serif JP'", zh: "900 SIZEpx 'Noto Serif SC'", en: "400 SIZEpx 'New Rocker'" };
 const made = new Map<string, Promise<Steel>>(); let line: Promise<unknown> = Promise.resolve();
 /** 同じ字は、1 度しか刻まない。まとめて刻むと画面が止まるので、1 語ずつ、間を空けて刻む */
-function struck(text: string, font: string, cut: number | undefined, metal: Metal, bold: number, gap: number) { const key = [text, font, cut, metal].join('/'); let one = made.get(key); if (!one) { one = line.then(rest, rest).then(() => forge(text, font.replace('SIZEpx', 'SIZE'), SIZE, { cut, metal, bold, gap })); line = one; made.set(key, one); } return one; }
+function struck(text: string, font: string, cut: number | undefined, metal: Metal, bold: number, gap: number) { const key = [text, font, cut, metal, bold, gap].join('/'); let one = made.get(key); if (!one) { one = line.then(rest, rest).then(() => forge(text, font.replace('SIZEpx', 'SIZE'), SIZE, { cut, metal, bold, gap })); line = one; made.set(key, one); } return one; }
 const plate = ({ url, wide, high }: Steel) => ({ '--steel': `url(${url})`, '--sw': `${(wide / SIZE).toFixed(3)}em`, '--sh': `${(high / SIZE).toFixed(3)}em` });
 /** 刀が通る所：最後の 1 文字か、その手前。字数が多いほど、右へ寄せる */
 const where = (text: string, locale: Locale) => 1 - (locale === 'en' ? 1.9 : 1.28) / Math.max(locale === 'en' ? 5 : 2.6, [...text].length);

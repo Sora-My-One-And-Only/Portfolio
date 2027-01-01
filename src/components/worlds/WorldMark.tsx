@@ -1,7 +1,8 @@
-import { useEffect, useRef, type FC } from 'react';
+import { compactGraphics } from '../../lib/graphics';
+import { useEffect, useRef, useState, type FC } from 'react';
 import { worlds } from '../../lib/ident/catalog.js';
-import { finest } from '../../lib/ident/device.js';
-import { load } from '../../lib/ident/editions.js';
+import { finest, modest } from '../../lib/ident/device.js';
+import { loadMark } from '../../lib/ident/single.js';
 import { projector, restOf } from '../../lib/ident/studio.js';
 import type { Place } from '../../lib/worlds';
 import { watchView } from '../../lib/in-view';
@@ -31,15 +32,28 @@ export const WorldMark: FC<{
   awaits?: boolean;
 }> = ({ world, day = false, className = '', awaits = false }) => {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [local, setLocal] = useState(false);
   // 昼夜を切り替えても、組み立て直して、もう一度現れたりしないよう、描くたびに読む
   const latest = useRef({ day, awaits });
   latest.current = { day, awaits };
 
   useEffect(() => {
     const canvas = ref.current!;
-    canvas.width = canvas.height = Math.max(480, Math.min(finest(), Math.round(canvas.clientWidth * (devicePixelRatio || 1) * 1.35)));
+    const lite = compactGraphics();
+    canvas.width = canvas.height = lite
+      ? Math.max(256, Math.min(408, Math.round(canvas.clientWidth * 1.35)))
+      : Math.max(480, Math.min(finest(), Math.round(canvas.clientWidth * (devicePixelRatio || 1) * 1.35)));
     const index = worlds.findIndex(entry => entry.key === world);
-    const project = projector(canvas);
+    // ワーカーの返事を待つ間は次の絵を積まない。失敗した画布は作り直して通常の描画へ。
+    let worker: Worker | undefined;
+    let busy = false;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!local && lite && !calm && modest() && location.protocol !== 'file:' &&
+        typeof Worker === 'function' && typeof OffscreenCanvas === 'function' && typeof canvas.transferControlToOffscreen === 'function') {
+      try { worker = new Worker(new URL('../../lib/ident/mark.worker.js', import.meta.url), { type: 'module' }); }
+      catch { setLocal(true); return; }
+    }
+    const project = worker ? null : projector(canvas);
     let raf = 0;
     let clock = 0;
     const whole = latest.current.awaits;
@@ -47,11 +61,15 @@ export const WorldMark: FC<{
     let visible = true;
     /** 標志が現れ終わるところ。標志の束（lib/ident/editions.js）が届くまでは、わからない */
     let rest = 0;
-    load().then(() => { rest = restOf(index); if (whole) clock = rest / BRISK; }, (error: unknown) => { console.warn('World mark unavailable', error); });
+    let closed = false;
     const show = (time: number, idle = 0) => {
       try {
-        project(index, time, 0, latest.current.day, idle);
-        canvas.dataset.drawn = 'true';
+        if (worker) {
+          if (!busy) { busy = true; worker.postMessage({ time, idle }); }
+        } else {
+          project!(index, time, 0, latest.current.day, idle);
+          canvas.dataset.drawn = 'true';
+        }
         return true;
       } catch (error) {
         console.warn('World mark unavailable', error);
@@ -61,6 +79,7 @@ export const WorldMark: FC<{
     /** 組み立てと、絵の読みこみが済んだか。済む前に描くと、済むまで画面が止まるので、その間は待つ */
     const built = () => {
       if (!rest) return false;
+      if (!project) return true;
       if (!project.ready(index)) project.prepare([index]);
       return project.ready(index);
     };
@@ -78,24 +97,47 @@ export const WorldMark: FC<{
       }
       raf = requestAnimationFrame(loop);
     };
-    const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    const wake = () => { if (rest && visible && !closed && !raf) raf = requestAnimationFrame(loop); };
     /** 動きを減らす設定では、整った姿を 1 度だけ描く */
     const stand = () => {
       if (built()) show(rest);
       else raf = requestAnimationFrame(stand);
     };
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) stand();
+    if (worker) {
+      const retry = () => { if (!closed) setLocal(true); };
+      worker.onmessage = ({ data }) => {
+        if (closed) return;
+        if (data.rest) { rest = data.rest; if (whole) clock = rest / BRISK; wake(); }
+        else if (data.drawn) { busy = false; canvas.dataset.drawn = 'true'; }
+        else retry();
+      };
+      worker.onerror = event => { event.preventDefault(); retry(); };
+      worker.onmessageerror = retry;
+      try {
+        const surface = canvas.transferControlToOffscreen();
+        worker.postMessage({ world, day: latest.current.day, surface }, [surface]);
+      } catch { worker.terminate(); retry(); return; }
+    }
+    // 読み込み中や失敗したときに毎コマ空振りしない。閉じたあとの返事も捨てる。
+    if (!worker) loadMark(world).then(() => {
+      if (closed) return;
+      rest = restOf(index);
+      if (whole) clock = rest / BRISK;
+      if (calm) raf = requestAnimationFrame(stand);
+      else wake();
+    }, (error: unknown) => { if (!closed) console.warn('World mark unavailable', error); });
     const view = watchView(entry => { visible = entry.isIntersecting; if (visible && !calm) wake(); });
     view.observe(canvas);
     if (!calm) document.addEventListener('visibilitychange', wake);
     return () => {
+      closed = true;
       cancelAnimationFrame(raf);
       view.disconnect();
       document.removeEventListener('visibilitychange', wake);
-      project.dispose();
+      worker?.terminate();
+      project?.dispose();
     };
-  }, [world]);
+  }, [world, local]);
 
-  return <canvas ref={ref} aria-hidden="true" className={`world-mark ${className}`} />;
+  return <canvas key={world + (local ? 'local' : 'auto')} ref={ref} aria-hidden="true" className={`world-mark ${className}`} />;
 };

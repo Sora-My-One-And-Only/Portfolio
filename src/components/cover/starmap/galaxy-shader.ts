@@ -1,4 +1,4 @@
-import { NOISE } from '../../../lib/finale/gl';
+import { MOTE, NOISE } from '../../../lib/finale/gl';
 import { FOCAL, SHEET } from './camera';
 import { CLUSTERS } from './places';
 
@@ -71,7 +71,7 @@ vec3 disc(int k, vec3 way, out float left) {
   float flat2 = max(dot(d.xz, d.xz), 1e-5), over = -dot(o.xz, d.xz) / flat2, off = length(o.xz + d.xz * over), half_ = off < ${SPAN} ? sqrt((${SPAN} * ${SPAN} - off * off) / flat2) : -1.0;
   from = max(from, over - half_); to = min(to, over + half_);
   if (to > from && half_ > 0.0) {
-    float fine = log2(max(1.0, 1024.0 / ${2 * SPAN} * pixel * (from + to) * 0.5 / sqrt(max(abs(d.y), 0.08))));
+    float fine = log2(max(1.0, float(textureSize(map, 0).x) / ${2 * SPAN} * pixel * (from + to) * 0.5 / sqrt(max(abs(d.y), 0.08))));
     // 円盤の面に近いほど、細かく進む
     float yFrom = (o.y + slope * from) / THICK, yTo = (o.y + slope * to) / THICK, vFrom = sign(yFrom) * sqrt(abs(yFrom)), vTo = sign(yTo) * sqrt(abs(yTo)), dv = (vTo - vFrom) / float(STEPS);
     for (int i = 0; i < STEPS; i++) {
@@ -110,7 +110,10 @@ vec3 rainbow(float t) { return mix(vec3(0.42, 0.62, 1.0), 0.5 + 0.5 * cos(6.2832
 // 泡の膜。まっすぐ見ると透け、縁ほど光る。左上の遠い光を受けて、片側だけが明るい
 vec3 skin(vec3 c, float R, vec3 way, float line, out float d) {
   vec3 oc = eye - c; float along = -dot(oc, way); vec3 near = oc + way * along; d = length(near) / R; if (along < 0.0) { d = 9.0; return vec3(0.0); }
-  vec3 n = near / max(length(near), 1e-4); float f = 1.5 * pixel * along / R, inside = 1.0 - smoothstep(1.0 - f, 1.0 + f, d), sun = 0.5 + 0.5 * dot(n, normalize(-right * 0.6 + up * 0.8));
+  // Skip the iridescence and rim lighting beyond the antialiased edge.
+  float f = 1.5 * pixel * along / R;
+  if (d >= 1.0 + f) return vec3(0.0);
+  vec3 n = near / max(length(near), 1e-4); float inside = 1.0 - smoothstep(1.0 - f, 1.0 + f, d), sun = 0.5 + 0.5 * dot(n, normalize(-right * 0.6 + up * 0.8));
   float rim = pow(min(d, 1.0), 11.0) * 0.32 + exp(-max(0.0, 1.0 - d) * line) * 0.5;
   return rainbow(d * 1.3 + atan(dot(n, up), dot(n, right)) * 0.32 + time * 0.012) * rim * inside * (0.12 + 0.88 * sun * sun * sun);
 }
@@ -159,14 +162,15 @@ export const STARS_VERTEX = `#version 300 es
 precision highp float;
 ${EYE}
 ${DISCS}
-uniform float scale, birth, veil, clear; uniform highp int distant; uniform vec3 hues[${MANY * 4}]; out vec4 tint; out float soft;
-${CLIP}
+uniform float scale, birth, veil, clear; uniform vec2 pixels; uniform highp int distant; uniform vec3 hues[${MANY * 4}]; out vec4 tint; out float soft; out vec2 spot;
+${CLIP}${MOTE}
 vec3 hash(float n) { vec3 p = fract(vec3(n) * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return fract((p.xxy + p.yzz) * p.zyx); }
 void main() {
-  int k = gl_InstanceID; float id = float(gl_VertexID) + float(k) * 20011.0, own = 1.0; vec3 h = hash(id + 0.5), g = hash(id * 1.37 + 911.0); vec3 p; vec3 c; float size, power;
+  int star = mote(); spot = corner();
+  int k = gl_InstanceID; float id = float(star) + float(k) * 20011.0, own = 1.0; vec3 h = hash(id + 0.5), g = hash(id * 1.37 + 911.0); vec3 p; vec3 c; float size, power;
   if (distant == 1) {
     float z = h.x * 2.0 - 1.0, a = h.y * 6.2832; p = eye + vec3(sqrt(1.0 - z * z) * cos(a), z, sqrt(1.0 - z * z) * sin(a)) * 9.0;
-    bool galaxy = gl_VertexID < 60; size = galaxy ? 5.0 + 9.0 * g.x * g.x : 1.0 + 1.1 * g.x * g.x; power = galaxy ? 0.1 + 0.1 * g.y : 0.16 + 0.7 * pow(h.z, 4.0);
+    bool galaxy = star < 60; size = galaxy ? 5.0 + 9.0 * g.x * g.x : 1.0 + 1.1 * g.x * g.x; power = galaxy ? 0.1 + 0.1 * g.y : 0.16 + 0.7 * pow(h.z, 4.0);
     c = mix(vec3(1.0, 0.78, 0.6), vec3(0.6, 0.74, 1.0), g.z); soft = galaxy ? 1.0 : 0.0;
   } else {
     float r = 0.1 - log(1.0 - h.x * 0.97) * 0.3, core = step(g.z, 0.05);
@@ -181,15 +185,15 @@ void main() {
     c = mix(vec3(1.0, 0.8, 0.56), mix(vec3(0.58, 0.72, 1.0), vec3(0.92, 0.95, 1.0), g.x), smoothstep(0.04, 0.4, r)); c = mix(c, hues[k * 4 + 2] * 1.1, 0.42 * smoothstep(0.15, 0.5, r)); c = mix(c, hues[k * 4 + 3], step(0.965, h.z) * step(0.2, r)); soft = big > 0.3 ? 0.5 : 0.0;
   }
   gl_Position = clip(p); float deep = gl_Position.w;
-  if (deep < 0.03) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 1.0; tint = vec4(0.0); return; }
+  if (deep < 0.03) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); tint = vec4(0.0); return; }
   float near = distant == 1 ? 1.0 : clamp(1.6 * own / deep, 0.45, 5.0);
-  gl_PointSize = max(1.0, size * scale * near + (soft > 0.0 ? 2.0 : 0.6));
+  gl_Position.xy += spot * max(1.0, size * scale * near + (soft > 0.0 ? 2.0 : 0.6)) / pixels * deep;
   tint = vec4(c * power * birth * veil * smoothstep(0.03, 0.2, deep), clear);
 }`;
 export const STARS_FRAGMENT = `#version 300 es
-precision highp float; in vec4 tint; in float soft; out vec4 color;
+precision highp float; in vec4 tint; in float soft; in vec2 spot; out vec4 color;
 void main() {
-  float r = length(gl_PointCoord * 2.0 - 1.0);
+  float r = length(spot);
   float light = soft > 0.9 ? exp(-r * r * 5.0) * (1.0 - r * r) : soft > 0.4 ? exp(-r * r * 16.0) + 0.22 * exp(-r * 4.0) * max(0.0, 1.0 - r) : smoothstep(1.0, 0.25, r);
   vec3 c = tint.rgb * max(light, 0.0); color = vec4(c, max(c.r, max(c.g, c.b)) * tint.a);
 }`;

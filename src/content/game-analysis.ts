@@ -1,3 +1,4 @@
+import { compactGraphics } from '../lib/graphics';
 import type { Locale } from './interface-copy';
 import type { GameAnalysis } from './analysis/types';
 import { RESIDENT_EVIL_DDA } from './analysis/resident-evil-dda';
@@ -15,7 +16,7 @@ import { ANIMAL_WELL } from './analysis/animal-well';
 
 export type { AnalysisBlock, GameAnalysis, LocalizedText } from './analysis/types';
 
-export const GAME_ANALYSES: GameAnalysis[] = [
+const articles: GameAnalysis[] = [
   RESIDENT_EVIL_DDA,
   ZELDA_OPENWORLD,
   DEATH_STRANDING,
@@ -29,6 +30,13 @@ export const GAME_ANALYSES: GameAnalysis[] = [
   TLOU_PART2,
   ANIMAL_WELL,
 ];
+
+// 一覧のサムネイルは scripts/compact-cards.mjs で絵の比率を保ったまま作る。
+export const GAME_ANALYSES: GameAnalysis[] = compactGraphics()
+  ? articles.map(one => one.cover.startsWith('analysis/hero-')
+    ? { ...one, fullCover: one.cover, cover: one.cover.replace('analysis/', 'analysis/thumbs/') }
+    : one)
+  : articles;
 
 export const ANALYSIS_COPY: Record<
   Locale,

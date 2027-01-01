@@ -34,7 +34,7 @@ export const GhostArticlePage: FC<ArticlePageProps> = ({ article, locale, backLa
       </header>
       <div className="gh-article-view">
         <i className="gh-spool" aria-hidden="true" />
-        <button type="button" onClick={() => setZoomed({ src: assetUrl(article.cover), caption: article.game[locale] })}><img src={assetUrl(article.cover)} alt={article.game[locale]} width={1920} height={620} /></button>
+        <button type="button" onClick={() => setZoomed({ src: assetUrl(article.fullCover ?? article.cover), caption: article.game[locale] })}><img src={assetUrl(article.fullCover ?? article.cover)} alt={article.game[locale]} width={1920} height={620} /></button>
         <i className="gh-spool" aria-hidden="true" />
       </div>
       <ImageCredit game={article.coverGame ?? article.game} credit={article.credit} locale={locale} className="gh-article-credit" />

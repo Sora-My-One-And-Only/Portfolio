@@ -329,7 +329,7 @@ export const village = (k: Kit): Scene => {
     return out;
   })();
   /** 地形は別の層に描いてから重ねる（全体が半透明のときも、重なりの線消しが崩れないように） */
-  const layer = document.createElement('canvas');
+  const layer = typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
   const drawTerrain = (tt: number) => {
     const a = clamp01((tt - terrainAt) / 1.0);
     if (a <= 0) return;

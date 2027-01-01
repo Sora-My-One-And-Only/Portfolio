@@ -1,0 +1,9 @@
+/* 小さい GPU でスクロールに追従する大きなぼかしだけを軽くする。 */
+html[data-compact] .theme-surface header.backdrop-blur-md { backdrop-filter: blur(3px); }
+html[data-compact] :is(.gh-kake, .gh-fumi, .gh-emaki, .gh-article-view, .gh-ways ol) { filter: drop-shadow(0 7px 5px rgb(46 36 18 / 0.26)); }
+html[data-compact] :is(.ac-home, .ac-header nav, .ac-header .world-tools) { filter: drop-shadow(0 1px 2px rgb(74 58 32 / 0.3)); }
+html[data-compact] .rs-file > img { filter: drop-shadow(0 6px 5px rgb(0 0 0 / 0.48)); }
+html[data-compact] .world-wilds { --mw-wood: url('../assets/compact/surfaces/gpt/wood-timber-base.webp'); }
+html[data-compact] .mw-card { filter: none; box-shadow: 0 6px 5px rgb(30 14 4 / 0.44); }
+html[data-compact] .mw-sheet { filter: none; box-shadow: 0 3px 3px rgb(30 14 4 / 0.48); }
+html[data-compact] .mw-cord li button:not([aria-current]) canvas { filter: drop-shadow(0 3px 3px rgb(8 4 16 / 0.5)); }

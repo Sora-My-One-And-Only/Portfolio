@@ -1,4 +1,5 @@
-import { CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshStandardMaterial, PointLight, Shape, TorusGeometry, Vector2, type Object3D } from 'three';
+import { compactGraphics } from '../../graphics';
+import { CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, Mesh, MeshStandardMaterial, PointLight, Shape, TorusGeometry, Vector2, type Object3D } from 'three';
 import type { Planet } from './planet';
 import { star } from './sun';
 
@@ -38,7 +39,12 @@ export function orrery(planets: Planet[]) {
     arm.add(new Mesh(new CylinderGeometry(0.024, 0.024, 0.05, 16).rotateZ(Math.PI / 2).translate(-0.20 + i * 0.012, y, 0), brass));
     arm.add(new Mesh(new CylinderGeometry(0.008, 0.008, 0.20, 8).rotateZ(Math.PI / 2).translate(-0.10, y, 0), brass));
     const mini = planets[i].body.clone(true), lights: Object3D[] = [];
-    mini.traverse(one => { if (one instanceof PointLight || one.name === 'fire') lights.push(one); });
+    const lite = compactGraphics();
+    mini.traverse(one => {
+      if (one instanceof PointLight || one.name === 'fire') lights.push(one);
+      // 太陽系儀の上では星の直径は数十 px。地形を残し、森や輪だけ疎らにする。
+      if (lite && one instanceof InstancedMesh && one.count > 8) one.count = Math.ceil(one.count / 4);
+    });
     for (const one of lights) one.removeFromParent();
     mini.scale.setScalar(size / planets[i].radius);
     const seat = new Group().add(mini);

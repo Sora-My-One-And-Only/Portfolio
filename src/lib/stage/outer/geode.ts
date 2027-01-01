@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { BufferGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, MeshStandardMaterial, PointLight, Quaternion, Vector2, Vector3 } from 'three';
 import source from '../../../assets/models/outer/geode.pack?url';
 import { seeded } from '../leaves';
@@ -13,7 +14,7 @@ export async function geode(light: boolean): Promise<Planet> {
   const gem = new LatheGeometry([[0, 0], [0.80, 0], [1, 0.62], [0.62, 0.86], [0, 1]].map(([x, y]) => new Vector2(x, y)), 6).toNonIndexed() as BufferGeometry;
   gem.computeVertexNormals();
   // 結晶は、割れた口の底にだけ生える
-  const floor = skin(shell).filter(({ at }) => at.length() < R * 0.70), many = light ? 150 : 270;
+  const floor = skin(shell).filter(({ at }) => at.length() < R * 0.70), many = compactGraphics() ? 80 : light ? 150 : 270;
   const gems = new InstancedMesh(gem, new MeshStandardMaterial({ color: '#ffb84f', emissive: '#ff7f1f', emissiveIntensity: 0.65, roughness: 0.22, flatShading: true }), many);
   const [seat, turn, spin, n, aim] = [new Matrix4(), new Quaternion(), new Quaternion(), new Vector3(), new Vector3()];
   for (let i = 0; i < many; i++) {

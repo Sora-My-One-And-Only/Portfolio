@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FC, type RefObject } from 'react';
+import { compactGraphics } from '../../lib/graphics';
 import { curtain } from '../../lib/curtain';
 import { sky } from '../../lib/passage/sky';
 import timing from '../../lib/ident/timing.json';
@@ -52,7 +53,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
     };
     let engine: Multiverse;
     try {
-      engine = createMultiverse(canvas, look);
+      engine = createMultiverse(canvas, look, life > 0);
     } catch (error) {
       broken(error);
       return () => window.clearTimeout(retry);
@@ -68,6 +69,9 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
       raf = 0;
       if (gone || !visible || document.hidden || sky.held) return;
       const delta = last ? now - last : 0;
+      // Keep the distant view in step with the foreground on high-refresh
+      // displays. A capture for the chart or a passage must never wait.
+      if (last && delta < 8 && !sky.tap) { raf = requestAnimationFrame(loop); return; }
       last = now;
       try {
         // 幕切れの絵が覆っている間は、用意だけを進める
@@ -104,7 +108,7 @@ export const MultiverseBackdrop: FC<{ stage: RefObject<HTMLElement | null> }> = 
       engine.place([(b.left + b.width / 2 - a.left - a.width / 2) / unit, (a.top + a.height / 2 - b.top - b.height / 2) / unit, b.width / 2 / unit]);
     };
     const resize = () => {
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const ratio = Math.min(compactGraphics() ? 1 : 2, window.devicePixelRatio || 1);
       engine.resize(canvas.clientWidth * ratio, canvas.clientHeight * ratio);
       locate();
       wake();

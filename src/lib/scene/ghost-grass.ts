@@ -1,10 +1,11 @@
+import { compactGraphics } from '../graphics';
 import { link, NOISE } from '../finale/gl';
 import { wind } from '../ghost/wind';
 import type { Painter } from './runner';
 
-const BLADES = 230;
+const BLADES = compactGraphics() ? 148 : 230;
 /** 1 本の草の、節の数 */
-const KNOTS = 10;
+const KNOTS = compactGraphics() ? 7 : 10;
 
 const VERTEX = `#version 300 es
 precision highp float;

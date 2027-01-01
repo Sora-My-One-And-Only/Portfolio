@@ -24,13 +24,13 @@ export function layer(composer: EffectComposer, camera: PerspectiveCamera, { sha
   }
   if (extra) composer.addPass(extra);
   if (rays) composer.addPass(rays);
-  composer.addPass(new EffectPass(camera, new BloomEffect({ mipmapBlur: true, intensity: bloom?.power ?? 0.5, luminanceThreshold: bloom?.edge ?? 1, luminanceSmoothing: 0.4, radius: 0.72 }), grade));
+  composer.addPass(new EffectPass(camera, ...((bloom?.power === 0) ? [] : [new BloomEffect({ mipmapBlur: true, intensity: bloom?.power ?? 0.5, luminanceThreshold: bloom?.edge ?? 1, luminanceSmoothing: 0.4, radius: 0.72 })]), grade));
   return shade;
 }
 
 /** 空の絵から、まわりを照らす光を作るときのもの。絵が届く前に頼んでおく */
-export const practiceSky = (renderer: WebGLRenderer, maker: PMREMGenerator) => practice(renderer, () => {
-  const blank = new DataTexture(null, 1024, 512);
+export const practiceSky = (renderer: WebGLRenderer, maker: PMREMGenerator, lite = false) => practice(renderer, () => {
+  const blank = new DataTexture(null, lite ? 128 : 1024, lite ? 64 : 512);
   blank.mapping = EquirectangularReflectionMapping;
   maker.fromEquirectangular(blank).dispose();
 });

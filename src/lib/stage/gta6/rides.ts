@@ -8,7 +8,7 @@ const HALF = Math.PI / 2, CHROME = '#fff4e6';
 
 /** 文字を 1 枚の絵にする（飛行船の電光掲示・車の札） */
 export function sign(words: string, { w = 1024, h = 128, size = 92, ink = '#fff', back = '#000', font = 'Bungee, sans-serif', repeat = false } = {}) {
-  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), pen = canvas.getContext('2d')!, map = new CanvasTexture(canvas); if (repeat) map.wrapS = 1000;
+  const canvas = typeof document === 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }), pen = canvas.getContext('2d')!, map = new CanvasTexture(canvas); if (repeat) map.wrapS = 1000;
   const write = (text: string, face = font) => { pen.fillStyle = back; pen.fillRect(0, 0, w, h); pen.fillStyle = ink; pen.font = `${size}px ${face}`; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillText(text, w / 2, h * 0.54, w * 0.94); map.needsUpdate = true; };
   write(words); return { map, write };
 }

@@ -1,4 +1,5 @@
-import { LinearFilter, Mesh, NoColorSpace, ShaderMaterial, Texture, TextureLoader, Vector3 } from 'three';
+import { SceneTextureLoader } from '../scene-textures';
+import { LinearFilter, Mesh, NoColorSpace, ShaderMaterial, Texture, Vector3 } from 'three';
 import { dice } from '../maths';
 import { weld } from './crystal';
 import { FILM, light, SKY } from './light';
@@ -32,7 +33,7 @@ export function mirror() {
         gl_FragColor = vec4(mist(c, vAt, 0.5), 1.0);
       }` });
   const board = new Mesh(weld(pieces.map(solid => ({ solid, row: 0, whole: 1 }))), skin); board.position.copy(AT); board.frustumCulled = false; board.updateMatrixWorld();
-  const loader = new TextureLoader(), kept = new Map<string, Texture>(); let [shown, want, part] = ['', '', 1];
+  const loader = new SceneTextureLoader(), kept = new Map<string, Texture>(); let [shown, want, part] = ['', '', 1];
   const get = (url: string) => { let one = kept.get(url); if (!one) { one = loader.load(url, made => { made.userData.ready = true; }); one.colorSpace = NoColorSpace; one.minFilter = LinearFilter; one.generateMipmaps = false; kept.set(url, one); } return one; };
   return {
     board, sheet: onto(board, w, h, [0, 0, d / 2]),

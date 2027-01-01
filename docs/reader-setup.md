@@ -2,6 +2,10 @@
 
 ## 先在本机试用
 
+Windows 上双击项目根目录的 `测试入口.cmd` 即可启动并打开[测试目录](http://127.0.0.1:3000/test.html)。它优先复用本机 3000 端口上的项目服务。也可以运行 `npm run dev` 后访问 [测试目录](http://localhost:3000/test.html)，直接选择[表页面](http://localhost:3000/omote.html)、[里页面的宇宙入口](http://localhost:3000/ura.html)或任意主题页。可收藏[最后生还者](http://localhost:3000/?entry=ura&world=last)和[怪物猎人：荒野](http://localhost:3000/?entry=ura&world=wilds)。刷新会保留当前入口。
+
+运行 `npm run preview:local` 后，可以双击 `build/reader` 下的 `test.html`、`omote.html` 或 `ura.html`。请保留整个 `build/reader` 目录，离线版会按需读取贴图和模型旁边的 `.js` 文件。用开发服务器测试可以直接看到源码改动。[逐页检查记录](world-qa.md) 包含全部主题的快捷入口和复测步骤。测试入口独立保存谜题、阅读等记录，不改变普通入口的解谜进度。公开站点不生成这三个文件，也不识别测试参数。
+
 - 执行 `npm run preview:local`，双击 `build/reader/index.html`。保留同目录的所有资源。这个版本强制关闭两项外部数据服务，页脚的「閲覧データ / 本机统计」可以查看本机记录。它复制的作品和文章链接指向公开站点，部署新版后才能在公开站点直接打开详情。
 - 开发时运行 `npm run dev`。访问 [作品集](http://localhost:3000/) 或 [统计面板](http://localhost:3000/?insights)。端口以终端输出为准。
 - 浏览器、端口、文件打开方式不同，记录可能分开保存。清理站点数据会移除本地阅读进度。浏览器限制存储时，操作仅在当前页面生效。

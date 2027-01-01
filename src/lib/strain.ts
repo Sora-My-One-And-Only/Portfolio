@@ -12,10 +12,12 @@ export function strain(heavy: number, streak: number, step: number, lowest: numb
   return (gap: number) => {
     long = gap < LONG_MS ? 0 : long + 1;
     if (long === 1 || long === 2) return share;
-    // 1 コマに 0.1 秒以上かかり続ける端末では、3 倍に数えて、2 段まとめて減らす（ほかと同じ数だけ待つと、落ち着くまでが長すぎる）
-    slow = gap > heavy ? slow + (long ? 3 : 1) : Math.max(0, slow - 0.6);
+    // 2 段減らしても、まだ足りないほど遅い端末では、3 倍に数えて、2 段まとめて減らす（ほかと同じ数だけ待つと、落ち着くまでが長すぎる）。
+    // 画素の数は、割合の 2 乗で減るので、2 段で step の 4 乗になる
+    const far = gap * step ** 4 > heavy;
+    slow = gap > heavy ? slow + (far ? 3 : 1) : Math.max(0, slow - 0.6);
     if (slow > streak) {
-      share = Math.max(lowest, share * step ** (long ? 2 : 1));
+      share = Math.max(lowest, share * step ** (far ? 2 : 1));
       // 減らした効き目が出るまで、しばらく様子を見る
       slow = -30;
     }

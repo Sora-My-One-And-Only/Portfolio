@@ -39,11 +39,15 @@ export function sail(root: HTMLElement, onMove: (at: number) => void) {
   const born = performance.now();
   let raf = 0;
   let last = 0;
+  const states: string[] = [];
 
   function put() {
     sheets.forEach((sheet, i) => {
       const off = i - course.at;
       const away = Math.abs(off) >= 1;
+      const state = !course.sails ? 'flow' : away ? 'away' : String(off);
+      if (states[i] === state) return;
+      states[i] = state;
       // 離れた章は、透かして、押せなくするだけにする（visibility で隠すと、Tab でも読み上げでも、たどり着けなくなる）
       sheet.style.opacity = course.sails && away ? '0' : '';
       sheet.style.setProperty('--hit', course.sails && away ? 'none' : 'auto');

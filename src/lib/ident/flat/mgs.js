@@ -1,3 +1,4 @@
+import { surface } from '../surface.js'
 // The alert mark splits and becomes a rabbit's two ears. One of them is lost: only smoke
 // still keeps its shape, until four red shells click into its place. With every shell one
 // red letter of the name comes down, above the white line that was there first.
@@ -6,7 +7,7 @@ export const notes={
  research:'标题：在官方封面上量过，“！”外边斜率约 .139，上段占三分之二，中间的缺口很深；白字笔画约为字高的 .137，红字更粗。官方标题两行相叠，照搬过来像排错了，所以这里两行分开、左右对齐。为什么这样做：标志公司说明过，片名是先把一部分藏在黑暗里，之后才补全的；片名讲的是失去肢体和同伴的人。气球回收是游戏里最有名的动作，气球张开后先停一瞬，再被拽上天。取舍：不画人物侧脸、眼罩、弹片和组织徽章。',
  sources:['https://prologue.com/?p=4144','https://blog.playstation.com/archive/2014/06/13/metal-gear-solid-v-will-make-laugh-well-cry/','https://en.wikipedia.org/wiki/Fulton_surface-to-air_recovery_system','https://store.steampowered.com/app/287700/']
 }
-// Beats, as parts of the 2.5 seconds.
+// Beats, as fractions of the exposure.
 const YANK=.2,STAGE=.3,LAND=.352,SPLIT=.405,LOSE=.46,CLICK=[.525,.5475,.57,.5925],OPEN=.745,FIRST=.78,EVERY=1.6
 export const overlap=.27
 export const legibleAt=.61
@@ -19,7 +20,7 @@ export const fit=.93
 const two=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')
 // Without WebGL nothing turns these data into cloth, so plain colours are used there.
 let plain=null,asked=null
-const flat=()=>{const way=HTMLCanvasElement.prototype.getContext;if(asked!==way){asked=way;try{const g=document.createElement('canvas').getContext('webgl2');plain=!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{plain=false}}return plain}
+const flat=()=>{const way=(globalThis.HTMLCanvasElement || OffscreenCanvas).prototype.getContext;if(asked!==way){asked=way;try{const g=surface().getContext('webgl2');plain=!g;g?.getExtension('WEBGL_lose_context')?.loseContext()}catch{plain=false}}return plain}
 const lit=l=>flat()?(l<20?'#a59d88':l>200?'#fff6df':'#4a4439'):'#'+two(l)+two(l)+two(l+40),steel=l=>flat()?(l<1?'#8e0a12':l>100?'#d8c9c4':'#1d0a0c'):'#'+two(l+40)+two(l+40)+two(l)
 const RED='#e30d14',BONE='#eef0e2',GLASS='#be0000'
 const n=v=>v.toFixed(2)

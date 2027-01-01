@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { Color, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Quaternion, SphereGeometry, Vector3, type Object3D } from 'three';
 import cabin from '../../../assets/models/outer/cabin.pack?url';
 import source from '../../../assets/models/outer/home.pack?url';
@@ -13,15 +14,16 @@ const R = 10;
 
 /** 森の星：2 段の丘と大きな湖。ずんぐりした針葉樹が一面に立ち、たき火と、高い足の小屋がある */
 export async function home(light: boolean): Promise<Planet & { moon: Object3D; camp: Vector3 }> {
+  const lite = compactGraphics();
   const [land, house, ring] = await Promise.all([carved(source, R), model(cabin), model(hearth)]);
   const sun = new Vector3(0, 0, 1), random = seeded(21), spots = skin(land), body = new Group().add(land);
-  body.add(new Mesh(new SphereGeometry(R * 0.945, 72, 48), new MeshStandardMaterial({ color: '#3f9fc4', roughness: 0.22, emissive: '#0e3f58', emissiveIntensity: 0.4 })));
+  body.add(new Mesh(new SphereGeometry(R * 0.945, lite ? 36 : 72, lite ? 24 : 48), new MeshStandardMaterial({ color: '#3f9fc4', roughness: 0.22, emissive: '#0e3f58', emissiveIntensity: 0.4 })));
   // 表紙で、カメラがある向きと、左の地平線に見える小屋の向き
   const [eye, hut] = [ashore(), ashore(-0.46, 0.03)];
   const near = (way: Vector3) => spots.reduce((best, one) => (one.way.dot(way) > best.way.dot(way) ? one : best));
 
   // 木：平らな地面にだけ、かたまって生える。表紙の地平線には切れ目なく並べ、その手前と、たき火と小屋のまわりは空けておく
-  const [many, wide] = light ? [150, 1.0] : [300, 0.72], woods: { at: Vector3; tall: number }[] = [];
+  const [many, wide] = lite ? [85, 1.2] : light ? [150, 1.0] : [300, 0.72], woods: { at: Vector3; tall: number }[] = [];
   const clump = Array.from({ length: 26 }, () => spots[Math.floor(random() * spots.length)].way);
   for (let tries = 0; tries < 24000 && woods.length < many; tries++) {
     const { at, way, flat } = spots[Math.floor(random() * spots.length)];
@@ -32,7 +34,7 @@ export async function home(light: boolean): Promise<Planet & { moon: Object3D; c
   const [seat, turn, spin, tint] = [new Matrix4(), new Quaternion(), new Quaternion(), new Color()];
   for (let kind = 0; kind < 3; kind++) {
     const mine = woods.filter((_, i) => i % 3 === kind);
-    const lot = new InstancedMesh(pine(random, light ? 5 : 7, light ? 7 : 9), new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }), mine.length);
+    const lot = new InstancedMesh(pine(random, lite ? 4 : light ? 5 : 7, lite ? 5 : light ? 7 : 9), new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 }), mine.length);
     mine.forEach(({ at, tall }, i) => {
       const thick = tall * (0.95 + 0.35 * random());
       lot.setMatrixAt(i, seat.compose(at, turn.setFromUnitVectors(UP, at.clone().normalize()).multiply(spin.setFromAxisAngle(UP, random() * 6)), new Vector3(thick, tall, thick)));

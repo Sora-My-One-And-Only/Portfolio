@@ -1,5 +1,5 @@
 import { BLACK_HOLE_FRAGMENT, DUST_FRAGMENT, DUST_VERTEX, TRAIL_FRAGMENT } from './black-hole-shader';
-import { link, SCREEN_VERTEX, target } from './gl';
+import { CORNERS, link, SCREEN_VERTEX, target } from './gl';
 import { BLACK, CLOSING, SUCK } from './score';
 
 /** 穴と尾は、ぼけていても分からないので、粗く描いて引き伸ばす。長いほうの辺の、いちばん多い画素数 */
@@ -68,10 +68,10 @@ export function createBlackHole(gl: WebGL2RenderingContext, aspect: number, midd
       paint(at, { passed, bend: core * 1.3, pull: 0.3 + 1.5 * between(now, SUCK, SUCK + 3) + 2.5 * between(now, CLOSING - 0.6, BLACK) });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       const dust = programs.dust.use();
-      paint(dust, { wide: aspect, suck: now - SUCK, dot2: spare.height / 480, lean, roll });
+      paint(dust, { wide: aspect, suck: now - SUCK, dot2: 1 / 480, lean, roll });
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
-      gl.drawArrays(gl.POINTS, 0, DUST);
+      gl.drawArrays(gl.TRIANGLES, 0, DUST * CORNERS);
       gl.disable(gl.BLEND);
       [trail, spare] = [spare, trail];
       return { hole: hole.texture, trail: trail.texture };

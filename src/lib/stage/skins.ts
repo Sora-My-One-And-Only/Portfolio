@@ -1,15 +1,30 @@
-import { LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, type Texture, TextureLoader } from 'three';
+import { SceneTextureLoader } from './scene-textures';
+import { compactGraphics } from '../graphics';
+import { LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, Texture } from 'three';
 import table from '../../assets/surfaces/gpt/table.json';
 
 const art = import.meta.glob<string>('../../assets/surfaces/gpt/*.webp', { eager: true, query: '?url', import: 'default' });
-const at = (file: string) => { const url = art[`../../assets/surfaces/gpt/${file}.webp`]; if (!url) throw new Error(`no surface: ${file}`); return url; };
+const mobile = import.meta.glob<string>('../../assets/compact/surfaces/gpt/*.webp', { eager: true, query: '?url', import: 'default' });
+const lite = typeof document === 'undefined' || compactGraphics();
+const at = (file: string) => { const url = (lite ? mobile[`../../assets/compact/surfaces/gpt/${file}.webp`] : null) ?? art[`../../assets/surfaces/gpt/${file}.webp`]; if (!url) throw new Error(`no surface: ${file}`); return url; };
 
 /** GPT に描いてもらい、tools/pbr-make.py でまとめた材質。base：色だけ（影も照りも入っていない）、nor：面の向き、orm：R=くぼみの陰り・G=ざらつき・B=高さ。どれも、つなぎ目なくくり返せる */
 export interface Skin { base: Texture; nor: Texture; orm: Texture; /** くり返し 1 回分の、ほんとうの大きさ（m） */ size: [number, number]; /** 色の平均（光の強さに直した値）。明るさをそろえるときに使う */ mean: [number, number, number] }
 
 export const skinUrl = (name: string, kind: 'base' | 'nor' | 'orm' | 'mask' | 'mat' = 'base') => at(`${name}-${kind}`);
 /** 1 枚を、くり返しの設定にして開く。sharp は、斜めに見たときの細かさ */
-export const tiling = (url: string, colour: boolean, sharp = 8) => new Promise<Texture>((done, fail) => new TextureLoader().load(url, one => { one.wrapS = one.wrapT = RepeatWrapping; one.minFilter = LinearMipmapLinearFilter; one.anisotropy = sharp; if (colour) one.colorSpace = SRGBColorSpace; done(one); }, undefined, fail));
+export async function tiling(url: string, colour: boolean, sharp = 8) {
+  const worker = typeof document === 'undefined';
+  const one = worker ? new Texture(await createImageBitmap(await (await fetch(url)).blob(), {
+    imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none',
+  })) : await new SceneTextureLoader().loadAsync(url);
+  one.wrapS = one.wrapT = RepeatWrapping;
+  one.minFilter = LinearMipmapLinearFilter;
+  one.anisotropy = lite ? Math.min(sharp, 2) : sharp;
+  if (colour) one.colorSpace = SRGBColorSpace;
+  if (worker) one.needsUpdate = true;
+  return one;
+}
 export async function skin(name: string, sharp = 8): Promise<Skin> {
   const [base, nor, orm] = await Promise.all([tiling(skinUrl(name), true, sharp), tiling(skinUrl(name, 'nor'), false, sharp), tiling(skinUrl(name, 'orm'), false, sharp)]);
   const { size, mean } = (table as unknown as Record<string, Pick<Skin, 'size' | 'mean'>>)[name]; return { base, nor, orm, size, mean };

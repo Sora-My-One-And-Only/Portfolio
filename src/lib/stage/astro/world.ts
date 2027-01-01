@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { NeutralToneMapping, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
 import { rest } from '../../rest';
 import type { Staged } from '../../scene/runner';
@@ -32,11 +33,12 @@ const TAKEN = 'a, button, input, select, textarea, label, [role=dialog], [data-k
 export const ASTRO_WORLD: Staged = {
   run(canvas, still, onFail, onReady) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, light = matchMedia('(pointer: coarse)').matches || innerWidth < 800;
+    const lite = compactGraphics();
     let renderer: WebGLRenderer;
-    try { renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (error) { queueMicrotask(() => onFail(error)); return { pulse: () => false, stop() {} }; }
+    try { renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' }); } catch (error) { queueMicrotask(() => onFail(error)); return { pulse: () => false, stop() {} }; }
     renderer.debug.checkShaderErrors = import.meta.env.DEV;
     renderer.toneMapping = NeutralToneMapping;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !lite;
     renderer.shadowMap.type = PCFShadowMap;
     renderer.setPixelRatio(1);
 
@@ -86,7 +88,7 @@ export const ASTRO_WORLD: Staged = {
     const fling = (way = 1) => { if (calm || !whirl) { whirl = way; lash = 0; } if (chapter > 1.9 && chapter < 2.1) spot('spin'); };
 
     function fit() {
-      const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)], scale = Math.min(1.5, devicePixelRatio || 1, Math.sqrt((light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * quality;
+      const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)], scale = Math.min(lite ? 1 : 1.5, devicePixelRatio || 1, Math.sqrt((lite ? 400_000 : light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * quality;
       const next = `${Math.round(wide * scale)}x${Math.round(high * scale)}`;
       if (next !== size) { size = next; renderer.setSize(Math.round(wide * scale), Math.round(high * scale), false); }
       return [wide, high, scale] as const;
@@ -210,7 +212,7 @@ export const ASTRO_WORLD: Staged = {
       scene.add(back.quad, lamp.all, ball);
       await rest(); parts.green = garden(); ball.add(parts.green.all);
       // 物とロボットの足もとをよけて、芝を生やす
-      await rest(); parts.grass = lawn(globe.shared.edges, globe.shared.unspin, [...feet(0), ...stands(0).map(({ lon, lat, size }) => ({ at: plant(0, lon, lat, q, new Vector3()), r: 0.12 * size }))], light); ball.add(parts.grass.all);
+      await rest(); parts.grass = lawn(globe.shared.edges, globe.shared.unspin, [...feet(0), ...stands(0).map(({ lon, lat, size }) => ({ at: plant(0, lon, lat, q, new Vector3()), r: 0.12 * size }))], light || lite); ball.add(parts.grass.all);
       await rest(); parts.sign = title(); ball.add(parts.sign.all);
       await rest(); parts.folk = crew(); ball.add(parts.folk.all);
       await rest(); parts.pod = pods(); ball.add(parts.pod.all);

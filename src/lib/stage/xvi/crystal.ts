@@ -1,3 +1,4 @@
+import { decodedImage } from '../../decoded-image';
 import { BufferAttribute, BufferGeometry, Color, DataArrayTexture, DataTexture, FloatType, Group, LinearFilter, Mesh, NearestFilter, RGBAFormat, ShaderMaterial, type Texture, Vector3, Vector4 } from 'three';
 import { dice } from '../maths';
 import { FILM, light, SKY } from './light';
@@ -201,8 +202,7 @@ export function pictures(urls: string[], own: { shots: { value: DataArrayTexture
   const [wide, high] = [1280, 720], pen = Object.assign(document.createElement('canvas'), { width: wide, height: high }).getContext('2d', { willReadFrequently: true })!, all = new DataArrayTexture(new Uint8Array(wide * high * 4 * FACES), wide, high, FACES), dark = new Color('#05070b').getStyle();
   all.minFilter = all.magFilter = LinearFilter; let on = true;
   urls.forEach((url, i) => {
-    const one = new Image(); one.src = url;
-    one.decode().then(() => {
+    decodedImage(url).then(one => {
       if (!on) return;
       const k = Math.min(wide / one.naturalWidth, high / one.naturalHeight), [w, h] = [one.naturalWidth * k, one.naturalHeight * k];
       pen.fillStyle = dark; pen.fillRect(0, 0, wide, high); pen.drawImage(one, (wide - w) / 2, (high - h) / 2, w, h);

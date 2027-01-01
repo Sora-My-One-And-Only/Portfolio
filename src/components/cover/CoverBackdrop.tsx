@@ -1,11 +1,8 @@
-import { useEffect, useRef, type FC } from 'react';
-import { G, INK, Kit, MONO, clamp01, pal, type Scene } from './kit';
-import { sanatorium } from './scene-sanatorium';
-import { village } from './scene-village';
-import { legacy } from './scene-legacy';
-import { metroArea } from './scene-metro-area';
-import { metroWorld } from './scene-metro-world';
+import { compactGraphics } from '../../lib/graphics';
 import { watchView } from '../../lib/in-view';
+import { useEffect, useRef, useState, type FC } from 'react';
+import { blueprint } from './blueprint';
+import { pal } from './kit';
 
 /** 描く画素数の上限（2560×1440 ほど）。4K の画面で画素をそのまま描くと、絵を送るだけで 1 秒に数コマまで落ちることがある */
 const PIXELS = 3_700_000;
@@ -25,13 +22,11 @@ const PIXELS = 3_700_000;
  */
 export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [local, setLocal] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let width = 0;
     let height = 0;
@@ -40,9 +35,40 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
     let running = true;
     let visible = true;
     const start = performance.now();
-    const paper = document.createElement('canvas');
-    const kit = new Kit(ctx);
-    kit.reduceMotion = reduceMotion;
+    const lite = compactGraphics();
+    let worker: Worker | undefined, pending = 0, stopped = false, startTimer = 0;
+    if (lite && !local && !reduceMotion && typeof Worker !== 'undefined' &&
+        typeof OffscreenCanvas !== 'undefined' && typeof canvas.transferControlToOffscreen === 'function' &&
+        location.protocol !== 'file:' && !(import.meta.env.DEV && location.hash.includes('cover='))) {
+      const retry = () => { if (!stopped) setLocal(true); };
+      try {
+        worker = new Worker(new URL('./blueprint.worker.ts', import.meta.url), { type: 'module' });
+        worker.onmessage = ({ data }) => {
+          clearTimeout(startTimer);
+          if (data.error) retry();
+          else pending--;
+        };
+        worker.onerror = event => { event.preventDefault(); retry(); };
+        worker.onmessageerror = retry;
+        const init = canvas.transferControlToOffscreen();
+        worker.postMessage({ init, start }, [init]);
+        startTimer = window.setTimeout(retry, 8000);
+      } catch {
+        worker?.terminate();
+        retry();
+        return;
+      }
+    }
+    if (!worker && !canvas.getContext('2d')) return;
+    const drawing = worker ? null : blueprint(canvas, start, reduceMotion);
+    const drawPaper = () => drawing?.drawPaper();
+    const render = (now: number) => {
+      if (drawing) drawing.render(now);
+      else if (worker && pending < 2) {
+        pending++;
+        worker.postMessage({ now, pal, width, height, dpr });
+      }
+    };
 
     /* ---------- 配色（ページの CSS 変数から） ---------- */
     const scratch = document.createElement('canvas').getContext('2d');
@@ -76,111 +102,12 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
       drawPaper();
       return true;
     };
-    /** いまの方眼紙を描いたときの、大きさと色 */
-    let drawnFor = '';
-
-    /* ---------- 方眼紙・定規 ---------- */
-    const drawPaper = () => {
-      // 画面いっぱいの紙を作り直すのは重いので、大きさか色が変わったときだけにする
-      const wanted = [width, height, dpr, pal.bg, pal.ink, pal.alpha].join('|');
-      if (wanted === drawnFor) return;
-      drawnFor = wanted;
-      paper.width = Math.round(width * dpr);
-      paper.height = Math.round(height * dpr);
-      const p = paper.getContext('2d');
-      if (!p) return;
-      p.setTransform(dpr, 0, 0, dpr, 0, 0);
-      p.fillStyle = pal.bg;
-      p.fillRect(0, 0, width, height);
-      p.lineWidth = 1;
-      for (let x = 0, i = 0; x <= width; x += G, i++) {
-        p.beginPath();
-        p.moveTo(x + 0.5, 0);
-        p.lineTo(x + 0.5, height);
-        p.strokeStyle = i % 5 === 0 ? INK(0.042) : INK(0.016);
-        p.stroke();
-      }
-      for (let y = 0, i = 0; y <= height; y += G, i++) {
-        p.beginPath();
-        p.moveTo(0, y + 0.5);
-        p.lineTo(width, y + 0.5);
-        p.strokeStyle = i % 5 === 0 ? INK(0.042) : INK(0.016);
-        p.stroke();
-      }
-      p.font = `8px ${MONO}`;
-      p.fillStyle = INK(0.22);
-      p.strokeStyle = INK(0.2);
-      for (let x = 0, i = 0; x <= width; x += G, i++) {
-        const major = i % 5 === 0;
-        p.beginPath();
-        p.moveTo(x + 0.5, 0);
-        p.lineTo(x + 0.5, major ? 9 : 4);
-        p.stroke();
-        if (major && i > 0) p.fillText(String(i), x + 3, 16);
-      }
-      for (let y = 0, i = 0; y <= height; y += G, i++) {
-        const major = i % 5 === 0;
-        p.beginPath();
-        p.moveTo(0, y + 0.5);
-        p.lineTo(major ? 9 : 4, y + 0.5);
-        p.stroke();
-        if (major && i > 0) p.fillText(String(i), 12, y + 3);
-      }
-    };
-
-    /* ---------- 場面 ---------- */
-    const scenes: Scene[] = [sanatorium(kit), village(kit), legacy(kit), metroArea(kit), metroWorld(kit)];
-    let sceneIdx = 0;
-    let cycleStart = start;
-    /** 開発中の確認用：#cover=1&freeze=3.7 でその時刻に止める */
-    let frozenAt: number | null = null;
-
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(PIXELS / (width * height)));
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      kit.width = width;
-      kit.height = height;
-      drawPaper();
-    };
-
-    /** 場面の番号（右上の小さな目次） */
-    const drawIndex = () => {
-      if (width < 640) return;
-      const n = scenes.length;
-      const x0 = width - 40 - n * 22;
-      const y = 34;
-      for (let i = 0; i < n; i++) {
-        const active = i === sceneIdx;
-        ctx.font = `${active ? 'bold ' : ''}9px ${MONO}`;
-        ctx.fillStyle = INK(active ? 0.75 : 0.3);
-        ctx.fillText(String(i + 1).padStart(2, '0'), x0 + i * 22, y);
-        if (active) ctx.fillRect(x0 + i * 22, y + 4, 12, 1.5);
-      }
-    };
-
-    const render = (now: number) => {
-      let t = frozenAt ?? (now - cycleStart) / 1000;
-      if (!reduceMotion && t > scenes[sceneIdx].end) {
-        sceneIdx = (sceneIdx + 1) % scenes.length;
-        cycleStart = now;
-        t = 0;
-      }
-      const scene = reduceMotion ? scenes[0] : scenes[sceneIdx];
-      const g = (now - start) / 1000;
-      kit.taken = [];
-      kit.tag = `${String((reduceMotion ? 0 : sceneIdx) + 1).padStart(2, '0')}/${String(scenes.length).padStart(2, '0')}`;
-      ctx.globalAlpha = 1;
-      ctx.drawImage(paper, 0, 0, width, height);
-      const fade = reduceMotion ? 1 : Math.min(clamp01(t / 0.5), 1 - clamp01((t - (scene.end - 1.0)) / 1.0));
-      ctx.globalAlpha = fade;
-      scene.render(reduceMotion ? scene.still : t, g);
-      ctx.globalAlpha = 1;
-      if (!reduceMotion) drawIndex();
+      dpr = Math.min(lite ? 1 : 2, window.devicePixelRatio || 1, Math.sqrt((lite ? 360_000 : PIXELS) / (width * height)));
+      drawing?.resize(width, height, dpr);
     };
 
     const loop = (now: number) => {
@@ -236,18 +163,10 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-light', 'data-dark'] });
 
-    // 開発中の確認：URL に #cover=3 のように付けると、その場面から始める
-    if (import.meta.env.DEV) {
-      const m = location.hash.match(/cover=(\d)/);
-      if (m) sceneIdx = Math.min(scenes.length - 1, Math.max(0, Number(m[1]) - 1));
-      const at = location.hash.match(/at=([\d.]+)/);
-      if (at) cycleStart = performance.now() - Number(at[1]) * 1000;
-      const fz = location.hash.match(/freeze=([\d.]+)/);
-      if (fz) frozenAt = Number(fz[1]);
-      (window as unknown as { __coverEnds?: number[] }).__coverEnds = scenes.map((s) => s.end);
-    }
-
     return () => {
+      stopped = true;
+      clearTimeout(startTimer);
+      worker?.terminate();
       mo.disconnect();
       cancelAnimationFrame(followRaf);
       cancelAnimationFrame(raf);
@@ -255,7 +174,7 @@ export const CoverBackdrop: FC<{ className?: string }> = ({ className = '' }) =>
       document.removeEventListener('visibilitychange', onVisibility);
       io.disconnect();
     };
-  }, []);
+  }, [local]);
 
-  return <canvas ref={canvasRef} className={`block w-full h-full ${className}`} aria-hidden />;
+  return <canvas key={local ? 1 : 0} ref={canvasRef} className={`block w-full h-full ${className}`} aria-hidden />;
 };

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { RETRY_MS, STEADY_MS } from '../../../lib/lost-canvas';
 import { sky } from '../../../lib/passage/sky';
 import { soundFX } from '../../../lib/sound';
+import { spaceBudget } from '../space-budget';
 import { basisOf, FOCAL, framing, GLOBE, project, SHEET, type Framing, type View } from './camera';
 import { createGalaxy, type Galaxy, type Placed } from './galaxy';
 import type { Orb, Picture, Rope } from './globes';
@@ -9,6 +10,8 @@ import { axesOf, CLUSTERS, footOf, outOf, RING, SPOTS, type Vec3 } from './place
 
 /** 宇宙から外へ引く・中へ戻る・選んだ行き先へ飛びこむ、それぞれにかかる時間（秒） */
 const OPENS = 2.3, CLOSES = 1.5, DIVES = 1.35;
+/** 飛びこむとき、下の宇宙をまた動かし始める所（dive の値）。星図が透け始める 0.5 より、少し前 */
+const WAKES = 0.44;
 /** 銀河が、ひとりでに回る速さ（ラジアン／秒） */
 const SPINS = 0.03;
 /** ドラッグ 1 px で回る角度と、離したときの勢いを、何秒分だけ先へ送るか */
@@ -36,7 +39,7 @@ const PIXELS = 2_600_000;
  * ボタンの中の銀河：画布の大きさ（px）・間隔（ミリ秒）・星の割合・回る速さ（ラジアン／秒）。画布の縦横の比は、styles/cover-starmap.css の .starmap-knob とそろえる。
  * 銀河は、縦も wide の大きさで描いて、cut から下だけを使う（近くで見た、ゆがんだ形にしないで、横いっぱいに見せるため）
  */
-const ICON = { wide: 520, tall: 290, cut: 158, every: 1000 / 30, crowd: 0.3, spins: 0.3 };
+const ICON = { wide: 312, tall: 174, cut: 95, every: 1000 / 24, crowd: 0.18, spins: 0.3 };
 const ICON_VIEW: View = { azimuth: 0.4, elevation: 0.47, distance: 2.06, target: [0, 0, 0], lift: 0 };
 /** 開いてから、球の中の絵を読みこみ始めるまで（秒）。はじめの標志が出てくる間は、じゃまをしない */
 const FURNISHES = 1.6;
@@ -96,6 +99,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     const [box, screen, badge] = [root.current, canvas.current, icon.current];
     if (!box || !screen || !badge) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const budget = spaceBudget();
+    if (life > 0) budget.recover();
     const small = badge.getContext('2d');
     [badge.width, badge.height] = [ICON.wide, ICON.tall];
     const melt = small && melting(small);
@@ -105,7 +110,9 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     /** この端末で、1 度は描けたか。はじめから描けない端末では、待っても変わらない */
     let able = life > 0;
     const broken = (error: unknown) => {
+      const retired = galaxy;
       galaxy = null;
+      retired?.dispose();
       box.dataset.plain = '';
       if (retry) return;
       console.warn('Star map unavailable', error);
@@ -179,6 +186,10 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
     /** 行き先の球と、真ん中の標志を、銀河の中の場所に合わせて置く。押せる所（seat）も、球に重ねておく */
     const place = (eye: ReturnType<typeof basisOf>, lift: number, wide: number, high: number) => {
       const { picked, origin, diving } = now.current;
+      // Measure once, before changing any transforms. A read in the middle
+      // of the seats loop would force the browser to lay the chart out twice.
+      const logo = stage.current;
+      const markWidth = logo?.offsetWidth || 1;
       const anchor = Math.max(0, diving || picked >= 0 ? picked : origin);
       // During a cold load keep the actual globe in view until its live
       // drawing is available. The last logo on the reel belongs elsewhere.
@@ -209,11 +220,10 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         }
         if (i !== anchor) return;
         // 真ん中の標志は、外へ引いていくとき、自分の世界の球へ小さくなって収まり、飛びこむとき、そこから大きくなる
-        const logo = stage.current;
         if (!logo) return;
         const grow = smooth(dive, 0.05, 0.92);
         const held = shrink * (1 - grow), led = shift * (1 - smooth(dive, 0.45, 0.92));
-        const goal = (radius * 2) / GLOBE / (logo.offsetWidth || 1);
+        const goal = (radius * 2) / GLOBE / markWidth;
         // 引き始めは、球のほうがまだ画面より大きいので、先に、標志だけを縮め始める
         const scale = dive > 0 ? mix(1, goal, held) : Math.min(mix(1, goal, held), 1 - 0.7 * smooth(phase, 0.02, 0.5));
         logo.style.transform = held + led > 0.001 ? `translate(${(x - wide / 2) * led}px, ${(y - high / 2) * led}px) scale(${scale})` : '';
@@ -231,21 +241,23 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
       const resting = !open && phase === 0;
       // 着いたあとは、画面が入れ替わるのを待つだけ
       if (done && diving) return;
-      if (resting && (at - drew < ICON.every - 2)) { raf = requestAnimationFrame(loop); return; }
-      const step = last ? Math.min(0.05, (at - last) / 1000) : 0;
+      if (last && at - drew < (resting ? ICON.every - 2 : 8)) { raf = requestAnimationFrame(loop); return; }
+      const elapsed = last ? at - last : 0;
+      const step = Math.min(0.05, elapsed / 1000);
       [last, drew] = [at, at];
-      const [wide, high] = [box.clientWidth, box.clientHeight];
       try {
         if (galaxy && !galaxy.ready()) { raf = requestAnimationFrame(loop); return; }
         able ||= !!galaxy;
         // ボタンは、待ち時間（FURNISHES）が過ぎる前にも押せる。開いたら、すぐに絵の支度を始める（始めないと、閉じるまで、球の中が黒いままになる）
         if (galaxy && !furnished && (open || calm.matches || time > FURNISHES)) {
           furnished = true;
-          void galaxy.furnish(pictures).then(() => {
+          const current = galaxy;
+          void current.furnish(pictures).then(() => {
             // 作り直したときは、球の中の絵がそろってから、標志だけの並びと替わる
-            if (galaxy) delete box.dataset.plain;
+            if (galaxy !== current) return;
+            delete box.dataset.plain;
             wake.current();
-          });
+          }).catch(error => { if (galaxy === current) broken(error); });
         }
         if (resting) {
           // 入れずに戻ってきたときは、はじめから
@@ -275,8 +287,11 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
           return;
         }
         if (open && !diving && !leave(at)) { raf = requestAnimationFrame(loop); return; }
+        const [wide, high] = [box.clientWidth, box.clientHeight];
+        if (galaxy && !calm.matches) budget.sample(phase === 0 ? 0 : elapsed);
         if (diving) {
-          back();
+          // 星図が透け始める（veil、0.5 から）までは、下の宇宙は見えない。先に動かすと、3 枚の画布が重なって、飛びこむ動きが重くなる
+          if (dive > WAKES) back();
           const limit = now.current.aligned ? 1 : 0.22;
           dive = calm.matches ? (now.current.aligned ? 1 : 0) : Math.min(limit, dive + step / DIVES);
         } else {
@@ -330,14 +345,17 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         const eye = view();
         const basis = basisOf(eye);
         place(basis, eye.lift, wide, high);
-        box.style.setProperty('--open', `${smooth(phase, 0.75, 1) * (1 - smooth(dive, 0, 0.2))}`);
+        if (!galaxy) box.style.setProperty('--open', `${smooth(phase, 0.75, 1) * (1 - smooth(dive, 0, 0.2))}`);
         if (galaxy) {
-          const ratio = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(PIXELS / (wide * high)));
+          // 動きを減らす設定では、止めた 1 枚を長く見せるので、いつも細かく描く
+          const detail = calm.matches ? 1 : budget.scale;
+          const ratio = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(PIXELS / (wide * high)) * Math.max(0.56, detail));
           fit(wide, high, ratio);
-          galaxy.draw({ basis, lift: eye.lift, phase, clusters, from: SPOTS[now.current.origin].home, time, birth: smooth(phase, 0.03, 0.5), others: smooth(phase, 0.35, 0.8) * (1 - smooth(dive, 0, 0.5)), veil: 1 - smooth(dive, 0.5, 0.95), start, orbs, ropes }, 1, ratio);
+          galaxy.draw({ basis, lift: eye.lift, phase, clusters, from: SPOTS[now.current.origin].home, time, birth: smooth(phase, 0.03, 0.5), others: smooth(phase, 0.35, 0.8) * (1 - smooth(dive, 0, 0.5)), veil: 1 - smooth(dive, 0.5, 0.95), start, orbs, ropes }, detail, ratio);
         }
-        box.dataset.away = String(phase > 0);
-        box.dataset.ready = String(phase > 0.93 && dive === 0);
+        const awayNow = String(phase > 0), ready = String(phase > 0.93 && dive === 0);
+        if (box.dataset.away !== awayNow) box.dataset.away = awayNow;
+        if (box.dataset.ready !== ready) box.dataset.ready = ready;
         if (!calm.matches || phase !== (open ? 1 : 0)) raf = requestAnimationFrame(loop);
       } catch (error) {
         broken(error);
@@ -369,6 +387,7 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
       document.removeEventListener('visibilitychange', again);
       calm.removeEventListener('change', again);
       galaxy?.dispose();
+      galaxy = null;
     };
   }, [root, canvas, icon, stage, seats, pictures, life]);
 

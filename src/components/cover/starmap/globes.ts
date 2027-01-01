@@ -26,10 +26,11 @@ export interface Picture { scene: string; emblem: string }
 
 /** 絵を、裏で読みこんで、大きさをそろえる */
 async function fetchPicture(url: string, { width, height }: typeof SCENE) {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  return createImageBitmap(image, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
+  // Use the same blob decoder as the world fragments. The offline build
+  // supplies local assets through fetch, keeping the pixels usable by WebGL.
+  const response = await fetch(url);
+  if (!response.ok) throw Error(`Globe texture ${response.status}`);
+  return createImageBitmap(await response.blob(), { resizeWidth: width, resizeHeight: height, resizeQuality: 'high', premultiplyAlpha: 'premultiply' });
 }
 
 /** 行き先の球と、光の糸を描く */
@@ -53,13 +54,16 @@ export function createGlobes(gl: WebGL2RenderingContext, count: number, ropes: n
     /** 絵を 1 枚ずつ読みこむ。読めなかった絵は、ないまま続ける */
     async furnish(pictures: Picture[]) {
       const put = async (shelfOf: WebGLTexture, url: string, size: typeof SCENE, layer: number) => {
+        if (closed) return false;
         const picture = await fetchPicture(url, size).catch(() => null);
-        if (!picture || closed) return false;
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D_ARRAY, shelfOf);
-        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, size.width, size.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-        picture.close();
-        return true;
+        if (!picture) return false;
+        try {
+          if (closed) return false;
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D_ARRAY, shelfOf);
+          gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layer, size.width, size.height, 1, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+          return true;
+        } finally { picture.close(); }
       };
       const settle = (shelfOf: WebGLTexture) => { if (closed) return; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, shelfOf); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); };
       for (const [i, { emblem }] of pictures.entries()) await put(emblems, emblem, EMBLEM, i);

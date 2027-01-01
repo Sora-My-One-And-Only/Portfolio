@@ -1,4 +1,5 @@
-import { Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, type Texture, TextureLoader } from 'three';
+import { SceneTextureLoader } from '../scene-textures';
+import { Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PlaneGeometry, ShaderMaterial, type Texture } from 'three';
 import bank from '../../../assets/scenes/zelda/cloud-bank.webp';
 import drift from '../../../assets/scenes/zelda/cloud-drift.webp';
 import heap from '../../../assets/scenes/zelda/cloud-heap.webp';
@@ -30,7 +31,7 @@ const AROUND: Cloud[] = [['heap', 78, 11, 28], ['tower', 112, 1, 24], ['drift', 
 
 /** 雲：1 枚ずつ、いつもカメラのほうを向く、遠くの板。体積の光を先に計算しておいた絵に、時刻の色を付ける。hour は、いまの章（間は小数） */
 export function clouds(tints: ShaderMaterial['uniforms'], hour: { value: number }) {
-  const all = new Group(), load = new TextureLoader(), plane = new PlaneGeometry(1, 1), list = [...SKIES.flatMap((sky, i) => sky.map(one => [...one, i] as const)), ...AROUND.map(one => [...one, -1] as const)], maps: Texture[] = [];
+  const all = new Group(), load = new SceneTextureLoader(), plane = new PlaneGeometry(1, 1), list = [...SKIES.flatMap((sky, i) => sky.map(one => [...one, i] as const)), ...AROUND.map(one => [...one, -1] as const)], maps: Texture[] = [];
   Object.entries(KINDS).forEach(([kind, [src, ratio]], order) => {
     const mine = list.filter(one => one[0] === kind), shape = new InstancedBufferGeometry().copy(plane as unknown as InstancedBufferGeometry), map = load.load(src);
     maps.push(map); shape.instanceCount = mine.length;

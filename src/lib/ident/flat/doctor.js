@@ -93,7 +93,7 @@ const crack=[
 ].map(cells)
 // The outgoing logo is read from left to right; two of its beats stay silent.
 const SWEEP=[-8,1480],MARK=[64,103]
-// From the eighth beat on the monitor keeps counting to seven, at 130 a minute; the hand comes down on every seventh.
+// From the eighth beat on the monitor keeps counting to seven. The hand comes down on every seventh.
 export const rest=.601
 const PACE=.26,BAR=.336
 export function paint({c},t,now=t){

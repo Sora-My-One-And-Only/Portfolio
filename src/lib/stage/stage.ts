@@ -1,16 +1,17 @@
+import { framing } from './framing';
+import { compactGraphics, rasterBudget } from '../graphics';
 import {
-  EquirectangularReflectionMapping, HalfFloatType, MathUtils, NoToneMapping, PCFShadowMap,
+  EquirectangularReflectionMapping, HalfFloatType, NoToneMapping, PCFShadowMap,
   PerspectiveCamera, PMREMGenerator, Raycaster, Vector2, Vector3, WebGLRenderer, type Texture,
 } from 'three';
 import { EffectComposer, type Pass } from 'postprocessing';
 import { SEAMS, whereAmI, type Moment, type Runner, type Staged } from '../scene/runner';
 import { cancelActiveSmoothScroll } from '../smooth-scroll';
-import { strain } from '../strain';
 import { breathe, setAir, type Air } from './air';
 import { CUE } from './cue';
 import { GradeEffect, type Grade } from './grade';
 import { SMALL } from './leaves';
-import { surroundings } from './load';
+import { propStore, surroundings } from './load';
 import { beyond, close } from './gate';
 import { layer, practiceSky } from './polish';
 import { practice } from './practice';
@@ -47,11 +48,13 @@ export interface Mood {
   /** 道の上のカメラを、さらに動かす（選んだ物へ飛んでいくなど）。eye と aim を書き換える */
   steer?: (now: Moment, seconds: number, eye: Vector3, aim: Vector3) => void;
   /** この天気に入ったとき（草の色・雪など） */
-  enter?: () => void;
+  enter?: (scene: Furnished['scene']) => void;
 }
 
 export interface Set3D extends Partial<Room> {
   moods: Mood[];
+  /** 街と空の光を、あらかじめ地形に焼き込んだ場所。 */
+  baked?: boolean;
   /** 章の変わり目を、真っ暗にはさむか。章の番号と色を書くと、その章へ入るときだけ、その色の幕になる */
   cut?: boolean | Partial<Record<number, string>>;
   /** 天気の数に関わらず、いま見えている章の番号を CSS に渡す（data-room）。場所が 1 つだけの世界で、章ごとに彩蛋を出し入れするため */
@@ -60,6 +63,8 @@ export interface Set3D extends Partial<Room> {
   steady?: boolean;
   /** 横長の版面を使う窓の条件（CSS の @media と同じもの）。当てはまる間は、いつも横長の構図のまま描く。書かないと、幅 ÷ 高さが 1.45 を切ったところから、少しずつ縦長の構図へ寄せる */
   wide?: string;
+  /** 板に本文を重ねる画面だけを指定する。指定しなければ全画面で使う。 */
+  sheetsWhen?: string;
   /** ドット絵のように、縦をこの数だけの粗い升目で描く */
   dots?: number;
   /** 仕上げの前に、もう 1 枚かける絵の処理（世界ごとのもの） */
@@ -70,11 +75,12 @@ export interface Set3D extends Partial<Room> {
 
 /** 画素数の上限。力の弱い端末では、さらに下げる */
 const [PIXELS, PIXELS_LIGHT] = [2_300_000, 1_000_000];
+const [SLOWER, LOWEST, HEAVY_MS] = [0.84, 0.42, 22];
 /** 動きを減らす設定で、合図（cue.ts）のあとに描き続ける長さ。明かりが移りきるまで（ミリ秒） */
 const NUDGED_MS = 900;
 
 /** いまの章。お礼の章の中でも、端まで進むほど 1 まで増える */
-function reached() {
+export function reached() {
   const chapter = whereAmI(), last = document.getElementById('ending')?.getBoundingClientRect();
   if (chapter === null || !last) return chapter;
   return chapter + Math.max(0, Math.min(1, (innerHeight * 0.55 - last.top) / last.height));
@@ -83,7 +89,8 @@ function reached() {
 /** Three.js で組んだ世界を、ページのうしろに描き続ける。使い方は scene/runner.ts の runScene と同じ */
 function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | null, onFail: (error: unknown) => void, onReady: () => void): Runner {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const light = matchMedia('(pointer: coarse)').matches || innerWidth < 800;
+  const lite = compactGraphics();
+  const light = lite || matchMedia('(pointer: coarse)').matches || innerWidth < 800;
   breathe();
 
   let renderer: WebGLRenderer;
@@ -96,7 +103,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   // 誤りを尋ねると、そのつど組み立てが終わるのを待たされるので、開発中だけにする
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.toneMapping = NoToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lite;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setPixelRatio(1);
 
@@ -105,17 +112,25 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   const composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, multisampling: light || set.dots ? 0 : 4 });
   if (set.dots) canvas.style.imageRendering = 'pixelated';
   const extra = set.extra?.(camera);
-  const grade = new GradeEffect();
+  const grade = new GradeEffect(set.baked);
   const rays = light || !set.moods.some(one => one.rays) ? null : new RaysPass(camera);
-  const skies = new Map<Sky, { around: Texture; art: Texture }>();
+  const skies = new Map<Sky, { around: Texture; art: Texture | null }>();
   const moods = set.moods.map(({ room = set as Room, ...mood }) => ({ ...mood, room, follow: road(mood.shots) }));
   const rooms = new Map<Room, Furnished>();
-  const past = moods.some(one => one.room.exit) ? beyond(renderer, light ? 0.6 : 0.8, light ? 0 : 4) : null;
+  const past = moods.some(one => one.room.exit) ? beyond(renderer, lite ? 0.46 : light ? 0.6 : 0.8, light ? 0 : 4) : null;
   const frame = new Vector2();
 
-  const [eye, aim, side, spot] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-  let [raf, last, ticked, drawnAt, clock, chapter, scrolled, goal, aside, quality, shut] = [0, 0, 0, 0, 0, -1, -1, 0, -1, 1, 0];
-  const weary = strain(22, 26, 0.84, 0.42);
+  const spot = new Vector3();
+  const look = framing(camera, light, set.steady);
+  let [raf, last, drawnAt, clock, chapter, scrolled, goal, aside, shut] = [0, 0, 0, 0, -1, -1, 0, -1, 0];
+  const budget = rasterBudget(lite, HEAVY_MS, 26, LOWEST, SLOWER, 30);
+  let awaiting: Room | undefined;
+  let lastScroll = -Infinity;
+  let previousPage: number | null = null;
+  function moodAt(at: number) {
+    for (let i = moods.length - 1; i > 0; i--) if (at >= moods[i].from) return moods[i];
+    return moods[0];
+  }
   let [ready, shown, stopped] = [false, false, false];
   let [turns, nudged] = [CUE.turns, -NUDGED_MS];
   let mood: typeof moods[number] | undefined;
@@ -131,8 +146,8 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
 
   function fit() {
     const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)];
-    const full = Math.min(1.5, devicePixelRatio || 1);
-    const scale = set.dots ? set.dots / high : Math.min(full, Math.sqrt((light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * quality;
+    const full = Math.min(lite ? 1 : 1.5, devicePixelRatio || 1);
+    const scale = set.dots ? set.dots / high : Math.min(full, Math.sqrt((lite ? 300_000 : light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * budget.scale;
     const next = `${Math.round(wide * scale)}x${Math.round(high * scale)}`;
     if (next === size) return;
     size = next;
@@ -165,14 +180,14 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     setAir(next.air);
     grade.dress(next.grade ?? {});
     if (rays) [rays.power, rays.clear] = [next.rays ?? 0, next.clear ?? 0];
-    next.enter?.();
+    next.enter?.(place.scene);
   }
 
   /** 場所の空と太陽を、その天気に合わせる */
   function dress({ air, sky, sun: ray, room, ...next }: typeof moods[number]) {
     const { scene, dome, sun } = rooms.get(room)!;
     const turn = Math.atan2(sky.sun[2], sky.sun[0]) - Math.atan2(air.sun[2], air.sun[0]);
-    const { around, art } = skies.get(sky)!;
+    const { around = null, art = null } = skies.get(sky) ?? {};
     scene.environment = around;
     scene.environmentIntensity = next.light;
     scene.environmentRotation.y = turn;
@@ -182,7 +197,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     uniforms.turn.value = turn;
     uniforms.haze.value = next.haze ?? 0.8;
     uniforms.disc.value = next.disc ?? 1;
-    dome.visible = next.seen > 0;
+    dome.visible = !!art && next.seen > 0;
     if (ray) {
       sun.color.set(ray.color);
       sun.position.copy(sun.target.position).addScaledVector(spot.set(...air.sun).normalize(), (room.shadow?.reach ?? 20) * 2);
@@ -194,34 +209,8 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
   /** その章へ入るときに、幕をはさむか */
   const cuts = (at: number) => set.cut === true || !!(set.cut && set.cut[at]);
 
-  function look(now: Moment, seconds: number) {
-    const { ride, follow, steer, sway = 0.35 } = mood!;
-    const portrait = broad?.matches ? 0 : 1 - MathUtils.smoothstep(camera.aspect, 0.8, 1.45);
-    let { fov, tall, shift, steady } = follow(now.chapter, eye, aim, broad?.matches);
-    const box = ride && !light && document.getElementById(ride.section);
-    const walk = box ? box.offsetHeight - innerHeight : 0;
-    const riding = box && walk > innerHeight * 0.5;
-    if (riding) { fov = ride!.go(MathUtils.clamp(-box.getBoundingClientRect().top / walk, 0, 1), camera.aspect, eye, aim); tall = shift = 0; }
-    const held = import.meta.env.DEV && (window as unknown as { eye?: { at: number[]; to: number[]; fov?: number } }).eye;
-    if (held) { eye.fromArray(held.at); aim.fromArray(held.to); fov = held.fov ?? 40; tall = shift = 0; }
-    camera.fov = riding ? fov : MathUtils.lerp(fov, Math.min(74, fov * 1.32), portrait);
-    if ((steady || set.steady) && portrait < 0.2 && camera.aspect < 16 / 9) camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(fov / 2)) * 16 / 9 / camera.aspect));
-    if (!held) steer?.(now, seconds, eye, aim);
-    side.subVectors(aim, eye).cross(camera.up).normalize();
-    aim.addScaledVector(side, tall * portrait);
-    if (!riding) {
-      // マウスの分のずれに、手で持っているような、ゆっくりした揺れを足す
-      eye.addScaledVector(side, sway * (now.pointer[0] + 0.12 * Math.sin(now.clock * 0.37)));
-      eye.y += sway * 0.45 * (now.pointer[1] + 0.16 * Math.sin(now.clock * 0.29 + 1.3));
-    }
-    camera.position.copy(eye);
-    camera.lookAt(aim);
-    camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, -shift * (1 - portrait) * canvas.clientWidth / 2, 0, canvas.clientWidth, canvas.clientHeight);
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-  }
-
   const { pin, lay } = fasten(canvas, camera);
+  const boards = set.sheetsWhen ? matchMedia(set.sheetsWhen) : null;
 
   const dressed = new Set<Room>();
   /** 壁の穴の向こうに、次の部屋を描く */
@@ -259,53 +248,66 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     if (stopped || document.hidden) return;
     raf = requestAnimationFrame(loop);
     if (!ready) return;
-    // 重いかどうかは、描かなかったコマも含めた間で見る。描いたコマどうしで計ると、専用ページのうしろで、わざと間引いた分まで重いと見なし、戻ったときに景色がぼやける
-    [quality, ticked] = [weary(time - ticked), time];
     try {
-      const turned = scrollY !== scrolled;
+      const page = still(), turned = scrollY !== scrolled || page !== previousPage;
       if (turned) {
+        previousPage = page;
+        if (lite && scrolled >= 0) lastScroll = time;
         scrolled = scrollY;
-        goal = still() ?? reached() ?? goal;
+        goal = page ?? reached() ?? goal;
         if (chapter < 0 || calm) chapter = goal;
-      } else goal = still() ?? goal;
+      }
       if (CUE.turns !== turns) [turns, nudged] = [CUE.turns, time];
       // 幕が閉じている間（まだ組み立てている場所へ来たとき）は、開ききるまで描く
       if (shown && calm && !turned && !shut && time - nudged > NUDGED_MS && Math.abs(goal - chapter) < 0.0005) return;
       // 専用ページを読んでいる間は、うしろの景色を間引く
-      if (still() !== null && aside > 0.98 && time - drawnAt < 60) return;
+      if (page !== null && aside > 0.98 && time - drawnAt < 60) return;
       const delta = last ? Math.min(100, time - last) : 16;
       last = drawnAt = time;
       if (!calm) clock += delta / 1000;
       const ease = 1 - Math.exp(-delta / 190);
       // 幕をはさむ世界では、章が変わったら、幕の裏で一気に移る（前の章の景色を引きずらない）
-      const [low, high] = [Math.floor(goal), Math.floor(chapter)].sort((a, b) => a - b);
-      const jumps = Array.from({ length: high - low }, (_, i) => low + i + 1).some(cuts);
+      const low = Math.floor(Math.min(goal, chapter)), high = Math.floor(Math.max(goal, chapter));
+      let jumps = false;
+      for (let at = low + 1; at <= high; at++) if (cuts(at)) { jumps = true; break; }
       chapter = jumps || Math.abs(goal - chapter) < 0.0004 ? goal : chapter + (goal - chapter) * ease;
       pointer.forEach((at, i) => { pointer[i] = at + (aimed[i] - at) * (calm ? 1 : 1 - Math.exp(-delta / 420)); });
-      const away = still() === null ? 0 : 1;
+      const away = page === null ? 0 : 1;
       aside = aside < 0 || calm ? away : aside + (away - aside) * ease;
       fit();
-      const next = moods.filter(one => chapter >= one.from).pop() ?? moods[0];
+      const next = moodAt(chapter);
       // まだ組み立てている場所には、入れない。できるまで、幕を閉じて待つ
       const waits = !rooms.has(next.room);
-      if (waits) furnishNext(next.room).catch(error => { stop(); onFail(error); }); else if (next !== mood) change(next);
+      if (waits) {
+        if (awaiting !== next.room) {
+          awaiting = next.room;
+          furnishNext(next.room).catch(error => {
+            if (!stopped && awaiting === next.room) { stop(); onFail(error); }
+          });
+        }
+      } else {
+        awaiting = undefined;
+        if (next !== mood) change(next);
+      }
       // 幕の裏で待っている間も、文字のうしろに仮の地が要る（SceneBackdrop）
       if (shown && waits === (root.dataset.scene === 'on')) { if (waits) delete root.dataset.scene; else root.dataset.scene = 'on'; }
+      // まだ用意の途中の場所へ移ったら、一度幕を閉じた後は前の場所を描き直さない。
+      if (lite && shown && waits && shut === 1) return;
       shut = Math.max(waits ? 1 : 0, shut - delta / 500);
       const now: Moment = { clock, chapter, aspect: camera.aspect, pixel: 0, pulse: 0, aside, pointer };
       // 画面に留めた版面を、章の進み具合（4 分の 1 きざみ）で出し入れするための札
+      const veil = set.cut && !away ? veiled(cuts) : { power: 0, at: 0 };
       const leg = String(Math.floor(chapter * 4) / 4);
       if (root.dataset.leg !== leg) root.dataset.leg = leg;
       if (set.counted) { const room = String(Math.floor(chapter + 0.02)); if (root.dataset.room !== room) root.dataset.room = room; }
-      look(now, delta / 1000);
+      look(mood!, now, delta / 1000, canvas.clientWidth, canvas.clientHeight, broad?.matches);
       for (const act of place.acts) act(now, delta / 1000);
       extra?.act(now);
       through(now, delta / 1000);
       const { pins, sheets } = mood!.room;
       if (pins && !away) pin(pins);
-      if (sheets && !away) lay(sheets);
+      if (sheets && !away && (!boards || boards.matches)) lay(sheets);
       grade.aside = aside;
-      const veil = set.cut && still() === null ? veiled(cuts) : { power: 0, at: 0 };
       grade.veil = Math.max(shut, veil.power);
       if (typeof set.cut === 'object') grade.mist = set.cut[veil.at] ?? '#000';
       composer.render(delta / 1000);
@@ -313,8 +315,9 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
         shown = true;
         onReady();
         // 仮の置き場所から、板の上へ移った分を、同じコマのうちに計算し直す
-        if (sheets && !away) lay(sheets);
+        if (sheets && !away && (!boards || boards.matches)) lay(sheets);
       }
+      budget.sample(delta, page === null && !calm);
     } catch (error) {
       stop();
       onFail(error);
@@ -340,31 +343,34 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     removeEventListener('pointermove', point);
     delete root.dataset.room;
     delete root.dataset.leg;
-    maker.dispose();
+    maker?.dispose();
     past?.dispose();
     composer.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   }
 
-  const maker = new PMREMGenerator(renderer);
-  const lit = practiceSky(renderer, maker);
+  const maker = set.baked ? null : new PMREMGenerator(renderer);
+  const lit = maker && practiceSky(renderer, maker, lite);
   /** 場所を 1 つ組み立てる。空・モデル・質感まで済ませてから、入れるようにする */
+  const props = lite ? propStore() : undefined;
   const under = new Map<Room, Promise<void>>();
   function furnishNext(room: Room) {
     if (!under.has(room)) {
       under.set(room, (async () => {
         const uses = moods.filter(one => one.room === room);
-        const skyward = Promise.all([...new Set(uses.map(one => one.sky))].filter(sky => !skies.has(sky)).map(async sky => {
-          const [around, art] = await Promise.all([surroundings(sky.light), skyArt(sky.seen), lit]);
+        const skyward = maker && Promise.all([...new Set(uses.map(one => one.sky))].filter(sky => !skies.has(sky)).map(async sky => {
+          const visible = moods.some(one => one.sky === sky && one.seen > 0);
+          const [around, art] = await Promise.all([surroundings(sky.light), visible ? skyArt(sky.seen) : null, lit]);
+          if (stopped) { around.dispose(); art?.dispose(); return; }
           around.mapping = EquirectangularReflectionMapping;
           skies.set(sky, { around: maker.fromEquirectangular(around).texture, art });
           around.dispose();
         }));
-        const [made] = await Promise.all([furnish(room, camera, light, renderer), skyward]);
+        const [made] = await Promise.all([furnish(room, camera, light, renderer, lite, props), skyward]);
         if (stopped) return;
-        made.scene.environment = skies.get(uses[0].sky)!.around;
-        await warm(renderer, made, camera);
+        made.scene.environment = skies.get(uses[0].sky)?.around ?? null;
+        await warm(renderer, made, camera, () => stopped, lite);
         if (!stopped) rooms.set(room, made);
       })());
     }
@@ -375,9 +381,9 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     let first = moods[0];
     const here = () => {
       chapter = Math.max(0, still() ?? reached() ?? 0);
-      return first = moods.filter(one => chapter >= one.from).pop() ?? moods[0];
+      return first = moodAt(chapter);
     };
-    shade = layer(composer, camera, set, grade, rays, extra?.pass, light);
+    shade = layer(composer, camera, lite ? { ...set, bloom: { power: 0, edge: 1 } } : set, grade, rays, extra?.pass, light);
     fit();
     const polished = practice(renderer, () => { composer.render(0); rays?.rehearse(renderer); });
     // 組み立てている間に、ほかの章へ進んでいたら、そこの場所もできてから見せる
@@ -386,10 +392,25 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
     change(first);
     ready = true;
     wake();
-    // ほかの場所は、見ている間に、近い章から 1 つずつ
-    for (const { room } of [...moods].sort((a, b) => Math.abs(a.from - chapter) - Math.abs(b.from - chapter))) {
-      // 裏での用意に失敗しても、いまの場所は止めない。入るときに、もう一度組み立てる
-      if (!stopped) await furnishNext(room).catch(error => { under.delete(room); console.warn(error); });
+    // 先読み中に章を飛ばしても、いま見ている場所とその次を優先する。
+    // 同じ場所を使う章（村・武器商人）は二度用意しない。
+    const pending = new Set(moods.map(one => one.room));
+    while (!stopped && pending.size) {
+      const here = moods.indexOf(moodAt(chapter));
+      let next = here;
+      for (let offset = 0; offset < moods.length; offset++) {
+        if (pending.has(moods[here + offset]?.room)) { next = here + offset; break; }
+        if (pending.has(moods[here - offset]?.room)) { next = here - offset; break; }
+      }
+      const { room } = moods[next];
+      // 入りたい章は loop から直接開く。操作中は、遠い部屋の組み立てを後に回す。
+      if (lite && !under.has(room) && ((awaiting && !rooms.has(awaiting)) || (Math.abs(next - here) > 1 && performance.now() - lastScroll < 220))) {
+        await new Promise(done => setTimeout(done, 80));
+        continue;
+      }
+      pending.delete(room);
+      // 裏で失敗しても、いまの場所は止めない。入るときにもう一度組み立てる。
+      await furnishNext(room).catch(error => { under.delete(room); console.warn(error); });
     }
   }
   prepare().catch(error => { if (!stopped) { stop(); onFail(error); } });

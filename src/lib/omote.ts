@@ -1,4 +1,5 @@
 import { read, write } from './reader-storage';
+import { currentEntry, entryAddress, previewEntry } from './preview-entry';
 
 /**
  * 表版（うさぎだけが残った古いサイト）の決まりごと。
@@ -42,8 +43,12 @@ export const hideName = (text: string) => text.replace(/sora/gi, LOST_NAME);
 const UNSEALED = 'unsealed';
 const SEARCHING = 'omote-searching';
 
-export const readUnsealed = () => read(UNSEALED) === '1';
-export const saveUnsealed = (open: boolean) => write(UNSEALED, open ? '1' : '');
+export const readUnsealed = () => previewEntry ? currentEntry() === 'ura' : read(UNSEALED) === '1';
+export function saveUnsealed(open: boolean) {
+  if (!previewEntry) return write(UNSEALED, open ? '1' : '');
+  history.replaceState(history.state, '', entryAddress(location.href, open));
+  return true;
+}
 
 // 名前を探していることは、タブを閉じるまでだけ覚える（次の訪問では最初から探せるように）。
 export const readSearching = () => read(SEARCHING, true) === '1';

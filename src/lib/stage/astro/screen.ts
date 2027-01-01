@@ -1,6 +1,7 @@
-import { ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, type Texture } from 'three';
+import { SceneTextureLoader } from '../scene-textures';
+import { ShaderMaterial, SRGBColorSpace, Vector2, type Texture } from 'three';
 
-const loader = new TextureLoader(), kept = new Map<string, Texture>();
+const loader = new SceneTextureLoader(), kept = new Map<string, Texture>();
 /** 絵を読む。1 度読んだものは、使い回す */
 export function picture(url: string) {
   let one = kept.get(url);

@@ -1,5 +1,5 @@
 export const notes={
- idea:'兔子就是那把用废铁拼出来的 V 形吉他：两只长耳朵是琴身的两翼，脸是白色护板，眼睛是带黄色 X 的音量旋钮，蝴蝶结是一颗蝶形螺母，中间嵌着播放器。琴颈从 SORA STUDIO 中间穿过，白色裂纹大字压在青色爆炸形上。2.5 秒正好六拍：旧标志先被敲成一块块钢板，播放器放出闪电，把钢板按拍吸过来，拼成吉他和字；静一下，第三拍一记扫弦，标题裂开，颜色像半调网点一样从播放器铺出去。之后一直跟着拍子：字母轮流跳，旋钮和齿轮每拍转一格，爆炸形像均衡器，每两小节钢板飞出去翻一圈再被吸回来。',
+ idea:'兔子就是那把用废铁拼出来的 V 形吉他：两只长耳朵是琴身的两翼，脸是白色护板，眼睛是带黄色 X 的音量旋钮，蝴蝶结是一颗蝶形螺母，中间嵌着播放器。琴颈从 SORA STUDIO 中间穿过，白色裂纹大字压在青色爆炸形上。3.75 秒正好六拍：旧标志先被敲成一块块钢板，播放器放出闪电，把钢板按拍吸过来，拼成吉他和字；静一下，第三拍一记扫弦，标题裂开，颜色像半调网点一样从播放器铺出去。之后一直跟着拍子：字母轮流跳，旋钮和齿轮每拍转一格，爆炸形像均衡器，每两小节钢板飞出去翻一圈再被吸回来。',
  research:'标题是白色粗重的斜体漫画字，两行错落，裂纹从左下往右上、越往右越平，右下有硬黑影；预告片片尾里标题先完整出现，再被一鞭打裂，后面喷出黄色。主角用原本捡垃圾的磁力杆吸来废铁，成了他的吉他；世界和战斗都跟着节拍动；光和雾画成半调网点。取舍：不画主角和猫，不描原标题的字。',
  sources:['https://news.xbox.com/en-us/2023/10/04/hi-fi-rush-exclusive-oral-history/','https://www.techradar.com/gaming/the-making-of-hi-fi-rush-with-director-john-johanas','https://en.wikipedia.org/wiki/Hi-Fi_Rush','https://www.gcores.com/articles/181912','https://gdcvault.com/play/1034330/3D-Toon-Rendering-in-Hi'],
 }
@@ -159,7 +159,7 @@ const burst=(push,turn=0,grow=1,echo=0)=>{
  const a=turn*D,go=(x,y,l)=>{const X=x-C[0],Y=y-C[1],h=hypot(X,Y),k=(h+l)/h*grow;return (C[0]+(X*cos(a)-Y*sin(a))*k).toFixed(1)+' '+(C[1]+(X*sin(a)+Y*cos(a))*k).toFixed(1)}
  return 'M'+spikes.map(([x,y,k,X,Y,e],i)=>go(x,y,push(i)*k-(echo?(1-e)*hypot(x-C[0],y-C[1]):0))+'L'+go(X,Y,0)).join('L')+'Z'
 }
-// ---- time. 144 beats a minute: the 2.5 seconds are exactly six beats, everything happens on a sixteenth of them ----
+// ---- time. six beats per exposure, subdivided into sixteenth notes ----
 const N=1/24
 const ring=(t,n,life,speed)=>{const a=t-n*N;return a<0?0:exp(-a/life)*cos(a*speed)}     // swings and dies away
 const thump=(t,n,life=.035)=>{const a=t-n*N;return a<0?0:exp(-a/life)*min(1,.4+a*70)}    // jumps up, dies away

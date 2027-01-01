@@ -4,7 +4,7 @@ import { touchable } from '../touch';
 /** 広い版面の条件。world-dmc-*.css の @media と、必ずそろえる */
 export const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 11/10)';
 /** 章を画面に留めて、その場で切り替えられるか（world-dmc-wide.css の、留める所の条件と同じ） */
-export const HOLDS = !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('animation-timeline: view()');
+export const HOLDS = typeof window !== 'undefined' && !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('animation-timeline: view()');
 /** 画面の部品と、うしろの場面とのやりとり。部品が書き、場面が毎コマ読む */
 export const link = {
   /** 履歴：指している入口（なければ -1） */ topic: -1,

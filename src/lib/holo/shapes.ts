@@ -59,9 +59,17 @@ function depthOf(mask: Uint8Array, { cols, rows }: Grid) {
     const size = a * a * stepX * stepX + b * b * stepY * stepY;
     if (size < near[i]) { near[i] = size; far[i * 2] = a; far[i * 2 + 1] = b; }
   };
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { pull(x, y, -1, 0); pull(x, y, 0, -1); pull(x, y, -1, -1); pull(x, y, 1, -1); }
-  for (let y = rows - 1; y >= 0; y--) for (let x = cols - 1; x >= 0; x--) { pull(x, y, 1, 0); pull(x, y, 0, 1); pull(x, y, 1, 1); pull(x, y, -1, 1); }
-  return near.map(Math.sqrt);
+  // 線や目のように空きの多い部品では、外側の点には近くの縁を探す必要がない。
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!near[y * cols + x]) continue;
+    pull(x, y, -1, 0); pull(x, y, 0, -1); pull(x, y, -1, -1); pull(x, y, 1, -1);
+  }
+  for (let y = rows - 1; y >= 0; y--) for (let x = cols - 1; x >= 0; x--) {
+    if (!near[y * cols + x]) continue;
+    pull(x, y, 1, 0); pull(x, y, 0, 1); pull(x, y, 1, 1); pull(x, y, -1, 1);
+  }
+  for (let i = 0; i < near.length; i++) if (near[i]) near[i] = Math.sqrt(near[i]);
+  return near;
 }
 
 export interface Part { draw: (c: CanvasRenderingContext2D) => void; /** 真ん中の奥行き */ z: number; /** ふくらむ厚み */ thick: number; warm?: boolean; /** 表の面だけに出す（目など） */ front?: boolean; /** 向こうが透ける、うすい面（ガラスや水）の明るさ。暖かい色でも、縁だけが光る */ clear?: number; /** ほかの形の中に入っている物。表の面だけを描き、まわりの面とつなぐ線も消す（重なって、白くつぶれるため） */ inner?: boolean }

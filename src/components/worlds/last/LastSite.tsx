@@ -1,4 +1,6 @@
-import type { FC } from 'react';
+import { compactGraphics } from '../../../lib/graphics';
+import { COMPACT_STREET } from '../../../lib/stage/last/compact';
+import { useState, type FC } from 'react';
 import { LAST_STREET } from '../../../lib/stage/last/street';
 import '../../../styles/world-last.css';
 import '../../../styles/world-last-sections.css';
@@ -20,9 +22,11 @@ import { Seasons } from './Seasons';
 const LastSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;
   const { locale } = nav;
+  // 画面を回すたびに素材一式を読み直さない。横長になった時の描画先は SceneBackdrop が切り替える。
+  const [street] = useState(() => compactGraphics(true) ? COMPACT_STREET : LAST_STREET);
   useFocusedChapter();
   return (
-    <WorldShell {...props} id="last" spec={LAST_STREET} still={1.4} flows header={<Seasons {...props} />}>
+    <WorldShell {...props} id="last" spec={street} still={1.4} flows header={<Seasons {...props} />}>
       <LastCover locale={locale} onGo={scroll.scrollToSection} />
       <LastAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <LastWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

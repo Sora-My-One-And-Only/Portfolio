@@ -46,7 +46,7 @@ export const ZeldaWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         <div className="ze-more" data-near="2"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>
         <div className="ze-plates" data-near="2" {...glide.bind} role="group" aria-label={c.worksTitle}>
           {FRONT_WORKS.map((one, i) => (Math.abs(i - index) < 2 && (wide || i === index)) && (
-            <button key={one.id} type="button" className="ze-plate" data-work={i} data-sheet={`plate-${i}`} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index || undefined} aria-label={one.title[locale]} onClick={() => (i === index ? open(one) : pick(i))}><img src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></button>
+            <button key={one.id} type="button" className="ze-plate" data-work={i} data-sheet={`plate-${i}`} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index || undefined} aria-label={one.title[locale]} onClick={() => (i === index ? open(one) : pick(i))}><img loading="lazy" decoding="async" src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></button>
           ))}
         </div>
         <div className="ze-steps" data-near="2">

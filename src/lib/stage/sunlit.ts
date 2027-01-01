@@ -1,6 +1,5 @@
 import { DepthTexture, LessEqualCompare, LinearFilter, type Matrix4, MeshBasicMaterial, OrthographicCamera, type Scene, type Texture, UnsignedIntType, Vector3, type WebGLRenderer, WebGLRenderTarget } from 'three';
 
-const SIZE = 2048;
 /** 影を読むのに要る値。世界ごとの光の組（look.ts の light）に入れておく */
 export interface Shade { sunWay: { value: Vector3 }; /** 太陽から見た、いちばん手前までの深さ */ shadeMap: { value: Texture | null }; shadeView: { value: Matrix4 }; shadeOn: { value: number } }
 
@@ -18,12 +17,24 @@ float sunlit(vec3 at) {
 }`;
 
 /** 影：太陽のほうから、いちばん手前までの深さを 1 枚に写しておく。写すのは、場面の近く（reach の範囲）だけ。影を落とすものには、層 1 を付ける */
-export function shadeMap(scene: Scene, light: Shade) {
+export function shadeMap(scene: Scene, light: Shade, lite = false) {
+  const SIZE = lite ? 2 : 2048;
+  let cleared = false;
   const target = new WebGLRenderTarget(SIZE, SIZE, { depthTexture: new DepthTexture(SIZE, SIZE, UnsignedIntType) }), eye = new OrthographicCamera(-1, 1, 1, -1, 1, 220), plain = new MeshBasicMaterial({ colorWrite: false }), side = new Vector3();
   eye.layers.set(1); const deep = target.depthTexture!; deep.compareFunction = LessEqualCompare; deep.minFilter = deep.magFilter = LinearFilter;
   light.shadeMap.value = target.depthTexture;
   return {
     draw(renderer: WebGLRenderer, mid: Vector3, reach: number) {
+      // sampler2DShadow には有効な深度テクスチャが要る。簡易版では白のまま一度だけ用意する。
+      if (lite) {
+        if (!cleared) {
+          const old = renderer.getRenderTarget();
+          renderer.setRenderTarget(target); renderer.clear(); renderer.setRenderTarget(old);
+          cleared = true;
+        }
+        light.shadeOn.value = 0;
+        return;
+      }
       const way = light.sunWay.value;
       // 日が低すぎると、影が伸びすぎて形をなくすので、少し高い所から射すことにする
       eye.position.copy(mid).addScaledVector(side.set(way.x, Math.max(0.16, way.y), way.z).normalize(), 110);

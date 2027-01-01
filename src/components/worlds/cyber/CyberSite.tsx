@@ -1,5 +1,7 @@
 import type { FC } from 'react';
 import { CurrentSection } from '../../../hooks/useActiveSection';
+import '../../../styles/world-cyber.css';
+import '../../../styles/world-cyber-sections.css';
 import { CYBER_CITY } from '../../../lib/scene/cyber-city';
 import { PageStage } from '../../layout/PageStage';
 import { SceneBackdrop } from '../SceneBackdrop';

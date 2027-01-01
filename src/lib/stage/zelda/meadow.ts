@@ -52,8 +52,8 @@ function blades(many: number, span: number, tall: number, wide: number, ground: 
   return mesh;
 }
 
-export function meadow(ground: Record<string, { value: unknown }>, light_: boolean) {
-  const all = [blades(light_ ? 15000 : 56000, 34, 0.30, 0.030, ground, false), blades(light_ ? 9000 : 36000, 130, 0.50, 0.12, ground, false), blades(light_ ? 1200 : 4200, 54, 0.40, 0.055, ground, true)];
+export function meadow(ground: Record<string, { value: unknown }>, light_: boolean, lite = false) {
+  const all = [blades(lite ? 6600 : light_ ? 15000 : 56000, 34, 0.30, 0.030, ground, false), blades(lite ? 3900 : light_ ? 9000 : 36000, 130, 0.50, 0.12, ground, false), blades(lite ? 660 : light_ ? 1200 : 4200, 54, 0.40, 0.055, ground, true)];
   return {
     all,
     /** カメラの向いているほうへ、生える所を寄せる */

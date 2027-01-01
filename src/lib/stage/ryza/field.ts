@@ -1,3 +1,4 @@
+import { compactGraphics } from '../../graphics';
 import { Group, Mesh, PerspectiveCamera, Scene, type ShaderMaterial, Vector3 } from 'three';
 import { clay } from '../clay';
 import { weld } from '../forge';
@@ -35,8 +36,9 @@ export async function field(kit: Closet, rest: () => Promise<void>) {
   const near: Puff[] = [[5.9, 4.6, -5.4, 1.35], [7.3, 5.2, -5.8, 1.6], [6.7, 6.1, -5.6, 1.4], [5.1, 5.6, -5.2, 0.95], [8.4, 4.2, -5.6, 1.3]], woods: Puff[] = [[-9.5, -13, 1.5], [-7.4, -14, 1.2], [-11.8, -12, 1.8], [-4.2, -24, 1.7], [-1.8, -26, 1.5], [4.6, -22, 1.5], [6.6, -21, 1.9], [9.4, -17, 1.8], [12.2, -16, 2.2], [-15, -26, 2.4], [15, -27, 2.4], [2.9, -30, 1.4]].map(([x, z, r]) => [x, rise(x, z) + r * 0.72, z, r]);
   const wood = trunk(4.6, 3), tree = drawn(wood, sky, { grain: 3, rag: 0.4 }); tree.position.set(6.6, 0, -5.6); scene.add(tree, puffs(sky, bloom(near, 11, 5), { pal: sky.leaf, grain: 1.5, rag: 0.5, swell: 0.12 }), puffs(sky, bloom(woods, 7, 6), { pal: sky.leaf, grain: 0.9, rag: 0.5, detail: 2 }));
   const home = cottage(), house = drawn(home.walls, sky, { grain: 3.4, rag: 0.24, thick: 0.0010 }), [hx, hz] = [0.6, -19]; house.add(new Mesh(home.lights, lamp(sky, on))); house.position.set(hx, rise(hx, hz) - 0.12, hz); house.scale.setScalar(1.35); house.rotation.y = -0.20; scene.add(house); await rest();
-  const clear = (x: number, z: number) => Math.hypot(x - POT.x, (z - POT.z) * 0.8) > 1.0, blades = strew(330, 4, [-9, 9], [-9, 4.9], clear).map((at, i) => ({ at, size: 0.24 + 0.24 * dice(i, 7) + ramp(2.6, 4.6, at[2]) * 0.12, tone: dice(i, 8) * 0.9 })); scene.add(tufts(sky, blades));
-  scene.add(drawn(flowers(strew(46, 12, [-6, 6.4], [-3, 4.3], clear), 5), sky, { grain: 12, rag: 0.1, thick: 0.0008 })); await rest();
+  const lite = typeof document === 'undefined' || compactGraphics();
+  const clear = (x: number, z: number) => Math.hypot(x - POT.x, (z - POT.z) * 0.8) > 1.0, blades = strew(lite ? 156 : 330, 4, [-9, 9], [-9, 4.9], clear).map((at, i) => ({ at, size: 0.24 + 0.24 * dice(i, 7) + ramp(2.6, 4.6, at[2]) * 0.12, tone: dice(i, 8) * 0.9 })); scene.add(tufts(sky, blades));
+  scene.add(drawn(flowers(strew(lite ? 29 : 46, 12, [-6, 6.4], [-3, 4.3], clear), 5), sky, { grain: 12, rag: 0.1, thick: 0.0008 })); await rest();
 
   // ---- 昼：釜と、うさぎ
   const kettle = drawn(pot(), sky, { grain: 4.4, rag: 0.30 }), soup = brew(sky), stick = drawn(staff(), sky, { grain: 8, rag: 0.2, thick: 0.0011 }), cook = rabbit(kit, sky), seat = drawn(stool(STOOL), sky), bag = drawn(basket(), sky, { grain: 9, rag: 0.16, thick: 0.0011 });

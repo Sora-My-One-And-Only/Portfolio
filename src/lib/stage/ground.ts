@@ -1,14 +1,21 @@
+import { compactGraphics } from '../graphics';
 import { Color, Mesh, MeshStandardMaterial, PlaneGeometry, Vector2, type Vector3Tuple } from 'three';
 import { tiled } from './load';
 import { cloudy } from './noise';
 
 const all = import.meta.glob<string>('../../assets/surfaces/*.webp', { eager: true, query: '?url', import: 'default' });
-const art = (name: string) => all[`../../assets/surfaces/${name}.webp`];
+const mobile = import.meta.glob<string>('../../assets/compact/surfaces/*.webp', { eager: true, query: '?url', import: 'default' });
+const lite = compactGraphics();
+const art = (name: string) => (lite ? mobile[`../../assets/compact/surfaces/${name}.webp`] : null) ?? all[`../../assets/surfaces/${name}.webp`];
 
 export interface Skin { tint?: string; rough?: number; bump?: number }
 
 /** くり返し貼る質感（scripts/make-stage-textures.py）。くり返しが目につかないよう、ずらした 2 枚を、大きなむらで混ぜる */
 export async function surface(name: string, { tint = '#fff', rough = 1, bump = 1 }: Skin = {}) {
+  if (lite) {
+    const map = await tiled(art(name + '-diff'), true);
+    return new MeshStandardMaterial({ map, roughness: rough, color: new Color(tint) });
+  }
   const [map, normalMap, roughnessMap] = await Promise.all([tiled(art(`${name}-diff`), true), tiled(art(`${name}-nor`), false), tiled(art(`${name}-rough`), false)]);
   const skin = new MeshStandardMaterial({ map, normalMap, roughnessMap, roughness: rough, normalScale: new Vector2(bump, bump), color: new Color(tint) });
   skin.onBeforeCompile = shader => {

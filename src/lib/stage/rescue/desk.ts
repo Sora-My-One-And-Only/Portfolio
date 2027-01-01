@@ -23,7 +23,7 @@ export const DESK: Room = {
   async build(stage) {
     const { scene, each } = stage;
     const [[machine, stick, oil, wine, box], wood, wall] = await Promise.all([
-      Promise.all([typewriter, candle, lamp, bottles, medkit].map(model)), surface('wood_table_worn', { tint: '#a08a72' }), surface('brown_planks_09', { tint: '#6f6458' })]);
+      Promise.all([model(typewriter), model(candle), model(lamp), stage.prop(bottles), stage.prop(medkit)]), surface('wood_table_worn', { tint: '#a08a72' }), surface('brown_planks_09', { tint: '#6f6458' })]);
     scene.add(ground(wood, { at: [0, 0, 0], size: [3.4, 1.7], cells: 1, tile: 1.1 }));
     const back = ground(wall, { size: [6, 3.4], cells: 1, tile: 1.6 });
     back.rotation.x = Math.PI / 2;

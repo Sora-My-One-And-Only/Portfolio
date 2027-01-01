@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type FC, type Ref } f
 import type { Locale } from '../../content/interface-copy';
 import { WORLD_COPY } from '../../content/worlds';
 import { useCurtain } from '../../hooks/useCurtain';
+import { compactGraphics } from '../../lib/graphics';
 import { curtain } from '../../lib/curtain';
 import { finest, modest } from '../../lib/ident/device.js';
 import { soundFX } from '../../lib/sound';
@@ -66,7 +67,11 @@ export const StudioIdent: FC<{
     void Promise.all([import('../../lib/ident/studio.js'), load()]).then(([{ playCover }]) => {
       if (!active || !ref.current) return;
       const canvas = ref.current;
-      canvas.width = canvas.height = Math.max(480, Math.min(finest(), Math.round(canvas.clientWidth * (window.devicePixelRatio || 1) * 1.45)));
+      // The material, relief and mip chain all scale with area. A high-DPI
+      // screen already supplies the supersampling we need for the thin strokes.
+      const density = Math.max(1.2, window.devicePixelRatio || 1);
+      const limit = new URLSearchParams(location.search).get('quality') === 'full' ? finest() : compactGraphics() ? 576 : 768;
+      canvas.width = canvas.height = Math.max(480, Math.min(limit, finest(), Math.round(canvas.clientWidth * density)));
       player.current = playCover(canvas, (name: string) => {
         if (!active) return;
         setPlaying(true);

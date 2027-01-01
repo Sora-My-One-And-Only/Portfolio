@@ -1,4 +1,4 @@
-import { NOISE } from './gl';
+import { MOTE, NOISE } from './gl';
 
 /**
  * 黒い穴の本体。画素ごとに光の道すじをたどり、重力で曲げる。
@@ -115,10 +115,10 @@ void main() {
 /** 塵と火の粉。尾の絵に足すので、すべて光の筋になって落ちていく */
 export const DUST_VERTEX = `#version 300 es
 uniform vec2 middle; uniform float wide, suck, dot2, lean, roll;
-out vec4 tone;
-${NOISE}
+out vec4 tone; out vec2 spot;
+${NOISE}${MOTE}
 void main() {
-  float id = float(gl_VertexID);
+  float id = float(mote());
   vec3 h = hash3(id * 0.0137 + 0.31), g = hash3(id * 0.0211 + 5.7);
   float lasts = 1.3 + 1.5 * h.x, born = 0.15 + 2.6 * h.y;
   float round = (suck - born) / lasts, t = fract(round);
@@ -133,9 +133,10 @@ void main() {
   p = middle + mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * q;
   tone = vec4(mix(vec3(1.0, 0.36, 0.16), g.y < 0.12 ? vec3(0.25, 0.8, 0.9) : vec3(1.0, 0.86, 0.7), g.z), 1.0) * smoothstep(0.0, 0.15, t) * (0.25 + 0.75 * h.y) * step(0.0, round);
   gl_Position = vec4(p.x / wide * 2.0 - 1.0, p.y * 2.0 - 1.0, 0.0, 1.0);
-  gl_PointSize = dot2 * (0.7 + 2.2 * g.x * g.x);
+  spot = corner();
+  gl_Position.xy += spot * vec2(1.0 / wide, 1.0) * dot2 * (0.7 + 2.2 * g.x * g.x);
 }`;
 export const DUST_FRAGMENT = `#version 300 es
 precision highp float;
-in vec4 tone; out vec4 color;
-void main() { color = tone * smoothstep(0.5, 0.1, length(gl_PointCoord - 0.5)) * vec4(1.0, 1.0, 1.0, 0.5); }`;
+in vec4 tone; in vec2 spot; out vec4 color;
+void main() { color = tone * smoothstep(1.0, 0.2, length(spot)) * vec4(1.0, 1.0, 1.0, 0.5); }`;

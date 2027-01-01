@@ -24,7 +24,7 @@ function grow(x: number, z: number, y: number) {
   return k * ramp(POND.y + 0.02, POND.y + 0.30, y + Math.max(0, Math.hypot(x - POND.x, z - POND.z) - POND.r * 1.7));
 }
 
-const [X0, Z0, NX, NZ, STEP] = [-300, -640, 301, 361, 2];
+
 /** 格子の面を 1 枚。点が 10 万を超えるので、60 行ごとに、画面を描かせる */
 async function sheet(nx: number, nz: number, x0: number, z0: number, step: number, at: (x: number, z: number) => number, seed: (x: number, z: number, y: number) => number, rest: () => Promise<void>) {
   const spot = new Float32Array(nx * nz * 3), tint = new Float32Array(nx * nz * 3), index = new Uint32Array((nx - 1) * (nz - 1) * 6);
@@ -39,7 +39,8 @@ uniform sampler2D ground; uniform vec3 groundFrame;
 vec2 groundAt(vec2 p) { vec2 q = (p - groundFrame.xy) / groundFrame.z, f = fract(q); ivec2 i = ivec2(floor(q)); return mix(mix(texelFetch(ground, i, 0), texelFetch(ground, i + ivec2(1, 0), 0), f.x), mix(texelFetch(ground, i + ivec2(0, 1), 0), texelFetch(ground, i + ivec2(1, 1), 0), f.x), f.y).xy; }`;
 
 /** 地面。近くは土の質感、草の生えた遠くは、風の波がわたる草の色にする */
-export async function land(soil: Dress, rest: () => Promise<void>) {
+export async function land(soil: Dress, rest: () => Promise<void>, lite: boolean) {
+  const [X0, Z0, NX, NZ, STEP] = lite ? [-300, -640, 151, 181, 4] : [-300, -640, 301, 361, 2];
   const near = await sheet(NX, NZ, X0, Z0, STEP, height, grow, rest); await rest(); const far = await sheet(121, 121, -3000, -3400, 50, (x, z) => (x > X0 + 40 && x < X0 + (NX - 1) * STEP - 40 && z > Z0 + 40 && z < Z0 + (NZ - 1) * STEP - 40 ? -40 : height(x, z) - 0.6 + ramp(500, 1500, Math.hypot(x, z + 200)) * 70 * fbm(x / 420, z / 420, 3, 17)), () => 0.9, rest);
   const spot = near.getAttribute('position'), tint = near.getAttribute('color'), data = new Float32Array(NX * NZ * 4);
   for (let n = 0; n < NX * NZ; n++) data.set([spot.getY(n), tint.getX(n), 0, 0], n * 4);
@@ -58,8 +59,8 @@ export async function land(soil: Dress, rest: () => Promise<void>) {
 }
 
 /** 台地：上が平らで、横に層の入った岩山 */
-function mesa(seed: number, wide: number, high: number, squeeze: number) {
-  const [round, rows] = [96, 52], spot: number[] = [], tint: number[] = [], index: number[] = [];
+function mesa(seed: number, wide: number, high: number, squeeze: number, lite: boolean) {
+  const [round, rows] = lite ? [36, 24] : [96, 52], spot: number[] = [], tint: number[] = [], index: number[] = [];
   for (let j = 0; j <= rows; j++) for (let i = 0; i <= round; i++) {
     const a = i / round * Math.PI * 2, t = j / rows, [c, s] = [Math.cos(a), Math.sin(a)], skirt = Math.exp(-t * 5.5) * 0.75, cliff = (fbm(c * 1.9 + 9, s * 1.9 + 9, 3, seed) - 0.5) * 0.95, gully = Math.abs(noise(c * 5 + 20, s * 5 + 20, seed + 3) - 0.5) * 0.13 * (1 - skirt);
     const step = t * 6 + 0.7 * noise(c * 2, s * 2, seed + 9), layer = -0.17 * (Math.floor(step) / 6 + ramp(0.75, 1, step % 1) / 6) + 0.06 * (noise(t * 17, 3, seed + 5) - 0.5), cap = t > 0.965 ? Math.max(0, 1 - ((t - 0.965) / 0.035) ** 1.6) : 1, r = wide * (0.74 + skirt + cliff * 0.62 + layer - gully) * cap;
@@ -74,12 +75,12 @@ const ROCKS: [number, number, number, number, number][] = [
   [225, -430, 74, 66, 0.7], [96, -640, 44, 62, 1.2], [420, -560, 150, 92, 0.6], [-120, -470, 60, 50, 0.8], [-300, -620, 130, 88, 0.7], [-10, -980, 110, 96, 0.8], [330, -1020, 190, 130, 0.6], [-420, -960, 220, 150, 0.6],
   [-210, -190, 48, 36, 1.1], [560, -250, 160, 90, 0.8], [-520, -280, 180, 110, 0.7], [160, -1500, 260, 190, 0.5], [-230, -1600, 240, 230, 0.6], [820, -1200, 320, 190, 0.6], [-860, -960, 300, 200, 0.6],
 ];
-export function rocks(rock: Dress) {
+export function rocks(rock: Dress, lite: boolean) {
   const look = stuff({ dirt: 0, uniforms: { ...crop, rockArt: { value: rock.art }, rockNor: { value: rock.nor } }, head: 'uniform sampler2D rockArt, rockNor; uniform vec3 tipTone, soilTone;', paint: `
     vec3 w = pow(abs(n), vec3(4.0)); w /= w.x + w.y + w.z; vec3 q = at * 0.045; float t = vTint.x, up = n.y;
     vec3 a = tri(rockArt, q, w) * ${rock.gain.toFixed(3)}; n = bumped(rockNor, q, n, w, 0.8);
     float band = n3(vec3(at.y * 0.42, vTint.z * 2.0, 1.0)) * 0.6 + n3(vec3(at.y * 0.13 + 5.0, 1.0, 3.0)) * 0.4;
     base = mix(vec3(0.42, 0.21, 0.11), vec3(0.74, 0.50, 0.30), band) * (0.45 + 1.1 * dot(a, vec3(0.34)));
     base = mix(base, tipTone * 0.75, smoothstep(0.55, 0.85, up) * 0.8); base = mix(base, soilTone * 0.8, smoothstep(0.25, 0.6, vTint.z) * 0.6); gloss = 0.05; metal = 0.0;` });
-  return ROCKS.map(([x, z, wide, high, squeeze], i) => { const one = new Mesh(mesa(i * 17 + 3, wide, high, squeeze), look); one.position.set(x, height(x, z) - 1, z); one.rotation.y = i * 2.1; return one; });
+  return ROCKS.map(([x, z, wide, high, squeeze], i) => { const one = new Mesh(mesa(i * 17 + 3, wide, high, squeeze, lite), look); one.position.set(x, height(x, z) - 1, z); one.rotation.y = i * 2.1; return one; });
 }

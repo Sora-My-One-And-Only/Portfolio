@@ -1,5 +1,5 @@
 import { SECTIONS, type Section } from '../../lib/navigation';
-import { useState, type FC, type ReactNode } from 'react';
+import { memo, useState, type FC, type ReactNode } from 'react';
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react';
 import { Sun, Moon } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
@@ -17,6 +17,70 @@ import { SettingsMenu } from './SettingsMenu';
 
 /** 上端の読書ゲージのマス数 */
 const TOTAL_BLOCKS = 36;
+
+const indices = Array.from({ length: TOTAL_BLOCKS }, (_, idx) => idx);
+
+// 読み進めるたびに 36 個のボタンを作り直さず、色が変わるマスだけを更新する。
+const GaugeBlock = memo(function GaugeBlock({ idx, filled }: { idx: number; filled: boolean }) {
+  const ratio = idx / (TOTAL_BLOCKS - 1);
+  const seek = () => {
+    soundFX.playBlip(520 + idx * 8);
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll > 0) animateScrollTo(ratio * maxScroll, 880);
+  };
+  return (
+    <button
+      type="button"
+      onClick={seek}
+      title={`Page ${Math.round(ratio * 100)}%`}
+      className={`flex-1 h-full transition-colors duration-75 cursor-pointer ${
+        filled
+          ? 'bg-[var(--c-accent)]'
+          : 'bg-[#D8D5CC] dark:bg-[var(--c-rule)] hover:bg-[var(--c-accent)]/50'
+      }`}
+    />
+  );
+});
+
+const GaugeBlocks = memo(function GaugeBlocks({ filledBlocks }: { filledBlocks: number }) {
+  return (
+    <div className="flex-1 h-1 flex items-center gap-[2px]">
+      {indices.map(idx => <GaugeBlock key={idx} idx={idx} filled={idx < filledBlocks} />)}
+    </div>
+  );
+});
+
+function ReadingGauge() {
+  // 読み進めた割合が変わっても、ナビゲーションや各種メニューは描き直さない。
+  const { scrollYProgress } = useScroll();
+  const [scrollPct, setScrollPct] = useState(0);
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const next = Math.round(Math.max(0, Math.min(1, latest)) * 100);
+    setScrollPct((prev) => (prev === next ? prev : next));
+  });
+  const filledBlocks = Math.round((scrollPct / 100) * TOTAL_BLOCKS);
+
+  return (
+    <div
+      role="progressbar"
+      aria-valuenow={scrollPct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label="Archive Reading Progress"
+      className="h-2.5 bg-[var(--c-inset)]/95 border-b border-[var(--c-rule)] px-4 flex items-center gap-3 select-none"
+    >
+      <span className="hidden sm:inline-block text-[9px] font-mono tracking-[0.2em] text-[var(--c-ink-3)] shrink-0">
+        {scrollPct >= 99 ? 'END OF VOLUME' : 'ARCHIVE FOLIO'}
+      </span>
+
+      <GaugeBlocks filledBlocks={filledBlocks} />
+
+      <span className="text-[9px] font-mono tabular-nums tracking-wider text-[var(--c-ink-2)] shrink-0">
+        P.{String(scrollPct).padStart(3, '0')}
+      </span>
+    </div>
+  );
+}
 
 export interface SiteHeaderProps {
   /** 表紙では隠し、2 画面目から出す（専用ページでは常に出す） */
@@ -58,15 +122,6 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
 }) => {
   const c = EDITORIAL_COPY[locale];
 
-  // 読み進めた割合（0〜100）はヘッダーの中だけで持つ。App で持つとスクロールのたびにページ全体を描き直してしまうため
-  const { scrollYProgress } = useScroll();
-  const [scrollPct, setScrollPct] = useState(0);
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const next = Math.round(Math.max(0, Math.min(1, latest)) * 100);
-    setScrollPct((prev) => (prev === next ? prev : next));
-  });
-  const filledBlocks = Math.round((scrollPct / 100) * TOTAL_BLOCKS);
-
   const navItems = SECTIONS
     .filter(id => id !== 'contact' || hasContact || SHOW_PLACEHOLDERS)
     .map((id, index) => ({
@@ -74,16 +129,6 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
       label: id === 'contact' ? CONTACT_COPY[locale].title : c.nav[id],
       num: String(index + 1).padStart(2, '0'),
     }));
-
-  // ゲージのマスをクリックすると、その割合の位置まで流れるように移動する
-  const handleGaugeSeek = (blockIndex: number) => {
-    soundFX.playBlip(520 + blockIndex * 8);
-    const ratio = blockIndex / (TOTAL_BLOCKS - 1);
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll > 0) {
-      animateScrollTo(ratio * maxScroll, 880);
-    }
-  };
 
   return (
     <motion.div
@@ -105,41 +150,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
       }`}
     >
       {/* 読書ゲージ */}
-      <div
-        role="progressbar"
-        aria-valuenow={scrollPct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label="Archive Reading Progress"
-        className="h-2.5 bg-[var(--c-inset)]/95 border-b border-[var(--c-rule)] px-4 flex items-center gap-3 select-none"
-      >
-        <span className="hidden sm:inline-block text-[9px] font-mono tracking-[0.2em] text-[var(--c-ink-3)] shrink-0">
-          {scrollPct >= 99 ? 'END OF VOLUME' : 'ARCHIVE FOLIO'}
-        </span>
-
-        <div className="flex-1 h-1 flex items-center gap-[2px]">
-          {Array.from({ length: TOTAL_BLOCKS }).map((_, idx) => {
-            const isFilled = idx < filledBlocks;
-            return (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleGaugeSeek(idx)}
-                title={`Page ${Math.round((idx / (TOTAL_BLOCKS - 1)) * 100)}%`}
-                className={`flex-1 h-full transition-colors duration-75 cursor-pointer ${
-                  isFilled
-                    ? 'bg-[var(--c-accent)]'
-                    : 'bg-[#D8D5CC] dark:bg-[var(--c-rule)] hover:bg-[var(--c-accent)]/50'
-                }`}
-              />
-            );
-          })}
-        </div>
-
-        <span className="text-[9px] font-mono tabular-nums tracking-wider text-[var(--c-ink-2)] shrink-0">
-          P.{String(scrollPct).padStart(3, '0')}
-        </span>
-      </div>
+      <ReadingGauge />
 
       {/* ヘッダー本体：左にロゴ、中央に章へのリンク、右に切り替え */}
       <header className="border-b border-[var(--c-rule)] bg-[var(--c-bg)]/94 backdrop-blur-md">

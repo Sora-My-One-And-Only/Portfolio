@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useNavigation } from './hooks/useNavigation';
 import { useSectionScroll } from './hooks/useSectionScroll';
 import { useTheme } from './hooks/useSiteSettings';
@@ -15,8 +15,7 @@ import { SiteFooter } from './components/layout/SiteFooter';
 import { BackToTopButton } from './components/layout/BackToTopButton';
 import { PageStage } from './components/layout/PageStage';
 import { CursorLight } from './components/layout/CursorLight';
-import { OmoteEntrance } from './components/omote/OmoteEntrance';
-import { UniverseGate } from './components/cover/UniverseGate';
+import { loadGate, OmoteEntrance, UniverseGate } from './components/entrances';
 import { CoverSection } from './components/home/CoverSection';
 import { AboutSection } from './components/home/AboutSection';
 import { WorksSection } from './components/home/WorksSection';
@@ -31,6 +30,10 @@ export default function App() {
     openIdeaBookPage, openProfilePage, openAnalysisPage,
   } = nav;
   const omote = useOmote(page.kind === 'main');
+  // 名前を探し始めたら、幕切れで着く先も用意しておく。
+  useEffect(() => {
+    if (omote.sealed && omote.searching) void loadGate().catch(() => {});
+  }, [omote.sealed, omote.searching]);
   // 作品や記事への直接リンクで来た人には、入口を通さずに、いつものサイトを開く
   const [direct] = useState(() => page.kind !== 'main');
   const worlds = useWorld(locale, { sealed: omote.sealed, direct, showMain });
@@ -48,7 +51,9 @@ export default function App() {
     return (
       <>
         <CursorLight />
-        <OmoteEntrance locale={locale} onLocaleChange={setLocale} omote={omote} scroll={scroll} />
+        <Suspense fallback={null}>
+          <OmoteEntrance locale={locale} onLocaleChange={setLocale} omote={omote} scroll={scroll} />
+        </Suspense>
       </>
     );
   }
@@ -70,7 +75,9 @@ export default function App() {
     return (
       <>
         <CursorLight />
-        <UniverseGate locale={locale} onEnter={worlds.enter} onNear={worlds.prepare} />
+        <Suspense fallback={null}>
+          <UniverseGate locale={locale} onEnter={worlds.enter} onNear={worlds.prepare} />
+        </Suspense>
       </>
     );
   }
