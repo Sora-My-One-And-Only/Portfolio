@@ -1,4 +1,5 @@
-import { useState, type CSSProperties, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type CSSProperties, type FC } from 'react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { soundFX } from '../../../lib/sound';
@@ -15,7 +16,7 @@ const RIGHT = [...FRONT_WORKS].reverse();
 /** 作品：2 つに切れた絵。選ぶと、左半分は上へ、右半分は下へ回り、真ん中でぴたりと合って、縫い目が締まる */
 export const PairWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useChapterChoice('works');
   const project = FRONT_WORKS[active];
   const go = (i: number) => {
     if (i === active) return;
@@ -29,8 +30,8 @@ export const PairWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
         <p className="pr-lead">{c.worksLead}</p>
       </header>
       <button type="button" className="pr-frame" tabIndex={-1} aria-hidden="true" style={{ '--i': active, '--last': LEFT.length - 1 } as CSSProperties} onClick={() => onOpen(project)}>
-        <span className="pr-half"><span>{LEFT.map(one => <img key={one.id} src={one.image} alt="" style={{ objectPosition: one.focus }} />)}</span></span>
-        <span className="pr-half"><span>{RIGHT.map(one => <img key={one.id} src={one.image} alt="" style={{ objectPosition: one.focus }} />)}</span></span>
+        <span className="pr-half"><span>{LEFT.map(one => <img loading="lazy" decoding="async" key={one.id} src={one.image} alt="" style={{ objectPosition: one.focus }} />)}</span></span>
+        <span className="pr-half"><span>{RIGHT.map(one => <img loading="lazy" decoding="async" key={one.id} src={one.image} alt="" style={{ objectPosition: one.focus }} />)}</span></span>
         <i key={active} className="pr-sewn" />
       </button>
       <nav aria-label={c.worksTitle}>

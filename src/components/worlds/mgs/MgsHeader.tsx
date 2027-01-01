@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { MGS_WORDS } from '../../../content/world-words/mgs';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上の帯：字幕と同じ、細い字だけ。いまの章には、赤い線が 1 本、重なっている */
 export const MgsHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="mg-header">
       <button type="button" className="mg-home" onClick={scroll.handleLogoClick} aria-label={MGS_WORDS[locale].home}><StudioMark frameless className="h-9 w-9" /></button>

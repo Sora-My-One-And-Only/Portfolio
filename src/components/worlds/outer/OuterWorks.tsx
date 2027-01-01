@@ -1,4 +1,5 @@
-import { useState, type CSSProperties, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type CSSProperties, type FC } from 'react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { soundFX } from '../../../lib/sound';
@@ -14,7 +15,7 @@ const COUNT = FRONT_WORKS.length;
 export const OuterWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   /** 回した数。近いほうへ回れるよう、周をまたいでも戻さない */
-  const [spun, setSpun] = useState(0);
+  const [spun, setSpun] = useChapterChoice('works');
   const active = ((spun % COUNT) + COUNT) % COUNT;
   const project = FRONT_WORKS[active];
   const pick = (i: number) => {
@@ -43,7 +44,7 @@ export const OuterWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         <i className="ow-orrery-sun" aria-hidden="true" />
         {FRONT_WORKS.map((one, i) => (
           <button key={one.id} type="button" className="ow-planet" style={{ '--i': i } as CSSProperties} aria-pressed={i === active} aria-label={one.title[locale]} onClick={() => pick(i)}>
-            <img src={one.image} alt="" style={{ objectPosition: one.focus }} />
+            <img loading="lazy" decoding="async" src={one.image} alt="" style={{ objectPosition: one.focus }} />
           </button>
         ))}
       </div>

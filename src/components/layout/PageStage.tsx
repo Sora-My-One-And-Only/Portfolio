@@ -1,4 +1,5 @@
-import type { ComponentType, FC, ReactNode } from 'react';
+import { useRef, type ComponentType, type FC, type ReactNode } from 'react';
+import { ChoiceContext, type ChapterChoices } from '../../hooks/useChapterChoice';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Navigation } from '../../hooks/useNavigation';
 import type { SectionScroll } from '../../hooks/useSectionScroll';
@@ -63,8 +64,9 @@ export const PageStage: FC<{ nav: Navigation; scroll: SectionScroll; views?: Sta
   // どのページも、開いた所へ戻す（トップページから直に開いたものは、一覧を通らずに、見ていた所へ）
   const back = {
     backLabel: backLabel(from?.page, locale),
-    onBack: () => (from && from.page.kind !== 'main' ? nav.goBack() : scroll.backToMainAt(chapterOf(page), from?.at)),
+    onBack: () => (from && from.page.kind !== 'main' ? nav.goBack() : scroll.backToMainAt(chapterOf(page), from?.at, from?.left)),
   };
+  const choices = useRef<ChapterChoices>({});
   const stage = { cut, resume: nav.resume };
   const Profile = views?.Profile ?? ProfileDetailPage;
   const article = page.kind === 'analysis-detail' ? GAME_ANALYSES.find(({ id }) => id === page.id) : undefined;
@@ -144,7 +146,7 @@ export const PageStage: FC<{ nav: Navigation; scroll: SectionScroll; views?: Sta
           exit="gone"
           className="relative z-10"
         >
-          {children}
+          <ChoiceContext.Provider value={choices}>{children}</ChoiceContext.Provider>
         </motion.main>
       )}
     </AnimatePresence>

@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import { frontArticles } from '../../../content/front-page';
 import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
@@ -11,7 +12,7 @@ const ARTICLES = frontArticles('last');
 /** ゲーム分析：吹雪で真っ白になった通り。白い中に、題名の一覧と、指した 1 本の絵と書き出しだけが見える */
 export const LastAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useChapterChoice('analysis');
   const article = ARTICLES[at];
   return (
     <section id="analysis" className="lt-screen">
@@ -32,7 +33,7 @@ export const LastAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         </div>
         <div className="lt-leaf-right">
           <button key={at} type="button" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(article.id)}>
-            <img src={assetUrl(article.cover)} alt="" width={1920} height={620} />
+            <img loading="lazy" decoding="async" src={assetUrl(article.cover)} alt="" width={1920} height={620} />
             <small>{article.game[locale]}</small>
             <strong>{phrase(article.title[locale])}</strong>
             <span>{article.summary[locale]}</span>

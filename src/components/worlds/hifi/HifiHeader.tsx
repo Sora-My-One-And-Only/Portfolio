@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { HIFI_WORDS } from '../../../content/world-words/hifi';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 題字の帯：斜めに切った、白い紙の札。いまの章の名前だけ、墨の上に載る */
 export const HifiHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="hf-header">
       <button type="button" className="hf-home" onClick={scroll.handleLogoClick} aria-label={HIFI_WORDS[locale].home}><StudioMark frameless className="h-8 w-8" /></button>

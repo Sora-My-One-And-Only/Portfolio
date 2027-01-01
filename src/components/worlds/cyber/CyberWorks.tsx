@@ -1,4 +1,5 @@
-import { useState, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
@@ -17,19 +18,20 @@ export const CyberWorks: FC<{
   onOpenIdeas: () => void;
 }> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [active, setActive] = useState(FRONT_WORKS[0]);
+  const [index, setIndex] = useChapterChoice('works');
+  const active = FRONT_WORKS[index];
 
   return (
     <section id="works" className="cy-section">
       <CyberHead title={c.worksTitle} lead={c.worksLead} />
       <div className="cy-jobs">
         <div className="cy-jobs-list">
-          {FRONT_WORKS.map(project => (
+          {FRONT_WORKS.map((project, i) => (
             <button
               key={project.id}
               type="button"
               aria-pressed={project === active}
-              onClick={() => { soundFX.playTurn(); setActive(project); }}
+              onClick={() => { soundFX.playTurn(); setIndex(i); }}
             >
               <strong>{project.title[locale]}</strong>
               <small>{project.roleTag[locale]}</small>

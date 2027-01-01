@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import { useEffect, useRef, type FC } from 'react';
 import { SIFU_WORDS } from '../../../content/world-words/sifu';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上の帯：太い墨のひとはけ。左のうさぎの印は、ページを読み進めるほど、白いひげが伸びる（どこまで来たかの目印） */
 export const SifuHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, main = nav.page.kind === 'main', now = main ? scroll.activeNavSection : '', beard = useRef<HTMLElement>(null);
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, main = nav.page.kind === 'main', now = main ? activeSection : '', beard = useRef<HTMLElement>(null);
   useEffect(() => {
     const grow = () => { const all = document.documentElement.scrollHeight - innerHeight; beard.current?.style.setProperty('--grown', main && all > 0 ? Math.min(1, scrollY / all).toFixed(3) : '0'); };
     grow(); addEventListener('scroll', grow, { passive: true }); return () => removeEventListener('scroll', grow);

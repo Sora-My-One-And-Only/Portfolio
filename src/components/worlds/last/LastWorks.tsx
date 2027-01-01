@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type FC, type FocusEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
+import { cardSize } from '../../../content/works';
 import { pasted, skipped, TRACK } from '../../../lib/stage/last/year';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -26,7 +27,7 @@ export const LastWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
     <section id="works" ref={section} className="lt-screen lt-walk">
       <div className="lt-stage">
         <SeasonCard locale={locale} at={1} />
-        <div className="lt-bench">
+        <div className="lt-bench" data-scroll-strip>
           <div className="lt-track">
             <header>
               <h2>{c.worksTitle}</h2>
@@ -36,7 +37,7 @@ export const LastWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
             </header>
             {FRONT_WORKS.map((project, i) => (
               <article key={project.id} style={{ '--i': i } as CSSProperties} onFocus={event => walkTo(event, i)}>
-                <button type="button" className="lt-print" onClick={() => onOpen(project)} tabIndex={-1} aria-hidden="true"><img src={project.image} alt="" loading="lazy" /></button>
+                <button type="button" className="lt-print" onClick={() => onOpen(project)} tabIndex={-1} aria-hidden="true"><img src={project.image} {...cardSize(project)} alt="" loading="lazy" /></button>
                 <div>
                   <p>{project.roleTag[locale]}</p>
                   <WorkTitle title={project.title[locale]} as="h3" />

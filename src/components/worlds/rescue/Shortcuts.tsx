@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { CSSProperties, FC } from 'react';
 import bag from '../../../assets/scenes/rescue/bag.webp';
 import file from '../../../assets/scenes/rescue/file.webp';
@@ -14,9 +15,10 @@ const HELD = { about: file, works: bag, analysis: lantern, contact: letter };
 
 /** 章の一覧：右下の、十字に並んだ持ち替えの枠。まわりの弧は体力の計器で、読み進めるほど満ちる。表紙には、はじめの画面の品書きがあるので出さない */
 export const Shortcuts: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
+  const activeSection = useActiveSection(scroll);
   const { locale } = nav;
   const chapters = chaptersOf(locale);
-  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === scroll.activeNavSection) : -1;
+  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === activeSection) : -1;
   return (
     <header className="rs-hud" data-title={nav.page.kind === 'main' && here < 0 ? '' : undefined} style={{ '--walked': (here + 1) / chapters.length } as CSSProperties}>
       <nav aria-label={WORLD_COPY[locale].pages}>

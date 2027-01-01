@@ -1,4 +1,6 @@
-import { useState, type CSSProperties, type FC } from 'react';
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
+import { useSwap } from '../../../hooks/useSwap';
+import { type CSSProperties, type FC } from 'react';
 import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { soundFX } from '../../../lib/sound';
@@ -10,12 +12,13 @@ import { WorkTitle } from '../WorkTitle';
 /** 作品：武器の穴にはめたマテリア。選んだ玉から光が広がって、絵が替わる */
 export const RebirthWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [[active, before], setPair] = useState([0, 0]);
+  const [active, setActive] = useChapterChoice('works');
+  const { before } = useSwap(active);
   const project = FRONT_WORKS[active];
   const go = (i: number) => {
     if (i === active) return;
     soundFX.playTurn();
-    setPair([i, active]);
+    setActive(i);
   };
   return (
     <section id="works" className="rb-works">

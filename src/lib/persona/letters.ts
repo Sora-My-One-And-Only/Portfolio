@@ -1,4 +1,6 @@
 import { trace, type Loop } from '../trace';
+import { loadWorldFonts } from '../fonts';
+import type { Locale } from '../../content/interface-copy';
 
 const N = 230, EM = 170, BASE = 182;
 
@@ -77,18 +79,24 @@ export const slackOf = (char: string) => (LATIN.test(char) ? 3.8 : /[\u3040-\u30
 
 export interface Order { char: string; font: string; seed: number }
 let line = Promise.resolve();
-/** 書体が届くのを待って、頼まれた字を、画面を止めないように少しずつ切っておく。届かなければ、端末の書体で切る */
-export function prepare(orders: Order[]) {
-  const mine = line.then(async () => {
-    const since = performance.now();
-    await Promise.all([...new Set(orders.map(one => one.font))].map(async font => {
+/** 字体の読み込みは並行して待つ。切り出す作業だけを順番にし、通信失敗で見出しの数だけ待たせない。 */
+export async function prepare(orders: Order[], locale: Locale) {
+  const fonts = Promise.resolve(loadWorldFonts('persona', locale)).then(() =>
+    Promise.all([...new Set(orders.map(one => one.font))].map(font => {
       const text = orders.filter(one => one.font === font).map(one => one.char).join('');
-      // 書体の一覧がまだ届いていない間は、空の答えが返る
-      while (!(await document.fonts.load(font.replace('$', '100px'), text).catch(() => [])).length && performance.now() - since < 2600) await new Promise(next => { setTimeout(next, 90); });
-    }));
+      return document.fonts?.load(font.replace('$', '100px'), text).catch(() => []);
+    })));
+  let timer = 0;
+  try {
+    await Promise.race([fonts, new Promise<void>(resolve => { timer = window.setTimeout(resolve, 1800); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+  const mine = line.then(async () => {
     let from = performance.now();
     for (const { char, font, seed } of orders) {
-      cut(char, font, seed, { slack: slackOf(char) });
+      const letter = cut(char, font, seed, { slack: slackOf(char) });
+      if (!letter.d) throw Error('Missing glyph');
       if (performance.now() - from > 7) { await new Promise(next => { setTimeout(next, 0); }); from = performance.now(); }
     }
   });

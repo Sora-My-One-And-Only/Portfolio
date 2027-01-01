@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import { useLayoutEffect, useRef, type FC } from 'react';
 import { WORLD_COPY } from '../../../content/worlds';
 import { bridge, leap, shard, type Box } from '../../../lib/persona/burst';
@@ -8,8 +9,9 @@ import { PersonaDate } from './PersonaDate';
 
 /** 上の端：左に日付、右に、章の名前を並べた黒い帯。いまの章には、赤いかけらが乗る。表紙では、大きなメニューがあるので、名前は出さない */
 export const PersonaHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
+  const activeSection = useActiveSection(scroll);
   const { locale } = nav, main = nav.page.kind === 'main', chapters = chaptersOf(locale);
-  const at = main ? chapters.findIndex(one => one.id === scroll.activeNavSection) : -1;
+  const at = main ? chapters.findIndex(one => one.id === activeSection) : -1;
   const strip = useRef<HTMLElement>(null), red = useRef<HTMLElement>(null), was = useRef<Box | null>(null);
   useLayoutEffect(() => {
     const put = (jump: boolean) => {

@@ -21,7 +21,7 @@ void main() {
   vec3 c = mix(vec3(0.16, 0.07, 0.30), vec3(0.42, 0.24, 0.62), smoothstep(0.15, 0.6, band + (fine - 0.5) * 0.7));
   c = mix(c, vec3(0.96, 0.86, 0.78), smoothstep(0.55, 0.95, band + (fine - 0.5) * 0.9));
   c = mix(c, vec3(0.90, 0.50, 0.55), 0.55 * smoothstep(0.60, 0.72, f(q * vec3(0.12, 0.9, 0.12) + 0.7)));
-  float day = smoothstep(-0.10, 0.85, dot(N, L)), rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+  float day = smoothstep(-0.10, 0.85, dot(N, L)), rim = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6);
   gl_FragColor = vec4(c * (0.03 + 1.35 * day) + vec3(0.70, 0.55, 1.0) * rim * (0.03 + 0.55 * day), 1.0);
 }`,
   }));

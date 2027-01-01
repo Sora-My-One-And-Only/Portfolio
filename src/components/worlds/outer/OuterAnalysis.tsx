@@ -36,7 +36,7 @@ export const OuterAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <p className="ow-lead">{t.lead}</p>
         <button type="button" onClick={() => onOpen()}>{t.readAll}<ArrowRight className="h-4 w-4" /></button>
       </header>
-      <div className="ow-log" tabIndex={-1}>
+      <div className="ow-log" data-scroll-strip tabIndex={-1}>
         <div ref={board} className="ow-log-board" data-seen={seen || undefined}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {LINKS.map(([a, b], i) => (

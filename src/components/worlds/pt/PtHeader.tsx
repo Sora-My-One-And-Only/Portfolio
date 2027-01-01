@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { PT_WORDS } from '../../../content/world-words/pt';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** ヘッダー：天井ぎわに浮いた、細い字。いまの章の下に、灯りがひとつ点く */
 export const PtHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, now = nav.page.kind === 'main' ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, now = nav.page.kind === 'main' ? activeSection : '';
   return (
     <header className="hw-header">
       <button type="button" className="hw-home" onClick={scroll.handleLogoClick} aria-label={PT_WORDS[locale].home}><StudioMark frameless className="h-7 w-7" /></button>

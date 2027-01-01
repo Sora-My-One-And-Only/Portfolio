@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import { useEffect, useState, type FC } from 'react';
 import { CONTROL_WORDS } from '../../../content/world-words/control';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -14,7 +15,8 @@ function useVoid(on: boolean) {
 }
 /** 上の案内板：ロビーの階数の表示と同じで、上の階には上向き、下の階には下向きの矢印が付き、いまの階だけ赤い四角になる */
 export const ControlHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, main = nav.page.kind === 'main', now = main ? scroll.activeNavSection : '', pages = chaptersOf(locale), at = pages.findIndex(one => one.id === now), bright = useVoid(main);
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, main = nav.page.kind === 'main', now = main ? activeSection : '', pages = chaptersOf(locale), at = pages.findIndex(one => one.id === now), bright = useVoid(main);
   return (
     <header className="ct-header" data-void={bright || undefined}>
       <button type="button" className="ct-home" onClick={scroll.handleLogoClick} aria-label={CONTROL_WORDS[locale].home}><StudioMark frameless className="h-9 w-9" /></button>

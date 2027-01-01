@@ -1,3 +1,4 @@
+import { useChapterChoice } from '../../../hooks/useChapterChoice';
 import { useState, type CSSProperties, type FC } from 'react';
 import inked from '../../../assets/textures/ring/map-ink.webp';
 import painted from '../../../assets/textures/ring/map.webp';
@@ -24,7 +25,7 @@ const toward = (from: number) => {
 /** 作品：古い地図。インクだけの地図に、選んだ祝福のまわりから色がにじみ、見て回るほど、地図ができあがっていく */
 export const RingWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useChapterChoice('works');
   const [known, setKnown] = useState<readonly number[]>([0]);
   const project = FRONT_WORKS[active];
   const nameOf = (one: ProjectSpec) => one.title[locale].split(/｜|: /)[0];

@@ -68,19 +68,22 @@ export const PersonaAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const pull = useRef<{ x: number; y: number; id: number } | null>(null);
   const top = () => pad.current!.querySelector<HTMLElement>('.ps-leaf:not([data-flying])')!;
   const drag = {
-    onPointerDown(event: PointerEvent) { if (event.button || (event.target as Element).closest('button')) return; pull.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; },
+    onPointerDown(event: PointerEvent) {
+      if (event.button || !event.isPrimary || (event.target as Element).closest('button')) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      pull.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    },
     onPointerMove(event: PointerEvent) {
       const one = pull.current;
       if (!one || one.id !== event.pointerId) return;
       const [dx, dy] = [event.clientX - one.x, event.clientY - one.y];
       if (Math.hypot(dx, dy) < 6) return;
-      pad.current!.setPointerCapture(event.pointerId);
       top().style.transform = `translate(${dx * 0.5}px, ${Math.max(0, dy) * 0.4}px) rotate(${(Math.hypot(dx, dy) * 0.02 * (dx > 0 ? -1 : 1)).toFixed(1)}deg)`;
     },
     onPointerUp(event: PointerEvent) {
       const one = pull.current;
+      if (!one || one.id !== event.pointerId) return;
       pull.current = null;
-      if (!one) return;
       const [dx, dy] = [event.clientX - one.x, event.clientY - one.y];
       top().style.transform = '';
       if (dx > 90 && dx > Math.abs(dy)) turn(at - 1); else if (dx < -70 || dy > 90) turn(at + 1, [dx * 0.5, Math.max(0, dy) * 0.4]);

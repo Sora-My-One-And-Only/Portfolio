@@ -12,6 +12,8 @@ html[data-world] { transition: none; }
   color: var(--c-ink);
 }
 .world section { scroll-margin-top: 0; }
+/* スマホで display: contents になる操作面には箱がない。指の下の子にも横送りの範囲を指定する。 */
+.world #works :where(.ct-in, .dm-in, .fo-in, .hb-win, .mg-in, .mi-in, .or-in, .sf-in, .sg-in) > *, .world #analysis .sg-feeds > * { touch-action: pan-y pinch-zoom; }
 /* 景色がまだ届いていない間と、描けない端末では、景色の明るさを当てにした文字が読めなくなる。
    そういう章は、--bare（景色がない間だけ 1。景色が現れるのに合わせて 0 へ）を濃さにして、文字のうしろに仮の地を敷く */
 @property --bare { syntax: '<number>'; inherits: false; initial-value: 0; }

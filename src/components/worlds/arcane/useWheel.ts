@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Press } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent, type PointerEvent as Press } from 'react';
+import { watchWheel } from '../../../lib/glide-input';
 import { dial, NOTCH, onTop, turnTo } from '../../../lib/scene/arcane-dial';
 
 /** これだけ動いたら、押したのではなく、つかんで回したとみなす（px） */
@@ -16,9 +17,16 @@ export function useWheel(start: number, onHand: () => void, onTurn: (index: numb
   /** 数がいくつ離れていても、近いほうへ回る */
   const go = (i: number) => { const n = Math.round(2 * Math.PI / NOTCH), to = ((i % n) + n) % n; turnTo(to); show(to); };
   const pick = (i: number) => { onHand(); go(i); };
+  const ref = useRef<HTMLDivElement>(null);
+  const release = useRef<(() => void) | null>(null);
+  const advance = useEffectEvent((by: number) => pick(now.current + by));
+  useEffect(() => {
+    const off = watchWheel(ref.current!, advance);
+    return () => { off(); release.current?.(); };
+  }, []);
 
   function onPointerDown(event: Press<HTMLDivElement>) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || !event.isPrimary || release.current) return;
     const box = event.currentTarget, { left, top, width, height } = box.getBoundingClientRect(), cx = left + width / 2, cy = top + height / 2, r = width / 2, id = event.pointerId;
     const flat = event.pointerType !== 'mouse' || Boolean((event.target as Element).closest('button'));
     let x = event.clientX, y = event.clientY, far = 0, moving = false, at = event.timeStamp, speed = 0;
@@ -26,6 +34,7 @@ export function useWheel(start: number, onHand: () => void, onTurn: (index: numb
       if (e.pointerId !== id) return;
       const dx = e.clientX - x, dy = e.clientY - y;
       if (!moving && (far += Math.hypot(dx, dy)) < GRIP) { x = e.clientX; y = e.clientY; return; }
+      if (!moving && flat && Math.abs(dy) > Math.abs(dx)) return clear();
       if (!moving) { moving = true; box.setPointerCapture(id); box.dataset.held = ''; dial.held = true; }
       const u = x - cx, v = y - cy, by = flat ? dx / (r * 0.62) : (u * dy - v * dx) / Math.max(u * u + v * v, (r * 0.6) ** 2), dt = Math.max(1, e.timeStamp - at);
       dial.goal += by;
@@ -34,20 +43,36 @@ export function useWheel(start: number, onHand: () => void, onTurn: (index: numb
       onHand();
       show(onTop(dial.goal));
     };
-    const drop = (e: PointerEvent) => {
-      if (e.pointerId !== id) return;
-      removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', drop);
-      if (!moving) return;
+    const clear = () => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', drop);
+      removeEventListener('pointercancel', cancel);
+      removeEventListener('blur', cancel);
+      release.current = null;
       dial.held = false;
       delete box.dataset.held;
+    };
+    const cancel = (e: PointerEvent | FocusEvent) => {
+      if ('pointerId' in e && e.pointerId !== id) return;
+      clear();
+      if (moving) turnTo(now.current);
+    };
+    const drop = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      clear();
+      if (!moving) return;
       // 回したあとの「押した」は、作品を開く合図にしない
       const swallow = (click: MouseEvent) => { click.stopPropagation(); click.preventDefault(); };
-      addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener('click', swallow, { capture: true }), 60);
+      box.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => box.removeEventListener('click', swallow, { capture: true }), 60);
       if (e.timeStamp - at < 90) { dial.goal += speed * 170; dial.speed = speed * 1000; }
       pick(onTop(dial.goal));
     };
-    addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    release.current = clear;
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', cancel);
+    addEventListener('blur', cancel);
   }
   /** 輪に書いた名前を押す */
   function onClick(event: React.MouseEvent<HTMLDivElement>) {
@@ -61,5 +86,5 @@ export function useWheel(start: number, onHand: () => void, onTurn: (index: numb
     if (by) pick(now.current + by); else if (event.key === 'Home') pick(0); else if (event.key === 'End') pick(-1); else return;
     event.preventDefault();
   }
-  return { index, go, pick, bind: { onPointerDown, onClick, onKeyDown, onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(), style: { touchAction: 'pan-y' } } };
+  return { index, go, pick, bind: { ref, onPointerDown, onClick, onKeyDown, onDragStart: (event: { preventDefault: () => void }) => event.preventDefault(), style: { touchAction: 'pan-y' } } };
 }

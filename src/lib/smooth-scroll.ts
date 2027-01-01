@@ -25,6 +25,27 @@ export function cancelActiveSmoothScroll() {
   }
 }
 
+const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+
+function listenForInterrupts() {
+  const stop = cancelActiveSmoothScroll;
+  const onKey = (event: KeyboardEvent) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || !scrollKeys.has(event.key)) return;
+    if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input, textarea, select'))) return;
+    stop();
+  };
+  window.addEventListener('wheel', stop, { passive: true });
+  window.addEventListener('pointerdown', stop, { passive: true });
+  window.addEventListener('touchstart', stop, { passive: true });
+  window.addEventListener('keydown', onKey);
+  removeScrollInterruptListeners = () => {
+    window.removeEventListener('wheel', stop);
+    window.removeEventListener('pointerdown', stop);
+    window.removeEventListener('touchstart', stop);
+    window.removeEventListener('keydown', onKey);
+  };
+}
+
 /**
  * Spring-Physics Scroll to Target Y (used by Floating Back-to-Top Button)
  * Uses a critically damped physical spring with instant manual wheel/touch interruption
@@ -35,16 +56,12 @@ export function animateSpringScrollTo(targetY = 0) {
 
   const startY = window.scrollY;
   if (Math.abs(startY - targetY) < 2) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: targetY, behavior: 'instant' });
+    return;
+  }
 
-  const onUserInterrupt = () => {
-    cancelActiveSmoothScroll();
-  };
-  window.addEventListener('wheel', onUserInterrupt, { passive: true, once: true });
-  window.addEventListener('touchstart', onUserInterrupt, { passive: true, once: true });
-  removeScrollInterruptListeners = () => {
-    window.removeEventListener('wheel', onUserInterrupt);
-    window.removeEventListener('touchstart', onUserInterrupt);
-  };
+  listenForInterrupts();
 
   activeSpringScrollControl = animate(startY, targetY, {
     type: 'spring',
@@ -76,7 +93,7 @@ function easeEditorialQuintInOut(t: number): number {
   return quintOut * softStart;
 }
 
-export function animateScrollTo(targetY: number, customDuration?: number) {
+export function animateScrollTo(targetY: number, customDuration?: number, remeasure?: () => number | null) {
   if (typeof window === 'undefined') return;
   cancelActiveSmoothScroll();
 
@@ -88,6 +105,10 @@ export function animateScrollTo(targetY: number, customDuration?: number) {
   const clampedTarget = Math.max(0, Math.min(targetY, maxScroll));
   const delta = clampedTarget - startY;
   if (Math.abs(delta) < 2) return;
+  if (customDuration === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: clampedTarget, behavior: 'instant' });
+    return;
+  }
 
   // Scale duration smoothly with distance so short hops feel snappy and multi-screen glides feel cinematic
   const viewportHeight = Math.max(600, window.innerHeight);
@@ -98,15 +119,7 @@ export function animateScrollTo(targetY: number, customDuration?: number) {
 
   const startTime = performance.now();
 
-  const onUserInterrupt = () => {
-    cancelActiveSmoothScroll();
-  };
-  window.addEventListener('wheel', onUserInterrupt, { passive: true, once: true });
-  window.addEventListener('touchstart', onUserInterrupt, { passive: true, once: true });
-  removeScrollInterruptListeners = () => {
-    window.removeEventListener('wheel', onUserInterrupt);
-    window.removeEventListener('touchstart', onUserInterrupt);
-  };
+  listenForInterrupts();
 
   const step = (now: number) => {
     const elapsed = now - startTime;
@@ -118,7 +131,8 @@ export function animateScrollTo(targetY: number, customDuration?: number) {
     if (progress < 1) {
       activeScrollAnimId = requestAnimationFrame(step);
     } else {
-      window.scrollTo(0, clampedTarget);
+      // 移動中に遅延読み込みの写真や文字で章が動いた場合にだけ、着地点を補正する。
+      window.scrollTo(0, remeasure?.() ?? clampedTarget);
       cancelActiveSmoothScroll();
     }
   };

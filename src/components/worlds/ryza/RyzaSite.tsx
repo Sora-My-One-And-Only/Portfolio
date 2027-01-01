@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+import { CurrentSection } from '../../../hooks/useActiveSection';
 import { RYZA_WORLD } from '../../../lib/stage/ryza/world';
 import '../../../styles/world-ryza.css';
 import '../../../styles/world-ryza-sections.css';
@@ -29,7 +30,11 @@ const RyzaSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props, { locale } = nav, main = nav.page.kind === 'main';
   useFocusedChapter();
   return (
-    <WorldShell {...props} id="ryza" spec={RYZA_WORLD} still={2} cut={WHIRL_CUT} header={<><RyzaTurns page={nav.page} /><RyzaHeader {...props} /><RyzaLeaves on={main && SHADY.includes(scroll.activeNavSection)} /><RyzaLine locale={locale} /></>}>
+    <WorldShell {...props} id="ryza" spec={RYZA_WORLD} still={2} cut={WHIRL_CUT} header={<>
+      <RyzaTurns page={nav.page} /><RyzaHeader {...props} />
+      <CurrentSection scroll={scroll}>{active => <RyzaLeaves on={main && SHADY.includes(active)} />}</CurrentSection>
+      <RyzaLine locale={locale} />
+    </>}>
       <RyzaCover locale={locale} />
       <RyzaAbout locale={locale} onOpenProfile={nav.openProfilePage} />
       <RyzaWorks locale={locale} onOpen={nav.openSpecPage} onOpenList={nav.openWorksListPage} onOpenIdeas={nav.openIdeaBookPage} />

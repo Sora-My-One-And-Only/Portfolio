@@ -37,7 +37,7 @@ void main() {
   // 下からの火と、上からの夜空。中まで少し光が通る
   float fire = 0.90 + 0.06 * sin(clock * 7.3) + 0.06 * sin(clock * 11.9), low = dot(m, normalize(vec3(-0.25, -0.80, 0.30))) * 0.5 + 0.5;
   vec3 lit = vec3(1.0, 0.47, 0.17) * fire * (1.65 * low * low + 0.16) + vec3(0.13, 0.19, 0.34) * (0.55 + 0.45 * m.y);
-  float rim = pow(1.0 - max(dot(m, e), 0.0), 2.5);
+  float rim = pow(1.0 - clamp(dot(m, e), 0.0, 1.0), 2.5);
   lit += vec3(1.0, 0.55, 0.24) * rim * 0.55 * (1.0 - smoothstep(0.7, 1.0, toast)) + 0.10 * hover;
   // こげたひびの奥が、赤く残る
   float ember = smoothstep(0.60, 0.74, g(p * 0.55 + vec3(0.0, -clock * 0.02, 0.0))) * smoothstep(0.95, 1.1, toast) * (0.6 + 0.4 * sin(clock * 3.0 + p.y * 9.0));

@@ -61,7 +61,7 @@ export const GhostWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         <Byobu works={FRONT_WORKS} glide={glide} onPick={pick} doors={[
           <GhostTitle key="a" as="p" vertical text={c.viewAllWorks} locale={locale} />, <GhostTitle key="b" as="p" vertical text={IDEA_BOOK_COPY[locale].entry} locale={locale} />]} />
       </div>
-      <nav className="gh-names" aria-label={c.worksTitle}>
+      <nav className="gh-names" aria-label={c.worksTitle} data-scroll-strip>
         <button type="button" className="gh-step" onClick={() => glide.step(-1)} disabled={!index} aria-label="←"><ChevronLeft /></button>
         {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" aria-current={i === index || undefined} onClick={() => glide.go(i)}>{one.title[locale].split(/｜|: /)[0]}</button>)}
         <button type="button" aria-current={index === pairs - 1 || undefined} onClick={() => glide.go(pairs - 1)}>{words.rest}</button>

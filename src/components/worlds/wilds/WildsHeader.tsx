@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { WILDS_WORDS } from '../../../content/world-words/wilds';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -8,7 +9,8 @@ import { WorldTools } from '../WorldTools';
 
 /** 上の帯：章の名前の下に、武器の斬れ味ゲージ。読み進むほど研がれて、最後は白くなる */
 export const WildsHeader: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
-  const { locale } = nav, main = nav.page.kind === 'main', now = main ? scroll.activeNavSection : '';
+  const activeSection = useActiveSection(scroll);
+  const { locale } = nav, main = nav.page.kind === 'main', now = main ? activeSection : '';
   return (
     <header className="mw-header">
       <button type="button" className="mw-home" onClick={scroll.handleLogoClick} aria-label={WILDS_WORDS[locale].home}><StudioMark frameless className="h-8 w-8" /></button>

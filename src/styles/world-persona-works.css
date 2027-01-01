@@ -28,6 +28,7 @@
 @media (min-width: 1024px) and (max-width: 1279px) { .ps-info p { line-height: 1.6; } .ps-info dl { margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.2); } }
 /* 手札：下の縁から、扇に開いて、6 割だけ見えている */
 .ps-hand { position: absolute; left: 32vw; bottom: 0; width: 0; height: 0; }
+.ps-hand, .ps-view { touch-action: pan-y pinch-zoom; }
 .ps-card { position: absolute; left: calc(var(--card) * -0.5); bottom: calc(var(--card) * -0.5); width: var(--card); aspect-ratio: 0.68; padding: 0; border: 0; background: none; cursor: grab; touch-action: pan-y; perspective: 900px;
   transform: translate(calc(var(--i) * var(--card) * 0.92 + var(--dx, 0px)), calc(var(--i) * var(--i) * var(--card) * 0.05 + var(--dy, 0px))) rotate(calc(var(--i) * 6deg)); transition: transform 330ms var(--snap); }
 .ps-card:is(:hover, :focus-visible):not([data-sent]) { --dy: calc(var(--card) * -0.42); z-index: 3; } .ps-card[data-held] { transition: none; cursor: grabbing; z-index: 5; }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FC } from 'react';
+import { CurrentSection } from '../../../hooks/useActiveSection';
 import { useScanCues } from '../../../hooks/useScanCues';
 import { SCAN_SECONDS } from '../../../lib/scene/strand-scan';
 import { STRAND_TERRAIN } from '../../../lib/scene/strand-terrain';
@@ -42,13 +43,13 @@ const StrandSite: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
   return (
     <div className="world world-strand world-flows">
       <SceneBackdrop spec={STRAND_TERRAIN} still={page.kind === 'main' ? null : 1.6} runner={runner} onPulse={() => { noted(); setScans(count => count + 1); }} />
-      <StrandRoute
+      <CurrentSection scroll={scroll}>{active => <StrandRoute
         locale={locale}
-        current={page.kind === 'main' ? scroll.activeNavSection : chapterOf(page)}
+        current={page.kind === 'main' ? active : chapterOf(page)}
         away={page.kind !== 'main'}
         onTop={scroll.handleLogoClick}
         onNavigate={scroll.scrollToSection}
-      />
+      />}</CurrentSection>
       <WorldTools locale={locale} onLocaleChange={nav.setLocale} onLeave={onLeave} />
       <PageStage nav={nav} scroll={scroll} views={VIEWS}>
         <StrandCover locale={locale} resting={scans > 0} onScan={() => { soundFX.playWorld('special'); scan(); }} />

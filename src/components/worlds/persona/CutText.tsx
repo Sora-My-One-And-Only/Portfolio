@@ -22,16 +22,17 @@ export const CutText: FC<{ text: string; locale: Locale; as?: ElementType; class
   const key = `${text}|${locale}|${ransom}|${seed}`, [ready, setReady] = useState('');
   useEffect(() => {
     let live = true;
-    void prepare(orders.filter(one => one !== null)).then(() => { if (live) setReady(key); });
+    // フォントや Canvas が使えない場合は、読める本文を残す。
+    void prepare(orders.filter(one => one !== null), locale).then(() => { if (live) setReady(key); }).catch(() => {});
     return () => { live = false; };
-  }, [orders, key]);
+  }, [orders, key, locale]);
 
   let at = -1;
   // 欧文は単語ごと（GSParticleStudio のような名前は、大文字の前でも）、和文と中文は 1 字ごとに、行を替えてよい
   const words = pieces(said).map(word => ({ latin: LATIN.test(word), letters: [...word].map(() => orders[++at]) }));
   return (
     <Tag className={`ps-cut ${className}`} data-ransom={ransom || undefined} data-ready={ready === key || undefined} data-quiet={quiet || undefined}>
-      <span className="sr-only">{said}</span>
+      <span className={ready === key ? 'sr-only' : 'ps-plain'}>{said}</span>
       {ready === key && (
         <span aria-hidden="true">
           {words.map(({ latin, letters }, w) => (letters[0] ? <b key={w} data-latin={latin || undefined}>{letters.map((one, i) => one && <Letter key={i} order={one} ransom={ransom} n={one.seed - seed} size={taper && taper[0] + (taper[1] - taper[0]) * (one.seed - seed) / Math.max(1, orders.length - 1)} />)}</b> : <span key={w} className="ps-space"> </span>))}

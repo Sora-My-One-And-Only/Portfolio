@@ -1,3 +1,4 @@
+import { useActiveSection } from '../../../hooks/useActiveSection';
 import type { FC } from 'react';
 import { CircleDot, Cuboid, IdCard, SquareTerminal, type LucideIcon } from 'lucide-react';
 import { WORLD_COPY } from '../../../content/worlds';
@@ -13,9 +14,10 @@ const TICKS = 24;
 
 /** 章の一覧：試験室の入口の札を、横に寝かせたもの。いまの部屋の番号・進み具合の目盛り・部屋の印が並ぶ */
 export const PortalNav: FC<WorldSiteProps> = ({ nav, scroll, onLeave }) => {
+  const activeSection = useActiveSection(scroll);
   const { locale } = nav;
   const chapters = chaptersOf(locale);
-  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === scroll.activeNavSection) : -1;
+  const here = nav.page.kind === 'main' ? chapters.findIndex(({ id }) => id === activeSection) : -1;
   return (
     <header className="pt-hud">
       <nav aria-label={WORLD_COPY[locale].pages}>
