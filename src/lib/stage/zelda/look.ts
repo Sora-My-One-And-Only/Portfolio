@@ -36,9 +36,9 @@ vec3 shaded(vec3 base, vec3 n, vec3 at, float soft, float sun) {
     + base * vec3(1.0, 0.40, 0.11) * fire.w * (0.30 + 0.70 * max(0.0, dot(n, normalize(fire.xyz - at)))) / (1.0 + 0.32 * dot(fire.xyz - at, fire.xyz - at));
 }`;
 
-interface Look { flat?: boolean; side?: Side; /** 縁のやわらかさ */ soft?: number; /** 頂点の動き（p を書き替える GLSL） */ sway?: string; /** 色の足し引き（c を書き替える GLSL。at・n・vUv・base が使える） */ paint?: string; /** 光る色など、空気のあとに足すもの */ glow?: string; uniforms?: ShaderMaterial['uniforms']; /** 頂点と色の、両方のシェーダーの前に足すもの・色のほうだけに足すもの */ head?: string; lib?: string; metal?: boolean }
+export interface Look { flat?: boolean; side?: Side; /** 縁のやわらかさ */ soft?: number; /** 頂点の動き（p を書き替える GLSL） */ sway?: string; /** 色の足し引き（c を書き替える GLSL。at・n・vUv・base が使える） */ paint?: string; /** 光る色など、空気のあとに足すもの */ glow?: string; uniforms?: ShaderMaterial['uniforms']; /** 頂点と色の、両方のシェーダーの前に足すもの・色のほうだけに足すもの */ head?: string; lib?: string; metal?: boolean; /** 影の届かない、遠くのもの。影を読む手間を省く */ open?: boolean }
 /** 手で塗ったような、2 段の明暗の材料。頂点の色を使う */
-export const toon = ({ flat, side = FrontSide, soft = 0.09, sway = '', paint = '', glow = '', uniforms = {}, head = '', lib = '', metal }: Look = {}) => new ShaderMaterial({
+export const toon = ({ flat, side = FrontSide, soft = 0.09, sway = '', paint = '', glow = '', uniforms = {}, head = '', lib = '', metal, open }: Look = {}) => new ShaderMaterial({
   side, vertexColors: true, uniforms: { ...light, ...uniforms },
   vertexShader: `uniform float time; ${head}\nvarying vec3 vAt, vN, vTint, vSpot; varying vec2 vUv;
     void main() {
@@ -47,7 +47,7 @@ export const toon = ({ flat, side = FrontSide, soft = 0.09, sway = '', paint = '
         m = modelMatrix * instanceMatrix;
       #endif
       ${sway}
-      vec4 w = m * vec4(p, 1.0); vAt = w.xyz; vN = mat3(m) * n; vTint = color; vUv = uv;
+      vec4 w = m * vec4(p, 1.0); vAt = w.xyz; vN = mat3(m) * n; vTint = color.rgb; vUv = uv;
       #ifdef USE_INSTANCING_COLOR
         vTint *= instanceColor;
       #endif
@@ -57,7 +57,7 @@ export const toon = ({ flat, side = FrontSide, soft = 0.09, sway = '', paint = '
     void main() {
       vec3 at = vAt, base = vTint, n = ${flat ? 'normalize(cross(dFdx(vAt), dFdy(vAt)))' : side === DoubleSide ? 'normalize(gl_FrontFacing ? vN : -vN)' : 'normalize(vN)'};
       ${paint}
-      vec3 c = shaded(base, n, at, ${soft.toFixed(3)}, sunlit(at + n * 0.03));
+      vec3 c = shaded(base, n, at, ${soft.toFixed(3)}, ${open ? '1.0' : 'sunlit(at + n * 0.03)'});
       ${metal ? 'vec3 keep = c;' : ''}
       c = air(c, at);
       ${metal ? 'c = mix(c, keep * 0.7 + vec3(0.62, 0.05, 0.20) * (0.30 + 0.9 * pow(1.0 - abs(dot(n, normalize(cameraPosition - at))), 2.0)), pull);' : ''}

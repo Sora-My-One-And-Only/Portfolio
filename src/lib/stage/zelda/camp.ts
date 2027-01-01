@@ -1,8 +1,10 @@
-import { CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mesh, PlaneGeometry, ShaderMaterial, Shape, TorusGeometry, Vector2, type Vector3 } from 'three';
+import { type BufferGeometry, DoubleSide, Group, Mesh, PlaneGeometry, ShaderMaterial, type Vector3 } from 'three';
 import { onto } from '../sheet';
-import { part, rock, weld } from '../forge';
 import { dice } from './land';
 import { AIR, light, toon } from './look';
+import type { Pieces } from './pieces';
+import { scatter, wild } from './stone';
+import { forged, timber } from './wear';
 
 /** 炎：重ねた板に、外は橙、中は黄の、2 段の色。揺れるだけで、明滅はさせない */
 export function flame(size: number) {
@@ -22,13 +24,10 @@ export function flame(size: number) {
 }
 
 /** たき火：石の輪と、組んだ薪。pot を付けると、鍋がかかる */
-export function campfire(pot: boolean) {
-  const all = new Group(), stones = Array.from({ length: 9 }, (_, i) => part(rock(i + 3, 1, 0.7), i % 2 ? '#8d857a' : '#a49a8b', { at: [Math.cos(i * 0.698) * 0.52, 0.05, Math.sin(i * 0.698) * 0.52], turn: [0, i, 0], size: 0.12 + dice(i, 1, 81) * 0.06 }));
-  const logs = Array.from({ length: 5 }, (_, i) => part(new CylinderGeometry(0.045, 0.055, 0.62, 7), i % 2 ? '#5c4230' : '#6f5038', { at: [Math.cos(i * 1.257) * 0.15, 0.13, Math.sin(i * 1.257) * 0.15], turn: [Math.sin(i * 1.257) * -1.05, 0, Math.cos(i * 1.257) * 1.05] }));
-  const iron = '#3b3a3d', bowl = [[0.02, 0], [0.26, 0.03], [0.40, 0.13], [0.45, 0.28], [0.43, 0.36], [0.47, 0.39], [0.40, 0.385], [0.36, 0.30], [0, 0.29]].map(([x, y]) => new Vector2(x, y));
-  const legs = [0, 1, 2].map(i => part(new CylinderGeometry(0.022, 0.026, 0.62, 6), iron, { at: [Math.cos(i * 2.094) * 0.44, 0.31, Math.sin(i * 2.094) * 0.44], turn: [Math.sin(i * 2.094) * 0.14, 0, -Math.cos(i * 2.094) * 0.14] }));
-  all.add(new Mesh(weld([...stones, ...logs]), toon({ flat: true, soft: 0.14 })));
-  if (pot) all.add(new Mesh(weld([part(new LatheGeometry(bowl, 22), iron, { at: [0, 0.42, 0] }), part(new TorusGeometry(0.455, 0.022, 6, 28).rotateX(Math.PI / 2), '#59575b', { at: [0, 0.805, 0] }), part(new CylinderGeometry(0.37, 0.37, 0.01, 22), '#b98a4a', { at: [0, 0.725, 0] }), ...legs, ...[-1, 1].map(s => part(new TorusGeometry(0.07, 0.016, 6, 14), iron, { at: [s * 0.50, 0.72, 0] }))]), toon({ soft: 0.14, side: DoubleSide })));
+export function campfire(pot: boolean, stone: BufferGeometry, kit: Pieces) {
+  const all = new Group(), stones = scatter(stone, wild({ size: 0.42 }), Array.from({ length: 9 }, (_, i) => ({ at: [Math.cos(i * 0.698) * 0.52, 0.05, Math.sin(i * 0.698) * 0.52], turn: [0, i * 1.7, 0], size: 0.13 + dice(i, 1, 81) * 0.06, tone: 0.85 + dice(i, 2, 81) * 0.2 })));
+  all.add(stones, new Mesh(kit.logs, timber(['#2c1e16', '#6b4a33'], ['#8b6340', '#d3a877'])));
+  if (pot) all.add(new Mesh(kit.pot, forged(['#232429', '#5a5c66'], ['#232429', '#5a5c66'], 0.35)), new Mesh(kit.soup, toon({ soft: 0.14, paint: 'base = mix(vec3(0.30, 0.12, 0.03), vec3(0.52, 0.27, 0.08), smoothstep(0.42, 0.20, length(vSpot.xz))) * vTint.r * 1.25;' })));
   const fire = flame(pot ? 0.42 : 0.66); fire.position.y = 0.06; all.add(fire);
   all.traverse(one => { if (one !== fire) one.layers.enable(1); });
   return { all, fire };
@@ -36,18 +35,13 @@ export function campfire(pot: boolean) {
 
 /** 道しるべ：1 本の柱に、向きの違う 4 枚の板。板の面には、画面の文字をぴったり重ねる（data-sheet） */
 export const [BOARD_W, BOARD_H] = [1.86, 0.33];
-export function signpost(at: Vector3, face: number) {
-  const all = new Group(), wood = toon({ soft: 0.16, paint: 'float grain = sin(vSpot.y * 46.0 + 2.2 * sin(vSpot.x * 3.1) + 3.0 * sin(vSpot.x * 0.9)) * 0.5 + 0.5; base *= 0.90 + 0.10 * grain; base *= 1.0 - 0.14 * smoothstep(0.90, 1.0, grain);' });
+export function signpost(at: Vector3, face: number, stone: BufferGeometry, kit: Pieces) {
+  const all = new Group(), plank = timber(['#8a6138', '#cba36e'], ['#7a5230', '#b98a58'], 0.7);
   all.position.copy(at); all.rotation.y = face;
-  const pole = new Mesh(weld([part(new CylinderGeometry(0.075, 0.10, 2.75, 9), '#7d6248', { at: [0, 1.28, -0.085] }), part(new CylinderGeometry(0.10, 0.10, 0.06, 9), '#5d4733', { at: [0, 2.66, -0.085] }), part(rock(6, 1, 0.6), '#9b9184', { at: [0.20, 0.02, 0], size: 0.22 }), part(rock(8, 1, 0.6), '#857c70', { at: [-0.16, 0.0, 0.05], size: 0.17 })]), wood);
-  all.add(pole);
+  all.add(new Mesh(kit.pole, timber(['#4b3524', '#957250'], ['#8b6340', '#cda274'])), scatter(stone, wild({ size: 0.5 }), [{ at: [0.22, 0.03, 0.02], turn: [0, 0.6, 0], size: 0.24 }, { at: [-0.19, 0.0, 0.07], turn: [0.1, 2.4, 0], size: 0.19, tone: 0.9 }, { at: [0.03, -0.02, 0.17], turn: [0, 4.1, 0.1], size: 0.14, tone: 1.06 }]));
   const boards = [0, 1, 2, 3].map(i => {
-    const way = i % 2 ? -1 : 1, [w, h] = [BOARD_W / 2, BOARD_H / 2], shape = new Shape(), seat = new Group(), nail = (x: number) => part(new CylinderGeometry(0.014, 0.014, 0.02, 8).rotateX(Math.PI / 2), '#3d3530', { at: [0, x, 0.045] });
-    // 片方の端は矢印の形、もう片方は、割れた木口
-    ([[-w, -h * 0.86], [-w + 0.05, -h * 0.2], [-w - 0.02, h * 0.3], [-w + 0.03, h], [w - 0.16, h * 0.96], [w + 0.13, 0.01], [w - 0.17, -h]] as const).forEach(([x, y], k) => (k ? shape.lineTo(x * way, y) : shape.moveTo(x * way, y)));
-    const plank = new ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1 }); plank.translate(0, 0, -0.02);
-    const mesh = new Mesh(weld([part(plank, ['#b08a5c', '#a37d54', '#b8946a', '#9c7850'][i]), nail(0.075), nail(-0.075)]), wood);
-    seat.add(mesh); seat.position.set(way * 0.16, 2.22 - i * 0.44, 0.02); seat.rotation.set(0, [0.10, -0.12, 0.05, -0.08][i], [0.035, -0.03, -0.045, 0.028][i]);
+    const way = i % 2 ? -1 : 1, seat = new Group();
+    seat.add(new Mesh(kit[`board${i}`], plank)); seat.position.set(way * 0.16, 2.22 - i * 0.44, 0.02); seat.rotation.set(0, [0.10, -0.12, 0.05, -0.08][i], [0.035, -0.03, -0.045, 0.028][i]);
     all.add(seat);
     return { seat, home: seat.rotation.clone(), swing: 0, speed: 0, sheet: onto(seat, BOARD_W - 0.30, BOARD_H, [way * -0.03, 0, 0.045]) };
   });

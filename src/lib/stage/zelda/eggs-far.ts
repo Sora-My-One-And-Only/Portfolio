@@ -1,14 +1,18 @@
-import { AdditiveBlending, BoxGeometry, ConeGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { AdditiveBlending, type BufferGeometry, ConeGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { say } from '../../zelda/deck';
 import { hop, reel } from '../reel';
 import type { Act, Egg } from './eggs-near';
-import { part, rock, weld } from '../forge';
+import { part } from '../forge';
 import type { Hare } from './hare';
 import { clamp, mix, ramp, WATER } from './land';
 import { light, toon } from './look';
 import { beam } from './iron';
 import { facing, seat } from './route';
-import { carrot, type Puffs } from './treats';
+import type { Pieces } from './pieces';
+import { serpent } from './serpent';
+import { wild } from './stone';
+import { type Puffs, treat } from './treats';
+import { forged, timber } from './wear';
 
 /** またたく星（岩が飛んでいった先・宝の光）。十字の、細い光 */
 function glint(tone: string, size: number, /** 手前のものに隠れる（うしろから光る） */ behind = false) {
@@ -20,13 +24,12 @@ function glint(tone: string, size: number, /** 手前のものに隠れる（う
 }
 
 /** 池に沈んだ箱。磁力で引き上げると、中から、にんじん。うさぎは、両手で高くかかげる */
-export function chest(me: Hare, puff: Puffs, splash: (x: number, z: number) => void): Egg {
-  const all = new Group(), box = new Group(), lid = new Group(), iron = toon({ metal: true, soft: 0.14 }), ray = beam(), prize = carrot(), shine = glint('#ffd98a', 2.6, true), tape = reel(8.4, 4.2);
-  const band = '#c9a24e', wood = '#6d5138', deep = seat(2, -1.55, 11.2); deep.y = WATER - 0.30;
+export function chest(me: Hare, puff: Puffs, splash: (x: number, z: number) => void, kit: Pieces): Egg {
+  const all = new Group(), box = new Group(), lid = new Group(), ray = beam(), prize = treat(kit, 'carrot'), shine = glint('#ffd98a', 2.6, true), tape = reel(8.4, 4.2);
+  const deep = seat(2, -1.18, 11.2); deep.y = WATER - 0.30;
   const shore = seat(2, 0.45, 8.5); shore.y = WATER + 0.28;
-  box.add(new Mesh(weld([part(new BoxGeometry(1.0, 0.52, 0.66), wood, { at: [0, 0.26, 0] }), ...[-1, 0, 1].map(s => part(new BoxGeometry(0.09, 0.56, 0.71), band, { at: [s * 0.42, 0.27, 0] })), part(new BoxGeometry(1.05, 0.07, 0.71), band, { at: [0, 0.04, 0] })]), iron), lid);
-  const arch = new CylinderGeometry(0.35, 0.35, 1.0, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
-  lid.add(new Mesh(weld([part(arch, '#7a5c40', { at: [0, 0, 0.33], size: [1, 0.72, 0.95] }), ...[-1, 0, 1].map(s => part(new CylinderGeometry(0.365, 0.365, 0.09, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), band, { at: [s * 0.42, 0, 0.33], size: [1, 0.74, 0.97] })), part(new BoxGeometry(0.14, 0.17, 0.06), '#e6c777', { at: [0, 0.02, 0.68] })]), iron));
+  const plank = timber(['#6b4a30', '#b08a5e'], ['#5a3e29', '#987050']), band = forged(['#2b2c32', '#70727c'], ['#8a6327', '#e3c074'], 0.45);
+  box.add(new Mesh(kit.boxwood, plank), new Mesh(kit.boxiron, band), lid); lid.add(new Mesh(kit.lidwood, plank), new Mesh(kit.lidiron, band));
   lid.position.set(0, 0.52, -0.33); box.rotation.y = facing(2) + 0.35; box.position.copy(deep); box.traverse(one => one.layers.enable(1)); prize.visible = false; prize.scale.setScalar(0.85);
   all.add(box, ray.mesh, prize, shine.one);
   const [hand, grip, over] = [new Vector3(), new Vector3(), new Vector3()], away = new Vector3(-Math.sin(facing(2)), 0, -Math.cos(facing(2)));
@@ -52,13 +55,17 @@ export function chest(me: Hare, puff: Puffs, splash: (x: number, z: number) => v
 }
 
 /** 大きな岩。押すと、時が止まり（金色）、うさぎが、にんじんで 3 回叩く。時が動くと、岩は空のかなたへ飛び、星になる */
-export function boulder(me: Hare, puff: Puffs): Egg & { top: number } {
+export function boulder(me: Hare, puff: Puffs, shape: BufferGeometry, kit: Pieces): Egg & { top: number } {
   const all = new Group(), hold = { value: 0 }, big = 1.15, home = seat(3, -5.7, 10.4), at = home.clone(); at.y += 0.62;
-  const stone = new Mesh(part(rock(44, 2, 0.86, 0.16), '#a99b85'), toon({ flat: true, soft: 0.14, uniforms: { hold }, lib: 'uniform float hold;', paint: 'base *= 0.92 + 0.14 * smoothstep(-0.4, 0.8, n.y); base = mix(base, vec3(0.27, 0.35, 0.10), smoothstep(0.78, 0.93, n.y) * 0.5 * (1.0 - hold)); base = mix(base, vec3(1.0, 0.66, 0.10), hold * 0.82);', glow: '{ vec2 q = vec2(atan(vSpot.x, vSpot.z) * 1.9 + vSpot.y * 1.4, vSpot.y * 2.4 - atan(vSpot.x, vSpot.z) * 0.8); float link = smoothstep(0.10, 0.04, abs(fract(q.y) - 0.5) - 0.02 - 0.07 * step(0.5, fract(q.x * 2.6))); c += vec3(1.0, 0.72, 0.18) * hold * (0.20 + link * 0.9 + 0.5 * pow(1.0 - abs(dot(n, normalize(cameraPosition - at))), 3.0)); }' }));
+  const stone = new Mesh(shape, wild({ size: 1.9, own: true, more: { uniforms: { hold }, lib: 'uniform float hold;', paint: 'base = mix(base, vec3(1.0, 0.66, 0.10), hold * 0.82);', glow: `{
+    // 斜めに巻きついた鎖（m）。正面を向いた輪と、横を向いた輪が、かわるがわる、つながる。ひと回りに入る数は、ちょうどの整数（19 と 3）にして、裏に継ぎ目を出さない
+    float turn = atan(vSpot.x, vSpot.z) / 6.2832; vec2 m = vec2((fract(turn * 19.0 + vSpot.y * 2.2) - 0.5) * 0.33, (fract(vSpot.y * 1.6 - turn * 3.0) - 0.5) * 0.62);
+    float ring = abs(length(vec2(max(abs(m.x) - 0.055, 0.0), m.y)) - 0.052) - 0.015, bar = length(vec2(max(abs(abs(m.x) - 0.165) - 0.065, 0.0), m.y)) - 0.020, px = length(fwidth(vSpot)) * 0.6;
+    c += vec3(1.0, 0.72, 0.18) * hold * (0.20 + 0.95 * smoothstep(px, -px, min(ring, bar)) + 0.5 * pow(1.0 - abs(dot(n, normalize(cameraPosition - at))), 3.0)); }` } }));
   stone.scale.setScalar(big); stone.layers.enable(1);
   const arrow = new Group(), tint = toon({ soft: 0.4, uniforms: { heat: { value: 0 } }, lib: 'uniform float heat;', glow: 'c = mix(mix(vec3(1.0, 0.80, 0.10), vec3(1.0, 0.36, 0.03), clamp(heat, 0.0, 1.0)), vec3(0.95, 0.05, 0.03), clamp(heat - 1.0, 0.0, 1.0)) * (0.9 + 0.2 * n.y);' }), rod = new Mesh(part(new CylinderGeometry(0.13, 0.13, 1, 10).translate(0, 0.5, 0), '#ffffff'), tint), tip = new Mesh(part(new ConeGeometry(0.36, 0.62, 14).translate(0, 0.31, 0), '#ffffff'), tint);
   arrow.add(rod, tip); arrow.visible = false; const way = new Vector3(-0.20, 0.72, -0.66).normalize(); arrow.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), way);
-  const club = carrot(), star = glint('#fff3c4', 90), tape = reel(10.2, 1.9); club.scale.setScalar(0.95); club.position.set(0, -0.62, 0); club.rotation.x = Math.PI; club.visible = false; me.hand.add(club);
+  const club = treat(kit, 'carrot'), star = glint('#fff3c4', 90), tape = reel(10.2, 1.9); club.scale.setScalar(0.95); club.position.set(0, -0.62, 0); club.rotation.x = Math.PI; club.visible = false; me.hand.add(club);
   all.add(stone, arrow, star.one);
   const foot = seat(3, -4.35, 8.7), top = 0.62 + big * 0.86 - 0.10, move = new Vector3(), HITS = [1.05, 1.5, 1.95];
   let [nudge, beat] = [0, 0];
@@ -66,7 +73,7 @@ export function boulder(me: Hare, puff: Puffs): Egg & { top: number } {
     all, at: at.clone(), r: 1.2, stop: 3, top,
     press() { if (tape.start()) beat = 0; }, look() { if (!tape.on) nudge = 1; },
     tick(dt, time, _, calm): Act | null {
-      const t = tape.go(dt, calm); nudge = Math.max(0, nudge - dt * 1.4); stone.rotation.set(0.2, 0.6, Math.sin(time * 18) * 0.025 * nudge);
+      const t = tape.go(dt, calm); nudge = Math.max(0, nudge - dt * 1.4); stone.rotation.set(0, 0.6, Math.sin(time * 18) * 0.025 * nudge);
       if (t < 0) { stone.position.copy(at); stone.visible = true; hold.value = 0; arrow.visible = club.visible = false; star.set(0); return nudge ? { move: move.set(0, 0.02 * Math.abs(Math.sin(time * 18)) * nudge, 0) } : null; }
       const go = Math.max(0, t - 2.7), fly = go * 62, fall = 8 * go * go, back = ramp(7.6, 8.25, t); hold.value = calm ? 1 : ramp(0, 0.3, t) * (t < 2.7 ? 1 : 0);
       stone.visible = go < 2.3 || t > 7.6; if (t > 7.6) stone.position.copy(at).setY(at.y + (1 - back) ** 2 * 26 + hop(t, 8.25, 8.6) * 0.18); else stone.position.copy(at).addScaledVector(way, fly).setY(at.y + way.y * fly - fall);
@@ -85,14 +92,9 @@ export function boulder(me: Hare, puff: Puffs): Egg & { top: number } {
 }
 
 /** 夕空を、ゆっくり泳ぐ長いもの（うさぎの耳がある）。押すと、うろこが 1 枚、光りながら落ちてくる */
-export function dragon(puff: Puffs): Egg {
-  const all = new Group(), long = 170, tube = new CylinderGeometry(1, 1, long, 9, 90, true).rotateZ(Math.PI / 2), spot = tube.getAttribute('position');
-  for (let i = 0; i < spot.count; i++) { const k = spot.getX(i) / long + 0.5, r = 3.6 * Math.min(1, (k + 0.02) * 2.4) ** 0.7 * (0.55 + 0.45 * Math.min(1, (1 - k) * 9)); spot.setY(i, spot.getY(i) * r); spot.setZ(i, spot.getZ(i) * r); }
-  const ear = (s: number) => part(new SphereGeometry(1, 10, 8), '#a9d9e6', { at: [long / 2 - 5, 6, s * 2.4], turn: [s * 0.35, 0, 1.0], size: [6.4, 1.1, 1.7] }), fin = Array.from({ length: 17 }, (_, i) => part(new ConeGeometry(1.0, 4.4, 5), '#e9f6f4', { at: [long / 2 - 16 - i * 8, 3.4 - i * 0.10, 0], turn: [0, 0, 0.7], size: 1 - i * 0.035 }));
-  const swim = 'float roll = p.x * 0.055 - time * 0.75; p.y += sin(roll) * 7.0 * (1.0 - 0.35 * smoothstep(40.0, 85.0, p.x)); p.z += cos(roll * 0.8) * 5.0;';
-  const body = new Mesh(weld([part(tube, (x) => new MeshBasicMaterial({ color: Math.sin(x * 0.5) > 0.2 ? '#6fb7cf' : '#8fd0dc' }).color), part(new SphereGeometry(4.4, 14, 10), '#8fd0dc', { at: [long / 2 + 1, 0, 0], size: [1.55, 0.92, 0.95] }), ear(-1), ear(1), ...fin]), toon({ soft: 0.2, sway: swim, uniforms: { wake: { value: 0 } }, lib: 'uniform float wake;', glow: 'c += vec3(0.22, 0.66, 0.80) * (0.26 + 0.35 * wake) * (0.6 + 0.4 * sin(vSpot.x * 0.12 - time * 2.0)) * (1.0 - veil) * (1.0 - pull);' }));
-  body.frustumCulled = false; body.rotation.y = 0.12; body.scale.setScalar(1.35); all.add(body);
-  const mid = seat(4, 0, 430), scale = new Mesh(part(new CylinderGeometry(0.16, 0.05, 0.04, 6).rotateX(Math.PI / 2), '#a8f0ff'), toon({ glow: 'c += vec3(0.35, 0.95, 1.0) * 0.9;' })), shine = glint('#8feaff', 1.6), land = seat(4, 2.5, 9.6), tape = reel(8, 5), wake = (body.material as ShaderMaterial).uniforms.wake as { value: number }, from = new Vector3(), at = new Vector3();
+export function dragon(puff: Puffs, shape: BufferGeometry): Egg {
+  const all = new Group(), { all: body, wake } = serpent(shape); all.add(body);
+  const mid = seat(4, 0, 430), scale = new Mesh(part(new CylinderGeometry(0.16, 0.05, 0.04, 6).rotateX(Math.PI / 2), '#a8f0ff'), toon({ glow: 'c += vec3(0.35, 0.95, 1.0) * 0.9;' })), shine = glint('#8feaff', 1.6), land = seat(4, 2.5, 9.6), tape = reel(8, 5), from = new Vector3(), at = new Vector3();
   scale.scale.setScalar(1.6); scale.visible = false; all.add(scale, shine.one); land.y += 0.75;
   let beat = 0;
   return {
@@ -100,7 +102,7 @@ export function dragon(puff: Puffs): Egg {
     press() { if (tape.start()) { beat = 0; wake.value = 1; from.copy(at); } }, look() { wake.value = Math.max(wake.value, 0.6); },
     tick(dt, time, here, calm) {
       const t = tape.go(dt, calm), run = ((time * 0.0085 + 0.42) % 1), x = mix(-330, 330, run); wake.value = Math.max(0, wake.value - dt * 0.35);
-      body.position.set(mid.x + x, 212 + 16 * Math.sin(run * 6.283), mid.z - 30 * Math.sin(run * 3.14)); at.copy(body.position); at.x += long * 0.22;
+      body.position.set(mid.x + x, 212 + 16 * Math.sin(run * 6.283), mid.z - 30 * Math.sin(run * 3.14)); at.copy(body.position); at.x += 37;
       if (t < 0) { if (beat) { beat = 0; scale.visible = false; shine.set(0); say(null); } return null; }
       const k = ramp(0.2, 3.2, t), gone = ramp(7.2, 7.9, t); scale.visible = gone < 1; scale.position.lerpVectors(from, land, k ** 0.7); scale.position.y = mix(from.y, land.y, k * k) + 0.06 * Math.sin(time * 1.8); scale.rotation.set(time * 1.1, time * 1.7, 0); scale.scale.setScalar(mix(9, 1.6, k) * (1 - gone));
       shine.one.position.copy(scale.position); shine.one.scale.setScalar(1); (shine.one.material as ShaderMaterial).uniforms.size.value = mix(46, 1.7, k ** 0.6); shine.set((0.55 + 0.2 * Math.sin(time * 5)) * (1 - gone));

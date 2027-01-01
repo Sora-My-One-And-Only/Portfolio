@@ -1,11 +1,10 @@
-import { CapsuleGeometry, Color, CylinderGeometry, DoubleSide, Group, LatheGeometry, Mesh, BoxGeometry, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
-import { part, weld } from '../forge';
+import { Group, Mesh, Vector3 } from 'three';
 import { strip } from '../strip';
-import { clamp, mix, ramp } from './land';
+import { mix, ramp } from './land';
 import { OWN, toon } from './look';
-
-const [SAND, PALE, INK, TEAL, DEEP, CREAM] = ['#d9c08c', '#efdfb4', '#2a2b20', '#2f8c8d', '#1c5a62', '#f3e9c4'];
-const [ROWS, COLS] = [18, 5];
+import type { Pieces } from './pieces';
+import { canvas, GRAINED, HEWN } from './surface';
+import { forged, leather, linen, plain, yarn } from './wear';
 
 export interface Pose {
   /** 飛ぶ・すわる・腕を伸ばす・高くかかげる（どれも 0〜1） */
@@ -17,36 +16,33 @@ export interface Pose {
 }
 export const still = (): Pose => ({ fly: 0, sit: 0, hold: 0, raise: 0, look: 0, up: 0, bank: 0, drop: 0 });
 
-/** 標志と同じ、布のうさぎ。前は -z、足もとが原点。長い両耳をつかんで広げると、滑空の布になる */
-export function hare(size = 1) {
-  const all = new Group(), lean = new Group(), torso = new Group(), head = new Group(), arms = [new Group(), new Group()], legs = [new Group(), new Group()], cloth = toon({ soft: 0.12, glow: OWN });
-  const ball = (r: number) => new SphereGeometry(r, 22, 16);
-  const profile = [[0, 0], [0.11, 0.004], [0.175, 0.05], [0.19, 0.12], [0.17, 0.22], [0.135, 0.32], [0.105, 0.40], [0, 0.43]].map(([x, y]) => new Vector2(x, y));
-  torso.add(new Mesh(weld([
-    part(new LatheGeometry(profile, 22), (_, y) => new Color(SAND).lerp(new Color('#b99c68'), clamp((0.12 - y) * 5) * 0.5)),
-    part(ball(0.066), PALE, { at: [0, 0.08, 0.185] }),
-    part(new TorusGeometry(0.118, 0.045, 10, 24).rotateX(Math.PI / 2), TEAL, { at: [0, 0.385, 0], size: [1, 0.9, 1] }), part(new SphereGeometry(0.05, 10, 8), DEEP, { at: [-0.07, 0.36, 0.115] }),
-    // 帯と、腰にさげた石板
-    part(new TorusGeometry(0.186, 0.014, 6, 26).rotateX(Math.PI / 2 - 0.12), '#5a4630', { at: [0, 0.13, 0] }), part(new BoxGeometry(0.105, 0.15, 0.022), '#2c2f36', { at: [0.155, 0.11, 0.105], turn: [0.1, 0.95, 0.12] }), part(new BoxGeometry(0.07, 0.10, 0.026), '#7fe0ee', { at: [0.157, 0.11, 0.107], turn: [0.1, 0.95, 0.12] }),
-  ]), cloth));
-  head.add(new Mesh(weld([
-    part(ball(0.245), SAND, { size: [1.04, 0.96, 0.98] }), part(ball(0.03), '#8b6a48', { at: [0, -0.035, -0.236], size: [1.3, 0.8, 0.7] }),
-    ...[-1, 1].flatMap(s => [part(new CylinderGeometry(0.056, 0.056, 0.022, 18).rotateX(Math.PI / 2), INK, { at: [s * 0.098, 0.028, -0.214], turn: [0, s * -0.42, 0] }), ...[-1, 1].map(k => part(new BoxGeometry(0.074, 0.013, 0.012), CREAM, { at: [s * 0.103, 0.028, -0.227], turn: [0, s * -0.42, k * 0.785] }))]),
-    // うしろの縫い目
-    ...Array.from({ length: 9 }, (_, i) => { const a = 0.35 + i * 0.26; return part(new BoxGeometry(0.052, 0.009, 0.012), '#8a6c40', { at: [0, Math.cos(a) * 0.236, Math.sin(a) * 0.241], turn: [a - Math.PI / 2, 0, (i % 2 ? 1 : -1) * 0.5] }); }),
-  ]), cloth));
-  arms.forEach((arm, i) => { const s = i ? 1 : -1; arm.position.set(s * 0.118, 0.345, 0); arm.add(new Mesh(weld([part(new CapsuleGeometry(0.044, 0.17, 6, 12), SAND, { at: [0, -0.12, 0] }), part(ball(0.056), PALE, { at: [0, -0.245, 0] }), part(new TorusGeometry(0.046, 0.013, 6, 14).rotateX(Math.PI / 2), TEAL, { at: [0, -0.20, 0] })]), cloth)); });
-  legs.forEach((leg, i) => { const s = i ? 1 : -1; leg.position.set(s * 0.088, 0.32, 0); leg.add(new Mesh(weld([part(new CapsuleGeometry(0.056, 0.16, 6, 12), SAND, { at: [0, -0.13, 0] }), part(ball(0.066), '#7b5b3a', { at: [0, -0.262, -0.026], size: [0.95, 0.85, 1.4] }), part(new CylinderGeometry(0.066, 0.061, 0.07, 14), '#8d6b45', { at: [0, -0.205, 0] })]), cloth)); });
-  // 耳：裏地は、緑と生成りのぎざぎざ。広げると、滑空の布の模様になる
-  const wing = toon({ side: DoubleSide, soft: 0.2, glow: OWN, paint: `
-    float v = abs(vUv.x - 0.5) * 2.0, zig = abs(fract(vUv.y * 5.0) * 2.0 - 1.0), px = fwidth(v) * 0.8 + 0.002;
-    vec3 leaf = vec3(0.115, 0.205, 0.035), cream = vec3(0.88, 0.80, 0.52), hem = vec3(0.70, 0.52, 0.26);
-    base = mix(cream, leaf, smoothstep(-px, px, zig * 0.78 - v * 0.86 + 0.03)); base = mix(base, cream, smoothstep(px, -px, abs(v - 0.06) - 0.035) * step(0.12, zig));
-    base = mix(base, hem, smoothstep(0.80 - px, 0.80 + px, v)); base = mix(base, hem, smoothstep(0.94, 0.96, vUv.y));` });
-  const ears = [strip(ROWS, COLS), strip(ROWS, COLS)], tail = strip(12, 3), scarf = toon({ side: DoubleSide, soft: 0.2, glow: OWN, paint: `base = mix(vec3(0.028, 0.26, 0.265), vec3(0.010, 0.10, 0.125), step(0.86, vUv.y) + 0.35 * step(0.80, abs(vUv.x - 0.5) * 2.0));` });
-  ears.forEach(ear => { const one = new Mesh(ear.shape, wing); one.frustumCulled = false; head.add(one); });
-  const flow = new Mesh(tail.shape, scarf); flow.frustumCulled = false; torso.add(flow);
-  head.position.y = 0.60; torso.position.y = 0.27; torso.add(...arms); torso.add(head); lean.add(torso, ...legs); all.add(lean); all.scale.setScalar(size);
+const [ROWS, COLS] = [20, 9];
+
+/** 耳の布：裏地は、緑と生成りのぎざぎざ。広げると、滑空の布の模様になる。縁は折り返して、糸で縫ってある */
+const wing = () => toon({ soft: 0.2, glow: OWN, uniforms: { hewnArt: canvas }, lib: HEWN + GRAINED, paint: `
+  vec3 way = n; vec2 art = grained(vUv * vec2(0.62, 2.25), at, way, 0.3); n = way;
+  float v = abs(vUv.x - 0.5) * 2.0, zig = abs(fract(vUv.y * 5.0) * 2.0 - 1.0), px = fwidth(v) * 0.8 + 0.002;
+  vec3 leaf = vec3(0.115, 0.205, 0.035), cream = vec3(0.80, 0.71, 0.45), hem = vec3(0.70, 0.52, 0.26);
+  base = mix(cream, leaf, smoothstep(-px, px, zig * 0.78 - v * 0.86 + 0.03)); base = mix(base, cream, smoothstep(px, -px, abs(v - 0.06) - 0.035) * step(0.12, zig));
+  base = mix(base, hem, smoothstep(0.80 - px, 0.80 + px, v)); base = mix(base, hem, smoothstep(0.94, 0.96, vUv.y));
+  base = mix(base, vec3(0.245, 0.150, 0.055), smoothstep(px, -px, abs(v - 0.885) - 0.020) * smoothstep(0.17, 0.25, abs(fract(vUv.y * 21.0) - 0.5)) * step(vUv.y, 0.93));
+  base *= (0.60 + 0.80 * art.x) * mix(0.55, 1.0, smoothstep(0.02, 0.13, vUv.y));` });
+
+/** 標志と同じ、布のうさぎ（形は scripts/scenes/make_hare.py）。前は -z、足もとが原点。長い両耳をつかんで広げると、滑空の布になる */
+export function hare(body: Pieces, size = 1) {
+  const all = new Group(), lean = new Group(), torso = new Group(), head = new Group(), arms = [new Group(), new Group()], legs = [new Group(), new Group()];
+  const cloth = linen([['#a98c58', '#ead2a0'], ['#c4ac78', '#f6e8c2'], ['#33501a', '#7c9c3e']]), wool = yarn(['#145259', '#3ea3a2']), boots = leather(['#4a321d', '#8f6b46'], ['#6b4a2c', '#b08a5e']), thread = plain(['#6e5230', '#8a6a3e'], ['#d8c692', '#f3e7c2']);
+  const put = (to: Group, looks: Record<string, Mesh['material']>, side = 1) => Object.entries(looks).forEach(([name, look]) => { const one = new Mesh(body[name], look); one.scale.x = side; to.add(one); });
+  put(torso, { bodycloth: cloth, bodywool: wool, bodyhide: boots, bodyiron: forged(['#23262e', '#5b606d'], ['#7d5a24', '#dcb868'], 0.2, true), bodythread: thread, bodyscreen: toon({ glow: 'c = mix(vec3(0.20, 0.78, 0.92), vec3(0.62, 0.97, 1.0), smoothstep(0.02, 0.0, abs(fract(vSpot.y * 46.0) - 0.5) - 0.44)) * (1.0 - veil);' }) });
+  put(head, { headcloth: cloth, headthread: thread, headbutton: plain(['#17180f', '#2a2b20'], ['#6e5236', '#8b6a48'], 0.5) });
+  // 腕と足は、右の 1 本ずつだけが作ってある。左は、裏返して使う
+  arms.forEach((arm, i) => { const s = i ? 1 : -1; arm.position.set(s * 0.118, 0.345, 0); put(arm, { armcloth: cloth, armwool: wool }, s); });
+  legs.forEach((leg, i) => { const s = i ? 1 : -1; leg.position.set(s * 0.088, 0.32, 0); put(leg, { legcloth: cloth, leghide: boots }, s); });
+  const ears = [strip(ROWS, COLS, 0.016), strip(ROWS, COLS, 0.016)], tail = strip(14, 7, 0.016), lining = wing();
+  ears.forEach(ear => { const one = new Mesh(ear.shape, lining); one.frustumCulled = false; head.add(one); });
+  // 首巻きの垂れ：先に濃い色の帯が入り、その先は、房になっている
+  const flow = new Mesh(tail.shape, yarn(['#145259', '#3ea3a2'], 'if (vUv.y > 0.90 && abs(fract(vUv.x * 4.0) - 0.5) > 0.36) discard; base = mix(base, base * vec3(0.38, 0.42, 0.52), step(abs(vUv.y - 0.80), 0.045));')); flow.frustumCulled = false; torso.add(flow);
+  head.position.y = 0.60; torso.position.y = 0.27; torso.add(...arms, head); lean.add(torso, ...legs); all.add(lean); all.scale.setScalar(size);
   all.traverse(one => one.layers.enable(1));
 
   const [wind, tmp] = [new Vector3(), new Vector3()];

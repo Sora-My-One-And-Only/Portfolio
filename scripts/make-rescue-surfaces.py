@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from tiling import bytes_of, leaning, linear, resized, shown, whole
 
 HERE = Path(__file__).resolve().parent; OUT = HERE.parent / 'src/assets/surfaces'; FROM = Path(sys.argv[1]) / 'paint/gpt'
 SEEN = Path(os.environ.get('SCENE_ASSETS', 'D:/Blender-Studies/Portfolio-assets')) / 'textures'
@@ -22,9 +23,6 @@ SETS = {
 # 名前: 元の名前, 一辺の画素, 凹凸の強さ（絵の幅に対する、いちばん高い所と低い所の差）
 WOVEN = {'knit_yarn': ('cloth-knit', 256, 0.030), 'twill_wool': ('cloth-wool', 320, 0.009), 'rope_yarn': ('webbing', 256, 0.022)}
 KINDS = dict(diff='base', nor='normal', rough='rough')
-def linear(a): return np.where(a > .04045, ((a + .055) / 1.055) ** 2.4, a / 12.92)
-def shown(a): return np.where(a > .0031308, 1.055 * np.clip(a, 0, 1) ** (1 / 2.4) - .055, a * 12.92)
-def bytes_of(a): return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
 
 def colour(name, im):
     """描かれた色を、かばんの色へ寄せる。革は赤すぎ、真鍮の曇りは銅の赤に見えたので、古い鞍の茶と、真鍮の黄へ"""
@@ -45,23 +43,10 @@ for name, (of, sizes) in SETS.items():
         im.save(SEEN / name / f'{kind}.png'); to = OUT / f'{name}-{kind}.webp'; im.save(to, quality=quality, method=6); print(kind, to.stat().st_size // 1024, 'kB', end=' ')
     print()
 
-def whole(a, border=0.07):
-    """描かれた布は、端と端がつながっていない。模様がいちばんよく重なる幅で切り、余りを、反対の端へ重ねて溶かす。a は（縦, 横, 絵の数）"""
-    for axis in (1, 0):
-        a = np.swapaxes(a, 0, 1) if axis == 0 else a
-        n = a.shape[1]; b = int(n * border)
-        w = min(range(int(n * .70), n - b), key=lambda w: np.abs(a[:, :b, -1] - a[:, w:w + b, -1]).mean())
-        k = np.linspace(0, 1, b)[None, :, None]; k = k * k * (3 - 2 * k)
-        a = np.concatenate([a[:, w:w + b] * (1 - k) + a[:, :b] * k, a[:, b:w]], 1)
-        a = np.swapaxes(a, 0, 1) if axis == 0 else a
-    return a
-
 for name, (of, size, deep) in WOVEN.items():
     (SEEN / name).mkdir(parents=True, exist_ok=True); print(name, end=' ')
     a = whole(np.stack([np.asarray(Image.open(FROM / of / f'{kind}.png').convert('L')) / 255. for kind in ('base', 'height')], -1))
-    base, high = (np.asarray(Image.fromarray(a[..., k].astype(np.float32)).resize((size, size), Image.LANCZOS)) for k in (0, 1))
-    slope = lambda axis: (np.roll(high, -1, axis) - np.roll(high, 1, axis)) / 2 * deep * size
-    way = np.stack([-slope(1), slope(0), np.ones_like(high)], -1); way /= np.linalg.norm(way, axis=2, keepdims=True)
+    a = resized(a, size); base, high = a[..., 0], a[..., 1]; way = leaning(high, deep)
     # 糸のすき間は、光が届かないので暗くする
     grey = (linear(base) * .5 + linear(base).mean() * .5) * (.58 + .42 * np.clip(high * 1.5, 0, 1))
     for kind, im, quality in (('diff', bytes_of(shown(grey / grey.mean() * .42)), 74), ('nor', bytes_of(way * .5 + .5), 76), ('rough', bytes_of(1 - .16 * high), 60)):

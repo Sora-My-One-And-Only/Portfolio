@@ -1,12 +1,12 @@
-import { Group, Mesh, Vector3 } from 'three';
+import { type BufferGeometry, Group, Mesh, Vector3 } from 'three';
 import { say } from '../../zelda/deck';
-import { part, rock } from '../forge';
 import { hop, reel } from '../reel';
 import { hare, type Pose, still } from './hare';
 import { clamp, height, mix, PEBBLE, ramp } from './land';
-import { toon } from './look';
+import type { Pieces } from './pieces';
 import { facing } from './route';
-import { apple, carrot, mask, mushroom, mystery, type Puffs } from './treats';
+import { wild } from './stone';
+import { mystery, type Puffs, treat } from './treats';
 
 /** 彩蛋が、うさぎに付ける動き。渡さなかったものは、いつもの姿勢のまま */
 export interface Act { pose?: Partial<Pose>; move?: Vector3; face?: number; /** カメラを見上げさせる角度 */ tilt?: number }
@@ -14,9 +14,9 @@ export interface Act { pose?: Partial<Pose>; move?: Vector3; face?: number; /** 
 export interface Egg { all: Group; at: Vector3; r: number; /** 章の番号 */ stop: number; press(): void; look(): void; tick(dt: number, time: number, here: boolean, calm: boolean): Act | null }
 
 /** 崖の上の、ずれている小石。どかすと、葉っぱのお面の、小さなうさぎが飛び出す */
-export function pebble(puff: Puffs): Egg {
-  const all = new Group(), stone = new Mesh(part(rock(31, 1, 0.72, 0.26), '#b3a68f'), toon({ flat: true, soft: 0.14 })), kid = hare(0.5), tape = reel(4.6, 1.5), [x, z] = PEBBLE, at = new Vector3(x, height(x, z), z), home = at.clone();
-  stone.scale.setScalar(0.27); stone.layers.enable(1); kid.head.add(mask()); kid.all.visible = false; all.add(stone, kid.all);
+export function pebble(puff: Puffs, shape: BufferGeometry, kit: Pieces): Egg {
+  const all = new Group(), stone = new Mesh(shape, wild({ size: 1.9, own: true })), kid = hare(kit, 0.5), mask = treat(kit, 'mask'), tape = reel(4.6, 1.5), [x, z] = PEBBLE, at = new Vector3(x, height(x, z), z), home = at.clone();
+  stone.scale.setScalar(0.27); stone.layers.enable(1); mask.position.z = -0.27; kid.head.add(mask); kid.all.visible = false; all.add(stone, kid.all);
   let [nudge, puffed] = [0, 0];
   return {
     all, at: at.clone().setY(at.y + 0.18), r: 0.42, stop: 0,
@@ -38,8 +38,8 @@ export function pebble(puff: Puffs): Egg {
 }
 
 /** たき火の鍋。にんじん・きのこ・りんごが飛びこんで、何だか分からない料理ができる。食べたうさぎは、しばらく起き上がらない */
-export function cooking(pot: Group, seatOf: Vector3, puff: Puffs): Egg {
-  const all = new Group(), tape = reel(8.2, 3.0), items = [carrot(), mushroom(), apple()], dish = mystery(), mid = pot.position.clone(), brim = mid.clone().setY(mid.y + 0.80), mouth = seatOf.clone().setY(seatOf.y + 0.62);
+export function cooking(pot: Group, seatOf: Vector3, puff: Puffs, kit: Pieces): Egg {
+  const all = new Group(), tape = reel(8.2, 3.0), items = (['carrot', 'mushroom', 'apple'] as const).map(name => treat(kit, name)), dish = mystery(kit), mid = pot.position.clone(), brim = mid.clone().setY(mid.y + 0.80), mouth = seatOf.clone().setY(seatOf.y + 0.62);
   items.forEach(one => { one.scale.setScalar(0.52); one.visible = false; one.layers.enable(1); all.add(one); }); dish.all.visible = false; all.add(dish.all);
   let [nudge, beat, times] = [0, 0, 0];
   return {

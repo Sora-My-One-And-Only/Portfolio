@@ -6,6 +6,8 @@ export { clamp, dice, fbm, mix, noise, ramp };
 export const WATER = 5;
 /** 章ごとの場所（x, z）：崖の先・分かれ道・池・丘・塔。表紙から見える景色の中に、ほんとうに、ある */
 export const PLACE = { cliff: [8, -10], fork: [-52, -204], pond: [70, -400], hill: [-84, -596], tower: [-30, -842] } as const;
+/** 真ん中で 2 つに裂けた岩山の場所。山そのものは peaks.ts のモデルで、地面は、そのふもとの丘だけを作る */
+export const PEAKS = [-420, -1560] as const;
 /** 表紙の、ずれている小石の場所。まわりの草は、少しだけ薄い */
 export const PEBBLE = [5.9, -10.0] as const;
 const PATH = [[-30, -60], [-34, -130], [-52, -204], [-20, -270], [16, -330], [6, -400], [-20, -470], [-70, -540], [-84, -596], [-76, -680], [-50, -760], [-30, -842]] as const;
@@ -21,17 +23,26 @@ function wayFrom(x: number, z: number) {
 const from = ([a, b]: readonly [number, number], x: number, z: number) => Math.hypot(x - a, z - b);
 const edgeAt = (x: number) => -17 + Math.min(130, 0.012 * (x - 8) ** 2) + (noise(x / 6, 3) - 0.5) * 5;
 
+/** 火の山の場所と、溶岩が流れ下りる道（ふもとへの向き・長さ m）。光は soil.ts が同じ式で描く */
+export const CONE = [330, -2950], LAVA = [[-0.42, 430], [0.16, 300], [0.62, 520]];
 function mountains(x: number, z: number) {
   const back = ramp(-1150, -2300, z), ridge = (s: number, k: number) => { const n = fbm(x / s, z / s, 5, k); return 1 - Math.abs(n * 2 - 1); };
   let h = back * (ridge(620, 3) ** 2.4 * 330 + 40);
   // 右の奥の、雪の山
   h = Math.max(h, ramp(420, 1500, x) * ramp(-1700, -2600, z) * (ridge(760, 5) ** 1.7 * 760));
-  // 真ん中で 2 つに裂けた山
-  const [dx, dz] = [x + 420, z + 1560], r = Math.hypot(dx, dz * 0.8), split = Math.abs(dx - dz * 0.1 - (noise(3, z / 60) - 0.5) * 26);
-  h = Math.max(h, 470 * (1 - ramp(60, 330, r + (fbm(x / 90, z / 90, 4, 7) - 0.5) * 170)) * mix(0.05, 1, ramp(14, 40, split)) * (0.86 + 0.14 * ridge(150, 8)));
-  // 煙を上げる山
-  const v = Math.hypot(x - 330, z + 2950);
-  return Math.max(h, 1120 * Math.exp(-v / 400) - 520 * Math.exp(-((v / 105) ** 2)) + (fbm(x / 120, z / 120, 3, 11) - 0.5) * 90 * back);
+  // 2 つに裂けた岩山の、ふもとの丘
+  h = Math.max(h, 92 * (1 - ramp(150, 560, Math.hypot(x - PEAKS[0], (z - PEAKS[1]) * 0.9) + (fbm(x / 130, z / 130, 4, 7) - 0.5) * 260)) * (0.72 + 0.28 * ridge(170, 8)));
+  return Math.max(h, volcano(x, z) + (fbm(x / 120, z / 120, 3, 11) - 0.5) * 90 * back);
+}
+/** 煙を上げる山：ふもとへ走る尾根と谷が、円い斜面を刻む。火口の縁は高さがそろわず、溶岩の道（LAVA）だけ、深くえぐれる */
+function volcano(x: number, z: number) {
+  const [dx, dz] = [x - CONE[0], z - CONE[1]], v = Math.hypot(dx, dz);
+  if (v > 1500) return 0;
+  const [cx, cz] = [dx / (v + 1), dz / (v + 1)], rib = (k: number, n: number) => 1 - Math.abs(fbm(cx * k + 9 + v / 2600, cz * k + 4 - v / 2100, 3, n) * 2 - 1);
+  const slope = ramp(70, 260, v) * Math.exp(-v / 620), rim = Math.exp(-(((v - 130) / 90) ** 2));
+  let h = 1120 * Math.exp(-v / 400) - 520 * Math.exp(-((v / 105) ** 2)) - slope * (150 * rib(2.2, 31) ** 1.4 + 62 * rib(5.5, 32)) + 40 * slope + rim * ((noise(cx * 2.3 + 20, cz * 2.3 + 20, 33) - 0.5) * 84 + (noise(cx * 7 + 20, cz * 7 + 20, 34) - 0.5) * 66 - 20);
+  LAVA.forEach(([a, far], i) => { const off = Math.atan2(dx, dz) - a - 0.11 * Math.sin(v / 85 + i * 2.1), wide = Math.atan2(Math.sin(off), Math.cos(off)) * v; h -= 46 * Math.exp(-((wide / 34) ** 2)) * ramp(far * 1.3, far * 0.7, v) * ramp(60, 130, v); });
+  return h;
 }
 
 /** ある地点の高さ */
@@ -53,10 +64,10 @@ export function height(x: number, z: number) {
 
 /** 近くの地面の範囲と、升の大きさ（m） */
 const [X0, Z0, NX, NZ, STEP] = [-400, -1060, 401, 581, 2];
-const GRASS = [new Color('#83ab57'), new Color('#588f48'), new Color('#b4b45c')], ROCK = [new Color('#a08f78'), new Color('#6d6255')], SOIL = new Color('#b39a72'), SAND = new Color('#d6c795'), WOOD = new Color('#4d7a4b'), SNOW = new Color('#f2f6f8'), ASH = new Color('#5a4a4c');
+const GRASS = [new Color('#83ab57'), new Color('#588f48'), new Color('#b4b45c')], ROCK = [new Color('#a08f78'), new Color('#6d6255')], SOIL = new Color('#b39a72'), SAND = new Color('#d6c795'), WOOD = new Color('#4d7a4b'), ASH = new Color('#5a4a4c');
 
-/** 地面の色と、草の生え方（0〜1） */
-function paint(x: number, z: number, y: number, up: number, out: Color): number {
+/** 地面の色と、草の生え方（0〜1）。遠くの山（far）の岩と雪は、画素ごとに塗る（soil.ts） */
+function paint(x: number, z: number, y: number, up: number, out: Color, far: boolean): number {
   const wide = fbm(x / 95, z / 95, 3, 21), fine = noise(x / 11, z / 11, 22);
   out.copy(GRASS[0]).lerp(GRASS[1], ramp(0.35, 0.72, wide)).lerp(GRASS[2], ramp(0.55, 0.95, fine) * 0.5);
   if (z < -900 || Math.abs(x) > 380) out.lerp(WOOD, ramp(0.52, 0.6, fbm(x / 210, z / 210, 4, 24)) * 0.8);
@@ -65,11 +76,10 @@ function paint(x: number, z: number, y: number, up: number, out: Color): number 
   if (z > -1000 && y < 60) lay(SOIL, (1 - ramp(0.5, 2.7, wayFrom(x, z))) * 0.86);
   if (y > 60) lay(SOIL, (1 - ramp(0.35, 1.25, Math.hypot(x - PEBBLE[0], z - PEBBLE[1]))) * 0.8);
   lay(SAND, 1 - ramp(WATER + 0.3, WATER + 1.5, y));
-  const steep = 1 - ramp(0.66, 0.8, up + (fine - 0.5) * 0.08);
+  const steep = far ? 0 : 1 - ramp(0.66, 0.8, up + (fine - 0.5) * 0.08);
   if (steep) { const band = 0.5 + 0.5 * Math.sin(y * 0.9 + noise(x / 9, z / 9, 23) * 5); out.lerp(new Color().copy(ROCK[0]).lerp(ROCK[1], band * 0.55), steep); grow *= 1 - steep; }
-  const cone = Math.hypot(x - 330, z + 2950);
+  const cone = Math.hypot(x - CONE[0], z - CONE[1]);
   if (cone < 900) lay(ASH, 1 - ramp(420, 900, cone));
-  else if (y > 330) lay(SNOW, ramp(330, 520, y + (fbm(x / 120, z / 120, 3, 25) - 0.5) * 240) * ramp(0.45, 0.75, up));
   return grow;
 }
 
@@ -77,12 +87,13 @@ function paint(x: number, z: number, y: number, up: number, out: Color): number 
 async function sheet(rest: () => Promise<void>, xs: number[], zs: number[], at: (x: number, z: number, i: number) => number, tone?: (i: number, grow: number) => number) {
   const [nx, nz] = [xs.length, zs.length], spot = new Float32Array(nx * nz * 3), tint = new Float32Array(nx * nz * 3), index = new Uint32Array((nx - 1) * (nz - 1) * 6), c = new Color();
   for (let j = 0, n = 0; j < nz; j++) for (let i = 0; i < nx; i++, n++) { spot[n * 3] = xs[i]; spot[n * 3 + 1] = at(xs[i], zs[j], n); spot[n * 3 + 2] = zs[j]; }
-  for (let j = 0, n = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++, n += 6) { const a = i + j * nx; index.set([a, a + nx, a + 1, a + 1, a + nx, a + nx + 1], n); }
+  // 手前の列から並べる。奥から並べると、手前の丘に隠れる山まで、ぜんぶ一度塗ってから、塗りつぶすことになる（カメラは、いつも奥を向いている）
+  for (let j = nz - 2, n = 0; j >= 0; j--) for (let i = 0; i < nx - 1; i++, n += 6) { const a = i + j * nx; index.set([a, a + nx, a + 1, a + 1, a + nx, a + nx + 1], n); }
   await rest();
   const shape = new BufferGeometry();
   shape.setAttribute('position', new BufferAttribute(spot, 3)); shape.setIndex(new BufferAttribute(index, 1)); shape.computeVertexNormals(); await rest();
   const normal = shape.getAttribute('normal');
-  for (let n = 0; n < nx * nz; n++) { if (n % 9000 === 8999) await rest(); const grow = paint(spot[n * 3], spot[n * 3 + 2], spot[n * 3 + 1], normal.getY(n), c), dark = tone?.(n, grow) ?? 1; tint.set([c.r * dark, c.g * dark, c.b * dark], n * 3); }
+  for (let n = 0; n < nx * nz; n++) { if (n % 9000 === 8999) await rest(); const grow = paint(spot[n * 3], spot[n * 3 + 2], spot[n * 3 + 1], normal.getY(n), c, !tone), dark = tone?.(n, grow) ?? 1; tint.set([c.r * dark, c.g * dark, c.b * dark], n * 3); }
   shape.setAttribute('color', new BufferAttribute(tint, 3));
   return shape;
 }
