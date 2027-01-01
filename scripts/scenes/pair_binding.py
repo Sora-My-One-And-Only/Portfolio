@@ -7,13 +7,14 @@ import math
 
 import numpy as np
 
-from pair_book import gold
 from pair_buttons import yarn
 from pair_frame import ease
+from pair_skins import brass
 from paintwork import QUICK, noise, pick_at
-from stuffed import TAU, art, cloth, lin, material, sheet
+from stuffed import art, cloth, lin, material, sheet
 
 RED, PAPER, CREAM, BRASS = '#a3241b', '#fff6e6', '#fff1d8', '#e0a93c'
+# 紙の目は、ここでは付けない。紙は、中身の長さに合わせて引き伸ばされるので、ページの側で、上から重ねる（scripts/make-pair-cloth.py の paper）
 paper = lambda: material('paper', 0.88, sheen=0.05, shine=0.18)
 STEP = 0.003 if QUICK else 0.0012
 
@@ -131,7 +132,7 @@ def corner(half, tall, sx, sz, size):
     y = y - 0.0011 * np.exp(-((np.minimum(d, slant) - 0.0062) / 0.0011) ** 2)
     q = np.hypot(u - size * 0.30, v - size * 0.30)
     y = np.maximum(y, np.where(q < 0.0042, 0.0148 + round_(0.0042 - q, 0.0042, 0.0028), -1))
-    made = sheet('corner', np.stack([sx * x, -y, sz * z], -1), lin(BRASS), gold())
+    made = sheet('corner', np.stack([sx * x, -y, sz * z], -1), lin(BRASS), brass())
     return made
 
 

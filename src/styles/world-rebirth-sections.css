@@ -106,7 +106,8 @@ h2.rb-window { width: fit-content; padding: 0; background: none; box-shadow: non
 .rb-ending h2 { font-family: var(--font-display); font-weight: 300; font-size: clamp(30px, 6.6vw, 118px); line-height: 1.2; letter-spacing: 0.04em; color: transparent; background: linear-gradient(180deg, #fff 22%, #b9cfd0 52%, #f7fffb 62%, #8fe3c0 96%); background-clip: text; filter: drop-shadow(0 3px 0 #0b1f1c) drop-shadow(0 0 24px rgb(4 12 14 / 0.95)) drop-shadow(0 0 10px rgb(4 12 14 / 0.9)); }
 .rb-ending h2 span { display: inline-block; }
 .rb-ending .world-actions { justify-content: center; }
-.rb-ending .world-colophon { --ink: #fff; --halo: #1c0805; }
+/* 緑の流れが、うしろを通っても読めるように、縁のない淡い影を敷く */
+.rb-ending .world-colophon { --ink: #fff; --halo: #1c0805; --deep: rgb(28 8 5 / 0.66); color: var(--ink); background: var(--deep); border-radius: 10px; box-shadow: 0 0 16px 12px var(--deep); }
 
 /* 大きな画面では、枠も文字も、まるごと大きくする。高さは、拡大した分を割り戻して、1 画面のままにする */
 @media (min-width: 2000px) and (min-height: 1100px) {

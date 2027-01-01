@@ -9,7 +9,8 @@ import numpy as np
 
 from kit import tube_shape
 from paintwork import noise
-from stuffed import TAU, cloth, curve, lin, material, sheet, unit
+from pair_skins import resin
+from stuffed import TAU, cloth, curve, lin, sheet, unit
 
 CREAM = '#fff1d8'
 # 断面（真ん中からの距離、表の高さ）。縁は丸い土手で、内側へ 1 段下りてから、皿のようにくぼむ
@@ -18,7 +19,6 @@ PROFILE = ((0.0, 0.050), (0.20, 0.054), (0.40, 0.068), (0.58, 0.092), (0.690, 0.
 # 穴の壁の深さ・口の丸み
 DEEP, LIP = 0.34, 0.026
 
-resin = lambda: material('resin', 0.30, coat=0.22, shine=0.26)
 smooth = lambda x: x * x * (3 - 2 * x)
 
 
@@ -59,8 +59,8 @@ def _at(flat, high):
     return (flat[0], -high, flat[1])
 
 
-def button(tint, holes=0.24, tall=0.42, bore=0.072, groove=True, cross=False, thick=0.0250):
-    """tint は樹脂の色。holes と tall は、穴の横と縦の場所。groove は、糸が沈む溝。cross なら、糸を十字に渡す"""
+def button(tint, holes=0.24, tall=0.42, bore=0.072, groove=True, cross=False, thick=0.0250, worn=0):
+    """tint は樹脂の色。holes と tall は、穴の横と縦の場所。groove は、糸が沈む溝。cross なら、糸を十字に渡す。worn は、傷の付き方（pair_skins.py）"""
     turns, rings = 1440, 900
     # 断面の角を、なめらかにつなぐ
     line, _ = curve([(x, y, 0) for x, y in PROFILE], 4000)
@@ -92,7 +92,7 @@ def button(tint, holes=0.24, tall=0.42, bore=0.072, groove=True, cross=False, th
     colour = colour + (lin('#fff3e2') - colour) * (0.045 * smooth(np.clip((y - 0.236) / 0.034, 0, 1)))[..., None]
     # 穴の中は、光が届かない
     colour = colour * np.where(near < bore, 0.35, 1.0)[..., None]
-    made = [sheet('button', at, colour, resin(), closed=True)]
+    made = [sheet('button', at, colour, resin(worn), closed=True)]
     if cross:
         made += stitch((-holes, -tall), (holes, tall), thick, 2, 0.052) + [_lift(one, 0.045) for one in stitch((-holes, tall), (holes, -tall), thick, 2, 0.052)]
     else:
