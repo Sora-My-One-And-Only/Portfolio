@@ -34,6 +34,7 @@ import * as hifi from './flat/hifi.js'
 import * as mario from './flat/mario.js'
 import * as kirby from './flat/kirby.js'
 import * as forest from './flat/forest.js'
+import * as pt from './flat/pt.js'
 import * as arcane from './flat/arcane.js'
 import { fitted } from './fit.js'
 export { firsts } from './firsts/flat.js'
@@ -52,6 +53,6 @@ export const editions = {
   control: fitted('control', control), fallout: fitted('fallout', fallout),
   miside: fitted('miside', miside), mgs: fitted('mgs', mgs), splat: fitted('splat', splat),
   hifi: fitted('hifi', hifi), mario: fitted('mario', mario), kirby: fitted('kirby', kirby),
-  forest: fitted('forest', forest),
+  forest: fitted('forest', forest), pt: fitted('pt', pt),
   arcane: fitted('arcane', arcane),
 }

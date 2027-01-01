@@ -1,0 +1,39 @@
+/* P.T. の世界：広い窓の版面。章の枠は、どれも窓に留めたまま、重ねてある。文章は、廊下の壁と同じ見え方になるよう、lib/stage/pt/sheets.ts が動かす。
+   条件は lib/pt/link.ts の WIDE とそろえる */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .hw-hold { height: 100vh; min-height: 0; } .hw-view { position: relative; height: 100vh; overflow: hidden; pointer-events: none; } .hw-band { position: absolute; inset: 0; pointer-events: none; }
+  .hw-wall { position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none; } :is(.hw-wall, .hw-works-in) > * { position: absolute; pointer-events: var(--hit, auto); } .hw-works-in { inset: 0; pointer-events: none !important; }
+  /* 表紙：標志の戸を、廊下の突き当たりの戸に、ぴったり重ねる（大きさと場所は、カメラと同じ計算。lib/stage/pt/path.ts の RESTS[0]） */
+  .hw-mark { left: calc(50% - 44.95vh); top: 4.97vh; width: 89.9vh !important; } .hw-greet { position: absolute; left: 0; right: 0; bottom: 0; padding: 7vh 0 3.4vh; background: radial-gradient(38vw 100% at 50% 100%, rgb(11 10 8 / 0.80), rgb(11 10 8 / 0.62) 46%, rgb(11 10 8 / 0)); text-align: center; pointer-events: none; }
+  /* プロフィール */
+  .hw-intro { left: calc(50% - var(--u) * 44); top: 12vh; width: calc(var(--u) * 27); } .hw-intro .hw-lead { margin-top: 1.6vh; }
+  .hw-photo { left: calc(50% - var(--u) * 11); top: 12.5vh; width: calc(var(--u) * 17); height: 33vh; }
+  .hw-facts { left: calc(50% + var(--u) * 12); top: 12vh; width: calc(var(--u) * 31); }
+  .hw-keys { left: calc(50% - var(--u) * 30); top: 50vh; width: calc(var(--u) * 60); } .hw-key > i { width: 2.4vh; height: 9.6vh; } .hw-key > span { box-sizing: border-box; align-content: center; margin-top: 1.6vh; width: calc(var(--u) * 11.4); height: 8.4vh; padding: 1.6vh 0.6em 0.3em; rotate: 1.26deg; } .hw-key:nth-child(2) > span { rotate: -0.8deg; } .hw-key:nth-child(3) > span { rotate: 0.69deg; } .hw-key:nth-child(4) > span { rotate: -1.38deg; }
+  /* 作品 */
+  .hw-frame { left: calc(50% - var(--u) * 47); top: 12vh; width: calc(var(--u) * 49); height: calc(var(--u) * 31.2); } .hw-photos { left: calc(50% - var(--u) * 47); top: calc(15.4vh + var(--u) * 31.2); width: calc(var(--u) * 49); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 1); } .hw-photos i { height: 10vh; } .hw-photos span { margin-top: 5.4vh; }
+  .hw-tell { left: calc(50% + var(--u) * 6); top: 11vh; width: calc(var(--u) * 39); } .hw-heading .hw-lead { margin-top: 1.4vh; } .hw-note { margin-top: 2vh; } .hw-note h3 { margin-top: 0.3em; } .hw-note .hw-summary { margin-top: 0.5em; } .hw-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(var(--u) * 1.8); margin-top: 0.8em; } .hw-note .world-actions { margin-top: 1.2em; } .hw-more { margin-top: 1.4em; }
+  /* 分析：額は、どれも同じ所に重ねて、いまの 1 枚だけを見せる（歩いていく版面では、下で、壁に並べる） */
+  .hw-analysis .hw-heading { left: calc(50vw - 47.7vh - var(--u) * 21); top: 12vh; width: calc(var(--u) * 17.4); } .hw-analysis .hw-title { --t: calc(var(--u) * 3.5); } .hw-analysis .hw-title:lang(en) { --t: calc(var(--u) * 3.5); } .hw-analysis .hw-ink[data-kind='one'] { display: none; } .hw-analysis .hw-ink[data-kind='two'] { display: block; } .hw-analysis .hw-lead { margin-top: 1.4vh; } :is(.hw-tale, .hw-tale-seat) { position: absolute; left: calc(50vw - 47.7vh); top: 12vh; width: 95.4vh; } .hw-tale-seat { aspect-ratio: 1920 / 620; pointer-events: none !important; } .hw-tale:not([data-now]) { opacity: 0; --hit: none; } .hw-tales { inset: 0; pointer-events: none !important; } .hw-tale > * { pointer-events: var(--hit, auto); }
+  .hw-words { margin-top: 8vh; } .hw-tale h3 { margin-top: 0.3em; } .hw-tale .hw-summary { margin-top: 0.5em; } .hw-reads { margin-top: 1em; } .hw-numbers { position: absolute; left: 50%; bottom: 2vh; translate: -50% 0; pointer-events: var(--hit, auto); }
+  /* 連絡先・お礼 */
+  .hw-letter { left: calc(50% - var(--u) * 38); top: 16vh; width: calc(var(--u) * 46); } .hw-letter .hw-lead { margin-top: 1.6vh; } .hw-mail { margin-top: 3vh; font-size: calc(var(--u) * 2.4); } .hw-call .world-actions { margin-top: 2.6vh; }
+  .hw-thanks { left: calc(50% - var(--u) * 45); top: 24vh; width: calc(var(--u) * 40); } .hw-farewell { font-size: calc(var(--u) * 3.6); letter-spacing: 0.1em; } .hw-after { margin-top: 1.4vh; } .hw-signs { margin-top: 4vh; pointer-events: none; } .hw-signs > * { width: fit-content; pointer-events: var(--hit, auto); }
+}
+/* 縦に余裕のある窓：文字を、ひと回り大きくし、額を少し下げて、真ん中に置く */
+@media (min-width: 1200px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
+  html[data-world='pt'] { --hw-text: max(14px, calc(var(--u) * 1.28)); --hw-small: max(12.5px, calc(var(--u) * 1.03)); } html[data-world='pt']:lang(en) { --hw-text: max(16px, calc(var(--u) * 1.44)); --hw-small: max(14px, calc(var(--u) * 1.18)); }
+  .hw-frame { top: 15.5vh; } .hw-photos { top: calc(19.5vh + var(--u) * 31.2); } .hw-tell { top: 14.5vh; }
+}
+/* 横が、縦の 1.7 倍より狭い窓：額の左に、題名の入る所がないので、額の上に、題名と前置きを 1 行に並べる */
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-aspect-ratio: 169/100) {
+  .hw-analysis .hw-heading { left: calc(50vw - 47.7vh); top: 9.4vh; width: 95.4vh; display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 3); } .hw-analysis .hw-heading > :first-child { flex: none; } .hw-analysis .hw-title, .hw-analysis .hw-title:lang(en) { --t: calc(var(--u) * 4.2); } .hw-analysis .hw-ink[data-kind='one'] { display: block; } .hw-analysis .hw-ink[data-kind='two'] { display: none; } .hw-analysis .hw-lead { margin: 0; line-height: 1.6; text-wrap: balance; } :is(.hw-tale, .hw-tale-seat) { top: 21.5vh; } .hw-words { margin-top: 6.4vh; }
+}
+/* 歩いていく版面：章を窓に留めて、下に、歩く分の余白を足す。廊下が届くまでと、描けない端末では、章を、着いた所の形のまま、順に送る */
+@supports (animation-timeline: view()) { @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (prefers-reduced-motion: no-preference) {
+  .hw-lap { --pinned: 1; height: 240vh; } .hw-works { height: 420vh; } .hw-works .hw-hold { height: 280vh; } .hw-analysis { height: 690vh; } .hw-analysis .hw-hold { height: 540vh; } .hw-ending { height: 100vh; } .hw-view { position: sticky; top: 0; }
+  :root[data-scene='off'] .hw-lap { height: auto; }
+  :root[data-scene='on'] .hw-view { position: fixed; inset: 0; height: auto; opacity: var(--show, 0); --hit: none; } :root[data-scene='on'] .hw-view[data-here] { --hit: auto; } :root[data-scene='on'] .hw-view[data-gone] { opacity: 0; }
+  /* 額と額の間は 2.2 m。立ち止まる所から見た大きさに直すと、窓の高さの 123.4 %（lib/stage/pt/path.ts の GAP と RESTS[3]） */
+  :root[data-scene='on'] .hw-tale { left: calc(50vw - 47.7vh + var(--i) * 123.4vh); opacity: 1; --hit: inherit; }
+} }

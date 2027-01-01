@@ -21,7 +21,7 @@ const reels = [
  'rdr2 gta6 dmc persona',
  'wilds ori arcane doctor nier',
  'mario splat hifi miside',
- 'mgs control fallout',
+ 'mgs control pt fallout',
 ].map(reel => reel.split(' '))
 
 export function playlist(palette = '') {

@@ -1,0 +1,42 @@
+/* P.T. の世界：スマホ・タブレット・縦に長い窓。章の上のほうに、廊下の見える帯があり、壁に書いた題名と、額や机が、その中に見える。文章は、帯の下の、暗い漆喰の壁の上。
+   帯の中の廊下は lib/stage/pt/world.ts の flowing が描く。帯の padding-top は、ヘッダーと題名の分（stances.ts が読む）。条件は、広い版面の、ちょうど裏返し */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  html[data-world='pt'] { --u: min(2.2vw, 1.25vh); --hw-bar: 58px; --hw-text: clamp(15.5px, 4.05vw, 21px); --hw-small: clamp(13px, 3.4vw, 17.5px); } html[data-world='pt']:lang(en) { --hw-text: clamp(17px, 4.5vw, 23px); --hw-small: clamp(14.5px, 3.8vw, 19.5px); }
+  .world-pt { --hw-tab: 0px; --side: clamp(20px, 5.6vw, 88px); --b: min(92vw, 62svh); padding-bottom: var(--hw-tab); }
+  .hw-lap { --t: clamp(42px, 11.6vw, 96px); --head: calc(var(--hw-bar) + var(--t) * 1.5); } .hw-title, .hw-title:lang(en), .hw-works .hw-title:lang(en) { --t: inherit; } .hw-ink { max-width: calc(100vw - var(--side) * 2); }
+  .hw-view { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; } .hw-wall, .hw-works-in, .hw-intro, .hw-tell, .hw-heading, .hw-letter, .hw-tales, .hw-tale[data-now] { display: contents; } .hw-tale:not([data-now]) { display: none; }
+  .hw-band { grid-area: 1 / 1; position: relative; box-sizing: border-box; min-width: 0; padding-top: var(--head); } .hw-band::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--b) * 0.16); background: linear-gradient(rgb(23 19 13 / 0), #17130d); }
+  .hw-view::after { content: ""; z-index: -1; grid-area: 2 / 1 / 9 / 2; background: linear-gradient(#17130d, rgb(23 19 13 / 0.84) 90px calc(100% - 60px), #0b0a08), url('../assets/worlds/pt/plaster-base.webp') 50% 0 / 760px; }
+  .hw-title { grid-area: 1 / 1; align-self: start; justify-self: start; margin: calc(var(--hw-bar) + var(--t) * 0.12) var(--side) 0; } .hw-lead { grid-area: 2 / 1; margin: clamp(20px, 5.4vw, 44px) var(--side) 0; }
+
+  /* 表紙：廊下の突き当たりの戸に、標志を重ねる。ちょうど 1 画面 */
+  .hw-top .hw-view, .hw-ending .hw-view { height: calc(100svh - var(--hw-tab)); min-height: 500px; } .hw-top .hw-view { grid-template-rows: auto minmax(0, 1fr) auto; } :is(.hw-top, .hw-ending) .hw-band { grid-area: 1 / 1 / 4 / 2; padding: 0; } :is(.hw-top, .hw-ending) :is(.hw-band, .hw-view)::after { content: none; }
+  .hw-mark { grid-area: 1 / 1; justify-self: center; width: min(126vw, 66svh) !important; margin-top: calc(var(--hw-bar) + 1.4svh); } /* いつも下の端に着ける。低い画面では、標志の下の余白に重ねて、下の入口の帯に隠れないようにする */ .hw-greet { grid-area: 1 / 1 / 4 / 2; align-self: end; padding: clamp(40px, 9svh, 90px) var(--side) clamp(18px, 4svh, 44px); background: linear-gradient(rgb(11 10 8 / 0), rgb(11 10 8 / 0.62) 46%, rgb(11 10 8 / 0.74)); text-align: center; } .hw-tagline { font-size: clamp(16.5px, 4.7vw, 31px); } .hw-ending .hw-band { z-index: -1; background: linear-gradient(#0b0a08, rgb(11 10 8 / 0) 56px); }
+
+  /* プロフィール：壁の家族写真と、机の上。鍵の札は、下の壁に */
+  .hw-about .hw-band { height: calc(var(--head) + var(--b)); } .hw-photo { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: calc(var(--head) + var(--b) * 0.02); width: calc(var(--b) * 0.36); height: calc(var(--b) * 0.43); }
+  .hw-facts { grid-area: 3 / 1; margin: 1.1em var(--side) 0; } .hw-keys { grid-area: 4 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px clamp(14px, 4vw, 40px); margin: 1.7em var(--side) 0; padding-bottom: clamp(56px, 15vw, 110px); }
+  .hw-key { justify-items: stretch; } .hw-key > i { display: none; } .hw-key > span { align-content: center; min-height: clamp(84px, 23vw, 150px); padding: 1.5em 0.6em 0.8em; clip-path: polygon(9% 0, 91% 0, 100% 22%, 100% 100%, 0 100%, 0 22%); background: radial-gradient(circle at 50% 15px, #1b140c 4.5px, rgb(70 50 26 / 0.7) 5.2px 7px, transparent 7.6px), linear-gradient(174deg, #e2cd97, #cdb57c); } .hw-key:nth-child(odd) { rotate: -0.8deg; } .hw-key:nth-child(3) { rotate: 0.5deg; } .hw-key:nth-child(even) { rotate: 0.9deg; } .hw-key b { font-size: 1.06em; }
+
+  /* 作品：大きな額と、棚の写真。題名と額の間に、絵を照らす灯りが入る */
+  .hw-works { --head: calc(var(--hw-bar) + var(--t) * 1.4 + var(--b) * 0.10); }
+  .hw-works .hw-band { height: calc(var(--head) + var(--b) * 0.98); } .hw-frame { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: calc(var(--head) + var(--b) * 0.01); width: var(--b); height: calc(var(--b) * 0.612); }
+  .hw-photos { grid-area: 1 / 1; align-self: end; justify-self: center; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--b) * 0.022); width: calc(var(--b) * 0.98); margin-bottom: calc(var(--b) * 0.13); } .hw-photos i { height: calc(var(--b) * 0.128); } .hw-photos span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hw-notes { grid-area: 3 / 1; margin: 1.5em var(--side) 0; } .hw-note h3, .hw-tale h3 { margin-top: 0.3em; font-size: clamp(21px, 5.7vw, 38px); } .hw-note .hw-summary, .hw-tale .hw-summary { margin-top: 0.6em; } .hw-metrics { margin-top: 0.9em; } .hw-metrics > div { grid-template-columns: 6.6em minmax(0, 1fr); gap: 0.8em; } .hw-metrics:lang(en) > div { grid-template-columns: 7.6em minmax(0, 1fr); } .hw-note .world-actions, .hw-reads { margin-top: 1.4em; } .hw-more { grid-area: 4 / 1; margin: 0.9em var(--side) 0; padding-bottom: clamp(56px, 15vw, 110px); }
+
+  /* 分析：暗い廊下の額を、1 枚ずつ、懐中電灯で照らす */
+  .hw-analysis { --t: clamp(38px, 10.2vw, 92px); --long: min(92vw, 96svh); } .hw-analysis .hw-band { height: calc(var(--head) + var(--long) * 0.42); } .hw-tale-seat, .hw-cover { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: calc(var(--head) + var(--long) * 0.02); width: var(--long); } .hw-tale-seat { aspect-ratio: 1920 / 620; }
+  .hw-numbers { grid-area: 3 / 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px 0; margin: 1.1em calc(var(--side) - 6px) 0; } .hw-numbers button { width: 100%; height: 44px; font-size: clamp(17px, 4.5vw, 23px); } .hw-words { grid-area: 4 / 1; margin: 1.2em var(--side) 0; padding-bottom: clamp(56px, 15vw, 110px); }
+
+  /* 連絡先・お礼 */
+  .hw-contact .hw-view { min-height: calc(100svh - var(--hw-tab)); align-content: start; grid-template-rows: auto auto 1fr; } .hw-contact .hw-band { height: calc(var(--head) + var(--b) * 0.74); } .hw-call { grid-area: 3 / 1; margin: 1.5em var(--side) 0; padding-bottom: clamp(56px, 15vw, 110px); } .hw-mail { padding-block: 8px; font-size: clamp(20px, 5.5vw, 40px); } .hw-call .world-actions { margin-top: 1.2em; }
+  .hw-ending .hw-view { grid-template-rows: 50fr 50fr; } .hw-ending .hw-band { grid-area: 1 / 1 / 3 / 2; } .hw-thanks { grid-area: 2 / 1; padding: 0 var(--side); text-align: center; } .hw-farewell { font-size: clamp(25px, 7vw, 54px); line-height: 1.4; } .hw-farewell:lang(ja) span { display: block; } .hw-after { margin-top: 0.4em; } .hw-signs { margin-top: 1.2em; } .hw-signs .world-actions { justify-content: center; } .hw-ending .world-colophon { position: absolute; left: var(--side); right: auto; bottom: 12px; padding: 0; }
+
+  .hw-header { padding: 0 8px 0 10px; background: linear-gradient(rgb(11 10 8 / 0.94) 62%, rgb(11 10 8 / 0)); } html[data-lit] .hw-header { background: linear-gradient(rgb(224 217 198 / 0.94) 62%, rgb(224 217 198 / 0)); }
+}
+@media (min-width: 640px) and (max-aspect-ratio: 11/10) { .hw-numbers { grid-template-columns: repeat(12, minmax(0, 1fr)); } .hw-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* スマホでは、章の入口を、いちばん下に並べる */
+@media (max-width: 767px) {
+  .world-pt { --hw-tab: 58px; } .hw-header .world-tools { margin-left: auto; }
+  .hw-nav { position: fixed; z-index: 41; inset: auto 0 0; align-items: stretch; height: calc(var(--hw-tab) + env(safe-area-inset-bottom)); margin: 0; padding: 0 4px env(safe-area-inset-bottom); background: #14100b; box-shadow: inset 0 1px 0 rgb(240 231 204 / 0.22); color: var(--hw-cream); } .hw-nav > button { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 2px 4px; font-size: 13px; } .hw-nav > button:lang(en) { font-size: 14.5px; }
+}

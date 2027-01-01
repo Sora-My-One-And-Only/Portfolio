@@ -38,6 +38,7 @@ const SHOTS = {
   mario: { at: 1, x: 0.56, wait: 7000, scene: '.world-scene, .mo-photo-evening, .mo-photo-evening *', piece: true },
   kirby: { at: 0, x: 0.69, piece: true },
   forest: { at: 0, x: 0.62, wait: 4000, when: '2026-07-10T11:00', piece: true },
+  pt: { at: 0, x: 0.49, wait: 3000, piece: true },
 };
 mkdirSync(out, { recursive: true });
 const { work, send, run, close } = await openChrome(bin);

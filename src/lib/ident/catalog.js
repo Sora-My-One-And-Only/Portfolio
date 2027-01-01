@@ -105,6 +105,7 @@ const entries = [
   ['splat', 'Splatoon 3', ''],
   ['hifi', 'Hi-Fi Rush', ''],
   ['mario', 'Super Mario Odyssey', ''],
+  ['pt', 'P.T.', ''],
 ]
 export const worlds = entries.map(([key, name, palette], index) => ({ key, name, palette, index }))
 export const variants = worlds.filter(w => w.index !== 0 && w.index !== 6)

@@ -3,8 +3,7 @@ import { type Look, sheet, skyline, TURN } from './view';
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'];
 /** 去る章が、カメラの下をくぐって消える角度と、着く章の文字が、見え始めて、くっきりする角度（ラジアン）。遠くにいる間は、手前の木の上に、文字だけが重なってしまうので、見せない */
 const GONE = [-0.10, -0.19], NEAR = [0.39, 0.31];
-/** 部品の、章の枠（.fr-view）の中での四角（px）。回っている間も、動かす前の場所を返す */
-export function seatIn(one: HTMLElement | null, root: HTMLElement | null) { if (!one || !root) return null; let [x, y, at]: [number, number, HTMLElement | null] = [0, 0, one]; while (at && at !== root) { x += at.offsetLeft; y += at.offsetTop; at = at.offsetParent as HTMLElement | null; } return at && one.offsetWidth > 2 ? { x, y, w: one.offsetWidth, h: one.offsetHeight } : null; }
+export { seatIn } from '../seat';
 /**
  * 島に立っている文章を、筒と一緒に回す。章の中の、data-ply の付いた層が、それぞれの立っている地面（値が、章の線から奥への離れ。m）を支えに、手前へ回ってくる。
  * 地平線の向こうにある間は、地平線より下を切り取る

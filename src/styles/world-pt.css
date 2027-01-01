@@ -1,0 +1,67 @@
+/* P.T. の世界：ドアを開けても、また同じ、L 字の廊下。送ると、その廊下を歩いて、うさぎの戸をくぐり、次の章の、同じ廊下に出る。文章は、暗い漆喰の壁に、じかに書いてある。
+   色・書体・ボタン・ヘッダー・字幕。章の部品の形は world-pt-sections.css、広い版面は -wide.css、狭い版面は -phone.css、専用ページは -pages.css。
+   クラスの頭は、hw-（廊下）。pt- は、Portal 2 の世界が使っている */
+
+html[data-world="pt"] {
+  --hw-cream: #f0e7cc;
+  --hw-soft: #cbbf9d;
+  --hw-dust: #a69b7a;
+  --hw-black: #0b0a08;
+  --hw-red: #c4372a;
+  --hw-amber: #ffc56b;
+  --c-bg: #12100c;
+  --c-surface: #1a1712;
+  --c-inset: #211d16;
+  --c-ink: #f0e7cc;
+  --c-ink-2: #d9ceae;
+  --c-ink-3: #b9ad8a;
+  --c-rule: #4a4231;
+  --c-accent: #ffc56b;
+  --c-accent-2: #e2755f;
+  --u: min(1vw, 1.72vh);
+  --hw-bar: clamp(56px, calc(var(--u) * 4.4), 88px);
+  --hw-text: max(14px, calc(var(--u) * 1.14));
+  --hw-small: max(12.5px, calc(var(--u) * 0.94));
+  --font-display: 'EB Garamond', Georgia, serif;
+  --font-sans: 'EB Garamond', Georgia, serif;
+  --font-mono: 'EB Garamond', Georgia, serif;
+}
+html[data-world="pt"]:lang(ja) { --font-display: 'Noto Serif JP', 'Yu Mincho', serif; --font-sans: 'Noto Serif JP', 'Yu Mincho', serif; --font-mono: 'Noto Serif JP', 'Yu Mincho', serif; }
+html[data-world="pt"]:lang(zh) { --font-display: 'Noto Serif SC', 'Songti SC', serif; --font-sans: 'Noto Serif SC', 'Songti SC', serif; --font-mono: 'Noto Serif SC', 'Songti SC', serif; }
+html[data-world="pt"]:lang(en) { --hw-text: max(16px, calc(var(--u) * 1.30)); --hw-small: max(14px, calc(var(--u) * 1.08)); }
+
+html[data-world="pt"], html[data-world="pt"] body { background: var(--hw-black); }
+.world-pt { --ink: var(--hw-cream); font-family: var(--font-sans); font-size: var(--hw-text); font-weight: 400; line-height: 1.9; color: var(--hw-cream); font-variant-numeric: lining-nums; } .world-pt:lang(en) { line-height: 1.5; }
+.world-pt ::selection { background: #6d2219; color: #fff6e0; }
+.world-pt :is(a, button, [tabindex]):focus-visible:not([tabindex='-1']) { outline: 2px solid var(--hw-amber); outline-offset: 4px; }
+
+/* 題名：壁に、白いペンキで書いた字の絵。--t は、1 字の大きさ。はみ出した筆の先と、垂れたペンキの分は、上下の余白から引く */
+.hw-title { --t: calc(var(--u) * 4.5); margin: 0; font-family: var(--font-display); font-size: calc(var(--t) * 0.8); font-weight: 600; line-height: 1.2; } .hw-title:lang(en) { --t: calc(var(--u) * 5.2); } .hw-works .hw-title:lang(en) { --t: calc(var(--u) * 4.3); }
+.hw-ink { display: block; width: calc(var(--t) * var(--w)); max-width: none; height: auto; margin: calc(var(--t) * var(--up) * -1 + var(--t) * 0.06) 0 calc(var(--t) * var(--down) * -1 + var(--t) * 0.12) calc(var(--t) * -0.04); } .hw-ink[data-kind="two"] { display: none; }
+:is(.hw-lead, .hw-role, .hw-summary, .hw-job, .hw-tagline, .hw-after) { margin: 0; }
+:where(.world-pt main) h3 { margin: 0; font-family: var(--font-display); font-weight: 600; line-height: 1.42; } :where(.world-pt main) h3:lang(en) { font-weight: 500; line-height: 1.2; }
+
+/* ボタン：壁に、釘で引っかいたような、細い線だけ。指すと、線の内側に、灯りがともる */
+.world-pt :is(.btn-3d-primary, .btn-3d-secondary, .world-more :where(button)) { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: max(42px, calc(var(--u) * 2.8)); margin: 0; padding: 0.35em 1.5em 0.42em; border: 0; border-radius: 0; background: radial-gradient(60% 130% at 50% 118%, rgb(255 190 96 / 0.85), rgb(255 170 70 / 0) 100%) 50% 100% / 100% 0 no-repeat, rgb(11 10 8 / 0.42); box-shadow: inset 0 0 0 1px rgb(240 231 204 / 0.46); color: var(--hw-cream); font-family: var(--font-sans); font-size: var(--hw-text); font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; filter: none; }
+.world-pt .btn-3d-primary { background-color: var(--hw-cream); color: #17130d; box-shadow: none; }
+.world-pt :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(::before, ::after) { content: none; }
+.world-pt :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):is(:hover, :focus-visible) { transform: none; filter: none; background-size: 100% 100%, auto; box-shadow: inset 0 0 0 1px var(--hw-amber); }
+.world-pt :is(.btn-3d-primary, .btn-3d-secondary, .world-more button):active { translate: 0 1px; }
+.world-pt .world-actions, .world-pt .world-more { gap: 10px 14px; }
+@media (prefers-reduced-motion: no-preference) { .world-pt :is(.btn-3d-primary, .btn-3d-secondary, .world-more button) { transition: background-size 420ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 240ms; } }
+
+/* ---- ヘッダー ---- */
+.hw-header { position: fixed; z-index: 40; top: 0; left: 0; right: 0; display: flex; align-items: center; height: var(--hw-bar); padding: 0 calc(var(--u) * 1.6) 0 calc(var(--u) * 1.8); color: var(--hw-cream); pointer-events: none; } .hw-header > * { pointer-events: auto; }
+/* 灯りの当たった壁の上でも、名前が読めるように、天井のほうを、うっすら暗くする（明るいお礼の章では、消える） */
+@media (min-width: 1024px) { .hw-header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -34px; background: linear-gradient(rgb(11 9 6 / 0.60), rgb(11 9 6 / 0.46) 50%, rgb(11 9 6 / 0)); transition: opacity 500ms; pointer-events: none; } html[data-lit] .hw-header::before { opacity: 0; } }
+.hw-home { display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.hw-nav { display: flex; align-items: center; margin-left: auto; }
+.hw-nav > button { position: relative; height: 44px; padding: 0 1.2em; border: 0; background: none; color: inherit; font-family: var(--font-sans); font-size: var(--hw-small); font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer; opacity: 0.86; } .hw-nav > button:is(:hover, :focus-visible, [aria-current]) { opacity: 1; }
+.hw-nav > button::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 34px; height: 12px; margin-left: -17px; background: radial-gradient(50% 100% at 50% 100%, var(--hw-amber), rgb(255 190 96 / 0)); opacity: 0; scale: 0.3 1; } .hw-nav > button:is(:hover, :focus-visible)::after { opacity: 0.6; scale: 1; } .hw-nav > button[aria-current]::after { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: no-preference) { .hw-nav > button { transition: opacity 240ms; } .hw-nav > button::after { transition: opacity 300ms, scale 420ms cubic-bezier(0.2, 0.7, 0.2, 1); } }
+.hw-header .world-tools { margin-left: calc(var(--u) * 1.4); gap: 2px; } .hw-header .world-tool { border: 0; border-radius: 0; background: none; color: inherit; } .hw-header .world-tools > :is(:first-child, div) { border: 0; background: none; } .hw-header .world-tools div > span[aria-hidden='true'] { border-radius: 0; background: var(--hw-cream); } .hw-header .world-tools div button { font-family: var(--font-sans); font-weight: 600; color: inherit; } .hw-header .world-tools div button[aria-pressed='true'], .hw-header .world-tools div button[aria-current] { color: #17130d !important; } .hw-header .world-tool:hover { background: rgb(240 231 204 / 0.12); }
+
+/* 廊下の物を押すための、見えないボタンと、字幕 */
+.hw-spot { position: fixed; z-index: 34; left: 0; top: 0; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; } .hw-spot[data-away] { pointer-events: none; } :root:not([data-scene='on']) .hw-spot { display: none; }
+.hw-voice { position: fixed; z-index: 38; left: 50%; top: 0; width: max-content; max-width: min(24em, 86vw); margin: 0; translate: -50% 0; font-size: clamp(16px, calc(var(--u) * 1.24), 30px); line-height: 1.5; text-align: center; pointer-events: none; } .hw-voice span { display: block; padding: 0.3em 1.1em 0.4em; background: radial-gradient(60% 100% at 50% 50%, rgb(11 10 8 / 0.86) 30%, rgb(11 10 8 / 0)); color: var(--hw-cream); text-wrap: balance; } html:not(:lang(en)) .hw-voice { word-break: keep-all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .hw-voice span { animation: hw-hush 700ms ease-out both; } } @keyframes hw-hush { from { opacity: 0; letter-spacing: 0.16em; } }

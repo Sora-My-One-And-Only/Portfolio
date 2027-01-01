@@ -66,7 +66,7 @@ test('The catalogue includes each palette and the ten personal picks are playabl
   assert.equal(games.length,10)
   for (const game of games) assert.ok(programme().some(i=>worlds[i].name.toLowerCase()===game),game)
   assert.equal(variants.filter(w=>/^[cmt]/.test(w.palette)).length,24)
-  assert.equal(choice.size,101)
+  assert.equal(choice.size,102)
   assert.equal(choice.size,variants.length)
 })
 
