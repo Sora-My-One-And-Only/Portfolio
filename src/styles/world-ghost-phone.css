@@ -60,6 +60,8 @@
   .gh-ways ol { grid-template-columns: minmax(0, 1fr); } .gh-ways li { min-height: 0; border-width: 0 6px !important; background: linear-gradient(rgb(70 52 20 / 0.02), rgb(70 52 20 / 0.17)), #fdfbf3 !important; } .gh-ways li:nth-child(even) { background: linear-gradient(rgb(70 52 20 / 0.2), rgb(70 52 20 / 0.02) 50%), #fdfbf3 !important; } .gh-ways li:first-child { border-top-width: 6px !important; } .gh-ways li:last-child { border-bottom-width: 6px !important; }
   .gh-contents { position: static; max-height: none; } .gh-article-view { --at: 0; --n: 0; }
 }
+/* 背の低いスマホ：お礼は、いちばん下まで送ったときに、題名が上の帯に隠れないだけ、木を低くする */
+@media (max-width: 1023px) and (max-height: 720px) { .gh-ending { padding-top: 76px; } .gh-tree { height: 50vh; } }
 /* スマホ：掛け軸の裱を細くして、縦の行を、軸の幅に収める */
 @media (max-width: 599px) {
   .gh-kake { --cloth: 12px; } .gh-kake-paper, .gh-kake-paper:lang(en) { width: auto; padding: 20px 11px; gap: 11px; --size: 42px; } .gh-kake-paper:lang(en) { width: calc(100vw - 56px); padding: 20px 16px; gap: 16px; --size: 78px; }

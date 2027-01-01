@@ -9,9 +9,9 @@ import type { Sword } from './sword';
 
 /** 章の絵を描く直前に渡すもの。at は、彩蛋の時計（始まっていなければ -1）、look は、指されている強さ */
 export interface Beat { time: number; dt: number; slim: boolean; main: boolean; calm: boolean; at(egg: Egg): number; look(egg: Egg): number }
-/** 主役のうさぎと剣。章ごとに、呼ばれた場面へ出ていって、構える */
 /** GPT の材質：石畳・切り石・れんが・机と腰板の木・漆喰 */
 export type Cloth = Record<'cobble' | 'ashlar' | 'brick' | 'wood' | 'plaster', Dress>;
+/** 主役のうさぎと剣（章ごとに、呼ばれた場面へ出ていって、構える）と、着せる材質 */
 export interface Cast { me: Hunter; edge: Sword; cloth: Cloth }
 /** 章 1 つの、舞台 */
 export interface Room {

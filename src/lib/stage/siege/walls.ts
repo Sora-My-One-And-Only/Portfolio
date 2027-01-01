@@ -37,7 +37,7 @@ function bricks(): Kind {
   const [long, high] = [0.30, 0.1], hits: [number, number, number][] = [[-0.85, 1.95, 0.02], [0.82, 1.32, 0.36], [-0.05, 1.66, 0.72]], shards: Shard[] = [];
   for (let j = 0; j < 31; j++) for (let i = -15; i < 15; i++) {
     const x = Math.max(-HALF, (i + (j % 2 ? 0.5 : 0)) * long), x1 = Math.min(HALF, (i + (j % 2 ? 1.5 : 1)) * long); if (x1 - x < 0.03) continue;
-    const cell = rect([x, j * high, x1, (j + 1) * high]), poly = rect([x + 0.006, j * high + 0.006, x1 - 0.006, (j + 1) * high - 0.006]), n = j * 40 + i + 20, shade = 0.62 + 0.5 * dice(n, 1, 7), tint = `rgb(${[178 * shade, (116 + 14 * dice(n, 2, 7)) * shade, 96 * shade].map(Math.round).join(' ')})`, out = inside(cell, 5), [mx, my] = middle(poly);
+    const cell = rect([x, j * high, x1, (j + 1) * high]), poly = rect([x + 0.006, j * high + 0.006, x1 - 0.006, (j + 1) * high - 0.006]), n = j * 40 + i + 20, shade = 0.62 + 0.5 * dice(n, 1, 7), tint = `rgb(${[178 * shade, (116 + 14 * dice(n, 2, 7)) * shade, 96 * shade].map(Math.round).join()})`, out = inside(cell, 5), [mx, my] = middle(poly);
     const hit = out ? hits.find(([hx, hy, at]) => Math.hypot(mx - hx, my - hy) < 0.78 || at > 0.7)! : null; shards.push({ poly, tint, at: hit ? hit[2] + 0.10 * dice(n, 3, 7) : STAYS, ...hit && burstOut(poly, n, 33, 0.95, 0.26) });
     // 目地：残る所だけ、少し奥まった所に
     if (!out) shards.push({ poly: cell, tint: '#5d5a55', at: STAYS, thick: THICK - 0.022, gloss: 0.05 });
@@ -66,7 +66,7 @@ function steel(): Kind {
 function boards(): Kind {
   const wide = 0.21, shards: Shard[] = [];
   for (let i = -20; i < 20; i++) {
-    const [x0, x1, x] = [i * wide + 0.004, (i + 1) * wide - 0.004, (i + 0.5) * wide], shade = 0.72 + 0.42 * dice(i, 4, 1), tint = `rgb(${[170 * shade, 128 * shade, 92 * shade].map(Math.round).join(' ')})`, u = Math.abs(x) / (HOLE.wide / 2 + 0.04);
+    const [x0, x1, x] = [i * wide + 0.004, (i + 1) * wide - 0.004, (i + 0.5) * wide], shade = 0.72 + 0.42 * dice(i, 4, 1), tint = `rgb(${[170 * shade, 128 * shade, 92 * shade].map(Math.round).join()})`, u = Math.abs(x) / (HOLE.wide / 2 + 0.04);
     if (u >= 1) { shards.push({ poly: rect([x0, 0, x1, HIGH]), at: STAYS, tint, gloss: 0.34 }); continue; }
     const half = HOLE.high / 2 * Math.max(0.86, (1 - u ** 7) ** 0.2), [low, top] = [HOLE.y - half - 0.05 - 0.12 * dice(i, 4, 2), HOLE.y + half + 0.05 + 0.12 * dice(i, 4, 3)], cuts = [low, ...[0.24, 0.5, 0.77].map((t, k) => mix(low, top, t + 0.12 * (dice(i, k, 8) - 0.5))), top], jag = cuts.map((y, k) => splinter([x0, y], [x1, y], [0, k % 4 ? 0.05 : 0.10], i * 9 + k + 400));
     shards.push({ poly: [[x0, 0], [x1, 0], ...[...jag[0]].reverse()], at: STAYS, tint, rough: true, gloss: 0.34 }, { poly: [...jag[4], [x1, HIGH], [x0, HIGH]], at: STAYS, tint, rough: true, gloss: 0.34 });

@@ -45,7 +45,7 @@
   .as-socket { margin: 2em 0 0 34px; width: max-content; max-width: calc(100% - 34px); padding: 18px 16px 24px 66px; } .as-socket::before { left: 16px; } .as-socket > i { left: -54px; }
 
   .as-ending { --r: 104vw; --top: 54svh; } .as-thanks { top: 84px; width: 88vw; } .as-thanks h2 { font-size: clamp(34px, 9.6vw, 78px); } .as-ending .world-actions { top: calc(54svh + 15vw); flex-direction: column; align-items: center; }
-  .world-astro .world-colophon { --ink: #061a5c; position: absolute; left: 20px; right: 20px; bottom: calc(var(--low) + 18px); }
+  .world-astro .world-colophon { --ink: #061a5c; --halo: #a8ddff; position: absolute; left: 20px; right: 20px; bottom: calc(var(--low) + 18px); }
 
 
   /* ---- 専用ページ ---- */

@@ -21,8 +21,9 @@ const lerpArms = (a: Arms, b: Arms, k: number): Arms => [0, 1].map(i => [mix(a[i
 const DOWN: Arms = [[0.12, 0.22], [0.12, 0.22]], UP: Arms = [[2.75, 0.35], [2.75, 0.35]], LAP: Arms = [[0.62, 0.34], [0.62, 0.34]], EARS: Arms = [[2.55, 0.95], [2.55, 0.95]];
 
 /** 登場するうさぎたち：猟師と、3 人の仲間。章ごとの居場所と、彩蛋の芝居 */
-export function cast(scene: Scene, parts: Makings, goods: ShaderMaterial, sets: { perch: Vector3; camp: ReturnType<typeof camp>; feast: ReturnType<typeof feast> }) {
-  const hero = hunter(parts, HERO), pals = PALS.map(kit => hunter(parts, kit)), pose = relaxed(), moves = pals.map(() => relaxed()), gun = solid(flaregun(), parts.gear), at = new Vector3(), v = new Vector3();
+export async function cast(scene: Scene, parts: Makings, goods: ShaderMaterial, sets: { perch: Vector3; camp: ReturnType<typeof camp>; feast: ReturnType<typeof feast> }, rest: () => Promise<void>) {
+  const hero = hunter(parts, HERO), pals: ReturnType<typeof hunter>[] = []; for (const kit of PALS) { await rest(); pals.push(hunter(parts, kit)); } await rest();
+  const pose = relaxed(), moves = pals.map(() => relaxed()), gun = solid(flaregun(), parts.gear), at = new Vector3(), v = new Vector3();
   const tuft = solid(fuse(Array.from({ length: 22 }, (_, i) => bit(new ConeGeometry(0.016, 0.46 + 0.22 * dice(i, 1), 3), (_x, y) => new Color('#8a5a1e').lerp(new Color('#e6bd62'), ramp(-0.2, 0.25, y)), { at: [(i - 10.5) * 0.024, 0.14, (dice(i, 2) - 0.5) * 0.08], turn: [0.1 * (dice(i, 3) - 0.5), 0, (10.5 - i) * 0.045] }))), goods);
   // 荷車：板を渡した台と、車軸・輻のある車輪
   const METAL = 0.9 + KIND.steel, cart = new Group(); cart.add(solid(fuse([...[-2, -1, 0, 1, 2].map(i => bit(slab(0.138, 0.045, 1.10, 0.010), new Color('#a06f40').multiplyScalar(0.80 + 0.3 * dice(i + 3, 5)).getStyle(), { at: [i * 0.144, 0.32, 0] }, 0.14 + 0.011 * (i + 2), GRAIN.deep)), bit(new CylinderGeometry(0.022, 0.022, 0.92, 12).rotateZ(Math.PI / 2), '#6a635c', { at: [0, 0.21, -0.12] }, 0.5, METAL), ...[-1, 1].flatMap(s => [bit(slab(0.040, 0.20, 1.10, 0.012), '#8a5c36', { at: [s * 0.365, 0.42, 0] }, 0.16, GRAIN.deep), pole([s * 0.26, 0.32, 0.5], [s * 0.24, 0.60, 1.25], 0.028), ...lash([s * 0.26, 0.335, 0.56], 0.034, 3, 0.008, [Math.PI / 2 - 0.35, 0, 0]),

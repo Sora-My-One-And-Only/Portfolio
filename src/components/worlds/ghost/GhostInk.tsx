@@ -1,14 +1,9 @@
 import { useEffect, useEffectEvent, useRef, type FC } from 'react';
 import { GOLD, INK, Inked } from '../../../lib/ghost/ink';
+import { spare } from '../../../lib/ghost/spare';
 import { watchView } from '../../../lib/in-view';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// まだ画面に入っていない絵を、開いた瞬間にまとめて描くと、入るときの絵が止まる。落ち着いてから、1 枚ずつ下ごしらえする
-const waiting: (() => void)[] = [];
-let timer = 0;
-const next = () => { waiting.shift()?.(); timer = waiting.length ? window.setTimeout(next, 90) : 0; };
-const soon = (work: () => void) => { waiting.push(work); timer ||= window.setTimeout(next, 900); };
 
 /**
  * 筆で書く絵。画面に入ると、書いた順に現れる。draw には、画布の大きさ（CSS の px）に合わせて、筆の運びだけを書く。
@@ -65,7 +60,7 @@ export const GhostInk: FC<{
       s.sheet.to(s.share);
     };
     s.share = 0;
-    const box = new ResizeObserver(() => (s.seen ? fit() : soon(fit)));
+    const box = new ResizeObserver(() => (s.seen ? fit() : spare(fit)));
     box.observe(canvas);
     const view = watchView(entry => {
       if (!entry.isIntersecting || s.seen) return;

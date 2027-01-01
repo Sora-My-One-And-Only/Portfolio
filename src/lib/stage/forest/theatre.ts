@@ -1,6 +1,5 @@
-import { Color, DepthTexture, DirectionalLight, Fog, Group, HalfFloatType, HemisphereLight, type Material, type Object3D, PCFShadowMap, PerspectiveCamera, PointLight, Scene, type ShaderMaterial, Texture, WebGLRenderer, WebGLRenderTarget } from 'three';
+import { Color, DepthTexture, DirectionalLight, Fog, Group, HalfFloatType, HemisphereLight, PCFShadowMap, PerspectiveCamera, PointLight, Scene, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { LOOK, type Look, R, skyline } from '../../forest/view';
-import { rest } from '../../rest';
 import { glow } from '../glow';
 import { nook } from '../nook';
 import { studio } from '../studio';
@@ -35,8 +34,3 @@ export async function theatre(canvas: HTMLCanvasElement, small: boolean) {
   };
 }
 export type Theatre = Awaited<ReturnType<typeof theatre>>;
-/** 物に着せた絵を、1 枚ずつ、先に GPU へ送っておく（はじめて描くときに、まとめて送ると、0.2 秒ほど止まる） */
-export async function send(renderer: WebGLRenderer, scene: Scene) {
-  const all = new Set<Texture>(); scene.traverse((one: Object3D & { material?: Material | Material[] }) => { for (const look of [one.material ?? []].flat()) for (const { value } of Object.values((look as ShaderMaterial).uniforms ?? {})) if (value instanceof Texture && value.image && !value.isRenderTargetTexture) all.add(value); });
-  for (const one of all) { renderer.initTexture(one); await rest(); }
-}

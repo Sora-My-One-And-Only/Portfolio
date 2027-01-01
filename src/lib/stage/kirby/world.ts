@@ -5,7 +5,7 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp } from '../maths';
 import { plays } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { box, lay as pin, seenAt, type View as Pane } from '../views';
 import { finger } from './finger';
 import { life } from './life';
@@ -58,7 +58,7 @@ export const KIRBY_STREET: Staged = {
     const spotsOf = (station: number, camera: PerspectiveCamera, view: Pane) => ({ camera, view, spots: Object.fromEntries(EGGS.filter(egg => PLAYS[egg].chapter === station).map(egg => { const { all, spots } = road.stops[station]!.thing, spot = spots![SPOTS[egg]]; return [egg, { at: new Vector3(...spot.at).applyMatrix4(all.matrixWorld), r: spot.r }]; })) });
     /** 用意：使うものを、ぜんぶ、小さく描く */
     const once = () => { eggs.show(true); lone.stand(entry); th.wipe(); shoot(lone, lone.step(entry, 0), () => ({ x: 48, y: 20, w: 40, h: 32 }), 96, 60, null, false, 0, 1); th.done(true); th.done(false); eggs.show(false); };
-    th.sized(96, 60, 1); if (!gone()) await practice(th.renderer, once); if (!gone()) { once(); await rest(); } lone.clear();
+    th.sized(96, 60, 1); if (!gone()) await prepared(th.renderer, once); if (!gone()) { once(); await rest(); } lone.clear();
     // 残りの物は、見せ始めてから、近い順に、休み休み作る
     void (async () => { const order = Array.from({ length: STATIONS }, (_, i) => i).filter(i => i !== entry).sort((a, b) => Math.abs(a - entry) - Math.abs(b - entry)); await new Promise(done => setTimeout(done, 400)); for (const i of order) { if (gone()) return; await road.make(i); await rest(); await road.near(i, 0); await rest(); } })().catch(() => {});
 

@@ -15,7 +15,7 @@ body:has(> .wk-cover) .world-walk > .relative.z-10:not(main) > :first-child { op
 .world-walk > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; } .world-walk > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); }
 /* 札：薄い砂色の板。指すと、押されたように傾く */
 .world-walk > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 3px; background: #f6e9cf; box-shadow: 0 5px 0 #d6bd90; --mat: clamp(8px, 0.8vw, 14px); transition: rotate 380ms cubic-bezier(0.3, 2, 0.5, 1), translate 380ms cubic-bezier(0.3, 1.8, 0.5, 1), background-color 200ms; }
-.world-walk > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; rotate: 0.55deg; translate: 2px -3px; background: #fffdf6; box-shadow: 0 8px 0 #d6bd90; }
+.world-walk > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :where(.flex):has(> button)):is(:hover, :focus-within) { rotate: 0.55deg; translate: 2px -3px; background: #fffdf6; box-shadow: 0 8px 0 #d6bd90; }
 .world-walk > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; } .world-walk .work-stage .btn-3d-primary.absolute { position: absolute; }
 .world-walk [role='tab'][aria-selected='true'] { background: var(--wk-blue) !important; color: #fff !important; }
 @media (min-width: 1024px) {

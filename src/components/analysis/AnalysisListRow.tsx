@@ -37,7 +37,8 @@ export const AnalysisListRow: FC<{
       })}
       onMouseEnter={() => soundFX.playBlip(560)}
       onClick={() => onSelect(g.id)}
-      className="group w-full text-left py-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6 hover:bg-white/60 dark:hover:bg-[var(--c-surface)] px-4 -mx-4 transition-colors cursor-pointer"
+      // 両わきの余白の分だけ、左右へ広がる行。button は w-full だけだと、右が 2rem 足りず、スマホで絵の右が空くので、「空いている幅いっぱい」より狭くしない（2 つは、ブラウザーごとの同じ書き方）
+      className="group w-full min-w-[-webkit-fill-available] [min-width:-moz-available] text-left py-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6 hover:bg-white/60 dark:hover:bg-[var(--c-surface)] px-4 -mx-4 transition-colors cursor-pointer"
     >
       <div className="hidden md:block w-7 shrink-0 text-xs font-mono text-[var(--c-accent)]">
         {num}

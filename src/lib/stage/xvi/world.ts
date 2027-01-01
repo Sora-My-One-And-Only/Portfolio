@@ -4,7 +4,7 @@ import type { Staged } from '../../scene/runner';
 import { deck, FIRES } from '../../xvi/deck';
 import { WIDE } from '../../xvi/wide';
 import { journey, rest } from '../journey';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { marks } from '../marks';
 import { ramp } from '../maths';
 import { embers, heavens } from './air';
@@ -50,7 +50,7 @@ export const XVI_WORLD: Staged = {
     light.sunWay.value.copy(from); shades.draw(renderer, LEDGE, 5);
     const forget = pictures(FRONT_WORKS.map(one => one.image), glass.own, i => { arrived[i] = 1; });
     // 仕上げの絵まで、実際と同じ順に描いてみせて、組み立てておく
-    await rest(); composer.setSize(64, 64, false); if (!gone()) await practice(renderer, () => composer.render(0.016));
+    await rest(); composer.setSize(64, 64, false); if (!gone()) await prepared(renderer, () => composer.render(0.016));
 
     return {
       sized(wide, high, scale) { slim = !matchMedia(WIDE).matches; night(slim); composer.setSize(Math.round(wide * scale), Math.round(high * scale), false); camera.aspect = wide / high; dome.sized(high * scale / 900); sparks.own.high.value = high * scale; },

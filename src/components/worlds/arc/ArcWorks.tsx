@@ -9,6 +9,7 @@ import { useMedia } from '../../../hooks/useWide';
 import { deck } from '../../../lib/arc/deck';
 import { WIDE } from '../../../lib/arc/wide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -45,7 +46,7 @@ export const ArcWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIde
           <p className="ar-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />
           <p className="ar-summary">{project.summary[locale]}</p>
-          <dl className="ar-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl className="ar-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <div className="ar-more"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>

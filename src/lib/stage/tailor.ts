@@ -8,13 +8,16 @@ type Point = [x: number, y: number];
  */
 export function tailor(shape: BufferGeometry, back = false) {
   const p = shape.getAttribute('position'), index = shape.index, many = index ? index.count : p.count, at = (i: number) => (index ? index.getX(i) : i), way = back ? 1 : -1;
+  // 三角形ごとの数は、はじめに 1 度だけ並べておく（点ごとに、ぜんぶの三角形から読み直すと、服 1 着で何百ミリ秒もかかる）。near は、その三角形に入りうる範囲
+  const faces: number[] = []; for (let i = 0; i < many; i += 3) { const [a, b, c] = [at(i), at(i + 1), at(i + 2)], [ax, ay, bx, by, cx, cy] = [p.getX(a), p.getY(a), p.getX(b), p.getY(b), p.getX(c), p.getY(c)], area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(area) < 1e-9) continue; const [x0, x1, y0, y1] = [Math.min(ax, bx, cx), Math.max(ax, bx, cx), Math.min(ay, by, cy), Math.max(ay, by, cy)], [w, h] = [(x1 - x0) * 1e-3, (y1 - y0) * 1e-3]; faces.push(x0 - w, x1 + w, y0 - h, y1 + h, ax, ay, bx, by, cx, cy, area, p.getZ(a), p.getZ(b), p.getZ(c)); }
+  const near = new Float64Array(faces);
   /** その点の、手前の面の z。形の外なら null */
   function deep(x: number, y: number) {
     let best: number | null = null;
-    for (let i = 0; i < many; i += 3) {
-      const [a, b, c] = [at(i), at(i + 1), at(i + 2)], [ax, ay, bx, by, cx, cy] = [p.getX(a), p.getY(a), p.getX(b), p.getY(b), p.getX(c), p.getY(c)], area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay); if (Math.abs(area) < 1e-9) continue;
-      const u = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / area, v = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / area, w = 1 - u - v; if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue;
-      const z = p.getZ(a) * u + p.getZ(b) * v + p.getZ(c) * w; if (best === null || z * way > best * way) best = z;
+    for (let i = 0; i < near.length; i += 14) {
+      if (x < near[i] || x > near[i + 1] || y < near[i + 2] || y > near[i + 3]) continue;
+      const ax = near[i + 4], ay = near[i + 5], bx = near[i + 6], by = near[i + 7], cx = near[i + 8], cy = near[i + 9], area = near[i + 10], u = ((bx - x) * (cy - y) - (cx - x) * (by - y)) / area, v = ((cx - x) * (ay - y) - (ax - x) * (cy - y)) / area, w = 1 - u - v; if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue;
+      const z = near[i + 11] * u + near[i + 12] * v + near[i + 13] * w; if (best === null || z * way > best * way) best = z;
     }
     return best;
   }

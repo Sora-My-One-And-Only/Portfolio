@@ -11,7 +11,7 @@ body:has(> .ze-doors) .world-zelda > .relative.z-10:not(main) > :first-child { o
 .world-zelda > .relative.z-10:not(main) :is(button, a, img, input, .card-3d-console, .card-3d-console *, [role='tab'], .rounded-lg, .rounded-md, .rounded-xl, .rounded-2xl) { border-radius: 0 !important; }
 .world-zelda > .relative.z-10:not(main) .card-3d-console { border: 1px solid rgb(246 238 212 / 0.20); background: #1a3841; box-shadow: none; --mat: clamp(8px, 0.8vw, 14px); outline: 3px solid transparent; outline-offset: 16px; transition: outline-color 200ms, outline-offset 380ms var(--ze-ease), background 300ms; }
 /* 指すと、選んだ印の枠が、外から寄ってきて止まる */
-.world-zelda > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):is(:hover, :focus-within) { transform: none; background: #20444e; outline-color: var(--ze-amber); outline-offset: 5px; }
+.world-zelda > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :where(.flex):has(> button)):is(:hover, :focus-within) { transform: none; background: #20444e; outline-color: var(--ze-amber); outline-offset: 5px; }
 .world-zelda > .relative.z-10:not(main) .work-stage > .relative { border: 0; overflow: hidden; box-shadow: 0 0 0 2px rgb(127 227 247 / 0.35); } .world-zelda .work-stage .btn-3d-primary.absolute { position: absolute; }
 .world-zelda [role='tab'] { font-family: var(--font-sans); } .world-zelda [role='tab'][aria-selected='true'] { background: #f6eed4 !important; color: #17323a !important; }
 /* 読み進めると、行き先と道具は、上へ引っこむ */

@@ -57,7 +57,7 @@
 .ze-address { display: block; width: fit-content; margin-bottom: 1em; font-size: calc(var(--u) * 1.9); font-weight: 700; color: #fff; text-decoration: none; border-bottom: 2px solid var(--ze-amber); overflow-wrap: anywhere; transition: border-color 500ms; } .ze-address:hover { border-color: var(--ze-blue); }
 
 /* ---- お礼 ---- */
-.ze-ending { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(var(--u) * 2.2); padding: var(--ze-top) var(--ze-x) 20vh; } .ze-thanks { filter: drop-shadow(0 1px 9px rgb(4 24 32 / 0.65)); } .ze-thanks h2 { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 3.5); font-weight: 800; line-height: 1.4; letter-spacing: 0.04em; mask: url("../assets/scenes/zelda/wear.webp") 0 0 / 11em auto; } .ze-thanks h2:lang(en) { font-weight: 700; letter-spacing: 0; } .ze-ending .world-colophon { --ink: #cfe6e2; --halo: #06222b; }
+.ze-ending { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: calc(var(--u) * 2.2); padding: var(--ze-top) var(--ze-x) 20vh; } .ze-thanks { filter: drop-shadow(0 1px 9px rgb(4 24 32 / 0.65)); } .ze-thanks h2 { margin: 0; font-family: var(--font-display); font-size: calc(var(--u) * 3.5); font-weight: 800; line-height: 1.4; letter-spacing: 0.04em; mask: url("../assets/scenes/zelda/wear.webp") 0 0 / 11em auto; } .ze-thanks h2:lang(en) { font-weight: 700; letter-spacing: 0; } .ze-ending .world-colophon { --ink: #f4fffb; --halo: #06222b; }
 
 /* ---- 場面の面に重ねる（条件は lib/zelda/wide.ts と同じ） ---- */
 @media (min-width: 1024px) and (min-aspect-ratio: 11/10) {

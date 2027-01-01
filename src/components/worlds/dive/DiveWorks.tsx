@@ -8,6 +8,7 @@ import { useMedia } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
 import { codeOf, deck } from '../../../lib/dive/deck';
 import { WIDE } from '../../../lib/dive/wide';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -41,7 +42,7 @@ export const DiveWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
           <p className="dv-summary">{project.summary[locale]}</p>
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
-        <dl className="dv-facts" key={`${project.id}-facts`}>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+        <dl className="dv-facts" key={`${project.id}-facts`}>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
         <ol className="dv-calls">{FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} onClick={() => { hand(); glide.go(i); }}><Code of={codeOf(i)} /><span>{one.title[locale].split(/｜|: /)[0]}</span></button></li>)}</ol>
         <div className="dv-more"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>
       </div>

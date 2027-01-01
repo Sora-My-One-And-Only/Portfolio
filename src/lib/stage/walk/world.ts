@@ -57,15 +57,23 @@ export const WALK_WORLD: Staged = {
       for (const frame of frames) for (const one of frame.querySelectorAll<HTMLElement>('[data-seat]')) { let [x, y, up]: [number, number, HTMLElement | null] = [0, 0, one]; while (up && up !== frame) { x += up.offsetLeft; y += up.offsetTop; up = up.offsetParent as HTMLElement | null; } found.set(one.dataset.seat!, { stop: +frame.dataset.frame!, x, y, w: one.offsetWidth, h: one.offsetHeight, one }); }
       return found;
     }
+    /** ふきだしの言葉と場所。端にいる友だちの声も、窓の外へはみ出さないように寄せて、しっぽだけを、話している子のほうへ残す */
+    let half = 0;
+    function bubble(one: HTMLElement, text: string, x: number, y: number, size = '') {
+      if (one.textContent !== text) { one.textContent = text; half = one.offsetWidth / 2; }
+      const at = Math.min(wide - half - 8, Math.max(half + 8, x)), tail = Math.min(half - 24, Math.max(24 - half, x - at));
+      one.style.transform = `translate(${at.toFixed(1)}px, ${y.toFixed(1)}px)${size}`; one.style.setProperty('--tail', `${tail.toFixed(1)}px`);
+    }
     /** 近くの友だちの声。マウスが近いほど、はっきり聞こえる */
     function chatter(look: Look) {
       const one = document.querySelector<HTMLElement>(`${HERE} [data-chat]`); if (!one) return;
       const view: View = { x: 0, y: 0, w: wide, h: high, on: true }, line = said(), stop = Math.round(look.p); let [best, near] = [-1, 0];
-      if (line) { const { x, y } = seenAt(play.voice, camera, view); one.dataset.egg = line.egg; one.textContent = WALK_WORDS[root.lang.slice(0, 2) as Locale]?.[line.word as WalkWord] ?? ''; one.style.transform = `translate(${Math.min(wide - 20, Math.max(20, x)).toFixed(1)}px, ${Math.max(110, y).toFixed(1)}px)`; one.style.opacity = '1'; chat = -1; return; }
+      if (line) { const { x, y } = seenAt(play.voice, camera, view); one.dataset.egg = line.egg; bubble(one, WALK_WORDS[root.lang.slice(0, 2) as Locale]?.[line.word as WalkWord] ?? '', x, Math.max(110, y)); one.style.opacity = '1'; chat = -1; return; }
       delete one.dataset.egg; if (look.main && mouse.idle < 4 && Math.abs(look.p - stop) < 0.1) crew.pals.forEach((pal, i) => { const { x, y } = seenAt(pal.eyes, camera, view), k = 1 - Math.hypot(x - mouse.x, y - mouse.y) / 210; if (k > near && x > 0 && x < wide) { best = i; near = k; } });
       if (best < 0) { one.style.opacity = '0'; chat = -1; return; }
-      if (chat !== best) { chat = best; lines++; const words = WALK_WORDS[root.lang.slice(0, 2) as Locale]?.chat[stop] ?? []; one.textContent = words[lines % words.length] ?? ''; }
-      const { x, y } = seenAt(v.copy(crew.pals[best].crown).add(focus.set(0, 0.42, 0)), camera, view), k = ramp(0, 0.62, near); one.style.opacity = (k * 0.98).toFixed(2); one.style.transform = `translate(${x.toFixed(1)}px, ${Math.max(100, y).toFixed(1)}px) scale(${(0.62 + k * 0.38).toFixed(3)})`;
+      if (chat !== best) { chat = best; lines++; }
+      const words = WALK_WORDS[root.lang.slice(0, 2) as Locale]?.chat[stop] ?? [];
+      const { x, y } = seenAt(v.copy(crew.pals[best].crown).add(focus.set(0, 0.42, 0)), camera, view), k = ramp(0, 0.62, near); one.style.opacity = (k * 0.98).toFixed(2); bubble(one, words[lines % words.length] ?? '', x, Math.max(100, y), ` scale(${(0.62 + k * 0.38).toFixed(3)})`);
     }
     return {
       sized(w, h, scale) { [wide, high] = [w, h]; renderer.setSize(Math.round(w * scale), Math.round(h * scale), false); camera.aspect = probe.aspect = w / h; camera.fov = lens(w / h); camera.updateProjectionMatrix(); settle(); },

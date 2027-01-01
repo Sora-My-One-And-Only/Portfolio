@@ -7,6 +7,7 @@ import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useWide } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -46,7 +47,7 @@ export const NierWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
         <article className="ni-info" key={project.id} data-clear>
           <div className="ni-info-name"><p className="ni-kind">{project.roleTag[locale]}</p><WorkTitle title={project.title[locale]} as="h3" /></div>
           <div className="ni-info-text"><p>{project.summary[locale]}</p><WorkActions project={project} locale={locale} onOpen={open} /></div>
-          <dl>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
         </article>
       </div>
     </section>

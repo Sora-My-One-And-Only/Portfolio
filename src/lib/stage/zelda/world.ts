@@ -7,7 +7,7 @@ import { light, toon } from './look';
 import { WIDE } from '../../zelda/wide';
 import { journey, rest } from '../journey';
 import { marks } from '../marks';
-import { compiled } from '../practice';
+import { built } from '../send';
 import { shadeMap } from '../sunlit';
 import { meadow } from './meadow';
 import { freshView, viewAt } from './route';
@@ -42,7 +42,7 @@ export const ZELDA_WORLD: Staged = {
     scene.add(heavens.all, near, far, water.water, ...grass.all, ...wood(trees, small), me.all);
     await rest(); const props = things(me, water.drop); scene.add(props.all);
     await rest(); setHour(0); viewAt(still() ?? 0, slim, view); me.pose(view.pose, 0, [1, 0]);
-    if (!gone()) await compiled(renderer, [[scene, camera]]);
+    if (!gone()) await built(renderer, [[scene, camera]]);
 
     return {
       sized(wide, high, scale) { slim = !matchMedia(WIDE).matches; renderer.setSize(Math.round(wide * scale), Math.round(high * scale), false); camera.aspect = wide / high; heavens.sized(scale * high / 900); },

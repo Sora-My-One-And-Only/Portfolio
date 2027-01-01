@@ -10,7 +10,6 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp } from '../maths';
 import { type Turn, plays } from '../plays';
-import { practice } from '../practice';
 import { box, lay, seenAt, type View } from '../views';
 import { beach } from './beach';
 import { camp, SHAKEN } from './camp';
@@ -29,7 +28,8 @@ import { PLANTS } from './plan';
 import { plaza } from './plaza';
 import { type Beat, type Scene, type Seat, slot } from './set';
 import { sky } from './sky';
-import { send, type Spot, theatre } from './theatre';
+import { prepared } from '../send';
+import { type Spot, theatre } from './theatre';
 import { way } from './way';
 
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = 5;
@@ -81,7 +81,7 @@ export const FOREST_ISLAND: Staged = {
     /** 話す人の頭の上か横。帯を何枚も描く版面では、筒が、最後に描いた章の向きのままなので、その章の向きへ戻してから測る */
     const mouth = (camera: PerspectiveCamera, view: View, slim = false) => (name: Egg): { x: number; y: number; to?: -1 | 1 } => { const { chapter } = EGGS[name], one = sets[chapter].eggs?.[name]; if (!one) return { x: W / 2, y: H / 2 }; const { above: up = 2.4, to } = (slim && one.slim) || one; if (slim) th.roll.rotation.x = chapter * TURN; return { ...seenAt(over(one.mouth, up, (to ?? 0) * 0.66), camera, view), to }; };
     const once = (every: boolean) => { th.wipe(); scene(0, 0, 0, LOOK, null, null, every); th.done(true, now.stars); th.done(false, now.stars); };
-    th.sized(96, 60, 1); [W, H] = [96, 60]; fit(false, false); if (!gone()) await practice(th.renderer, () => once(true)); if (!gone()) await send(th.renderer, th.scene); if (!gone()) { once(false); await rest(); }
+    th.sized(96, 60, 1); [W, H] = [96, 60]; fit(false, false); if (!gone()) await prepared(th.renderer, () => once(true)); if (!gone()) { once(false); await rest(); }
 
     /** 島を回していく：章を画面に留めて、送った分だけ、筒を手前へ回す */
     function pinned(dt: number, time: number) {

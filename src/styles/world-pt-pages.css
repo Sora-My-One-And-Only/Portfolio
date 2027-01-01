@@ -39,7 +39,7 @@ body:has(> .hw-cover-door) .world-pt > .relative.z-10:not(main) > :first-child {
 .world-pt > .relative.z-10:not(main) :is(.btn-3d-primary, .btn-3d-secondary) :is(span, small, svg) { color: inherit !important; opacity: 1; }
 .world-pt > .relative.z-10:not(main) button:not(.btn-3d-primary, .btn-3d-secondary, .card-3d-console, .w-full) { border-radius: 0; }
 .world-pt > .relative.z-10:not(main) .sub-page :where(.overflow-hidden:has(> img)) { border-color: transparent; border-radius: 0; background-color: #0b0a08; box-shadow: 0 0 0 1px #160d07, 0 0 0 5px #4d301d, 0 0 0 6px #82592f, 0 0 0 7px #20130a, 0 12px 22px rgb(0 0 0 / 0.45); } .world-pt > .relative.z-10:not(main) .sub-page :where(.p-1:has(> img), .p-1 > img) { border-radius: 0; }
-.world-pt > .relative.z-10:not(main) .sub-page button.-mx-4 { width: calc(100% + 2rem); } .world-pt > .relative.z-10:not(main) .sub-page button.-mx-4:is(:hover, :focus-visible) { border-color: transparent; background: linear-gradient(90deg, rgb(255 190 96 / 0), rgb(255 190 96 / 0.16) 30% 70%, rgb(255 190 96 / 0)); }
+.world-pt > .relative.z-10:not(main) .sub-page button.-mx-4:is(:hover, :focus-visible) { border-color: transparent; background: linear-gradient(90deg, rgb(255 190 96 / 0), rgb(255 190 96 / 0.16) 30% 70%, rgb(255 190 96 / 0)); }
 .world-pt dd.break-all { word-break: normal; overflow-wrap: anywhere; }
 @media (min-width: 1024px) {
   @supports (animation-timeline: scroll()) { .hw-header:has(~ .relative.z-10:not(main)):not(:focus-within) { animation: hw-tuck 1s linear both; animation-timeline: scroll(root); animation-range: 10px 140px; } }

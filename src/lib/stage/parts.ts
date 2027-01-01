@@ -1,18 +1,19 @@
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, LatheGeometry, Mesh, type ShaderMaterial, Shape, Vector2, Vector3, type Vector3Tuple } from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loose, part, type Tint } from './forge';
+import { roundBox } from './roundbox';
 
 type Place = Parameters<typeof part>[2];
-const coat = (one: BufferGeometry, gloss: number, metal: number) => { const many = one.getAttribute('position').count, uv = new Float32Array(many * 2); for (let i = 0; i < many; i++) uv.set([gloss, metal], i * 2); one.setAttribute('uv', new BufferAttribute(uv, 2)); return one; };
+const coat = (one: BufferGeometry, gloss: number, metal: number) => { const many = one.getAttribute('position').count, uv = new Float32Array(many * 2); for (let i = 0; i < many; i++) { uv[i * 2] = gloss; uv[i * 2 + 1] = metal; } one.setAttribute('uv', new BufferAttribute(uv, 2)); return one; };
 /** 部品 1 つ。gloss は照り、metal は金物らしさ（どちらも 0〜1。材料の stuff が uv から読む） */
 export const bit = (shape: BufferGeometry, tint: Tint, place: Place = {}, gloss = 0.12, metal = 0) => coat(part(shape, tint, place), gloss, metal);
 /** 粘土の形（clay）を、ほかの部品とまとめられるようにする */
 export const lump = (shape: BufferGeometry, gloss = 0.12, metal = 0) => coat(loose(shape), gloss, metal);
 /** 影を落とすもの（層 1）として置く */
 export function solid(shape: BufferGeometry, look: ShaderMaterial) { const one = new Mesh(shape, look); one.layers.enable(1); return one; }
+const inOrder = (many: number) => { const all = many > 65535 ? new Uint32Array(many) : new Uint16Array(many); for (let i = 0; i < many; i++) all[i] = i; return all; };
 /** 索引の付いたまま、まとめる（同じ頂点を何度も計算しないで済む） */
-export function fuse(parts: BufferGeometry[]) { const one = mergeGeometries(parts.map(p => { if (!p.index) p.setIndex(Array.from({ length: p.getAttribute('position').count }, (_, i) => i)); return p; }))!; parts.forEach(p => p.dispose()); return one; }
+export function fuse(parts: BufferGeometry[]) { const one = mergeGeometries(parts.map(p => { if (!p.index) p.setIndex(new BufferAttribute(inOrder(p.getAttribute('position').count), 1)); return p; }))!; parts.forEach(p => p.dispose()); return one; }
 /** 先細りの管：骨・角・綱・枝。通る点と、太さ（0〜1 の長さごと）から作る */
 export function taper(points: Vector3Tuple[], radius: (t: number) => number, rows = 18, round = 8, flat = 1) {
   const curve = new CatmullRomCurve3(points.map(p => new Vector3(...p))), { normals, binormals } = curve.computeFrenetFrames(rows, false), spot: number[] = [], index: number[] = [], at = new Vector3();
@@ -41,7 +42,7 @@ export function leaf(at: (u: number, v: number) => Vector3Tuple, wide: number, h
   const one = new BufferGeometry(); one.setAttribute('position', new BufferAttribute(new Float32Array(spot), 3)); one.setIndex(index); one.computeVertexNormals(); return one;
 }
 /** 角の丸い箱。角に光が乗るので、ただの箱より、ずっと物らしく見える */
-export const slab = (wide: number, high: number, deep: number, round = Math.min(wide, high, deep) * 0.24) => new RoundedBoxGeometry(wide, high, deep, 2, round);
+export const slab = (wide: number, high: number, deep: number, round = Math.min(wide, high, deep) * 0.24) => roundBox(wide, high, deep, 2, round);
 /** ろくろで回した形。rows は、下の真ん中から、外を通って上へ、[半径, 高さ] */
 export const lathe = (rows: [number, number][], n = 28, from = 0, round = Math.PI * 2) => new LatheGeometry(rows.map(([x, y]) => new Vector2(x, y)), n, from, round);
 /** 帯の輪。角を落とした、平たい帯 */

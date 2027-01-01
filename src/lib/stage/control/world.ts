@@ -9,7 +9,7 @@ import { aim, type Pane } from '../aim';
 import { gallery } from '../gallery';
 import { glow } from '../glow';
 import { journey, rest } from '../journey';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { clamp } from '../maths';
 import { nook } from '../nook';
 import { plays, type Turn } from '../plays';
@@ -74,7 +74,7 @@ export const CONTROL_WORLD: Staged = {
     const chart = () => { map.clear(); walls.forEach((one, i) => { if (one.mesh.visible && i !== 5) one.chart(map); }); map.done(); };
     build(); mood.set(FORMS[0].mood, 1); aim(eye, { mid: [0, 0, 0], tall: HEIGHT, wide: WIDTH, far: FAR, eye: 0 }, { x: 0, y: 0, w: 96, h: 60 }, 96, 60, [0, 0], 90); rooms.forEach((room, i) => { walls[i].show(true); step(i, 0.016, 0, true, false); room.group.visible = true; }); chart(); raw.setSize(96, 60); finish.size(96, 60);
     // はじめに、組み立てだけを裏で済ませ、そのあと小さく 1 度描いて、絵を送っておく
-    const once = () => { renderer.setRenderTarget(raw); renderer.render(scene, eye); finish.draw(renderer, raw.texture, null); }; if (!gone()) await practice(renderer, once); if (!gone()) { once(); await rest(); }
+    const once = () => { renderer.setRenderTarget(raw); renderer.render(scene, eye); finish.draw(renderer, raw.texture, null); }; if (!gone()) await prepared(renderer, once); if (!gone()) { once(); await rest(); }
     walls.forEach((one, i) => { one.show(i === 0); one.tick(0, true); }); FRONT_WORKS.forEach((_, i) => setTimeout(() => { if (!gone()) works.get(i); }, 900 + i * 500));
     return {
       sized(wide, high, by) { [W, H, scale] = [wide, high, by]; const [w, h] = [Math.round(wide * by), Math.round(high * by)]; renderer.setSize(w, h, false); raw.setSize(w, h); finish.size(w, h); nooks?.size(w, h); smoke.unit.value = metre() * by; seen = ''; },

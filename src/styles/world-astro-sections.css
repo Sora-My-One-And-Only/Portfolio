@@ -54,5 +54,8 @@
 .as-thanks h2 { font: 800 clamp(34px, min(5vw, 9vh), 128px)/1.24 var(--font-display); color: #fff; text-wrap: balance; text-shadow: 0 0.02em 0 #1735e8, 0 0.04em 0 #1735e8, 0 0.06em 0 #1431dc, 0 0.08em 0 #112bcb, 0 0.13em 0.12em rgb(4 10 80 / 0.5); } .as-thanks h2:lang(zh) { font-weight: 900; } .as-thanks h2:lang(en) { font-weight: 400; } .as-thanks span { display: inline-block; }
 .as-ending .world-actions { position: absolute; left: 0; right: 0; top: calc(60vh + var(--u) * 19); justify-content: center; }
 .world-astro .world-colophon { --ink: #fff; --halo: #1431c0; }
+/* 横長でない窓では、左下の隅まで、明るい空色の地面が来る */
+@media (max-aspect-ratio: 8/5) { .world-astro .world-colophon { --ink: #061a5c; --halo: #a8ddff; } }
+@media (min-width: 1024px) and (min-aspect-ratio: 7/5) and (max-aspect-ratio: 8/5) { .world-astro .world-colophon { margin-left: 5vw; } }
 /* 2 行に積む。横に並べると、星球の明るい縁にかかって読めない */
 @media (min-width: 1024px) { .world-astro .world-colophon > :not(.world-notice) { display: block; width: max-content; margin-left: 0; } }

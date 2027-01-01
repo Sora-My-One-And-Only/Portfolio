@@ -1,5 +1,4 @@
-import { DepthTexture, HalfFloatType, LessEqualCompare, LinearFilter, type Material, MeshBasicMaterial, type Object3D, PerspectiveCamera, Scene, type ShaderMaterial, Texture, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
-import { rest } from '../../rest';
+import { DepthTexture, HalfFloatType, LessEqualCompare, LinearFilter, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
 import { glow } from '../glow';
 import { LIT } from './look';
 
@@ -30,8 +29,3 @@ export async function theatre(canvas: HTMLCanvasElement, small: boolean) {
   };
 }
 export type Theatre = Awaited<ReturnType<typeof theatre>>;
-/** 物に着せた絵を、1 枚ずつ、先に GPU へ送っておく（はじめて描くときに、まとめて送ると、画面が止まる） */
-export async function send(renderer: WebGLRenderer, scene: Scene) {
-  const all = new Set<Texture>(); scene.traverse((one: Object3D & { material?: Material | Material[] }) => { for (const look of [one.material ?? []].flat()) for (const { value } of Object.values((look as ShaderMaterial).uniforms ?? {})) if (value instanceof Texture && value.image && !value.isRenderTargetTexture && !(value as DepthTexture).isDepthTexture) all.add(value); });
-  for (const one of all) { renderer.initTexture(one); await rest(); }
-}

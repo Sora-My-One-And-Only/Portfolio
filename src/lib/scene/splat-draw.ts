@@ -33,8 +33,15 @@ export function drawer(gl: WebGL2RenderingContext, art: { paper: WebGLTexture; b
   const relief = link(gl, SCREEN_VERTEX, RELIEF), light = link(gl, SCREEN_VERTEX, LIGHT), form = gl.createTexture()!, coat = gl.createTexture()!, frame = gl.createFramebuffer()!, blank = gl.createTexture()!, none = gl.createVertexArray()!; let [wide, high] = [0, 0];
   gl.bindTexture(gl.TEXTURE_2D, blank); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   const hang = (list: [string, WebGLTexture][], at: Uniforms) => list.forEach(([name, texture], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, texture); gl.uniform1i(at(name), i); }), pack = (rows: number[][], most: number, wide_ = 4) => { const all = new Float32Array(most * wide_); rows.slice(0, most).forEach((row, i) => all.set(row, i * wide_)); return all; };
+  const tries = [relief, light]; let tried: WebGLSync | null = null;
   return {
     ready: () => { const [a, b] = [relief.ready(), light.ready()]; return a && b; },
+    /** はじめて描く前に、1 つずつ、1 画素だけ描いてみて、GPU が済ませるのを待つ。壁ぜんたいをいきなり描くと、GPU の側の仕上げの組み立てが重なって、開いた瞬間に 0.5 秒止まる。size のあとに呼ぶ */
+    tried() {
+      if (tried) { if (gl.getSyncParameter(tried, gl.SYNC_STATUS) !== gl.SIGNALED) return false; gl.deleteSync(tried); tried = null; }
+      const one = tries.shift(); if (!one) return true;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, one === relief ? frame : null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, blank); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1); gl.viewport(0, 0, wide, high); gl.bindVertexArray(none); one.use(); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); tried = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return false;
+    },
     size(w: number, h: number) {
       [wide, high] = [w, h];
       for (const [i, texture] of [form, coat].entries()) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texture); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, texture, 0); }

@@ -2,6 +2,7 @@ import { Scene, type Mesh, Vector3 } from 'three';
 import { HIFI_WORDS } from '../../../content/world-words/hifi';
 import type { Locale } from '../../../content/interface-copy';
 import { link } from '../../hifi/link';
+import { rest } from '../../rest';
 import { clamp, dice, mix, ramp } from '../maths';
 import { slab } from '../parts';
 import { spotOf } from './cells';
@@ -14,7 +15,7 @@ import { ball, rod } from './shapes';
 
 const LANGS = document.documentElement;
 /** 連絡先とお礼の章の、格子の中 */
-export function showRooms(k: Kit) {
+export async function showRooms(k: Kit) {
   const { pg, toon, now, acts, calm, star } = k, call = new Scene(), wall = new Scene(), gig = new Scene(), stalls = new Scene(), [eye, near, low] = [lens(), lens(), lens()], shout = horn(toon), at = new Vector3(), mouth = new Vector3(); let loud = 0, hornAt: Pt = [0, 0]; call.add(shout.all);
   // ---- 社員証
   const card = drawn(join([piece(slab(1.10, 1.50, 0.05, 0.07), 'white', { at: [0, 0, 0] }, { bold: 1.2 }), piece(slab(0.22, 0.05, 0.07, 0.02), 'ink', { at: [0, 0.68, 0.01] }, { bold: 0.5 }), piece(slab(0.15, 0.20, 0.05, 0.03), 'steel', { at: [0, 0.80, 0.02] }, { bold: 0.9, gloss: 1 }), piece(slab(0.16, 1.2, 0.02, 0.01), 'red', { at: [0, 1.44, 0] }, { bold: 0.9 })]), toon), pen = drawn(join([piece(rod(0.055, 0.52, 0.055, 20), 'red', { at: [0, 0.40, 0] }, { bold: 1, gloss: 1 }), piece(rod(0.058, 0.20, 0.058, 20), 'cream', { at: [0, 0.58, 0] }, { bold: 0.6 }), piece(rod(0.040, 0.10, 0.030, 16), 'ink', { at: [0, 0.10, 0] }, { bold: 0.8 }), piece(rod(0.016, 0.06, 0.010, 10), 'red', { at: [0, 0.03, 0] }, { bold: 0.6, fold: 0 })]), toon); wall.add(card, pen);
@@ -31,7 +32,7 @@ export function showRooms(k: Kit) {
   }); sheet.one.position.set(0, 0, 0.031); sheet.one.scale.set(1.0, 1.0, 1); sheet.one.position.y = -0.03; wall.add(sheet.one);
 
   // ---- 舞台
-  const rows = k.small ? [[0, 9, 1.0], [0.75, 8, 1.08]] : [[-1.4, 15, 0.86], [-0.7, 14, 0.94], [0, 13, 1.02], [0.8, 11, 1.14]], people = crowd(toon, rows.flatMap(([z, many, size], r) => Array.from({ length: many }, (_, i): [number, number, number] => [(i - (many - 1) / 2) * 0.70 + (r % 2) * 0.30 + 0.14 * (dice(i, r, 4) - 0.5), z + 0.2 * (dice(i, r, 6) - 0.5), size * (0.94 + 0.12 * dice(i, r, 8))])), ['yellow', 'pink', 'cyan', 'green', 'orange', 'white'], 'ink'); stalls.add(people.all);
+  const rows = k.small ? [[0, 9, 1.0], [0.75, 8, 1.08]] : [[-1.4, 15, 0.86], [-0.7, 14, 0.94], [0, 13, 1.02], [0.8, 11, 1.14]], people = crowd(toon, rows.flatMap(([z, many, size], r) => Array.from({ length: many }, (_, i): [number, number, number] => [(i - (many - 1) / 2) * 0.70 + (r % 2) * 0.30 + 0.14 * (dice(i, r, 4) - 0.5), z + 0.2 * (dice(i, r, 6) - 0.5), size * (0.94 + 0.12 * dice(i, r, 8))])), ['yellow', 'pink', 'cyan', 'green', 'orange', 'white'], 'ink'); stalls.add(people.all); await rest();
   const kit_ = drums(toon), low_ = bass(toon), stacks = ([[-3.05, -0.75, 'orange', 'navy', 1.35, 1.15], [-3.05, -0.75, 'red', 'yellow', 1.30, 0.80], [3.05, -0.75, 'blue', 'yellow', 1.35, 1.15], [3.05, -0.75, 'pink', 'cream', 1.30, 0.80]] as const).map(([x, z, hue, trim, w, h], i) => { const one = amp(toon, hue, trim, w, h); one.all.position.set(x, i % 2 ? 1.16 : 0, z); one.all.rotation.y = x > 0 ? -0.22 : 0.22; gig.add(one.all); return one; });
   const boards = drawn(join([piece(slab(8.4, 0.30, 3.6, 0.04), 'grape', { at: [0, -0.15, 0] }, { bold: 1.3 }), piece(slab(8.5, 0.10, 0.12, 0.02), 'yellow', { at: [0, -0.02, 1.80] }, { bold: 0.8 }), ...Array.from({ length: 9 }, (_, i) => piece(slab(0.24, 0.12, 0.05, 0.02), i % 2 ? 'cyan' : 'pink', { at: [(i - 4) * 0.92, -0.17, 1.82] }, { bold: 0.6, glow: 1 })), piece(slab(3.1, 0.62, 1.5, 0.04), 'navy', { at: [0.30, 0.30, -0.95] }, { bold: 1.1 }), piece(slab(3.2, 0.07, 1.6, 0.02), 'yellow', { at: [0.30, 0.60, -0.95] }, { bold: 0.8 })]), toon); gig.add(boards);
   const drummer = robot(toon, { body: 'cyan', trim: 'yellow', kind: 1 }, { stick: true, legs: false }), player = robot(toon, { body: 'green', trim: 'navy', kind: 2 }), backing = robot(toon, { body: 'pink', trim: 'cream', kind: 0 }); kit_.all.position.set(0.30, 0.63, -0.70); drummer.all.position.set(0.30, 0.96, -1.18); drummer.all.rotation.y = Math.PI; player.all.position.set(1.98, 0, 0.10); player.all.rotation.y = Math.PI - 0.30; low_.all.position.set(1.80, 0.02, 0.46); low_.all.rotation.set(0.02, 0.24, -0.16); backing.all.position.set(-1.92, 0, 0.05); backing.all.rotation.y = Math.PI + 0.34; gig.add(kit_.all, drummer.all, player.all, low_.all, backing.all); const mike = drawn(join([piece(rod(0.014, 1.1, 0.014, 8), 'steel', { at: [0, 0.55, 0] }, { bold: 0.8, fold: 0 }), piece(ball(0.062, 16, 12), 'ink', { at: [0, 1.14, -0.02], size: [1, 1.1, 1] }, { bold: 0.8, gloss: 1, fold: 0 }), piece(rod(0.17, 0.03, 0.15, 24), 'ink', { at: [0, 0.015, 0] }, { bold: 0.8 })]), toon); mike.position.set(-1.78, 0, 0.47); gig.add(mike);

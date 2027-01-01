@@ -17,7 +17,7 @@
 
 /* 作品：絵は、切らずに、丸ごと 1 コマに入れる */
 .hf-shot { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 5px solid var(--hf-ink); border-radius: 0; background: #120b24; cursor: pointer; } .hf-shot > img, .hf-cuts, .hf-cuts img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; } .hf-cuts { overflow: hidden; }
-.hf-shot > img[data-old] { opacity: 0; } .hf-cuts { display: none; } .hf-bang { position: absolute; z-index: 3; left: 50%; top: 50%; opacity: 0; translate: -50% -50%; pointer-events: none; }
+.hf-shot > img[data-old] { opacity: 0; pointer-events: none; } .hf-cuts { display: none; } .hf-bang { position: absolute; z-index: 3; left: 50%; top: 50%; opacity: 0; translate: -50% -50%; pointer-events: none; }
 .hf-bang .hf-split { --word: #fff; --drop: transparent; font-family: var(--font-display); font-size: calc(var(--u) * 9.2); font-weight: 400; line-height: 1; white-space: nowrap; -webkit-text-stroke: 0.15em var(--hf-ink); paint-order: stroke fill; } .hf-bang .hf-split::before, .hf-bang .hf-split::after { text-shadow: none; animation: none; -webkit-text-stroke: 0.15em var(--hf-ink); paint-order: stroke fill; } .hf-bang .hf-split { -webkit-text-stroke: 0; } .hf-bang .hf-split:lang(zh) { font-weight: 900; } .hf-bang .hf-split:lang(en) { font-weight: 900; font-style: italic; }
 .hf-bang[data-hue='0'] .hf-split { --word: #ffd029; } .hf-bang[data-hue='1'] .hf-split { --word: #42d6f0; } .hf-bang[data-hue='2'] .hf-split { --word: #ff6a9d; } .hf-bang[data-hue='3'] .hf-split { --word: #86e35a; } .hf-bang[data-hue='4'] .hf-split { --word: #ffd029; }
 @media (prefers-reduced-motion: no-preference) {

@@ -17,7 +17,7 @@ body:has(> .rd-cover) .world-rdr2 > .relative.z-10:not(main) > :first-child { op
 .world-rdr2 > .relative.z-10:not(main) :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; } .world-rdr2 > .relative.z-10:not(main) :is(h1, h2, h3) small { font-size: max(13px, 0.6em); -webkit-text-stroke: 0; }
 /* 札：黒い枠の版。指すと、左から、日の色のインクがのる */
 .world-rdr2 > .relative.z-10:not(main) .card-3d-console { position: relative; border: 0; border-radius: 0; background: linear-gradient(#ffdc94, #ffdc94) 0 0 / 0% 100% no-repeat, #fbf8f1; box-shadow: 0 0 0 3px var(--rd-ink); --mat: clamp(6px, 0.6vw, 11px); transition: background-size 420ms steps(12); }
-.world-rdr2 > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :has(> button)):not(:has(> button > img)):is(:hover, :focus-within) { transform: none; background-size: 100% 100%, auto; box-shadow: 0 0 0 3px var(--rd-ink); }
+.world-rdr2 > .relative.z-10:not(main) .card-3d-console:is(a, button, [role='button'], :where(.flex):has(> button)):not(:has(> button > img)):is(:hover, :focus-within) { transform: none; background-size: 100% 100%, auto; box-shadow: 0 0 0 3px var(--rd-ink); }
 .world-rdr2 > .relative.z-10:not(main) .work-stage > .relative { border: 0; border-radius: 0; overflow: hidden; } .world-rdr2 .work-stage .btn-3d-primary.absolute { position: absolute; }
 .world-rdr2 [role='tab'][aria-selected='true'] { background: var(--rd-red) !important; color: var(--rd-bone) !important; }
 @media (min-width: 1024px) {

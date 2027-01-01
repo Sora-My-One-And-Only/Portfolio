@@ -39,7 +39,7 @@
 
 /* お礼 */
 .wk-bye { position: absolute; left: var(--wk-x); top: 17vh; width: 46vw; } .wk-bye h2 { margin: 0 0 0.6em; font-family: var(--font-display); font-size: calc(var(--u) * 3.9); font-weight: 400; line-height: 1.24; text-wrap: balance; } .wk-bye h2:lang(en) { font-size: calc(var(--u) * 4.4); font-weight: 900; line-height: 1.04; letter-spacing: -0.02em; }
-.world-walk .world-colophon { --ink: #201d1d; --halo: #f4b98c; position: absolute; left: var(--wk-x); bottom: 3vh; }
+.world-walk .world-colophon { --ink: #0c0808; --halo: #f7c49c; position: absolute; left: var(--wk-x); bottom: 3vh; }
 
 /* 縦に短い窓：字を小さくできない分、板の中の間を詰める */
 @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-height: 820px) {

@@ -9,8 +9,8 @@ import { player } from './props';
 import { crowd, skull } from './robots';
 
 /** 表紙：青い街へ飛び出してくる兔。下の 3 枚が、足・ピック・うなずくロボットで、1、2、3 と数える */
-export function coverRooms(k: Kit) {
-  const { pg, air, toon, star, now, acts, calm } = k, sky = new Scene(), front = new Scene(), stalls = new Scene(), trio = new Scene(), [eye, near, low, side] = [lens(0.5, 200), lens(), lens(), lens()], town = city(toon, k.small), bait = player(toon), at = new Vector3(), HANG: Vector3Tuple = [-0.80, 2.50, 0.10]; sky.add(town.all); front.add(bait.all); bait.all.position.set(...HANG); bait.all.scale.setScalar(0.88);
+export async function coverRooms(k: Kit) {
+  const { pg, air, toon, star, now, acts, calm } = k, sky = new Scene(), front = new Scene(), stalls = new Scene(), trio = new Scene(), [eye, near, low, side] = [lens(0.5, 200), lens(), lens(), lens()], town = await city(toon, k.small), bait = player(toon), at = new Vector3(), HANG: Vector3Tuple = [-0.80, 2.50, 0.10]; sky.add(town.all); front.add(bait.all); bait.all.position.set(...HANG); bait.all.scale.setScalar(0.88);
   const people = crowd(toon, Array.from({ length: k.small ? 7 : 11 }, (_, i) => [(i - (k.small ? 3 : 5)) * 0.66, i % 2 ? -0.25 : 0.1, 1.0 + 0.12 * ((i * 7) % 3 - 1)]), ['yellow', 'pink', 'cyan', 'green', 'orange'], 'ink'); stalls.add(people.all);
   const heads = ([['pink', 'cream', 2], ['yellow', 'red', 0], ['green', 'navy', 1]] as const).map(([body, trim, kind], i) => { const g = new Group(); g.add(drawn(join([...skull({ body, trim, kind }), piece(slab(0.46, 0.5, 0.30, 0.10), body, { at: [0, -0.56, 0.02] }, { bold: 1.1 }), piece(slab(0.12, 0.2, 0.12, 0.03), 'lead', { at: [0, -0.26, 0.02] }, { bold: 0.7 })]), toon)); g.position.set((i - 1) * 0.62, i === 1 ? 0.04 : -0.02, i === 1 ? 0.12 : -0.05); trio.add(g); return g; });
   const strum = (beat: number) => { const f = beat * 2 - Math.floor(beat * 2); return f < 0.16 ? f / 0.16 : 1 - (f - 0.16) / 0.84; };

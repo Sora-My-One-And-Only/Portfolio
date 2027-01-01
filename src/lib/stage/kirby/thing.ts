@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, type Material, PlaneGeometry, type ShaderMaterial, type Texture, type Vector3Tuple } from 'three';
 import { shadowed } from '../doll';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { roundBox } from '../roundbox';
 import { clay } from '../clay';
 import { bit, fuse, lump } from '../parts';
 import { rest } from '../../rest';
@@ -21,7 +21,7 @@ export interface Thing {
 }
 type Tint = Parameters<typeof piece>[1];
 /** 角の丸い箱 1 つ */
-export const box = (w: number, h: number, d: number, tint: Tint, at: Vector3Tuple, { gloss = 0.5, metal = 0, round, turn }: { gloss?: number; metal?: number; round?: number; turn?: Vector3Tuple } = {}) => piece(new RoundedBoxGeometry(w, h, d, (round ?? 0) > 0.045 ? 5 : 2, round ?? Math.min(w, h, d) * 0.24), tint, { at, ...(turn ? { turn } : {}) }, gloss, metal);
+export const box = (w: number, h: number, d: number, tint: Tint, at: Vector3Tuple, { gloss = 0.5, metal = 0, round, turn }: { gloss?: number; metal?: number; round?: number; turn?: Vector3Tuple } = {}) => piece(roundBox(w, h, d, (round ?? 0) > 0.045 ? 5 : 2, round ?? Math.min(w, h, d) * 0.24), tint, { at, ...(turn ? { turn } : {}) }, gloss, metal);
 /** 殻のかたまり：角の丸い箱に、色を付けたもの。dent は、削る（車輪の入る所） */
 export interface Bulk extends Lump { color: string; dent?: boolean; melt?: number }
 /** 角の丸い箱どうしを溶け合わせた、継ぎ目のない殻（車体・屋根） */

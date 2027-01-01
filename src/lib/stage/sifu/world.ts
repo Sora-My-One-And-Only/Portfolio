@@ -6,7 +6,7 @@ import { paintCover } from '../../sifu/cover';
 import { type Egg, HOLDS, onTouch, say, WIDE } from '../../sifu/link';
 import { journey, rest } from '../journey';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { shadeMap } from '../sunlit';
 import { box, lay, seenAt, type View } from '../views';
 import { aim, type Pane } from './aim';
@@ -50,7 +50,7 @@ export const SIFU_WORLD: Staged = {
       const room = rooms[i], thin = slim(), area = pane(i, flow, main), beat = { time, dt, out, slim: thin, main, calm, at: acts.at, look: acts.look }; rooms.forEach((one, k) => { one.all.visible = k === i; }); dress(i);
       if (i === CLUES) { const tall = thin ? area.h * 1.5 : H * 1.14, unit = tall / 2, x = thin ? W * 0.74 - tall * 0.4 : W * 0.385 - tall * 0.4 - 0.10 * unit, up = thin ? H - (area.y + area.h) - unit * 0.62 : H * 0.45 - 1.15 * unit - (flow ? area.y - room.wide.pane[1] * H : 0); night.look(renderer, beat, [W * scale, H * scale], [x / W, up / H, tall * 0.8 / W, tall / H]); room.r = 0.11 * unit / Math.max(1, board.unit); }
       room.tick(beat); const fixed = i === 2 || i === CLUES, unit = aim(eyes[i], thin ? room.slim : room.wide, area, W, H, fixed || thin ? [0, 0] : sway);
-      if (i === CLUES) { board.unit = unit; const tall = thin ? area.h * 1.5 : H * 1.14, one = tall / 2, sx = thin ? W * 0.74 - 0.10 * one : W * 0.385 + 0.05 * one, sy = thin ? area.y + area.h - 0.53 * one : H * 0.55, [mx, my] = room.wide.mid, cx = area.x + area.w / 2, cy = area.y + area.h / 2; room.spot.set(mx + (sx - cx) / unit, my - (sy - cy) / unit, 0.1); room.mouth.set(room.spot.x + 0.3 * one / unit, room.spot.y + 0.55 * one / unit, 0.1); pegs(mx, my, unit, cx, cy, thin ? area : { x: 0, y: flow ? area.y - room.wide.pane[1] * H : 0 }); }
+      if (i === CLUES) { board.unit = unit; const tall = thin ? area.h * 1.5 : H * 1.14, one = tall / 2, sx = thin ? W * 0.74 - 0.10 * one : W * 0.385 + 0.05 * one, sy = thin ? area.y + area.h - 0.53 * one : H * 0.55, [mx, my] = room.wide.mid, cx = area.x + area.w / 2, cy = area.y + area.h / 2; /* スマホでは、写真の上へはみ出した頭を押す（体の所は、写真のボタンに重なるため） */ const head = thin ? 0.62 * one : 0; room.spot.set(mx + (sx - cx) / unit, my - (sy - head - cy) / unit, 0.1); room.mouth.set(room.spot.x + 0.3 * one / unit, my - (sy - cy) / unit + 0.55 * one / unit, 0.1); pegs(mx, my, unit, cx, cy, thin ? area : { x: 0, y: flow ? area.y - room.wide.pane[1] * H : 0 }); }
       scene.updateMatrixWorld(); shades.draw(renderer, ...room.shade); renderer.setRenderTarget(to); renderer.clear(); renderer.render(scene, eyes[i]);
     }
     /** 分析の写真を押せる、見えないボタンを、写真の見えている所へ合わせる */
@@ -67,7 +67,7 @@ export const SIFU_WORLD: Staged = {
     // 使う材料を、入る前に、ぜんぶ組み立てておく
     me.all.visible = true; crew.forEach(one => { one.all.visible = true; }); [W, H] = [64, 40]; sheets.forEach(one => one.setSize(64, 40)); const mix = () => paint.draw(renderer, sheets[0], sheets[1], { wet: Array(6).fill(0.5), dry: Array(6).fill(0.2), hex: '#9c0f12' }, 1.6);
     // 章に着いている間は画面へ直に、塗り替えている間は絵に描く。どちらの分も要る
-    if (!gone()) await practice(renderer, () => { show(0, null, 0, 0, 0.016, false, true); show(CLUES, sheets[0], 0, 0, 0.016, false, true); mix(); });
+    if (!gone()) await prepared(renderer, () => { show(0, null, 0, 0, 0.016, false, true); show(CLUES, sheets[0], 0, 0, 0.016, false, true); mix(); });
     for (let i = 0; i < 6; i++) { if (gone()) break; show(i, sheets[i % 2], 0, 0, 0.016, false, true); await rest(); } mix();
     void picture.load(renderer, rest, gone).then(() => night.load(renderer, rest, gone));
     return {

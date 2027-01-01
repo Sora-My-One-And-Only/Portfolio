@@ -18,7 +18,7 @@
 /* 上は輪と道具だけにし、行き先は、画面の下に並べる */
 @media (max-width: 1023px) {
   html[data-world='zelda'] { --ze-low: calc(56px + env(safe-area-inset-bottom)); --ze-top: 58px; }
-  .ze-header { justify-content: space-between; padding: 6px 12px 0 16px; } .ze-home { width: 44px; height: 44px; }
+  .ze-header { justify-content: space-between; padding: 6px 12px 0 16px; } .ze-home { width: 44px; height: 44px; } /* 下を通る本文が、透けて読めないように */ .ze-header .world-tools { background: rgb(14 36 43 / 0.96); }
   .ze-way { position: fixed; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0 4px env(safe-area-inset-bottom); background: #0f2a32; clip-path: none; box-shadow: 0 -2px 0 rgb(127 227 247 / 0.35); } .ze-way > button { flex-direction: column; justify-content: center; gap: 5px; height: 56px; padding: 0 2px; font-size: 12.5px; } .ze-way > button::after { inset: 0 18% auto; }
   .world-zelda > .relative.z-10:not(main) { padding: calc(var(--ze-top) + 18px) 0 calc(var(--ze-low) + 34px); } .world-zelda > .relative.z-10:not(main) > :first-child { width: calc(100% - 34px); padding-inline: clamp(14px, 4vw, 40px); }
   .ze-ending { padding-bottom: calc(var(--ze-low) + 90px); } .ze-ending .world-colophon { bottom: calc(var(--ze-low) + 10px); }

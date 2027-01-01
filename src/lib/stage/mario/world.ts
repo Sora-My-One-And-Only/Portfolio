@@ -9,7 +9,7 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { clamp, ramp } from '../maths';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { flyer, type Seat, seat, trail } from './cap';
 import { looks } from './looks';
 import { album } from './rack';
@@ -77,7 +77,7 @@ export const MARIO_SHEET: Staged = {
       card.el.style.transform = stick(card.w, card.h, pts as [[number, number], [number, number], [number, number], [number, number]]); if (host.place === 'hold') paper.hole(holes);
     }
     const once = () => { paper.size(96, 60, 1, 20); W = 96; H = 60; hosts.forEach((one, i) => { one.rise = i % 2 ? 1 : 0.5; one.worn = 0.5; one.press.rise.value = 1; one.press.reach.value = 99; troop.set(one, { x: 48, y: 30, a: 0, z: 1 }, { x: 0, y: 0, w: 30, h: 30 }, 96, 60, 20, 0, true); one.frame.visible = true; }); hat.all.visible = true; hat.set(1); trick.once(); dots.all.visible = true; dots.all.count = 1; paper.draw(); };
-    if (!gone()) await practice(renderer, once); if (!gone()) { once(); await rest(); } hosts.forEach(one => { one.worn = -1; one.bare = 9; one.rise = 0.001; one.press.rise.value = 0.001; one.press.reach.value = -1; }); hat.set(0.3); dots.clear(); trick.hide();
+    if (!gone()) await prepared(renderer, once); if (!gone()) { once(); await rest(); } hosts.forEach(one => { one.worn = -1; one.bare = 9; one.rise = 0.001; one.press.rise.value = 0.001; one.press.reach.value = -1; }); hat.set(0.3); dots.clear(); trick.hide();
     const flow = (yes: boolean) => { if (canvas.hasAttribute('data-flow') !== yes) { canvas.toggleAttribute('data-flow', yes); canvas.style.transform = ''; top = -1; } }, place = (i: number, f: Frame | null) => { const text = !f || (f.a === 0 && f.z === 1 && f.x === W / 2 && f.y === H / 2) ? '' : `translate(${(f.x - W / 2).toFixed(2)}px, ${(f.y - H / 2).toFixed(2)}px) rotate(${f.a.toFixed(5)}rad) scale(${f.z.toFixed(5)})`; sizes.get(i)?.els.forEach(el => { if (el.style.transform !== text) el.style.transform = text; }); }, lay = (i: number, yes: boolean) => { const one = document.getElementById(IDS[i]); if (one && one.hasAttribute('data-on') !== yes) one.toggleAttribute('data-on', yes); };
     /** 見えない押す所を、紙の上の物に合わせる */
     function pin(base: number, chapter: number) {

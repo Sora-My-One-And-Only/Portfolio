@@ -9,7 +9,7 @@ import { journey, rest } from '../journey';
 import { clamp } from '../maths';
 import { nook } from '../nook';
 import { plays, type Turn } from '../plays';
-import { practice } from '../practice';
+import { prepared } from '../send';
 import { skinUrl, tiling } from '../skins';
 import { SKIES } from '../skies';
 import { skyArt } from '../sky';
@@ -71,7 +71,7 @@ export const FALLOUT_WORLD: Staged = {
     const lay = (i: number, part: 'on' | 'now', yes: boolean) => { const one = document.getElementById(IDS[i]); if (one && one.hasAttribute(`data-${part}`) !== yes) one.toggleAttribute(`data-${part}`, yes); }, plainly = () => { [0, 1, 2, 3, 4, 5].forEach(i => { const one = inner(i); if (one) { one.style.clipPath = ''; one.style.translate = ''; } }); };
     /** 組み立てだけを裏で済ませ、そのあと小さく 1 度描いて、絵を送っておく */
     const once = () => { const view: View = { x: 0, y: 0, w: 96, h: 60, on: true }, pane = { x: 0, y: 0, w: 96, h: 60 }, beat: Beat = { time: 0, dt: 0, calm, slim: false, at: () => 1.2, look: () => 0, gaze: [0, 0] }; [W, H] = [96, 60]; list.forEach((one, i) => { if (i < LAST) { print(i, { w: 96, h: 60, pane, fields: [], keeps: [], rim: [4, 2], key: '' }); wall.tear(holesOf(one.tears(false), pane, 20, 1), [], 1); } stage(i, beat, view, pane, false); settle(seen[0], i, true); wall.paste(renderer, { sheet: sheets[0].to.texture, next: sheets[1].to.texture, now: seen[0].texture, beyond: seen[1].texture, roll: 0.4, fall: i === LAST ? 10 : -1, bar: 6, size: [96, 60], unit: 0.1, strips: STRIPS }); }); bits.burst(48, 30, 20, 20, 4, 0.1); bits.sized(96, 60); bits.draw(renderer, 0.01, 0.1); };
-    raw.setSize(96, 60); finish.size(96, 60); nooks?.size(96, 60); seen.forEach(one => one.setSize(96, 60)); renderer.setSize(96, 60, false); if (!gone()) await practice(renderer, once); if (!gone()) { once(); await rest(); } bits.clear(); sheets.forEach(one => { one.spread = null; one.key = ''; });
+    raw.setSize(96, 60); finish.size(96, 60); nooks?.size(96, 60); seen.forEach(one => one.setSize(96, 60)); renderer.setSize(96, 60, false); if (!gone()) await prepared(renderer, once); if (!gone()) { once(); await rest(); } bits.clear(); sheets.forEach(one => { one.spread = null; one.key = ''; });
     return {
       sized(w, h, by) { [W, H, scale] = [w, h, by]; const [a, b] = [Math.round(w * by), Math.round(h * by)]; renderer.setSize(a, b, false); [raw, ...seen].forEach(one => one.setSize(a, b)); finish.size(a, b); nooks?.size(a, b); bits.sized(a, b); words = ''; plain = ''; },
       draw({ p, dt, time, main }) {

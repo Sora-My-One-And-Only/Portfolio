@@ -5,6 +5,7 @@ import { WALK_WORDS } from '../../../content/world-words/walk';
 import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import { link } from '../../../lib/walk/link';
 import { useStrolling } from '../../../lib/walk/strolling';
@@ -30,7 +31,7 @@ export const WalkWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
           <p className="wk-kind">{project.roleTag[locale]}</p>
           <WorkTitle title={project.title[locale]} as="h3" />
           <p className="wk-summary">{project.summary[locale]}</p>
-          <dl className="wk-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+          <dl className="wk-facts">{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{phrase(item.value[locale], locale)}</dd></div>)}</dl>
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <div className="wk-names" role="group" aria-label={WALK_WORDS[locale].boards}>{FRONT_WORKS.map((one, i) => <button key={one.id} type="button" style={{ '--n': i } as CSSProperties} aria-current={i === index || undefined} onClick={() => { hand(); glide.go(i); }}><i aria-hidden="true" /><span>{one.title[locale].split(/｜|: /)[0]}</span></button>)}</div>

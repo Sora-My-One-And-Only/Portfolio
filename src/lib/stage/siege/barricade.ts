@@ -19,7 +19,7 @@ function plank(from: Point, to: Point, wide: number, seed: number, more: Partial
 }
 /** 表紙：板でふさいだ戸口。横に 10 枚、その上に、黄色い板を 2 枚、ばってんに打ってある（標志と同じ） */
 export function barricade(room: Den, skins: Skins, sharp: number) {
-  const wood = (i: number) => { const k = 0.78 + 0.4 * dice(i, 1, 41); return `rgb(${[158 * k, 150 * k, 140 * k].map(Math.round).join(' ')})`; }, row = (i: number) => { const y = 0.13 + i * 0.229 + 0.012 * (dice(i, 2, 41) - 0.5), lean = 0.030 * (dice(i, 3, 41) - 0.5) * 2, end = 1.44 + 0.14 * dice(i, 4, 41); return plank([-end, y - lean], [end - 0.08 * dice(i, 5, 41), y + lean], 0.188 + 0.022 * dice(i, 6, 41), i * 3 + 7, { tint: wood(i), lift: 0.115 + 0.012 * (i % 2), thick: 0.03, gloss: 0.18 }); };
+  const wood = (i: number) => { const k = 0.78 + 0.4 * dice(i, 1, 41); return `rgb(${[158 * k, 150 * k, 140 * k].map(Math.round).join()})`; }, row = (i: number) => { const y = 0.13 + i * 0.229 + 0.012 * (dice(i, 2, 41) - 0.5), lean = 0.030 * (dice(i, 3, 41) - 0.5) * 2, end = 1.44 + 0.14 * dice(i, 4, 41); return plank([-end, y - lean], [end - 0.08 * dice(i, 5, 41), y + lean], 0.188 + 0.022 * dice(i, 6, 41), i * 3 + 7, { tint: wood(i), lift: 0.115 + 0.012 * (i % 2), thick: 0.03, gloss: 0.18 }); };
   const slats = Array.from({ length: ROWS }, (_, i) => i).filter(i => i !== PEEK).flatMap(row), cross = ([[[-1.30, 0.20], [1.28, 2.26]], [[1.32, 0.16], [-1.30, 2.22]]] as [Point, Point][]).flatMap(([a, b], i) => plank(a, b, 0.17, 90 + i, { tint: '#f4d236', lift: 0.155 + 0.032 * i, thick: 0.03, gloss: 0.3 }));
   const wall: Shard[] = [rect([-HALF, 0, -DOOR.wide / 2, HIGH]), rect([DOOR.wide / 2, 0, HALF, HIGH]), rect([-DOOR.wide / 2, DOOR.high, DOOR.wide / 2, HIGH])].map(poly => ({ poly, at: STAYS }));
   // 壁は、石こう。板のほうは、頂点の色で塗り分ける（質感は、同じ材料の中で、板の木目に替える）

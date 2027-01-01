@@ -7,7 +7,6 @@ import type { Staged } from '../../scene/runner';
 import { gallery } from '../gallery';
 import { journey, rest } from '../journey';
 import { clamp, mix, ramp } from '../maths';
-import { practice } from '../practice';
 import { box, lay, seenAt, type View } from '../views';
 import { cast } from './cast';
 import { peer } from './halls';
@@ -21,7 +20,8 @@ import { type Damp, seats } from './seats';
 import { IDS, sheets } from './sheets';
 import { skins } from './skins';
 import { stances } from './stances';
-import { send, theatre } from './theatre';
+import { prepared } from '../send';
+import { theatre } from './theatre';
 import { type Gate, things } from './things';
 import { torch } from './torch';
 import { travel, walker } from './walk';
@@ -60,7 +60,7 @@ export const PT_HALL: Staged = {
       set.out.cover.visible = lap === 5; set.door.set(gate === 'end' ? gape : lap === 5 && !every ? team.door() : 1, gate === 'end' ? tied : 0); view(lap, gate); if (gate === 'end' && gape > 0.004 && !every) view(lap + 1, 'none', peer(th.eye, long)); if (lap === 5 && team.door() > 0.004) view(4, 'none', peer(th.eye, 0, undefined, true), HOME);
     }
     let album: ReturnType<typeof portraits> | null = null; const once = (every: boolean) => { th.wipe(); if (every) [0, 5].forEach(lap => scene({ ...placeAt(restAt(0)), lap }, 0, 0, null, true)); else scene(placeAt(restAt(0)), 0, 0); th.done(1); };
-    th.sized(96, 60, 1); [W, H] = [96, 60]; if (!gone()) await practice(th.renderer, () => once(true)); if (!gone()) await send(th.renderer, th.scene); album = portraits(th, set.rabbit, set.sit); await rest(); th.sized(96, 60, 1); if (!gone()) { once(false); await rest(); }
+    th.sized(96, 60, 1); [W, H] = [96, 60]; if (!gone()) await prepared(th.renderer, () => once(true)); album = portraits(th, set.rabbit, set.sit); await rest(); th.sized(96, 60, 1); if (!gone()) { once(false); await rest(); }
 
     /** 文章の濃さ：立ち止まる所の近くでだけ、見せる */
     function words(at: number, place: Place, dark: number) { IDS.forEach((_, i) => { const from = restAt(i), to = i === 3 ? from + GAP * (TALES - 1) : from, off = at < from ? from - at : at > to ? at - to : 0; text.set(i, Math.abs(place.lap - i) > 1 ? 0 : (1 - ramp(0.10, at < from ? 1.5 : 1.25, off)) * (1 - dark), th.eye, place.lap); }); }

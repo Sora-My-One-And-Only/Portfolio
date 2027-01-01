@@ -43,6 +43,23 @@ test('彩蛋の押す所の見た目を、CSS の読まれる順番に頼らな�
   }
 });
 
+test('動きを、transform と translate・rotate・scale に分けて、同じ決まりの中に書かない', () => {
+  // 公開用に縮めるとき、1 つの transform にまとめられるか、片方が消える。translate などに付けた transition が効かなくなり、指した札が跳ねたり、持ち上がらなかったりする。開発中は縮めないので、気づけない。
+  // var() を含む値はまとめられないので、並べてよい。打ち消すだけの決まり（none・0・1）は、害のない所もあるので、ここでは見のがす。ただし、公開すると transform: none しか残らないので、ほかの決まりの translate や scale を打ち消したいときは、transform を並べず、その 1 つだけを書く
+  const wrong = [];
+  for (const file of readdirSync('src/styles').filter(name => name.endsWith('.css'))) {
+    const css = readFileSync(`src/styles/${file}`, 'utf8').replace(/\/\*[^]*?\*\//g, note => note.replace(/[^\n]/g, ' '));
+    // いちばん内側の { } だけが、値の並ぶ決まり（@media や @keyframes の外側は、中に { } を持つので、当たらない）
+    for (const rule of css.matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
+      const moves = [...rule[2].matchAll(/(?:^|[;\s])(transform|translate|rotate|scale)\s*:\s*([^;]+)/g)].map(([, name, value]) => ({ name, value: value.trim() }));
+      if (!moves.some(move => move.name === 'transform') || moves.every(move => move.name === 'transform')) continue;
+      if (moves.some(move => move.value.includes('var(')) || moves.every(move => /^(none|0|1)( !important)?$/.test(move.value))) continue;
+      wrong.push(`${file}:${css.slice(0, rule.index + rule[1].length).split('\n').length} ${rule[1].trim()} { ${moves.map(move => `${move.name}: ${move.value}`).join('; ')} }`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
+
 test('本番の管理画面が記事本文やプレイ履歴を読み込まない', async () => {
   const output = await production;
   const chunks = output.filter(chunk => chunk.type === 'chunk');

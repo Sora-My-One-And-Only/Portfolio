@@ -163,11 +163,11 @@ void main() {
     vec3 shot = unfilm(plain(texture(shots, vec3(q.x, 1.0 - q.y, float(plate))).rgb) * 0.94) * mix(1.0, 0.16, cloud);
     c = mix(c, shot, seen * (1.0 - 0.35 * cloud)); c += (fire * 0.55 + COLD * 0.10) * line * (1.0 - 0.7 * cloud);
   }
-  c += bright * (1.0 - 0.75 * seen);
-  // 表に走る割れ目。火は、心臓から外へ、脈を打つ
+  c += bright * (1.0 - 0.90 * seen);
+  // 表に走る割れ目。火は、心臓から外へ、脈を打つ。作品の絵の上だけは、線を消す
   if (vRim.y > 0.5) {
-    float d = max(0.0, vRim.x + 0.03 * wave(vRest * 3.1)), thin = 0.022 * (0.7 + 0.6 * wave(vRest * 0.9)), wide = max(thin, px * 0.8), beat = 0.75 + 0.35 * sin(length(vRest - core) * 0.55 - time * 1.4), feather = texture(veilMap, lay * 0.21).r, on = (great ? reach(vRest) : 1.0 - 0.62 * smoothstep(0.1, 0.9, vGone)) * hot * (1.0 - 0.94 * seen);
-    c += fire * on * beat * (vRim.z > 0.5 ? 0.55 : 1.0) * (4.2 * thin / wide * exp(-d / wide) + (0.16 + 1.5 * feather) * exp(-d * 3.4)) + COLD * 0.10 * thin / wide * exp(-d / wide) * (1.0 - on) * step(0.0, spread - 3.0);
+    float d = max(0.0, vRim.x + 0.03 * wave(vRest * 3.1)), thin = 0.022 * (0.7 + 0.6 * wave(vRest * 0.9)), wide = max(thin, px * 0.8), beat = 0.75 + 0.35 * sin(length(vRest - core) * 0.55 - time * 1.4), feather = texture(veilMap, lay * 0.21).r, on = (great ? reach(vRest) : 1.0 - 0.62 * smoothstep(0.1, 0.9, vGone)) * hot;
+    c += (1.0 - 0.99 * seen) * (fire * on * beat * (vRim.z > 0.5 ? 0.55 : 1.0) * (4.2 * thin / wide * exp(-d / wide) + (0.16 + 1.5 * feather) * exp(-d * 3.4)) + COLD * 0.10 * thin / wide * exp(-d / wide) * (1.0 - on) * step(0.0, spread - 3.0));
   }
   if (vRim.z > 0.5) c += fire * hot * (0.05 + 0.9 * smoothstep(0.0, 0.05, vGone) * exp(-vGone * 7.0));
   // もとの角は、細く光る

@@ -4,6 +4,7 @@
   .hb-stage { height: 100vh; min-height: 560px; overflow: clip; } /* 隣の章の、見えていない層が、この章のボタンをふさがないようにする */ .hb-in { position: absolute; inset: 0; pointer-events: none; } .hb-win { position: absolute; inset: 0; transform-origin: 50% 50%; pointer-events: auto; } .hb-win > * { position: absolute; }
   .hb-win[data-dance] { overflow: hidden; will-change: translate, rotate, scale; }
   .hb-name { left: 4.6vw; top: calc(var(--hb-bar) + var(--u) * 0.6); width: calc(var(--u) * 33); text-align: center; } .hb-mark { margin: calc(var(--u) * -2.2) 0 calc(var(--u) * -1.1); } .hb-job { font-size: calc(var(--u) * 2.2); } .hb-job:lang(zh) { font-size: calc(var(--u) * 2.4); }
+  /* 横に長い窓では、ひとことが、ベッドのうさぎの耳に触れない大きさにする */ @media (min-aspect-ratio: 5/3) { .hb-name { width: calc(var(--u) * 31.4); } }
 
   .hb-about .hb-head { left: 5vw; top: calc(var(--hb-bar) + var(--u) * 0.9); }
   .hb-chart { left: 5.6vw; width: 30vw; top: calc(var(--hb-bar) + var(--u) * 14.8); font-size: calc(var(--hb-text) * 1.06); bottom: calc(var(--px) * 11); display: flex; flex-direction: column; padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6) 0; } .hb-chart .hb-lead { line-height: 1.8; } .hb-chart dl { margin: auto 0; } .hb-chart dl > div { padding: calc(var(--u) * 0.95) 0; } .hb-chart::after { margin: 0 calc(var(--u) * -1.6); flex: none; }
@@ -11,7 +12,7 @@
 
   .hb-works .hb-head { left: 60.5vw; right: 3vw; top: calc(var(--hb-bar) + var(--u) * 0.9); } .hb-works .hb-title { font-size: calc(var(--u) * 5); } .hb-works .hb-title:lang(zh) { font-size: calc(var(--u) * 5.9); } .hb-works .hb-title:lang(en) { font-size: calc(var(--u) * 5); } .hb-works .hb-lead { margin-top: calc(var(--u) * 1); }
   .hb-shot { left: 6.4vw; top: calc(var(--hb-bar) + var(--px) * 20); width: min(43vw, 41vh * 16 / 9); aspect-ratio: 16 / 9; }
-  .hb-seats { left: 6.4vw; width: min(43vw, 41vh * 16 / 9); bottom: 0; height: calc(var(--px) * 72); display: grid; grid-template-columns: repeat(var(--works), minmax(0, 1fr)); } .hb-seats span { bottom: 1px; height: calc(var(--px) * 11); }
+  .hb-seats { left: 6.4vw; width: min(43vw, 41vh * 16 / 9); bottom: 0; height: calc(var(--px) * 72); display: grid; grid-template-columns: repeat(var(--works), minmax(0, 1fr)); } .hb-seats button { font-size: max(13px, calc(var(--u) * 0.7)); } .hb-seats span { bottom: 1px; height: calc(var(--px) * 11); }
   .hb-notes { left: 60.5vw; right: 3.4vw; top: calc(var(--hb-bar) + var(--u) * 16.6); } .hb-note h3 { font-size: calc(var(--u) * 2.1); } .hb-note h3:lang(zh) { font-size: calc(var(--u) * 2); } .hb-marks { margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.5); } .hb-works .world-more { left: 60.5vw; bottom: calc(var(--u) * 2); }
 
   .hb-analysis .hb-head { left: 5vw; width: 29vw; top: calc(var(--hb-bar) + var(--u) * 0.9); } /* 日本語の題名は長いので、横の灯箱に掛からない大きさに抑える */ .hb-analysis .hb-title { font-size: min(calc(var(--u) * 5), 3.55vw); } .hb-analysis .hb-title:lang(zh) { font-size: calc(var(--u) * 4.7); } .hb-analysis .hb-title:lang(en) { font-size: calc(var(--u) * 4.6); } .hb-analysis .hb-title::after { right: 0; } .hb-analysis .hb-lead { margin-top: calc(var(--u) * 1); }
