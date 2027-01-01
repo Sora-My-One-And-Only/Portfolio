@@ -14,8 +14,8 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import arguments, bevel, mesh, slab, start  # noqa: E402
-from craft import craft, painted, pipe  # noqa: E402
-from make_lab import black, steel, white  # noqa: E402
+from coats import Suite, coated  # noqa: E402
+from craft import pipe  # noqa: E402
 from panels import bolt, limb, panel, rolled, turned  # noqa: E402
 
 TAU = math.tau
@@ -25,7 +25,8 @@ PIVOT, TUBE, LONG, EYE = 0.27, 0.080, 0.72, 0.048
 
 
 def skins():
-    return white('cover', 0.7), black('casting'), steel('rod'), painted('mark', (0.80, 0.24, 0.03), 0.42, amount=0.3, dirty=0.3)
+    suite = Suite(0.015, wear=0.55, dust=0.3)
+    return suite.white('cover'), suite.black('casting'), suite.steel('rod'), suite.dyed('mark', (0.80, 0.24, 0.03))
 
 
 def cheek(x0, x1, outline, mat, soft=0.007):
@@ -172,4 +173,4 @@ if __name__ == '__main__':
     for name in arguments() or MAKERS:
         start()
         make, size, views = MAKERS[name]
-        craft(name, make, size, views, angle=40, far=0.12)
+        coated(name, make, size, 0.012, views, angle=40, far=0.12)

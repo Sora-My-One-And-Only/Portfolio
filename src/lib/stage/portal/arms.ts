@@ -5,6 +5,7 @@ import { wind } from '../leaves';
 import type { Gate } from '../gate';
 import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
+import { glint } from './glint';
 import { chamber, framed, lightPanel, shell, skins, walls } from './panels';
 import { reach, rigs } from './rig';
 
@@ -29,6 +30,7 @@ export const ARMS: Room = {
   async build(stage) {
     const { scene, each } = stage;
     const [skin, rig] = await Promise.all([skins(), rigs()]);
+    await glint(stage, 'lab', rig.metal);
     const empty = new Set(['right 5 3', 'right 5 2', 'right 5 0', 'left 4 4']);
     const face = (side: string) => (column: number, row: number) => {
       if (empty.has(`${side} ${column} ${row}`) || (side === 'back' && (column === 4 || column === 5) && row < 3) || (side === 'roof' && row === 5 && (column === 3 || column === 6))) return null;

@@ -360,7 +360,7 @@ function runStage(canvas: HTMLCanvasElement, set: Set3D, still: () => number | n
           skies.set(sky, { around: maker.fromEquirectangular(around).texture, art });
           around.dispose();
         }));
-        const [made] = await Promise.all([furnish(room, camera, light), skyward]);
+        const [made] = await Promise.all([furnish(room, camera, light, renderer), skyward]);
         if (stopped) return;
         made.scene.environment = skies.get(uses[0].sky)!.around;
         await warm(renderer, made, camera);

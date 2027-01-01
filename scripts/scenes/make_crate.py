@@ -14,8 +14,8 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 from kit import arguments, bevel, mesh, slab, start  # noqa: E402
-from craft import craft, painted, pick, pipe  # noqa: E402
-from make_lab import black, oval, place, plate, shining, steel, white  # noqa: E402
+from coats import Suite, coat, coated, glow  # noqa: E402
+from make_lab import oval, place, plate  # noqa: E402
 from panels import bolt, panel, rolled, turned  # noqa: E402
 
 TAU = math.tau
@@ -140,10 +140,11 @@ def face(rose, lit, cream, ink, metal, dark):
 
 
 def crate():
-    pale, inlay, metal, dark = white('pads', 0.75), painted('inlay', (0.56, 0.575, 0.58), 0.40, dirty=0.7, vary=0.02, amount=0.45), steel(), black()
-    inner = painted('core', (0.13, 0.14, 0.15), 0.5, 0.2)
-    rose, ink, cream = painted('rose', (0.80, 0.27, 0.40), 0.36, amount=0.3), painted('ink', (0.050, 0.055, 0.070), 0.38), painted('cream', (0.78, 0.76, 0.72), 0.36, amount=0.3, mottle=0.06)
-    lit = shining('RoseLight', (1.0, 0.16, 0.34), 0.9)
+    suite = Suite(0.020, wear=0.62, dust=0.18)
+    pale, inlay, metal, dark = suite.white('pads'), suite.white('inlay', light=0.56, much=0.45), suite.steel(tint=(0.40, 0.42, 0.45)), suite.black()
+    inner = suite.dyed('core', (0.13, 0.14, 0.15))
+    rose, ink, cream = suite.dyed('rose', (0.80, 0.27, 0.40)), suite.print_('ink', (0.050, 0.055, 0.070)), suite.white('cream', kind='s3-enamel', light=0.80, much=0.3)
+    lit = coat('RoseLight', glow, colour=(0.90, 0.144, 0.306))
     up = Matrix.Translation((0, 0, HALF))
     bevel(place(slab('core', (-0.430,) * 3, (0.430,) * 3, inner, 0), (0, 0, HALF)), 0.03)
     repeated(pad(pale, inlay, metal, dark), [up @ Matrix.Diagonal((x, y, z, 1)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)])
@@ -189,9 +190,10 @@ def wedge(name, r0, r1, a0, a1, high, mat, **more):
 
 def button():
     """床のボタンの台：8 つに分かれた白い斜めの板・そのすき間の黒い台・赤いふたの受け口・小さな明かり"""
-    pale, metal, dark, inlay = white('shell', 0.9), steel(), black(), painted('inlay', (0.50, 0.515, 0.52), 0.42, dirty=0.8, amount=0.5)
+    suite = Suite(0.026, wear=0.55, dust=0.22)
+    pale, metal, dark, inlay = suite.white(), suite.steel(), suite.black(much=0.15), suite.white('inlay', light=0.50)
     # 明かりは白く焼いておき、青から橙への色は、サイトの側で付ける
-    lit = shining('PadLight', (1.0, 1.0, 1.0), 1.0)
+    lit = coat('PadLight', glow)
     turned('foot', [(0, 0.0), (1.335, 0.0), (1.345, 0.010), (1.335, 0.026), (1.275, 0.050), (1.10, 0.128), (1.015, 0.132), (0.985, 0.108), (0.975, 0.050), (0, 0.050)], dark, (0, 0, 0), (0, 0, 1), 96)
     slope = lambda r: 0.020 + 0.142 * (1 - ((max(1.02, r) - 1.02) / 0.32) ** 1.7) ** 0.9 if r < 1.338 else 0.020
     for i in range(8):
@@ -216,8 +218,10 @@ def button():
 
 def button_cap():
     """赤いふた：低い丸み・同心の溝・真ん中の兔の印"""
-    red, deep = painted('red', (0.62, 0.018, 0.012), 0.24, amount=0.25, dirty=0.5, mottle=0.05, radius=0.008), painted('deep', (0.36, 0.010, 0.008), 0.32, amount=0.2, dirty=0.5)
-    dark, metal = black(), steel()
+    suite = Suite(0.026, wear=0.6, dust=0.25)
+    # 箱がのるたびにこすれて、赤は少し白っぽく、角は下塗りまで減っている
+    red, deep = suite.dyed('red', (0.60, 0.020, 0.014), rub=0.30), suite.dyed('deep', (0.34, 0.012, 0.009), much=0.2)
+    dark, metal = suite.black(), suite.steel()
     dome = lambda r: 0.205 - 0.032 * (r / 0.90) ** 2.4
     line = [(0.918, 0.0), (0.918, 0.138), (0.913, 0.155), (0.900, 0.167), (0.880, dome(0.880))]
     for r in (0.760, 0.560):
@@ -235,11 +239,12 @@ def button_cap():
         bevel(one, 0.005, 2)
 
 
+# 名前ごとの：作り方・絵の大きさ・欠ける角の幅（m）・撮る向き
 MAKERS = {
-    'crate': (crate, 1536, ((28, 16), (215, 24), (0, 0))), 'button': (button, 1024, ((20, 28), (10, 60))), 'button_cap': (button_cap, 1024, ((0, 34),)),
+    'crate': (crate, 1536, 0.017, ((28, 16), (215, 24), (0, 0))), 'button': (button, 1024, 0.025, ((20, 28), (10, 60))), 'button_cap': (button_cap, 1024, 0.022, ((0, 34),)),
 }
 if __name__ == '__main__':
     for name in arguments() or MAKERS:
         start()
-        make, size, views = MAKERS[name]
-        craft(name, make, size, views, shade=0.6, far=0.25)
+        make, size, near, views = MAKERS[name]
+        coated(name, make, size, near, views, shade=0.6, far=0.25)

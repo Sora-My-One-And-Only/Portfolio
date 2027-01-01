@@ -18,7 +18,8 @@ from shapes import lathe  # noqa: E402
 from cloth import capsule  # noqa: E402
 from craft import craft, pipe, timber, torus  # noqa: E402
 from make_hut import flat, log  # noqa: E402
-from make_lab import black, painted, plate, shining, steel, white  # noqa: E402
+from coats import Suite, coat, coated, glow  # noqa: E402
+from make_lab import black, painted, plate  # noqa: E402
 from make_travellers import UP, finish, head, skin  # noqa: E402
 
 TAU = math.tau
@@ -59,7 +60,9 @@ def sheet(name, spot, nu, nv, mat, thick, round_=0.004):
 
 def turret():
     """胴。前と後ろの殻の間から、黒い中身が見える"""
-    pale, dark, metal, amber = white('shell', 0.35), black(), steel(), painted('bow', (0.86, 0.26, 0.035), 0.42, amount=0.15, dirty=0.15, reach=0.006, mottle=0.03)
+    # まだ新しい番人なので、汚れも欠けもひかえめ
+    suite = Suite(0.008, wear=0.35, dust=0.15)
+    pale, dark, metal, amber = suite.white(dirt=0.5), suite.black(), suite.steel(), suite.dyed('bow', (0.86, 0.26, 0.035), much=0.1, dirt=0.3)
     low, top = MID - HALF, MID + HALF
     steps = [low + (top - low) * (0.5 - 0.5 * math.cos(k / 26 * math.pi)) for k in range(27)]
     core = lathe('core', [(max(0.0, wide(z) - 0.016), z) for z in steps], dark, 56)
@@ -74,7 +77,7 @@ def turret():
         c, s = math.cos(t), math.sin(t)
         x, y = math.copysign(abs(c) ** 0.78, c) * r, math.copysign(abs(s) ** 0.78, s) * r
         return on(-90 + across * x, eye - 0.010 + tall * y, 0.004 + 0.010 * (1 - r ** 3))
-    glass = painted('visor', (0.010, 0.011, 0.015), 0.10, amount=0.0, dirty=0.12, mottle=0.0)
+    glass = suite.dyed('visor', (0.010, 0.011, 0.015), much=0, dirt=0.15, shine=0.42)
     verts, faces, n = [tuple(face(0, 0))], [], 56
     for k in range(1, 9):
         verts += [tuple(face(i / n, k / 8)) for i in range(n)]
@@ -83,7 +86,7 @@ def turret():
     mesh('visor', verts, faces, [glass], smooth=True).data.flip_normals()
     pipe('rim', [face(i / n, 1.0) for i in range(n)], 0.0065, metal, 8, closed=True)
     # ボタンの目：左は青、右は橙。糸のばつで留めてある
-    for s, hue in ((-1, shining('EyeBlue', (0.03, 0.40, 1.0))), (1, shining('EyeAmber', (1.0, 0.24, 0.02)))):
+    for s, hue in ((-1, coat('EyeBlue', glow, colour=(0.03, 0.40, 1.0))), (1, coat('EyeAmber', glow, colour=(1.0, 0.24, 0.02)))):
         at, way = on(-90 + s * 17.5, eye, 0.013), facing(-90 + s * 17.5, eye)
         turn = way.to_track_quat('Z', 'Y').to_matrix().to_4x4()
         for profile, mat in (([(0, 0), (0.037, 0), (0.037, 0.007), (0, 0.007)], hue), ([(0.034, 0), (0.046, 0), (0.046, 0.011), (0.042, 0.014), (0.036, 0.011), (0.034, 0.006)], dark)):
@@ -95,7 +98,7 @@ def turret():
     # 鼻：小さな赤い明かり（ここから、細い光が出る）
     at, way = on(-90, 0.722, 0.012), facing(-90, 0.722)
     turn = way.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-    for profile, mat in (([(0, 0.013), (0.007, 0.011), (0.011, 0.006), (0.012, 0)][::-1], shining('Nose', (1.0, 0.02, 0.02))), ([(0.011, 0), (0.019, 0), (0.018, 0.006), (0.012, 0.007)], metal)):
+    for profile, mat in (([(0, 0.013), (0.007, 0.011), (0.011, 0.006), (0.012, 0)][::-1], coat('Nose', glow, colour=(1.0, 0.02, 0.02))), ([(0.011, 0), (0.019, 0), (0.018, 0.006), (0.012, 0.007)], metal)):
         one = lathe('nose', profile, mat, 24)
         one.matrix_world = Matrix.Translation(at) @ turn
     # 蝶ネクタイ
@@ -125,7 +128,8 @@ def turret():
 
 def turret_ear():
     """耳。付け根から上へ伸びた形。内側に、青い筋が光る"""
-    pale, dark, metal, glow = white('shell', 0.35), black(), steel(), shining('EarLine', (0.03, 0.40, 1.0), 0.8)
+    suite = Suite(0.008, wear=0.35, dust=0.15)
+    pale, dark, metal, line = suite.white(dirt=0.5), suite.black(), suite.steel(), coat('EarLine', glow, colour=(0.024, 0.32, 0.80))
     long = 0.46
     def half(t):
         return (0.024 + 0.044 * math.sin(min(1, t / 0.62) * math.pi / 2) ** 1.2) * math.cos(max(0, t - 0.62) / 0.38 * math.pi / 2) ** 0.62
@@ -134,13 +138,14 @@ def turret_ear():
         return Vector((x * half(t) * trim, 0.020 * (1 - x * x) + 0.055 * t * t + out, 0.02 + long * t))
     sheet('ear', lambda u, v: spot(u, v * 0.985), 14, 30, pale, 0.011)
     sheet('lining', lambda u, v: spot(u, 0.07 + 0.83 * v, -0.0135, 0.70), 10, 24, dark, 0.004, 0)
-    pipe('line', [spot(0.5, 0.16 + 0.60 * k / 16, -0.017) for k in range(17)], [0.0042 * min(1, k / 2 + 0.3, (16 - k) / 3 + 0.3) for k in range(17)], glow, 8)
+    pipe('line', [spot(0.5, 0.16 + 0.60 * k / 16, -0.017) for k in range(17)], [0.0042 * min(1, k / 2 + 0.3, (16 - k) / 3 + 0.3) for k in range(17)], line, 8)
     pipe('stalk', [(0, 0, -0.012), (0, 0.004, 0.05)], [0.016, 0.020], metal, 16)
 
 
 def turret_leg():
     """脚。腰の玉から外へ張り出し、膝で折れて、細く下りる"""
-    pale, dark, metal = white('shell', 0.4), black(), steel()
+    suite = Suite(0.008, wear=0.35, dust=0.15)
+    pale, dark, metal = suite.white(dirt=0.5), suite.black(), suite.steel()
     pipe('thigh', [(0, 0, 0), (0.045, 0, 0.022), (0.095, 0, 0.020), (0.135, 0, -0.015)], [0.013, 0.017, 0.017, 0.014], dark, 14)
     lathe('knee', [(0.019 * math.sin(k / 8 * math.pi), -0.019 * math.cos(k / 8 * math.pi)) for k in range(9)], metal, 20, (0.135, 0, -0.015))
     pipe('shin', [(0.135, 0, -0.015), (0.158, 0, -0.11), (0.172, 0, -0.23), (0.182, 0, -0.355)], [0.013, 0.015, 0.011, 0.0065], pale, 14)
@@ -196,8 +201,9 @@ def mochi():
     log('hammer', hub - cross * 0.16, hub + cross * 0.17, 0.082, wood, 18, 1.0)
 
 
+# 名前ごとの：作り方・絵の大きさ・撮る向き・（塗り重ねる物は）欠ける角の幅（m）
 MAKERS = {
-    'turret': (turret, 1024, ((18, 12), (200, 14), (0, 4))), 'turret_ear': (turret_ear, 512, ((25, 8), (200, 8))), 'turret_leg': (turret_leg, 256, ((25, 8),)),
+    'turret': (turret, 1024, ((18, 12), (200, 14), (0, 4)), 0.0065), 'turret_ear': (turret_ear, 512, ((25, 8), (200, 8)), 0.0065), 'turret_leg': (turret_leg, 256, ((25, 8),), 0.0065),
     'mochi': (mochi, 512, ((25, 24),)),
 }
 if __name__ == '__main__':
@@ -206,5 +212,5 @@ if __name__ == '__main__':
         if name == 'moonhare':
             moonhare()
             continue
-        make, size, views = MAKERS[name]
-        craft(name, make, size, views)
+        make, size, views, *near = MAKERS[name]
+        coated(name, make, size, *near, views) if near else craft(name, make, size, views)

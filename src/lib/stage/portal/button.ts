@@ -12,6 +12,7 @@ import { put } from '../put';
 import type { Room } from '../room';
 import { onto, type Sheet } from '../sheet';
 import { ENTRY } from './arms';
+import { glint } from './glint';
 import { chamber, framed, lightPanel, shell, skins, walls } from './panels';
 import { reach, rigs } from './rig';
 import { PINS, turret, wake } from './turret';
@@ -33,6 +34,7 @@ export const BUTTON: Room = {
   async build(stage) {
     const { scene, each } = stage;
     const [skin, rig, box, radio, base, cap, guard] = await Promise.all([skins(), rigs(), model(crate), model(wireless), model(stand), model(lid), wake()]);
+    await glint(stage, 'lab', [box, radio, base, cap, ...guard, ...rig.metal]);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 5 || column === 6) && row < 3) return null;
       if (side === 'roof' && (column === 7 || column === 8) && row === 4) return null;
