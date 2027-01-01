@@ -56,8 +56,8 @@ export const WORLD_DARK: Record<WorldId, boolean> = {
   pt: true,
 };
 
-/** 音（効果音・曲・彩蛋の音）が、まだできていない世界。ほかの世界の音で代わりにせず、静かなままにする。できたら、ここから外す */
-const SILENT: ReadonlySet<Place> = new Set<Place>(['forest', 'pt']);
+/** 音（効果音・曲・彩蛋の音）が、まだできていない世界。ほかの世界の音で代わりにせず、静かなままにする。できたら、ここから外す（いまは、1 つもない） */
+const SILENT: ReadonlySet<Place> = new Set<Place>();
 export const hasSound = (place: Place) => !SILENT.has(place);
 
 export const isWorld = (key: string | null | undefined): key is WorldId => WORLD_IDS.includes(key as WorldId);
