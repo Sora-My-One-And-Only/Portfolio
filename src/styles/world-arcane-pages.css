@@ -80,7 +80,7 @@
 .world-arcane .sub-page .divide-y > .group { margin: 0; padding: 34px 0; background: none; }
 .world-arcane .sub-page .divide-y > .group > :has(> img) { border: 0; background: none; overflow: visible; }
 .world-arcane .sub-page .divide-y > .group img { mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; }
-.world-arcane .sub-page .divide-y > .group:hover img { scale: 1; transform: none; }
+.world-arcane .sub-page .divide-y > .group:hover img { scale: 1; }
 /* 「｜」のうしろで折り、和文や中文の名前は、途中で折らない */
 .world-arcane .sub-page .divide-y > .group h2 { font-size: 28px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
 @media (min-width: 768px) {
@@ -149,7 +149,7 @@
 }
 .world-arcane article:has(> .p-6) { border: 0; background: none; box-shadow: none; overflow: visible; }
 .world-arcane article > button.group { border: 0; background: none; }
-.world-arcane article > button.group > img { mask: var(--ink-strip) 0 0 / 100% 100% no-repeat; scale: 1; transform: none; }
+.world-arcane article > button.group > img { mask: var(--ink-strip) 0 0 / 100% 100% no-repeat; scale: 1; }
 .world-arcane article > button.group > div { display: none; }
 .world-arcane article header h2 { font-size: 40px; line-height: 1.34; }
 @media (max-width: 767px) { .world-arcane article > .p-6 { padding: 26px 0 0; } .world-arcane article > small { padding-inline: 0; } .world-arcane article header h2 { font-size: 30px; } .world-arcane [data-body] > h3 { font-size: 24px; } }
