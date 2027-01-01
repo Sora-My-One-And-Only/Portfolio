@@ -95,16 +95,30 @@
 @media (max-width: 1023px), (max-width: 1239px) and (max-aspect-ratio: 7/5), (max-aspect-ratio: 13/10) { .pt-contact { padding-bottom: 46svh; } }
 
 /* ---- お礼：外の麦畑 ---- */
-.pt-ending { --c-ink: #10233a; color: #10233a; }
-.pt-ending .pt-stage { width: auto; min-height: 100svh; padding: 15vh 5vw 74px; justify-items: center; align-content: start; text-align: center; gap: 30px; }
+/* 景色がない間は、同じ色の空と麦畑を敷いておく */
+.pt-ending { --c-ink: #10233a; --sky: 128 156 202; color: #10233a; background: linear-gradient(rgb(var(--sky) / var(--bare, 0)) 14%, rgb(168 180 200 / var(--bare, 0)) 50%, rgb(214 170 100 / var(--bare, 0)) 50.4%, rgb(184 128 52 / var(--bare, 0)) 66%, rgb(116 78 26 / var(--bare, 0))); }
+/* 題名と署名のうしろの暗がりは、景色のない、無地の空と畑の上では、しみに見えるので消す */
+.pt-ending :is(h2, .world-colophon)::before { transition: opacity 900ms ease; }
+:root:not([data-scene='on']) .pt-ending :is(h2, .world-colophon)::before { opacity: 0; }
+/* 下の章の並びの分だけ、いちばん下まで送ると、題名が押し上げられる。小さなスマホでも、右上のボタンに重ならない所まで下げておく */
+.pt-ending .pt-stage { width: auto; min-height: 100svh; padding: max(15vh, 142px) 5vw 74px; justify-items: center; align-content: start; text-align: center; gap: 30px; }
 .pt-ending h2 { font-size: clamp(30px, 8.2vw, 128px); font-weight: 300; font-stretch: 84%; line-height: 1.14; letter-spacing: -0.03em; text-shadow: 0 0 40px rgb(255 255 255 / 0.7); }
 .pt-ending h2 span { display: inline-block; }
 /* 幅がせまいと、下の真ん中の案内板に隠れるので、その上へ逃がす */
-.pt-ending .world-colophon { --ink: #fff; --halo: #3a2608; }
+.pt-ending .world-colophon { --ink: #fff; --halo: #3a2608; isolation: isolate; }
+/* 日の当たる麦の穂の上では、小さな署名が読みにくいので、文字のうしろだけ、端の溶けた暗がりを敷く */
+.pt-ending .world-colophon::before { content: ""; position: absolute; z-index: -1; inset: -3.6em -7em; background: radial-gradient(closest-side, rgb(58 36 6 / 0.74), rgb(58 36 6 / 0.52) 45%, rgb(58 36 6 / 0.16) 78%, rgb(58 36 6 / 0)); pointer-events: none; }
 @media (max-width: 1399px) { .pt-ending .world-colophon { position: absolute; left: 28px; bottom: 84px; } }
 
 /* 縦長の画面では、題名が空の濃い所に来るので、白くする */
-@media (max-width: 1023px), (max-width: 1239px) and (max-aspect-ratio: 7/5), (max-aspect-ratio: 13/10) { .pt-ending h2 { color: #fff; font-weight: 500; text-shadow: 0 2px 24px rgb(14 42 88 / 0.7); } }
+@media (max-width: 1023px), (max-width: 1239px) and (max-aspect-ratio: 7/5), (max-aspect-ratio: 13/10) {
+  .pt-ending { --sky: 44 78 142; }
+  .pt-ending h2 { position: relative; isolation: isolate; color: #fff; font-weight: 500; text-shadow: 0 2px 24px rgb(14 42 88 / 0.7); }
+  /* 白い題名は、流れてくる雲に重なると読めないので、文字のうしろだけ、空の色を濃くする（端は溶かす） */
+  .pt-ending h2::before { content: ""; position: absolute; z-index: -1; inset: -0.8em -3.4vw; background: rgb(26 64 134 / 0.66); mask: linear-gradient(90deg, transparent, #000 14% 86%, transparent), linear-gradient(transparent, #000 32% 74%, transparent); mask-composite: intersect; pointer-events: none; }
+  /* ボタンの上には、かぶせない */
+  .pt-ending .world-actions { position: relative; }
+}
 
 /* ---- 広い画面：部屋の中に貼る。部屋が届くまでと、背景が描けない端末では（data-room がない）、上の並びのまま ---- */
 @media (min-width: 1024px) and (min-aspect-ratio: 7/5), (min-width: 1240px) and (min-aspect-ratio: 13/10) {

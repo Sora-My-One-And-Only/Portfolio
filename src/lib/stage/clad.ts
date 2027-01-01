@@ -50,7 +50,9 @@ export async function clad(root: Object3D) {
       shader.uniforms.cGrain = { value: cloudy() };
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform mediump sampler3D cGrain;')
-        .replace('#include <map_fragment>', `${name === COAT ? COAT_PAINT : '#include <map_fragment>'}\n  diffuseColor.rgb *= 0.80 + 0.40 * texture(cGrain, vec3(vMapUv * 0.021, 0.7)).r;`);
+        .replace('#include <map_fragment>', `${name === COAT ? COAT_PAINT : '#include <map_fragment>'}\n  diffuseColor.rgb *= 0.80 + 0.40 * texture(cGrain, vec3(vMapUv * 0.021, 0.7)).r;`)
+        // 綱の重なり目のような細い面では、画素の真ん中が面の外へはみ出し、頂点の明るさが 0 を下回って、黒い点がちらつく
+        .replace('#include <color_fragment>', '#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )\n  diffuseColor *= max(vColor, 0.0);\n#endif');
     };
     skin.customProgramCacheKey = () => (name === COAT ? 'clad coat' : 'clad');
     skin.needsUpdate = true;

@@ -20,7 +20,7 @@ from kit import HOME
 
 TAU = math.tau
 # 木目の走る向き。v は絵の縦、u は絵の横
-GRAIN = {'rough_wood': 'v', 'weathered_planks': 'v', 'bark_brown_02': 'v', 'brown_planks_09': 'u', 'brown_planks_05': 'u', 'plywood': 'u', 'wood_table_worn': 'u', 'old_wooden_floor_01': 'u'}
+GRAIN = {'rough_wood': 'v', 'old_timber': 'v', 'bark_brown_02': 'v', 'brown_planks_09': 'u', 'brown_planks_05': 'u', 'plywood': 'u', 'wood_table_worn': 'u', 'old_wooden_floor_01': 'u'}
 
 
 def T(x=0, y=0, z=0):
@@ -58,10 +58,11 @@ class Heap:
 
     # ---- 質感 ----
 
-    def skin(self, key, art=None, tile=1.0, tint=(1, 1, 1), rough=1.0, metal=0.0, bump=1.0, vary=0.12, glow=None, clear=None, two=False, thin=False):
+    def skin(self, key, art=None, tile=1.0, tint=(1, 1, 1), rough=1.0, metal=0.0, bump=1.0, vary=0.12, glow=None, clear=None, two=False, thin=False, drawn=False):
         """
         art は、くり返しの質感の名前（なければ 1 色）。tile は、絵 1 枚の幅（m）。tint は掛ける色（リニア）。vary は、部品ごとの明るさの幅。
-        glow は（色, 強さ）、clear は透ける割合。thin は、箔や押し筋のような、厚みのない物：まわりに陰りを落とさず、すぐ下の面の陰りを、そのまままとう
+        glow は（色, 強さ）、clear は透ける割合。thin は、箔や押し筋のような、厚みのない物：まわりに陰りを落とさず、すぐ下の面の陰りを、そのまままとう。
+        drawn は、サイトの側で 1 枚の絵を貼る物（色ガラスなど）：art がなくても、絵の場所を残す（消すと、絵の 1 点の色だけになる）
         """
         name = f'{art}#{key}' if art else key
         # 1 つの台本でいくつも作ると、前のモデルと質感の名前が重なり、Blender が「.001」を付ける。サイトの側は名前で探すので、見つからず、何も出ない。前のほうの名前を空けておく
@@ -79,7 +80,7 @@ class Heap:
             m.surface_render_method = 'BLENDED'
         if bump != 1.0:
             m['bump'] = bump
-        self.skins[key] = dict(mat=m, art=art, tile=tile, tint=tint, rough=rough, metal=metal, bump=bump, vary=vary, seat=len(self.skins), grain=GRAIN.get(art), thin=thin)
+        self.skins[key] = dict(mat=m, art=art, tile=tile, tint=tint, rough=rough, metal=metal, bump=bump, vary=vary, seat=len(self.skins), grain=GRAIN.get(art), thin=thin, placed=bool(art) or drawn)
         return key
 
     def tone(self, key, tone=None):
@@ -113,7 +114,7 @@ class Heap:
         tones = tone if isinstance(tone, np.ndarray) and tone.ndim == 2 else np.repeat(self.tone(key, tone)[None], len(verts), 0)
         shift = self.rng.uniform(0, 7, 2) if loose else np.zeros(2)
         seats = []
-        if not skin['art']:
+        if not skin['placed']:
             # 1 色だけの質感には、絵の場所も要らない（ばらばらの数は縮まず、ファイルが大きくなる）
             seats = [np.zeros((len(face), 2)) for face in faces]
         elif uv is not None:

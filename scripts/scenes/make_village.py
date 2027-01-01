@@ -334,8 +334,10 @@ def yard():
                 if h.rng.random() < 0.85:
                     drop = h.rng.uniform(-0.35, 0.05) if h.rng.random() < 0.3 else 0
                     h.pipe('bark', [(px, py, z), ((px + x) / 2, (py + y) / 2, z - 0.03 + drop * 0.5), (x, y, z + drop)], [0.042, 0.040, 0.034], 7, wobble=0.08)
-    # 裏手（武器商人の側）の樽
-    with h.at(T(1.35, 6.05, 0)):
+    # 裏手（武器商人の側）の、木箱と樽
+    with h.at(T(5.15, 6.0, 0), R('Z', 30)):
+        crate(h)
+    with h.at(T(2.15, 6.35, 0)):
         barrel(h)
     h.send('yard', 0.9, 0.9, 0.0, views=((-30, 14), (-75, 10)))
 
