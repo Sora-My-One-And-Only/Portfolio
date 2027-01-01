@@ -1,6 +1,5 @@
 import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Group, LatheGeometry, Mesh, Path, Quaternion, Shape, SphereGeometry, Vector2, Vector3, type Vector3Tuple } from 'three';
 import { link } from '../../sifu/link';
-import { PROJECTS_DATA } from '../../../content/works';
 import { clamp, mix, ramp } from '../maths';
 import { bit, fuse, solid, taper } from '../parts';
 import { between, type Stance } from './fighter';
@@ -8,8 +7,9 @@ import { painted } from './look';
 import { angle, ARC, type mural, PIVOT, SHOT } from './mural';
 import { put, REST, SWEPT } from './poses';
 import { type Beat, type Cast, type Room, sheet } from './room';
+import { FRONT_WORKS } from '../../../content/front-page';
 
-const MANY = PROJECTS_DATA.length, GOLD = '#b98a3e', TURN = -(Math.PI / 2 + 0.42);
+const MANY = FRONT_WORKS.length, GOLD = '#b98a3e', TURN = -(Math.PI / 2 + 0.42);
 /** 銅銭の並ぶ所（m） */
 export const COIN = { x: (i: number) => (i - (MANY - 1) / 2) * 0.70, y: 0.42, z: 0.24, r: 0.150 };
 /** 四角い穴のあいた、古い銅銭。文字の代わりに、盛り上がった印が 4 つ */
@@ -30,7 +30,7 @@ export function hall({ me, crew }: Cast, picture: ReturnType<typeof mural>): Roo
   picture.mesh.position.set(0, SHOT.y, 0.012); all.add(picture.mesh);
   // 銅銭を通した、赤いひも。両端は、壁の釘に掛かっている
   const sag = (x: number) => 0.80 - 0.10 * (1 - (x / 1.86) ** 2), thread = painted({ dab: 20 }), shape = coin(), metal = painted({ dab: 26 }), cords = new Group(); cords.add(solid(fuse([bit(taper([-1.86, -1.2, -0.6, 0, 0.6, 1.2, 1.86].map(x => [x, sag(x), COIN.z] as Vector3Tuple), () => 0.0085, 40, 6), '#b41c1a'), ...[-1.86, 1.86].map(x => bit(new CylinderGeometry(0.014, 0.014, 0.30, 8).rotateX(Math.PI / 2), '#3c3a34', { at: [x, sag(x), 0.12] }, 0.5, 0.7))]), thread)); all.add(cords);
-  const coins = PROJECTS_DATA.map((_, i) => { const hang = new Group(), one = new Mesh(shape, metal), x = COIN.x(i), high = sag(x), long = high - COIN.y - COIN.r; one.layers.enable(1); one.position.y = -long - COIN.r; hang.position.set(x, high, COIN.z); hang.add(solid(fuse([bit(new CylinderGeometry(0.0055, 0.0055, long + 0.10, 6), '#b41c1a', { at: [0, -(long + 0.10) / 2, 0] }), bit(new SphereGeometry(0.019, 10, 8), '#b41c1a', { at: [0, 0, 0] })]), thread), one); cords.add(hang); return { hang, one, face: 0, swing: 0, speed: 0 }; });
+  const coins = FRONT_WORKS.map((_, i) => { const hang = new Group(), one = new Mesh(shape, metal), x = COIN.x(i), high = sag(x), long = high - COIN.y - COIN.r; one.layers.enable(1); one.position.y = -long - COIN.r; hang.position.set(x, high, COIN.z); hang.add(solid(fuse([bit(new CylinderGeometry(0.0055, 0.0055, long + 0.10, 6), '#b41c1a', { at: [0, -(long + 0.10) / 2, 0] }), bit(new SphereGeometry(0.019, 10, 8), '#b41c1a', { at: [0, 0, 0] })]), thread), one); cords.add(hang); return { hang, one, face: 0, swing: 0, speed: 0 }; });
   // 酒のつぼ：口に赤い布をかぶせて、ひもでしばってある
   const jar = new Group(); jar.add(solid(fuse([bit(new LatheGeometry([[0, 0], [0.070, 0], [0.105, 0.05], [0.120, 0.11], [0.108, 0.18], [0.066, 0.225], [0.058, 0.25]].map(([a, b]) => new Vector2(a, b)), 26), '#5f3320', {}, 0.55), bit(new SphereGeometry(0.066, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#b41c1a', { at: [0, 0.246, 0], size: [1, 0.8, 1] }, 0.1), bit(new CylinderGeometry(0.064, 0.078, 0.032, 18), '#b41c1a', { at: [0, 0.232, 0] }, 0.1)]), look)); all.add(jar);
   const HOME: Vector3Tuple = [-2.08, 0, 1.30], AT: Vector3Tuple = [-2.06, 0, 0.62], spin = new Quaternion(), dir = new Vector3(), mid = new Vector3(), tip = new Vector3(); let [from, to, m, act] = [link.work, link.work, 0, 0];

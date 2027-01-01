@@ -1,19 +1,23 @@
 import { useState, type FC } from 'react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
 import { phrase } from '../../../lib/phrase';
 import type { Piece } from '../../../lib/scene/kratos-pieces';
 import { soundFX } from '../../../lib/sound';
+import { shortGame } from '../../../lib/short-game';
 import type { AnalysisProps } from '../props';
 import { Boss } from './Boss';
 import { Raven } from './KratosEggs';
 import { KratosTitle } from './KratosTitle';
 import { Relief } from './Relief';
 
-/** 記事に付けるルーン。古い文字の並びの、はじめの 12 文字 */
-const LETTERS: readonly Piece[] = ['rune-f', 'rune-u', 'rune-th', 'rune-a', 'rune-r', 'rune-k', 'rune-g', 'rune-w', 'rune-h', 'rune-n', 'rune-i', 'rune-j'];
+const ARTICLES = frontArticles('kratos');
 
-/** ゲーム分析：世界の樹。枝から下がる 12 枚の板を指すと、幹のうろに、その記事の景色が映る */
+/** 記事に付けるルーン。古い文字の並びの、はじめの 6 文字 */
+const LETTERS: readonly Piece[] = ['rune-f', 'rune-u', 'rune-th', 'rune-a', 'rune-r', 'rune-k'];
+
+/** ゲーム分析：世界の樹。枝から下がる 6 枚の板を指すと、幹のうろに、その記事の景色が映る */
 export const KratosAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
   const [open, setOpen] = useState(1);
@@ -22,7 +26,7 @@ export const KratosAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
     soundFX.playBlip();
     setOpen(i);
   };
-  const article = GAME_ANALYSES[open];
+  const article = ARTICLES[open];
   return (
     <section id="analysis" className="kr-section kr-analysis">
       <Relief piece="tree" className="kr-tree" />
@@ -38,11 +42,11 @@ export const KratosAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <button type="button" className="btn-3d-secondary" onClick={() => onOpen()}>{t.readAll}</button>
       </div>
       <ul className="kr-leaves">
-        {GAME_ANALYSES.map((one, i) => (
+        {ARTICLES.map((one, i) => (
           <li key={one.id} data-open={i === open || undefined}>
             <Relief piece="slab" lit={i === open} /><Relief piece={LETTERS[i]} className="kr-letter" lit={i === open} />
             <button type="button" data-soot="0.58" onPointerEnter={() => look(i)} onFocus={() => look(i)} onClick={() => onOpen(one.id)}>
-              <small>{one.game[locale]}</small><strong>{phrase(one.title[locale])}</strong>
+              <small>{shortGame(one.game[locale])}</small><strong>{phrase(one.title[locale])}</strong>
             </button>
           </li>
         ))}

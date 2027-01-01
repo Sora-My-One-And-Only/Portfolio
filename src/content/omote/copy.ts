@@ -22,6 +22,8 @@ export interface OmoteCopy {
   goInput: string;
   /** 明かりがある間の、鍵のかかった項目の札 */
   locked: string;
+  /** 作品の章の前置き。表版には、鍵のかかった制作ツールも並ぶので、いつものサイトの前置き（企画だけ）は使わない */
+  worksLead: string;
   /** 最後の問いかけ */
   askReal: string;
   real: string;
@@ -53,6 +55,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     awaiting: '上で、待ってるね。',
     goInput: 'うさぎのところへ戻る',
     locked: '非公開',
+    worksLead: 'これまでに考えたゲームの企画と、自分で作ったツールです。',
     askReal: 'あなたが見たものは、ほんとうに真実ですか？',
     real: '真実',
     notReal: '真実ではない',
@@ -79,6 +82,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     awaiting: '我在上面等你。',
     goInput: '回到兔子那里',
     locked: '未公开',
+    worksLead: '做过的游戏企划，还有自己写的小工具。',
     askReal: '你看到的，真的是真实的吗？',
     real: '真实',
     notReal: '不真实',
@@ -105,6 +109,7 @@ export const OMOTE_COPY: Record<Locale, OmoteCopy> = {
     awaiting: 'I am waiting at the top.',
     goInput: 'Go back to the rabbit',
     locked: 'Not public',
+    worksLead: "Games I've planned so far, and tools I made for myself.",
     askReal: 'Is what you saw really the truth?',
     real: 'It is',
     notReal: 'It is not',

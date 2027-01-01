@@ -1,9 +1,9 @@
 import { Euler, Mesh, Quaternion, Vector3 } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
+import { allArticles } from '../../../content/front-page';
 import type { MarioWord } from '../../../content/world-words/mario';
 import { assetUrl } from '../../asset-url';
 import { cap as lid } from '../../mario/cover';
-import { type Egg, HOLDS, link, onTouch, say, WIDE } from '../../mario/link';
+import { type Egg, HOLDS, link, onTouch, say, SIDES, TIERS, WIDE } from '../../mario/link';
 import { between, flat, type Frame, home, inside, seen, spanOf, spot, stick } from '../../mario/plan';
 import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
@@ -16,6 +16,8 @@ import { album } from './rack';
 import { sheet } from './sheet';
 import { type Scene, tricks } from './tricks';
 import { type Beat, type Host, type Place, troupe } from './troupe';
+
+const ARTICLES = allArticles('mario').slice(0, SIDES * TIERS);
 
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = 5;
 /** 章が縦に流れる版面での、画布の高さ（窓の高さとの割合）。world-mario.css と、必ずそろえる */
@@ -52,7 +54,7 @@ export const MARIO_SHEET: Staged = {
     const photo = (u: number, v: number): [number, number] => { const page = sizes.get(0); if (!street || !page || !frames0) return [0, 0]; const { x, y, w, h, cx, cy, a: turn } = street, [dx, dy, c, s] = [x + u * w - cx, y + v * h - cy, Math.cos(turn), Math.sin(turn)]; return spot(frames0, cx + c * dx - s * dy - page.w / 2, cy + s * dx + c * dy - page.h / 2); };
     let frames0: Frame | null = null;
     /** 記事の絵を、絵はがきに刷る。棚の章が近づいてから、読みこむ */
-    function stock() { if (asked) return; asked = true; GAME_ANALYSES.forEach((one, i) => { const art = new Image(); art.decoding = 'async'; art.onload = () => { if (!gone()) book.put(i, art); }; art.src = assetUrl(one.cover); }); }
+    function stock() { if (asked) return; asked = true; ARTICLES.forEach((one, i) => { const art = new Image(); art.decoding = 'async'; art.onload = () => { if (!gone()) book.put(i, art); }; art.src = assetUrl(one.cover); }); }
     /** 帽子を、host から離して、次へ飛ばす */
     const leave = () => { if (wearer < 0) return; const one = hosts[wearer]; one.worn = -1; one.bare = 0; wearer = -1; }, land = (i: number) => { const one = hosts[i]; wearer = i; one.worn = 0; one.speed = 2; troop.seatOf(one, a); one.press.from.value.copy(a.at); landed = 0; };
     const pinTo = (one: Seat) => { const [x, y] = inside(ground, W / 2 + one.at.x * unit, H / 2 - one.at.y * unit); one.at.x = x; one.at.y = y; return one; };

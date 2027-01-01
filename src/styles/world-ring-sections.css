@@ -124,11 +124,11 @@
 .rg-analysis > header .rg-lead { max-width: 21em; }
 .rg-analysis > header .btn-3d-secondary { margin: calc(var(--u) * 1.4) 0 0 calc(var(--u) * -0.8); font-size: var(--rg-text); cursor: pointer; }
 /* 灯りの落ちた石の床に、文字が沈まないよう、名前の並ぶ所だけを暗くする */
-.rg-foes { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: calc(var(--u) * 1.15) calc(var(--u) * 3); margin: calc(var(--u) * -2.4) -5vw calc(var(--u) * -3); padding: calc(var(--u) * 2.4) 5vw calc(var(--u) * 3); background: linear-gradient(transparent, rgb(12 11 7 / 0.64) calc(var(--u) * 3)); }
+.rg-foes { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: calc(var(--u) * 1.5) calc(var(--u) * 5); margin: calc(var(--u) * -2.4) -5vw calc(var(--u) * -3); padding: calc(var(--u) * 2.4) 5vw calc(var(--u) * 3); background: linear-gradient(transparent, rgb(12 11 7 / 0.64) calc(var(--u) * 3)); }
 .rg-foes li { display: grid; }
 .rg-foes button { display: grid; align-content: end; width: 100%; text-align: left; cursor: pointer; text-shadow: 0 0 10px #0c0b07, 0 1px 3px #0c0b07; }
 .rg-foes small { font-size: var(--rg-small); line-height: 1.5; color: #cdbd92; }
-.rg-foes strong { font-size: max(16px, calc(var(--u) * 1.16)); font-weight: 500; line-height: 1.45; color: var(--c-ink); transition: color 260ms; }
+.rg-foes strong { font-size: max(17px, calc(var(--u) * 1.4)); font-weight: 500; line-height: 1.45; color: var(--c-ink); transition: color 260ms; }
 /* 体力の帯：黒い溝に、金の細い枠。指すと満ち、押している間は、黄色い跡を残して減っていく */
 .rg-foes i { position: relative; height: calc(var(--u) * 0.72); margin-top: calc(var(--u) * 0.42); background: linear-gradient(180deg, #0b0906, #1d1710); border: 1px solid #a5894e; outline: 1px solid rgb(12 11 7 / 0.9); }
 .rg-foes i::before, .rg-foes i::after { content: ''; position: absolute; inset: 1px; transform-origin: 0 50%; }

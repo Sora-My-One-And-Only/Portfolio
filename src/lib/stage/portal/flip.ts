@@ -1,5 +1,5 @@
 import { BoxGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshStandardMaterial, SRGBColorSpace, Texture, Vector3 } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { CUE } from '../cue';
 import { wind } from '../leaves';
 import { picture } from '../load';
@@ -33,7 +33,7 @@ export const FLIP: Room = {
   sheets,
   async build(stage) {
     const { scene, each } = stage;
-    const [skin, rig, ...shots] = await Promise.all([skins(), rigs(), ...PROJECTS_DATA.map(one => shot(one.image))]);
+    const [skin, rig, ...shots] = await Promise.all([skins(), rigs(), ...FRONT_WORKS.map(one => shot(one.image))]);
     const face = (side: string) => (column: number, row: number) => {
       if (side === 'back' && (column === 3 || column === 4) && row < 3) return null;
       if (side === 'right' && column === 5 && row === 2) return null;

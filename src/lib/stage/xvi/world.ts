@@ -1,6 +1,5 @@
 import { Color, Euler, HalfFloatType, PerspectiveCamera, Scene, Uniform, Vector3, WebGLRenderer } from 'three';
 import { BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
-import { PROJECTS_DATA } from '../../../content/works';
 import type { Staged } from '../../scene/runner';
 import { deck, FIRES } from '../../xvi/deck';
 import { WIDE } from '../../xvi/wide';
@@ -21,6 +20,7 @@ import { weaves } from '../weave';
 import { LEDGE } from './cliff';
 import { sea } from './sea';
 import { town } from './town';
+import { FRONT_WORKS } from '../../../content/front-page';
 
 /** 文字や絵を重ねる板：プロフィールの 4 本の柱の、手前の面と、作品の絵の面 */
 const SHEETS: Record<string, Sheet> = {
@@ -48,7 +48,7 @@ export const XVI_WORLD: Staged = {
     await rest(); const water = sea(small), dome = heavens(moon), sparks = embers(small), board = mirror(), cast = await eggs(rest, wear, stone, small), sheets = { ...SHEETS, mirror: board.sheet };
     const [homes, isle] = town(slate, ashlar, stone), shades = shadeMap(scene, light), stand = new Vector3(), from = light.glowAt.value.clone().sub(LEDGE).normalize(); scene.add(...dome.all, homes, isle, glass.all, water, sparks.points, board.board, cast.all); camera.layers.enable(2);
     light.sunWay.value.copy(from); shades.draw(renderer, LEDGE, 5);
-    const forget = pictures(PROJECTS_DATA.map(one => one.image), glass.own, i => { arrived[i] = 1; });
+    const forget = pictures(FRONT_WORKS.map(one => one.image), glass.own, i => { arrived[i] = 1; });
     // 仕上げの絵まで、実際と同じ順に描いてみせて、組み立てておく
     await rest(); composer.setSize(64, 64, false); if (!gone()) await practice(renderer, () => composer.render(0.016));
 

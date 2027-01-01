@@ -1,3 +1,4 @@
+import { frontArticles } from '../../../content/front-page';
 import type { DoctorWord } from '../../../content/world-words/doctor';
 import type { DoctorEgg } from '../../doctor/link';
 import { clamp, ramp } from '../maths';
@@ -23,8 +24,9 @@ export function sleeve(t: number, many: number) { if (t < 0) { turned = false; r
 export function sleepless(t: number) { if (t < 0) return null; const go = ramp(0.2, 0.55, t), back = ramp(3.4, 3.8, t); return { open: ramp(0.05, 0.2, t) - ramp(3.95, 4.15, t), x: -38 * (go - back), up: 22 * (4 * go * (1 - go) + 4 * back * (1 - back)), jump: (go > 0 && go < 1) || (back > 0 && back < 1), seen: t > 0.12 && t < 3.95 }; }
 /** 呼び出しぼたん：画面ぜんたいの窓が、ひと回り踊って戻る進み（0〜1） */
 export const touring = (t: number) => (t < 0 ? 0 : clamp((t - 0.15) / 3.4));
-/** 虫が渡り歩く、写真の番号 */
-export const TRAIL = [10, 4, 7, 1, 8, 0, 6];
+/** 虫が渡り歩く、写真の番号。2 段に並んでいるので、終わりは、医生の手が届く、下の段の左の端にする */
+const MANY = frontArticles('doctor').length, LOW = Math.ceil(MANY / 2);
+export const TRAIL = [MANY - 1, 1, LOW + 1, 2, 0, 1, LOW];
 const HOP = 0.4;
 /** 虫の居場所：何枚目から何枚目へ、どこまで来たか。hit は、たたかれてからの秒 */
 export function crawl(t: number) { if (t < 0) return null; const at = Math.max(0, t - 0.2) / HOP, n = Math.min(TRAIL.length - 1, Math.floor(at)); return { from: n ? TRAIL[n - 1] : -1, to: TRAIL[n], k: n === TRAIL.length - 1 && at >= TRAIL.length ? 1 : Math.min(1, at - n), hit: t - 3.15, been: TRAIL.slice(0, Math.floor(at) + (at % 1 > 0.8 ? 1 : 0)) }; }

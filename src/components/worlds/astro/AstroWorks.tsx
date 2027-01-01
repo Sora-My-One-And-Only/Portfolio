@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type FC, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { ASTRO_WORDS } from '../../../content/world-words/astro';
 import { useGlide } from '../../../hooks/useGlide';
 import { useWide } from '../../../hooks/useWide';
@@ -23,14 +23,14 @@ const [FLUNG, FAR] = [2.2, 0.2];
 let last = 0;
 
 /**
- * 作品：星球の上に並んだ、5 つのカプセル。スクロールすると、星球が横に転がって、次のカプセルが来る（つかんで回しても、同じ）。
+ * 作品：星球の上に並んだ、カプセル。スクロールすると、星球が横に転がって、次のカプセルが来る（つかんで回しても、同じ）。
  * 胸の画面に作品の絵がともり、足もとの地面に、名前と説明が印刷してある。押すと、つぶれて、殻がはじけて、絵が飛び出す
  */
 export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
-  const c = EDITORIAL_COPY[locale], words = ASTRO_WORDS[locale], many = PROJECTS_DATA.length, pinned = useWide() && !calm;
+  const c = EDITORIAL_COPY[locale], words = ASTRO_WORDS[locale], many = FRONT_WORKS.length, pinned = useWide() && !calm;
   const area = useRef<HTMLElement>(null), byHand = useRef(-9999), want = useRef(last);
   const glide = useGlide({ count: many, start: last, unit: () => Math.min(700, innerWidth * 0.72), spring: { stiffness: 105, damping: 14.5, mass: 1.1 }, flick: 0.2, onTurn: i => { last = i; soundFX.playTurn(); } });
-  const { index, held } = glide, project = PROJECTS_DATA[index];
+  const { index, held } = glide, project = FRONT_WORKS[index];
 
   useEffect(() => {
     const put = (at: number) => { deck.at = at; area.current?.style.setProperty('--at', at.toFixed(4)); };
@@ -93,7 +93,7 @@ export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
           <WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />
         </header>
         <nav className="as-names" aria-label={words.names}>
-          {PROJECTS_DATA.map((one, i) => <button key={one.id} type="button" aria-current={i === index || undefined} onClick={() => pick(i)}>{one.title[locale].split(/｜|: /)[0]}</button>)}
+          {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" aria-current={i === index || undefined} onClick={() => pick(i)}>{one.title[locale].split(/｜|: /)[0]}</button>)}
         </nav>
         <div className="as-belt" {...glide.bind} role="group" aria-label={c.worksTitle}>
           <button type="button" className="as-pane" data-pane aria-label={project.title[locale]} onPointerDown={press(true)} onPointerUp={press(false)} onPointerLeave={press(false)} onPointerCancel={press(false)} onClick={() => open(project)}>
@@ -103,7 +103,7 @@ export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
           <button type="button" className="as-arrow" data-way="next" onClick={() => pick(index + 1)} disabled={index === many - 1} aria-label={words.next} onPointerEnter={() => { deck.over = index + 1; }} onPointerLeave={() => { deck.over = -1; }}><ChevronRight /></button>
         </div>
         <div className="as-ground">
-          {PROJECTS_DATA.map((one, i) => (
+          {FRONT_WORKS.map((one, i) => (
             <article key={one.id} style={{ '--i': i } as CSSProperties} data-here={i === index || undefined} inert={i !== index}>
               <p className="as-kind">{one.roleTag[locale]}</p>
               <WorkTitle title={one.title[locale]} as="h3" />

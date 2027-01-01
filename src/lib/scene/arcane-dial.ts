@@ -1,16 +1,16 @@
-import { PROJECTS_DATA } from '../../content/works';
 import type { Box } from './arcane-draws';
 import type { Batch, Inker, Leaf, Words } from './arcane-ink';
 import { HUE, Pen } from './arcane-pen';
 import { toScreen, type View } from './arcane-sheet';
+import { FRONT_WORKS } from '../../content/front-page';
 
 /**
- * 作品の章の、回る輪。帯に 5 つの作品の名前が書いてあり、真上に来た名前が、いま見ている作品になる。
+ * 作品の章の、回る輪。帯に作品の名前が書いてあり、真上に来た名前が、いま見ている作品になる。
  * 手で回す・スクロールで送る、のどちらも、行き先（goal）だけを書き換え、輪は、重さのあるものとして追いかける
  */
 const { PI, exp, abs, round } = Math, TAU = PI * 2;
 /** 1 つ分の角度 */
-export const NOTCH = TAU / PROJECTS_DATA.length;
+export const NOTCH = TAU / FRONT_WORKS.length;
 /** 名前を書く帯の真ん中と、字の大きさの上限。輪の外の縁を 1 とする */
 export const BAND = { at: 0.905, tall: 0.074 };
 
@@ -24,7 +24,7 @@ export function turnTo(i: number, still = false) {
   if (still) { dial.now = dial.goal; dial.speed = 0; }
 }
 /** いまの角度で、真上にいちばん近い作品 */
-export const onTop = (angle: number) => ((round(-angle / NOTCH) % PROJECTS_DATA.length) + PROJECTS_DATA.length) % PROJECTS_DATA.length;
+export const onTop = (angle: number) => ((round(-angle / NOTCH) % FRONT_WORKS.length) + FRONT_WORKS.length) % FRONT_WORKS.length;
 
 /** 時計を進める。まだ動いていれば true */
 export function stepDial(dt: number, calm: boolean) {
@@ -46,7 +46,7 @@ function dialLines() {
   pen.arc(0.826, up + 2, all + 2, { w: 0.0028, hue: HUE.gold, from: 0.14, to: 0.56 });
   pen.hatch(0.838, 0.8, up, all, 0.0165, -0.012, { w: 0.0024, hue, from: 0.3, to: 0.8 });
   // 名前と名前の間の、星と点
-  for (let i = 0; i < PROJECTS_DATA.length; i++) {
+  for (let i = 0; i < FRONT_WORKS.length; i++) {
     const a = up + (i + 0.5) * NOTCH, from = 0.3 + i * 0.08;
     pen.star(Math.cos(a) * BAND.at, Math.sin(a) * BAND.at, 0.052, 0.036, a, { hue: HUE.gold, from, to: from + 0.12 });
     for (const way of [-1, 1]) pen.dots(BAND.at, a + way * 0.075, a + way * 0.135, 2, 0.008, { hue: HUE.gold, from, to: from + 0.14 });

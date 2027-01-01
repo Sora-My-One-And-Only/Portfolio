@@ -23,7 +23,7 @@ export function hilt({ me, edge }: Cast, small: boolean): Room {
       me.pose({ ...GRIP, hands: [hand(-0.18), hand(-0.37)].map(([x, y, z]) => [x, y + 0.045 - turn, z + 0.03]) as typeof GRIP.hands, nod: GRIP.nod + rev * 0.10, tip: GRIP.tip - 0.10 * heat, wind: [mix(0.30, 0.62, clamp(rev + heat * 0.4)), 0.08 + 0.12 * rev, 0.2] }, time);
     }, drop() { sparks.one.geometry.dispose(); wall.one.geometry.dispose(); } };
 }
-/** 分析：腕を組んで立つうさぎ。まわりの 12 本の剣は、画面の部品（worlds/dmc/DmcAnalysis）が描く */
+/** 分析：腕を組んで立つうさぎ。まわりの、記事の数だけの剣は、画面の部品（worlds/dmc/DmcAnalysis）が描く */
 export function wings({ me, edge }: Cast, small: boolean): Room {
   const scene = new Scene(), wall = dusk('#04070f', '#0a142e', '#1c3c9c', 1.05, [0, 1.2, -5]), many = small ? 12 : 22, down = new InstancedMesh(plume('#27406e'), plumage(), many), big = new InstancedMesh(plume('#7fb4ff'), plumage(), 1), at3 = new Object3D(), mouth = new Vector3(0, 2.2, 0), spot = new Vector3(0.50, 0.59, 0.55);
   lights(scene, { key: ['#e2ecff', 150, [-3.4, 5.2, 6.0], [0, 1.1, 0], 0.42], rim: ['#5c93ff', 6.0, [3.6, 3.2, -5]], side: ['#38c8ff', 3.2, [-5, 2, -4]], near: [['#4f8cff', 16, [1.5, 1.7, -0.9]], ['#4f8cff', 16, [-1.5, 1.7, -0.9]]], sky: ['#8fb0ff', '#0c1226', 0.46], fog: ['#060a14', 7, 20], small }); [down, big].forEach(one => { one.frustumCulled = false; one.castShadow = false; }); scene.add(wall.one, down, big);

@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type FC, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { PERSONA_WORDS } from '../../../content/world-words/persona';
-import { PROJECTS_DATA } from '../../../content/works';
 import { useMedia } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
 import { beaten } from '../../../lib/persona/burst';
@@ -18,7 +18,7 @@ import { PersonaCard } from './PersonaCard';
 import { PersonaRabbit } from './PersonaRabbit';
 import { PersonaTorn } from './PersonaTorn';
 
-const LAST = PROJECTS_DATA.length - 1;
+const LAST = FRONT_WORKS.length - 1;
 /** 画面に留めて、スクロールで次々に送る版面か。動きを減らす設定と、狭い画面では、押したときだけ替える */
 const PINNED = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)';
 
@@ -129,13 +129,13 @@ export const PersonaWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpe
     onClick() { const moved = drag.current?.moved; drag.current = null; if (!moved) go(i); },
   });
 
-  const project = PROJECTS_DATA[shown.i], [name, subtitle] = project.title[locale].split(/｜|: /);
+  const project = FRONT_WORKS[shown.i], [name, subtitle] = project.title[locale].split(/｜|: /);
   return (
     <section id="works" ref={section} className="ps-stage ps-works" data-kind={shown.i}>
       <div className="ps-rail"><div className="ps-hold" ref={hold}>
         <h2 className="ps-works-name"><CutText text={c.worksTitle} locale={locale} seed={6} quiet /></h2>
         <div className="ps-view" ref={view}>
-          {[shown.under, shown.i].map((i, over) => i !== undefined && (over || i !== shown.i) && <PersonaTorn key={i} src={PROJECTS_DATA[i].image} focus={PROJECTS_DATA[i].focus} alt={PROJECTS_DATA[i].title[locale]} seed={i * 17 + 3} from={over ? shown.from : null} />)}
+          {[shown.under, shown.i].map((i, over) => i !== undefined && (over || i !== shown.i) && <PersonaTorn key={i} src={FRONT_WORKS[i].image} focus={FRONT_WORKS[i].focus} alt={FRONT_WORKS[i].title[locale]} seed={i * 17 + 3} from={over ? shown.from : null} />)}
           {joker === 'open' && <PersonaAll locale={locale} onPick={pick} />}
         </div>
         <article className="ps-info" key={project.id} data-fresh={shown.from ? '' : undefined}>
@@ -146,12 +146,12 @@ export const PersonaWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpe
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <div className="ps-hand" role="group" aria-label={words.deck}>
-          {PROJECTS_DATA.map((one, i) => (
+          {FRONT_WORKS.map((one, i) => (
             <button key={one.id} type="button" className="ps-card" data-i={i} data-sent={i === at || undefined} style={{ '--i': i - LAST / 2 } as CSSProperties} aria-current={i === at ? 'true' : undefined} aria-label={one.title[locale]} {...grab(i)}>
               <PersonaCard name={one.title[locale].split(/｜|: /)[0]} kind={i} locale={locale} />
             </button>
           ))}
-          {seen.size === PROJECTS_DATA.length && (
+          {seen.size === FRONT_WORKS.length && (
             <button type="button" className="ps-card" data-joker data-sent={joker !== 'hand' || undefined} style={{ '--i': 0 } as CSSProperties} aria-label={words.sixth} disabled={joker !== 'hand'} onClick={() => { remember(cards()); setJoker('thrown'); }}>
               <span className="ps-card-turn"><span className="ps-card-face"><PersonaRabbit bare /></span><span className="ps-card-back" aria-hidden="true"><PersonaRabbit /></span></span>
             </button>

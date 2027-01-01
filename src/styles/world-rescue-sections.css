@@ -58,6 +58,8 @@
 .rs-wares { padding: 22px 18px 26px; background: rgb(10 11 13 / 0.84); }
 .rs-wares > p { margin: 8px 0 16px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
 .rs-wares ol { margin-bottom: 18px; }
+/* 積み重ねた版面では、滑り金を出さず、はじめの 6 つだけを並べる。残りは「すべて読む」の先にある */
+.rs-wares li:nth-child(n + 7), .rs-slide { display: none; }
 .rs-wares li { border-top: 1px solid rgb(201 187 155 / 0.26); }
 .rs-wares li button { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 2px 14px; width: 100%; padding: 10px 4px; text-align: left; background: var(--rs-mark) no-repeat 0 0 / 0 100%; cursor: pointer; transition: background-size 280ms cubic-bezier(0.16, 1, 0.3, 1); }
 .rs-wares li img { grid-row: 1 / 3; width: 116px; height: auto; }
@@ -163,14 +165,27 @@
 
   .rs-wares { left: 0; top: 0; bottom: 0; width: 45cqw; padding: 7cqh 5cqw 0 4.6cqw; background: linear-gradient(90deg, rgb(9 10 12 / 0.95) 72%, rgb(9 10 12 / 0)); }
   .rs-wares > p { font-size: clamp(14px, 1.8cqh, 19px); }
-  .rs-wares ol { margin-bottom: 2.4cqh; }
-  .rs-wares li button { display: block; height: 5.2cqh; padding: 0 14px; }
+  /* 品書きの棚：行はぜんぶ並べておき、6 行ぶんの窓の中を、列ごと滑らせる。clip なので、焦点が移っても、勝手にはずれない */
+  .rs-goods { --row: 8.8cqh; display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 12px; margin-bottom: 2.6cqh; }
+  .rs-shelf { height: calc(var(--row) * 6); overflow: clip; border-bottom: 1px solid rgb(201 187 155 / 0.26); }
+  .rs-wares ol { margin: 0; translate: 0 calc(var(--top) * var(--row) * -1); }
+  .rs-wares li, .rs-wares li:nth-child(n + 7) { display: block; height: var(--row); }
+  .rs-wares li button { grid-template-columns: 11.4cqw minmax(0, 1fr); gap: 0 1.3cqw; height: 100%; padding: 0 1cqw 0 0.6cqw; }
+  .rs-wares li img { grid-row: 1; width: 100%; }
   /* ゲームの名前は、右の、手に取っている 1 本のほうに出す */
-  .rs-wares li :is(img, small) { display: none; }
-  /* --fit は、その言葉でいちばん長い題名が、横に収まる大きさ */
-  .rs-wares li span { --fit: 1.48cqw; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(14px, min(1.95cqh, var(--fit)), 21px); }
-  .rs-wares li span:lang(ja) { --fit: 1.18cqw; }
-  .rs-wares li span:lang(en) { --fit: 1.34cqw; }
+  .rs-wares li small { display: none; }
+  .rs-wares li span { align-self: center; font-size: clamp(14px, min(2cqh, 1.24cqw), 22px); line-height: 1.42; text-wrap: balance; }
+  .rs-wares li span:lang(en) { line-height: 1.3; }
+  .rs-slide { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; }
+  .rs-slide button { display: grid; place-items: center; width: 28px; height: 30px; color: #c9bb9b; cursor: pointer; }
+  .rs-slide button svg { width: 20px; height: 20px; }
+  .rs-slide [aria-disabled='true'] { opacity: 0.3; cursor: default; }
+  .rs-slide input { appearance: none; writing-mode: vertical-lr; width: 28px; height: 100%; margin: 0; background: linear-gradient(90deg, transparent 13px, rgb(201 187 155 / 0.42) 13px 15px, transparent 15px); cursor: pointer; }
+  /* つまみの長さは、見えている行の割合 */
+  .rs-slide input::-webkit-slider-thumb { appearance: none; width: 8px; height: calc((var(--row) * 6 - 60px) * var(--part)); border: 0; border-radius: 1px; background: #c9bb9b; box-shadow: 0 0 0 1px #0a0b0d; }
+  .rs-slide input::-moz-range-thumb { width: 8px; height: calc((var(--row) * 6 - 60px) * var(--part)); border: 0; border-radius: 1px; background: #c9bb9b; box-shadow: 0 0 0 1px #0a0b0d; }
+  @media (hover: hover) { .rs-slide [aria-disabled='false']:hover { color: #eab05f; } .rs-slide input:is(:hover, :active)::-webkit-slider-thumb { background: #eab05f; } .rs-slide input:is(:hover, :active)::-moz-range-thumb { background: #eab05f; } }
+  @media (prefers-reduced-motion: no-preference) { .rs-wares ol { transition: translate 460ms cubic-bezier(0.16, 1, 0.3, 1); } }
   @media (max-width: 1279px) { .rs-wares { padding-right: 1.5cqw; background: linear-gradient(90deg, rgb(9 10 12 / 0.95) 82%, rgb(9 10 12 / 0)); } }
   .rs-ware em { display: block; padding: 2.2cqh 28px 0; font-style: normal; font-size: clamp(14px, 1.75cqh, 19px); color: var(--c-accent); }
   .rs-ware { display: block; left: 49cqw; right: 4cqw; top: 13cqh; text-align: left; background: rgb(9 10 12 / 0.88); cursor: pointer; box-shadow: 0 24px 50px rgb(0 0 0 / 0.6); }

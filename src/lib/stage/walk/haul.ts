@@ -1,10 +1,10 @@
 import { type Material, type Object3D, Vector3 } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
 import { link } from '../../walk/link';
 import { clamp } from '../maths';
 import { BLUE, CREAM, GREEN, RED, YELLOW } from './pal';
 import { slab } from './props';
 import { onPlane, type Plane, REACH } from './route';
+import { FRONT_WORKS } from '../../../content/front-page';
 
 export interface Seat { stop: number; x: number; y: number; w: number; h: number; one: HTMLElement }
 /** 札や板のふちの太さ（px）。画面の部品は、この内側に重なる */
@@ -18,7 +18,7 @@ export function hang(mesh: Object3D, plane: Plane, { x, y, w, h }: Seat, dx = 0,
 
 /** 作品の大きな板。2 羽が両端を持って、走って運びこむ。着いた所で止まりきれず、少し行きすぎて、戻る */
 export function haul(parent: Object3D, material: Material) {
-  const boards = PROJECTS_DATA.map((_, i) => ({ board: slab(FRAMES[i % 5], 11 + i * 5, material, { thick: 0.10, paper: 0.09 }), x: 1e4, v: 0, tilt: 0, spin: 0, run: 0, crew: i % 2, home: false })); boards.forEach(({ board }) => parent.add(board.mesh));
+  const boards = FRONT_WORKS.map((_, i) => ({ board: slab(FRAMES[i % 5], 11 + i * 5, material, { thick: 0.10, paper: 0.09 }), x: 1e4, v: 0, tilt: 0, spin: 0, run: 0, crew: i % 2, home: false })); boards.forEach(({ board }) => parent.add(board.mesh));
   let [shown, crew, first] = [link.work, 0, true];
   const ends = [new Vector3(), new Vector3()];
   return {

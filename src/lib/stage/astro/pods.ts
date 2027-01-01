@@ -1,9 +1,9 @@
 import { BufferGeometry, DoubleSide, Group, Mesh, PlaneGeometry, Quaternion, Vector3 } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
 import { plant } from './planet';
 import { picture, screen } from './screen';
 import { blob } from './shapes';
 import { bezel as frame, JOINT, plastic, SHELL } from './studio';
+import { FRONT_WORKS } from '../../../content/front-page';
 
 /** となりのカプセルとの間（ラジアン） */
 export const GAP = 0.72;
@@ -27,7 +27,7 @@ export function pods() {
   const all = new Group(), shell = blob(RX, RY, RZ, 4.6, 60), [top, low] = [half(shell, true), half(shell, false)];
   const white = plastic(SHELL, { side: DoubleSide }), glass = frame(), joint = plastic(JOINT);
   const [bezel, belt, foot, face] = [blob(W / 2 + 0.12, H / 2 + 0.12, 0.2, 9, 88), blob(RX + 0.05, 0.085, RZ + 0.05, 4.6, 44), blob(0.42, 0.2, 0.5, 3.2, 20), new PlaneGeometry(W, H)];
-  const list = PROJECTS_DATA.map((work, i) => {
+  const list = FRONT_WORKS.map((work, i) => {
     const place = new Group(), body = new Group(), led = screen(W / H, 74), [spot, base] = [new Vector3(), new Quaternion()];
     plant(2, (i - 2) * GAP, 0.09, base, spot);
     place.position.copy(spot); place.quaternion.copy(base);

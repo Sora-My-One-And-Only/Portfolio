@@ -6,8 +6,8 @@ import SIZES from '../../../lib/pt/titles.json';
 import { Spot } from '../Spot';
 
 /** 廊下の 1 周 = 1 章。広い窓では、文章が、廊下の壁に貼りついていて、歩くと、壁と一緒に近づいてくる（動かすのは lib/stage/pt/sheets.ts）。band は、狭い窓で、廊下が見える帯 */
-export const Lap: FC<{ id: string; children: ReactNode; over?: ReactNode }> = ({ id, children, over }) => (
-  <section id={id} className={`hw-lap hw-${id}`}><div className="hw-hold" data-hold><div className="hw-view"><div className="hw-band" data-band /><div className="hw-wall">{children}</div>{over}</div></div></section>
+export const Lap: FC<{ id: string; children: ReactNode; over?: ReactNode; /** 順に見ていくものの数。歩く長さが、これで決まる */ many?: number }> = ({ id, children, over, many = 1 }) => (
+  <section id={id} className={`hw-lap hw-${id}`} style={{ '--many': many } as React.CSSProperties}><div className="hw-hold" data-hold><div className="hw-view"><div className="hw-band" data-band /><div className="hw-wall">{children}</div>{over}</div></div></section>
 );
 const INKS = import.meta.glob<string>('../../../assets/worlds/pt/title-*.webp', { eager: true, query: '?url', import: 'default' });
 /** 1 字の大きさを 1 としたときの、絵の画素 */

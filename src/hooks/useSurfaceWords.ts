@@ -32,6 +32,6 @@ export function useSurfaceWords(locale: Locale) {
     cards: profile.cards, openCard: profile.openCard, openWork: editorial.openSpec, proposal: ALL_WORKS_COPY[locale].proposal,
     locked: t.locked, lockedNote: '',
     rows: (rows: PersonalRow[]) => rows,
-    leads: { about: editorial.aboutLead, works: editorial.worksLead, analysis: ANALYSIS_COPY[locale].lead, contact: CONTACT_COPY[locale].lead },
+    leads: { about: editorial.aboutLead, works: t.worksLead, analysis: ANALYSIS_COPY[locale].lead, contact: CONTACT_COPY[locale].lead },
   };
 }

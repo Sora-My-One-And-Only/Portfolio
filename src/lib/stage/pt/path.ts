@@ -1,4 +1,5 @@
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
+import { frontArticles } from '../../../content/front-page';
 import { clamp, mix, ramp } from '../maths';
 import { END, MID, onward, THICK } from './plan';
 
@@ -7,8 +8,8 @@ export interface Pose { x: number; z: number; yaw: number; y: number; rise: numb
 type Mark = [x: number, z: number, yaw: number];
 /** 縦の画角。どの章でも同じ */
 export const FOV = 46, HALF_HIGH = Math.tan((FOV * Math.PI) / 360);
-/** 記事の額と額の間（m）・額の並ぶ壁までの距離・はじめの額の場所・この回だけ、廊下がのびている分 */
-export const GAP = 2.2, FIRST = 0.6, TALES = 12, LONGER = 19.6;
+/** 記事の額と額の間（m）・はじめの額の場所・額の数・この回だけ、廊下がのびている分（額の数が変われば、廊下の長さも変わる） */
+export const GAP = 2.2, FIRST = 0.6, TALES = frontArticles('pt').length, LONGER = Math.max(0, GAP * TALES - 6.8);
 /** 章ごとの、立ち止まる所。その回の廊下の中での場所 */
 export const RESTS: Pose[] = [
   { x: 1.2, z: -MID, yaw: -90, y: 1.36, rise: 0.346, pan: 0 }, { x: 0.95, z: -2.55, yaw: 90, y: 1.42, rise: -0.12, pan: 0 }, { x: 0.6, z: -4.9, yaw: 0, y: 1.46, rise: -0.04, pan: 0 },

@@ -1,5 +1,4 @@
 import { CapsuleGeometry, Color, ExtrudeGeometry, Group, type Scene, Shape, SphereGeometry, type Texture, Vector3, type Vector3Tuple } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
 import { clamp, mix, ramp } from '../maths';
 import { bit, slab } from '../parts';
 import { blind } from './blind';
@@ -17,16 +16,17 @@ import { shell } from './shell';
 import { C, FAR, PANE, ROOM, SEAT, type Spot } from './tones';
 import { KIND } from '../weave';
 import { BACK, heartShape, windows } from './window';
+import { FRONT_WORKS } from '../../../content/front-page';
 
 const SIZE = 0.84, LEFT = -ROOM.wide / 2, hide = (one: { visible: boolean }, on: boolean) => { one.visible = on; };
-/** 5 本のカセットの、決まりの置き場所（腰かけの上） */
-const SHELF = [0, 1, 2, 3, 4].map(i => ({ x: -1.78 + i * 0.29, y: SEAT.high + 0.165, w: 0.225, h: 0.30 }));
+/** 腰かけの上に立てたカセットの、決まりの置き場所。作品の数だけ、枕と彼女の間に収まるように並べる（world-miside-wide.css の .mi-carts とそろえる） */
+const SHELF = FRONT_WORKS.map((_, i) => ({ x: -1.76 + i * Math.min(0.42, 1.16 / Math.max(1, FRONT_WORKS.length - 1)), y: SEAT.high + 0.175, w: 0.25, h: 0.32 }));
 /** 章ごとの、抱き枕の置き場所。同じ部屋なのに、少しずつ違う */
 const MOVED: Record<number, [Vector3Tuple, Vector3Tuple][]> = { 2: [[[-0.36, 0.115, 1.02], [-1.20, 0.20, 0.30]], [[-2.70, 0.650, 0.300], [-0.30, 0.42, -0.10]]] };
 
 /** 部屋の見せ方：表紙から入る道のり・机へ出る道のり（0〜1。どちらでもなければ -1）・窓に見えている作品・日よけの記事・選んでいる番号・縦に長い画面か */
 export interface Frame { enter?: number; leave?: number; shown?: number; tale?: number; pick?: number; slim?: boolean }
-/** 5 本のカセットの、窓のまわりの座標での置き場所 */
+/** カセットの、窓のまわりの座標での置き場所 */
 export const CARTS = SHELF;
 /** 部屋と、中のものぜんぶ。部屋は 1 つだけで、章ごとに、時間と、置いてあるものを替えて描く */
 export function rooms({ scene, looks, make, small, atlas, works, covers }: { scene: Scene; looks: Looks; make: Makings; small: boolean; atlas: { value: Texture | null }; works: (i: number) => Texture | null; covers: (i: number) => Texture | null }) {
@@ -35,7 +35,7 @@ export function rooms({ scene, looks, make, small, atlas, works, covers }: { sce
   // 手に持つもの：耳の付いた電話と、携帯機
   const phone = new Group(), play = new Group(); shaded(phone, looks.candy, bit(slab(0.112, 0.205, 0.016, 0.007), '#ee7d97', {}, 0.6), ...[-1, 1].map(s => bit(new CapsuleGeometry(0.013, 0.036, 5, 10), '#ee7d97', { at: [s * 0.026, 0.128, 0], turn: [0, 0, s * -0.16], size: [1, 1, 0.55] }, 0.6)), bit(heartShape(0.026, 0.006), '#fff6f0', { at: [0, 0.010, -0.011], turn: [0, Math.PI, 0] }, 0.6), bit(slab(0.098, 0.186, 0.004, 0.002), '#dfeaff', { at: [0, 0, 0.0085] }, 0.7));
   shaded(play, looks.candy, bit(slab(0.250, 0.112, 0.026, 0.012), '#fbeee6', {}, 0.6), ...[-1, 1].map(s => bit(slab(0.052, 0.118, 0.030, 0.014), s < 0 ? C.knit : C.sky, { at: [s * 0.118, 0, 0] }, 0.6)), bit(slab(0.150, 0.086, 0.004, 0.002), '#3b2a5c', { at: [0, 0, 0.0145] }, 0.85), ...[-1, 1].map(s => bit(new SphereGeometry(0.012, 14, 10), '#3a1d3c', { at: [s * 0.118, 0.026, 0.016] }, 0.6)), bit(heartShape(0.022, 0.006), '#fff6f0', { at: [0, 0, -0.016], turn: [0, Math.PI, 0] }, 0.6));
-  me.all.add(phone, play); const stickers = CANDY.map(hex => pictured(looks, 0.225, 0.30, hex)), shelf = new Group(); stickers.forEach(one => shelf.add(one.all)); nook.add(shelf);
+  me.all.add(phone, play); const stickers = SHELF.map(({ w, h }, i) => pictured(looks, w, h, CANDY[i % CANDY.length])), shelf = new Group(); stickers.forEach(one => shelf.add(one.all)); nook.add(shelf);
   let rack = new Group(), slots: Group[] = []; const blank = cart(looks, 0.30, 0.20, '#f5e9e2', '#fffdf8', false).all, stars = bulbs(looks, [[0.55, 2.50, 0.05], [0.95, 2.36, 0.07], [1.45, 2.46, 0.05], [1.95, 2.34, 0.07], [2.45, 2.46, 0.05], [2.90, 2.38, 0.07]], 22, 2.6), titles: (Group | null)[] = []; plain.add(rack, blank, stars.all, roll.all, cord.all);
   // 自撮りに一緒に写る、大きなマウスの矢印（綿を詰めた、ぬいぐるみ）
   const arrow = new Group(), tip = (k: number) => { const one = new Shape(), at = [[0, 0], [0, -1], [0.235, -0.78], [0.395, -1.14], [0.545, -1.07], [0.385, -0.72], [0.70, -0.72]].map(([x, y]) => [(x - 0.26) * 0.62, (y + 0.57) * 0.62]); at.forEach(([x, y], i) => (i ? one.lineTo(x, y) : one.moveTo(x, y))); one.closePath(); return new ExtrudeGeometry(one, { depth: 0.05, bevelEnabled: true, bevelThickness: k * 0.8, bevelSize: k, bevelSegments: 5 }); }; shaded(arrow, looks.cloth, bit(tip(0.052), C.ink, { at: [0, 0, -0.010] }, 0.12, KIND.canvas), bit(tip(0.024), '#fffaf5', { at: [0, 0, 0.030] }, 0.12, KIND.canvas));
@@ -65,7 +65,7 @@ export function rooms({ scene, looks, make, small, atlas, works, covers }: { sce
       // 腰かけの戸棚：いちばん左だけ、ひとりでに開く
       const c = i === 1 ? mind.at('closet') : -1, ajar = c < 0 ? 0.06 * (i === 1 ? mind.look('closet') : 0) : mind.calm ? 0 : ramp(0.0, 0.9, c) * (1 - ramp(2.10, 2.24, c)); fur.doors[0].rotation.y = -ajar * 1.05; hide(old.all, ajar > 0.004); old.peek(ajar, time);
       fur.cushions.forEach((one, k) => { const moved = k > 1 ? MOVED[i]?.[k - 2] : null, home = PILLOWS[k]; one.position.set(...(moved?.[0] ?? home.at)); one.rotation.set(...(moved?.[1] ?? home.turn)); });
-      hide(shelf, i === 2 && !slim); if (i === 2) stickers.forEach((one, k) => { const art = works(k), on = k === pick, up = on ? 1 : 0, { x, y } = SHELF[k]; if (art && !one.all.userData.dressed) { one.dress(art, PROJECTS_DATA[k].focus); one.all.userData.dressed = true; } const lift = (one.all.userData.up = mix(one.all.userData.up ?? up, up, mind.calm ? 1 : 0.18)) as number; one.all.position.set(x, y + 0.045 * lift + (lift > 0.02 ? 0.004 * Math.sin(time * 2.4) : 0), 0.235 + 0.05 * lift); one.all.rotation.set(-0.10 * (1 - lift), 0, on ? 0.03 * Math.sin(time * 1.6) : 0); });
+      hide(shelf, i === 2 && !slim); if (i === 2) stickers.forEach((one, k) => { const art = works(k), on = k === pick, up = on ? 1 : 0, { x, y } = SHELF[k]; if (art && !one.all.userData.dressed) { one.dress(art, FRONT_WORKS[k].focus); one.all.userData.dressed = true; } const lift = (one.all.userData.up = mix(one.all.userData.up ?? up, up, mind.calm ? 1 : 0.18)) as number; one.all.position.set(x, y + 0.045 * lift + (lift > 0.02 ? 0.004 * Math.sin(time * 2.4) : 0), 0.235 + 0.05 * lift); one.all.rotation.set(-0.10 * (1 - lift), 0, on ? 0.03 * Math.sin(time * 1.6) : 0); });
       hide(cord.all, i === 1 && !slim); hide(rack, i === 3 && !slim); hide(roll.all, i === 3 && !slim); hide(blank, i === 3); hide(stars.all, i >= 4); looks.me.stars.value = i >= 4 ? 1 : 0; // 題名は、戸をくぐったあとで、ふくらんで出る（戸口から、字の切れ端だけが見えないように）
       const puff = enter < 0 ? 1 : ramp(0.17, 0.42, enter); titles.forEach((one, k) => { if (one) { hide(one, k === i && puff > 0.01); one.scale.setScalar(Math.max(0.01, puff + 0.16 * Math.sin(puff * Math.PI))); } });
       if (i === 3) { const art = covers(tale); roll.shown.value = art ? 1 : 0; if (art) roll.picture.value = art; slots.forEach((one, k) => { const on = k === pick ? 1 : 0, lift = (one.userData.up = mix(one.userData.up ?? on, on, mind.calm ? 1 : 0.2)) as number; one.position.z = 0.030 + 0.075 * lift; one.rotation.x = -0.05 * (1 - lift); }); const b = mind.at('blank'), out = b < 0 ? 0.10 * mind.look('blank') : ramp(0, 0.7, b) * (1 - ramp(5.7, 6.2, b)); blank.rotation.set(-0.16 + 0.1 * out, 0, 0.10 - 0.30 * out); blank.position.z = lean + 0.30 * out; }

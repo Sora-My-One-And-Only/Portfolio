@@ -14,5 +14,6 @@ export const { touch, onTouch, say, said, watchLine } = touchable<Egg>();
 
 /** 4 本の色帯。左から、青・緑・黄・赤（いつもこの順） */
 export const LANES = ['#74f3f2', '#27ef84', '#f9cf05', '#f9101a'];
-/** 記事の番号から、乗っている線へ：右の上（赤）・右の下（黄）・左の上（青）・左の下（緑）に 3 駅ずつ */
-export const lineOf = (n: number) => [3, 2, 0, 1][Math.floor(n / 3)];
+/** 駅（記事）：乗っている線と、横の場所（画面の幅の %）。左の上が青、右の上が赤、左の下が緑、右の下が黄で、どの線にも、かならず駅がある */
+export const STATIONS = [[0, 14], [0, 35], [3, 67.5], [3, 88.5], [1, 24.5], [2, 78]] as const;
+export const lineOf = (n: number): number => STATIONS[n][0];

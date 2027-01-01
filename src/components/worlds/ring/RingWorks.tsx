@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type FC } from 'react';
 import inked from '../../../assets/textures/ring/map-ink.webp';
 import painted from '../../../assets/textures/ring/map.webp';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../../../content/works';
+import type { ProjectSpec } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -24,7 +25,7 @@ export const RingWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
   const c = EDITORIAL_COPY[locale];
   const [active, setActive] = useState(0);
   const [known, setKnown] = useState<readonly number[]>([0]);
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
   const nameOf = (one: ProjectSpec) => one.title[locale].split(/｜|: /)[0];
   const go = (i: number) => {
     if (i === active) return;
@@ -42,7 +43,7 @@ export const RingWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
           <img src={painted} alt="" width={2560} height={1440} className="rg-wash" style={seen} />
           <i className="rg-ray" key={active} aria-hidden="true" style={{ left: `${PLACES[active][0] * 100}%`, top: `${PLACES[active][1] * 100}%`, rotate: `${toward(active)}deg` }} />
           <nav aria-label={c.worksTitle}>
-            {PROJECTS_DATA.map((one, i) => (
+            {FRONT_WORKS.map((one, i) => (
               <button key={one.id} type="button" className="rg-grace" aria-current={i === active || undefined} style={{ left: `${PLACES[i][0] * 100}%`, top: `${PLACES[i][1] * 100}%` }} onClick={() => go(i)}>
                 <span>{nameOf(one)}</span>
               </button>

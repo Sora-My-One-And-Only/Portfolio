@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC, type KeyboardEvent, type MouseEvent } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { SPLAT_WORDS } from '../../../content/world-words/splat';
-import { PROJECTS_DATA } from '../../../content/works';
 import { useGlide } from '../../../hooks/useGlide';
 import { carry } from '../../../lib/carry';
 import { soundFX } from '../../../lib/sound';
@@ -13,7 +13,7 @@ import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
 import { Ink, Road, Seat, Title } from './SplatBits';
 
-const MANY = PROJECTS_DATA.length;
+const MANY = FRONT_WORKS.length;
 /** 最後に見ていた作品。作品のページから戻ったときに、同じものを見せる */
 let last = 0;
 const middle = (el: Element | null): [number, number] | null => { const r = el?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
@@ -34,7 +34,7 @@ export const SplatWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
   return (
     <section id="works" className="sp-chapter sp-works">
       <Title>{c.worksTitle}</Title><p className="sp-lead sp-works-lead sp-tape">{c.worksLead}</p>
-      <Ink ink="a shots" className="sp-notes">{PROJECTS_DATA.map((work, i) => (
+      <Ink ink="a shots" className="sp-notes">{FRONT_WORKS.map((work, i) => (
         <article key={work.id} className="sp-note" data-now={i === shown || undefined} inert={i !== shown} aria-hidden={i !== shown || undefined}>
           <p className="sp-role">{work.roleTag[locale]}</p><WorkTitle title={work.title[locale]} as="h3" /><p className="sp-summary">{work.summary[locale]}</p>
           <dl className="sp-metrics">{work.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
@@ -42,10 +42,10 @@ export const SplatWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         </article>
       ))}</Ink>
       <div className="sp-big" data-keep {...bind}>
-        <button type="button" className="sp-plate" tabIndex={-1} aria-hidden="true" onClick={(event: MouseEvent) => { if (!event.defaultPrevented) open(PROJECTS_DATA[shown]); }}><div ref={plate}>{PROJECTS_DATA.map((work, i) => <img key={work.id} data-now={i === shown || undefined} src={work.image} alt="" draggable={false} />)}</div></button>
+        <button type="button" className="sp-plate" tabIndex={-1} aria-hidden="true" onClick={(event: MouseEvent) => { if (!event.defaultPrevented) open(FRONT_WORKS[shown]); }}><div ref={plate}>{FRONT_WORKS.map((work, i) => <img key={work.id} data-now={i === shown || undefined} src={work.image} alt="" draggable={false} />)}</div></button>
         <i className="sp-curl" aria-hidden="true" />
       </div>
-      <ol className="sp-chips" data-keep ref={rows} aria-label={SPLAT_WORDS[locale].stickers} onKeyDown={keys}>{PROJECTS_DATA.map((work, i) => <li key={work.id} style={{ '--i': i, '--one': PAIRS[i].a, '--two': PAIRS[i].b } as CSSProperties}><button type="button" aria-current={i === index || undefined} aria-label={work.title[locale].split(/｜|: /)[0]} onClick={() => go(i)}><img src={work.image} alt="" draggable={false} style={{ objectPosition: work.focus }} /></button></li>)}</ol>
+      <ol className="sp-chips" data-keep ref={rows} aria-label={SPLAT_WORDS[locale].stickers} onKeyDown={keys}>{FRONT_WORKS.map((work, i) => <li key={work.id} style={{ '--i': i, '--one': PAIRS[i].a, '--two': PAIRS[i].b } as CSSProperties}><button type="button" aria-current={i === index || undefined} aria-label={work.title[locale].split(/｜|: /)[0]} onClick={() => go(i)}><img src={work.image} alt="" draggable={false} style={{ objectPosition: work.focus }} /></button></li>)}</ol>
       <WorksMore className="sp-more" locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />
       <Road name="works-in" /><Road name="works" rest /><Road name="works-mid" /><Road name="works-out" />
       <Seat name="spray" /><Seat name="spray-pool" pool />

@@ -101,7 +101,9 @@ export function breakable(room: Den, { shards, skin, size, bump, core, tint, lon
 }
 const tone = (hex: string) => { const v = Number.parseInt(hex.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255].map(one => ((one / 255) ** 2.2).toFixed(4)).join(', '); };
 export type Wall = ReturnType<typeof breakable>;
-/** 作品の壁 5 枚。rooms は、それぞれの壁の、手前の部屋 */
-export const five = (rooms: Den[], skins: Skins, sharp: number) => [plaster, bricks, steel, boards, concrete].map((make, i) => breakable(rooms[i], make(), WALLS[i + 1], skins, sharp));
+/** 破り方。違いの大きいものから並べてあるので、作品が少なくても、どの壁も違うやり方で破れる */
+const WAYS = [plaster, bricks, steel, boards, concrete];
+/** 作品の壁。rooms は、それぞれの壁の、手前の部屋 */
+export const barriers = (rooms: Den[], skins: Skins, sharp: number) => rooms.map((room, i) => breakable(room, WAYS[i % WAYS.length](), WALLS[i + 1], skins, sharp));
 /** 絵がふさいでいる分。down は、うしろへ倒れた割合（0〜1） */
 export const shade = (down: () => number) => (to: Gate) => { const high = SHOT.high * Math.cos(ramp(0, 1, down()) * Math.PI / 2); to.fill(rect([-SHOT.wide / 2, HOLE.y - SHOT.high / 2, SHOT.wide / 2, HOLE.y - SHOT.high / 2 + high]), 0); return SHOT.wide * high * 0.96; };

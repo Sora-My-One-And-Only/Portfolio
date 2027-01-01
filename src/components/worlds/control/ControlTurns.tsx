@@ -3,6 +3,7 @@ import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { IDEA_BOOK_COPY } from '../../../content/idea-book';
 import type { Locale } from '../../../content/interface-copy';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
+import { ALL_WORKS_COPY } from '../../../content/works/copy';
 import { SHUT_MS, shutter } from '../../../lib/control/cover';
 import type { Page } from '../../../lib/navigation';
 import type { PageCut } from '../../layout/SubPageTransition';
@@ -15,7 +16,7 @@ export const BLOCK_CUT: PageCut = {
 };
 /** 戸に塗る、行き先の名前 */
 function nameOf(page: Page, locale: Locale) {
-  if (page.kind === 'main') return 'SORA STUDIO'; if (page.kind === 'works-list') return EDITORIAL_COPY[locale].worksTitle; if (page.kind === 'spec-detail') return page.project.title[locale].split(/｜|: /)[0];
+  if (page.kind === 'main') return 'SORA STUDIO'; if (page.kind === 'works-list') return ALL_WORKS_COPY[locale].title; if (page.kind === 'spec-detail') return page.project.title[locale].split(/｜|: /)[0];
   if (page.kind === 'idea-book') return IDEA_BOOK_COPY[locale].title; return page.kind === 'analysis-detail' ? ANALYSIS_COPY[locale].title : EDITORIAL_COPY[locale].aboutTitle;
 }
 /** ページが替わるたびに、左右から石の戸を閉める。戸には、行き先の名前が白く塗ってあり、閉まりきったときに、1 つの言葉になる */

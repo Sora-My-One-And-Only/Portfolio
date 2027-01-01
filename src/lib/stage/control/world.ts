@@ -1,6 +1,5 @@
 import { DepthTexture, HalfFloatType, HemisphereLight, PCFShadowMap, PerspectiveCamera, PointLight, Scene, SpotLight, WebGLRenderer, WebGLRenderTarget } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
-import { PROJECTS_DATA } from '../../../content/works';
+import { FRONT_WORKS, frontArticles } from '../../../content/front-page';
 import type { ControlWord } from '../../../content/world-words/control';
 import { assetUrl } from '../../asset-url';
 import { shutter } from '../../control/cover';
@@ -31,6 +30,8 @@ import { boxOf, sign } from './signs';
 import type { Rect } from './tiles';
 import { type Wall, wall } from './wall';
 
+const ARTICLES = frontArticles('control');
+
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], PLAIN = 6, FAR = 17, [WIDTH, HEIGHT] = [17.857, 10.382];
 /** 石の戸が閉まるまでは、前の部屋のまま待つ */
 function patient(still: () => number | null) { let last = still(); return () => { if (!shutter.falling()) last = still(); return last; }; }
@@ -47,7 +48,7 @@ export const CONTROL_WORLD: Staged = {
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
     const stone = await stones(), map = field(), common = shared(stone, map.map), depth = depthLook(), scene = new Scene(), eye = new PerspectiveCamera(), rays = small ? 6 : 8, wideScreen = matchMedia(WIDE), raw = new WebGLRenderTarget(4, 4, { samples: small ? 2 : 4, type: HalfFloatType, ...(small ? {} : { depthTexture: new DepthTexture(4, 4) }) }), finish = glow(), nooks = small ? null : nook({ reach: 0.55 }), smoke = dust(); scene.add(smoke.one);
     const key = new SpotLight('#ffffff', 1, 60, 0.62, 0.85, 2), dome = new HemisphereLight('#ffffff', '#000000', 1), lamp = new PointLight('#ffffff', 0, 14, 2); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); key.shadow.camera.near = 6; key.shadow.camera.far = 46; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 3; scene.add(key, key.target, dome, lamp);
-    const env = await mirror(renderer), make = await makings(rest, small, env.texture), kinds = looks(make.edge, make.wear, env.texture), works = gallery(PROJECTS_DATA.map(one => one.image), 5), covers = gallery(GAME_ANALYSES.map(one => assetUrl(one.cover)), 4), stock: Stock = { looks: kinds, edge: make.edge, me: [director(make), director(make)], pictures: works.get, covers: covers.get }; await rest();
+    const env = await mirror(renderer), make = await makings(rest, small, env.texture), kinds = looks(make.edge, make.wear, env.texture), works = gallery(FRONT_WORKS.map(one => one.image), 5), covers = gallery(ARTICLES.map(one => assetUrl(one.cover)), 4), stock: Stock = { looks: kinds, edge: make.edge, me: [director(make), director(make)], pictures: works.get, covers: covers.get }; await rest();
     const rooms: Room[] = [lobby(stock), watch(stock), niche({ ...stock, duck: await duck(kinds, rest) }), dark(stock), hotline(stock), blank(stock)]; rooms.forEach(one => scene.add(one.group));
     let walls: Wall[] = [], whims: Restless[] = [], [W, H, scale, at, seen, jolt, was] = [4, 4, 1, 0, '', 0, true]; const sway: [number, number] = [0, 0], mouse: [number, number] = [-9, 0], mood = mooded({ key, dome, lamp, common, edge: make.edge, renderer }), acts = plays(PLAYS, onTouch, say, calm), pulls = [0, 0, 0, 0], move = (event: PointerEvent) => { if (event.pointerType === 'mouse') { mouse[0] = event.clientX / innerWidth * 2 - 1; mouse[1] = event.clientY / innerHeight * 2 - 1; } }; addEventListener('pointermove', move, { passive: true });
     const slim = () => !wideScreen.matches, metre = () => Math.max(8, Math.min(H / HEIGHT, W / WIDTH)), inner = (i: number) => document.querySelector<HTMLElement>(`#${IDS[i]} .ct-in`);
@@ -74,7 +75,7 @@ export const CONTROL_WORLD: Staged = {
     build(); mood.set(FORMS[0].mood, 1); aim(eye, { mid: [0, 0, 0], tall: HEIGHT, wide: WIDTH, far: FAR, eye: 0 }, { x: 0, y: 0, w: 96, h: 60 }, 96, 60, [0, 0], 90); rooms.forEach((room, i) => { walls[i].show(true); step(i, 0.016, 0, true, false); room.group.visible = true; }); chart(); raw.setSize(96, 60); finish.size(96, 60);
     // はじめに、組み立てだけを裏で済ませ、そのあと小さく 1 度描いて、絵を送っておく
     const once = () => { renderer.setRenderTarget(raw); renderer.render(scene, eye); finish.draw(renderer, raw.texture, null); }; if (!gone()) await practice(renderer, once); if (!gone()) { once(); await rest(); }
-    walls.forEach((one, i) => { one.show(i === 0); one.tick(0, true); }); PROJECTS_DATA.forEach((_, i) => setTimeout(() => { if (!gone()) works.get(i); }, 900 + i * 500));
+    walls.forEach((one, i) => { one.show(i === 0); one.tick(0, true); }); FRONT_WORKS.forEach((_, i) => setTimeout(() => { if (!gone()) works.get(i); }, 900 + i * 500));
     return {
       sized(wide, high, by) { [W, H, scale] = [wide, high, by]; const [w, h] = [Math.round(wide * by), Math.round(high * by)]; renderer.setSize(w, h, false); raw.setSize(w, h); finish.size(w, h); nooks?.size(w, h); smoke.unit.value = metre() * by; seen = ''; },
       draw({ p, dt, time, main }) {

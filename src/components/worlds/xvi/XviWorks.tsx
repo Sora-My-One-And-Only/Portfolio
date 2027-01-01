@@ -1,8 +1,8 @@
 import { useRef, type FC } from 'react';
 import { useMotionValueEvent } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { XVI_WORDS } from '../../../content/world-words/xvi';
 import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
@@ -23,9 +23,9 @@ let last = 0;
 
 /** 作品：大きな結晶の 5 つの面に、1 本ずつ沈んでいる。つかんで回すと、正面に来た面だけが澄んで見える。中の火の色も、作品ごとに変わる */
 export const XviWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
-  const c = EDITORIAL_COPY[locale], words = XVI_WORDS[locale], many = PROJECTS_DATA.length, pinned = useMedia(WIDE) && !calm, area = useRef<HTMLElement>(null);
+  const c = EDITORIAL_COPY[locale], words = XVI_WORDS[locale], many = FRONT_WORKS.length, pinned = useMedia(WIDE) && !calm, area = useRef<HTMLElement>(null);
   const glide = useGlide({ count: many, start: last, unit: () => Math.min(560, innerWidth * 0.6), spring: { stiffness: 38, damping: 12.5, mass: 1.5 }, onTurn: i => { last = i; soundFX.playTurn(); } });
-  const { index } = glide, project = PROJECTS_DATA[index], { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held: glide.held });
+  const { index } = glide, project = FRONT_WORKS[index], { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held: glide.held });
   deck.at = glide.at.get();
   useMotionValueEvent(glide.at, 'change', value => { deck.at = value; });
   const pick = (i: number) => { hand(); glide.go(i); };
@@ -47,7 +47,7 @@ export const XviWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIde
         </article>
         <div className="xv-steps" data-near="2">
           <button type="button" onClick={() => pick(index - 1)} disabled={!index} aria-label={words.prev}><ChevronLeft /></button>
-          <ol>{PROJECTS_DATA.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => pick(i)}>{roman(i + 1)}</button></li>)}</ol>
+          <ol>{FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => pick(i)}>{roman(i + 1)}</button></li>)}</ol>
           <button type="button" onClick={() => pick(index + 1)} disabled={index === many - 1} aria-label={words.next}><ChevronRight /></button>
         </div>
         <div className="xv-more" data-near="2"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>

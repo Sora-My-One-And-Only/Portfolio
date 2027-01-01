@@ -1,3 +1,4 @@
+import { frontArticles } from '../../../content/front-page';
 import { BoxGeometry, CylinderGeometry, Group, Mesh, PlaneGeometry, Scene, SphereGeometry, Vector3 } from 'three';
 import { part, weld } from '../forge';
 import { dice } from '../maths';
@@ -6,12 +7,12 @@ import { LAND } from './orbit';
 import { chip } from './parts';
 import { across, type Frame, type Moment } from './view';
 
-const R = 4.05, MANY = 12, LEAN = 0.80;
+const R = 4.05, MANY = frontArticles('dive').length, LEAN = 0.80;
 /** 星の置き場所：内と外の 2 つの輪に、交互に */
-const PLACE = Array.from({ length: MANY }, (_, i) => ({ a: i / MANY * Math.PI * 2, r: R * (i % 2 ? 0.50 : 0.86), up: 0.52 + 0.30 * dice(i, 31), size: 0.27 + 0.12 * dice(i, 32) }));
+const PLACE = Array.from({ length: MANY }, (_, i) => ({ a: i / MANY * Math.PI * 2, r: R * (i % 2 ? 0.50 : 0.86), up: 0.52 + 0.30 * dice(i, 31), size: 0.36 + 0.13 * dice(i, 32) }));
 const turnTo = (i: number) => Math.PI - PLACE[i].a;
 
-/** ゲーム分析：艦橋の、丸い星図。12 の星が 12 本の記事で、選んだ星が、こちらへ回ってきて、下から黄色に塗り替わる */
+/** ゲーム分析：艦橋の、丸い星図。1 つの星が 1 本の記事で、選んだ星が、こちらへ回ってきて、下から黄色に塗り替わる */
 export function chart() {
   const scene = new Scene(), sky = ground(), table = new Group(), wheel = new Group(), flat = look({ flat: true }), smooth = look();
   // 光る円盤：輪と、区域の境目と、目盛り

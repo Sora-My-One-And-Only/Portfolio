@@ -53,7 +53,7 @@ export const FOREST_ISLAND: Staged = {
     const look = await looks(small, th.env), folk = await cast(look, small), sets: Scene[] = [await camp(look, folk, rest), await dock(look, folk, rest), await lawn(look, folk, rest), await hall(look, folk, rest), await beach(look, green, folk, rest), await plaza(look, folk, rest)], side = await way(look, rest); th.roll.add(side.all, ...sets.map(one => one.all), ...folk.list.map(one => one.all)); await rest();
     const now = lightAt(12), year = seasonAt(180), text = plies(LOOK), wide = matchMedia(WIDE), egg = plays<Egg, ForestWord>(EGGS, onTouch, say, calm), at = new Vector3(), whole: View = { x: 0, y: 0, w: 1, h: 1, on: true };
     /** 章ごとの、帯の見せ方。come は、島が回ってくる進み（0〜1） */
-    const bands = IDS.map(() => ({ look: LOOK, top: 0, high: 1, come: 0, eye: null as PerspectiveCamera | null })); let [W, H, key, blank, seen, chief] = [4, 4, '', false, null as Element | null, -1];
+    const bands = IDS.map(() => ({ look: LOOK, top: 0, high: 1, come: 0, eye: null as PerspectiveCamera | null })); let [W, H, key, blank, seen, chief, settling] = [4, 4, '', false, null as Element | null, -1, 0];
     const over = (one: Object3D, up: number, side = 0) => { one.localToWorld(at.set(0, up / one.scale.y, 0)); at.x += side; return at; };
     // 書体があとから届くと、題名の板などの大きさが変わる
     const late = () => { key = ''; }; document.fonts.addEventListener('loadingdone', late);
@@ -104,7 +104,7 @@ export const FOREST_ISLAND: Staged = {
         // 専用ページを開いている間は、描かない
         if (!main) { if (!blank) { blank = true; th.renderer.setRenderTarget(null); th.renderer.setClearColor(0x9ee0f0, 1); th.renderer.clear(); } egg.tick(dt, -9, false, () => ({ x: 0, y: 0 })); lay('.world-forest', [], W, H); return; }
         const end = document.getElementById('ending'), slim = !wide.matches, flows = slim || calm || !HOLDS; if (!end) return; if (end !== seen || blank) { seen = end; blank = false; key = ''; text.clear(); bands.forEach(band => { band.come = 0; }); }
-        const next = `${W}x${H}${document.documentElement.lang}${document.documentElement.dataset.scene}${flows}${slim}`; if (next !== key) { key = next; fit(flows, slim); } if (flows) flowing(dt, time, slim); else pinned(dt, time);
+        const next = `${W}x${H}${document.documentElement.lang}${document.documentElement.dataset.scene}${flows}${slim}`; if (next !== key) { key = next; settling = 0.8; fit(flows, slim); } /* 窓の大きさを変えた直後は、部品の並びが、まだ決まりきっていない。落ち着いたころに、もう一度だけ合わせる */ else if (settling > 0 && (settling -= dt) <= 0) fit(flows, slim); if (flows) flowing(dt, time, slim); else pinned(dt, time);
       },
       drop() { document.fonts.removeEventListener('loadingdone', late); egg.stop(); text.clear(); IDS.forEach((_, i) => mark(i, 'data-there', false)); sets.forEach(one => one.drop()); side.drop(); folk.drop(); look.drop(); grass.drop(); wood.drop(); green.drop(); land.drop(); above.drop(); th.drop(); },
     };

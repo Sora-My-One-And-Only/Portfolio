@@ -115,7 +115,7 @@
   .bk-des-world figcaption { padding: 0 3.9cqi 1.3cqi; }
 }
 
-/* ===== 自作ツール ===== */
+/* ===== 専用の版面がない作品（works/PlainSpread.tsx） ===== */
 .bk-tool h3 { font-size: clamp(26px, 2.5cqi, 46px); font-weight: 600; line-height: 1.2; }
 .bk-tool .bk-lead { margin-top: 0.9cqi; font-weight: 700; }
 .bk-tool .bk-text { margin-top: 0.9cqi; }
@@ -126,8 +126,11 @@
   .bk-tool-art { width: auto; margin: -3.7cqi -3.5cqi 2.4cqi -3.9cqi; }
   .bk-tool + .bk-tool { flex-direction: column-reverse; padding-bottom: 0; }
   .bk-tool + .bk-tool .bk-tool-text { flex: 1; }
-  .bk-tools .bk-folio span:last-child, .bk-tools .bk-folio span:last-child b { color: rgb(255 255 255 / 0.78); }
+  .bk-tools:has(.bk-tool + .bk-tool) .bk-folio span:last-child, .bk-tools:has(.bk-tool + .bk-tool) .bk-folio span:last-child b { color: rgb(255 255 255 / 0.78); }
   .bk-tool + .bk-tool .bk-tool-art { margin: 3.2cqi -3.9cqi 0 -3.5cqi; }
+  .bk-tool:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5cqi; }
+  .bk-tool:only-child .bk-tool-art { margin-right: -1.75cqi; align-self: start; }
+  .bk-tool:only-child .bk-tool-text { padding-left: 1.75cqi; }
 }
 
 @media (max-width: 899px) {
@@ -166,4 +169,40 @@
   .bk-des-odds dl > div::after { height: 8px; margin-top: 6px; }
   .bk-des-cards { gap: 12px; }
   .bk-tool .bk-lead, .bk-tool .bk-text, .bk-list { margin-top: 14px; }
+}
+
+/* ===== 章の終わりに差しこんだ、細い 1 枚（works/MoreWorks.tsx）。見開きではないので、綴じ目もページ番号も付けない ===== */
+.bk-slip {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(24px, 4vw, 80px);
+  max-width: var(--bk-w);
+  margin: calc(var(--bk-gap) * 1.5) auto 0;
+  padding: clamp(30px, 2.7vw, 52px) clamp(28px, 3.9vw, 76px);
+  color: var(--c-ink);
+  background:
+    linear-gradient(color-mix(in srgb, var(--c-surface) 72%, transparent) 0 0),
+    var(--c-surface) url("../assets/textures/artbook-paper.webp") 0 0 / 384px 384px;
+  box-shadow: 0 22px 40px -32px rgb(8 14 30 / 0.6), 0 6px 14px -10px rgb(8 14 30 / 0.4);
+}
+.dark .bk-slip { background: linear-gradient(color-mix(in srgb, var(--c-surface) 95%, transparent) 0 0), var(--c-surface) url("../assets/textures/artbook-paper.webp") 0 0 / 384px 384px; }
+/* 表紙の帯（book-cover.css）と同じ、上と下の細い刷りの線 */
+.bk-slip::before { content: ''; position: absolute; inset: 8px 0; border-block: 1px solid color-mix(in srgb, var(--cover-accent) 55%, transparent); pointer-events: none; }
+.bk-slip h3 { font-size: clamp(26px, 2.5vw, 46px); font-weight: 600; line-height: 1.2; }
+.bk-slip .bk-lead { margin: 0.4em 0 1.1em; color: var(--c-ink-2); font-size: clamp(15.5px, 1.1vw, 20px); line-height: 1.7; }
+.bk-slip .bk-btn { font-size: clamp(15px, 1.1vw, 19px); }
+.bk-slip ul { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(196px, 18vw, 340px); gap: clamp(16px, 1.7vw, 32px); }
+.bk-slip li button { display: block; width: 100%; text-align: left; cursor: pointer; }
+.bk-slip li b { display: block; margin-top: 0.6em; font-size: clamp(15px, 1.06vw, 19px); font-weight: 700; line-height: 1.35; transition: color 0.2s; }
+.bk-slip li button:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 4px; }
+@media (hover: hover) {
+  .bk-slip li button:hover b { color: var(--c-accent); }
+  .bk-slip li button:hover img { transform: scale(1.03); }
+}
+@media (max-width: 899px) {
+  .bk-slip { display: block; margin-top: 24px; padding: 30px 22px 28px 26px; }
+  .bk-slip ul { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; gap: 14px; }
+  .bk-slip li:nth-child(n + 3) { display: none; }
 }

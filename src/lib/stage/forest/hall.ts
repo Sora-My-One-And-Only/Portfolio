@@ -1,4 +1,5 @@
 import { Color, Group } from 'three';
+import { frontArticles } from '../../../content/front-page';
 import { link } from '../../forest/link';
 import { piece, ring } from '../kirby/kit';
 import { clamp, dice, mix, ramp } from '../maths';
@@ -13,7 +14,7 @@ import { bloom, shelf, stone } from './props';
 import { plane, type Scene, type Slot } from './set';
 import { board, rim } from './wood';
 
-const S = chapterAt(3), TAU = Math.PI * 2, MANY = 12, /** たたくと、お金の出る石 */ ROCK = [-3.55, -1.55];
+const S = chapterAt(3), TAU = Math.PI * 2, MANY = frontArticles('forest').length, /** たたくと、お金の出る石 */ ROCK = [-3.55, -1.55];
 /** 博物館：石の壁・柱・三角の破風・緑青の屋根。破風には、うさぎの耳のしるし */
 export function museum() {
   const wall = '#f0e4cb', trim = '#fffaf0', roof = '#4f9c90', parts = [piece(slab(9.6, 4.6, 5.2, 0.08), wall, { at: [0, 2.6, 0] }, 0.14), piece(slab(10.4, 0.5, 6.4, 0.08), '#d8cdb6', { at: [0, 0.2, 0.3] }, 0.14), ...[0, 1, 2].map(i => piece(slab(4.6 - i * 0.2, 0.17, 0.5, 0.03), '#e2d8c2', { at: [0, 0.38 - i * 0.15, 3.6 + i * 0.36] }, 0.14)), piece(slab(10.2, 0.46, 6.0, 0.08), trim, { at: [0, 4.98, 0.25] }, 0.14)];
@@ -29,7 +30,7 @@ export function museum() {
 const potted = (x: number, z: number) => [piece(lathe([[0.001, 0], [0.23, 0], [0.29, 0.36], [0.33, 0.38], [0.33, 0.46], [0.27, 0.46], [0.001, 0.42]], 24), '#d77a50', { at: [x, 0, z] }, 0.3, BARE), piece(taper([[x, 0.4, z], [x, 0.95, z]], () => 0.045, 4, 8), '#8a6240', {}, 0.2, BARE), piece(loft(18, 26, (t, a) => { const f = (t - 0.5) * Math.PI, r = 0.40 * Math.cos(f) * (1 + 0.035 * Math.sin(a * TAU * 9 + t * 40)); return [x + Math.cos(a * TAU) * r, 1.24 + Math.sin(f) * 0.40, z + Math.sin(a * TAU) * r]; }), (_x, y) => new Color('#2f7f45').lerp(new Color('#74bf5a'), ramp(0.95, 1.6, y)), {}, 0.2)];
 const coin = () => [piece(lathe([[0.001, -0.022], [0.150, -0.022], [0.168, -0.010], [0.168, 0.010], [0.150, 0.022], [0.120, 0.014], [0.001, 0.014]], 26).rotateX(Math.PI / 2), '#f5b92e', {}, 0.9, 0.85), ...[1, -1].map(s => piece(loft(6, 10, (t, a) => { const f = t * Math.PI / 2; return [s * 0.030 + Math.cos(a * TAU) * 0.018 * Math.cos(f), 0.045 + Math.sin(a * TAU) * 0.050 * Math.cos(f), 0.014 + 0.016 * Math.sin(f)]; }), '#ffe08a', {}, 0.9, 0.6)), piece(loft(6, 14, (t, a) => { const f = t * Math.PI / 2; return [Math.cos(a * TAU) * 0.062 * Math.cos(f), -0.040 + Math.sin(a * TAU) * 0.050 * Math.cos(f), 0.014 + 0.018 * Math.sin(f)]; }), '#ffe08a', {}, 0.9, 0.6)];
 
-/** ゲーム分析：博物館の前に出した、屋根つきの展示の壁。12 の額。学芸員のくるみは、昼のうちは、椅子でうたた寝をしていて、額を選ぶと、目を覚まして説明する */
+/** ゲーム分析：博物館の前に出した、屋根つきの展示の壁。学芸員のくるみは、昼のうちは、椅子でうたた寝をしていて、額を選ぶと、目を覚まして説明する */
 export async function hall(look: Looks, cast: Cast, rest: () => Promise<void>): Promise<Scene> {
   const all = new Group(), still = shelf(), sized = shelf(), page = plane(3), { walnut, mochi } = cast.all; let felt: ReturnType<typeof leafOf> | null = null, frames: (Slot | null)[] = []; all.add(page, walnut.all);
   const house = new Group(); still.put(house, museum(), look.kit); stand(house, -2.2, S + 21.5, 0.06); all.add(house); await rest();

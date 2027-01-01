@@ -1,11 +1,14 @@
 import type { FC } from 'react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
 import { phrase } from '../../../lib/phrase';
 import type { AnalysisProps } from '../props';
 import { PairTitle } from './PairTitle';
 
-/** ゲーム分析：12 本の記事で縫った、1 枚のキルト。絵の布と題名の布が、市松に並ぶ */
+const ARTICLES = frontArticles('pair');
+
+/** ゲーム分析：記事を 1 組ずつ縫い合わせた、1 枚のキルト。絵の布と題名の布が、市松に並ぶ */
 export const PairAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
   return (
@@ -16,7 +19,7 @@ export const PairAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <button type="button" className="btn-3d-secondary" onClick={() => onOpen()}>{t.readAll}</button>
       </header>
       <ul className="pr-quilt">
-        {GAME_ANALYSES.map(article => (
+        {ARTICLES.map(article => (
           <li key={article.id}>
             <button type="button" onClick={() => onOpen(article.id)}>
               <span className="pr-patch"><img src={assetUrl(article.cover)} alt="" style={{ objectPosition: article.focus }} loading="lazy" /></span>

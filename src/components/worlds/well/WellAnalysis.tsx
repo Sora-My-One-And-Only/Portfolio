@@ -1,11 +1,14 @@
 import type { FC } from 'react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
 import type { AnalysisProps } from '../props';
 import { HiddenEgg } from './eggs';
 import { PixelImage } from './PixelImage';
 import { PixelText } from './PixelText';
 import { Candles } from './WellSecrets';
+
+const ARTICLES = frontArticles('well');
 
 /** ゲーム分析：孔雀の部屋の棚。記事が、棚の上の品物のように並ぶ */
 export const WellAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
@@ -18,7 +21,7 @@ export const WellAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <button type="button" className="btn-3d-secondary" onClick={() => onOpen()}>{t.readAll} ▶</button>
       </header>
       <ul className="wl-shelves">
-        {GAME_ANALYSES.map(article => (
+        {ARTICLES.map(article => (
           <li key={article.id}>
             <button type="button" onClick={() => onOpen(article.id)}>
               <span className="wl-thing"><PixelImage src={assetUrl(article.cover)} focus={article.focus} coarse={64} /><img src={assetUrl(article.cover)} alt="" style={{ objectPosition: article.focus }} loading="lazy" /></span>

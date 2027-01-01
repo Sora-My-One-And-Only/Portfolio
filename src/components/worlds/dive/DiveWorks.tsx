@@ -1,7 +1,7 @@
 import { useRef, type FC } from 'react';
 import { useMotionValueEvent } from 'motion/react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useMedia } from '../../../hooks/useWide';
@@ -21,9 +21,9 @@ let last = 0;
 
 /** 作品：地上。選ぶと、青い光の立った所へ次のポッドが落ちてきて、開いた中から、大きな絵が立ち上がる */
 export const DiveWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
-  const c = EDITORIAL_COPY[locale], many = PROJECTS_DATA.length, pinned = useMedia(WIDE) && !calm, area = useRef<HTMLElement>(null);
+  const c = EDITORIAL_COPY[locale], many = FRONT_WORKS.length, pinned = useMedia(WIDE) && !calm, area = useRef<HTMLElement>(null);
   const glide = useGlide({ count: many, start: last, unit: () => Math.min(620, innerWidth * 0.7), spring: { stiffness: 70, damping: 17, mass: 1.1 }, onTurn: i => { last = i; soundFX.playTurn(); } });
-  const { index } = glide, project = PROJECTS_DATA[index], { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held: glide.held });
+  const { index } = glide, project = FRONT_WORKS[index], { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held: glide.held });
   deck.at = glide.at.get();
   useMotionValueEvent(glide.at, 'change', value => { deck.at = value; });
   const open: WorksProps['onOpen'] = (work, play) => { carry(area.current?.querySelector('.dv-shot img') ?? null, '.work-stage img', { ms: 760, className: 'dv-carried' }); onOpen(work, play); };
@@ -42,7 +42,7 @@ export const DiveWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
           <WorkActions project={project} locale={locale} onOpen={open} />
         </article>
         <dl className="dv-facts" key={`${project.id}-facts`}>{project.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
-        <ol className="dv-calls">{PROJECTS_DATA.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} onClick={() => { hand(); glide.go(i); }}><Code of={codeOf(i)} /><span>{one.title[locale].split(/｜|: /)[0]}</span></button></li>)}</ol>
+        <ol className="dv-calls">{FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} onClick={() => { hand(); glide.go(i); }}><Code of={codeOf(i)} /><span>{one.title[locale].split(/｜|: /)[0]}</span></button></li>)}</ol>
         <div className="dv-more"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>
       </div>
     </section>

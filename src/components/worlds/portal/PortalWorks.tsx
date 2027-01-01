@@ -1,6 +1,6 @@
 import { useEffect, useState, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import { cue } from '../../../lib/stage/cue';
 import type { WorksProps } from '../props';
@@ -13,7 +13,7 @@ import { PortalSign } from './PortalSign';
 export const PortalWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [active, setActive] = useState(0);
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
   // 10 からが、作品の番号
   useEffect(() => { cue(10 + active)(); }, [active]);
 
@@ -24,7 +24,7 @@ export const PortalWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
         <div className="pt-plate pt-plate-works" data-sheet="info">
           <PortalSign index={2} title={c.worksTitle} lead={c.worksLead} />
           <div className="pt-tests" role="group" aria-label={c.worksTitle}>
-            {PROJECTS_DATA.map((one, i) => (
+            {FRONT_WORKS.map((one, i) => (
               <button key={one.id} type="button" aria-pressed={i === active} aria-label={one.title[locale]} title={one.title[locale]}
                 onClick={() => { soundFX.playTurn(); setActive(i); }}>{String(i + 1).padStart(2, '0')}</button>
             ))}

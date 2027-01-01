@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -15,8 +15,8 @@ import { Candles } from './WellSecrets';
 export const WellWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [active, setActive] = useState(0);
-  const project = PROJECTS_DATA[active];
-  const go = (i: number) => { soundFX.playTurn(); setActive((i + PROJECTS_DATA.length) % PROJECTS_DATA.length); };
+  const project = FRONT_WORKS[active];
+  const go = (i: number) => { soundFX.playTurn(); setActive((i + FRONT_WORKS.length) % FRONT_WORKS.length); };
   return (
     <section id="works" className="wl-section wl-works">
       <header>
@@ -27,7 +27,7 @@ export const WellWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
         <button type="button" className="wl-mural-frame" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(project)}><PixelImage key={project.id} src={project.image} focus={project.focus} /></button>
         <nav className="wl-rooms" aria-label={c.worksTitle}>
           <button type="button" onClick={() => go(active - 1)} aria-label="←">◀</button>
-          {PROJECTS_DATA.map((one, i) => <button key={one.id} type="button" className="wl-room" aria-pressed={i === active} aria-label={one.title[locale]} title={one.title[locale]} onClick={() => go(i)} />)}
+          {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="wl-room" aria-pressed={i === active} aria-label={one.title[locale]} title={one.title[locale]} onClick={() => go(i)} />)}
           <button type="button" onClick={() => go(active + 1)} aria-label="→">▶</button>
         </nav>
       </div>

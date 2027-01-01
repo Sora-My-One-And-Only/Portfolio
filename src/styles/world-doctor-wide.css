@@ -11,11 +11,11 @@
 
   .hb-works .hb-head { left: 60.5vw; right: 3vw; top: calc(var(--hb-bar) + var(--u) * 0.9); } .hb-works .hb-title { font-size: calc(var(--u) * 5); } .hb-works .hb-title:lang(zh) { font-size: calc(var(--u) * 5.9); } .hb-works .hb-title:lang(en) { font-size: calc(var(--u) * 5); } .hb-works .hb-lead { margin-top: calc(var(--u) * 1); }
   .hb-shot { left: 6.4vw; top: calc(var(--hb-bar) + var(--px) * 20); width: min(43vw, 41vh * 16 / 9); aspect-ratio: 16 / 9; }
-  .hb-seats { left: 6.4vw; width: min(43vw, 41vh * 16 / 9); bottom: 0; height: calc(var(--px) * 72); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .hb-seats span { bottom: 1px; height: calc(var(--px) * 11); }
+  .hb-seats { left: 6.4vw; width: min(43vw, 41vh * 16 / 9); bottom: 0; height: calc(var(--px) * 72); display: grid; grid-template-columns: repeat(var(--works), minmax(0, 1fr)); } .hb-seats span { bottom: 1px; height: calc(var(--px) * 11); }
   .hb-notes { left: 60.5vw; right: 3.4vw; top: calc(var(--hb-bar) + var(--u) * 16.6); } .hb-note h3 { font-size: calc(var(--u) * 2.1); } .hb-note h3:lang(zh) { font-size: calc(var(--u) * 2); } .hb-marks { margin: calc(var(--u) * 0.9) 0 calc(var(--u) * 1.5); } .hb-works .world-more { left: 60.5vw; bottom: calc(var(--u) * 2); }
 
   .hb-analysis .hb-head { left: 5vw; width: 29vw; top: calc(var(--hb-bar) + var(--u) * 0.9); } /* 日本語の題名は長いので、横の灯箱に掛からない大きさに抑える */ .hb-analysis .hb-title { font-size: min(calc(var(--u) * 5), 3.55vw); } .hb-analysis .hb-title:lang(zh) { font-size: calc(var(--u) * 4.7); } .hb-analysis .hb-title:lang(en) { font-size: calc(var(--u) * 4.6); } .hb-analysis .hb-title::after { right: 0; } .hb-analysis .hb-lead { margin-top: calc(var(--u) * 1); }
-  .hb-view { left: 38.5vw; width: 56vw; top: calc(var(--hb-bar) + var(--px) * 12); aspect-ratio: 1920 / 620; } .hb-films { left: 38.5vw; width: 56vw; top: calc(var(--hb-bar) + var(--px) * 34 + 56vw * 620 / 1920); bottom: calc(14vh + var(--px) * 9); display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); }
+  .hb-view { left: 38.5vw; width: 56vw; top: calc(var(--hb-bar) + var(--px) * 12); aspect-ratio: 1920 / 620; } .hb-films { left: 38.5vw; width: 56vw; top: calc(var(--hb-bar) + var(--px) * 34 + 56vw * 620 / 1920); bottom: calc(14vh + var(--px) * 9); display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
   .hb-tales { left: 5vw; width: 28.5vw; top: calc(var(--hb-bar) + var(--u) * 15.4); } .hb-tale h3 { font-size: calc(var(--u) * 1.95); } .hb-tale .btn-3d-primary { margin-top: calc(var(--u) * 1.4); } .hb-all { position: absolute !important; left: 5vw; bottom: calc(var(--u) * 2); }
 
   .hb-letter { left: 6vw; top: calc(50% + var(--hb-bar) * 0.3); width: 37vw; translate: 0 -50%; } .hb-letter .hb-title { font-size: calc(var(--u) * 6.4); } .hb-letter .hb-title:lang(zh) { font-size: calc(var(--u) * 7.4); } .hb-letter .hb-lead { margin-top: calc(var(--u) * 1.8); } .hb-mail { margin: calc(var(--u) * 1.8) 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.8); }
@@ -32,7 +32,7 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
-    .hb-chapter { --pinned: 1; } .hb-stage { position: sticky; top: 0; } .hb-top { height: 118vh; } .hb-about { height: 150vh; } .hb-works { height: 440vh; } .hb-analysis { height: 160vh; } .hb-contact { height: 145vh; }
+    .hb-chapter { --pinned: 1; } .hb-stage { position: sticky; top: 0; } .hb-top { height: 118vh; } .hb-about { height: 150vh; } .hb-works { height: calc(100vh + (var(--works) - 1) * 85vh); } .hb-analysis { height: 160vh; } .hb-contact { height: 145vh; }
     /* 章と章の間では、スクロールした分を打ち消しておき、動かすのは、踊る窓に任せる */
     html[data-scene='on'] .hb-in { animation: hb-hold-in 1s linear backwards, hb-hold-out 1s linear forwards; animation-timeline: --hb; animation-range: entry 0% entry 100%, exit 0% exit 100%; } html[data-scene='on'] .hb-stage { overflow: visible; }
   }

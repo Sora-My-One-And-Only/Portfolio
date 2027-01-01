@@ -1,5 +1,4 @@
 import { Group, type Mesh, NoColorSpace, Scene, TextureLoader, WebGLRenderer } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
 import { deck } from '../../dive/deck';
 import { hatch } from '../../dive/hatch';
 import { WIDE } from '../../dive/wide';
@@ -23,8 +22,9 @@ import { puffs } from './scraps';
 import { descent } from './sky';
 import { barracks, ease, recruit } from './soldier';
 import { across, eye, type Frame, shift } from './view';
+import { FRONT_WORKS } from '../../../content/front-page';
 
-const MANY = PROJECTS_DATA.length;
+const MANY = FRONT_WORKS.length;
 /** ポッドの大きさ。表紙・落ちる間・地上 */
 const SIZE = [1.42, 1.22, 1.06], SLIM = [0.80, 0.86, 0.76];
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'];
@@ -40,10 +40,10 @@ export const DIVE_WORLD: Staged = {
     const dom = marks(canvas, '.world-dive'), camera = eye(), frame: Frame = { aspect: 1.6, slim: false }, badge = emblem(256); badge.colorSpace = NoColorSpace;
     await rest(); const kit = await barracks(badge, rest);
     await rest(); const space = orbit(badge), sky = descent(), land = field(MANY), map = chart(), poster = await call(kit, badge, rest), sunrise = dawn(kit, badge), sheets = [space, sky, land, map, poster, sunrise];
-    await rest(); const works = foundry(badge), pods = PROJECTS_DATA.map((_, i) => pod(works, !i)), fall = new Scene(), row = new Group(), blaze = fire(works), dust = puffs();
+    await rest(); const works = foundry(badge), pods = FRONT_WORKS.map((_, i) => pod(works, !i)), fall = new Scene(), row = new Group(), blaze = fire(works), dust = puffs();
     const pilot = recruit(kit, { hole: pods[0].hole }), host = recruit(kit, { wind: 0.7 }), stance = ease(), peek = ease();
     pilot.all.scale.set(1.42, 1.42, 0.5); pilot.all.position.set(0, -0.93, -0.06); pods[0].port.add(pilot.all); pods[0].body.add(blaze); pods.forEach(one => row.add(one.all)); fall.add(row, host.all, dust.one);
-    const loader = new TextureLoader(), textures = PROJECTS_DATA.map((work, i) => loader.load(work.image, texture => { texture.colorSpace = NoColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; pods[i].pic.value = texture; pods[i].ready.value = 1; }));
+    const loader = new TextureLoader(), textures = FRONT_WORKS.map((work, i) => loader.load(work.image, texture => { texture.colorSpace = NoColorSpace; texture.anisotropy = 8; texture.needsUpdate = true; pods[i].pic.value = texture; pods[i].ready.value = 1; }));
     /** それぞれの着陸地点：落ちてくるまでの残り（1 は空の上、0 は着いた）と、開き具合 */
     const site = pods.map(() => ({ left: 1, open: 0, wait: 0 })), light = { site: 0, k: 0 }, shot: Sheet[] = pods.map(one => onto(one.screen, SCREEN.w, SCREEN.h, [0, 0, 0.01]));
     let [wideNow, highNow, shake, walk, was, hopping] = [2, 2, 9, 0, 0, 0];

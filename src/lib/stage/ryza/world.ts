@@ -1,5 +1,4 @@
 import { type Mesh, type PerspectiveCamera, type Scene, Vector3, WebGLRenderer } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
 import { link, WIDE } from '../../ryza/link';
 import { whirl } from '../../ryza/whirl';
 import type { Staged } from '../../scene/runner';
@@ -18,6 +17,7 @@ import { gate } from './gate';
 import type { Air } from './gouache';
 import { closet } from './rabbit';
 import { bead, curl, hoop, prickly, table, thread } from './table';
+import { FRONT_WORKS } from '../../../content/front-page';
 
 const HERE = '.world-ryza', GOLD = ink('#e6b95a'), PALE = ink('#fff0c4'), NONE: View = { x: 0, y: 0, w: 0, h: 0, on: false };
 /** 絵が釜へ沈む長さと、浮かんでくる長さ（秒） */
@@ -31,11 +31,11 @@ export const RYZA_WORLD: Staged = {
     const renderer = new WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
     renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.autoClear = false; renderer.setClearColor('#fbf4e2');
     await rest(); const kit = await closet(rest), land = await field(kit, rest); await rest(); const things = table(), fruit = prickly(kit); await rest(); const door = gate(kit); await rest();
-    const teal = orbLight(), water = deep(teal), wood = desk(teal), kettle = mouth(teal), balls = orbs(teal), ribbon = swallow(PROJECTS_DATA.map(one => one.image), one => renderer.initTexture(one)), under = strokes(2600), over = strokes(3000), play = eggs(calm), { spot } = play, wind: Point = { x: -999, y: -999 }, broad = matchMedia(WIDE), upright = (w: number, h: number) => !broad.matches && w < h * 1.2, v = new Vector3();
+    const teal = orbLight(), water = deep(teal), wood = desk(teal), kettle = mouth(teal), balls = orbs(teal), ribbon = swallow(FRONT_WORKS.map(one => one.image), one => renderer.initTexture(one)), under = strokes(2600), over = strokes(3000), play = eggs(calm), { spot } = play, wind: Point = { x: -999, y: -999 }, broad = matchMedia(WIDE), upright = (w: number, h: number) => !broad.matches && w < h * 1.2, v = new Vector3();
     const scenes: [Scene, PerspectiveCamera][] = [[land.scene, land.camera], ...things.map(one => [one.scene, one.camera] as [Scene, PerspectiveCamera]), [fruit.scene, fruit.camera], [door.scene, door.camera], [kettle.scene, kettle.camera], ...balls.map(one => [one.scene, one.camera] as [Scene, PerspectiveCamera]), [water.scene, water.camera], [wood.scene, wood.camera]];
     await rest(); if (!gone()) await compiled(renderer, scenes);
     /** shown：いま出ている絵。k：釜への沈みぐあい。knit・wound：金の線の、描けた割合 */
-    let [wide, high, unit, shown, k, knit, wound, fly, first] = [2, 2, 1, link.work, 0, 0, 0, -1, true]; const inside = PROJECTS_DATA.map((_, i) => +(i === shown));
+    let [wide, high, unit, shown, k, knit, wound, fly, first] = [2, 2, 1, link.work, 0, 0, 0, -1, true]; const inside = FRONT_WORKS.map((_, i) => +(i === shown));
     const blow = ({ clientX, clientY, pointerType }: PointerEvent) => { if (pointerType === 'mouse') { wind.x = clientX; wind.y = clientY; } }, calmAir = () => { wind.x = wind.y = -999; }; addEventListener('pointermove', blow, { passive: true }); document.documentElement.addEventListener('pointerleave', calmAir);
     const whole = () => { renderer.setScissorTest(false); renderer.setViewport(0, 0, wide * unit, high * unit); }, show = (scene: Scene, camera: PerspectiveCamera, sky: Air, view: View) => { frame(renderer, view, camera, sky, high, unit); renderer.render(scene, camera); };
 
@@ -43,7 +43,7 @@ export const RYZA_WORLD: Staged = {
     function brewing(views: Record<string, View>, dt: number, time: number) {
       const back = views.deep, shot = document.querySelector<HTMLElement>(`${HERE} [data-shot]`), pan = views.kettle ?? NONE, picture = views.shot ?? NONE, goal = link.work, lip = kettle.lip(pan), rows = balls.map((_, i) => views[`orb-${i}`] ?? NONE), touchy = !broad.matches;
       if (calm || !pan.w || !ribbon.ready(shown) || !ribbon.ready(goal)) { if (shown !== goal) { shown = goal; k = 0; } } else if (shown !== goal) { if (fly < 0) fly = 0; k = Math.min(1, k + dt / SINK); if (k === 1) { shown = goal; kettle.splash(); fly = -1; } } else k = Math.max(0, k - dt / RISE);
-      if (first) PROJECTS_DATA.forEach((_, i) => ribbon.warm(i));
+      if (first) FRONT_WORKS.forEach((_, i) => ribbon.warm(i));
       if (shown !== goal && fly >= 0) fly += dt; else fly = -1; shot?.toggleAttribute('data-sunk', k > 0 || shown !== goal); wound += (+(back.y < high * 0.45) - wound) * (calm ? 1 : 1 - Math.exp(-dt * 1.5));
       whole(); water.m.uniforms.hub.value = [(lip.x - back.x) / back.w, 1 - (lip.y - back.y) / back.h]; (water.m.uniforms.tone.value as ReturnType<typeof raw>).lerp(raw(BREWS[shown][1]), first ? 1 : 1 - Math.exp(-dt * 4)); show(water.scene, water.camera, teal, back); teal.time.value = time;
       over.begin(); const at = (one: View) => ({ x: one.x + one.w / 2, y: one.y + one.h / 2 });
@@ -77,7 +77,7 @@ export const RYZA_WORLD: Staged = {
         // 1 プロフィール：クリーム色の敷き布に並べた、4 つの持ちもの
         const seats = things.map((_, i) => views[`item-${i}`] ?? NONE), seen = seats.some(one => one.on);
         if (seen) {
-          PROJECTS_DATA.forEach((_, i) => ribbon.warm(i)); const mid = (one: View) => Math.abs(one.y + one.h / 2 - high * 0.5), touchy = !broad.matches, now = link.item >= 0 ? link.item : touchy ? seats.reduce((a, one, i) => (mid(one) < mid(seats[a]) ? i : a), 0) : -1; if (!touchy) knit += (+(seats[0].y < high * 0.62) - knit) * (calm ? 1 : 1 - Math.exp(-dt * 1.1));
+          FRONT_WORKS.forEach((_, i) => ribbon.warm(i)); const mid = (one: View) => Math.abs(one.y + one.h / 2 - high * 0.5), touchy = !broad.matches, now = link.item >= 0 ? link.item : touchy ? seats.reduce((a, one, i) => (mid(one) < mid(seats[a]) ? i : a), 0) : -1; if (!touchy) knit += (+(seats[0].y < high * 0.62) - knit) * (calm ? 1 : 1 - Math.exp(-dt * 1.1));
           whole(); under.begin(); thread(under, seats, things.map(one => one.on), touchy ? 0 : knit, time); under.end(); renderer.render(under.scene, under.camera);
           things.forEach((one, i) => { const view = seats[i]; one.tick(time, dt, now === i, pointer); if (!view.on) return; renderer.clearDepth(); show(one.scene, one.camera, one.sky, view); });
         }

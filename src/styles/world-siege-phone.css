@@ -20,7 +20,7 @@
   .sg-ending .sg-stage { height: calc(100svh - var(--sg-tab)); min-height: 560px; grid-template-rows: auto minmax(0, 1fr); } .sg-ending .sg-stage::before { display: none; } .sg-bye { grid-row: 1; display: grid; justify-items: center; gap: 20px; padding: calc(var(--sg-bar) + 5svh) 18px 0; text-align: center; } .sg-bye h2 { font-size: clamp(25px, 6.8vw, 60px); } .sg-bye h2:lang(en) { font-size: clamp(38px, 10.4vw, 80px); } .sg-ending .sg-band { grid-row: 2; height: auto; } .sg-ending .world-colophon { position: absolute; z-index: 14; left: 16px; right: 16px; bottom: 12px; max-width: none; }
 }
 @media (min-width: 640px) and (max-width: 1023px), (min-width: 640px) and (max-aspect-ratio: 11/10) {
-  .sg-card dl > div { grid-template-columns: 9em minmax(0, 1fr); } .sg-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sg-walls { flex-wrap: nowrap; } .sg-walls li { flex: 1 1 0; } .sg-feeds ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .sg-card dl > div { grid-template-columns: 9em minmax(0, 1fr); } .sg-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sg-walls { flex-wrap: nowrap; } .sg-walls li { flex: 1 1 0; } .sg-feeds ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sg-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
 }
 
 /* 狭い画面のヘッダー：間取り図は、下の端へ移す */

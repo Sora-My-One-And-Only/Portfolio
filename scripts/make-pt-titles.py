@@ -12,9 +12,9 @@ sys.path.insert(0, str(Path(sys.argv[1]) / 'paint'))
 from brush import F, Sheet, blur, sat, smooth  # noqa: E402
 
 HERE = Path(__file__).resolve().parent; OUT = HERE.parent / 'src/assets/worlds/pt'; CELL = 512; EM = 460; BASE = 410
-ROWS = {0: 'プロフィール作品一覧ゲーム分析・研究連絡先', 1: '个人档案精选作品游戏分析研究联系方式', 3: 'ACDEFGIKLMNOPRSTWY'}
+ROWS = {0: 'プロフィール主な作品ゲーム分析・研究連絡先', 1: '个人档案精选作品游戏分析研究联系方式', 3: 'ACDEFGIKLMNOPRSTWY'}
 TITLES = {
-    'about': dict(ja=['プロフィール'], zh=['个人档案'], en=['PROFILE']), 'works': dict(ja=['作品一覧'], zh=['精选作品'], en=['SELECTED WORKS']),
+    'about': dict(ja=['プロフィール'], zh=['个人档案'], en=['PROFILE']), 'works': dict(ja=['主な作品'], zh=['精选作品'], en=['SELECTED WORKS']),
     'analysis': dict(ja=['ゲーム分析・研究'], zh=['游戏分析研究'], en=['GAME ANALYSIS']), 'analysis2': dict(ja=['ゲーム分析', '研究'], zh=['游戏分析', '研究'], en=['GAME', 'ANALYSIS']), 'contact': dict(ja=['連絡先'], zh=['联系方式'], en=['CONTACT']),
 }
 WIDE = Image.open(sys.argv[2]).convert('L'); AROUND = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]
@@ -139,10 +139,11 @@ def write(rows, lang, seed):
     # 上の余り（字の上の端から）と、下の余り（いちばん下の線から）
     return Image.fromarray((sat(full) * 255 + .5).astype(np.uint8), 'RGBA'), [int(x1 - x0), int(y1 - y0), round(float(high - 78 - y0 / K), 1), round(float(y1 / K - (H - 62) - 4), 1)]
 
+SEEDS = {('works', 'ja'): 627}   # 長く垂れたしずくが、すぐ下の前置きの字に届いてしまう題名は、別の垂れ方を選ぶ
 sizes, sheet = {}, []
 for i, (name, words) in enumerate(TITLES.items()):
     for j, (lang, rows) in enumerate(words.items()):
-        im, size = write(rows, lang, 20 + i * 7 + j * 3); im.save(OUT / f'title-{name}-{lang}.webp', quality=84, method=6, alpha_quality=92); sizes.setdefault(name, {})[lang] = size; sheet.append(im); print(name, lang, size, (OUT / f'title-{name}-{lang}.webp').stat().st_size)
+        im, size = write(rows, lang, SEEDS.get((name, lang), 20 + i * 7 + j * 3)); im.save(OUT / f'title-{name}-{lang}.webp', quality=84, method=6, alpha_quality=92); sizes.setdefault(name, {})[lang] = size; sheet.append(im); print(name, lang, size, (OUT / f'title-{name}-{lang}.webp').stat().st_size)
 (HERE.parent / 'src/lib/pt/titles.json').write_text(json.dumps(sizes), encoding='utf-8', newline='\n')
 if len(sys.argv) > 3:
     W = 1500; x = y = high = 0; to = Image.new('RGB', (W, 2400), (74, 64, 38))

@@ -36,7 +36,7 @@
 
   /* ゲーム分析 */
   .gh-analysis { padding: 74px 0 60px; } .gh-analysis .gh-head { padding-right: 22px; } .gh-analysis .gh-head > button { min-height: 44px; margin: 0 0 0 -0.7em; }
-  .gh-hung { overflow-x: auto; scrollbar-width: none; margin-top: 18px; } .gh-hung > .gh-rope { width: 800px; } .gh-hung > ul { width: 800px; padding: 0 12px; min-height: 246px; } .gh-hung button { min-height: 130px; max-height: 196px; font-size: 14px; }
+  .gh-hung { margin-top: 18px; } .gh-hung > ul { padding: 0 4px; min-height: 246px; } .gh-hung button { min-width: 40px; min-height: 130px; max-height: 196px; font-size: 14.5px; }
   .gh-emaki { --pic-h: calc(84vw * 620 / 1920); --words: 0px; --gap: 0px; --page: 88vw; height: auto; margin-top: 8px; } .gh-emaki-window { height: calc(var(--pic-h) + 236px); }
   .gh-spool:first-child { width: calc(9px + var(--at) * 0.8px); } .gh-spool:last-child { width: calc(9px + (var(--n) - var(--at)) * 0.8px); } .gh-spool::before, .gh-spool::after { left: 1px; right: 1px; width: auto; height: 9px; }
   .gh-emaki-window::before, .gh-emaki-window::after { width: 22px; }

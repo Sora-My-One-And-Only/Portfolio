@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { RESCUE_WORDS } from '../../../content/world-words/rescue';
 import { soundFX } from '../../../lib/sound';
 import { point, poke } from '../../../lib/stage/egg';
@@ -16,7 +16,7 @@ const PLACES = ['1 / 1 / 6 / 10', '1 / 10 / 5 / 17', '6 / 1 / 10 / 8', '5 / 10 /
 export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [at, setAt] = useState(0);
-  const project = PROJECTS_DATA[at];
+  const project = FRONT_WORKS[at];
   const golden = useTold('gold') === 'yes';
   const pick = (i: number) => {
     if (i === at) return;
@@ -29,7 +29,7 @@ export const RescueWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
         <header><h2>{c.worksTitle}</h2><p>{c.worksLead}</p></header>
         <div className="rs-case">
           <ul data-sheet="case">
-            {PROJECTS_DATA.map((one, i) => (
+            {FRONT_WORKS.map((one, i) => (
               <li key={one.id} style={{ gridArea: PLACES[i] }}>
                 <button type="button" aria-pressed={i === at} aria-label={one.title[locale]} onClick={() => pick(i)}><img src={one.image} alt="" /></button>
               </li>

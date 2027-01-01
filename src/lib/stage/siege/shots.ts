@@ -1,8 +1,9 @@
 import { CanvasTexture, Color, SRGBColorSpace, type WebGLRenderer } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
-import { PROJECTS_DATA } from '../../../content/works';
 import { assetUrl } from '../../asset-url';
 import { picture } from '../load';
+import { FRONT_WORKS, frontArticles } from '../../../content/front-page';
+
+const ARTICLES = frontArticles('siege');
 
 /** 絵 1 枚と、その、だいたいの色（部屋が、この色に染まる） */
 export interface Shot { map: CanvasTexture; tone: Color }
@@ -18,12 +19,12 @@ function blank(wide: number, high: number, sharp: number): Shot & { fill(url: st
     },
   };
 }
-/** 作品 5 枚と、記事 12 枚。いま見ているものの近くから、順に開く */
+/** 作品の絵と、記事の絵。いま見ているものの近くから、順に開く */
 export function shots(renderer: WebGLRenderer, small: boolean, sharp: number, gone: () => boolean) {
-  const works = PROJECTS_DATA.map(() => blank(small ? 960 : 1280, small ? 540 : 720, sharp)), feeds = GAME_ANALYSES.map(() => blank(small ? 960 : 1440, small ? 310 : 465, sharp));
+  const works = FRONT_WORKS.map(() => blank(small ? 960 : 1280, small ? 540 : 720, sharp)), feeds = ARTICLES.map(() => blank(small ? 960 : 1440, small ? 310 : 465, sharp));
   return {
     works: works as Shot[], feeds: feeds as Shot[],
-    async load(rest: () => Promise<void>) { for (const [one, url] of [...works.map((one, i) => [one, PROJECTS_DATA[i].image] as const), ...feeds.map((one, i) => [one, assetUrl(GAME_ANALYSES[i].cover)] as const)]) { if (gone()) return; try { await one.fill(url); } catch { continue; } if (gone()) return; renderer.initTexture(one.map); await rest(); } },
+    async load(rest: () => Promise<void>) { for (const [one, url] of [...works.map((one, i) => [one, FRONT_WORKS[i].image] as const), ...feeds.map((one, i) => [one, assetUrl(ARTICLES[i].cover)] as const)]) { if (gone()) return; try { await one.fill(url); } catch { continue; } if (gone()) return; renderer.initTexture(one.map); await rest(); } },
     drop() { for (const one of [...works, ...feeds]) one.map.dispose(); },
   };
 }

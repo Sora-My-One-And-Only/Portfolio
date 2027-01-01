@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, Group, Mesh, type PerspectiveCamera, PlaneGeometry, RepeatWrapping, ShaderMaterial, type Texture, TextureLoader, Vector2, Vector3 } from 'three';
 import { TRUE } from '../shades';
 import { type Light, turfAt, STEP } from './hours';
+import { ROW, STATIONS } from './stations';
 
 /** 仕上げの明るさ（theatre.ts の exposure・make-kirby-set.py と、そろえる） */
 export const BRIGHT = 0.86;
@@ -47,7 +48,7 @@ export async function turf(small: boolean) {
   const fragment = `uniform sampler2D lawn, meadow, tall; uniform vec3 turf, hush, mid; uniform float much, time, push[4], lamp[4], wind, trim; varying vec3 at; varying vec4 one;
     void main() { float h = at.y / (one.z * 0.5 * (one.x > 0.9 ? trim : 1.0)), lean = h * h * (0.030 * sin(at.x * 0.9 + time * 1.5 + one.w * 3.0) + 0.014 * sin(at.x * 2.7 - time * 2.3 + one.w)) * wind; vec2 d = (at.xz - vec2(push[0], push[1])) / push[2]; float near = push[3] * exp(-dot(d, d)); lean -= sign(d.x) * near * h * 0.35 * min(1.0, abs(d.x) * 2.0);
       vec2 q = vec2((at.x - lean) / (4.0 * one.z) + one.w * 0.377, h * (1.0 + near * 1.1)); vec2 a = dFdx(q), b = dFdy(q); if (q.y > 1.0) discard; vec4 c = one.y < 0.5 ? textureGrad(lawn, q, a, b) : one.y < 1.5 ? textureGrad(meadow, q, a, b) : textureGrad(tall, q, a, b);
-      vec2 s = vec2(at.x - ${STEP}.0 * floor(at.x / ${STEP}.0 + 0.5) - 0.30, at.z + 0.10) / vec2(at.x > ${STEP * 9 - 4}.0 ? 0.42 : 1.30, 1.35); float dark = 0.85 * exp(-dot(s, s) * dot(s, s)), away = smoothstep(9.0, 46.0, mid.z - at.z), low = smoothstep(0.0, 0.55, h);
+      vec2 s = vec2(at.x - ${STEP}.0 * floor(at.x / ${STEP}.0 + 0.5) - 0.30, at.z + 0.10) / vec2(at.x > ${STEP * (STATIONS - 1) - 4}.0 ? 0.42 : 1.30, 1.35); float dark = 0.85 * exp(-dot(s, s) * dot(s, s)), away = smoothstep(9.0, 46.0, mid.z - at.z), low = smoothstep(0.0, 0.55, h);
       vec3 light = seen_(c.rgb) * turf * (1.0 - 0.45 * dark) * mix(0.74, 1.06, low); vec2 lit = (at.xz - vec2(lamp[0], lamp[1])) / vec2(lamp[2], lamp[2] * 0.8); light += seen_(c.rgb * vec3(1.0, 0.86, 0.52)) * lamp[3] * exp(-dot(lit, lit)) * mix(0.5, 1.1, low); gl_FragColor = vec4(mix(light, seen_(pow(hush, vec3(1.0 / 2.2))), away * (much + 0.12)), c.a * smoothstep(1.0, 0.94, q.y)); }`;
   const look = new ShaderMaterial({ uniforms: own, vertexShader: vertex, fragmentShader: `${SEEN}\n${fragment}`, transparent: true, depthWrite: false });
   const strip = (rows: Row[], order: number) => {
@@ -68,12 +69,12 @@ export async function turf(small: boolean) {
 /** 置き場のうしろの店 1 枚（m。scripts/scenes/kirby_town.py の WIDE・HIGH と、そろえる） */
 const PIECE = { wide: 7.6, high: 5.7, low: -0.25, z: -3 };
 /** うしろの店。近づいたときに、はじめて読みこむ。lean は、店ごとの横のずれ（m。文章を書く空の側を、あけておく） */
-export function shops(count: number, step: number, lean: (i: number) => number) {
+export function shops(step: number, lean: (thing: number) => number) {
   const all = new Group(), shape = new PlaneGeometry(PIECE.wide, PIECE.high), asked = new Set<number>(), made = new Map<number, Mesh>(); let gone = false;
   return {
     all,
     /** at の置き場と、その両どなりを用意する */
-    async near(at: number, reach = 1) { await Promise.all(Array.from({ length: count }, (_, i) => i).filter(i => Math.abs(i - at) <= reach && !asked.has(i)).map(async i => { asked.add(i); const map = await plate(`shop${i}`).catch(() => { asked.delete(i); return null; }); if (!map) return; if (gone) { map.dispose(); return; } const one = new Mesh(shape, flat('varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', 'uniform sampler2D art; uniform vec3 tone; varying vec2 v; void main() { vec4 c = texture2D(art, v); gl_FragColor = vec4(seen_(c.rgb) * tone, c.a); }', { art: { value: map }, tone: { value: new Color(1, 1, 1) } })); one.position.set(i * step + lean(i), PIECE.low + PIECE.high / 2, PIECE.z); one.renderOrder = -12; made.set(i, one); all.add(one); })); },
+    async near(at: number, reach = 1) { await Promise.all(Array.from({ length: STATIONS - 1 }, (_, i) => i).filter(i => Math.abs(i - at) <= reach && !asked.has(i)).map(async i => { asked.add(i); const map = await plate(`shop${ROW[i]}`).catch(() => { asked.delete(i); return null; }); if (!map) return; if (gone) { map.dispose(); return; } const one = new Mesh(shape, flat('varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', 'uniform sampler2D art; uniform vec3 tone; varying vec2 v; void main() { vec4 c = texture2D(art, v); gl_FragColor = vec4(seen_(c.rgb) * tone, c.a); }', { art: { value: map }, tone: { value: new Color(1, 1, 1) } })); one.position.set(i * step + lean(ROW[i]), PIECE.low + PIECE.high / 2, PIECE.z); one.renderOrder = -12; made.set(i, one); all.add(one); })); },
     /** 店は、それぞれの置き場の時刻の光で焼いてある。ほかの時刻に見えるときは、いまの光の色を掛ける */
     tint(now: Light) { made.forEach((one, i) => { const own = turfAt(i); (one.material as ShaderMaterial).uniforms.tone.value.setRGB(now.turf.r / own.r, now.turf.g / own.g, now.turf.b / own.b); }); },
     drop() { gone = true; made.forEach(one => { const look = one.material as ShaderMaterial; (look.uniforms.art.value as Texture).dispose(); look.dispose(); }); shape.dispose(); },

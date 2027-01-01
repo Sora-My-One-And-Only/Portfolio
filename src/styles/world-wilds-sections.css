@@ -82,7 +82,7 @@
 /* 広い画面では、章を留めて、カードと依頼書が、風に運ばれてくるのを見せる */
 @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .mw-about { height: 178vh; --pinned: 1; } .mw-works { height: 420vh; --pinned: 1; } .mw-analysis { height: 150vh; --pinned: 1; } :is(.mw-about, .mw-works, .mw-analysis) > .mw-stage { position: sticky; top: 0; }
+    .mw-about { height: 178vh; --pinned: 1; } .mw-works { height: calc(100vh + (var(--works) - 1) * 80vh); --pinned: 1; } .mw-analysis { height: 150vh; --pinned: 1; } :is(.mw-about, .mw-works, .mw-analysis) > .mw-stage { position: sticky; top: 0; }
     .mw-about { view-timeline: --about block; } .mw-hunter { animation: mw-arrive 1s cubic-bezier(0.2, 0.7, 0.3, 1) both, mw-leave 1s ease-in forwards; animation-timeline: --about; animation-range: entry 62% contain 26%, contain 88% exit 36%; transform-origin: 80% -30%; }
     .mw-works { view-timeline: --works block; } .mw-board { animation: mw-show 1s ease-out both; animation-timeline: --works; animation-range: entry 84% entry 100%; }
   }
