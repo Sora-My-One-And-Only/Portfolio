@@ -37,7 +37,7 @@ html[data-world="hifi"], html[data-world="hifi"] body { background: var(--c-bg);
 
 /* 題名：太い斜めの字を、まん中で斜めに断ち切って、上と下を、少しずらす。拍のたびに、切れ目が、わずかに開く */
 .hf-title, .hf-thanks h2 { margin: 0; width: max-content; max-width: 100%; font-family: var(--font-display); font-weight: 400; line-height: 1.12; letter-spacing: 0; white-space: nowrap; }
-.hf-title:lang(ja), .hf-thanks:lang(ja) h2, .hf-plate b:lang(ja), .hf-side > p:lang(ja) { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; }
+.hf-title:lang(ja), .hf-thanks:lang(ja) h2, .hf-plate b:lang(ja) { font-family: 'Noto Sans JP', sans-serif; font-weight: 900; }
 .hf-split { position: relative; display: inline-block; padding: 0.02em 0.16em 0.06em 0.10em; transform: skewX(-10deg); color: transparent; } .hf-title:lang(zh) { font-weight: 900; } .hf-title:lang(en) { font-style: italic; font-weight: 900; line-height: 1; } .hf-split:lang(en) { transform: none; }
 .hf-split::before, .hf-split::after { content: attr(data-text) / ""; position: absolute; inset: 0; padding: inherit; color: var(--word, var(--hf-ink)); text-shadow: 0.055em 0.055em 0 var(--drop, var(--hf-red)); pointer-events: none; }
 /* 切り口は、幅の割合でなく em で書く：長い題名でも角度が寝ず、切れるのは 1〜2 文字だけで、取り消し線に見えない */

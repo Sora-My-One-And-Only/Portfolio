@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { NIER_WORDS } from '../../../content/world-words/nier';
 import { assetUrl } from '../../../lib/asset-url';
 import { carry } from '../../../lib/carry';
@@ -9,12 +10,14 @@ import { soundFX } from '../../../lib/sound';
 import type { AnalysisProps } from '../props';
 import { Skyline } from './Skyline';
 
+const ARTICLES = frontArticles('nier');
+
 /** 最後に見ていた記事。戻ったときに、同じ所を見せる */
 let last = 0;
 
 /** ゲーム分析：下に、記事の数だけ建物が並ぶ。上に、いま指している 1 本の記録 */
 export const NierAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
-  const t = ANALYSIS_COPY[locale], [now, setNow] = useState(last), one = GAME_ANALYSES[now];
+  const t = ANALYSIS_COPY[locale], [now, setNow] = useState(last), one = ARTICLES[now];
   const pick = (i: number) => { if (i === now) return; last = i; setNow(i); soundFX.playTurn(); };
   const open = () => { carry(document.querySelector('.ni-cover-strip img'), '.world-nier > div .card-3d-console > button > img', { ms: 720, className: 'ni-carried' }); onOpen(one.id); };
   return (

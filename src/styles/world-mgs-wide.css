@@ -46,7 +46,7 @@
 /* 章を画面に留めて、箱をかぶっている間に、その場で場所を替える */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
-    .mg-chapter { --pinned: 1; } .mg-stage { position: sticky; top: 0; overflow: visible; } .mg-top { height: 118vh; } .mg-about { height: 150vh; } .mg-works { height: 440vh; } .mg-analysis { height: 165vh; } .mg-contact { height: 145vh; }
+    .mg-chapter { --pinned: 1; } .mg-stage { position: sticky; top: 0; overflow: visible; } .mg-top { height: 118vh; } .mg-about { height: 150vh; } .mg-works { height: calc(100vh + (var(--works) - 1) * 85vh); } .mg-analysis { height: 165vh; } .mg-contact { height: 145vh; }
     html[data-scene='on'] .mg-in { position: fixed; } html[data-scene='on'] .mg-chapter:not([data-on]) .mg-in { opacity: 0; } html[data-scene='on'] .mg-chapter:not([data-now]) :is(.mg-in, .mg-in *) { pointer-events: none; }
     /* 箱を持ち上げると、間のあいた題名が、つまっていく */
     .mg-title > span { transition: letter-spacing 1000ms cubic-bezier(0.16, 0.8, 0.2, 1) 620ms; } .mg-ep::after { transition: scale 800ms cubic-bezier(0.3, 0, 0.1, 1) 800ms; } html[data-scene='on'] .mg-chapter:not([data-on]) .mg-title > span { letter-spacing: 0.46em; transition: none; } html[data-scene='on'] .mg-chapter:not([data-on]) .mg-ep::after { scale: 0 1; transition: none; }

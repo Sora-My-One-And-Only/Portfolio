@@ -1,27 +1,31 @@
 import type { FC } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { PAGE } from '../../content/artbook/pages';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../content/game-analysis';
+import { frontArticles } from '../../content/front-page';
+import { ANALYSIS_COPY } from '../../content/game-analysis';
 import type { Locale } from '../../content/interface-copy';
 import { EDITORIAL_COPY } from '../../content/site-copy';
 import { usePointedArticle } from '../../hooks/usePointedArticle';
 import { assetUrl } from '../../lib/asset-url';
 import { phrase } from '../../lib/phrase';
+import { shortGame } from '../../lib/short-game';
 import { soundFX } from '../../lib/sound';
 import { Spread } from '../home/book/Spread';
 
+/** 目次に載せる記事。残りは「記事をすべて読む」の先の、記事の一覧で見てもらう */
+const ARTICLES = frontArticles();
 const READ: Record<Locale, string> = { ja: 'この記事を読む', zh: '读这篇', en: 'Read this article' };
 
 /**
- * ゲーム分析の章 (`#analysis`)。見開きの端から端までの絵と、右のページの目次。
- * 目次の題名を指すと、絵と、左のページの紹介が、その記事のものに替わる。狭い画面では、絵の付いた目次を縦に並べる
+ * ゲーム分析の章 (`#analysis`)。見開きの端から端までの絵と、右のページの、絵の付いた目次。
+ * 目次の題名を指すと、絵と、左のページの紹介が、その記事のものに替わる。狭い画面では、目次の絵を大きくして、縦に並べる
  */
 export const GameAnalysisSection: FC<{
   locale: Locale;
   onOpen: (analysisId?: string) => void;
 }> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
-  const { now, before, point } = usePointedArticle(GAME_ANALYSES);
+  const { now, before, point } = usePointedArticle(ARTICLES);
   const chapter = EDITORIAL_COPY[locale].nav.analysis;
 
   return (
@@ -53,7 +57,7 @@ export const GameAnalysisSection: FC<{
 
         <div className="bk-leaf bk-titles">
           <ol>
-            {GAME_ANALYSES.map((article) => (
+            {ARTICLES.map((article) => (
               <li key={article.id}>
                 <button
                   type="button"
@@ -63,7 +67,7 @@ export const GameAnalysisSection: FC<{
                   onClick={() => onOpen(article.id)}
                 >
                   <img src={assetUrl(article.cover)} width={1920} height={620} alt="" loading="lazy" decoding="async" draggable={false} />
-                  <span>{phrase(article.title[locale])}</span>
+                  <span><small>{shortGame(article.game[locale])}</small>{phrase(article.title[locale])}</span>
                 </button>
               </li>
             ))}

@@ -1,6 +1,6 @@
 import type { DoctorEgg } from '../../doctor/link';
 import { mix, ramp } from '../maths';
-import { crawl, drinker, peeker, sleepless, sleeve } from './acts';
+import { crawl, drinker, peeker, sleepless, sleeve, TRAIL } from './acts';
 import { stand, type Eyes, type Hare, type Wear } from './hare';
 import { bed } from './kit';
 import type { Outside } from './outside';
@@ -70,7 +70,7 @@ export function lounge(s: Scene, room: Room, shot: Sign | undefined, seats: Sign
 
 /** 小さな虫：とげの付いた、まるい体 */
 function bug({ pad, glow }: Pens, x: number, y: number, flat: number, step: number) { const art = part(flat > 0.5 ? 'splat' : `bug${step}`, 17, 15, p => { if (flat > 0.5) { p.oval(8, 11, 6, 2, 'rose', 4); return; } for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + step * 0.4; p.seg(8, 7, 8 + Math.cos(a) * 6, 7 + Math.sin(a) * 5.4, 0.7, 'rose', 4.6); } p.oval(8, 7, 4.2, 3.8, 'rose', 4.4, 1.4); p.box(6, 6, 1, 2, 'cloth', 7); p.box(9, 6, 1, 2, 'cloth', 7); }); pad.drawImage(art, Math.round(x) - 8, Math.round(y) - 7); if (flat < 0.5) dot(glow, x - 2, y - 2, 4, 4, tone('rose', 3)); }
-/** 放射線の部屋：12 枚の写真。虫が渡り歩いた写真は、横にずれて乱れる */
+/** 放射線の部屋：記事の数だけの写真。虫が渡り歩いた写真は、横にずれて乱れる */
 export function reading(s: Scene, room: Room, films: Sign[], xray: Xrays) {
   const { pens, now, time } = s, { pad } = pens, t = s.at('bug'), run = crawl(t), { doctor, bug: home } = room.spots; begin(pens, room.back);
   const place = (i: number): Spot => (i < 0 || !films[i] ? home : [films[i].x + films[i].w / 2, films[i].y + films[i].h / 2]), hurt = run && run.hit < 0.3 ? run.been : [];
@@ -79,7 +79,7 @@ export function reading(s: Scene, room: Room, films: Sign[], xray: Xrays) {
     if (art) { if (!hurt.includes(i)) pad.drawImage(art, x + 2, y + 3); else for (let j = 0; j < art.height; j += 2) { const by = Math.round((dice(j + i * 9, Math.floor(time * 9)) - 0.5) * 9), from = Math.max(0, -by), wide = art.width - Math.abs(by); pad.drawImage(art, from, j, wide, 2, x + 2 + Math.max(0, by), y + 3 + j, wide, 2); } }
     dot(pad, x + a / 2 - 5, y - 2, 10, 5, tone('ink', 1)); dot(pad, x + a / 2 - 4, y - 2, 8, 4, tone('steel', one.on ? 7 : 5)); dot(pad, x + a / 2 - 4, y + 1, 8, 1, tone('steel', 3));
   });
-  const [ex, ey] = place(6), chase = run ? ramp(1.9, 2.6, t) - ramp(4.5, 5.1, t) : 0, dx = mix(doctor[0], ex - 20, films.length ? chase : 0), hop = chase > 0 && chase < 1 ? Math.abs(Math.sin(chase * Math.PI * 3)) * 6 : 0;
+  const [ex, ey] = place(TRAIL[TRAIL.length - 1]), chase = run ? ramp(1.9, 2.6, t) - ramp(4.5, 5.1, t) : 0, dx = mix(doctor[0], ex - 20, films.length ? chase : 0), hop = chase > 0 && chase < 1 ? Math.abs(Math.sin(chase * Math.PI * 3)) * 6 : 0;
   if (chase > 0) { // はさみ板で、ぱしん
     const a = run!.hit < -0.16 ? -1.5 : run!.hit < 0 ? mix(-1.5, 0.15, (run!.hit + 0.16) / 0.16) : 0.15, [hx, hy] = [dx + 15, doctor[1] - 34 - hop], tx = hx + Math.cos(a) * 12; stand(pad, { pose: 'stand', wear: 'doctor', bob: nod(now) }, dx, doctor[1] - hop); const p = part(`pad${a.toFixed(1)}`, 40, 44, q => { q.seg(8, 22, 8 + Math.cos(a) * 12, 22 + Math.sin(a) * 12, 1.4, 'wood', 5); q.seg(8 + Math.cos(a) * 13, 22 + Math.sin(a) * 13, 8 + Math.cos(a) * 25, 22 + Math.sin(a) * 25, 5, 'cloth', 6, 1); }); pad.drawImage(p, Math.round(hx) - 8, Math.round(hy) - 22); if (run!.hit > 0 && run!.hit < 0.3) ring(pens, (tx + ex) / 2, ey, run!.hit / 0.3, 'gold');
   } else stand(pad, { pose: 'point', wear: 'doctor', bob: nod(now) }, ...doctor);

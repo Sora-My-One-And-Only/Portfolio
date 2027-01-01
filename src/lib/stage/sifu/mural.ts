@@ -1,7 +1,7 @@
 import { Mesh, PlaneGeometry, ShaderMaterial, Texture, Vector2, type WebGLRenderer } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
 import { picture } from '../load';
 import { BRUSH } from './look';
+import { FRONT_WORKS } from '../../../content/front-page';
 
 /** 壁の絵の、いちばん大きい大きさ（m）。どの絵も、もとの比のまま、この中に収める */
 export const SHOT = { wide: 3.2, high: 1.9, y: 1.80 };
@@ -28,11 +28,11 @@ void main() {
   }
   if (c.a < 0.01) discard; gl_FragColor = c;
 }` });
-  const mesh = new Mesh(one, look), maps = PROJECTS_DATA.map(() => new Texture()), sizes = PROJECTS_DATA.map(() => new Vector2(SHOT.wide, 1.8));
+  const mesh = new Mesh(one, look), maps = FRONT_WORKS.map(() => new Texture()), sizes = FRONT_WORKS.map(() => new Vector2(SHOT.wide, 1.8));
   return {
     mesh, sizes,
     async load(renderer: WebGLRenderer, rest: () => Promise<void>, gone: () => boolean) {
-      for (const [i, { image }] of PROJECTS_DATA.entries()) {
+      for (const [i, { image }] of FRONT_WORKS.entries()) {
         let bits: ImageBitmap; try { bits = await picture(image); } catch { continue; } if (gone()) return;
         const canvas = document.createElement('canvas'), w = small ? 840 : 1280, h = Math.round(w * bits.height / bits.width); canvas.width = w; canvas.height = h; const pen = canvas.getContext('2d')!; pen.imageSmoothingQuality = 'high'; pen.drawImage(bits, 0, 0, w, h);
         const ratio = bits.width / bits.height, k = Math.min(SHOT.wide / ratio, SHOT.high); sizes[i].set(k * ratio, k); maps[i].image = canvas; maps[i].anisotropy = 8; maps[i].needsUpdate = true; renderer.initTexture(maps[i]); bits.close(); await rest();

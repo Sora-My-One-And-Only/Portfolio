@@ -1,4 +1,5 @@
 import type { Object3D } from 'three';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { dye } from '../leaves';
 import type { Shot } from '../road';
 import { SKIES } from '../skies';
@@ -26,7 +27,9 @@ function season(on: Kind[], [grass, crown, vine]: [Tone, Tone, Tone], white = 0)
   snow.value = white;
 }
 
-/** 秋の壁：左の建物に沿って、まっすぐ横へ歩く。場所は、章の写真の帯（520cqh）と同じ割合で決まるので、写真は壁に貼ってあるように見える */
+/** 写真を貼る所の真ん中と、帯の長さ（窓の高さが 1）。写真の帯（world-last-sections.css の lt-track）も、同じ間隔で並べてある */
+export const pasted = (i: number) => 1.04 + 0.86 * i, TRACK = pasted(FRONT_WORKS.length - 1) + 0.72;
+/** 秋の壁：左の建物に沿って、まっすぐ横へ歩く。場所は、章の写真の帯と同じ割合で決まるので、写真は壁に貼ってあるように見える */
 const WALL = { x: 0.25, start: 2.6, see: 5.2, away: 8.4 };
 /** 横幅の足りない窓で、はじめから進んでおく分（窓の高さが 1）。1 枚目の写真が、右の端で切れないように。写真の帯（world-last-sections.css の --skip）も、同じだけ進める */
 export const skipped = (aspect: number) => Math.max(0, 1.42 - aspect);
@@ -57,7 +60,7 @@ const autumn: Mood = {
     section: 'works',
     go: (t, aspect, eye, aim) => {
       const skip = skipped(aspect);
-      const z = WALL.start - (aspect / 2 + skip + t * (5.2 - aspect - skip)) * WALL.see;
+      const z = WALL.start - (aspect / 2 + skip + t * (TRACK - aspect - skip)) * WALL.see;
       eye.set(WALL.x + WALL.away, 1.95, z);
       aim.set(WALL.x, 1.95, z);
       return 2 * Math.atan(WALL.see / 2 / WALL.away) * 180 / Math.PI;

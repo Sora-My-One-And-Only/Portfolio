@@ -26,7 +26,7 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
-    .sf-chapter { --pinned: 1; } .sf-stage { position: sticky; top: 0; } .sf-top { height: 118vh; } .sf-about { height: 160vh; } .sf-works { height: 440vh; } .sf-analysis { height: 160vh; } .sf-contact { height: 145vh; }
+    .sf-chapter { --pinned: 1; } .sf-stage { position: sticky; top: 0; } .sf-top { height: 118vh; } .sf-about { height: 160vh; } .sf-works { height: calc(100vh + (var(--works) - 1) * 85vh); } .sf-analysis { height: 160vh; } .sf-contact { height: 145vh; }
     /* 章と章が入れ替わる間、どちらの文章も、流れずに、同じ所に留まる（スクロールした分だけ、逆に動かす） */
     html[data-scene='on'] .sf-in { animation: sf-hold-in 1s linear backwards, sf-hold-out 1s linear forwards; animation-timeline: --sf; animation-range: entry 0% entry 100%, exit 0% exit 100%; }
   }

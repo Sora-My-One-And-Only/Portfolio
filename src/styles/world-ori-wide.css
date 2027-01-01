@@ -12,7 +12,7 @@
   .or-works .or-in::before { content: ""; position: absolute; right: -2vw; top: -12vh; bottom: -12vh; width: 43vw; background: linear-gradient(90deg, rgb(4 32 31 / 0), rgb(4 32 31 / 0.80) 30%, rgb(4 32 31 / 0.88)); pointer-events: none; }
   .or-works .or-head { left: 7vw; width: 47vw; top: calc(var(--or-bar) + var(--u) * 1); display: flex; align-items: flex-end; gap: calc(var(--u) * 3.4); } .or-works .or-title { flex: none; font-size: calc(var(--u) * 3.6); } .or-works .or-title:lang(zh) { font-size: calc(var(--u) * 4.4); } .or-works .or-title:lang(en) { font-size: calc(var(--u) * 3.3); } .or-works .or-lead { padding-bottom: 0.5em; line-height: 1.6; }
   .or-shot { left: 7vw; top: calc(var(--or-bar) + var(--u) * 7.4); width: min(45vw, 45.5vh * 16 / 9); aspect-ratio: 16 / 9; }
-  .or-lanterns { left: 5vw; width: 50vw; bottom: calc(var(--u) * 2.2); height: calc(var(--u) * 16.6); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .or-lanterns button { align-content: space-between; } .or-lanterns i { width: calc(var(--u) * 5); height: calc(var(--u) * 5.6); } .or-lanterns li:nth-child(even) i { margin-top: calc(var(--u) * 0.9); } .or-lanterns span { min-height: 2.7em; padding: 0 0.4em; }
+  .or-lanterns { left: 5vw; width: 50vw; bottom: calc(var(--u) * 2.2); height: calc(var(--u) * 16.6); display: grid; grid-template-columns: repeat(var(--works), minmax(0, 1fr)); } .or-lanterns button { align-content: space-between; } .or-lanterns i { width: calc(var(--u) * 5); height: calc(var(--u) * 5.6); } .or-lanterns li:nth-child(even) i { margin-top: calc(var(--u) * 0.9); } .or-lanterns span { min-height: 2.7em; padding: 0 0.4em; }
   .or-notes { left: 66vw; right: 3.6vw; top: calc(var(--or-bar) + var(--u) * 3); } .or-note h3 { font-size: calc(var(--u) * 2.2); } .or-note h3:lang(zh) { font-size: calc(var(--u) * 2.7); line-height: 1.2; } .or-note h3:lang(en) { font-size: calc(var(--u) * 1.85); line-height: 1.28; } .or-marks { margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 1.7); } .or-works .world-more { left: 66vw; bottom: calc(var(--u) * 2.4); }
 
   .or-analysis .or-head { left: 5vw; width: 29vw; top: calc(var(--or-bar) + var(--u) * 2.4); } .or-analysis .or-title { font-size: calc(var(--u) * 3.5); white-space: nowrap; } .or-analysis .or-title:lang(zh) { font-size: calc(var(--u) * 4.3); } .or-analysis .or-lead { margin-top: calc(var(--u) * 1.2); }
@@ -32,7 +32,7 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
-    .or-chapter { --pinned: 1; } .or-stage { position: sticky; top: 0; } .or-top { height: 118vh; } .or-about { height: 155vh; } .or-works { height: 440vh; } .or-analysis { height: 160vh; } .or-contact { height: 145vh; }
+    .or-chapter { --pinned: 1; } .or-stage { position: sticky; top: 0; } .or-top { height: 118vh; } .or-about { height: 155vh; } .or-works { height: calc(100vh + (var(--works) - 1) * 85vh); } .or-analysis { height: 160vh; } .or-contact { height: 145vh; }
     /* 森のカメラが昇ると、済んだ章の文章は、ずっと下へ送られる。ページの縁で切っておかないと、その分だけページが伸びて、お礼の先まで送れてしまう（題名もボタンも、画面の外へ出る） */
     .world-ori main { overflow: clip; }
     /* 章と章の間では、スクロールした分を打ち消しておき、動かすのは、森のカメラに任せる */

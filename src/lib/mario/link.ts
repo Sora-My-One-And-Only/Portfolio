@@ -5,6 +5,8 @@ import { touchable } from '../touch';
 export const WIDE = '(min-width: 1024px) and (min-aspect-ratio: 11/10)';
 /** 大きな 1 枚の手引きの上を、章から章へ渡っていけるか */
 export const HOLDS = !matchMedia('(prefers-reduced-motion: reduce)').matches && CSS.supports('animation-timeline: view()');
+/** 絵はがきの棚の、面の数と、1 つの面に挿す段の数 */
+export const SIDES = 3, TIERS = 4;
 /** 画面の部品と、紙の上の物とのやりとり。部品が書き、場面が毎コマ読む */
 export const link = {
   /** プロフィール：指している項目（-1 はなし） */ topic: -1,

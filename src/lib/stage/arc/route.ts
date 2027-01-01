@@ -1,9 +1,9 @@
-import { lineOf } from '../../arc/deck';
+import { lineOf, STATIONS } from '../../arc/deck';
 import type { Box, Plan } from './survey';
 import { type Bend, beside, nearest, type Point, trace, type Ring } from './trace';
 
 export interface Lane { lane: number; leg: number; path: Point[] }
-export interface Route { lanes: Lane[]; /** 4 つの入口それぞれの、帯に入る所 */ rows: { lane: number; s: number }[]; /** 12 の駅 */ stops: { lane: number; s: number }[]; /** 路線図の線が、まだ 1 本にまとまっている所 */ trunk: { x: number; y: number } | null }
+export interface Route { lanes: Lane[]; /** 4 つの入口それぞれの、帯に入る所 */ rows: { lane: number; s: number }[]; /** 記事の駅 */ stops: { lane: number; s: number }[]; /** 路線図の線が、まだ 1 本にまとまっている所 */ trunk: { x: number; y: number } | null }
 
 /** 斜めの帯の傾き（縦から 28 度） */
 const LEAN = Math.tan(28 * Math.PI / 180), I = [0, 1, 2, 3], side = (i: number, pitch: number) => (i - 1.5) * pitch;
@@ -11,7 +11,7 @@ const LEAN = Math.tan(28 * Math.PI / 180), I = [0, 1, 2, 3], side = (i: number, 
 /** 量った版面に合わせて、4 本の色帯の道すじを決める。leg 0：表紙 → 4 つの入口、leg 1：作品の枠 → 路線図、leg 2：昇降機 → 家の丸い窓 */
 export function route({ half, tops, at, wide }: Plan): Route {
   const lanes: Lane[] = [], add = (leg: number, lane: number, line: Bend[], width: number, ring?: Ring) => { const path = trace(line, width, ring); lanes.push({ leg, lane, path }); return path; };
-  const out = half + 1.4, rows: Box[] = I.map(k => at[`row-${k}`]).filter(Boolean), stops: Box[] = Array.from({ length: 12 }, (_, i) => at[`stop-${i}`]).filter(Boolean), entries: Route['rows'] = [], places: Route['stops'] = [];
+  const out = half + 1.4, rows: Box[] = I.map(k => at[`row-${k}`]).filter(Boolean), stops: Box[] = STATIONS.map((_, i) => at[`stop-${i}`]).filter(Boolean), entries: Route['rows'] = [], places: Route['stops'] = [];
 
   if (at.trunk && rows.length === 4) {
     // 表紙の左上の角から 28 度で下り、章の境目の手前で、まっすぐ下へ向く。スマホでは、文章に重ならないよう、右の端を下りてから、丸い窓の上を斜めに横切る
@@ -25,16 +25,16 @@ export function route({ half, tops, at, wide }: Plan): Route {
     });
   }
   let trunk: Route['trunk'] = null;
-  if (at.frame && stops.length === 12) {
+  if (at.frame && stops.length === STATIONS.length) {
     const f = at.frame, w = wide ? 0.15 : 0.10, pitch = w * 1.32, gap = (wide ? 0.24 : 0.14) + pitch * 1.5 + w / 2, x = f.x - f.w / 2 - gap, y = f.y + f.h / 2 + gap, thick = wide ? 0.20 : 0.11;
     // 画面の右から入って、大きな絵の上と左を、同じ中心の丸い角でかこむ
     const line: Bend[] = [{ x: out, y }, { x, y, r: gap + 0.32 }, { x, y: stops[0].y + 2 }];
-    if (wide) trunk = { x, y: Math.max(stops[0].y, stops[6].y) + 1.4 };
+    if (wide) trunk = { x, y: Math.max(...stops.map(one => one.y)) + 1.4 };
     I.forEach(i => {
       const own = beside(line, side(i, pitch)), tx = x + side(i, pitch), mine = stops.filter((_, n) => lineOf(n) === i); own.pop();
       // 広い画面では、赤と黄は右へ、青と緑は左へ分かれる。スマホでは、一覧の左をまっすぐ下り、それぞれの最後の駅で終わる
       const path = wide ? add(1, i, [...own, { x: tx, y: mine[0].y, r: 0.95, w: thick }, { x: i > 1 ? out : -out, y: mine[0].y }], w)
-        : add(1, i, [...own, { x: tx, y: tops[3] + 0.4, r: 0.6, w: thick }, { x: mine[0].x, y: tops[3] - 0.8, r: 0.6 }, { x: mine[0].x, y: mine[2].y }], w);
+        : add(1, i, [...own, { x: tx, y: tops[3] + 0.4, r: 0.6, w: thick }, { x: mine[0].x, y: tops[3] - 0.8, r: 0.6 }, { x: mine[0].x, y: mine.at(-1)!.y }], w);
       stops.forEach((stop, n) => { if (lineOf(n) === i) places[n] = { lane: lanes.length - 1, s: nearest(path, stop.x, stop.y) }; });
     });
   }

@@ -1,4 +1,5 @@
 import { BoxGeometry, type BufferGeometry, CanvasTexture, Float32BufferAttribute, Group, Mesh, SRGBColorSpace, type Vector3Tuple } from 'three';
+import { SIDES, TIERS } from '../../mario/link';
 import { shadowed } from '../doll';
 import { bit, fuse, lathe, slab, taper } from '../parts';
 import { KIND } from '../weave';
@@ -8,7 +9,7 @@ import type { Dressed } from './looks';
 
 const BRASS = '#b5792a', RED = '#b01910', CREAM = '#f1e6cf', TEAL = '#0a6078';
 /** 絵はがき 1 枚（横長の記事の絵 1920×620 と、白い縁）・段の間・面の、真ん中からの遠さ */
-const [CARD, TALL, EDGE] = [1.06, 1.06 * 620 / 1920, 0.026], STEP = TALL + 0.118, SIDES = 3, TIERS = 4, OUT = (CARD + 0.10) / 2 / Math.tan(Math.PI / SIDES), LOW = 0.30;
+const [CARD, TALL, EDGE] = [1.06, 1.06 * 620 / 1920, 0.026], STEP = TALL + 0.118, OUT = (CARD + 0.10) / 2 / Math.tan(Math.PI / SIDES), LOW = 0.30;
 /** 絵はがきの絵を並べた 1 枚：横 2・縦 6 */
 const [COLS, ROWS, PW, PH] = [2, 6, 512, 166];
 export function album() {

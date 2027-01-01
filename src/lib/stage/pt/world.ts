@@ -1,6 +1,5 @@
 import { PerspectiveCamera, SRGBColorSpace, type Texture, Vector3 } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
-import { PROJECTS_DATA } from '../../../content/works';
+import { FRONT_WORKS, frontArticles } from '../../../content/front-page';
 import { assetUrl } from '../../asset-url';
 import { gate as turn } from '../../pt/cover';
 import { type Egg, HOLDS, link, WIDE } from '../../pt/link';
@@ -28,7 +27,7 @@ import { torch } from './torch';
 import { travel, walker } from './walk';
 
 /** 作品の絵の縦横（絵が届いたら、本当の大きさに直す） */
-const SHAPES = PROJECTS_DATA.map(() => ({ wide: 1344, high: 756 }));
+const SHAPES = FRONT_WORKS.map(() => ({ wide: 1344, high: 756 }));
 /** 章ごとの彩蛋 */
 const EGGS: Egg[][] = [['lamp', 'gap'], ['photo', 'bag'], [], ['dark'], ['clock', 'phone'], ['door']];
 
@@ -39,7 +38,7 @@ function patient(still: () => number | null) { let last = still(); return () => 
 export const PT_HALL: Staged = {
   run: (canvas, still, ...others) => journey([canvas, patient(still), ...others], { pixels: [2_600_000, 900_000], chase: Infinity }, async ({ small, calm, gone }) => {
     const th = await theatre(canvas, small), skin = await skins(small), set = await things(skin, SHAPES), text = sheets(), feet = walker(), wide = matchMedia(WIDE), team = cast(set, calm), hand = torch(calm); th.scene.add(set.all); await rest();
-    const works = gallery(PROJECTS_DATA.map(one => one.image), 5), covers = gallery(GAME_ANALYSES.map(one => assetUrl(one.cover)), small ? 4 : 8), shown = (map: Texture | null) => { if (map && map.colorSpace !== SRGBColorSpace) map.colorSpace = SRGBColorSpace; return map; };
+    const works = gallery(FRONT_WORKS.map(one => one.image), 5), covers = gallery(frontArticles('pt').map(one => assetUrl(one.cover)), small ? 4 : 8), shown = (map: Texture | null) => { if (map && map.colorSpace !== SRGBColorSpace) map.colorSpace = SRGBColorSpace; return map; };
     const picture = (i: number) => { const map = shown(works.get(i)), image = map?.image as { width: number; height: number } | undefined; if (image && SHAPES[i].wide !== image.width) { SHAPES[i] = { wide: image.width, high: image.height }; key = ''; } return map; }, cover = (i: number) => shown(covers.get(i));
     const /** 次の、暗い廊下をのぞくとき */ lamp = { from: new Vector3(), to: new Vector3(), tint: '#ffe9c4', power: 22, wide: 24, core: 9 }, mood: Mood = { ...LAPS[0].mood }, whole: View = { x: 0, y: 0, w: 4, h: 4, on: true }, /** 帯ごとに描くとき、いちばん真ん中に近い帯のカメラ */ lead = new PerspectiveCamera();
     let [W, H, key, blank, seen, shadow, swing, high, tale] = [4, 4, '', false, null as Element | null, '', 0, 1.84, 0], shift: Partial<Pose>[] = [], damps: Damp[][] = IDS.map(() => []); const late = () => { key = ''; }; document.fonts.addEventListener('loadingdone', late);

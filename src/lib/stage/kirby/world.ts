@@ -1,5 +1,4 @@
 import { Matrix4, type PerspectiveCamera, Vector3 } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
 import { gulp } from '../../kirby/cover';
 import { type Egg, HOLDS, link, onTouch, say, WIDE } from '../../kirby/link';
 import type { Staged } from '../../scene/runner';
@@ -9,16 +8,20 @@ import { plays } from '../plays';
 import { practice } from '../practice';
 import { box, lay as pin, seenAt, type View as Pane } from '../views';
 import { finger } from './finger';
-import { chapterOf, life, stationOf } from './life';
+import { life } from './life';
 import { STEP } from './hours';
 import { hide } from './looks';
 import { mochi, type Mood } from './mochi';
 import { pups } from './pup';
 import { BALL, GAPE, mould } from './skin';
-import { STATIONS, street } from './street';
+import { chapterOf, STATIONS, stationOf } from './stations';
+import { street } from './street';
 import { between, type Spot, theatre, viewOf } from './theatre';
 import { PLAYS, SPOTS, tricks } from './tricks';
 import { type Leg, type Walker, walker } from './walk';
+import { frontArticles } from '../../../content/front-page';
+
+const ARTICLES = frontArticles('kirby');
 
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = 5, /** 地平線の高さ（窓の割合。-1 が下の端） */ LINE = -0.36, /** 飛んでいる途中で、文章を出し始める所（ここまで来ると、景色は、もうほとんど流れない） */ SETTLED = 0.52, EGGS = Object.keys(SPOTS) as Egg[];
 /** 口が窓をふさぎきるまでは、前のページの絵のまま待つ */
@@ -29,10 +32,10 @@ const part = (i: number, name: string) => document.querySelector<HTMLElement>(`#
 /** 章 i の、物を重ねる四角（描く範囲の左上から見た px） */
 function seatOf(i: number, base: { left: number; top: number }, w: number, h: number): Spot { const r = part(i, '[data-seat]')?.getBoundingClientRect(); return r && r.width > 4 ? { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height } : { x: w * 0.5, y: h * 0.35, w: w * 0.4, h: h * 0.45 }; }
 
-/** 星之卡比 探索发现 の世界：草に埋もれた 1 本の通りと、置き去りの 10 の物。小さなもちが、章ごとに 1 つずつ、ひと口でほおばっていく */
+/** 星之卡比 探索发现 の世界：草に埋もれた 1 本の通りと、置き去りの旧い物。小さなもちが、章ごとに 1 つずつ、ひと口でほおばっていく */
 export const KIRBY_STREET: Staged = {
   run: (canvas, still, ...others) => journey([canvas, patient(still), ...others], { pixels: [2_300_000, 900_000], chase: Infinity }, async ({ calm, small, gone }) => {
-    const th = await theatre(canvas, small), road = await street(th, small, GAME_ANALYSES.length), wide = matchMedia(WIDE), entry = stationOf(clamp(Math.round(still() ?? here()), 0, LAST), link.work); await road.make(entry); await rest(); await road.near(entry, 0);
+    const th = await theatre(canvas, small), road = await street(th, small, ARTICLES.length), wide = matchMedia(WIDE), entry = stationOf(clamp(Math.round(still() ?? here()), 0, LAST), link.work); await road.make(entry); await rest(); await road.near(entry, 0);
     const [ball, gape] = [mould(BALL), mould(GAPE)], skin = hide(small, th.env), rabbit = mochi(skin, ball, gape, small); th.scene.add(rabbit.all); await rest(); const little = pups(th.env, ball, gape, 5), eggs = tricks(road.kit, little, th.env), alive = life(th, road, skin, small, calm); th.scene.add(little.all, eggs.caps); await rest();
     const acts = plays(PLAYS, onTouch, say, calm), poke = finger(), lone = walker(road), each = IDS.map(() => walker(road)), eyes = new Map<number, PerspectiveCamera>(), tones = IDS.map(() => '');
     const mood: Mood = { open: 0, at: new Matrix4(), thing: ball, on: new Matrix4(), grip: 0, cover: 1, wave: [0, 0, 0], dent: { at: new Vector3(), deep: 0, wide: 0.3 }, swell: 0, shut: 0, look: [0, 0], rush: new Vector3(), time: 0, dt: 0 };

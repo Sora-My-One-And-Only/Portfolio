@@ -1,7 +1,8 @@
 import { useEffect, useState, type FC, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { frontArticles } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { SIFU_WORDS } from '../../../content/world-words/sifu';
 import { useSwap } from '../../../hooks/useSwap';
 import { assetUrl } from '../../../lib/asset-url';
@@ -13,11 +14,12 @@ import { soundFX } from '../../../lib/sound';
 import type { AnalysisProps } from '../props';
 import { Band, Title } from './SifuBits';
 
-const MANY = GAME_ANALYSES.length, GRIP = 7;
+const ARTICLES = frontArticles('sifu');
+const MANY = ARTICLES.length, GRIP = 7;
 /** 最後に見ていた記事 */
 let last = 0;
 const Clue: FC<{ i: number; locale: Locale; old?: boolean; way: number; onOpen: () => void }> = ({ i, locale, old, way, onOpen }) => {
-  const one = GAME_ANALYSES[i];
+  const one = ARTICLES[i];
   return (
     <article className="sf-clue" data-old={old || undefined} data-back={way < 0 || undefined} inert={old} aria-hidden={old || undefined}>
       <p className="sf-game">{one.game[locale]}</p><h3>{phrase(one.title[locale]).replaceAll('』', '』\u2060')}</h3><p className="sf-summary">{one.summary[locale]}</p>
@@ -31,7 +33,7 @@ export const SifuAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale], [index, setIndex] = useState(last), { now, before, way } = useSwap(index, MANY);
   useEffect(() => { link.print = index; last = index; }, [index]);
   const pick = (i: number) => { const next = (i + MANY) % MANY; if (next !== index) { soundFX.playTurn(); setIndex(next); } };
-  const open = (i: number) => { carry(document.querySelector('.sf-peg[aria-current] img'), '.world-sifu > div .card-3d-console > button > img', { ms: 820, className: 'sf-carried' }); onOpen(GAME_ANALYSES[i].id); };
+  const open = (i: number) => { carry(document.querySelector('.sf-peg[aria-current] img'), '.world-sifu > div .card-3d-console > button > img', { ms: 820, className: 'sf-carried' }); onOpen(ARTICLES[i].id); };
   function grab(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return; const box = event.currentTarget, { clientX: x, clientY: y, pointerId: id, pointerType } = event; let moving = false;
     const move = (e: globalThis.PointerEvent) => { if (e.pointerId !== id) return; const d: [number, number] = [e.clientX - x, pointerType === 'mouse' ? e.clientY - y : 0]; if (!moving && Math.hypot(...d) < GRIP) return; if (!moving) { moving = true; box.setPointerCapture(id); box.dataset.held = ''; } link.drag = d; };
@@ -44,7 +46,7 @@ export const SifuAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
       <div className="sf-stage"><Band />
         <div className="sf-in" onKeyDown={keys}>
           <div className="sf-board" onPointerDown={grab} onDragStart={event => event.preventDefault()}>
-            <ol aria-label={SIFU_WORDS[locale].prints}>{GAME_ANALYSES.map((one, i) => <li key={one.id} data-peg={i}><button type="button" className="sf-peg" aria-current={i === index || undefined} aria-label={one.game[locale]} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) pick(i); }} onClick={() => (i === index ? open(i) : pick(i))}><img src={assetUrl(one.cover)} alt="" width={1920} height={620} loading="lazy" draggable={false} /></button></li>)}</ol>
+            <ol aria-label={SIFU_WORDS[locale].prints}>{ARTICLES.map((one, i) => <li key={one.id} data-peg={i}><button type="button" className="sf-peg" aria-current={i === index || undefined} aria-label={one.game[locale]} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) pick(i); }} onClick={() => (i === index ? open(i) : pick(i))}><img src={assetUrl(one.cover)} alt="" width={1920} height={620} loading="lazy" draggable={false} /></button></li>)}</ol>
           </div>
           <div className="sf-head"><Title>{t.title}</Title><p className="sf-lead">{t.lead}</p><button type="button" className="btn-3d-secondary" onClick={() => onOpen()}>{t.readAll}</button></div>
           <div className="sf-steps"><button type="button" aria-label={SIFU_WORDS[locale].prev} onClick={() => pick(index - 1)}><ArrowLeft className="h-6 w-6" /></button><button type="button" aria-label={SIFU_WORDS[locale].next} onClick={() => pick(index + 1)}><ArrowRight className="h-6 w-6" /></button></div>

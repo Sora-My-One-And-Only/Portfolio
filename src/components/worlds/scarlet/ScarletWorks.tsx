@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { SCARLET_WORDS } from '../../../content/world-words/scarlet';
-import { PROJECTS_DATA } from '../../../content/works';
 import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useMedia } from '../../../hooks/useWide';
@@ -14,7 +14,7 @@ import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
 import { CutTitle, Socket, Torn } from './ScarletBits';
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, MANY = PROJECTS_DATA.length;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, MANY = FRONT_WORKS.length;
 /** 最後に開いていた作品。作品のページから戻ったときに、同じものを見せる */
 let last = 0;
 /** 真ん中が 0。左右に 2 枚ずつ並び、端を越えたら、反対側から出てくる */
@@ -26,7 +26,7 @@ const [SHUT, MID, FROM] = [17.5, 62.5, 18.75], edge = (d: number) => (d <= 0 ? F
 export const ScarletWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale], pinned = useMedia(WIDE) && !calm, area = useRef<HTMLElement>(null), slices = useRef<HTMLDivElement>(null), [ready, setReady] = useState(true);
   const glide = useGlide({ count: MANY, start: last, loop: true, unit: () => Math.min(700, innerWidth * 0.6), spring: { stiffness: 105, damping: 20, mass: 1 }, onTurn: i => { last = i; soundFX.playTurn(); } });
-  const { index, at } = glide, project = PROJECTS_DATA[index], { hand } = usePinnedSteps(area, { count: MANY, index, go: glide.go, on: pinned, held: glide.held });
+  const { index, at } = glide, project = FRONT_WORKS[index], { hand } = usePinnedSteps(area, { count: MANY, index, go: glide.go, on: pinned, held: glide.held });
   useEffect(() => {
     const place = (value: number) => {
       const box = slices.current; if (!box) return; const off = Math.abs(value - Math.round(value));
@@ -42,7 +42,7 @@ export const ScarletWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpe
       <div className="sc-works-view" {...glide.bind} data-held={glide.held || undefined} onPointerDownCapture={hand} onKeyDownCapture={hand}>
         <Torn className="sc-works-head"><CutTitle>{c.worksTitle}</CutTitle><p className="sc-lead">{c.worksLead}</p></Torn>
         <div className="sc-slices" ref={slices} role="group" aria-label={SCARLET_WORDS[locale].slices}>
-          {PROJECTS_DATA.map((one, i) => <button key={one.id} type="button" className="sc-slice" tabIndex={i === index ? -1 : 0} aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); glide.go(i); }}><u><img src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></u><span><b>{one.title[locale].split(/｜|: /)[0]}</b></span></button>)}
+          {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" className="sc-slice" tabIndex={i === index ? -1 : 0} aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); glide.go(i); }}><u><img src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></u><span><b>{one.title[locale].split(/｜|: /)[0]}</b></span></button>)}
         </div>
         <Socket rope="work" live={ready} className="sc-work-socket" />
         <button type="button" key={`shot-${project.id}`} className="sc-shot" aria-label={project.title[locale]} onClick={() => open(project)}><img src={project.image} alt="" draggable={false} style={{ objectPosition: project.focus }} /></button>

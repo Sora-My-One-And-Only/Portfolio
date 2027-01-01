@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type FC } from 'react';
 import { animate, useInView } from 'motion/react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../../../content/works';
+import type { ProjectSpec } from '../../../content/works';
 import type { Piece } from '../../../lib/scene/kratos-pieces';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
@@ -20,7 +21,7 @@ const REALMS: readonly { medal: Piece; light: readonly [number, number, number] 
   { medal: 'level', light: [0.26, 0.92, 0.56] },
   { medal: 'spark', light: [0.66, 0.42, 1.0] },
 ];
-const STEP = 360 / REALMS.length;
+const STEP = 360 / FRONT_WORKS.length;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** 作品：世界を渡る大きな輪。選ぶと輪が回って、その印が右の針の所で止まり、光の橋が作品の絵まで伸びる */
@@ -33,7 +34,7 @@ export const KratosWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
   /** 光の橋が届いて、絵が見えている作品 */
   const [reached, setReached] = useState<number | null>(calm ? 0 : null);
   const nameOf = (one: ProjectSpec) => one.title[locale].split(/｜|: /)[0];
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
 
   // 輪の角度と、橋の伸びは、壁を描く側も読むので、要素の変数に書く
   useEffect(() => {
@@ -62,9 +63,9 @@ export const KratosWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpen
       </header>
       <div ref={orbit} className="kr-orbit" style={{ '--turn': 90 } as CSSProperties}>
         <Relief piece="wheel" className="kr-wheel" />
-        <p aria-hidden="true" data-soot="0.58">{/* 円に収まるように、くっついた 2 語の間でだけ折り返せるようにする */}{nameOf(PROJECTS_DATA[aimed ?? active]).replace(/([a-z])([A-Z])/g, '$1\u200b$2')}</p>
+        <p aria-hidden="true" data-soot="0.58">{/* 円に収まるように、くっついた 2 語の間でだけ折り返せるようにする */}{nameOf(FRONT_WORKS[aimed ?? active]).replace(/([a-z])([A-Z])/g, '$1\u200b$2')}</p>
         <nav aria-label={c.worksTitle}>
-          {PROJECTS_DATA.map((one, i) => (
+          {FRONT_WORKS.map((one, i) => (
             <button key={one.id} type="button" aria-label={nameOf(one)} aria-current={i === active || undefined} style={{ '--at': i * STEP - 90 } as CSSProperties} onPointerEnter={() => setAimed(i)} onPointerLeave={() => setAimed(null)} onFocus={() => setAimed(i)} onBlur={() => setAimed(null)} onClick={() => go(i)}>
               <Relief piece={REALMS[i].medal} lit={i === active || i === aimed} />
             </button>

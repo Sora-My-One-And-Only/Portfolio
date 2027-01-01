@@ -1,6 +1,7 @@
 import { useEffect, useState, type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { ASTRO_WORDS } from '../../../content/world-words/astro';
 import { assetUrl } from '../../../lib/asset-url';
 import { carry } from '../../../lib/carry';
@@ -10,14 +11,16 @@ import { deck } from '../../../lib/stage/astro/deck';
 import type { AnalysisProps } from '../props';
 import { AstroSecret } from './AstroSecret';
 
+const ARTICLES = frontArticles('astro');
+
 /** 最後に見ていた記事。戻ったときに、同じ絵を映しておく */
 let last = 0;
-deck.covers = GAME_ANALYSES.map(one => assetUrl(one.cover));
+deck.covers = ARTICLES.map(one => assetUrl(one.cover));
 
 /** ゲーム分析：地面から顔を出した、大きなロボット。左のゲームの名前を指すと、顔の画面に、その記事の絵が映る。題名は、足もとの地面に印刷してある */
 export const AstroAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale], words = ASTRO_WORDS[locale];
-  const [now, setNow] = useState(last), one = GAME_ANALYSES[now];
+  const [now, setNow] = useState(last), one = ARTICLES[now];
   const show = (i: number) => { if (i === now) return; last = i; setNow(i); soundFX.playTurn(); };
   useEffect(() => { deck.article = now; }, [now]);
   const open = () => { carry(document.querySelector('[data-visor] img'), '.world-astro > div .card-3d-console > button > img', { ms: 760, className: 'as-carried' }); onOpen(one.id); };
@@ -28,7 +31,7 @@ export const AstroAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <h2 className="as-title">{t.title}</h2>
         <p className="as-lead">{t.lead}</p>
         <ul className="as-games">
-          {GAME_ANALYSES.map((item, i) => (
+          {ARTICLES.map((item, i) => (
             <li key={item.id}><button type="button" aria-current={i === now || undefined} onPointerEnter={event => { if (event.pointerType === 'mouse') show(i); }} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) show(i); }} onClick={() => (i === now ? open() : show(i))}>{item.game[locale]}</button></li>
           ))}
         </ul>

@@ -1,6 +1,5 @@
 import { Color, DepthTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, PCFShadowMap, PerspectiveCamera, Scene, type Texture, Vector3, type Vector3Tuple, WebGLRenderer, WebGLRenderTarget } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
-import { PROJECTS_DATA } from '../../../content/works';
+import { FRONT_WORKS, frontArticles } from '../../../content/front-page';
 import type { MisideWord } from '../../../content/world-words/miside';
 import { assetUrl } from '../../asset-url';
 import { curtain } from '../../miside/cover';
@@ -29,6 +28,8 @@ import { drape, snapshots } from './snaps';
 import { FAR, PANE, ROOM } from './tones';
 import { walker } from './walk';
 
+const ARTICLES = frontArticles('miside');
+
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = 5, NEAR = FAR / (FAR - ROOM.deep), HALF = ROOM.wide / 2;
 /** 表紙の戸口：画面に収める高さ（m）と、戸までの遠さ。画角は、部屋と同じ */
 const PORCH = { tall: 2.45, far: 2.45 / 3.3 * FAR, y: 1.15 } as const, DIM = new Color(0.30, 0.10, 0.12);
@@ -48,7 +49,7 @@ export const MISIDE_WORLD: Staged = {
   run: (canvas, still, ...others) => journey([canvas, patient(still), ...others], { pixels: [2_100_000, 800_000], chase: Infinity }, async ({ calm, small, gone }) => {
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.setClearColor('#2a1030', 1);
     const env = await studio(renderer, '#c9a9a4', [['#fff4ea', 7, [-9.4, 1.5, 0], [0.1, 5, 6]], ['#ffe6dc', 2.2, [0, 5.8, 0], [12, 0.1, 12]], ['#ffd9d2', 1.6, [6, 1, 9], [6, 5, 0.1]], ['#ffffff', 5, [-3, 3, 9], [2.6, 2.6, 0.1]]]), look = await looks(small, env.texture); await rest();
-    const scene = new Scene(), eye = new PerspectiveCamera(), lens = new PerspectiveCamera(), atlas = { value: null as Texture | null }, works = gallery(PROJECTS_DATA.map(one => one.image), 5), covers = gallery(GAME_ANALYSES.map(one => assetUrl(one.cover)), 3), set = rooms({ scene, looks: look, make: await makings(rest, look, small), small, atlas, works: works.get, covers: covers.get }); scene.environment = env.texture; await rest();
+    const scene = new Scene(), eye = new PerspectiveCamera(), lens = new PerspectiveCamera(), atlas = { value: null as Texture | null }, works = gallery(FRONT_WORKS.map(one => one.image), 5), covers = gallery(ARTICLES.map(one => assetUrl(one.cover)), 3), set = rooms({ scene, looks: look, make: await makings(rest, look, small), small, atlas, works: works.get, covers: covers.get }); scene.environment = env.texture; await rest();
     const opts = { samples: small ? 2 : 4, type: HalfFloatType } as const, raw = new WebGLRenderTarget(4, 4, { ...opts, ...(small ? {} : { depthTexture: new DepthTexture(4, 4) }) }), phone = new WebGLRenderTarget(4, 4, { ...opts, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter }), table = desk(look, { value: phone.texture }), haze = glass(), finish = glow(), measure = layouts(set, look), nooks = small ? null : nook({ reach: 0.34, power: 1.15 }), wide = matchMedia(WIDE), acts = plays(PLAYS, onTouch, say, calm), way = walker(LAST); scene.add(table.all);
     let seen: Element | null = null, [W, H, scale, words, shown, change, tale, turning] = [4, 4, 1, '', link.work, 9, link.tale, 9], sheet: Plan = measure.take(false, 4, 4, 1); const sway: [number, number] = [0, 0], mouse: [number, number] = [0, 0], over = [0, 0, 0, 0], at = new Vector3(), move = (event: PointerEvent) => { if (event.pointerType === 'mouse') { mouse[0] = event.clientX / innerWidth * 2 - 1; mouse[1] = event.clientY / innerHeight * 2 - 1; } }; addEventListener('pointermove', move, { passive: true });
     const slim = () => !wide.matches, inner = (i: number) => document.querySelector<HTMLElement>(`#${IDS[i]} .mi-in`), full = (): View => ({ x: 0, y: 0, w: W, h: H, on: true }), mindOf = (time: number): Mind => ({ time, calm, at: egg => acts.at(egg as Egg), look: egg => acts.look(egg as Egg), gaze: calm ? [0, 0] : [mouse[0], mouse[1]], topic: link.topic, call: link.call, swap: change }), frame = (i: number, more: Frame = {}): Frame => ({ shown, tale, pick: i === 2 ? link.work : link.tale, slim: slim(), ...more });

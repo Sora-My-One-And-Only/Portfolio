@@ -38,7 +38,7 @@ export function hall(w: number, h: number, { shot }: Signs, alone: boolean): Roo
   return { back: p.paint({ floor, shine: 0.45 }), front: null, spots: { bench: [s.x + s.w / 10, by - 2], bell: [cx, cy - 1], strip: [s.x, s.y + s.h + 9.5] } };
 }
 
-/** 分析：放射線の部屋。大きな灯箱に、いま見ている 1 枚。下の長い灯箱に、12 枚の写真が掛かっている */
+/** 分析：放射線の部屋。大きな灯箱に、いま見ている 1 枚。下の長い灯箱に、ほかの記事の写真が、2 段に掛かっている */
 export function films(w: number, h: number, { view, rack }: Signs, alone: boolean): Room {
   const p = plate(w, h), floor = Math.round(h * 0.86), v = snap(view ?? { x: 12, y: 20, w: w - 24, h: (w - 24) / 3.1 });
   p.box(0, 0, w, floor, 'ink', 4.4); for (let i = 0; i < w; i += 40) p.box(i, 0, 1, floor, 'ink', 3); p.box(0, floor - 5, w, 5, 'case', 1.6); p.box(0, floor - 5, w, 1, 'case', 3); floorboards(p, floor, w * 0.6, 1.6);

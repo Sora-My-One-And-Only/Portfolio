@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -12,7 +12,7 @@ import { RiftTitle } from './RiftTitle';
 export const RiftWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [active, setActive] = useState(0);
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
   const pick = (i: number) => {
     if (i === active) return;
     soundFX.playTurn();
@@ -21,14 +21,14 @@ export const RiftWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
   return (
     <section id="works" className="rf-section rf-works">
       <div className="rf-splash" aria-hidden="true">
-        {PROJECTS_DATA.map((one, i) => <img key={one.id} src={one.image} alt="" loading="lazy" data-on={i === active || undefined} />)}
+        {FRONT_WORKS.map((one, i) => <img key={one.id} src={one.image} alt="" loading="lazy" data-on={i === active || undefined} />)}
       </div>
       <header>
         <RiftTitle>{c.worksTitle}</RiftTitle>
         <p className="rf-lead">{c.worksLead}</p>
       </header>
       <nav className="rf-team" aria-label={c.worksTitle}>
-        {PROJECTS_DATA.map((one, i) => (
+        {FRONT_WORKS.map((one, i) => (
           <button key={one.id} type="button" aria-current={i === active || undefined} onClick={() => pick(i)}>
             <i aria-hidden="true"><img src={one.image} alt="" style={{ objectPosition: one.focus }} /></i>
             <span>{one.title[locale].split(/｜|: /)[0]}<small>{one.roleTag[locale]}</small></span>

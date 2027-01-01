@@ -1,8 +1,8 @@
 import { useRef, type FC } from 'react';
 import { useMotionValueEvent } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { ZELDA_WORDS } from '../../../content/world-words/zelda';
 import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
@@ -24,9 +24,9 @@ let last = 0;
 
 /** 作品：池に沈んだ 5 枚の鉄の板。うさぎが磁力で 1 枚ずつ持ち上げ、つかんで横へ振ると、次の 1 枚に替わる。絵は、板の面にぴったり重ねる */
 export const ZeldaWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
-  const c = EDITORIAL_COPY[locale], words = ZELDA_WORDS[locale], many = PROJECTS_DATA.length, wide = useMedia(WIDE), pinned = wide && !calm, area = useRef<HTMLElement>(null);
+  const c = EDITORIAL_COPY[locale], words = ZELDA_WORDS[locale], many = FRONT_WORKS.length, wide = useMedia(WIDE), pinned = wide && !calm, area = useRef<HTMLElement>(null);
   const glide = useGlide({ count: many, start: last, unit: () => Math.min(620, innerWidth * 0.62), spring: { stiffness: 46, damping: 10.5, mass: 1.25 }, onTurn: i => { last = i; soundFX.playTurn(); } });
-  const { index } = glide, project = PROJECTS_DATA[index], { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held: glide.held });
+  const { index } = glide, project = FRONT_WORKS[index], { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held: glide.held });
   deck.at = glide.at.get();
   useMotionValueEvent(glide.at, 'change', value => { deck.at = value; });
   const pick = (i: number) => { hand(); glide.go(i); };
@@ -45,13 +45,13 @@ export const ZeldaWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         </article>
         <div className="ze-more" data-near="2"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></div>
         <div className="ze-plates" data-near="2" {...glide.bind} role="group" aria-label={c.worksTitle}>
-          {PROJECTS_DATA.map((one, i) => (Math.abs(i - index) < 2 && (wide || i === index)) && (
+          {FRONT_WORKS.map((one, i) => (Math.abs(i - index) < 2 && (wide || i === index)) && (
             <button key={one.id} type="button" className="ze-plate" data-work={i} data-sheet={`plate-${i}`} tabIndex={i === index ? 0 : -1} aria-hidden={i !== index || undefined} aria-label={one.title[locale]} onClick={() => (i === index ? open(one) : pick(i))}><img src={one.image} alt="" draggable={false} style={{ objectPosition: one.focus }} /></button>
           ))}
         </div>
         <div className="ze-steps" data-near="2">
           <button type="button" onClick={() => pick(index - 1)} disabled={!index} aria-label={words.prev}><ChevronLeft /></button>
-          <ol>{PROJECTS_DATA.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => pick(i)} /></li>)}</ol>
+          <ol>{FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => pick(i)} /></li>)}</ol>
           <button type="button" onClick={() => pick(index + 1)} disabled={index === many - 1} aria-label={words.next}><ChevronRight /></button>
         </div>
         <ZeldaSpot egg="chest" label={words.eggs.chest} />

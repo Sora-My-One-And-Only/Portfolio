@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { PROJECTS_DATA } from '../../../content/works';
+import { FRONT_WORKS } from '../../../content/front-page';
 import type { Cast } from './cast';
 import { FIRST, GAP, TALES } from './path';
 import { FAR, HALF, TABLE } from './plan';
@@ -18,7 +18,7 @@ export function seats(set: Things, text: Sheets, team: Cast, slim: boolean) {
   const photo = seat(1, 'photo'), board = seat(1, 'board'), keys = [0, 1, 2, 3].map(i => seat(1, `key${i}`)); let rail = TABLE.high; set.bare(slim);
   if (!slim && board && all(keys)) { const high = keys[0].y + keys[0].h / 2, cards = [0, 1, 2, 3].flatMap(i => seat(1, `tag${i}`) ?? []); rail = high + 0.036; set.hooks.all.rotation.y = Math.PI / 2; set.hooks.all.position.set(-HALF, high, 0); set.hooks.fit(keys.map(one => one.x), Math.min(board.w, keys[3].x - keys[0].x + 0.30), cards.map(one => ({ ...one, y: one.y - high }))); }
   if (photo) { set.frame(photo); team.fit(photo.x, photo.y, photo.w, photo.h, rail); }
-  const big = seat(2, 'picture'), photos = PROJECTS_DATA.map((_, i): Rect | null => seat(2, `thumb${i}`)); if (big && all(photos)) set.works.fit(big, photos);
+  const big = seat(2, 'picture'), photos = FRONT_WORKS.map((_, i): Rect | null => seat(2, `thumb${i}`)); if (big && all(photos)) set.works.fit(big, photos);
   const tale = seat(3, 'tale'); if (tale) { set.stories.fit(tale); if (!slim) damps[3] = [{ deep: 2, at: new Vector3(FIRST + (GAP * (TALES - 1)) / 2, tale.y - tale.h / 2 - 0.55, -FAR), span: new Vector3(GAP * TALES, 0.88, 0.3) }, ...damps[3]]; }
   return { damps, high: tale?.y ?? 1.84 };
 }

@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { WALK_WORDS } from '../../../content/world-words/walk';
 import { useMedia } from '../../../hooks/useWide';
 import { assetUrl } from '../../../lib/asset-url';
@@ -11,11 +12,13 @@ import { link, WIDE } from '../../../lib/walk/link';
 import type { AnalysisProps } from '../props';
 import { Stop, WalkTitle } from './WalkBits';
 
-/** ゲーム分析：林の分かれ道の、路しるべ。12 枚の板が、12 本の記事を指している。選ぶと、横の看板に、双眼鏡をのぞくように、その絵が開く */
+const ARTICLES = frontArticles('walk');
+
+/** ゲーム分析：林の分かれ道の、路しるべ。1 枚の板が、1 本の記事を指している。選ぶと、横の看板に、双眼鏡をのぞくように、その絵が開く */
 export const WalkAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
-  const t = ANALYSIS_COPY[locale], [now, setNow] = useState(link.article), wide = useMedia(WIDE), one = GAME_ANALYSES[now];
+  const t = ANALYSIS_COPY[locale], [now, setNow] = useState(link.article), wide = useMedia(WIDE), one = ARTICLES[now];
   // 縦に並ぶ版面では、看板が見えない所にあるので、そのまま記事を開く
-  const pick = (i: number) => { link.article = i; if (i !== now) { soundFX.playTurn(); setNow(i); } if (!wide) onOpen(GAME_ANALYSES[i].id); };
+  const pick = (i: number) => { link.article = i; if (i !== now) { soundFX.playTurn(); setNow(i); } if (!wide) onOpen(ARTICLES[i].id); };
   const aim = (i: number) => ({ onPointerEnter: () => { link.arm = i; }, onPointerLeave: () => { link.arm = -1; }, onFocus: () => { link.arm = i; }, onBlur: () => { link.arm = -1; } });
   const open = () => { carry(document.querySelector('.wk-photo img'), '.world-walk > div .card-3d-console > button > img', { ms: 820, className: 'wk-carried' }); onOpen(one.id); };
   return (
@@ -32,7 +35,7 @@ export const WalkAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
       </div>
       <div className="wk-post">
         <i data-seat="post" aria-hidden="true" />
-        <ol aria-label={WALK_WORDS[locale].arms}>{GAME_ANALYSES.map((item, i) => <li key={item.id} data-seat={`arm-${i}`} style={{ '--n': i } as CSSProperties}><button type="button" className="wk-arm" {...aim(i)} aria-current={i === now || undefined} aria-label={`${item.game[locale]}：${item.title[locale]}`} onClick={() => pick(i)}><span>{item.game[locale]}</span></button></li>)}</ol>
+        <ol aria-label={WALK_WORDS[locale].arms}>{ARTICLES.map((item, i) => <li key={item.id} data-seat={`arm-${i}`} style={{ '--n': i } as CSSProperties}><button type="button" className="wk-arm" {...aim(i)} aria-current={i === now || undefined} aria-label={`${item.game[locale]}：${item.title[locale]}`} onClick={() => pick(i)}><span>{item.game[locale]}</span></button></li>)}</ol>
       </div>
     </Stop>
   );

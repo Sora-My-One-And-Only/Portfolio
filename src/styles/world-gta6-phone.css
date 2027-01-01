@@ -13,7 +13,7 @@
   .vi-works .vi-board { height: calc(56.25vw / 0.71); } .vi-shot b { display: none; } @media (prefers-reduced-motion: no-preference) { .vi-shot { transition: 560ms cubic-bezier(0.3, 0.85, 0.25, 1); transition-property: left, top, width, height, clip-path; } }
   .vi-story > article { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px 22px 38px; } .vi-story h3 { font-size: clamp(23px, 6.2vw, 42px); } .vi-story h3:lang(en) { font-size: clamp(20px, 5.4vw, 38px); } .vi-facts { display: flex; flex-wrap: wrap; gap: 10px 24px; } .vi-more { padding: 22px 22px 8px; }
 
-  .vi-reads > button { margin-top: 18px; } .vi-analysis .vi-board { height: calc(6 * min(41vw, 300px)); } .vi-post b { min-height: calc(2.7em + 0.97em + 6px); }
+  .vi-reads > button { margin-top: 18px; } .vi-analysis .vi-board { height: calc(3 * min(41vw, 300px)); } .vi-post b { min-height: calc(2.7em + 0.97em + 6px); }
   .vi-contact .vi-board { height: min(104vw, 80svh); } .vi-address { margin: 20px 0 18px; font-size: clamp(16px, 4.5vw, 32px); overflow-wrap: anywhere; }
   .vi-ending .vi-board { height: calc(100svh - var(--vi-bar) - 10px - var(--vi-tab)); min-height: 520px; } .vi-ending .world-colophon { position: absolute; left: 14px; right: auto; top: auto; bottom: 12px; } .vi-bye { position: absolute; z-index: 2; left: 16px; right: 16px; top: 13%; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; } .vi-bye h2 { font-size: clamp(32px, 9vw, 74px); } .vi-bye h2:lang(en) { font-size: clamp(28px, 7.6vw, 64px); }
 }

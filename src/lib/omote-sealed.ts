@@ -1,3 +1,4 @@
+import { FRONT_WORKS } from '../content/front-page';
 import { GAME_ANALYSES, type GameAnalysis } from '../content/game-analysis';
 import type { Locale } from '../content/interface-copy';
 import { PROJECTS_DATA } from '../content/works';
@@ -9,15 +10,19 @@ import { redact } from './redact';
  * それ以外は、何があるかだけを見せて開けないようにする。
  */
 
-/** 企画書のある作品は、題名も含めてすべて公開する */
-export const OPEN_WORKS = PROJECTS_DATA.filter(work => work.proposalPdf);
+/** トップに選んだ作品のうち、企画書のあるものは、題名も含めてすべて公開する */
+export const OPEN_WORKS = FRONT_WORKS.filter(work => work.proposalPdf);
 
-/** 残りの作品（制作ツール）は鍵をかけ、題名の後ろも塗る。blocks は塗るマスの数 */
+/** 鍵のかかった作品の数。カードは 3 枚と 2 枚の 2 段で、ちょうど 1 画面に収まるので、作品が増えても、これより増やさない */
+const SEALED = 2;
+
 /** 題名の後ろを塗る */
 const sealTail = (title: string) => [...title].map((letter, i) => (i < Math.ceil([...title].length / 3) ? letter : '█')).join('');
+/** 残りの作品は鍵をかけ、題名の後ろも塗る。blocks は塗るマスの数 */
 export const SEALED_WORKS = PROJECTS_DATA
-  .map((work, idx) => ({ work, number: idx + 1 }))
-  .filter(({ work }) => !work.proposalPdf)
+  .filter(work => !OPEN_WORKS.includes(work))
+  .slice(0, SEALED)
+  .map((work, idx) => ({ work, number: OPEN_WORKS.length + idx + 1 }))
   .map(({ work, number }) => {
     const title = work.title.en;
     const head = title.slice(0, Math.ceil(title.length / 3));

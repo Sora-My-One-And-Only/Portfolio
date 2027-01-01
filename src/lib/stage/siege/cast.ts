@@ -6,7 +6,7 @@ import { KIND } from '../weave';
 import type { Smoke } from './dust';
 import { drone, hammerShape, note, plushShape, tools, watcher } from './kit';
 import { type Den, plain } from './look';
-import { FRONT, SASH, SLAB, WALLS } from './plan';
+import { FRONT, MANY, SASH, SLAB, WALLS } from './plan';
 import { SKIN, SUIT } from './outfit';
 import type { Play } from './play';
 import { between, type Makings, type Stance, standing, trooper } from './trooper';
@@ -72,7 +72,7 @@ export function cast(scene: Scene, parts: Makings, own: Den, last: Den, table: V
     hero, car, guard, said, rope, /** 表紙の外を通る人の、横の場所（いなければ -9） */ get walker() { return walker; }, get held() { return held; },
     draw(p: number, at: number, dt: number, time: number, eggs: Play, dust: Smoke, { eye, calls, bricks, calm, seen }: { eye: Vector3; calls: number; bricks: { value: number }; calm: boolean; seen: number }) {
       hero.all.visible = car.all.visible = nook.visible = rope.visible = slip.visible = hammer.visible = false; guard.all.visible = p > 2.4 && p < 3.5; walker = -9; rope.rotation.z = 0; call += (calls - call) * (1 - Math.exp(-dt * 7)); if (calm) call = calls;
-      if (p < 0.31) outside(time, eggs.at('plank'), calm); else if (p < 1.6) ready(time, dt, eggs.at('drone'), eggs.look('drone'), dust, calm); else if (p < 2.45) patch(clamp(Math.round(at), 0, 4), eggs.at('plush'), eggs.look('plush'), time, seen); else if (p < 3.4) watch(time, dt, eggs.at('camera'), eggs.look('camera'), eye, calm); else if (p < 4.5) hang(time, eggs.at('rope'), call, eggs.look('rope'), calm); else sit(time, dt, eggs.at('knock'), eggs.look('knock'), bricks, dust);
+      if (p < 0.31) outside(time, eggs.at('plank'), calm); else if (p < 1.6) ready(time, dt, eggs.at('drone'), eggs.look('drone'), dust, calm); else if (p < 2.45) patch(clamp(Math.round(at), 0, MANY - 1), eggs.at('plush'), eggs.look('plush'), time, seen); else if (p < 3.4) watch(time, dt, eggs.at('camera'), eggs.look('camera'), eye, calm); else if (p < 4.5) hang(time, eggs.at('rope'), call, eggs.look('rope'), calm); else sit(time, dt, eggs.at('knock'), eggs.look('knock'), bricks, dust);
       if (hero.all.visible) { hero.pose(pose, time); hero.all.updateMatrixWorld(true); hero.head.getWorldPosition(said.hero); }
     },
     /** 足もとの陰りの場所 */

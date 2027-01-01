@@ -40,10 +40,10 @@ export async function vending(looks: Looks): Promise<Thing> {
     wrap: { lumps: [{ at: [0, 1.11, -0.03], half: [0.76, 1.08, 0.52], round: 0.24 }, { at: [0, 2.24, -0.02], half: [0.54, 0.38, 0.46], round: 0.36 }], melt: 0.08, heart: [0, 1.045, -0.02], open: 'front', mouth: { at: [0, 1.045], half: [0.60, 1.00], round: 0.13 }, lip: 0.062, eyes: [[0.20, 2.30, 0.42], 0.095], ears: [[0.36, 2.52, 0.04], 1.05], under: red },
   };
 }
-/** 絵を並べた 1 枚の大きな絵の、割り付け（横 3・縦 4） */
-export const DOORS = { across: 3, down: 4, wide: 0.665, high: 0.335, art: [0.612, 0.1976] as [number, number], foot: 0.31 };
+/** 荷物入れの扉の、割り付け（横 2・縦 3。world-kirby-sections.css の並びとそろえる）。絵は、記事の絵と同じ横長の形 */
+export const DOORS = { across: 2, down: 3, wide: 0.9975, high: 0.4467, art: [0.944, 0.944 * 620 / 1920] as [number, number], foot: 0.31 };
 export const doorAt = (i: number): [number, number] => [((i % DOORS.across) - (DOORS.across - 1) / 2) * DOORS.wide, DOORS.foot + (DOORS.down - 0.5 - Math.floor(i / DOORS.across)) * DOORS.high];
-/** 荷物入れ：12 の扉に、記事の絵を 1 枚ずつ。いちばん下の段に、番号のない小さな扉（もちの口は、この段まで開けて、扉を隠さない） */
+/** 荷物入れ：扉に、記事の絵を 1 枚ずつ。いちばん下の段に、番号のない小さな扉（もちの口は、この段まで開けて、扉を隠さない） */
 export async function lockers(looks: Looks, count: number): Promise<Thing> {
   const all = new Group(), { across, down, wide, high, art, foot } = DOORS, W = across * wide + 0.10, H = down * high, top = foot + H, blue = '#3f8fd0', tags = ['#f2b430', '#e2533c', '#49b08d', '#7a6bd6'];
   put(all, [await hull([{ at: [0, (top + 0.10) / 2 + 0.02, -0.05], half: [W / 2 + 0.05, (top + 0.10) / 2 - 0.02, 0.36], round: 0.075, color: CREAM }, { at: [0, foot + H / 2, 0.42], half: [W / 2 - 0.035, H / 2 + 0.012, 0.18], round: 0.02, color: INK, dent: true, melt: 0.01 }], 0.036, 0.6, IRON)], looks.paint);
@@ -60,7 +60,7 @@ export async function lockers(looks: Looks, count: number): Promise<Thing> {
   return {
     all, face: { y: foot + H / 2, w: across * wide, h: H, z: 0.33 }, show: map.show,
     poke(name, much) { if (name === 'nap') nap.rotation.y = -much * 1.9; else doors[Number(name.slice(4))].much = much; },
-    live() { doors.forEach(({ one, much }) => { one.position.z = 0.300 + much * 0.055; one.rotation.y = -much * 0.16; }); },
+    live() { doors.forEach(({ one, much }) => { one.position.z = 0.300 + much * 0.055; one.rotation.y = -much * 0.11; }); },
     spots: { ...Object.fromEntries(doors.map(({ x, y }, i) => [`door${i}`, { at: [x, y, 0.34] as Vector3Tuple, r: high / 2 }])), nap: { at: [-0.78, foot - 0.093, 0.34], r: 0.13 } },
     wrap: { lumps: [{ at: [0, 0.97, -0.06], half: [1.24, 0.98, 0.48], round: 0.26 }, { at: [0, 2.09, -0.03], half: [0.62, 0.42, 0.44], round: 0.36 }], melt: 0.07, heart: [0, foot + H / 2 - 0.09, -0.06], open: 'front', mouth: { at: [0, foot + H / 2 - 0.09], half: [W / 2 + 0.02, H / 2 + 0.145], round: 0.085 }, lip: 0.062, eyes: [[0.21, 2.13, 0.40], 0.100], ears: [[0.40, 2.37, 0.06], 1.08], drape: drape([0.40, 2.37, 0.06], 1.265, 1.93, 0.5, 0.66), under: '#d9d2bf' },
   };

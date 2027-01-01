@@ -203,13 +203,13 @@
 
     /* 壁は、スクロールした分だけ、横へ歩く。帯の長さと高さは、背景のカメラ（lib/stage/last/year.ts の WALL）と合わせてある。
      * --skip は、横幅の足りない窓で、はじめから進んでおく分（year.ts の skipped と同じ）。1 枚目の写真を、右の端で切らないため */
-    .lt-walk { height: 400vh; }
+    .lt-walk { height: calc(185vh + (var(--works) - 2) * 71.6vh); }
     .lt-bench { inset: 0; overflow: clip; background: linear-gradient(rgb(12 8 5 / 0) 40%, rgb(12 8 5 / 0.72) 64%, rgb(12 8 5 / 0.8)); }
-    .lt-track { --skip: max(0cqh, 142cqh - 100cqw); display: block; width: 520cqh; height: 100cqh; padding: 0; animation: lt-walk 1s linear both; animation-timeline: --lt; animation-range: contain 0% contain 100%; }
+    .lt-track { --skip: max(0cqh, 142cqh - 100cqw); display: block; width: calc(176cqh + (var(--works) - 1) * 86cqh); height: 100cqh; padding: 0; animation: lt-walk 1s linear both; animation-timeline: --lt; animation-range: contain 0% contain 100%; }
     .lt-track > * { position: absolute; }
     .lt-track > header { left: calc(9cqh + var(--skip) * 0.8); top: 17cqh; width: calc(50cqh - var(--skip) * 1.2); text-shadow: 0 0 14px #000, 0 0 4px #000; }
     .lt-track > header p { font-size: clamp(15px, 2cqh, 23px); }
-    .lt-track article { left: calc(var(--x) * 520cqh); top: 7.5cqh; width: 66cqh; translate: -50% 0; display: grid; grid-template-columns: 1fr 21cqh; gap: 0 3.4cqh; }
+    .lt-track article { left: calc(104cqh + var(--i) * 86cqh); top: 7.5cqh; width: 66cqh; translate: -50% 0; display: grid; grid-template-columns: 1fr 21cqh; gap: 0 3.4cqh; }
     .lt-print { grid-column: 1 / -1; justify-self: center; width: 62cqh; padding: 1cqh; }
     .lt-track article > div:not(.world-actions) { margin-top: 2.6cqh; }
     .lt-track article > div > p:first-child { font-size: clamp(13px, 1.65cqh, 19px); }

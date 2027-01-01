@@ -1,7 +1,7 @@
 /* ASTRO BOT の世界：作品のカプセル。広い画面では、章を画面に留め、スクロールで星球を横に転がす */
 
 .as-works { --r: calc(var(--u) * 126); --hor: 57.5vh; --top: var(--hor); --ground: #f4c665; }
-.as-works[data-pinned] { height: 330vh; overflow: visible !important; }
+.as-works[data-pinned] { height: calc(100vh + (var(--works) - 1) * 57.5vh); overflow: visible !important; }
 .as-works-view { position: relative; height: 100vh; min-height: 640px; overflow: clip; } .as-works[data-pinned] > .as-works-view { position: sticky; top: 0; }
 .as-works .as-head { position: absolute; z-index: 2; left: var(--as-x); top: max(118px, 11.5vh); width: 24vw; } .as-works .as-title { font-size: clamp(40px, min(5.2vw, 9.2vh), 128px); } .as-works .as-title:is(:lang(ja), :lang(zh)) { white-space: nowrap; } .as-works .as-lead { margin-top: 0.8em; font-size: var(--as-small); line-height: 1.7; }
 .as-works .world-more { display: grid; justify-items: start; gap: 2px; margin-top: 1em; } .world-astro .world-more button { min-height: 40px; padding: 0; font: 700 var(--as-small)/1.4 var(--font-sans); color: #fff; border-bottom: 2px solid var(--as-orange); } .world-astro .world-more button:hover { color: var(--c-accent); }

@@ -1,10 +1,11 @@
 import type { FC } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
 import { IDEA_BOOK_COPY } from '../../../content/idea-book';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../../../content/works';
+import type { ProjectSpec } from '../../../content/works';
 import { EASE_OUT_EXPO } from '../../../lib/motion';
 import { WorkActions } from '../WorkActions';
 import { WorkTitle } from '../WorkTitle';
@@ -25,7 +26,7 @@ export const StrandWorks: FC<{
   return (
     <section id="works" className="st-section st-works">
       <StrandHead num="02" title={c.worksTitle} lead={c.worksLead} />
-      {PROJECTS_DATA.slice(0, FEATURED).map(project => (
+      {FRONT_WORKS.slice(0, FEATURED).map(project => (
         <article key={project.id} className="st-order">
           <StrandPlate image={project.image} focus={project.focus} onOpen={() => onOpen(project)} />
           <motion.div

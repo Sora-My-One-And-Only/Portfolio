@@ -226,11 +226,11 @@ const medal = k => b => {
   b.ribbon(ring(O, O, 3.45, 0.12), { high: -0.14, level: 1.55, gap: 0, shape: () => 1 });
   EMBLEMS[k](chisel(b, { x: O, y: O, level: 1.5 }));
 };
-/** 世界を渡る大きな輪。まわりに、作品の円い板が 5 つ載る */
+/** 世界を渡る大きな輪。まわりに、作品の円い板が載る。腕を 6 本にして、円い板が 3 つのときに、どれも腕と腕の間に収まるようにする */
 function wheel(b) {
   const O = 18, c = chisel(b);
   // 真ん中から伸びる腕
-  for (let k = 0; k < 5; k++) { const a = (k + 0.5) / 5 * Math.PI * 2 - Math.PI / 2; b.ribbon(straight([[O, O, 2.2], [O + Math.cos(a) * 16.2, O + Math.sin(a) * 16.2, 1.5]]), { high: 0.6, gap: 0.4, gold: 0 }); }
+  for (let k = 0; k < 6; k++) { const a = (k + 0.5) / 6 * Math.PI * 2 - Math.PI / 2; b.ribbon(straight([[O, O, 2.2], [O + Math.cos(a) * 16.2, O + Math.sin(a) * 16.2, 1.5]]), { high: 0.6, gap: 0.4, gold: 0 }); }
   // 外の輪：3 本のひもが編まれていく
   b.ribbon(ring(O, O, 16.2, 3.0), { high: 0.35, gap: 0.5, shape: FLAT });
   const n = 40, strand = k => measured(Array.from({ length: 1440 }, (_, i) => { const a = i / 1440 * Math.PI * 2, r = 16.2 + 0.82 * Math.sin(a * n / 2 + k * Math.PI); return [O + Math.cos(a) * r, O + Math.sin(a) * r, 0.52]; }), true);

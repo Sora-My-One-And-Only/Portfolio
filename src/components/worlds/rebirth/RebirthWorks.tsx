@@ -1,17 +1,17 @@
 import { useState, type CSSProperties, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
 import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
 
-/** 作品：武器の穴にはめた 5 つのマテリア。選んだ玉から光が広がって、絵が替わる */
+/** 作品：武器の穴にはめたマテリア。選んだ玉から光が広がって、絵が替わる */
 export const RebirthWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [[active, before], setPair] = useState([0, 0]);
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
   const go = (i: number) => {
     if (i === active) return;
     soundFX.playTurn();
@@ -24,15 +24,15 @@ export const RebirthWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpe
         <p>{c.worksLead}</p>
       </header>
       <nav className="rb-window rb-slots" aria-label={c.worksTitle}>
-        {PROJECTS_DATA.map((one, i) => (
+        {FRONT_WORKS.map((one, i) => (
           <button key={one.id} type="button" aria-current={i === active || undefined} onClick={() => go(i)}>
             <i aria-hidden="true"><b className="rb-orb" data-kind={i} /></i><span>{one.title[locale].split(/｜|: /)[0]}</span>
           </button>
         ))}
       </nav>
       <button type="button" className="rb-view" tabIndex={-1} aria-hidden="true" onClick={() => onOpen(project)}>
-        <img src={PROJECTS_DATA[before].image} alt="" style={{ objectPosition: PROJECTS_DATA[before].focus }} />
-        <span key={active} data-kind={active} style={{ '--from': `${(active + 0.5) * 20}%` } as CSSProperties}><img src={project.image} alt="" style={{ objectPosition: project.focus }} /></span>
+        <img src={FRONT_WORKS[before].image} alt="" style={{ objectPosition: FRONT_WORKS[before].focus }} />
+        <span key={active} data-kind={active} style={{ '--from': `${(active + 0.5) / FRONT_WORKS.length * 100}%` } as CSSProperties}><img src={project.image} alt="" style={{ objectPosition: project.focus }} /></span>
       </button>
       <article className="rb-window" aria-live="polite">
         <p className="rb-role">{project.roleTag[locale]}</p>

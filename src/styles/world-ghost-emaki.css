@@ -6,9 +6,9 @@
 /* ---- 縄と名札 ---- */
 .gh-hung { position: relative; margin: 2.6vh var(--gh-roll) 0 0; --drop: clamp(24px, 4.6vh, 52px); }
 .gh-hung > .gh-rope { position: absolute; inset: 0 0 auto; height: calc(var(--drop) + 14px); }
-.gh-hung > ul { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: clamp(180px, 26vh, 320px); padding: 0 2vw; }
+.gh-hung > ul { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-height: clamp(180px, 26vh, 320px); padding: 0 2vw; }
 .gh-hung li { display: grid; justify-content: center; align-content: start; padding-top: calc(var(--sag) * var(--drop) + 6px); }
-.gh-hung button { position: relative; writing-mode: vertical-rl; min-width: clamp(38px, 2.9vw, 60px); min-height: clamp(110px, 15vh, 180px); max-height: 23vh; margin-top: 11px; padding: 1.5em 0.3em 0.9em; display: grid; align-content: center; justify-content: start; text-align: start; transform-origin: 50% -14px; cursor: pointer; background: linear-gradient(90deg, #e9e3d2, #fdfaf0 22% 78%, #e6dfcc); box-shadow: 0 0 0 1px rgb(120 92 40 / 0.35), 3px 9px 14px -6px rgb(46 36 18 / 0.45); font-size: clamp(14px, 0.98vw, 20px); line-height: 1.25; letter-spacing: 0.05em; color: var(--c-ink); transition: translate 300ms var(--gh-cut), background-color 160ms, color 160ms; }
+.gh-hung button { position: relative; writing-mode: vertical-rl; min-width: clamp(50px, 4.1vw, 86px); min-height: clamp(120px, 18vh, 210px); max-height: 23vh; margin-top: 11px; padding: 1.5em 0.3em 0.9em; display: grid; align-content: center; justify-content: start; text-align: start; transform-origin: 50% -14px; cursor: pointer; background: linear-gradient(90deg, #e9e3d2, #fdfaf0 22% 78%, #e6dfcc); box-shadow: 0 0 0 1px rgb(120 92 40 / 0.35), 3px 9px 14px -6px rgb(46 36 18 / 0.45); font-size: clamp(16px, 1.3vw, 27px); line-height: 1.25; letter-spacing: 0.05em; color: var(--c-ink); transition: translate 300ms var(--gh-cut), background-color 160ms, color 160ms; }
 /* 縄に掛ける、紐の輪 */
 .gh-hung button::before { content: ''; position: absolute; top: -17px; left: 50%; width: 11px; height: 28px; margin-left: -5.5px; border: 2px solid #6b4a12; border-radius: 6px; }
 .gh-hung button:hover { translate: 0 7px; }

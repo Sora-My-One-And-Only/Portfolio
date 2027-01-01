@@ -1,5 +1,5 @@
+import { FRONT_WORKS } from '../../content/front-page';
 import type { Locale } from '../../content/interface-copy';
-import { PROJECTS_DATA } from '../../content/works';
 import { VERSES } from '../../content/world-words/arcane';
 import type { Atlas, Letter } from './arcane-ink';
 import { HUE, type Pen } from './arcane-pen';
@@ -32,7 +32,7 @@ async function desk(locale: Locale, text: string) {
 
 /** 作品の輪に書く名前。i 番目の名前は、輪の i 番目の区画の真ん中に、寝かせて書く。輪の外の縁を 1 とする */
 export async function names(locale: Locale, band: number, tall: number) {
-  const list = PROJECTS_DATA.map(work => work.title[locale].split(/｜|: /)[0]), { ctx, chars } = await desk(locale, list.join('')), one = 2 * PI / list.length;
+  const list = FRONT_WORKS.map(work => work.title[locale].split(/｜|: /)[0]), { ctx, chars } = await desk(locale, list.join('')), one = 2 * PI / list.length;
   const letters = list.flatMap((name, i) => {
     const long = (c: string) => ctx.measureText(c).width / EM * 1.05, total = [...name].reduce((sum, c) => sum + long(c), 0), size = min(tall, one * 0.86 * band / total);
     let angle = one * i - HALF - total * size / band / 2, at = 0;

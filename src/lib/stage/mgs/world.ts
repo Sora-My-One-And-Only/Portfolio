@@ -1,6 +1,5 @@
 import { Camera, DepthTexture, HalfFloatType, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer, WebGLRenderTarget } from 'three';
-import { GAME_ANALYSES } from '../../../content/game-analysis';
-import { PROJECTS_DATA } from '../../../content/works';
+import { FRONT_WORKS, frontArticles } from '../../../content/front-page';
 import type { MgsWord } from '../../../content/world-words/mgs';
 import { assetUrl } from '../../asset-url';
 import { lid, TALL } from '../../mgs/cover';
@@ -25,6 +24,8 @@ import { inside, spanOf, step as stepOf } from './inside';
 import { looks } from './looks';
 import { type Beat, places } from './places';
 
+const ARTICLES = frontArticles('mgs');
+
 const IDS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'], LAST = 5;
 /** 箱をかぶりきるまでは、前のページの絵のまま待つ */
 function patient(still: () => number | null) { let last = still(); return () => { if (!lid.falling()) last = still(); return last; }; }
@@ -39,7 +40,7 @@ export const MGS_WORLD: Staged = {
   run: (canvas, still, ...others) => journey([canvas, patient(still), ...others], { pixels: [2_100_000, 800_000], chase: Infinity }, async ({ calm, small, gone }) => {
     const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
     const env = await studio(renderer, '#20262c', [['#ffd9a8', 4, [6, 4, 4], [5, 3, 0.1]], ['#7fa3c8', 2, [-7, 3, -2], [0.1, 5, 6]]]), make = await looks(small, env.texture); await rest();
-    const smoke = puffs(80), works = gallery(PROJECTS_DATA.map(one => one.image), small ? 2 : 3), tales = gallery(GAME_ANALYSES.map(one => assetUrl(one.cover)), 3), stencil = await codes(), set = await places({ looks: make, small, rest, smoke, works, tales, codes: stencil }), { list } = set, moonFace = await tiling(skinUrl('moon-face', 'mask'), false);
+    const smoke = puffs(80), works = gallery(FRONT_WORKS.map(one => one.image), small ? 2 : 3), tales = gallery(ARTICLES.map(one => assetUrl(one.cover)), 3), stencil = await codes(), set = await places({ looks: make, small, rest, smoke, works, tales, codes: stencil }), { list } = set, moonFace = await tiling(skinUrl('moon-face', 'mask'), false);
     const scene = new Scene(), eye = new PerspectiveCamera(), sky = heaven(moonFace), dots = stars(small ? 900 : 1700), sun = lights(scene, small), hood = inside(make.sets.paper), front = new Scene(), flat = new Camera(), everything = [...new Set(list.flatMap(one => one.now))]; scene.environment = env.texture; scene.add(sky.one, dots.one, set.shine, ...everything); front.add(hood.one);
     const raw = new WebGLRenderTarget(4, 4, { samples: small ? 2 : 4, type: HalfFloatType, ...(small ? {} : { depthTexture: new DepthTexture(4, 4) }) }), finish = glow(), nooks = small ? null : nook({ reach: 0.32, power: 1.1 }), wide = matchMedia(WIDE), acts = plays(PLAYS, onTouch, say, calm);
     let [W, H, scale, words, on, next, clock, way, seen, entered] = [4, 4, 1, '', -1, -1, 0, 1, null as Element | null, false]; const sway: [number, number] = [0, 0], mouse: [number, number] = [0, 0], move = (event: PointerEvent) => { if (event.pointerType === 'mouse') { mouse[0] = event.clientX / innerWidth * 2 - 1; mouse[1] = event.clientY / innerHeight * 2 - 1; } }; addEventListener('pointermove', move, { passive: true });

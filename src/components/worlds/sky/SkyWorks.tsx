@@ -1,8 +1,8 @@
 import { useState, type FC } from 'react';
 import pennant from '../../../assets/textures/sky/pennant.webp';
 import sail from '../../../assets/textures/sky/sail.webp';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -16,7 +16,7 @@ import { SkySheet } from './SkyVoyage';
 export const SkyWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [active, setActive] = useState(0);
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
   const go = (i: number) => {
     if (i === active) return;
     soundFX.playTurn();
@@ -41,7 +41,7 @@ export const SkyWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIde
         <WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />
       </article>
       <nav className="sk-pennants" aria-label={c.worksTitle}>
-        {PROJECTS_DATA.map((one, i) => (
+        {FRONT_WORKS.map((one, i) => (
           <button key={one.id} type="button" aria-current={i === active || undefined} onClick={() => go(i)}><img src={pennant} alt="" /><span>{one.title[locale].split(/｜|: /)[0]}</span></button>
         ))}
       </nav>

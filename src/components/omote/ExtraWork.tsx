@@ -3,10 +3,10 @@ import { Lock } from 'lucide-react';
 import type { Locale } from '../../content/interface-copy';
 import { OMEN_WORDS } from '../../content/omote/omens';
 import { EDITORIAL_COPY } from '../../content/site-copy';
-import { PROJECTS_DATA } from '../../content/works';
 import { useSurfaceWords } from '../../hooks/useSurfaceWords';
 import { arrivedAt } from '../../lib/omens';
 import { watchView } from '../../lib/in-view';
+import { OPEN_WORKS, SEALED_WORKS } from '../../lib/omote-sealed';
 
 /** 触れられてから消えるまで（styles/omote-omens.css の omote-extra-gone と合わせる） */
 const GONE_MS = 520;
@@ -47,7 +47,7 @@ export const ExtraWork: FC<{ locale: Locale; name: string; onGone: () => void }>
     <article ref={card} aria-hidden="true" data-touched={touched} onClick={() => setTouched(true)} className="omote-extra omote-work omote-sealed">
       <div className="omote-extra-photo omote-work-photo" />
       <div className="omote-work-text">
-        <div className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{EDITORIAL_COPY[locale].platePrefix} #0{PROJECTS_DATA.length + 1}</div>
+        <div className="text-[11px] font-mono tracking-[0.2em] text-[var(--c-ink-3)]">{EDITORIAL_COPY[locale].platePrefix} #0{OPEN_WORKS.length + SEALED_WORKS.length + 1}</div>
         <div className="omote-work-title mt-1.5 xl:mt-3 font-editorial text-base sm:text-lg xl:text-xl font-semibold tracking-tight leading-snug">{name || words.you}</div>
         <p className="omote-work-summary mt-2 mb-3 text-xs xl:text-sm text-[var(--c-ink-2)] leading-relaxed">{words.extra(arrivedAt())}</p>
         <div className="mt-auto pt-2 xl:pt-3 border-t border-[var(--c-rule)] text-xs text-[var(--c-accent)]">

@@ -1,9 +1,10 @@
 import { useState, type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
 import { IDEA_BOOK_COPY } from '../../../content/idea-book';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../../../content/works';
+import type { ProjectSpec } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import { WorkActions } from '../WorkActions';
 import { CyberHead } from './CyberHead';
@@ -16,14 +17,14 @@ export const CyberWorks: FC<{
   onOpenIdeas: () => void;
 }> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
-  const [active, setActive] = useState(PROJECTS_DATA[0]);
+  const [active, setActive] = useState(FRONT_WORKS[0]);
 
   return (
     <section id="works" className="cy-section">
       <CyberHead title={c.worksTitle} lead={c.worksLead} />
       <div className="cy-jobs">
         <div className="cy-jobs-list">
-          {PROJECTS_DATA.map(project => (
+          {FRONT_WORKS.map(project => (
             <button
               key={project.id}
               type="button"

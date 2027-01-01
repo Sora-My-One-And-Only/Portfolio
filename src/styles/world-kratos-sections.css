@@ -91,10 +91,10 @@ html[lang='en'] .kr-hollow .kr-title { white-space: normal; }
 .kr-hollow figcaption small { display: block; font-size: var(--kr-small); font-weight: 400; color: var(--c-accent-2); }
 .kr-hollow .btn-3d-secondary { min-height: 40px; font-size: var(--kr-small); cursor: pointer; }
 @keyframes kr-surface { from { opacity: 0; scale: 0.96; filter: brightness(2.2); } }
-.kr-leaves { display: grid; grid-template: repeat(6, auto) / repeat(2, calc(var(--u) * 24.6)); grid-auto-flow: column; justify-content: space-between; row-gap: calc(var(--u) * 0.2); }
+.kr-leaves { display: grid; grid-template: repeat(3, auto) / repeat(2, calc(var(--u) * 24.6)); grid-auto-flow: column; justify-content: space-between; row-gap: calc(var(--u) * 5.4); margin-top: calc(var(--u) * 4.6); }
 .kr-leaves li { position: relative; height: calc(var(--u) * 6.9); transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1); }
 .kr-leaves li[data-open] { translate: calc(var(--u) * 0.7) 0; }
-.kr-leaves li:nth-child(n + 7)[data-open] { translate: calc(var(--u) * -0.7) 0; }
+.kr-leaves li:nth-child(n + 4)[data-open] { translate: calc(var(--u) * -0.7) 0; }
 .kr-leaves li > .kr-relief { left: 0; top: 0; width: 100%; }
 .kr-leaves li > .kr-letter { left: calc(var(--u) * 1.75); top: calc(var(--u) * 2.7); width: calc(var(--u) * 2.9); }
 .kr-leaves button { position: absolute; inset: calc(var(--u) * 1.4) calc(var(--u) * 0.5) calc(var(--u) * 0.3) 0; padding: 0 calc(var(--u) * 0.5) 0 calc(var(--u) * 5.9); display: flex; flex-direction: column; justify-content: center; text-align: left; cursor: pointer; }

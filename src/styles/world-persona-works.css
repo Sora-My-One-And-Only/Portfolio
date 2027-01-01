@@ -1,7 +1,7 @@
 /* Persona 5 の世界：作品の章。裂けたページの絵・黒い説明の板・手札の予告状 */
 .ps-works { --card: calc(var(--u) * 9.6); }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  .ps-works { --pinned: 1; height: 320svh; }
+  .ps-works { --pinned: 1; height: calc(100svh + (var(--works) - 1) * 55svh); }
   .ps-works > .ps-rail { inset: -100svh 0; }
 }
 .ps-works-name { position: absolute; left: calc(var(--u) * 18); top: calc(var(--u) * 2.4); margin: 0; font-size: calc(var(--u) * 3.6); transform: rotate(-3deg); white-space: nowrap; z-index: 2; } /* 英語は長くて、日付と章の帯の間に入らないので、絵の下に置く */ @media (min-width: 1024px) { .ps-works-name:lang(en) { left: 5vw; top: calc(14.5vh + min(55vw, 97vh) * 0.5625 + var(--u) * 2.4); } }

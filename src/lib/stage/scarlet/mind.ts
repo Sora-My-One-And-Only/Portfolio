@@ -1,3 +1,4 @@
+import { SIDE } from '../../scarlet/link';
 import { mix } from '../maths';
 import { INKS, type Pen } from './strokes';
 import type { Point, View } from './views';
@@ -8,10 +9,10 @@ function swell(x: number, y: number) {
   const dome = (e: number, tall: number) => (e > 0 ? tall * Math.sqrt(e) : 0), ear = (line: number[]) => dome(1 - (far(x, y, line) / 0.265) ** 2, 0.20);
   return Math.max(dome(1 - (x / 1.02) ** 2 - (y / 0.86) ** 2, 0.62), ear([0.36, 0.60, 0.62, 1.86]), ear([-0.36, 0.60, -0.64, 1.46]), ear([-0.64, 1.46, -1.20, 1.22]));
 }
-/** 12 本の記事の置き場所。左の列が 0〜5、右の列が 6〜11。上から下へ */
-const NODES = [[-0.98, 1.30], [-0.42, 0.72], [-0.74, 0.36], [-0.86, -0.02], [-0.66, -0.36], [-0.25, -0.60], [0.56, 1.52], [0.42, 0.72], [0.74, 0.36], [0.86, -0.02], [0.66, -0.36], [0.25, -0.60]];
+/** 記事の置き場所：耳・頭の横・あご */
+const NODES = [[-0.98, 1.30], [-0.80, 0.22], [-0.25, -0.60], [0.56, 1.52], [0.80, 0.22], [0.25, -0.60]];
 
-/** 三角の網で組んだ、うさぎの頭。網の結び目のうち 12 個が記事で、選ぶと、頭のてっぺんの差し込みから、そこまで光が通る */
+/** 三角の網で組んだ、うさぎの頭。網の結び目のうち 6 個が記事で、選ぶと、頭のてっぺんの差し込みから、そこまで光が通る */
 export function mind() {
   const dots: { x: number; y: number; z: number }[] = [], at = new Map<string, number>(), edges: [number, number, number][] = [], near: [number, number][][] = [];
   for (let j = -7; j <= 17; j++) for (let i = -11; i <= 11; i++) { const x = (i + (j & 1) / 2) * S, y = j * ROW, z = swell(x, y); if (z > 0.02) { at.set(`${i},${j}`, dots.length); dots.push({ x, y, z }); } }
@@ -37,7 +38,7 @@ export function mind() {
       for (const [wide, ink, alpha, soft] of [[17, INKS.ember, 0.42 * on, 10], [6.4, INKS.ember, 0.35 + 0.65 * on, 0], [2.4, INKS.hot, on, 0]] as const) for (const [a, b, d] of eyes) { pen.line(seen[a].x, seen[a].y, seen[b].x, seen[b].y, wide * fat, ink, alpha, { soft: soft * fat }); pen.line(seen[b].x, seen[b].y, seen[d].x, seen[d].y, wide * fat, ink, alpha, { soft: soft * fat, to: wide * 0.45 * fat }); }
       // 名前から、記事の結び目まで：横に出てから、60 度に折れる
       names.forEach((name, i) => {
-        const left = i < 6, mine = i === pick, goal = seen[nodes[i]], x = left ? name.x + name.w : name.x, y = name.y + name.h / 2, elbow = goal.x + (left ? -1 : 1) * Math.abs(goal.y - y) * 0.57735, bend = left ? Math.max(x + 6, elbow) : Math.min(x - 6, elbow), ink = mine ? INKS.red : INKS.grey, w = mine ? 2.2 : 1.1;
+        const left = i < SIDE, mine = i === pick, goal = seen[nodes[i]], x = left ? name.x + name.w : name.x, y = name.y + name.h / 2, elbow = goal.x + (left ? -1 : 1) * Math.abs(goal.y - y) * 0.57735, bend = left ? Math.max(x + 6, elbow) : Math.min(x - 6, elbow), ink = mine ? INKS.red : INKS.grey, w = mine ? 2.2 : 1.1;
         if (name.w > 1 && view.w < innerWidth * 0.8) { pen.line(x, y, bend, y, w, ink, mine ? 1 : 0.65); pen.line(bend, y, goal.x, goal.y, w, ink, mine ? 1 : 0.65); }
         const size = (mine ? 10 : 6.4) * fat, way = left ? 1 : -1; for (const [k, tint] of [[1.5, INKS.haze], [1, mine ? INKS.red : INKS.black]] as const) pen.fill([0, 1, 2].map(n => ({ x: goal.x + Math.sin(n * 2.094 + (way > 0 ? 0 : Math.PI)) * size * k, y: goal.y - Math.cos(n * 2.094 + (way > 0 ? 0 : Math.PI)) * size * k })), tint);
       });

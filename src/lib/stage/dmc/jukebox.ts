@@ -1,4 +1,5 @@
 import { BoxGeometry, type BufferGeometry, CatmullRomCurve3, CylinderGeometry, ExtrudeGeometry, Group, Mesh, type MeshBasicMaterial, Scene, Shape, SphereGeometry, TorusGeometry, TubeGeometry, Vector3, type Vector3Tuple } from 'three';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { link } from '../../dmc/link';
 import { ramp } from '../maths';
 import { bit, fuse } from '../parts';
@@ -11,13 +12,13 @@ import { type Cast, dusk, lights, type Room } from './room';
 export const WINDOW = { wide: 1.75, high: 0.984375, y: 1.5, z: 0.33 };
 /** 鍵盤の、窓に対する場所。world-dmc-*.css の .dm-keys と、必ずそろえる：窓の下からの間・高さ（どちらも、窓の幅に対する割合） */
 export const KEYS = { gap: 0.055, high: 0.092 };
-const [W2, H2] = [WINDOW.wide / 2, WINDOW.high / 2];
+const [W2, H2] = [WINDOW.wide / 2, WINDOW.high / 2], MANY = FRONT_WORKS.length, /** 真ん中を 0 とした、並びの番号 */ from = (i: number) => i - (MANY - 1) / 2;
 /** 門の形の線：左の下から、上を回って、右の下へ */
 const arch = (half: number, base: number, waist: number, rise: number, z: number, n = 40) => { const out: Vector3[] = [new Vector3(-half, base, z), new Vector3(-half, (base + waist) / 2, z), new Vector3(-half, waist, z)]; for (let i = 1; i < n; i++) { const a = Math.PI - i / n * Math.PI; out.push(new Vector3(Math.cos(a) * half, waist + Math.sin(a) * rise, z)); } out.push(new Vector3(half, waist, z), new Vector3(half, (base + waist) / 2, z), new Vector3(half, base, z)); return out; };
 const slab = (half: number, waist: number, rise: number, deep: number, bevel: number) => { const shape = new Shape(); arch(half, -0.6, waist, rise, 0).forEach((p, i) => (i ? shape.lineTo(p.x, p.y) : shape.moveTo(p.x, p.y))); shape.closePath(); return new ExtrudeGeometry(shape, { depth: deep, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 1 }); };
 const tube = (points: Vector3[], r: number) => new TubeGeometry(new CatmullRomCurve3(points, false, 'centripetal'), 120, r, 10);
 
-/** 作品：古い流しの機械（ジュークボックス）。窓に作品の絵が映り、5 つの鍵盤で選ぶ */
+/** 作品：古い流しの機械（ジュークボックス）。窓に作品の絵が映り、下の鍵盤で選ぶ */
 export function jukebox({ me, edge }: Cast, small: boolean): Room {
   const scene = new Scene(), wall = dusk('#070509', '#190812', '#5c0e20', 0.9, [0, 1.6, -3.4], [20, 13]), all = new Group(), kit = stuff({ bump: '0.0' }), mouth = new Vector3(1.22, 1.87, 0), [CHROME, WINE, DARK] = ['#c3cad6', '#4a0a14', '#0c0d12'];
   lights(scene, { key: ['#ffe6d6', 130, [-3.6, 4.8, 6.2], [0, 1.5, 0], 0.44], rim: ['#ff3a4e', 3.6, [5, 3, -4]], side: ['#2fd0c6', 2.0, [-6, 2, -2]], near: [['#ff9a4a', 9, [0, 2.9, 0.9]], ['#ff2a3c', 5, [1.9, 2.5, 0.5]]], sky: ['#a0a8d8', '#1a0c10', 0.42], fog: ['#0a0710', 8, 22], small });
@@ -33,8 +34,8 @@ export function jukebox({ me, edge }: Cast, small: boolean): Room {
   // 光る管：外は赤、中は琥珀。脇の柱は青緑
   const neon = [lamp('#ff2338', 3.6), lamp('#ff9d3a', 3.0), lamp('#22d6c6', 2.0)], glass = [tube(arch(1.045, -0.4, waist, rise - 0.105, z - 0.03), 0.017), tube(arch(1.0, -0.4, waist, rise - 0.150, z - 0.03), 0.014), fuse([-1, 1].map(s => bit(new CylinderGeometry(0.016, 0.016, 1.9, 10), '#fff', { at: [s * 1.122, 0.70, z - 0.05] })))]; neon.forEach((look, i) => all.add(new Mesh(glass[i], look)));
   // 上に並んだ、黒い円盤
-  const discs = [0, 1, 2, 3, 4].map(i => { const one = new Group(), tint = ['#c21a2a', '#e0a030', '#1fa79a', '#d9d2c2', '#4f6fd8'][i]; one.add(new Mesh(fuse([bit(new CylinderGeometry(0.150, 0.150, 0.006, 56).rotateX(Math.PI / 2), '#0a0b0e', {}, 0.80), ...[0.075, 0.095, 0.115, 0.135].map(r => bit(new TorusGeometry(r, 0.0022, 5, 56), '#1d2027', { at: [0, 0, 0.0035] }, 0.7)), bit(new CylinderGeometry(0.052, 0.052, 0.003, 30).rotateX(Math.PI / 2), tint, { at: [0, 0, 0.0045] }, 0.4), bit(new BoxGeometry(0.060, 0.010, 0.002), '#1a1010', { at: [0, 0.022, 0.0065] }, 0.3), bit(new CylinderGeometry(0.007, 0.007, 0.012, 10).rotateX(Math.PI / 2), CHROME, { at: [0, 0, 0.005] }, 0.8, 1)]), kit)); const a = (i - 2) * 0.30; one.position.set(Math.sin(a) * 0.98, 1.29 + Math.cos(a) * 0.82, z - 0.045 + (i === 2 ? 0.01 : 0)); all.add(one); return one; });
-  const ivory = stuff({ bump: '0.0' }), chosen = stuff({ shine: 'lit += vec3(1.0, 0.42, 0.10) * 0.42;' }), step = WINDOW.wide / 5, pad = bit(new BoxGeometry(step - 0.026, tall * 0.90, 0.07), '#e6dcc4', {}, 0.6), keys = [0, 1, 2, 3, 4].map(i => { const one = new Mesh(pad, ivory); one.position.set((i - 2) * step, bed, z); all.add(one); return one; }), /* はじめから 1 つめが押されている。光る質感も、入る前の組み立てに入る */ sink = [1, 0, 0, 0, 0]; let spin = 0, was = 0;
+  const discs = FRONT_WORKS.map((_, i) => { const one = new Group(), tint = ['#c21a2a', '#e0a030', '#1fa79a', '#d9d2c2', '#4f6fd8'][i % 5]; one.add(new Mesh(fuse([bit(new CylinderGeometry(0.150, 0.150, 0.006, 56).rotateX(Math.PI / 2), '#0a0b0e', {}, 0.80), ...[0.075, 0.095, 0.115, 0.135].map(r => bit(new TorusGeometry(r, 0.0022, 5, 56), '#1d2027', { at: [0, 0, 0.0035] }, 0.7)), bit(new CylinderGeometry(0.052, 0.052, 0.003, 30).rotateX(Math.PI / 2), tint, { at: [0, 0, 0.0045] }, 0.4), bit(new BoxGeometry(0.060, 0.010, 0.002), '#1a1010', { at: [0, 0.022, 0.0065] }, 0.3), bit(new CylinderGeometry(0.007, 0.007, 0.012, 10).rotateX(Math.PI / 2), CHROME, { at: [0, 0, 0.005] }, 0.8, 1)]), kit)); const a = from(i) * Math.min(0.42, 1.2 / MANY); one.position.set(Math.sin(a) * 0.98, 1.29 + Math.cos(a) * 0.82, z - 0.045 + (i % 2 ? 0.01 : 0)); all.add(one); return one; });
+  const ivory = stuff({ bump: '0.0' }), chosen = stuff({ shine: 'lit += vec3(1.0, 0.42, 0.10) * 0.42;' }), step = WINDOW.wide / MANY, pad = bit(new BoxGeometry(step - 0.026, tall * 0.90, 0.07), '#e6dcc4', {}, 0.6), keys = FRONT_WORKS.map((_, i) => { const one = new Mesh(pad, ivory); one.position.set(from(i) * step, bed, z); all.add(one); return one; }), /* はじめから 1 つめが押されている。光る質感も、入る前の組み立てに入る */ sink = keys.map((_, i) => (i ? 0 : 1)); let spin = 0, was = 0;
   all.traverse(one => { if (one instanceof Mesh && !(one.material as MeshBasicMaterial).isMeshBasicMaterial) one.castShadow = one.receiveShadow = true; }); scene.add(wall.one, all);
   return { scene, wide: { pane: [0, 0, 1, 1], mid: [0, WINDOW.y, z], tall: WINDOW.high, wide: WINDOW.wide, far: 6, eye: 1.55 }, slim: { mid: [0, WINDOW.y, z], tall: WINDOW.high, wide: WINDOW.wide, far: 6, eye: 1.55 }, egg: 'jukebox', spot: new Vector3(0.95, 2.32, 0.1), r: 0.22, mouth,
     tick({ time, dt, at, look, calm }) {

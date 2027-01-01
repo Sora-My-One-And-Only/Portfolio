@@ -17,7 +17,7 @@ export const CoverObi: FC<{ locale: Locale; onGo: (id: Section) => void }> = ({ 
   const c = EDITORIAL_COPY[locale];
   const contents: { id: Section; label: string; page: number }[] = [
     { id: 'about', label: c.nav.about, page: PAGE.about },
-    { id: 'works', label: c.nav.works, page: PAGE.arcane },
+    { id: 'works', label: c.nav.works, page: PAGE.works },
     { id: 'analysis', label: c.nav.analysis, page: PAGE.analysis },
     ...(hasContact || SHOW_PLACEHOLDERS ? [{ id: 'contact' as const, label: CONTACT_COPY[locale].title, page: PAGE.closing }] : []),
   ];

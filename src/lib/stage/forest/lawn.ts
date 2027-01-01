@@ -1,4 +1,5 @@
 import { Color, Group, type Vector3Tuple } from 'three';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { link } from '../../forest/link';
 import { piece } from '../kirby/kit';
 import { clamp, dice, mix, ramp } from '../maths';
@@ -14,7 +15,7 @@ import { lantern, shelf, stone } from './props';
 import { type Lamp, plane, type Scene } from './set';
 import { board, pole, rim, rope } from './wood';
 
-const S = chapterAt(2), TAU = Math.PI * 2, MANY = 5;
+const S = chapterAt(2), TAU = Math.PI * 2, MANY = FRONT_WORKS.length;
 /** 大きな葉っぱ：まんなかの筋と、左右の細い筋。縁は、少し上へ反る。根もとに、小さなうさぎの耳の形の芽 */
 export const foliole = (low: string, high: string) => { const [a, b, c] = [new Color(low), new Color(high), new Color()], wide = (v: number) => 0.47 * Math.sin(Math.PI * clamp(v) ** 0.74) ** 0.88 + 0.004, line = (v: number, k: number) => Math.abs(((v * 6.2 - k * 1.5) % 1 + 1) % 1 - 0.5), at = (u: number, v: number): Vector3Tuple => { const k = Math.abs(u - 0.5) * 2, w = wide(v); return [(u - 0.5) * 2 * w, 0.07 + 0.075 * k * k + 0.10 * v * v + 0.035 * Math.exp(-k * k * 90) + 0.016 * ramp(0.22, 0.0, line(v, k)) * ramp(1, 0.7, k), 0.55 - v * 1.16]; }; return [
   piece(leaf(at, 30, 40, 0.055), (x, _y, z) => { const v = clamp((0.55 - z) / 1.16), k = Math.abs(x) / Math.max(0.02, wide(v)), vein = Math.max(Math.exp(-((k * 13) ** 2)), 0.75 * ramp(0.17, 0.03, line(v, k)) * ramp(0.98, 0.75, k)); return c.copy(a).lerp(b, clamp(0.34 + 0.16 * v + 0.10 * k + 0.62 * vein)).clone(); }, {}, 0.40, BARE),

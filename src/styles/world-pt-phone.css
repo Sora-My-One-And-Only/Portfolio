@@ -5,7 +5,7 @@
   .world-pt { --hw-tab: 0px; --side: clamp(20px, 5.6vw, 88px); --b: min(92vw, 62svh); padding-bottom: var(--hw-tab); }
   .hw-lap { --t: clamp(42px, 11.6vw, 96px); --head: calc(var(--hw-bar) + var(--t) * 1.5); } .hw-title, .hw-title:lang(en), .hw-works .hw-title:lang(en) { --t: inherit; } .hw-ink { max-width: calc(100vw - var(--side) * 2); }
   .hw-view { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); isolation: isolate; } .hw-wall, .hw-works-in, .hw-intro, .hw-tell, .hw-heading, .hw-letter, .hw-tales, .hw-tale[data-now] { display: contents; } .hw-tale:not([data-now]) { display: none; }
-  .hw-band { grid-area: 1 / 1; position: relative; box-sizing: border-box; min-width: 0; padding-top: var(--head); } .hw-band::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--b) * 0.16); background: linear-gradient(rgb(23 19 13 / 0), #17130d); }
+  .hw-band { grid-area: 1 / 1; position: relative; pointer-events: none; box-sizing: border-box; min-width: 0; padding-top: var(--head); } .hw-band::after { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--b) * 0.16); background: linear-gradient(rgb(23 19 13 / 0), #17130d); }
   .hw-view::after { content: ""; z-index: -1; grid-area: 2 / 1 / 9 / 2; background: linear-gradient(#17130d, rgb(23 19 13 / 0.84) 90px calc(100% - 60px), #0b0a08), url('../assets/worlds/pt/plaster-base.webp') 50% 0 / 760px; }
   .hw-title { grid-area: 1 / 1; align-self: start; justify-self: start; margin: calc(var(--hw-bar) + var(--t) * 0.12) var(--side) 0; } .hw-lead { grid-area: 2 / 1; margin: clamp(20px, 5.4vw, 44px) var(--side) 0; }
 
@@ -20,8 +20,8 @@
 
   /* 作品：大きな額と、棚の写真。題名と額の間に、絵を照らす灯りが入る */
   .hw-works { --head: calc(var(--hw-bar) + var(--t) * 1.4 + var(--b) * 0.10); }
-  .hw-works .hw-band { height: calc(var(--head) + var(--b) * 0.98); } .hw-frame { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: calc(var(--head) + var(--b) * 0.01); width: var(--b); height: calc(var(--b) * 0.612); }
-  .hw-photos { grid-area: 1 / 1; align-self: end; justify-self: center; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--b) * 0.022); width: calc(var(--b) * 0.98); margin-bottom: calc(var(--b) * 0.13); } .hw-photos i { height: calc(var(--b) * 0.128); } .hw-photos span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hw-works .hw-band { --p: min(var(--b) * 0.18, var(--b) * 0.64 / var(--works)); height: calc(var(--head) + var(--b) * 0.852 + var(--p)); } .hw-frame { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: calc(var(--head) + var(--b) * 0.01); width: var(--b); height: calc(var(--b) * 0.612); }
+  .hw-photos { grid-area: 1 / 1; align-self: end; justify-self: center; display: grid; grid-template-columns: repeat(var(--works), minmax(0, 1fr)); gap: calc(var(--b) * 0.022); width: calc(var(--b) * 0.98); margin-bottom: calc(var(--b) * 0.13); } .hw-photos i { height: min(var(--b) * 0.18, var(--b) * 0.64 / var(--works)); } .hw-photos span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hw-notes { grid-area: 3 / 1; margin: 1.5em var(--side) 0; } .hw-note h3, .hw-tale h3 { margin-top: 0.3em; font-size: clamp(21px, 5.7vw, 38px); } .hw-note .hw-summary, .hw-tale .hw-summary { margin-top: 0.6em; } .hw-metrics { margin-top: 0.9em; } .hw-metrics > div { grid-template-columns: 6.6em minmax(0, 1fr); gap: 0.8em; } .hw-metrics:lang(en) > div { grid-template-columns: 7.6em minmax(0, 1fr); } .hw-note .world-actions, .hw-reads { margin-top: 1.4em; } .hw-more { grid-area: 4 / 1; margin: 0.9em var(--side) 0; padding-bottom: clamp(56px, 15vw, 110px); }
 
   /* 分析：暗い廊下の額を、1 枚ずつ、懐中電灯で照らす */

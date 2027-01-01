@@ -1,8 +1,8 @@
 import { useRef, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
 import { WILDS_WORDS } from '../../../content/world-words/wilds';
-import { PROJECTS_DATA } from '../../../content/works';
 import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useSwap } from '../../../hooks/useSwap';
@@ -16,13 +16,13 @@ import { WorksMore } from '../WorksMore';
 import { WorkTitle } from '../WorkTitle';
 import { Band, Prop, Title } from './WildsBits';
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, MANY = PROJECTS_DATA.length, STAMP_MS = 300;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, MANY = FRONT_WORKS.length, STAMP_MS = 300;
 /** 最後に見ていた依頼書。作品のページから戻ったときに、同じものを見せる */
 let last = 0;
 
 /** 真ん中に貼ってある、大きな依頼書。old は、風に飛ばされていくほう */
 const Sheet: FC<{ i: number; locale: Locale; old?: boolean; way: number; onOpen: WorksProps['onOpen'] }> = ({ i, locale, old, way, onOpen }) => {
-  const project = PROJECTS_DATA[i], t = WILDS_WORDS[locale];
+  const project = FRONT_WORKS[i], t = WILDS_WORDS[locale];
   return (
     <article className="mw-sheet" data-old={old || undefined} inert={old} aria-hidden={old || undefined} style={{ '--way': way } as object}>
       <div className="mw-paper" data-hung>
@@ -52,7 +52,7 @@ export const WildsWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
           <div className="mw-sign"><Title>{c.worksTitle}</Title><p className="mw-lead">{c.worksLead}</p></div>
           <div className="mw-now" {...bind} onPointerDownCapture={hand} onKeyDownCapture={hand}>{before !== now && <Sheet key={`old-${before}-${now}`} i={before} locale={locale} old way={way} onOpen={open} />}<Sheet key={now} i={now} locale={locale} way={way} onOpen={open} /></div>
           <ol className="mw-minis" aria-label={WILDS_WORDS[locale].sheets}>
-            {PROJECTS_DATA.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); go(i); }}><span className="mw-mini" data-hung><img src={one.image} alt="" draggable={false} /><b>{one.title[locale].split(/｜|: /)[0]}</b></span><Prop of="nail" className="mw-nail" /></button></li>)}
+            {FRONT_WORKS.map((one, i) => <li key={one.id}><button type="button" aria-current={i === index || undefined} aria-label={one.title[locale]} onClick={() => { hand(); go(i); }}><span className="mw-mini" data-hung><img src={one.image} alt="" draggable={false} /><b>{one.title[locale].split(/｜|: /)[0]}</b></span><Prop of="nail" className="mw-nail" /></button></li>)}
             <li className="mw-other"><WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} /></li>
           </ol>
         </div>

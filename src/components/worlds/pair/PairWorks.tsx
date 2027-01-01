@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type FC } from 'react';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { EDITORIAL_COPY } from '../../../content/site-copy';
-import { PROJECTS_DATA } from '../../../content/works';
 import { soundFX } from '../../../lib/sound';
 import type { WorksProps } from '../props';
 import { WorkActions } from '../WorkActions';
@@ -9,14 +9,14 @@ import { WorkTitle } from '../WorkTitle';
 import { PairTitle } from './PairTitle';
 
 /** 右半分は、並びを逆にしておく。左右が反対へ流れて、同じ作品で出会う */
-const LEFT = PROJECTS_DATA;
-const RIGHT = [...PROJECTS_DATA].reverse();
+const LEFT = FRONT_WORKS;
+const RIGHT = [...FRONT_WORKS].reverse();
 
 /** 作品：2 つに切れた絵。選ぶと、左半分は上へ、右半分は下へ回り、真ん中でぴたりと合って、縫い目が締まる */
 export const PairWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale];
   const [active, setActive] = useState(0);
-  const project = PROJECTS_DATA[active];
+  const project = FRONT_WORKS[active];
   const go = (i: number) => {
     if (i === active) return;
     soundFX.playTurn();
@@ -34,8 +34,8 @@ export const PairWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenId
         <i key={active} className="pr-sewn" />
       </button>
       <nav aria-label={c.worksTitle}>
-        {PROJECTS_DATA.map((one, i) => (
-          <button key={one.id} type="button" aria-current={i === active || undefined} onClick={() => go(i)}><i className="pr-button" aria-hidden="true" /><span>{one.title[locale].split(/｜|: /)[0]}</span></button>
+        {FRONT_WORKS.map((one, i) => (
+          <button key={one.id} type="button" aria-current={i === active || undefined} onClick={() => go(i)}><i className="pr-button" aria-hidden="true" /><span>{one.title[locale].split(/｜|: /)[0]}<small>{one.roleTag[locale]}</small></span></button>
         ))}
       </nav>
       <article aria-live="polite">

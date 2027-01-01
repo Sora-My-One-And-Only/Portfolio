@@ -8,7 +8,7 @@ import { heap } from './heap';
 import type { Rect } from './shelf';
 import type { Skins } from './skins';
 
-/** 記事の壁：明かりの消えた、長い長い廊下に並ぶ、12 枚の額。懐中電灯で照らした分だけ、絵が見える */
+/** 記事の壁：明かりの消えた、長い長い廊下に並ぶ額。懐中電灯で照らした分だけ、絵が見える */
 export function tales(skin: Skins) {
   const all = new Group(), frames: Hung[] = [], wall = new Group(), plug = heap(), [a, b] = [AJAR.x - AJAR.wide / 2 - 0.12, AJAR.x + AJAR.wide / 2 + 0.12]; let key = '';
   // この回だけ、浴室の戸がない。壁と同じ漆喰でふさぎ、幅木をつなぐ

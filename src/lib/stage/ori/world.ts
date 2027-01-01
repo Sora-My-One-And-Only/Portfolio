@@ -1,6 +1,5 @@
-import { GAME_ANALYSES } from '../../../content/game-analysis';
+import { FRONT_WORKS, frontArticles } from '../../../content/front-page';
 import type { OriWord } from '../../../content/world-words/ori';
-import { PROJECTS_DATA } from '../../../content/works';
 import { assetUrl } from '../../asset-url';
 import { branches } from '../../ori/cover';
 import { HOLDS, onTouch, say, WIDE, type OriEgg } from '../../ori/link';
@@ -17,6 +16,8 @@ import { blend, crouch, leap, sit, stand } from './poses';
 import { fromPx, IDS, inner, lay, signs, toPx, type View } from './spots';
 import { painter, soft, stepLights, steps } from './stage';
 
+const ARTICLES = frontArticles('ori');
+
 /** 縦に長い画面で、帯の中に見せるときに、組む場面の広さ */
 const LOOSE = 1.5;
 /** 枝が画面を閉じきるまでは、前の場面のまま待つ */
@@ -28,10 +29,10 @@ function jumper() { let [from, id, t] = [[0, 0] as Spot, -1, 1]; return (goal: S
 export const ORI_WORLD: Staged = {
   run: (canvas, still, ...others) => journey([canvas, patient(still), ...others], { pixels: [2_600_000, 1_000_000], chase: 5.5 }, async ({ calm, small, gone }) => {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) throw Error('no webgl2');
-    const brush = await painter(gl, small, gone), works = panes(gl, PROJECTS_DATA.map(one => one.image)), prints = panes(gl, GAME_ANALYSES.map(one => assetUrl(one.cover))); brush.all.push(...[works, prints] as never[]); await brush.warm();
+    const brush = await painter(gl, small, gone), works = panes(gl, FRONT_WORKS.map(one => one.image)), prints = panes(gl, ARTICLES.map(one => assetUrl(one.cover))); brush.all.push(...[works, prints] as never[]); await brush.warm();
     const wideScreen = matchMedia(WIDE), acts = plays<OriEgg, OriWord>(PLAYS, onTouch, say, calm), jumps = [jumper(), jumper()], hand = { x: 0, y: 0, see: 0, goal: 0 }, path: Spot[] = [], kept: string[] = [], heads = new Map<number, Spot>(); let [wide, high, key, pace, clock, slow] = [2, 2, '', 0, 0, 0];
     const point = (e: PointerEvent) => { if (e.pointerType !== 'mouse') return; hand.x = e.clientX; hand.y = e.clientY; hand.goal = 1; }, away = () => { hand.goal = 0; }; addEventListener('pointermove', point, { passive: true }); document.documentElement.addEventListener('pointerleave', away);
-    works.warm(0); prints.warm(0); const early = window.setTimeout(branches.warm, 1200); let next = 1; const idleLoad = window.setInterval(() => { if (next >= GAME_ANALYSES.length) return clearInterval(idleLoad); if (next < PROJECTS_DATA.length) works.warm(next); prints.warm(next++); }, 500);
+    works.warm(0); prints.warm(0); const early = window.setTimeout(branches.warm, 1200); let next = 1; const idleLoad = window.setInterval(() => { if (next >= ARTICLES.length) return clearInterval(idleLoad); if (next < FRONT_WORKS.length) works.warm(next); prints.warm(next++); }, 500);
 
     /** 章 i の、うさぎの居場所と姿勢。作品と分析の章では、選んだものの所へ跳ぶ */
     function perch(i: number, view: View, home: Spot | null, dt: number): Puppet {

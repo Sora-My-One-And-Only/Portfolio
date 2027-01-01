@@ -68,10 +68,19 @@
 .pt-list > p { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--amber-2); }
 .pt-list ol { margin-top: 16px; border-top: 1px dashed currentColor; border-bottom: 1px dashed currentColor; padding: 8px 0; }
 .pt-list li button { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); width: 100%; padding: 9px 8px; font-size: 16px; line-height: 1.5; text-align: left; cursor: pointer; }
+.pt-list li small { grid-column: 2; font-size: 0.8em; color: var(--amber-2); }
 .pt-list li i { font-style: normal; color: var(--amber-2); }
-.pt-list li button[data-on] { background: var(--amber); color: #1a0c00; text-shadow: none; }
-.pt-list li button[data-on] i { color: inherit; }
-.pt-all { align-self: start; margin-top: 14px; min-height: 44px; font-size: 17px; cursor: pointer; }
+.pt-list li button[aria-current] { background: var(--amber); color: #1a0c00; text-shadow: none; }
+.pt-list li button[aria-current] :is(i, small) { color: inherit; }
+/* 一覧を送ると、新しい行が、上から順に打ち出される */
+@media (prefers-reduced-motion: no-preference) { .pt-list li { animation: pt-line 300ms steps(18) calc(var(--i) * 65ms) both; } }
+@keyframes pt-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-8px); } }
+.pt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; margin-top: 14px; }
+.pt-foot .leafer { display: flex; align-items: center; gap: 6px; margin-left: -8px; font-size: 16px; }
+.pt-foot .leafer button { min-width: 48px; min-height: 44px; padding: 0 8px; white-space: pre; cursor: pointer; }
+.pt-foot .leafer [aria-disabled='true'] { opacity: 0.36; cursor: default; }
+.pt-foot .leafer [aria-disabled='false']:hover { background: var(--amber); color: #1a0c00; text-shadow: none; }
+.pt-all { min-height: 44px; font-size: 17px; cursor: pointer; }
 .pt-all:hover { text-decoration: underline; text-underline-offset: 5px; }
 .pt-all b { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.4em; vertical-align: -0.2em; background: currentColor; animation: pt-cursor 1.3s steps(2, jump-none) infinite; }
 @keyframes pt-cursor { to { opacity: 0; } }
@@ -135,9 +144,11 @@
     .pt-list { grid-row: 1 / 3; display: flex; flex-direction: column; }
     .pt-list h2 { font-size: 34px; }
     .pt-list > p { font-size: 18px; }
-    .pt-list ol { flex: 1; display: grid; }
-    .pt-list li button { height: 100%; align-items: center; padding: 0 12px; font-size: 20px; }
-    .pt-list li button:not([data-on]):hover { background: rgb(255 181 71 / 0.16); }
+    .pt-list ol { flex: 1; display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); margin-top: 20px; }
+    .pt-list li button { height: 100%; align-content: center; padding: 0 14px; font-size: 23px; line-height: 1.42; }
+    .pt-list li button:not([aria-current]):hover { background: rgb(255 181 71 / 0.16); }
+    .pt-foot { margin-top: 20px; }
+    .pt-foot .leafer, .pt-all { font-size: 20px; }
     .pt-record { grid-area: 2 / 2; display: grid; align-content: start; gap: 12px; min-height: 330px; padding: 24px 0 0; border-top: 1px dashed currentColor; animation: pt-type 700ms steps(14); }
     .pt-record strong { font-size: 25px; font-weight: 500; line-height: 1.4; }
     .pt-record p { font-size: 18px; line-height: 1.7; color: var(--amber-2); }

@@ -21,7 +21,7 @@ import { SkyWorks } from './SkyWorks';
 /**
  * GRANBLUE FANTASY: Relink の世界。騎空艇で島から島へ、右へ右へと渡っていく。読み進めると、朝から夕暮れになる。
  * 章の一覧は、下の端の航路（小さな船が進む）。プロフィールは騎空団の 4 枚の旗、作品は帆に掲げた絵と依頼書、
- * 記事は空図の上の 12 の島、連絡先は手紙、お礼は夕日へ帰っていく船。
+ * 記事は空図の上の島、連絡先は手紙、お礼は夕日へ帰っていく船。
  */
 const SkySite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props;

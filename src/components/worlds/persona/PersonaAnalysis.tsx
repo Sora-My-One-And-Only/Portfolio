@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FC, type PointerEvent } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { frontArticles } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { PERSONA_WORDS } from '../../../content/world-words/persona';
 import { assetUrl } from '../../../lib/asset-url';
 import { carry } from '../../../lib/carry';
@@ -13,14 +14,15 @@ import type { AnalysisProps } from '../props';
 import { CutText } from './CutText';
 import { useArrived } from './useArrived';
 
-const MANY = GAME_ANALYSES.length;
+const ARTICLES = frontArticles('persona');
+const MANY = ARTICLES.length;
 /** 最後に見ていた日。戻ったときに、同じ 1 枚を出しておく */
 let kept = 0;
 interface Leaf { i: number; way: 1 | -1; late: number; start: [number, number]; key: number }
 
-/** 日めくりの 1 枚。12 枚の先に、もう 1 枚だけ、黒い紙がある */
+/** 日めくりの 1 枚。最後の 1 枚の先に、もう 1 枚だけ、黒い紙がある */
 const Sheet: FC<{ i: number; locale: Locale; onRead?: () => void; onFirst?: () => void }> = ({ i, locale, onRead, onFirst }) => {
-  const words = PERSONA_WORDS[locale], one = GAME_ANALYSES[i];
+  const words = PERSONA_WORDS[locale], one = ARTICLES[i];
   return (
     <div className="ps-leaf-face" data-last={!one || undefined}>
       <p className="ps-leaf-day"><CutText text={String(i + 1).padStart(2, '0')} locale="en" seed={i} quiet /><span>{words.day}</span></p>
@@ -42,7 +44,7 @@ const Sheet: FC<{ i: number; locale: Locale; onRead?: () => void; onFirst?: () =
 };
 
 /**
- * ゲーム分析：12 日分の日めくり。左の 1 枚を破ると、次の日の記事が出てくる。右の 1 か月は、黒 1 色で刷ってあり、選んだ日だけが、もとの色に戻る。
+ * ゲーム分析：記事の数だけの日めくり。左の 1 枚を破ると、次の日の記事が出てくる。右の 1 か月は、黒 1 色で刷ってあり、選んだ日だけが、もとの色に戻る。
  * 札を引っぱる・矢印・右の 1 か月のどれでもめくれる
  */
 export const PersonaAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
@@ -60,7 +62,7 @@ export const PersonaAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
     setAt(next);
     soundFX.playPageTurn('open');
   };
-  const open = () => { carry(pad.current!.querySelector('.ps-leaf-face:not([data-flying] *) img'), '.world-persona > div .card-3d-console > button > img', { ms: 700, ease: beaten, className: 'ps-carried' }); onOpen(GAME_ANALYSES[at].id); };
+  const open = () => { carry(pad.current!.querySelector('.ps-leaf-face:not([data-flying] *) img'), '.world-persona > div .card-3d-console > button > img', { ms: 700, ease: beaten, className: 'ps-carried' }); onOpen(ARTICLES[at].id); };
 
   // つまんで引っぱると、紙がついてくる。左か下へ引ききると、破れる
   const pull = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -102,7 +104,7 @@ export const PersonaAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         {here ? <CutText as="h2" text={t.title} locale={locale} seed={9} /> : <h2 className="ps-cut"><span className="sr-only">{t.title}</span></h2>}
         <p>{t.lead}</p>
         <ol>
-          {GAME_ANALYSES.map((one, i) => (
+          {ARTICLES.map((one, i) => (
             <li key={one.id} style={{ '--n': i } as CSSProperties}>
               <button type="button" aria-current={i === at || undefined} aria-label={`${one.game[locale]}: ${one.title[locale]}`} onClick={() => turn(i)}>
                 <span className="ps-tone"><img src={assetUrl(one.cover)} alt="" loading="lazy" style={{ objectPosition: one.focus }} draggable={false} /></span><b>{i + 1}</b>

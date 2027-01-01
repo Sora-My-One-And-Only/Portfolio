@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FC, type PointerEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { frontArticles } from '../../../content/front-page';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { ARCANE_WORDS } from '../../../content/world-words/arcane';
 import { useMedia } from '../../../hooks/useWide';
 import { assetUrl } from '../../../lib/asset-url';
@@ -13,7 +14,8 @@ import { Heading } from './Heading';
 import { useStay } from './useStay';
 import { withEnd } from './withEnd';
 
-const MANY = GAME_ANALYSES.length, order = (n: number) => ({ '--n': n }) as CSSProperties, covers = GAME_ANALYSES.map(one => assetUrl(one.cover));
+const ARTICLES = frontArticles('arcane');
+const MANY = ARTICLES.length, order = (n: number) => ({ '--n': n }) as CSSProperties, covers = ARTICLES.map(one => assetUrl(one.cover));
 /** 名前の列と記事を、左右に並べる窓。world-arcane-flow.css の .ac-analysis の @media と、同じ条件にする（紙を回して読む広い画面は、いつもこの中に入る）。
     これより狭い窓では、選んだ行の下に記事がひらいて、ほかの行がずれる。だから、指しただけ・焦点が来ただけではひらかず、押したときだけひらく */
 const BESIDE = '(min-width: 1000px) and (min-aspect-ratio: 1/1)';
@@ -51,13 +53,13 @@ export const ArcaneAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
   }, [now]);
   useEffect(() => { hang(3, covers[now], [covers[Math.min(MANY - 1, now + 1)], covers[Math.max(0, now - 1)]]); }, [now]);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const one = GAME_ANALYSES[now], open = () => { carry(area.current?.querySelector('.ac-cover-art img') ?? null, '.world-arcane .card-3d-console > button > img', { ms: 760, className: 'ac-carried' }); onOpen(one.id); };
+  const one = ARTICLES[now], open = () => { carry(area.current?.querySelector('.ac-cover-art img') ?? null, '.world-arcane .card-3d-console > button > img', { ms: 760, className: 'ac-carried' }); onOpen(one.id); };
   const panel = (
     <div className="ac-article">
       <button type="button" className="ac-cover-art" data-slot="14" tabIndex={-1} aria-hidden="true" onClick={open}><img key={one.id} src={covers[now]} alt="" width={1920} height={620} draggable={false} data-ink="cover" /></button>
-      {/* 左右に並べる窓では、12 本ぶんの文章を同じ所に重ねて、いちばん長いものの高さを空けておく。記事を替えても、下のボタンが上下に動かない */}
+      {/* 左右に並べる窓では、どの記事の文章も同じ所に重ねて、いちばん長いものの高さを空けておく。記事を替えても、下のボタンが上下に動かない */}
       <div className="ac-texts">
-        {(beside ? GAME_ANALYSES : [one]).map(item => (
+        {(beside ? ARTICLES : [one]).map(item => (
           <div key={item.id} data-now={item === one || undefined} aria-hidden={item !== one || undefined}>
             <p className="ac-kind ac-ink">{item.category[locale]}</p>
             <h3 className="ac-ink" style={order(0.5)}>{phrase(item.title[locale])}</h3>
@@ -77,7 +79,7 @@ export const ArcaneAnalysis: FC<AnalysisProps> = ({ locale, onOpen }) => {
         <Heading>{t.title}</Heading>
         <p className="ac-lead ac-ink">{t.lead}</p>
         <ol className="ac-games">
-          {GAME_ANALYSES.map((item, i) => (
+          {ARTICLES.map((item, i) => (
             <li key={item.id}>
               <button type="button" data-slot={i + 1} data-kept={i === now || undefined} aria-current={i === now || undefined} aria-expanded={beside ? undefined : i === now} aria-label={`${item.game[locale]}：${item.title[locale]}`} style={order(i * 0.6)}
                 onPointerMove={event => aim(event, i)} onPointerLeave={leave} onPointerDown={() => { held.current = i === last; }} onFocus={() => { if (beside) pick(i); }}

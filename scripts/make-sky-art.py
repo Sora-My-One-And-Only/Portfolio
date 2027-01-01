@@ -233,8 +233,8 @@ def save_sheet(name, col, a):
     grey(a).save(work / f'{name}-a.png')
 
 
-# 記事 12 本の島の場所。SkyAnalysis.tsx の PORTS と同じ並び
-PORTS = [(185, 480), (704, 458), (1187, 492), (1706, 470), (1694, 753), (1205, 731), (678, 761), (189, 737), (195, 1016), (684, 994), (1207, 1020), (1692, 1004)]
+# 記事 6 本の島の場所。SkyAnalysis.tsx の PORTS と同じ並び
+PORTS = [(205, 556), (884, 528), (1560, 566), (1548, 936), (876, 908), (200, 940)]
 MAP = (2200, 1300)
 
 
@@ -258,7 +258,7 @@ def chart(dr, s):
     # 航路は、題名にかからないよう、島から島へ、上へふくらんで渡る
     for (x0, y0), (x1, y1) in zip(PORTS, PORTS[1:]):
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        bend = (mx, min(y0, y1) - 248) if abs(x1 - x0) > 200 else (mx - 150, my)
+        bend = (mx, min(y0, y1) - 270) if abs(x1 - x0) > 200 else (mx - 150, my)
         pts = [np.array([(1 - t) ** 2 * x0 + 2 * (1 - t) * t * bend[0] + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * bend[1] + t * t * y1]) for t in np.linspace(.10, .90, 120)]
         d = np.concatenate(([0], np.cumsum([math.dist(p, q) for p, q in zip(pts, pts[1:])])))
         for k in range(int(d[-1] // 26)):

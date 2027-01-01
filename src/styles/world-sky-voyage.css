@@ -72,7 +72,7 @@ html[data-sails] .sk-pennants img { width: calc(var(--u) * 2.3); }
 html[data-sails] .sk-pennants button[aria-current] img { scale: 1.15; }
 /* 名前が 2 行になると、下の航路の帯に隠れるので、幅が足りるかぎり 1 行に収める */
 @media (min-width: 1280px) {
-  html[data-sails] .sk-pennants { grid-template-columns: repeat(5, auto); width: max(calc(var(--u) * 47), 640px); }
+  html[data-sails] .sk-pennants { grid-template-columns: repeat(var(--works), auto); width: max(calc(var(--u) * 47), 640px); }
   html[data-sails] .sk-pennants button { white-space: nowrap; }
 }
 
@@ -87,12 +87,12 @@ html[data-sails] .sk-map figure { position: absolute; right: 6.4%; top: 7.4%; di
 .sk-map figure img { width: 100%; padding: 6px; background: #fffaf0; box-shadow: 0 6px 14px rgb(80 50 20 / 0.35); rotate: -1.2deg; }
 .sk-map figcaption { font-size: var(--sk-small); line-height: 1.7; color: var(--sk-sepia); }
 html[data-sails] .sk-map ol { margin: 0; }
-html[data-sails] .sk-map li { position: absolute; left: var(--x); top: var(--y); border: 0; translate: calc(var(--u) * -2.2) -50%; }
-html[data-sails] .sk-map li button { grid-template-columns: calc(var(--u) * 4.4) 1fr; gap: calc(var(--u) * 0.6); width: calc(var(--u) * 17.8); padding: 0; }
+html[data-sails] .sk-map li { position: absolute; left: var(--x); top: var(--y); border: 0; translate: calc(var(--u) * -3.7) -50%; }
+html[data-sails] .sk-map li button { grid-template-columns: calc(var(--u) * 7.4) minmax(0, 1fr); gap: calc(var(--u) * 0.9); width: calc(var(--u) * 24.2); padding: 0; }
 html[data-sails] .sk-map li img { filter: sepia(1) saturate(0.75) brightness(0.96) contrast(0.9); transition: filter 500ms, scale 600ms cubic-bezier(0.34, 1.7, 0.5, 1); }
 html[data-sails] .sk-map li button[data-on] img { filter: none; scale: 1.24; }
-html[data-sails] .sk-map li small { font-size: var(--sk-small); }
-html[data-sails] .sk-map li strong { font-size: calc(var(--sk-text) * 0.98); line-height: 1.4; }
+html[data-sails] .sk-map li small { font-size: calc(var(--sk-small) * 1.06); }
+html[data-sails] .sk-map li strong { font-size: calc(var(--sk-text) * 1.16); line-height: 1.45; }
 html[data-sails] .sk-map li strong { background: linear-gradient(90deg, rgb(255 212 110 / 0.85), rgb(255 212 110 / 0.35)) 0 100% / 0 46% no-repeat; box-decoration-break: clone; display: inline; transition: background-size 500ms cubic-bezier(0.16, 1, 0.3, 1); }
 html[data-sails] .sk-map li button[data-on] strong { background-size: 100% 46%; }
 /* 小さめの画面では、文字が入りきらないので、地図を広げ、ゲームの名前は 1 行に収める */
@@ -100,7 +100,7 @@ html[data-sails] .sk-map li button[data-on] strong { background-size: 100% 46%; 
   html[data-sails] .sk-map { width: calc(var(--u) * 94); height: max(calc(var(--u) * 50.4), min(calc(var(--u) * 66), calc(100vh - var(--u) * 13))); aspect-ratio: auto; }
   html[data-sails] .sk-map .sk-lead { line-height: 1.5; }
   html[data-sails] .sk-map header .btn-3d-secondary { min-height: 36px; margin-top: calc(var(--u) * 0.4); }
-  html[data-sails] .sk-map li button { grid-template-columns: calc(var(--u) * 4) minmax(0, 1fr); width: calc(var(--u) * 20); }
+  html[data-sails] .sk-map li button { grid-template-columns: calc(var(--u) * 7) minmax(0, 1fr); width: calc(var(--u) * 27.4); }
   html[data-sails] .sk-map li small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
 /* 縦に長い画面では、縦にも広げる。小旗の名前は、うしろの島に重なるので、札にする */

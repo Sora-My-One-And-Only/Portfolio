@@ -1,3 +1,5 @@
+import { FRONT_WORKS } from '../../content/front-page';
+
 /** 拼貼の表紙の割り付け。どの升も 4 つの角を持ち、となりの升と、角を分け合う。座標は、版面の幅と高さを 1 とする */
 export type Dot = readonly [number, number];
 /** 左上・右上・右下・左下 */
@@ -16,7 +18,10 @@ function solve(cut: Cut, q: Quad, out: Record<string, Quad>) {
   if (way === 'x') { const [t, u] = [between(tl, tr, a), between(bl, br, b)]; solve(one, [tl, t, u, bl], out); return solve(two, [t, tr, br, u], out); }
   const [l, r] = [between(tl, bl, a), between(tr, br, b)]; solve(one, [tl, tr, r, l], out); return solve(two, [l, r, br, bl], out);
 }
-const row = (n: number, lean: number) => X(0.26 + lean, 0.25 - lean, `post-${n}`, X(0.33, 0.34 + lean, `post-${n + 1}`, X(0.5 + lean, 0.49, `post-${n + 2}`, `post-${n + 3}`)));
+/** 記事の 1 段。切る所を、段ごとにずらす（そろえると、ただの格子に見える） */
+const row = (n: number, at: number, lean: number) => X(at + lean, at - lean, `post-${n}`, `post-${n + 1}`);
+/** 作品の下の段：選んでいないものを、横に並べる。切る所は、交互に傾ける */
+const strip = (n = 1): Cut => { const rest = FRONT_WORKS.length - n; return rest < 2 ? `shot-${n}` : X(1 / rest + (n % 2 ? 0.006 : -0.006), 1 / rest - (n % 2 ? 0.006 : -0.006), `shot-${n}`, strip(n + 1)); };
 const WHOLE: Quad = [[0, 0], [1, 0], [1, 1], [0, 1]];
 /** 作品の、大きな 1 枚の幅。高さは、絵の比（16:9）から決めて、切らずに見せる */
 export const BIG = 0.56, HEAD = 0.15;
@@ -29,8 +34,8 @@ export function covers(wide: number, high: number): Record<string, Quad>[] {
   return [
     X(0.345, 0.325, Y(0.545, 0.525, X(0.42, 0.44, 'flamingo', 'duo'), 'car'), X(0.475, 0.49, Y(0.205, 0.19, 'blimp', Y(0.775, 0.79, 'palms', 'words')), Y(0.37, 0.39, 'boat', X(0.46, 0.44, 'hotel', 'gator')))),
     X(0.4, 0.385, Y(0.39, 0.365, 'about', 'licence'), Y(0.5, 0.525, X(0.52, 0.5, 'duo', 'flamingo'), X(0.47, 0.49, 'car', 'hotel'))),
-    X(BIG, BIG, Y(HEAD, HEAD, 'works', Y(shot, shot, 'shot-0', X(0.26, 0.25, 'shot-1', X(0.33, 0.34, 'shot-2', X(0.5, 0.49, 'shot-3', 'shot-4'))))), Y(0.715, 0.735, 'story', 'palms')),
-    X(0.645, 0.63, Y(0.18, 0.165, 'reads', Y(0.34, 0.33, row(0, 0), Y(0.5, 0.505, row(4, 0.008), row(8, -0.006)))), 'palms'),
+    X(BIG, BIG, Y(HEAD, HEAD, 'works', Y(shot, shot, 'shot-0', strip())), Y(0.715, 0.735, 'story', 'palms')),
+    X(0.645, 0.63, Y(0.18, 0.165, 'reads', Y(0.34, 0.33, row(0, 0.565, 0.007), Y(0.5, 0.505, row(2, 0.425, -0.008), row(4, 0.555, 0.006)))), 'palms'),
     X(0.52, 0.54, 'hotel', Y(0.63, 0.61, 'mail', Y(0, 0, 'car', X(0.52, 0.5, 'duo', 'boat')))),
     'car' as Cut,
   ].map(cut => solve(cut, WHOLE, {}));
@@ -39,8 +44,8 @@ export function covers(wide: number, high: number): Record<string, Quad>[] {
 export const pocket: Record<string, Quad>[] = [
   Y(0.30, 0.285, X(0.47, 0.45, 'duo', 'boat'), Y(0.62, 0.64, X(0.20, 0.18, 'flamingo', X(0.775, 0.755, 'palms', 'hotel')), X(0.63, 0.65, 'car', 'gator'))),
   Y(0.5, 0.515, X(0.53, 0.51, 'duo', 'flamingo'), X(0.48, 0.5, 'car', 'hotel')),
-  Y(0.71, 0.71, 'shot-0', X(0.26, 0.25, 'shot-1', X(0.33, 0.34, 'shot-2', X(0.5, 0.49, 'shot-3', 'shot-4')))),
-  Y(0.1667, 0.1667, X(0.5, 0.49, 'post-0', 'post-1'), Y(0.2, 0.2, X(0.49, 0.5, 'post-2', 'post-3'), Y(0.25, 0.25, X(0.5, 0.49, 'post-4', 'post-5'), Y(0.3333, 0.3333, X(0.49, 0.5, 'post-6', 'post-7'), Y(0.5, 0.5, X(0.5, 0.49, 'post-8', 'post-9'), X(0.49, 0.5, 'post-10', 'post-11')))))),
+  Y(0.71, 0.71, 'shot-0', strip()),
+  Y(0.3333, 0.3333, X(0.5, 0.49, 'post-0', 'post-1'), Y(0.5, 0.5, X(0.49, 0.5, 'post-2', 'post-3'), X(0.5, 0.49, 'post-4', 'post-5'))),
   'hotel' as Cut,
   'car' as Cut,
 ].map(cut => solve(cut, WHOLE, {}));

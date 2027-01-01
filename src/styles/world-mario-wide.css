@@ -30,7 +30,7 @@
   .mo-seat-rack { left: calc(var(--u) * 8); top: calc(50% - var(--u) * 17); width: calc(var(--u) * 21); height: calc(var(--u) * 43.5); }
   .mo-card { left: calc(var(--u) * 35); top: calc(50% - var(--u) * 11.6); width: calc(var(--u) * 61); rotate: 0.8deg; }
   .mo-tales { left: calc(var(--u) * 35.4); top: calc(50% + var(--u) * 11.4); width: calc(var(--u) * 31); } .mo-tale h3 { margin-top: 0.1em; font-size: calc(var(--u) * 1.75); } .mo-tale .mo-summary { margin-top: 0.4em; font-size: var(--mo-small); } .mo-reads { margin-top: 0.9em; }
-  .mo-list { left: calc(var(--u) * 68.4); top: calc(50% + var(--u) * 11.2); width: calc(var(--u) * 28.6); display: grid; grid-template-rows: repeat(6, auto); grid-auto-flow: column; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  .mo-picks { left: calc(var(--u) * 68.4); top: calc(50% + var(--u) * 11.2); width: calc(var(--u) * 28.6); } .mo-list { display: grid; gap: 0.15em; font-size: calc(var(--u) * 1.3); } .mo-list button { padding-block: 0.42em; font-size: max(15px, 1em); } .mo-turn { margin-top: 1em; }
 
   .mo-photo-post { right: calc(var(--u) * 8); top: calc(50% - var(--u) * 27); width: calc(var(--u) * 45); rotate: -4deg; }
   .mo-contact .mo-title { left: calc(var(--u) * 6); top: calc(50% - var(--u) * 23); font-size: calc(var(--u) * 8.4); }
@@ -48,20 +48,20 @@
   @media (max-width: 1240px) and (max-aspect-ratio: 3/2) {
     .mo-about .mo-title, .mo-about .mo-title:lang(ja) { top: calc(50% - var(--u) * 24); } .mo-about-lead { top: calc(50% - var(--u) * 13.4); } .mo-ticket { top: calc(50% + var(--u) * 1.4); }
     .mo-works .mo-title { top: calc(50% - var(--u) * 25); } .mo-works-lead { top: calc(50% - var(--u) * 17.4); } .mo-notes { top: calc(50% - var(--u) * 13); } .mo-more { top: calc(50% + var(--u) * 25.4); }
-    .mo-analysis .mo-title { top: calc(50% - var(--u) * 28.6); } .mo-analysis-lead { top: calc(50% - var(--u) * 21); } .mo-card { top: calc(50% - var(--u) * 16.8); } .mo-tales { top: calc(50% + var(--u) * 6.2); } .mo-list { top: calc(50% + var(--u) * 6); }
+    .mo-analysis .mo-title { top: calc(50% - var(--u) * 28.6); } .mo-analysis-lead { top: calc(50% - var(--u) * 21); } .mo-card { top: calc(50% - var(--u) * 16.8); } .mo-tales { top: calc(50% + var(--u) * 6.2); } .mo-picks { top: calc(50% + var(--u) * 6); }
   }
 
   /* 縦にゆとりのある、大きめの窓：下が空くので、文字をひとまわり大きくする */
   @media (min-width: 1241px) and (max-aspect-ratio: 3/2) { .world-mario { --mo-text: max(16px, calc(var(--u) * 1.2)); --mo-small: max(14px, calc(var(--u) * 1.05)); } .mo-more { top: calc(50% + var(--u) * 23.4); } .mo-stops { top: calc(50% + var(--u) * 22.4); } }
 
   /* 背の低い横長の窓：文字は小さくしないので、行が増える。絵はがきをひとまわり小さくして、記事の欄を上から始める */
-  @media (max-height: 800px) and (min-aspect-ratio: 3/2) { .mo-card { top: calc(50% - var(--u) * 12.3); width: calc(var(--u) * 55); } .mo-tales { top: calc(50% + var(--u) * 8.3); } .mo-list { top: calc(50% + var(--u) * 8.6); } }
+  @media (max-height: 800px) and (min-aspect-ratio: 3/2) { .mo-card { top: calc(50% - var(--u) * 12.3); width: calc(var(--u) * 55); } .mo-tales { top: calc(50% + var(--u) * 8.3); } .mo-picks { top: calc(50% + var(--u) * 8.6); } }
 
   .mo-over { position: absolute; inset: 0; z-index: 35; pointer-events: none; }
   /* 1 枚の紙の上を渡っていく：章は画面に留めて、紙の場所だけを、場面（lib/stage/mario/world）が動かす */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .mo-chapter { --pinned: 1; height: 150vh; } .mo-top { height: 118vh; } .mo-works { height: 440vh; } .mo-analysis { height: 165vh; } .mo-contact { height: 145vh; } .mo-ending { height: 145vh; }
+      .mo-chapter { --pinned: 1; height: 150vh; } .mo-top { height: 118vh; } .mo-works { height: calc(100vh + (var(--works) - 1) * 85vh); } .mo-analysis { height: 165vh; } .mo-contact { height: 145vh; } .mo-ending { height: 145vh; }
       .mo-stage { position: sticky; top: 0; overflow: visible; }
       :root:not([data-scene='on']) .mo-over { position: sticky; inset: auto; top: 0; height: 100vh; min-height: 560px; margin-top: calc(-1 * max(100vh, 560px)); }
       html[data-scene='on'] :is(.mo-in, .mo-over) { position: fixed; inset: 0; } html[data-scene='on'] .mo-in { will-change: transform; } html[data-scene='on'] .mo-chapter:not([data-on]) :is(.mo-in, .mo-over) { pointer-events: none; }

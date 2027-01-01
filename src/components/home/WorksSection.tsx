@@ -1,22 +1,32 @@
 import { useEffect, type FC } from 'react';
 import { ArrowRight, Lightbulb } from 'lucide-react';
-import { PAGE } from '../../content/artbook/pages';
+import { hasSpread, PAGE, type SpreadWork } from '../../content/artbook/pages';
+import { FRONT_WORKS } from '../../content/front-page';
 import { IDEA_BOOK_COPY } from '../../content/idea-book';
 import type { Locale } from '../../content/interface-copy';
-import { PROJECTS_DATA, type ProjectSpec } from '../../content/works';
+import type { ProjectSpec } from '../../content/works';
 import { EDITORIAL_COPY } from '../../content/site-copy';
 import { loadTitleFonts } from '../../lib/fonts';
 import { soundFX } from '../../lib/sound';
 import { ArcaneSpread } from './works/ArcaneSpread';
 import { DestinySpread } from './works/DestinySpread';
+import { MoreWorks } from './works/MoreWorks';
+import { PlainSpread } from './works/PlainSpread';
 import { SunderplateSpread } from './works/SunderplateSpread';
-import { ToolsSpread } from './works/ToolsSpread';
 
-const TOOLS = ['level-builder', 'gs-particle-studio'];
-const TOOLS_TITLE: Record<Locale, string> = { ja: '自作ツール', zh: '自己做的工具', en: 'Tools I built' };
-const workOf = (id: string) => PROJECTS_DATA.find((p) => p.id === id)!;
+const SPREADS: Record<SpreadWork, FC<{ project: ProjectSpec; locale: Locale; page: number; chapter: string; onOpen: () => void }>> = {
+  'arcane-chronicle': ArcaneSpread,
+  sunderplate: SunderplateSpread,
+  'destiny-breaker': DestinySpread,
+};
+const designed = FRONT_WORKS.flatMap((project) => (hasSpread(project.id) ? [{ project, Page: SPREADS[project.id] }] : []));
+const plain = FRONT_WORKS.filter(({ id }) => !hasSpread(id));
+const pairs = Array.from({ length: Math.ceil(plain.length / 2) }, (_, i) => plain.slice(i * 2, i * 2 + 2));
 
-/** 作品の章 (`#works`)。作品ごとに、企画書の絵を並べた見開きを、違う版面で組む */
+/**
+ * 作品の章 (`#works`)。選んだ作品（content/front-page.ts）ごとに、企画書の絵を並べた見開きを、違う版面で組む。
+ * 残りの作品は、章の終わりの細い 1 枚から、一覧で見てもらう
+ */
 export const WorksSection: FC<{
   locale: Locale;
   onOpenWorksList: () => void;
@@ -25,7 +35,6 @@ export const WorksSection: FC<{
 }> = ({ locale, onOpenWorksList, onOpenIdeaBook, onOpenSpec }) => {
   const c = EDITORIAL_COPY[locale];
   useEffect(loadTitleFonts, []);
-  const spread = (id: string) => ({ project: workOf(id), locale, chapter: c.nav.works, onOpen: () => onOpenSpec(workOf(id)) });
 
   return (
     <section id="works" className="bk bk-works">
@@ -41,10 +50,9 @@ export const WorksSection: FC<{
           </button>
         </div>
       </header>
-      <ArcaneSpread {...spread('arcane-chronicle')} page={PAGE.arcane} />
-      <SunderplateSpread {...spread('sunderplate')} page={PAGE.sunderplate} />
-      <DestinySpread {...spread('destiny-breaker')} page={PAGE.destiny} />
-      <ToolsSpread tools={TOOLS.map(workOf)} locale={locale} chapter={c.nav.works} title={TOOLS_TITLE[locale]} page={PAGE.tools} onOpen={onOpenSpec} />
+      {designed.map(({ project, Page }, i) => <Page key={project.id} project={project} locale={locale} page={PAGE.works + i * 4} chapter={c.nav.works} onOpen={() => onOpenSpec(project)} />)}
+      {pairs.map((pair, i) => <PlainSpread key={pair[0].id} works={pair} locale={locale} page={PAGE.plain + i * 2} chapter={c.nav.works} onOpen={onOpenSpec} />)}
+      <MoreWorks locale={locale} onOpen={onOpenSpec} onOpenList={onOpenWorksList} />
     </section>
   );
 };

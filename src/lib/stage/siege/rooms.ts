@@ -3,7 +3,7 @@ import { dice } from '../maths';
 import { bit, fuse, solid } from '../parts';
 import { gate } from './gate';
 import { type Den, plain, stuff } from './look';
-import { FRONT, HALF, SIDE, WALLS } from './plan';
+import { FRONT, HALF, MANY, SIDE, WALLS, WATCH } from './plan';
 import { shell, side } from './shell';
 import { rect } from './shards';
 import type { Skins } from './walls';
@@ -39,9 +39,9 @@ function ready(room: Den, skins: Skins, sharp: number) {
     },
   };
 }
-/** 作品の部屋 4 つと、画面の並ぶ部屋。壁の色と床を、少しずつ変える */
+/** 作品の壁のあいだの部屋と、画面の並ぶ部屋。壁の色と床を、少しずつ変える */
 export function rooms(dens: Den[], skins: Skins, sharp: number) {
   const about = ready(dens[1], skins, sharp), kinds = [['wood', 'plaster', '#86a0ad', '#b9a48f'], ['cement', 'concrete', '#7d8d98', '#93a0a8'], ['wood', 'plaster', '#7c93a6', '#a8937e'], ['cement', 'concrete', '#74858f', '#8d9aa2']] as const;
   const pipe = (room: Den, z0: number, z1: number, x: number, y: number, r: number, tint: string) => solid(bit(new CylinderGeometry(r, r, z1 - z0, 14).rotateX(Math.PI / 2), tint, { at: [x, y, (z0 + z1) / 2] }, 0.5, 0.6), stuff(room, { dirt: 0.3 }));
-  return { about, all: [...first(dens[0], skins), ...about.all, ...kinds.flatMap(([floor, wall, tint, ground], i) => [...shell(dens[i + 2], skins, WALLS[i + 2], WALLS[i + 1], { floor, wall, tint, ground }), pipe(dens[i + 2], WALLS[i + 2], WALLS[i + 1], 3.7, 2.86, 0.07, ORANGE), pipe(dens[i + 2], WALLS[i + 2], WALLS[i + 1], 3.9, 2.70, 0.05, STEEL)]), ...shell(dens[6], skins, FRONT, WALLS[5], { floor: 'cement', wall: 'plaster', tint: '#66798a', ground: '#7d8b95' })] };
+  return { about, all: [...first(dens[0], skins), ...about.all, ...Array.from({ length: MANY - 1 }, (_, i) => kinds[i % kinds.length]).flatMap(([floor, wall, tint, ground], i) => [...shell(dens[i + 2], skins, WALLS[i + 2], WALLS[i + 1], { floor, wall, tint, ground }), pipe(dens[i + 2], WALLS[i + 2], WALLS[i + 1], 3.7, 2.86, 0.07, ORANGE), pipe(dens[i + 2], WALLS[i + 2], WALLS[i + 1], 3.9, 2.70, 0.05, STEEL)]), ...shell(dens[WATCH], skins, FRONT, WALLS[MANY], { floor: 'cement', wall: 'plaster', tint: '#66798a', ground: '#7d8b95' })] };
 }

@@ -44,7 +44,7 @@
 /* 章を画面に留める版面：文章は、画面に固定しておく。もちが飛び立つと消えて、次の場所が見えてきたら出る（いつ出すかは lib/stage/kirby/world.ts の data-on） */
 @supports (animation-timeline: view()) {
   @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (prefers-reduced-motion: no-preference) {
-    .kb-chapter { --pinned: 1; } .kb-stage { position: sticky; top: 0; } .kb-top { height: 118vh; } .kb-about { height: 150vh; } .kb-works { height: 440vh; } .kb-analysis { height: 165vh; } .kb-contact { height: 145vh; }
+    .kb-chapter { --pinned: 1; } .kb-stage { position: sticky; top: 0; } .kb-top { height: 118vh; } .kb-about { height: 150vh; } .kb-works { height: calc(100vh + (var(--works) - 1) * 85vh); } .kb-analysis { height: 165vh; } .kb-contact { height: 145vh; }
     html[data-scene='on'] .kb-in { position: fixed; inset: 0 0 auto; height: 100vh; min-height: 560px; } html[data-scene='on'] .kb-chapter:not([data-on]) .kb-in { pointer-events: none; } html[data-scene='on'] .kb-chapter:not([data-on]) .kb-in * { pointer-events: none !important; }
     html[data-scene='on'] .kb-in > :not(.kb-band) { transition: opacity 140ms, translate 420ms cubic-bezier(0.3, 1.5, 0.5, 1); } html[data-scene='on'] .kb-chapter:not([data-on]) .kb-in > :not(.kb-band) { opacity: 0; translate: 0 26px; transition: opacity 110ms, translate 110ms ease-in; }
   }

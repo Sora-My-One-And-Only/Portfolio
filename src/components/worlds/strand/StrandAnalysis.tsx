@@ -1,18 +1,17 @@
 import { useState, type FC } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { frontArticles } from '../../../content/front-page';
 import type { Locale } from '../../../content/interface-copy';
-import { ANALYSIS_COPY, GAME_ANALYSES } from '../../../content/game-analysis';
+import { ANALYSIS_COPY } from '../../../content/game-analysis';
 import { assetUrl } from '../../../lib/asset-url';
 import { phrase } from '../../../lib/phrase';
 import { StrandHead } from './StrandHead';
 
-/** トップページに載せる記事の数 */
-const SHOWN = 8;
+const ARTICLES = frontArticles('strand');
 
 /** ゲーム分析：左に題名の一覧、右に、いま指している記事の絵と要約が留まる */
 export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void }> = ({ locale, onOpen }) => {
   const t = ANALYSIS_COPY[locale];
-  const shown = GAME_ANALYSES.slice(0, SHOWN);
   const [active, setActive] = useState(0);
 
   return (
@@ -20,7 +19,7 @@ export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void 
       <StrandHead num="03" title={t.title} lead={t.lead} />
       <div className="st-log">
         <ol className="st-fog">
-          {shown.map((article, i) => (
+          {ARTICLES.map((article, i) => (
             <li key={article.id} data-on={i === active || undefined}>
               <button type="button" onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => onOpen(article.id)}>
                 <img src={assetUrl(article.cover)} alt="" loading="lazy" className="st-log-thumb" />
@@ -31,10 +30,10 @@ export const StrandAnalysis: FC<{ locale: Locale; onOpen: (id?: string) => void 
         </ol>
         <div className="st-log-view" aria-hidden="true">
           <div className="st-log-frame">
-            {shown.map((article, i) => <img key={article.id} src={assetUrl(article.cover)} alt="" loading="lazy" data-on={i === active || undefined} />)}
+            {ARTICLES.map((article, i) => <img key={article.id} src={assetUrl(article.cover)} alt="" loading="lazy" data-on={i === active || undefined} />)}
             <i key={active} />
           </div>
-          <p className="st-fog">{shown[active].summary[locale]}</p>
+          <p className="st-fog">{ARTICLES[active].summary[locale]}</p>
         </div>
       </div>
       <div className="st-more st-fog">
