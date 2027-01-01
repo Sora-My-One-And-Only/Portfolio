@@ -4,7 +4,8 @@
 @media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
   html[data-world='walk'] { --u: clamp(8.4px, 1.55vw, 14px); --wk-x: clamp(20px, 5.4vw, 80px); --wk-text: clamp(16px, 1.9vw, 21px); --wk-small: clamp(13.5px, 1.6vw, 18px); --wk-bar: 54px; }
   .wk-frame { height: auto; min-height: 100svh; padding: calc(var(--wk-bar) + 34px) var(--wk-x) 46svh; } .wk-stop { margin-bottom: 26svh; } #ending { margin-bottom: 0; }
-  .wk-title { font-size: calc(var(--u) * 3.6 + 14px); } .wk-title:lang(en) { font-size: calc(var(--u) * 3.2 + 12px); }
+  /* スマホでは、幅に合わせて小さくする。英語の「Selected Works」は折り返せないので、大きいままだと看板からはみ出して、終わりの字が切れる */
+  .wk-title { font-size: min(calc(var(--u) * 3.6 + 14px), 10.5vw); } .wk-title:lang(en) { font-size: min(calc(var(--u) * 3.2 + 12px), 7.8vw); }
   .wk-head, .wk-stop .wk-head { position: relative; left: auto; top: auto; display: block; width: auto; margin: 0 11px; padding: 14px 18px 18px; background: var(--wk-cream); box-shadow: 0 0 0 11px var(--tone, var(--wk-green)), 0 7px 0 11px color-mix(in srgb, var(--tone, var(--wk-green)) 62%, #000); } .wk-head .wk-lead, .wk-stop .wk-head .wk-lead { margin-top: 8px; } .wk-works .wk-head { --tone: var(--wk-yellow); }
 
   .wk-head, .wk-notice, .wk-cards > li, .wk-shot, .wk-names, .wk-work, .wk-more, .wk-panel, .wk-post, .wk-sign, .wk-bye { z-index: 13; }
