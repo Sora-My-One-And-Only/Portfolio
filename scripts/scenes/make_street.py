@@ -21,7 +21,7 @@ from downtown import BAND, awning, escape, facade, face, fascia, hull, letters, 
 from heap import Heap, R, S, T, TAU  # noqa: E402
 from kit import arguments, start  # noqa: E402
 from paintwork import noise  # noqa: E402
-from roadblock import barrier  # noqa: E402
+from roadblock import barrier, split  # noqa: E402
 from sculpt import Clay, points  # noqa: E402
 from wreckage import shade  # noqa: E402
 
@@ -300,7 +300,7 @@ def cinema():
                 x = 1.3 + k * (w - 2.6 - 1.7) / 3 + (0.0)
                 with h.at(T(x, 1.4, 0)):
                     for d in (0, 0.86):
-                        h.box('red', (d + 0.02, 0, 0), (d + 0.84, 0.05, 2.5), 0.012, tone=0.7)
+                        h.box('scarlet', (d + 0.02, 0, 0), (d + 0.84, 0.05, 2.5), 0.012, tone=0.7)
                         h.box('dust', (d + 0.16, -0.012, 1.0), (d + 0.70, 0, 2.2), 0.02)
                         h.box('yellow', (d + (0.74 if d == 0 else 0.08), -0.05, 0.9), (d + (0.78 if d == 0 else 0.12), 0, 1.5), 0.01, tone=0.6)
             with h.at(T(w / 2, 0.35, 0)):
@@ -310,7 +310,7 @@ def cinema():
             # ひさし：三方に、上映中の題名の字
             z, out, t = 4.25, 3.1, 1.55
             h.box('black', (0.2, -out, z), (w - 0.2, 0, z + 0.12), 0.02)
-            h.box('red', (0.2, -out, z + t), (w - 0.2, 0, z + t + 0.22), 0.03)
+            h.box('scarlet', (0.2, -out, z + t), (w - 0.2, 0, z + t + 0.22), 0.03)
             for p, q in (((0.3, -0.02), (0.3, -out + 0.1)), ((0.3, -out + 0.1), (w - 0.3, -out + 0.1)), ((w - 0.3, -out + 0.1), (w - 0.3, -0.02))):
                 h.wall('pale', p, q, z + 0.13, z + t - 0.01, cell=0.8, tone=1.15)
             for edge in (z + 0.06, z + t + 0.11):
@@ -329,7 +329,7 @@ def cinema():
             # ひさしの上に立てた、大きな名前。うしろは鉄の骨で支え、最後の 1 字は傾いている
             for k, c in enumerate('SORA'):
                 with h.at(T(w / 2 - 3.6 + k * 2.4, -out + 0.35, z + t + 0.26)):
-                    letters(h, c, 'red', 2.3, (0, 0), deep=0.22, weight=1.35, slip=(0,) if k == 3 else ())
+                    letters(h, c, 'scarlet', 2.3, (0, 0), deep=0.22, weight=1.35, slip=(0,) if k == 3 else ())
                     letters(h, c, 'pale', 2.3, (0, 0), deep=0.235, weight=0.45, slip=(0,) if k == 3 else ()) if k < 3 else None
                     for x in (-0.55, 0.55):
                         h.beam('iron', (x, 0.05, 0), (x, 0.05, 2.0), 0.05, 0.05, round_=0)
@@ -409,11 +409,11 @@ def gear():
         mailbox(h)
     # 新聞の箱は、置いた会社も年もばらばら。1 つは隣に寄りかかり、1 つは扉が開いたまま
     with h.at(T(12.08, 9.72, 0), R('Z', -87), R('Y', 3)):
-        coinbox(h, 'red')
+        coinbox(h, 'scarlet')
     with h.at(T(12.10, 9.10, 0), R('Z', -94)):
         giveaway(h)
     with h.at(T(12.00, 8.46, 0), R('Z', -84), R('X', -3)):
-        coinbox(h, 'yellow', 0.70, 108, True, 'DAILY')
+        coinbox(h, 'amber', 0.70, 108, True, 'DAILY')
     # 防護柵。終わりの数は、欠け方。手前の 2 つは、夏と春のカメラから見える側の角が割れているものを選んだ。3 つめには、無線機が置いてある（street.ts）。奥の 2 つは、バスの向こうなので粗くする
     for k, (x, y, turn, tilt, seed) in enumerate(((4.35, 8.35, 6, 0, 89), (4.0, 10.4, 78, 2.5, 1), (10.0, 11.95, -5, 0, 110), (7.4, 33.0, 4, 0, 3), (4.1, 33.4, -5, 2, 4))):
         with h.at(T(x, y, -0.23), R('Z', turn), R('X', tilt)):
@@ -428,12 +428,12 @@ def gear():
 
 def kerb():
     """左の歩道の物。秋の章では、壁の写真の前に立ってしまうので、別の 1 つにして、しまえるようにする"""
-    h = skins(Heap(12))
+    h = paints(skins(Heap(12)))
     for x, y, lean in ((2.25, 12.6, 6), (2.3, -2.6, 0)):
         with h.at(T(x, y, 0), R('Z', 90), R('X', lean)):
             streetlamp(h)
     with h.at(T(2.05, 16.2, 0), R('Z', 95)):
-        hydrant(h, 'yellow')
+        hydrant(h, 'amber')
     for x, y in ((2.28, 7.4), (2.28, 19.0)):
         with h.at(T(x, y, 0), R('Z', 90), R('X', h.rng.normal(0, 4))):
             meter(h)
@@ -457,7 +457,8 @@ def perch():
         k = np.clip(0.5 + 0.5 * (a - b) / soft, 0, 1)
         return b * (1 - k) + a * k + soft * k * (1 - k)
     # 下ほど広がる両側・上の面・割れた左の端
-    wide = np.interp(-z, [0.0, 0.45, 0.52, 0.77, 0.83], [0.092, 0.168, 0.185, 0.300, 0.310])
+    DROP, WIDE = [0.0, 0.45, 0.52, 0.77, 0.83], [0.092, 0.168, 0.185, 0.300, 0.310]
+    wide = np.interp(-z, DROP, WIDE)
     snapped = -0.335 - x - 0.10 * z + 0.055 * rough(7, 3.0) + 0.020 * rough(26, 5.0)
     far = both(both(np.abs(y) - wide, z, 0.022), snapped, 0.006)
     # 角の欠けと、表面のでこぼこ。うさぎの座る所は、平らなまま
@@ -466,7 +467,9 @@ def perch():
     made = c.smooth(1).whole('perch')
     thin(made, 1200 if QUICK else 5200)
     at = points(made)
-    h.add('cement', at, [tuple(f.vertices) for f in made.data.polygons], None, False, 1.05)
+    deep = np.minimum(np.interp(-at[:, 2], DROP, WIDE) - np.abs(at[:, 1]), -at[:, 2])
+    # 砂利がのぞくのは、折れた端だけ。うさぎのそばの小さな欠けは、雨に洗われて、丸くなっている（砂利を見せると、とがった破片に見える）
+    split(h, at, [tuple(f.vertices) for f in made.data.polygons], np.where((at[:, 0] < -0.25) & (at[:, 2] > -0.8), deep, 0), np.full((len(at), 3), 1.05))
     bpy.data.objects.remove(made)
     for y, z, reach, bend in ((-0.045, -0.055, 0.13, 0.05), (0.050, -0.060, 0.08, -0.03), (-0.075, -0.24, 0.15, -0.06), (0.085, -0.26, 0.10, 0.02)):
         h.pipe('iron', [(-0.26 - reach * t * 1.0 - 0.02, y + bend * t ** 2, z - 0.10 * max(0, bend) * t ** 2 * 8 * reach) for t in np.linspace(0, 1, 7)], 0.0062, 7, wobble=0.06)

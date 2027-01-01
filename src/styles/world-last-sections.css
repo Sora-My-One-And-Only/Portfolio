@@ -65,7 +65,7 @@
 .lt-track .world-more button { padding: 8px 0; font-size: clamp(16px, 1.65vh, 23px); border-bottom: 1px solid rgb(255 255 255 / 0.6); }
 
 /* ---- 冬：吹雪。白い中では、字を墨の色にする ---- */
-.lt-leaf, .lt-leaf-right { --c-ink: #14181c; --c-ink-2: #2b3238; --c-ink-3: #454e56; --c-accent: #7a2a18; color: var(--c-ink); }
+.lt-leaf, .lt-leaf-right { --c-ink: #14181c; --c-ink-2: #2b3238; --c-ink-3: #454e56; --c-accent: #6e2212; color: var(--c-ink); }
 .lt-leaf { padding: 34px 22px 24px; background: rgb(236 240 243 / 0.88); }
 .lt-screen .lt-leaf h2 { color: inherit; }
 .lt-leaf > p { margin-top: 8px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
@@ -103,7 +103,9 @@
 .lt-strings canvas { display: block; width: 100%; height: 25vh; touch-action: pan-y; cursor: crosshair; }
 .lt-strings figcaption { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; white-space: nowrap; padding: 3px 14px; font-size: 14px; color: #fff; background: rgb(30 18 8 / 0.62); pointer-events: none; }
 /* 下の端の章の帯と、左の隅のうさぎの上に置く */
-.lt-ending .world-colophon { --ink: #fff; --halo: #180e08; margin-top: auto; }
+.lt-ending .world-colophon { --ink: #fff; --halo: #180e08; position: relative; isolation: isolate; margin-top: auto; }
+/* 逆光に照らされた花の上では、小さな署名が読みにくいので、文字のうしろだけ、端の溶けた暗がりを敷く */
+.lt-ending .world-colophon::before { content: ""; position: absolute; z-index: -1; inset: -4.5em -8em -4em -7em; background: radial-gradient(closest-side, rgb(24 14 8 / 0.62), rgb(24 14 8 / 0.44) 45%, rgb(24 14 8 / 0.14) 78%, rgb(24 14 8 / 0)); pointer-events: none; }
 @media (min-width: 1024px) { .lt-ending .world-colophon { position: absolute; bottom: 84px; } }
 
 /* 中国語は、言葉の途中ではなく、読点の後ろで折る */

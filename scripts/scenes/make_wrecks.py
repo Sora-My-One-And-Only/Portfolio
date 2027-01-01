@@ -1,6 +1,6 @@
 """
 The Last of Us の世界の道に残った乗り物：角ばった四輪駆動車と、黄色いスクールバス。どちらも、はじめから自分で作る。
-塗りがはげて錆びた面は、式で作った質感を 1 枚の絵に焼く（craft.py）。車は、前が -y、底が z = 0
+塗りがはげて錆びた面（rusting.py）は、1 枚の絵に焼く（craft.py）。車は、前が -y、底が z = 0
 
 使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_wrecks.py -- [wagon | bus]
 できたら: node scripts/pack-models.mjs last wagon bus
@@ -14,31 +14,12 @@ import numpy as np
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).parent))
-from craft import Skin, craft, iron, painted, plain  # noqa: E402
+from craft import craft, iron, painted, plain  # noqa: E402
 from kit import arguments, bevel, mesh, slab, start  # noqa: E402
 from make_arms import cut, plate  # noqa: E402
+from rusting import weathered  # noqa: E402
 
 TAU = math.tau
-
-
-def aged(name, colour, limit=0.60, low=(0.3, 1.15), rough=0.5, chalk=0.5):
-    """
-    20 年、雨ざらしの塗り。粉をふいて色があせ、下のほうと角から、さびが広がって垂れる。
-    limit は、さびの広がりにくさ（小さいほど、さびだらけ）。low は、下ほどさびる高さの範囲（m）
-    """
-    s = Skin(name, colour, rough)
-    # 模様は、部品ごとではなく、車体全体で続くようにする
-    s.spot = s.add('ShaderNodeNewGeometry', out='Position')
-    high = s.add('ShaderNodeSeparateXYZ', {0: s.spot}, out=2)
-    pale = tuple(c * 0.55 + 0.13 for c in colour)
-    s.paint(pale, s.math('MULTIPLY', s.ramp(s.noise(1.3, 7, 0.4), 0.36, 0.68), chalk)).paint(tuple(c * 0.42 for c in colour), s.math('MULTIPLY', s.ramp(s.noise((8, 8, 0.6), 6), 0.50, 0.72), 0.55))
-    field = s.math('ADD', s.noise(2.1, 10, 0.5, 0.66), s.ramp(high, low[0], low[1], 0.15, 0.0))
-    field = s.math('ADD', field, s.math('MULTIPLY', s.math('SUBTRACT', s.noise((13, 13, 0.7), 5), 0.5), 0.30))
-    field = s.math('ADD', field, s.math('MULTIPLY', s.ramp(s.edges(0.03), 0.02, 0.35), 0.16))
-    halo, core = s.ramp(field, limit - 0.055, limit + 0.02), s.ramp(field, limit, limit + 0.05)
-    s.paint((0.30, 0.135, 0.048), s.math('MULTIPLY', halo, 0.72)).paint((0.115, 0.050, 0.026), core).paint((0.055, 0.028, 0.018), s.math('MULTIPLY', core, s.ramp(s.noise(17, 6), 0.45, 0.66)))
-    s.dull(0.95, halo).raise_(s.math('MULTIPLY', core, s.noise(48, 5)), 0.0022).raise_(core, -0.0012)
-    return s.grime((0.045, 0.038, 0.026), 0.14, 0.9, 7).done()
 
 
 def shell(name, stations, mat, close=True):
@@ -120,7 +101,7 @@ def wheel(at, radius, wide, tread, hub, flat=0.05, turn=0.0, holes=5):
 
 def wagon():
     """角ばった四輪駆動車。窓は割れ、前の片側がへこんでいる"""
-    paint = aged('paint', (0.090, 0.165, 0.160), 0.625)
+    paint = weathered('paint', (0.090, 0.165, 0.160), 0.665)
     trim = plain('trim', (0.020, 0.020, 0.021), 0.75)
     dark = plain('dark', (0.006, 0.006, 0.006), 1.0)
     seat = plain('seat', (0.055, 0.044, 0.036), 0.95)
@@ -224,9 +205,9 @@ def wagon():
 
 def bus():
     """長い鼻のスクールバス。黄色い塗りはあせて、黒い帯が 3 本、窓が 10 枚ずつ並ぶ"""
-    yellow = aged('yellow', (0.60, 0.300, 0.020), 0.64, (0.4, 1.7), 0.55, 0.35)
+    yellow = weathered('yellow', (0.60, 0.300, 0.020), 0.675, (0.4, 1.7), 0.35, 1.6)
     black = painted('band', (0.022, 0.022, 0.022), 0.6, 0.0, (0.20, 0.09, 0.045), 0.1, 0.01, 0.7, (0.09, 0.06, 0.04), 0.8, 0.06)
-    white = aged('roof', (0.40, 0.39, 0.35), 0.60, (2.0, 2.4), 0.7, 0.2)
+    white = weathered('roof', (0.40, 0.39, 0.35), 0.65, (2.0, 2.4), 0.2, 1.6)
     dark = plain('dark', (0.006, 0.006, 0.006), 1.0)
     seat = plain('seat', (0.050, 0.070, 0.045), 0.9)
     glass = plain('glass', (0.055, 0.066, 0.062), 0.14)
