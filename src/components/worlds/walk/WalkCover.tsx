@@ -12,7 +12,7 @@ export const WalkCover: FC<{ locale: Locale }> = ({ locale }) => (
     <div className="wk-cover-words">
       <WorldMark world="walk" className="wk-mark" />
       <p className="wk-job">{EDITORIAL_COPY[locale].titleMain}</p>
-      <p className="wk-tagline">{WALK_WORDS[locale].tagline}</p>
+      <p className="wk-tagline"><span>{WALK_WORDS[locale].tagline[0]}</span>{locale === 'en' && ' '}<span>{WALK_WORDS[locale].tagline[1]}</span></p>
     </div>
   </Stop>
 );

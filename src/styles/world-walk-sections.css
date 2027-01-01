@@ -6,11 +6,11 @@
 :root[data-strolling] .wk-frame { position: fixed; inset: 0; min-height: 0; transform-origin: 0 0; will-change: transform, opacity; } :root[data-strolling] .wk-frame[data-away], :root[data-strolling] .wk-frame[data-away] * { pointer-events: none; }
 /* 板に貼った紙。場面が立てる板がない間は、ふちも、ここで描く */
 .wk-plate { background: var(--wk-cream); color: var(--c-ink); } :root:not([data-strolling]) .wk-plate { box-shadow: 0 0 0 11px var(--tone, var(--wk-blue)), 0 7px 0 11px color-mix(in srgb, var(--tone, var(--wk-blue)) 62%, #000); }
-:root:not([data-scene='on']) .world-walk main { background: linear-gradient(#a9d4e6, #dff0ee 46%, #ecdcb4 72%, #dcc084); }
+:root:not([data-scene='on']) .world-walk main { background: linear-gradient(#8fbcea, #cfe3f4 46%, #d8cdb3 72%, #c8b48c); }
 
 /* 表紙 */
 .wk-cover-words { position: absolute; left: var(--wk-x); top: calc(var(--wk-bar) + 1.5vh); width: min(40vw, 55vh); } .wk-mark { display: block; width: 100%; margin-left: -9%; aspect-ratio: 1; } .wk-mark canvas { width: 100%; height: 100%; }
-.wk-job { margin: 0.1em 0 0; font-size: calc(var(--u) * 1.66); font-weight: 700; line-height: 1.35; } .wk-tagline { margin: 0.25em 0 0; font-size: calc(var(--u) * 1.12 + 1px); font-weight: 500; line-height: 1.55; }
+.wk-job { margin: 0.1em 0 0; font-size: calc(var(--u) * 1.66); font-weight: 700; line-height: 1.35; } .wk-tagline { max-width: 14.8em; /* 岩に座った友だちに重ならない幅で、文の切れ目で折る */ margin: 0.25em 0 0; font-size: calc(var(--u) * 1.12 + 1px); font-weight: 500; line-height: 1.55; } .wk-tagline span { display: inline-block; }
 
 /* プロフィール */
 .wk-about .wk-head { position: absolute; left: var(--wk-x); top: calc(var(--wk-bar) + 4vh); width: 35vw; } .wk-head .wk-lead { max-width: 34em; margin-top: 0.7em; }
@@ -39,7 +39,7 @@
 
 /* お礼 */
 .wk-bye { position: absolute; left: var(--wk-x); top: 17vh; width: 46vw; } .wk-bye h2 { margin: 0 0 0.6em; font-family: var(--font-display); font-size: calc(var(--u) * 3.9); font-weight: 400; line-height: 1.24; text-wrap: balance; } .wk-bye h2:lang(en) { font-size: calc(var(--u) * 4.4); font-weight: 900; line-height: 1.04; letter-spacing: -0.02em; }
-.world-walk .world-colophon { --ink: #0c0808; --halo: #f7c49c; position: absolute; left: var(--wk-x); bottom: 3vh; }
+.world-walk .world-colophon { --ink: #0c0808; --halo: #f7c49c; color: var(--ink); position: absolute; left: var(--wk-x); bottom: 3vh; }
 
 /* 縦に短い窓：字を小さくできない分、板の中の間を詰める */
 @media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-height: 820px) {

@@ -36,7 +36,7 @@ html[data-world="walk"]:lang(zh) { --font-display: 'LXGW Marker Gothic', sans-se
 .wk-title > span { display: inline-block; } .wk-title > span + span { margin-left: 0.28em; }
 .wk-title b { position: relative; display: inline-block; font-weight: inherit; } .wk-title i { position: relative; display: inline-block; font-style: normal; rotate: var(--tilt, 0deg); transform-origin: 50% 90%; }
 .wk-title b:nth-child(5n + 1) { --tilt: -3.2deg; } .wk-title b:nth-child(5n + 2) { --tilt: 2.2deg; } .wk-title b:nth-child(5n + 3) { --tilt: -1.4deg; } .wk-title b:nth-child(5n + 4) { --tilt: 3deg; } .wk-title b:nth-child(5n) { --tilt: -2.2deg; }
-.wk-lead { margin: 0; color: var(--c-ink-2); line-height: 1.7; } .wk-lead:lang(en) { line-height: 1.5; }
+.wk-lead { margin: 0; color: var(--c-ink-2); line-height: 1.7; text-wrap: balance; } .wk-lead:lang(en) { line-height: 1.5; }
 .wk-kind { margin: 0; color: var(--c-ink-3); font-size: var(--wk-small); font-weight: 500; line-height: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   .wk-title b { opacity: 0; } .wk-title[data-in] b { --go: calc(var(--i) * 85ms); --long: 1050ms; --step: 175ms; opacity: 1; animation: wk-walk var(--long) var(--go) cubic-bezier(0.25, 0.45, 0.55, 1) backwards; }

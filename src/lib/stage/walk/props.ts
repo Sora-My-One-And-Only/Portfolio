@@ -1,15 +1,19 @@
 import { type BufferGeometry, CylinderGeometry, ExtrudeGeometry, Group, type Material, Mesh, MeshStandardMaterial, Shape, SphereGeometry, Vector2, LatheGeometry, BoxGeometry } from 'three';
 import { part, weld } from '../forge';
 import { dice } from '../maths';
+import { dress } from './paint';
 import { BLUE, CREAM, INK, RED, YELLOW } from './pal';
 
-export const lacquer = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0 });
-/** のこぎりで切った板。角も辺も、少しずつ曲がっている。point は、とがった端（1 は右、-1 は左）。真ん中が原点、表が +z の 0 の面 */
+/** 友だちの体と小さな道具：つや消しの、ただの 1 色。原作の人形は、ゴムにも陶器にも見えないので、鋭い照りは付けない */
+export const lacquer = () => new MeshStandardMaterial({ vertexColors: true, roughness: 0.80, metalness: 0 });
+/** 看板・柱・路しるべ：塗りの厚い、つや消しの 1 色。原作の建物と同じく、はげも木目も付けず、大きくて、ごくうすいむらだけを残す */
+export const painted = () => dress(new MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 }), 'board', 'tone *= 0.955 + 0.09 * wkSoft(at * 1.3 + 3.0);');
+/** 厚い塗りの板。ふちはまるく、辺は、気づかないほど、わずかにゆがんでいる。point は、とがった端（1 は右、-1 は左）。真ん中が原点、表が +z の 0 の面 */
 export function sawn(w: number, h: number, thick: number, seed: number, point = 0) {
-  const off = (i: number) => (dice(seed, i, 90) - 0.5), wob = Math.min(0.035, h * 0.06), [l, r, t, b] = [-w / 2, w / 2, h / 2, -h / 2], tip = h * 0.52, ring: Vector2[] = [];
+  const off = (i: number) => (dice(seed, i, 90) - 0.5), wob = Math.min(0.011, h * 0.02), [l, r, t, b] = [-w / 2, w / 2, h / 2, -h / 2], tip = h * 0.52, ring: Vector2[] = [];
   const run = (x0: number, y0: number, x1: number, y1: number, k: number) => { const many = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 0.55)); for (let i = 0; i < many; i++) { const q = i / many, end = i ? 0.55 : 1; ring.push(new Vector2(x0 + (x1 - x0) * q + off(k * 50 + i) * wob * end, y0 + (y1 - y0) * q + off(k * 50 + i + 25) * wob * 2 * end)); } };
   run(l, b, r, b, 1); if (point > 0) { run(r, b, r + tip, 0, 2); run(r + tip, 0, r, t, 3); } else run(r, b, r, t, 2); run(r, t, l, t, 4); if (point < 0) { run(l, t, l - tip, 0, 5); run(l - tip, 0, l, b, 6); } else run(l, t, l, b, 5);
-  const one = new ExtrudeGeometry(new Shape(ring), { depth: thick, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, steps: 1 }); one.translate(0, 0, -thick - 0.012);
+  const one = new ExtrudeGeometry(new Shape(ring), { depth: thick, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.016, bevelSegments: 3, steps: 1 }); one.translate(0, 0, -thick - 0.022);
   return one;
 }
 /** 画面の部品の大きさに合わせて、切り直す板。paper は、ふちの幅（m）：遠くて画面の部品がまだ見えない間も、紙の貼られた板に見えるようにする */

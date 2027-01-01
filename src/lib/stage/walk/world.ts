@@ -7,20 +7,23 @@ import type { Staged } from '../../scene/runner';
 import { journey, rest } from '../journey';
 import { ramp } from '../maths';
 import { compiled } from '../practice';
-import { dress, undress } from '../skins';
 import { lay, seenAt, type View } from '../views';
-import { breeze, grass, trees } from './bush';
+import { bay } from './bay';
+import { trees } from './bush';
 import { cast, type Look } from './cast';
 import { eggs } from './eggs';
 import type { Seat } from './haul';
 import { sea, sky } from './heaven';
+import { breeze, grass, pebbles } from './heath';
 import { hour, now } from './hours';
-import { depths, ground, headland, land } from './land';
+import { depths, ground, land } from './land';
 import { noodles } from './noodle';
-import { lacquer } from './props';
+import { lacquer, painted } from './props';
 import { lens, pinned, plane, type Plane, stand, STOPS } from './route';
 import { sets } from './sets';
+import { soils } from './soil';
 import { stones } from './stones';
+import { woods } from './woods';
 
 const HERE = '.world-walk', root = document.documentElement;
 /** 友だちの顔が画面をふさぎきるまでは、前の場面のまま待つ */
@@ -32,10 +35,10 @@ export const WALK_WORLD: Staged = {
     const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.toneMapping = NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
     const scene = new Scene(), camera = new PerspectiveCamera(36, 1, 0.12, 900), probe = new PerspectiveCamera(36, 1, 0.12, 900), fog = new FogExp2('#ffffff', 0.003); scene.fog = fog;
     const light = new DirectionalLight('#fff', 3), hemi = new HemisphereLight('#fff', '#fff', 1), lift = new AmbientLight('#fff', 0); light.castShadow = true; light.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(light.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 150 }); light.shadow.bias = -0.0006; light.shadow.normalBias = 0.035; light.shadow.radius = 2.2; scene.add(light, light.target, hemi, lift);
-    await rest(); const heaven = sky(); scene.add(heaven.mesh, land()); await rest(); const water = sea(depths()); scene.add(water.mesh); await rest();
-    for (const one of [headland(-150, -330, 200, 76, 44, 2), headland(-262, -52, 130, 60, 24, 7), headland(-300, -330, 220, 90, 58, 11)]) scene.add(one); await rest();
-    const granite = await dress('boulder-lichen', 0.40), rock = stones(granite); scene.add(rock.mesh); await rest(); scene.add(grass(small ? 1500 : 4200)); await rest(); const wood = trees(small ? 0.55 : 1); scene.add(wood.wood, wood.leaves); await rest();
-    const paint = lacquer(), limbs = noodles(24, paint), crew = cast(scene, limbs, paint, rock.top), stage = sets(scene, paint), play = eggs(scene, limbs, paint, rock.top, crew, calm); scene.add(limbs.mesh); await rest();
+    await rest(); const soil = await soils(), heaven = sky(); scene.add(heaven.mesh, land(soil)); await rest(); const water = sea(depths()); scene.add(water.mesh); await rest();
+    scene.add(bay(soil)); await rest(); scene.add(woods(small ? 0.6 : 1)); await rest();
+    const rock = stones(soil); scene.add(rock.mesh); await rest(); scene.add(grass(small ? 2200 : 7000), pebbles(small ? 120 : 320)); await rest(); const wood = trees(small ? 0.55 : 1); scene.add(wood.wood, wood.leaves); await rest();
+    const paint = lacquer(), limbs = noodles(24, paint), crew = cast(scene, limbs, paint, rock.top), stage = sets(scene, painted()), play = eggs(scene, limbs, paint, rock.top, crew, calm); scene.add(limbs.mesh); await rest();
     if (!gone()) { hour(0); await compiled(renderer, [[scene, camera]]); }
 
     const broad = matchMedia(WIDE), mouse = { x: -1, y: -1, idle: 99 }, focus = new Vector3(), v = new Vector3(); let [wide, high, planes, aim, chat, lines]: [number, number, Plane[], HTMLElement | null, number, number] = [2, 2, [], null, -1, 0];
@@ -90,7 +93,7 @@ export const WALK_WORLD: Staged = {
       },
       drop() {
         root.removeAttribute('data-strolling'); undo(); play.stop(); removeEventListener('pointermove', move); removeEventListener('pointerover', over); removeEventListener('focusin', over); removeEventListener('focusout', out); root.removeEventListener('pointerleave', out);
-        scene.traverse(one => { (one as Mesh).geometry?.dispose(); }); undress({ granite }); renderer.dispose(); renderer.forceContextLoss();
+        scene.traverse(one => { (one as Mesh).geometry?.dispose(); }); soil.drop(); renderer.dispose(); renderer.forceContextLoss();
       },
     };
   }),
