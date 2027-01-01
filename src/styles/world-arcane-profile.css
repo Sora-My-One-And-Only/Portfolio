@@ -4,7 +4,7 @@
 .world-arcane .sub-page .mb-4:is(.text-xs) { font-family: var(--font-voice); font-size: 19px; }
 /* 本人の写真は、筆でぬった縁のまま */
 .world-arcane .sub-page figure.h-full > button { border: 0; background: none; overflow: visible; }
-.world-arcane .sub-page figure.h-full img { mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; scale: 1; transform: none; }
+.world-arcane .sub-page figure.h-full img { mask: var(--ink-plate) 0 0 / 100% 100% no-repeat; scale: 1; }
 .world-arcane .sub-page dl dd { font-size: 18px; }
 .world-arcane .sub-page dl { border: 0; }
 .world-arcane .sub-page dl > .border-b::after { mask-image: var(--ink-dash2); }
