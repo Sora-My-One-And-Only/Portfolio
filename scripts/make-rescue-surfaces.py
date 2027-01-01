@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from tiling import bytes_of, leaning, linear, resized, shown, whole
+from tiling import bytes_of, facing, leaning, linear, resized, shown, whole
 
 HERE = Path(__file__).resolve().parent; OUT = HERE.parent / 'src/assets/surfaces'; FROM = Path(sys.argv[1]) / 'paint/gpt'
 SEEN = Path(os.environ.get('SCENE_ASSETS', 'D:/Blender-Studies/Portfolio-assets')) / 'textures'
@@ -30,10 +30,6 @@ def colour(name, im):
     if name == 'saddle_leather': return bytes_of(shown(a * np.array([1.10, 1.62, 1.22]) + (a @ np.array([.2126, .7152, .0722]))[..., None] * .10))
     if name == 'aged_brass': return bytes_of(shown(a * np.array([1.02, 1.75, 2.4])))
     grey = a @ np.array([.45, .35, .2]); return bytes_of(shown(np.repeat(np.clip(grey / grey.mean() * .45, 0, 1)[..., None], 3, 2)))
-
-def facing(im):
-    """縮めると、面の向きの長さが 1 でなくなるので、そろえ直す"""
-    a = np.asarray(im) / 127.5 - 1; return bytes_of(a / np.linalg.norm(a, axis=2, keepdims=True) * .5 + .5)
 
 for name, (of, sizes) in SETS.items():
     (SEEN / name).mkdir(parents=True, exist_ok=True); print(name, end=' ')

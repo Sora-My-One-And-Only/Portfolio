@@ -16,6 +16,19 @@ function art(name: string) {
 const ROOM = 1.25;
 
 /**
+ * はげて錆びた塗りの絵（scripts/make-last-surfaces.py）。塗りは灰色、さびは色付きで描いてあるので、着せる色は、灰色の所にだけ掛ける。
+ * さびまで染めると、青い物では黒く、赤い物では塗りと見分けがつかなくなる。1 枚の絵を、ポストにも消火栓にも使い回せる
+ */
+const COAT = 'street_paint';
+/** 絵の中の、塗りの明るさ（リニア）。掛けた色が、そのまま見えるように戻す */
+const COAT_GREY = 0.39;
+// 絵を掛ける前に、着せる色のほうを決めておく。あとから染めると、そのあいだに重なった苔や雪（weather.ts）まで染まる
+const COAT_PAINT = `vec3 cArt = texture2D(map, vMapUv).rgb;
+  float cHigh = max(cArt.r, max(cArt.g, cArt.b)), cLow = min(cArt.r, min(cArt.g, cArt.b));
+  diffuseColor.rgb = mix(diffuseColor.rgb * ${(1 / COAT_GREY).toFixed(3)}, vec3(${ROOM.toFixed(3)}), smoothstep(0.18, 0.55, (cHigh - cLow) / max(cHigh, 0.001)));
+  #include <map_fragment>`;
+
+/**
  * 自分で組んだ建物や道具（scripts/scenes/heap.py）に、くり返しの質感を着せる。
  * 質感の名前は「絵の名前#使い道」。大きな壁で、同じ絵の並びが目につかないよう、広いむらで明るさを変える
  */
@@ -37,9 +50,9 @@ export async function clad(root: Object3D) {
       shader.uniforms.cGrain = { value: cloudy() };
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform mediump sampler3D cGrain;')
-        .replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= 0.80 + 0.40 * texture(cGrain, vec3(vMapUv * 0.021, 0.7)).r;');
+        .replace('#include <map_fragment>', `${name === COAT ? COAT_PAINT : '#include <map_fragment>'}\n  diffuseColor.rgb *= 0.80 + 0.40 * texture(cGrain, vec3(vMapUv * 0.021, 0.7)).r;`);
     };
-    skin.customProgramCacheKey = () => 'clad';
+    skin.customProgramCacheKey = () => (name === COAT ? 'clad coat' : 'clad');
     skin.needsUpdate = true;
   }));
   return root;

@@ -11,8 +11,9 @@ from heap import R, T, TAU
 
 
 def paints(h):
-    """塗った鉄と、日に焼けた樹脂"""
-    h.skin('post', None, tint=(0.030, 0.082, 0.205), rough=0.52, vary=0.05)
+    """塗った鉄（はがれとさびは、絵のほうに描いてある。染める色は、塗りにだけ掛かる。src/lib/stage/clad.ts）と、日に焼けた樹脂"""
+    h.skin('post', 'street_paint', 1.15, (0.030, 0.082, 0.205), 1.0, vary=0.05)
+    h.skin('amber', 'street_paint', 1.0, (0.62, 0.36, 0.045), 1.0, vary=0.06)
     h.skin('azure', None, tint=(0.070, 0.215, 0.330), rough=0.62, vary=0.05)
     return h
 
@@ -20,7 +21,7 @@ def paints(h):
 def signal(h, lights=3):
     """ぶら下がった信号機。原点は、上の付け根。表は -y"""
     t = 0.30 * lights + 0.10
-    h.box('yellow', (-0.17, -0.11, -t - 0.10), (0.17, 0.11, -0.10), 0.02)
+    h.box('amber', (-0.17, -0.11, -t - 0.10), (0.17, 0.11, -0.10), 0.02)
     h.pipe('iron', [(0, 0, 0.05), (0, 0, -0.12)], 0.03, 7)
     for back in (0, 180):
         with h.at(R('Z', back)):
@@ -48,7 +49,7 @@ def streetlamp(h, tall=6.4, reach=1.9):
     h.box('dust', (-0.10, -reach - 0.50, tall + 0.33), (0.10, -reach + 0.02, tall + 0.362), 0.02)
 
 
-def hydrant(h, key='red'):
+def hydrant(h, key='scarlet'):
     """消火栓"""
     h.lathe(key, [(0.0, 0), (0.17, 0), (0.17, 0.035), (0.115, 0.05), (0.105, 0.10), (0.105, 0.46), (0.135, 0.475), (0.135, 0.515), (0.115, 0.53), (0.105, 0.60), (0.075, 0.665), (0.035, 0.695), (0.035, 0.735), (0, 0.735)], 16)
     for a, r, z, out in ((90, 0.045, 0.40, 0.16), (-90, 0.045, 0.40, 0.16), (0, 0.062, 0.36, 0.17)):
@@ -183,7 +184,10 @@ def mailbox(h):
         return [(-r, low - more), (r, low - more)] + [(math.cos(a) * r, top - d / 2 + math.sin(a) * r) for a in np.linspace(0, math.pi, 15)]
     # 胴は、ふちの立った 2 枚の横板で、はさんである。端の点が横板に埋まると、陰りが胴ぜんたいへ広がって黒くなるので、間にも点を置く
     across, around = np.array((-0.5, -0.4, 0, 0.4, 0.5)) * (w - 0.066), [*side()[1:], side()[0], side()[1]]
-    h.grid('post', lambda u, v: (across[round(u * 4)], *around[round(v * (len(around) - 1))]), 4, len(around) - 1, flip=True)
+    # 絵は、丸い背にも続けて巻く（面の向きごとに貼ると、はがれた所が、途中で切れる）。手前では、上が上になる
+    reach = -np.cumsum([0.0, *(math.dist(a, b) for a, b in zip(around, around[1:]))])
+    row = lambda v: round(v * (len(around) - 1))
+    h.grid('post', lambda u, v: (across[round(u * 4)], *around[row(v)]), 4, len(around) - 1, flip=True, loose=True, uv=lambda u, v: (across[round(u * 4)], reach[row(v)]))
     for x in (-w / 2, w / 2 - 0.032):
         with h.at(T(x, 0, 0), R('Z', 90)):
             h.prism('post', side(0.014), 0.032, round_=0.007, loose=False)
@@ -217,7 +221,7 @@ def emblem(h, r):
     round_ = lambda x, z, a, b, turn=0, n=14: [(x + math.cos(t) * a * math.cos(turn) - math.sin(t) * b * math.sin(turn), z + math.cos(t) * a * math.sin(turn) + math.sin(t) * b * math.cos(turn)) for t in np.arange(n) * TAU / n]
     h.prism('pale', round_(0, 0, r, r, n=22), 0.005, tone=0.95, back=False)
     for x, z, a, b, turn in ((0, -0.22, 0.44, 0.38, 0), (-0.21, 0.36, 0.13, 0.36, 0.16), (0.21, 0.36, 0.13, 0.36, -0.16)):
-        h.prism('post', round_(x * r, z * r, a * r, b * r, turn), 0.008, tone=0.8, back=False)
+        h.prism('azure', round_(x * r, z * r, a * r, b * r, turn), 0.008, tone=0.42, back=False)
 
 
 def rubble(h, count, spread, high=0.5, key='brick', size=(0.21, 0.10, 0.065), slabs=0):
