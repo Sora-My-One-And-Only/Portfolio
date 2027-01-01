@@ -40,6 +40,7 @@ import * as hifi from './editions/hifi.js'
 import * as mario from './editions/mario.js'
 import * as kirby from './editions/kirby.js'
 import * as forest from './editions/forest.js'
+import * as pt from './editions/pt.js'
 import * as arcane from './editions/arcane.js'
 export { firsts } from './firsts/drawn.js'
 
@@ -51,6 +52,6 @@ export const editions = {
   sora, return: again,
   strand, cyber, portal, ring, sky, outer, well, kratos, pair, rescue, last, rift, rebirth,
   ghost, astro, persona, nier, zelda, xvi, dive, arc, scarlet, ryza, walk, gta6, rdr2, wilds,
-  siege, sifu, ori, doctor, dmc, control, fallout, miside, mgs, splat, hifi, mario, kirby,
+  siege, sifu, ori, doctor, dmc, control, fallout, miside, mgs, splat, hifi, mario, kirby, pt,
   forest, arcane,
 }

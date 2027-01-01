@@ -1,0 +1,2 @@
+/** 部品の、章の枠（root）の中での四角（px）。transform で動いている間も、動かす前の場所を返す。隠れている部品は null */
+export function seatIn(one: HTMLElement | null, root: HTMLElement | null) { if (!one || !root) return null; let [x, y, at]: [number, number, HTMLElement | null] = [0, 0, one]; while (at && at !== root) { x += at.offsetLeft; y += at.offsetTop; at = at.offsetParent as HTMLElement | null; } return at && one.offsetWidth > 2 ? { x, y, w: one.offsetWidth, h: one.offsetHeight } : null; }

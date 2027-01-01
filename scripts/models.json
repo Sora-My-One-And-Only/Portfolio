@@ -108,5 +108,8 @@
     "mallow": {"from": "own/ow-mallow.glb", "size": 256},
     "twig": {"from": "own/ow-twig.glb", "size": 256},
     "isle": {"from": "own/ow-isle.glb", "size": 512}
+  },
+  "pt": {
+    "door": {"from": "own/pt-door.glb", "merge": false}
   }
 }

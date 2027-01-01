@@ -1,0 +1,16 @@
+/* P.T. の世界：廊下のない間（届くまでと、描けない端末）。暗い漆喰の壁に、額と札だけを掛けておく。表紙は、廊下の突き当たりを描いた絵（標志のうしろに、ぴったり合わせる）、お礼は、霧の中に立つ戸の絵 */
+.world-pt::before { content: ""; position: fixed; z-index: 0; inset: 0; pointer-events: none; background: radial-gradient(90vw 70vh at 50% 36%, rgb(255 206 132 / 0.13), transparent 74%), linear-gradient(rgb(15 12 8 / 0.84), rgb(12 10 7 / 0.92)), url('../assets/worlds/pt/plaster-base.webp') 50% 0 / 1000px; }
+.hw-top .hw-view::before { content: ""; z-index: -1; pointer-events: none; background: url('../assets/worlds/pt/end-wall.webp') 50% 50% / var(--m) var(--m) no-repeat, #0b0a08; transition: opacity 900ms ease; } :root[data-scene='on'] .hw-top .hw-view::before { opacity: 0; } .hw-top .hw-view { isolation: isolate; }
+
+:is(.hw-photo, .hw-frame, .hw-photos i, .hw-cover) { transition: box-shadow 500ms; } :root:not([data-scene='on']) :is(.hw-photo, .hw-frame, .hw-photos i, .hw-cover) { background-color: #0d0b08; box-shadow: 0 0 0 1px #160d07, 0 0 0 calc(var(--rim, 1) * 7px) #4d301d, 0 0 0 calc(var(--rim, 1) * 7px + 1px) #82592f, 0 0 0 calc(var(--rim, 1) * 7px + 2px) #20130a, 0 16px 26px rgb(0 0 0 / 0.5); } .hw-photos i { --rim: 0.5; } .hw-frame { --rim: 1.6; }
+:root:not([data-scene='on']) .hw-photo { background: url('../assets/worlds/pt/family.webp') 50% 42% / cover; }
+:root:not([data-scene='on']) .hw-ending .hw-view { background: linear-gradient(#cfc7b2, #e6e0d0 52%, #d9d2bf 54%, #cac2ac); } :root:not([data-scene='on']) .hw-ending .hw-view::before { content: ""; position: absolute; z-index: 0; pointer-events: none; background: url('../assets/worlds/pt/leaves.webp') 50% 100% / contain no-repeat; }
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .hw-top .hw-view::before { --m: 95.8vh; position: absolute; inset: 0; background-position: 50% -12.22vh, 0 0; } .hw-ending .hw-view::before { right: 13%; bottom: 20vh; width: 40vh; height: 57vh; }
+  :root[data-scene='off'] .hw-header { background: linear-gradient(rgb(11 10 8 / 0.94) 62%, rgb(11 10 8 / 0)); } /* お礼の章だけ地が明るいので、ヘッダーの文字のうしろを、いつも暗くしておく */
+  :root:not([data-scene='on']) .hw-key > i { width: 3px; background: linear-gradient(#a8895a, #6b5230); } :root:not([data-scene='on']) .hw-key > span { clip-path: polygon(7% 0, 93% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); }
+}
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  :root[data-scene='off'] .hw-about .hw-band { height: calc(var(--head) + var(--b) * 0.56); } :root[data-scene='off'] .hw-contact .hw-band { height: calc(var(--head) + var(--b) * 0.06); } /* 机の見えていた所を、つめる */
+  .hw-top .hw-view::before { --m: min(134.3vw, 70.3svh); grid-area: 1 / 1 / 4 / 2; background-position: 50% calc(var(--hw-bar) + 1.4svh - min(24.1vw, 12.6svh)), 0 0; } .hw-ending .hw-view::before { left: 0; right: 0; top: 13%; height: 34%; }
+}

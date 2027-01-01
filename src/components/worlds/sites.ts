@@ -54,4 +54,5 @@ export const WORLD_SITES: Record<WorldId, () => Promise<{ default: ComponentType
   mario: () => import('./mario/MarioSite'),
   kirby: () => import('./kirby/KirbySite'),
   forest: () => import('./forest/ForestSite'),
+  pt: () => import('./pt/PtSite'),
 };
