@@ -4,16 +4,21 @@ ELDEN RING の世界の、赤い外套の兔（表紙の丘に立つ旅人を、
 """
 import math
 
+import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 import kit
 from cloth import capsule, carve, drape, rims, union
 from hextech import SOLID, painted, tag
 from pelt import SIDES, ball, bar, coat, fur, loop, lump, moved, on_ball, smooth
 from ring_kit import standing
+from ring_skin import adder, mix, picture, ramp, sums
 
 HEAD = (0.205, 0.190, 0.190)
+# 外套の赤（くぼみ・面・角）
+RED = ((0.028, 0.003, 0.005), (0.195, 0.013, 0.018), (0.43, 0.088, 0.068))
 
 
 def velvet(m, amount=0.5, fine=26.0):
@@ -30,9 +35,30 @@ def velvet(m, amount=0.5, fine=26.0):
     return m
 
 
+def worn(m, muddy=0.0):
+    """着古した厚い毛織：起毛のよれ・日に焼けて色の抜けた上の側・ぬれて乾いたしみ。muddy は、すそから上がった泥の高さ（m）"""
+    add, b = adder(m), m.node_tree.nodes['Principled BSDF']
+    here, colour = add('TexCoord', out='Object'), b.inputs['Base Color'].links[0].from_socket
+    cloud = lambda scale, low, high, a=0.0, c=1.0: ramp(add, add('TexNoise', {'Vector': here, 'Scale': scale, 'Detail': 5.0}), low, high, a, c)
+    up = ramp(add, add('SeparateXYZ', {0: add('NewGeometry', out='Normal')}, 2), -0.05, 0.85)
+    colour = mix(add, sums(add, 'MULTIPLY', up, cloud(6.0, 0.38, 0.62, 0.20, 0.72)), colour, (0.300, 0.074, 0.058))
+    colour = mix(add, cloud(3.7, 0.52, 0.66, 0.0, 0.70), colour, mix(add, 1.0, colour, (0.40, 0.36, 0.42), 'MULTIPLY'))
+    if muddy:
+        low = sums(add, 'ADD', add('SeparateXYZ', {0: here}, 2), sums(add, 'MULTIPLY', add('TexNoise', {'Vector': here, 'Scale': 9.0, 'Detail': 6.0}), -1.1 * muddy))
+        colour = mix(add, ramp(add, low, 0.25 * muddy, -0.35 * muddy, 0.0, 0.88), colour, (0.105, 0.074, 0.043))
+    nap = picture(add, 'felt', 'disp', add('VectorMath', {0: here, 3: 1 / 0.34}, operation='SCALE'), 0.3)
+    link = m.node_tree.links.new
+    link(colour, b.inputs['Base Color'])
+    link(add('Bump', {'Strength': 0.65, 'Distance': 0.012, 'Height': nap, 'Normal': b.inputs['Normal'].links[0].from_socket}), b.inputs['Normal'])
+    b.inputs['Sheen Tint'].default_value = (1.0, 0.50, 0.42, 1)
+    return m
+
+
 def dyes():
     return {
-        'cloth': velvet(painted('cloth', (0.036, 0.007, 0.006), (0.235, 0.034, 0.024), (0.58, 0.20, 0.10), 0.92, edge=0.010, grime=0.50, vary=0.0, grain=(7, 7, 2.5), mottle=0.40)),
+        'cloth': worn(velvet(painted('cloth', *RED, 0.92, edge=0.010, grime=0.50, vary=0.0, grain=(7, 7, 2.5), mottle=0.40))),
+        'cloak': worn(velvet(painted('cloak', *RED, 0.92, edge=0.010, grime=0.50, vary=0.0, grain=(7, 7, 2.5), mottle=0.40)), 0.24),
+        'twine': painted('twine', (0.060, 0.040, 0.022), (0.420, 0.300, 0.165), (0.62, 0.47, 0.29), 0.85, edge=0.003, grime=0.4, vary=0.15),
         'hem': velvet(painted('hem', (0.050, 0.022, 0.008), (0.330, 0.170, 0.055), (0.86, 0.56, 0.22), 0.62, 0.25, edge=0.008, grime=0.35, vary=0.0, grain=(18, 18, 18)), 0.2),
         'leather': painted('leather', (0.012, 0.008, 0.006), (0.090, 0.050, 0.030), (0.34, 0.20, 0.11), 0.55, edge=0.010, grime=0.5, vary=0.08, grain=(9, 9, 9), mottle=0.6),
         'strap': painted('strap', (0.006, 0.004, 0.003), (0.036, 0.021, 0.014), (0.19, 0.11, 0.06), 0.60, edge=0.008, grime=0.5, vary=0.0, grain=(9, 9, 9), mottle=0.4),
@@ -90,6 +116,14 @@ def hood(m, kinds, seed):
     rim = rim.mean(0) + (rim - rim.mean(0)) * 1.045 + (0, -0.010, 0)
     loop('hood-hem', [tuple(p) for p in rim[::3]], 0.0135, m['hem'], 8)
     core.hide_render = True
+    # 右と左の布を縫い合わせた、まん中の縫い目。額から、うなじまで
+    tree, heart = BVHTree.FromObject(top, bpy.context.evaluated_depsgraph_get()), Vector((0, 0.02, 0.0))
+    found = [tree.ray_cast(heart + Vector((0, math.cos(a), math.sin(a))) * 0.5, -Vector((0, math.cos(a), math.sin(a)))) for a in np.linspace(math.radians(112), math.radians(-28), 60)]
+    line = [(at, way) for at, way, *_ in found if at]
+    bar('seam', [tuple(at + way * 0.001) for at, way in line], 0.0075, m['cloth'], 8)
+    for at, way in line[1:-1:4]:
+        side = Vector((1, 0.35, 0.0)).normalized() * 0.019
+        bar('stitch', [tuple(at - side - way * 0.002), tuple(at + way * 0.011), tuple(at + side - way * 0.002)], 0.0066, m['twine'], 6)
 
 
 def face(m, kind):
@@ -155,9 +189,13 @@ def cloak(m, body, neck, foot, open_, wide, seed):
 
     verts = [place(i / around, j / down) for j in range(down + 1) for i in range(around + 1)]
     n = around + 1
-    faces = [(j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1) for j in range(down) for i in range(around)]
-    marks = [1 if j >= down - 2 or i < 1 or i >= around - 1 else 0 for j in range(down) for i in range(around)]
-    sheet = kit.mesh('cloak', verts, faces, [m['cloth'], m['hem']], True, marks)
+    # すそは、所々で裂けている（i は横、k は幅、j は、裂け目の深さ。どれも、ます目の数）
+    tears = [(round(around * u) + rng.integers(-1, 2), k, j) for u, k, j in ((0.13, 2, 5), (0.31, 3, 8), (0.46, 2, 4), (0.58, 4, 6), (0.74, 2, 9), (0.88, 3, 5))]
+    torn = lambda i, j: any(abs(i - at) <= k * (1 - (down - 1 - j) / deep) for at, k, deep in tears if down - 1 - j < deep)
+    cells = [(i, j) for j in range(down) for i in range(around) if not torn(i, j)]
+    faces = [(j * n + i, (j + 1) * n + i, (j + 1) * n + i + 1, j * n + i + 1) for i, j in cells]
+    marks = [1 if j >= down - 2 or i < 1 or i >= around - 1 else 0 for i, j in cells]
+    sheet = kit.mesh('cloak', verts, faces, [m['cloak'], m['hem']], True, marks)
     made = drape(sheet, [body], frames=44, loose=0.02, bend=1.0, stiff=15, pinned=lambda at: np.clip((at[:, 2] - nz + 0.014) / 0.012, 0, 1), floor=0.0, gap=0.008, steps=5, hits=2)
     round_ = made.modifiers.new('round', 'SUBSURF')
     round_.levels = round_.render_levels = 2

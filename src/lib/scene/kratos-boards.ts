@@ -4,7 +4,7 @@ import { layPlanks, PLANKS } from './kratos-planks';
 /** 見えている所の上下に、余分に持っておく行の数 */
 const SPARE = 48;
 
-/** 板壁だけを、画面と同じ細かさで描く。face は面の向き・明るさ・すき間、rest は出っぱり・釘の頭・釘のまわりの陰 */
+/** 板壁だけを、画面と同じ細かさで描く。face は面の向き・明るさ・すき間、rest は出っぱり・釘（半分までが、まわりの陰、その上が、頭）・錆・木の色の抜け方 */
 const LAYING = `#version 300 es
 precision highp float;
 layout(location = 0) out vec4 face;
@@ -15,17 +15,17 @@ void main() {
   // 絵は、上下が輪につながっている。足りない行のはじめ（first）から数えて、壁のどの行かを出す
   Plank one = board(vec2(gl_FragCoord.x / fine + left, (first + mod(gl_FragCoord.y - first, tall)) / fine), fine);
   face = vec4(one.n * 0.5 + 0.5, one.tone * 0.8, one.gap);
-  rest = vec4(one.lift + 0.5, one.iron, one.pit, 1.0);
+  rest = vec4(one.lift + 0.5, (one.iron + one.pit) * 0.5, one.rust, one.age);
 }`;
 
 /** 描いておいた板を読む。at は、壁の左上からの画素の数 */
 export const BOARDS = `
 uniform sampler2D face, rest;
-struct Plank { vec2 n; float tone, gap, lift, iron, pit; };
+struct Plank { vec2 n; float tone, gap, lift, iron, pit, rust, age; };
 Plank board(vec2 at) {
   vec2 q = at / vec2(textureSize(face, 0));
   vec4 a = textureLod(face, q, 0.0), b = textureLod(rest, q, 0.0);
-  return Plank(a.xy * 2.0 - 1.004, a.z * 1.25, a.w, b.x - 0.502, b.y, b.z);
+  return Plank(a.xy * 2.0 - 1.004, a.z * 1.25, a.w, b.x - 0.502, max(0.0, b.y * 2.0 - 1.0), min(1.0, b.y * 2.0), b.z, b.w);
 }`;
 
 /**

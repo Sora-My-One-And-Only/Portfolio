@@ -22,6 +22,7 @@ from hextech import SOLID, finish, painted, tag
 from kit import lamp
 from pelt import QUICK, ball
 from ring_kit import Noise, boulders, grass, ground, ribbon, step
+from ring_stone import weathered
 import ring_hare
 import ring_jar
 
@@ -109,7 +110,7 @@ def shore(x, y):
 def bank():
     soil = ground('soil', EARTH['turf'], EARTH['rock'], EARTH['light'], 0.6, 0.2, 0.9, 0.42, 0.08)
     land(shore, -3.0, 3.0, -7.0, 1.3, 240, soil)
-    old = painted('old', (0.012, 0.016, 0.013), (0.130, 0.132, 0.105), (0.36, 0.34, 0.25), 0.9, vary=0.34, grain=(1.3, 1.3, 1.3))
+    old = weathered(painted('old', (0.012, 0.016, 0.013), (0.130, 0.132, 0.105), (0.36, 0.34, 0.25), 0.9, vary=0.34, grain=(1.3, 1.3, 1.3)), 0.6, 0.012, 0.6)
     boulders([(-1.35, 0.30), (-1.75, -0.15), (-1.05, -0.62), (-1.55, -0.75), (1.95, 0.32), (2.3, 0.1), (0.30, -1.65)], [0.34, 0.42, 0.20, 0.30, 0.26, 0.36, 0.16], shore, old)
     local = np.random.default_rng(9)
     spots = np.stack([local.uniform(-2.8, 3.0, 70000), 0.9 - 7.6 * local.uniform(0, 1, 70000) ** 1.25], 1)
@@ -145,9 +146,9 @@ def sign(kind):
     return 1.24, (0, 0.18, 0), 0
 
 
-# 名前: 作り方・できあがりの横の画素数・見下ろす角度（度）・光
+# 名前: 作り方・できあがりの横の画素数・見下ろす角度（度）・光。watch は、場面の中にうしろ姿で立つ旅人（ring_land.py）なので、ここでは描かない
 SHAPES = {
-    **{pose: ((lambda pose=pose: ring_hare.hare(pose)), 345, 9, glow if pose == 'back' else den) for pose in ring_hare.POSES},
+    **{pose: ((lambda pose=pose: ring_hare.hare(pose)), 345, 9, glow if pose == 'back' else den) for pose in ring_hare.POSES if pose != 'watch'},
     **{f'jar-{pose}': ((lambda pose=pose: ring_jar.jar(pose)), 440, 12, glow if pose == 'seat' else dusk) for pose in ring_jar.POSES},
     'pit': (lambda: pit(False), 520, 17, dusk), 'rim': (lambda: pit(True), 520, 17, dusk), 'clod': (clod, 100, 12, dusk), 'bank': (bank, 1100, 9, glow),
     **{f'sign-{k}': ((lambda k=k: sign(k)), 250, 90, dusk) for k in range(3)},

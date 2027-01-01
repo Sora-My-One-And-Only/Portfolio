@@ -68,8 +68,9 @@
 .rg-grace::after { width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.7); border: calc(var(--u) * 0.11) solid #5d3c13; opacity: 0; scale: 0.4; transition: opacity 400ms, scale 700ms cubic-bezier(0.16, 1, 0.3, 1); }
 .rg-grace:hover::before { scale: 1.3; }
 .rg-grace:is(:hover, [aria-current])::after { opacity: 1; scale: 1; }
-.rg-grace span { position: absolute; left: 50%; top: 86%; translate: -50% 0; white-space: nowrap; padding: 0 calc(var(--u) * 1.1); font-family: var(--font-display); font-size: max(17px, calc(var(--u) * 1.36)); font-weight: 600; line-height: 1.5; color: var(--rg-sepia); background: linear-gradient(90deg, transparent, rgb(216 194 146 / 0.92) 18%, rgb(216 194 146 / 0.92) 82%, transparent); }
-.rg-grace[aria-current] span { color: #fff0c6; background: linear-gradient(90deg, transparent, rgb(62 40 15 / 0.94) 18%, rgb(62 40 15 / 0.94) 82%, transparent); }
+/* 地の色が薄れていく両端は、余白の中だけ（割合で書くと、長い名前では、はじめの字が、薄い所に掛かる） */
+.rg-grace span { --pad: calc(var(--u) * 1.3); position: absolute; left: 50%; top: 86%; translate: -50% 0; white-space: nowrap; padding: 0 var(--pad); font-family: var(--font-display); font-size: max(17px, calc(var(--u) * 1.36)); font-weight: 600; line-height: 1.5; color: var(--rg-sepia); background: linear-gradient(90deg, transparent, rgb(216 194 146 / 0.92) var(--pad), rgb(216 194 146 / 0.92) calc(100% - var(--pad)), transparent); }
+.rg-grace[aria-current] span { color: #fff0c6; background: linear-gradient(90deg, transparent, rgb(62 40 15 / 0.94) var(--pad), rgb(62 40 15 / 0.94) calc(100% - var(--pad)), transparent); }
 /* 次の祝福を指す、導きの光 */
 .rg-ray { position: absolute; width: calc(var(--u) * 11); height: calc(var(--u) * 0.62); translate: 0 -50%; transform-origin: 0 50%; pointer-events: none; }
 .rg-ray::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 50%, 22% 12%, 100% 46%, 100% 54%, 22% 88%); background: linear-gradient(90deg, transparent 8%, #fff3c4 20%, #ffcf63 52%, transparent); transform-origin: 0 50%; animation: rg-guide 1500ms 500ms cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -85,7 +86,7 @@
 .rg-view { display: block; width: 78%; margin-bottom: calc(var(--u) * 0.8); padding: calc(var(--u) * 0.42); background: #e2d1a8; box-shadow: 0 0 0 1px rgb(74 47 18 / 0.7), calc(var(--u) * 0.2) calc(var(--u) * 0.4) calc(var(--u) * 1.1) rgb(43 28 13 / 0.45); cursor: pointer; transition: rotate 500ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 500ms; rotate: -0.7deg; }
 .rg-view:hover { rotate: 0deg; box-shadow: 0 0 0 1px rgb(74 47 18 / 0.9), calc(var(--u) * 0.3) calc(var(--u) * 0.7) calc(var(--u) * 1.7) rgb(43 28 13 / 0.5); }
 .rg-view img { width: 100%; height: auto; }
-.rg-role { font-size: var(--rg-small); color: #573404; font-weight: 500; }
+.rg-role { font-size: var(--rg-small); color: #4c2d03; font-weight: 500; }
 .rg-works h3 { margin: calc(var(--u) * 0.1) 0 calc(var(--u) * 0.5); font-family: var(--font-display); font-weight: 600; font-size: calc(var(--u) * 2.3); line-height: 1.15; color: var(--rg-sepia); }
 .rg-works h3 small { display: block; margin-top: 0.3em; font-size: 0.5em; line-height: 1.4; font-weight: 500; color: var(--rg-sepia-2); }
 .rg-works article > p:not(.rg-role) { font-size: var(--rg-text); font-weight: 500; line-height: 1.7; }
@@ -178,6 +179,8 @@
   .rg-cover .rg-place { left: 50%; bottom: 66px; font-size: clamp(26px, 7.4vw, 54px); }
   /* 題名が、明るい石段の上に重なるので、金の光ではなく、暗がりをにじませて読ませる */
   .rg-cover .rg-place > span { text-shadow: 0 0 4px rgb(12 11 7 / 0.9), 0 0 13px rgb(12 11 7 / 0.9), 0 2px 26px rgb(12 11 7 / 0.85); }
+  .rg-cover .rg-place::before { content: ''; position: absolute; z-index: -1; inset: -0.7em -1.1em -0.5em; background: radial-gradient(closest-side, rgb(12 11 7 / 0.72), rgb(12 11 7 / 0.56) 58%, transparent); opacity: 0; transition: opacity 900ms; }
+  .rg-cover .rg-place[data-seen]::before { opacity: 1; }
   .rg-about { grid-template-columns: minmax(0, 1fr); padding: 96px 20px 60px; gap: 44px; }
   .rg-runes i { width: min(38vw, 250px); }
   .rg-rune-words { min-height: 200px; }
@@ -189,7 +192,7 @@
   .rg-torn { height: 7vw; }
   .rg-grace::before { width: 13px; height: 13px; box-shadow: 0 0 0 2px #4a2f12, 0 0 14px 5px rgb(255 206 104 / 0.95); }
   .rg-grace::after { width: 34px; height: 34px; border-width: 1.5px; }
-  .rg-grace span { top: 78%; font-size: clamp(14px, 2.6vw, 24px); padding: 0 10px; }
+  .rg-grace span { --pad: 12px; top: 78%; font-size: clamp(14px, 2.6vw, 24px); }
   .rg-notes { margin-left: 0; width: auto; padding: 6px 20px 0; }
   .rg-notes .rg-place { font-size: 38px; padding-bottom: 8px; }
   .rg-view { width: 100%; padding: 6px; margin: 16px 0 14px; }
@@ -219,6 +222,6 @@
 }
 @media (min-width: 2000px) and (min-aspect-ratio: 11/10) { .rg-rune-words > * { zoom: 1.75; } }
 @media (prefers-reduced-motion: reduce) {
-  .rg-place > span, .rg-place::after, .rg-wash, .rg-grace::after, .rg-runes i, .rg-vision img, .rg-view { transition: none; }
+  .rg-place > span, .rg-place::before, .rg-place::after, .rg-wash, .rg-grace::after, .rg-runes i, .rg-vision img, .rg-view { transition: none; }
   .rg-runes img, .rg-ray::before, .rg-notes > article, .rg-ending h2 span::after { animation: none; }
 }

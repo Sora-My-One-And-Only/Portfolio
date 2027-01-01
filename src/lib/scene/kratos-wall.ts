@@ -20,7 +20,7 @@ const small = Math.min(innerWidth, innerHeight) < 700;
 
 /** 彫り物ごとの、いまの明るさ。指すと、ゆっくり灯る */
 const glows = new WeakMap<Element, number>();
-let [ticked, slide] = [0, 0];
+let [ticked, slide, rose] = [0, 0, 0];
 /** 彩蛋（kratos-eggs.ts）は、描く先ごとに 1 組。彫る絵・光を当てる絵・上に重ねる絵の、どれもが使う */
 let held: { gl: WebGL2RenderingContext; eggs: ReturnType<typeof kratosEggs> } | null = null;
 const eggsOf = (gl: WebGL2RenderingContext) => (held?.gl === gl ? held : (held = { gl, eggs: kratosEggs(gl) })).eggs;
@@ -54,7 +54,7 @@ function bake(gl: WebGL2RenderingContext): Baker {
       const { wide, high, unit, girth, edge } = seen, scale = size[0] / wide, step = now.clock - ticked;
       ticked = now.clock;
       // 表紙の頭を、道のりの 0 とする。壁の板も、ここから数える
-      const rise = document.getElementById('top')?.getBoundingClientRect().top ?? -scrollY, laid = wall.draw(textures.planks, size, -rise * scale, unit * scale);
+      const rise = (rose = document.getElementById('top')?.getBoundingClientRect().top ?? -scrollY), laid = wall.draw(textures.planks, size, -rise * scale, unit * scale);
       const put = program.use(), { form, paint, strip: body } = textures, things = { thingForm: eggs.rack.form, thingCoat: eggs.rack.coat };
       Object.entries({ form, paint, strip: body, ...laid, ...things }).forEach(([name, texture], i) => {
         gl.activeTexture(gl.TEXTURE1 + i);
@@ -114,15 +114,15 @@ function bake(gl: WebGL2RenderingContext): Baker {
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, made[0]);
       gl.generateMipmap(gl.TEXTURE_2D);
-      return { relief: made[0], coat: made[1], ...things };
+      return { relief: made[0], coat: made[1], ...things, rest: laid.rest };
     },
   };
 }
 
 const SCENE = `${SCENE_HEAD}
-uniform sampler2D relief, coat;
+uniform sampler2D relief, coat, rest;
 uniform vec2 sheet;
-uniform float unit;
+uniform float unit, rise;
 uniform vec4 torch, sun, lamp, beam, hue, call, soot[${SOOT}];
 uniform float burn[${SOOT}];
 uniform int burnt;
@@ -220,7 +220,10 @@ void main() {
 
   // 板の色。古びたむらを足して、同じ板のくり返しに見せない
   float tone = mix(k.z * 2.0, 0.95, quiet), old = fbm(wall / 17.0 + vec2(0.0, chapter * 0.7));
-  vec3 base = vec3(0.215, 0.138, 0.090) * (0.22 + 0.80 * tone) * (0.72 + 0.56 * old);
+  // 1 枚ずつ、色の抜け方が違う（z は釘の錆、w は抜け方。明るさは変えないので、文字の読みやすさは同じ）
+  vec4 wood = textureLod(rest, vec2(at.x, at.y - rise) * float(textureSize(rest, 0).x) / sheet.x / vec2(textureSize(rest, 0)), 0.0);
+  vec3 base = mix(vec3(0.226, 0.136, 0.080), vec3(0.166, 0.151, 0.134), wood.w) * (0.22 + 0.80 * tone) * (0.72 + 0.56 * old);
+  base = mix(base, vec3(0.235, 0.082, 0.026) * (0.30 + 0.75 * tone), wood.z * 0.80 * (1.0 - quiet));
   // 釘の頭は、黒く錆びた鉄
   if (iron) base = mix(vec3(0.052, 0.050, 0.052), vec3(0.105, 0.056, 0.034), old);
   if (skin) base = mix(base, vec3(0.105, 0.150, 0.155) * (0.45 + 0.6 * tone), 0.72);
@@ -339,6 +342,7 @@ export const KRATOS_WALL: SceneSpec = {
   uniforms: (put, gl, now) => {
     gl.uniform2f(put('sheet'), seen.wide, seen.high);
     gl.uniform1f(put('unit'), seen.unit);
+    gl.uniform1f(put('rise'), rose);
     for (const name of ['torch', 'sun', 'lamp', 'beam', 'hue', 'call'] as const) gl.uniform4fv(put(name), seen[name]);
     smoke();
     gl.uniform4fv(put('soot'), seen.soot);
