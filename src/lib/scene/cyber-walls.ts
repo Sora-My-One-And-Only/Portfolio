@@ -37,7 +37,9 @@ vec3 carve(vec2 from, vec2 way, vec2 span, int fine, vec2 id, float face, float 
   which = ivec2(0);
   for (int i = 0; i < 44; i++) {
     float size = float(1 << level);
-    vec2 cell = floor((from + way * w + nudge) / size), corner = cell * size;
+    // 境を越えた向きへだけ、少し進めて、次の升に入る。もう片方も同じだけ進めると、角のすぐそばで、天井に当たった線を横腹と取り違えて、黒い点が散る
+    vec2 into = nudge * (side == 1.0 ? vec2(1.0, 0.1) : side == 2.0 ? vec2(0.1, 1.0) : vec2(0.1));
+    vec2 cell = floor((from + way * w + into) / size), corner = cell * size;
     float near = 0.0;
     if (corner.x >= 0.0 && corner.x < span.x && corner.y < 0.0 && corner.y >= -span.y) {
       vec2 at = floor(corner / vec2(BAY, BLOCK));

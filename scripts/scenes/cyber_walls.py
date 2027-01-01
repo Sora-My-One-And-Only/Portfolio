@@ -44,7 +44,7 @@ def ribs(w: Heap, mat='concrete', out=0.4, wide=0.14):
 def homes(w: Heap):
     """ふつうの住まい：窓・室外機・柵・雨どい・洗濯物"""
     holes = [(0.55, 2.25, 0.95 + STOREY * s, 2.45 + STOREY * s) for s in range(4)]
-    panels(w, 'concrete', (0, BAY), [STOREY * s for s in range(5)], holes)
+    panels(w, 'plaster', (0, BAY), [STOREY * s for s in range(5)], holes)
     floors(w)
     for s in storeys(w):
         window(w, 0.55, 2.25, 0.95, 2.45, 2)
@@ -71,7 +71,7 @@ def homes(w: Heap):
 
 def closets(w: Heap):
     """あとから囲ったベランダ：波板・引き戸・合板。1 つだけ、手すりのまま"""
-    panels(w, 'stone', (0, BAY), [STOREY * s for s in range(5)], [(0.5, 1.7, STOREY + 0.3, STOREY + 2.45), (2.0, 2.8, STOREY + 1.2, STOREY + 2.3)])
+    panels(w, 'tile-slate', (0, BAY), [STOREY * s for s in range(5)], [(0.5, 1.7, STOREY + 0.3, STOREY + 2.45), (2.0, 2.8, STOREY + 1.2, STOREY + 2.3)])
     for s in storeys(w):
         x0, x1, y = 0.16 + 0.1 * (s % 2), 3.06 - 0.12 * (s == 2), (0.14, 0.05, 0.22, 0.10)[s]
         w.box('concrete', (x0 - 0.05, y - 0.02, 0.06), (x1 + 0.05, WALL, 0.22), 0.014)
@@ -170,7 +170,7 @@ def risers(w: Heap):
 def portholes(w: Heap):
     """流しこみの厚い壁：角の丸い深い窓・型枠の穴・縦に細い灯り"""
     holes = [(0.62, 2.28, 0.72 + STOREY * s, 2.42 + STOREY * s) for s in range(4)]
-    panels(w, 'pale', (0, BAY), [STOREY * s for s in range(5)], holes, 0.62, 0.02, 0.03)
+    panels(w, 'plaster-pale', (0, BAY), [STOREY * s for s in range(5)], holes, 0.62, 0.02, 0.03)
     for s in storeys(w):
         rect = (0.62, 2.28, 0.72, 2.42)
         w.loft('concrete', rect, 0.36, [(-0.16, 0.66), (-0.16, 0.42), (-0.10, 0.36), (0.02, 0.38), (0.13, 0.62), (0.16, 1.02)], cap=False, parts=8)
@@ -228,13 +228,13 @@ def vents(w: Heap):
 def balconies(w: Heap):
     """張り出したベランダ：腰壁・引き戸・隣との仕切り・鉢植え・天井の灯り"""
     holes = [(0.22, 3.05, 0.12 + STOREY * s, 2.42 + STOREY * s) for s in range(4)]
-    panels(w, 'pale', (0, BAY), [STOREY * s for s in range(5)], holes)
+    panels(w, 'plaster-green', (0, BAY), [STOREY * s for s in range(5)], holes)
     for s in storeys(w):
         window(w, 0.24, 2.02, 0.14, 2.38, 2, y=1.2, sill=None, mat='pale')
         window(w, 2.24, 3.02, 1.0, 2.2, 1, y=1.2, sill=None, mat='pale')
-        w.box('pale', (2.02, 1.12, 0.1), (3.05, 1.28, 1.0), 0.004)
-        w.box('pale', (2.02, 1.12, 2.2), (3.05, 1.28, 2.42), 0.004)
-        w.box('pale', (2.02, 1.12, 0.1), (2.24, 1.28, 2.42), 0.004)
+        w.box('plaster-green', (2.02, 1.12, 0.1), (3.05, 1.28, 1.0), 0.004)
+        w.box('plaster-green', (2.02, 1.12, 2.2), (3.05, 1.28, 2.42), 0.004)
+        w.box('plaster-green', (2.02, 1.12, 0.1), (2.24, 1.28, 2.42), 0.004)
         w.box('concrete', (0, 0.03, -0.14), (BAY, 1.0, 0.08), 0.016)
         w.box('stone', (0, 0.06, 0.0), (0.07, 1.1, STOREY - 0.14), 0.01)
         if s % 2:
@@ -286,7 +286,7 @@ def pods(w: Heap):
 def stairs(w: Heap):
     """外の非常階段：踊り場・折り返しの段・手すり・扉と灯り"""
     holes = [(0.35 if s % 2 else 2.0, 1.25 if s % 2 else 2.9, 0.08 + STOREY * s, 2.2 + STOREY * s) for s in range(4)]
-    panels(w, 'concrete', (0, BAY), [STOREY * s for s in range(5)], holes)
+    panels(w, 'board', (0, BAY), [STOREY * s for s in range(5)], holes)
     for s in storeys(w):
         flip = (lambda x: BAY - x) if s % 2 else (lambda x: x)
         door = sorted((flip(2.0), flip(2.9)))
@@ -317,7 +317,7 @@ def patchwork(w: Heap):
     """つぎはぎの壁：大きさの違う窓・あとから付けた室外機・波板・垂れた線"""
     holes = [(0.30, 1.15, 1.10, 2.05), (1.55, 2.05, 1.55, 2.05), (0.35, 1.75, 4.15, 5.35), (2.35, 2.95, 4.60, 5.20),
              (0.30, 0.90, 7.75, 8.70), (1.30, 2.70, 7.55, 8.55), (0.55, 1.15, 10.95, 11.55), (1.70, 2.85, 10.75, 11.75)]
-    panels(w, 'stone', (0, 1.3, BAY), (0, 2.6, STOREY * 2, 9.1, TOP), holes)
+    panels(w, 'tile-cream', (0, 1.3, BAY), (0, 2.6, STOREY * 2, 9.1, TOP), holes)
     for k, (a, b, c, d) in enumerate(holes):
         window(w, a, b, c, d, 2 if b - a > 1 else 1, sill='concrete' if k % 3 else None, mat='steel' if k % 2 else 'white')
     cage(w, 0.24, 1.82, 4.05, 5.45, 0.30)
@@ -341,22 +341,22 @@ def patchwork(w: Heap):
 def mural(w: Heap):
     """窓のない大きな壁：はげた、うさぎの絵・線の棚・小さな換気口。上の階だけ、窓が 2 つ"""
     holes = [(0.45, 1.25, 10.9, 11.8), (2.0, 2.8, 10.9, 11.8)]
-    panels(w, 'concrete', (0, 1.625, BAY), [k * STOREY / 2 for k in range(9)], holes, y=0.74)
+    panels(w, 'plaster', (0, 1.625, BAY), [k * STOREY / 2 for k in range(9)], holes, y=0.74)
     for a, b, c, d in holes:
         window(w, a, b, c, d, 1, wall=0.74)
     y = 0.735
     # 上から 2 階ぶんの、うさぎの顔。耳の片方は折れている
-    w.disc('print', 1.62, 5.2, 1.18, [(0, y), (0.004, y)])
+    w.disc('mural-red', 1.62, 5.2, 1.18, [(0, y), (0.004, y)])
     for low, high, wide in (((1.10, 6.1), (0.80, 8.7), 0.40), ((2.10, 6.1), (2.45, 7.7), 0.40)):
         d = np.array(high) - low
         side = np.array((-d[1], d[0])) / np.linalg.norm(d) * wide
-        w.prism('print', [tuple(np.array(low) + d * t + side * math.sin(math.pi * (0.16 + 0.80 * t)) * s) for s, ts in ((1, np.linspace(0, 1, 14)), (-1, np.linspace(1, 0, 14))) for t in ts], y, 0.75, 'y')
-    w.prism('print', [(2.12, 7.75), (2.75, 7.9), (3.10, 7.2), (2.95, 6.75), (2.7, 7.2)], y, 0.75, 'y')
+        w.prism('mural-red', [tuple(np.array(low) + d * t + side * math.sin(math.pi * (0.16 + 0.80 * t)) * s) for s, ts in ((1, np.linspace(0, 1, 14)), (-1, np.linspace(1, 0, 14))) for t in ts], y, 0.75, 'y')
+    w.prism('mural-red', [(2.12, 7.75), (2.75, 7.9), (3.10, 7.2), (2.95, 6.75), (2.7, 7.2)], y, 0.75, 'y')
     for x in (1.18, 2.06):
-        w.prism('ink', [(x - 0.20, 5.30), (x - 0.12, 5.22), (x + 0.20, 5.54), (x + 0.12, 5.62)], y - 0.004, y, 'y')
-        w.prism('ink', [(x - 0.20, 5.54), (x - 0.12, 5.62), (x + 0.20, 5.30), (x + 0.12, 5.22)], y - 0.004, y, 'y')
-    w.prism('ink', [(1.50, 4.86), (1.74, 4.86), (1.62, 4.72)], y - 0.004, y, 'y')
-    w.text('ink', 'SORA', 1.62, 3.55, y, 0.86, 0.004)
+        w.prism('mural-ink', [(x - 0.20, 5.30), (x - 0.12, 5.22), (x + 0.20, 5.54), (x + 0.12, 5.62)], y - 0.004, y, 'y')
+        w.prism('mural-ink', [(x - 0.20, 5.54), (x - 0.12, 5.62), (x + 0.20, 5.30), (x + 0.12, 5.22)], y - 0.004, y, 'y')
+    w.prism('mural-ink', [(1.50, 4.86), (1.74, 4.86), (1.62, 4.72)], y - 0.004, y, 'y')
+    w.text('mural-ink', 'SORA', 1.62, 3.55, y, 0.86, 0.004)
     w.boxes('steel', [(0, 0.46, 9.52), (0, 0.46, 9.86)], [(BAY, 0.70, 9.55), (BAY, 0.70, 9.89)], 0.004)
     w.boxes('steel', [(0.1 + 0.4 * k, 0.48, 9.52) for k in range(8)], [(0.13 + 0.4 * k, 0.74, 9.89) for k in range(8)], 0.004)
     for k, z in enumerate(np.linspace(9.58, 9.84, 6)):

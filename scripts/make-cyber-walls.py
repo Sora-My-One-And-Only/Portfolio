@@ -2,7 +2,7 @@
 Cyberpunk 2077 の世界の、街の絵を、ページで使う形にまとめる（src/assets/textures/ の cyber-*.webp）。
 
 scripts/scenes/ の 3 つが書き出したものを、同じフォルダに置いておく：
-  cyber_film.py   … 壁を真正面から写した 5 枚（色・明かりの当たり方・灯り・奥行き・ガラス）。奥行きは、縁がにじむと、
+  cyber_film.py   … 壁を真正面から写した 6 枚（色・照り・明かりの当たり方・灯り・奥行き・ガラス）。奥行きは、縁がにじむと、
                     壁に、ありもしない斜面ができるので、劣化させずに持つ
   cyber_rooms.py  … 窓の向こうの、16 の部屋（rooms.png）
   cyber_things.py … 通りの看板・渡り廊下・空の車・人（things-*.png。透ける。下の THINGS の並びで、1 枚にまとめる）
@@ -85,8 +85,11 @@ def main():
     save(read('lamps').convert('L').resize(half, Image.LANCZOS), 'walls-lamps', quality=78)
     # 奥行きは 1.5 cm きざみ、ガラスは 5 段にする。見た目は変わらず、大きさは 5 分の 1 になる
     save(tower(least(np.asarray(read('depth').convert('L'))) // 3 * 3).convert('RGB'), 'walls-form', lossless=True, quality=100)
-    glass = np.round(np.asarray(read('glass').convert('L').resize(half, Image.BOX)) / 63.75) * 63.75
-    save(Image.fromarray(glass.astype('uint8')).convert('RGB'), 'walls-glass', lossless=True, quality=100)
+    # 赤 = ガラス、緑 = 照り。照りは、ぼんやりした映りこみに使うだけなので、さらに半分の粗さで、8 段にする
+    stepped = lambda image, steps: (np.round(np.asarray(image, float) / 255 * steps) / steps * 255).round().astype('uint8')
+    glass = stepped(read('glass').convert('L').resize(half, Image.BOX), 4)
+    gloss = stepped(read('gloss').convert('L').resize((half[0] // 2, half[1] // 2), Image.BOX), 7).repeat(2, 0).repeat(2, 1)
+    save(Image.fromarray(np.dstack([glass, gloss, np.zeros_like(glass)])), 'walls-glass', lossless=True, quality=100)
     save(read('rooms'), 'rooms', quality=78)
     save(bled(gathered(raw)), 'things', quality=82, alpha_quality=90, exact=True)
 

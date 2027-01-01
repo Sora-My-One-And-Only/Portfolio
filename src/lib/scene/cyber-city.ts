@@ -36,15 +36,15 @@ function viewOf({ clock, chapter, aspect }: Moment): View {
 /** 乗っ取られた広告を読む（1 度だけ）。街が落ち着いたころか、広告を指したときの、早いほうで */
 let more: (() => void) | null = null;
 
-/** 色ではなく、数（奥行き・ガラス）を持つ絵。明るさを直さずに、そのまま渡す */
-async function numbers(gl: WebGL2RenderingContext, url: string, mips: boolean) {
+/** 色ではなく、数（奥行き・ガラスと照り）を持つ絵。明るさを直さずに、そのまま渡す。pair は、赤と緑に、別の数が入っているか */
+async function numbers(gl: WebGL2RenderingContext, url: string, mips: boolean, pair = false) {
   const image = new Image();
   image.src = url;
   await image.decode();
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, image);
+  gl.texImage2D(gl.TEXTURE_2D, 0, pair ? gl.RG8 : gl.R8, pair ? gl.RG : gl.RED, gl.UNSIGNED_BYTE, image);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
   if (mips) gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST);
@@ -62,7 +62,7 @@ export const CYBER_CITY: SceneSpec = {
   scene: CYBER_SCENE,
   finish: CYBER_FINISH,
   async load(gl) {
-    const [usual, inside, hanging, w, l, m, g, f] = await Promise.all([tile(gl, ads, false), tile(gl, rooms, false), tile(gl, things, false), tile(gl, walls), tile(gl, light), tile(gl, lamps), numbers(gl, glass, true), numbers(gl, form, false)]);
+    const [usual, inside, hanging, w, l, m, g, f] = await Promise.all([tile(gl, ads, false), tile(gl, rooms, false), tile(gl, things, false), tile(gl, walls), tile(gl, light), tile(gl, lamps), numbers(gl, glass, true, true), numbers(gl, form, false)]);
     for (const one of [usual, hanging, w, l, m, g]) slant(gl, one);
     const made: Record<string, WebGLTexture> = { ads: usual, hare: usual, rooms: inside, things: hanging, walls: w, light: l, lamps: m, glass: g, form: f, town: townTexture(gl) };
     // 届かなければ、停電のあとも、いつもの広告のまま

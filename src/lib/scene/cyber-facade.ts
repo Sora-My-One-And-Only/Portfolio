@@ -90,13 +90,15 @@ vec3 facade(Hit h, vec3 from, vec3 rd, float before, float rough, float dull) {
   wide *= dense / 1024.0;
   high *= dense / 1024.0;
 
-  vec3 paint = vec3(0.10, 0.105, 0.11), lit = vec3(0.55, 0.42, 0.42);
-  float lamp = 0.0, pane = 0.0;
+  // 建物の角は、下の段の左はし（丸窓の壁）の、端のはがれた漆喰を、屋上の縁は、上の段の右はしの、いちばん上のひさしを借りる
+  if (frame) st = (on.x > 0.0 && on.x < span.x ? vec2(7.0 * BAY + mod(on.x, BAY), 5.0 + min(abs(on.y + span.y) * 0.5, 9.0)) : vec2(on.x > 0.0 ? on.x - span.x + 1.5 : on.x + 13.5, BLOCK + mod(on.y, BLOCK))) / 1024.0;
+  vec3 paint = textureGrad(walls, st, wide, high).rgb * (frame ? 0.7 : 1.0), lit = textureGrad(light, st, wide, high).rgb;
+  float lamp = 0.0, pane = 0.0, slick = 0.0;
   if (!frame) {
-    paint = textureGrad(walls, st, wide, high).rgb;
-    lit = textureGrad(light, st, wide, high).rgb;
     lamp = textureGrad(lamps, st, wide, high).r;
-    pane = side_ == 0.0 ? textureGrad(glass, st, wide, high).r : 0.0;
+    vec2 smooth_ = textureGrad(glass, st, wide, high).rg;
+    pane = side_ == 0.0 ? smooth_.r : 0.0;
+    slick = smooth_.g;
     if (which.y == 1) lit = lit.rbg;
   }
   // 出っぱりの横腹と、上下の面は、向いているほうからだけ照らされる
@@ -121,6 +123,9 @@ vec3 facade(Hit h, vec3 from, vec3 rd, float before, float rough, float dull) {
   bool shop = which.x < 4 && which.y == 0 && !frame && block.y > -1.5;
   vec3 bulb = shop ? mix(vec3(1.0, 0.80, 0.55), vec3(0.85, 0.95, 1.0), fract(h.who * 29.0 + block.x * 0.37)) : mix(neon(fract(h.who * 5.0)), vec3(1.0, 0.85, 0.65), 0.35);
   vec3 c = paint * (tint * glare + bulb * lamp * 2.2 * live);
+  // 雨に濡れた塗りやタイルには、見ている先の灯りが、浅い角度ほど強く映る。でこぼこの、灯りを向いた側だけが光る
+  vec3 beyond = ((way.x > 0.0) == ahead ? b : a) * low * live;
+  c += (beyond * (way.x > 0.0 ? lit.b : lit.g) * 4.4 + vec3(0.11, 0.19, 0.24) * glow * lit.r) * slick * (0.05 + 0.9 * pow(1.0 - way.z, 3.0));
 
   if (pane > 0.01) {
     vec2 id = floor(on / BAY), q = fract(on / BAY);
