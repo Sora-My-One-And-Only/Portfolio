@@ -1,17 +1,19 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, Quaternion, Vector3 } from 'three';
-import { blob, join, paint } from './shapes';
-import { CABLE, JOINT, plastic, SHELL } from './studio';
+import { blob, CANDY, CHROME, join, paint, RUBBER, VINYL } from './shapes';
+import { CABLE, JOINT, SEAL, SHELL, SILVER, toy } from './studio';
 
-const [LONG, ROUND, WIDE] = [54, 12, 0.24];
+/** RIBS は、蛇腹の山の数。引っぱって伸びると、山の間も広がる */
+const [LONG, ROUND, WIDE, RIBS] = [54, 14, 0.24, 46];
 
-/** 星球から伸びて、画面の部品までつながる、橙のケーブル。引っぱると張り、放すと、たるんで揺れる */
+/** 星球から伸びて、画面の部品までつながる、橙の蛇腹のケーブル。引っぱると張り、放すと、たるんで揺れる */
 export function cable() {
   const all = new Group(), shape = new BufferGeometry(), at = new Float32Array((LONG + 1) * ROUND * 3), out = new Float32Array(at.length), index: number[] = [];
   for (let i = 0; i < LONG; i++) for (let k = 0; k < ROUND; k++) { const [a, b, c, d] = [i * ROUND + k, i * ROUND + (k + 1) % ROUND, (i + 1) * ROUND + k, (i + 1) * ROUND + (k + 1) % ROUND]; index.push(a, c, b, b, c, d); }
   shape.setAttribute('position', new BufferAttribute(at, 3)); shape.setAttribute('normal', new BufferAttribute(out, 3)); shape.setIndex(index);
-  const line = new Mesh(shape, plastic(CABLE)), skin = plastic('#ffffff', { vertexColors: true });
-  const jack = new Mesh(join(paint(blob(0.62, 0.5, 0.5, 3.4, 26), SHELL), paint(blob(0.13, 0.54, 0.54, 3.4, 22).translate(0.42, 0, 0), JOINT), paint(blob(0.3, 0.3, 0.3, 2.6, 18).translate(-0.66, 0, 0), CABLE), ...[-1, 1].map(z => paint(blob(0.34, 0.09, 0.09, 3, 12).translate(0.82, z * 0.2, 0), '#c8d2f2'))), skin);
-  const root = new Mesh(join(paint(blob(0.52, 0.2, 0.52, 3.4, 22), SHELL), paint(blob(0.36, 0.3, 0.36, 3, 18), JOINT)), skin);
+  shape.setAttribute('rib', new BufferAttribute(new Float32Array((LONG + 1) * ROUND).map((_, i) => Math.floor(i / ROUND) / LONG * RIBS), 1));
+  const skin = toy(), line = new Mesh(paint(shape, CABLE, VINYL), skin);
+  const jack = new Mesh(join(paint(blob(0.62, 0.5, 0.5, 3.4, 30), SHELL), paint(blob(0.13, 0.54, 0.54, 3.4, 26).translate(0.42, 0, 0), JOINT, CANDY), paint(blob(0.03, 0.515, 0.515, 3.4, 26).translate(0.24, 0, 0), SEAL, RUBBER), paint(blob(0.3, 0.3, 0.3, 2.6, 18).translate(-0.66, 0, 0), SEAL, RUBBER), ...[-1, 1].map(z => paint(blob(0.34, 0.09, 0.09, 3, 14).translate(0.82, z * 0.2, 0), SILVER, CHROME))), skin);
+  const root = new Mesh(join(paint(blob(0.52, 0.2, 0.52, 3.4, 26), SHELL), paint(blob(0.4, 0.25, 0.4, 3, 24), SILVER, CHROME), paint(blob(0.34, 0.31, 0.34, 3, 20), SEAL, RUBBER)), skin);
   for (const one of [line, jack, root]) { one.castShadow = one.receiveShadow = true; one.frustumCulled = false; }
   all.add(line, jack, root);
   const [p0, p1, p2, p3, end, by, sag, drop] = Array.from({ length: 8 }, () => new Vector3());

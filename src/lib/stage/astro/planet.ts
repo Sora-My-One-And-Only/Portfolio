@@ -1,4 +1,5 @@
-import { Color, Matrix3, Matrix4, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { Color, Matrix3, Matrix4, Mesh, Quaternion, SphereGeometry, Vector2, Vector3 } from 'three';
+import { SOILS, soils } from './soils';
 import { plastic } from './studio';
 
 /** 星球の半径。章は、横の軸のまわりに並ぶ（ひと回りすると、表紙に戻る） */
@@ -8,63 +9,63 @@ const deg = Math.PI / 180;
 export const NOON = [0, 62, 108, 156, 204, 256, 308].map(a => a * deg);
 const EDGES = [-11, 52, 97, 146, 194, 245, 298].map(a => a * deg);
 /** その章を見ている間に、画面の下の端まで見えている地面の長さ。継ぎ目は、ここまで下がっていて、次の章へ転がるにつれて上がってくる */
-const REACH = [48, 40, 54, 68, 66, 40, 64].map(a => a * deg);
+const REACH = [48, 76, 54, 68, 66, 74, 64].map(a => a * deg);
 /** 縦に長い画面では、章が長く、文章も地面の下のほうまで続く。途中で色が変わらないように、ずっと下まで延ばす */
-const DEEP = [92, 40, 104, 104, 92, 40, 86].map(a => a * deg);
-/** 章ごとの地面の色と、その上に重なる板の色 */
-const GROUNDS: [string, string][] = [['#4fc02c', '#74d944'], ['#ffae1f', '#ffc64a'], ['#f4c665', '#ffdd8e'], ['#ff6f90', '#ff91aa'], ['#12c4b2', '#3fdcc9'], ['#b9a2ff', '#d0c0ff'], ['#41bff0', '#74d8ff']];
+const DEEP = [92, 76, 104, 104, 92, 74, 86].map(a => a * deg);
+/** 章ごとの地面の色。絵で敷く章（草地・丸石・かけら）は、絵の色を使う */
+const GROUNDS = ['#4fc02c', '#ffae1f', '#f4c665', '#ff7f9c', '#14c8b6', '#b9a2ff', '#62c8f5'];
 
-/** 1 つの大きな球。章の境には、厚みのある板の継ぎ目がある。境は、ゆるく波うつ */
+/** 1 つの大きな球。章ごとに、地面の材質が違う（soils.ts）。章の境には、厚みのある縁どうしの継ぎ目がある。境は、ゆるく波うつ */
 export function planet() {
-  const shared = {
-    paints: { value: GROUNDS.flat().map(one => new Color(one)) }, edges: { value: [...EDGES] }, dye: { value: new Color(GROUNDS[2][0]) }, old: { value: new Color(GROUNDS[2][0]) }, dyed: { value: 9 },
-    hub: { value: new Vector3(0, 1, 0) }, unspin: { value: new Matrix3() },
+  const ground = soils(), shared = {
+    paints: { value: GROUNDS.map(one => new Color(one)) }, edges: { value: [...EDGES] }, dye: { value: new Color(GROUNDS[2]) }, old: { value: new Color(GROUNDS[2]) }, dyed: { value: 9 },
+    hub: { value: new Vector3(0, 1, 0) }, unspin: { value: new Matrix3() }, tide: { value: 0 }, noon: { value: NOON.map(a => new Vector2(Math.cos(a), Math.sin(a))) },
   };
-  const skin = plastic('#ffffff', { roughness: 0.6, clearcoat: 0.75, clearcoatRoughness: 0.17, envMapIntensity: 0.7 });
+  const skin = plastic('#ffffff', { envMapIntensity: 0.7 });
   skin.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, shared);
+    Object.assign(shader.uniforms, shared, ground.maps);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 spot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nspot = position;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 spot;
-      uniform vec3 paints[14], dye, old, hub; uniform float edges[7], dyed; uniform mat3 unspin;
+      uniform vec3 paints[7], dye, old, hub; uniform float edges[7], dyed; uniform vec2 noon[7]; uniform mat3 unspin, normalMatrix;
+      ${SOILS}
       float wave(float x, float k) { return 0.034 * sin(x * 7.0 + k * 2.1) + 0.017 * sin(x * 17.0 + k); }
-      /** その場所の色（rgb）と、板の高さ（a） */
-      vec4 ground(vec3 n) {
-        // 継ぎ目は、横に転がしても（作品の帯）、いつも横向きのまま動かさない。板の模様だけが、地面と一緒に流れる
-        vec3 v = unspin * n;
-        float a = atan(v.z, v.y), x = asin(clamp(v.x, -1.0, 1.0)), best = 9.0, edge = 9.0, k = 0.0;
+      vec3 noonward(vec3 v, vec2 t) { return vec3(v.x, v.y * t.x + v.z * t.y, v.z * t.x - v.y * t.y); }
+      /** その場所の材質を、earth・rough などへ出し、面の向き（球の座標）を返す */
+      vec3 ground(vec3 n) {
+        // 継ぎ目は、横に転がしても（作品の帯）、いつも横向きのまま動かさない。模様だけが、地面と一緒に流れる
+        vec3 v = unspin * n, nx = dFdx(n), ny = dFdy(n);
+        float a = atan(v.z, v.y), x = asin(clamp(v.x, -1.0, 1.0)), best = 9.0, next = 9.0; int k = 0;
         for (int i = 0; i < 7; i++) {
           float d = mod(a - edges[i] + PI, PI2) - PI + wave(x, float(i)), s = d < 0.0 ? d + PI2 : d;
-          if (s < best) { best = s; k = float(i); }
-          edge = min(edge, abs(d));
+          if (s < best) { best = s; k = i; }
+          next = min(next, d > 0.0 ? PI2 - d : -d);
         }
-        edge *= max(0.12, cos(x));
-        int i = int(k + 0.5) * 2;
-        vec3 low = paints[i], high = paints[i + 1];
-        vec3 g = n * 6.4 + k * 1.7; g += sin(g.yzx * 0.8) * 0.5;
-        float plate = smoothstep(0.0, 0.2, sin(g.x) * sin(g.y) + sin(g.y) * sin(g.z) + sin(g.z) * sin(g.x) - 0.74);
-        if (i == 4) {
-          // 選んだ作品の色が、カプセルの足もとから広がる
-          float d = acos(clamp(dot(n, hub), -1.0, 1.0)), in01 = smoothstep(dyed + 0.02, dyed - 0.02, d);
-          low = mix(old, dye, in01); high = mix(low, vec3(1.0), 0.16); plate *= 0.6;
-        }
-        vec3 c = mix(low, high, plate);
-        // 継ぎ目では、板の高さをそろえる（段が残ると、黒い点の列が出る）
-        float h = plate * 0.42 * smoothstep(0.01, 0.07, edge) + smoothstep(0.0, 0.05, edge) * 1.2;
-        c *= mix(0.70, 1.0, smoothstep(0.0, 0.032, edge));
-        return vec4(c, h);
+        float flat01 = max(0.12, cos(x)), from = best * flat01, to = next * flat01, edge = min(from, to);
+        vec2 t = noon[k];
+        // 作品の帯は、回っても模様が付いてくるように、球そのものの向きで敷く。ほかの章は、章の真ん中を上にして敷く
+        soil(k, noonward(n, t), noonward(nx, t), noonward(ny, t), n, to, paints[k]);
+        if (k != 2) lean = vec3(lean.x, lean.y * t.x - lean.z * t.y, lean.z * t.x + lean.y * t.y);
+        // 継ぎ目：どちらの地面も、縁がまるく落ちこみ、間が暗い。海と砂浜の間だけは、溝にしない
+        float sea = (k == 3 && to < from) || (k == 4 && from < to) ? 0.0 : 1.0, lip = smoothstep(0.045, 0.0, edge) * sea;
+        vec3 down = transpose(unspin) * vec3(0.0, -v.z, v.y) * (from < to ? -1.0 : 1.0) / max(flat01, 0.2);
+        earth *= mix(1.0, 0.66, smoothstep(0.03, 0.0, edge) * sea); coat *= 1.0 - lip; rough = mix(rough, 0.7, lip);
+        return normalize(n + lean * (1.0 - lip) + down * lip * lip * 1.3);
       }`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec4 earth = ground(normalize(spot)); diffuseColor.rgb = earth.rgb;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(earth.w), hy = dFdy(earth.w), face = smoothstep(0.06, 0.42, normal.z);
-        vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
-        vec3 slope = sign(det) * (hx * r1 + hy * r2) * 0.16 * face; normal = normalize(abs(det) * normal - slope); }`)
-      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normalize(mix(nonPerturbedNormal, normal, 0.75));');
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 facing = ground(normalize(spot)); diffuseColor.rgb = earth;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize(normalMatrix * facing);')
+      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = coat;')
+      .replace('#include <aomap_fragment>', `float hollow = mix(0.45, 1.0, open);
+      reflectedLight.indirectDiffuse *= hollow; reflectedLight.indirectSpecular *= hollow; clearcoatSpecularIndirect *= hollow;`);
   };
   const ball = new Mesh(new SphereGeometry(R, 160, 120), skin);
   ball.receiveShadow = ball.castShadow = true;
   return {
     ball, shared,
+    /** 地面の絵が届いたら（届かなくても）、済む */
+    ready: ground.ready, stop: ground.stop,
     /** 継ぎ目を、いまの章に合わせて動かす。close は、その章にどれだけ近いか（0〜1）。angle は章の角度、belt は横の回り */
     seams(close: (k: number) => number, angle: number, belt: number, tall: boolean) {
       shared.unspin.value.setFromMatrix4(m0.makeRotationX(angle).multiply(m1.makeRotationZ(belt)).multiply(m2.makeRotationX(-angle)));

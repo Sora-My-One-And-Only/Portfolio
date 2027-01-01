@@ -1,14 +1,15 @@
 import { Group, Mesh, Quaternion, Vector3, type BufferGeometry } from 'three';
 import type { Locale } from '../../../content/interface-copy';
 import type { AstroTitle } from '../../../content/world-words/astro';
-import { letter } from './letters';
+import { letter, slim } from './letters';
 import { plant, R } from './planet';
-import { plastic } from './studio';
+import { toy } from './studio';
 
 const FACES: Record<Locale, [string, number]> = { ja: ['800 $ "LINE Seed JP", sans-serif', 0.035], zh: ['900 $ "Noto Sans SC", sans-serif', 0.03], en: ['400 $ "Righteous", sans-serif', 0.075] };
 interface Sign { mesh: Mesh; spot: Vector3; base: Quaternion; size: number; high: number; pop: number; up: number; lean: number; fall: number; down: boolean; late: number }
 /** 字と字の間と、字の立つ所（真ん中から、少し手前） */
-const [GAP, LAT] = [0.13, 0.26];
+const GAP = 0.13;
+export const LAT = 0.26;
 /** 隠れている子の、足もとから目までの高さ */
 const EYES = 0.9;
 
@@ -23,16 +24,16 @@ function crest(shape: BufferGeometry, wide: number): [number, number] {
 
 /** 表紙の、地平に立つ立体の字。何行もあるときは、積み木のように積む。指すとのけぞり、押すとつぶれる。1 つの字のうしろには、だれかいる */
 export function title() {
-  const all = new Group(), skin = plastic('#ffffff', { vertexColors: true, roughness: 0.34 });
+  const all = new Group(), skin = toy();
   let signs: Sign[] = [], made = '', [stopped, building, hidden] = [false, false, 0];
   /** 字のうしろの隠れ場所と、字の上の、ロボットの立つ所 */
   const den = { spot: new Vector3(), base: new Quaternion(), ready: false, open: false };
   let perches: { spot: Vector3; base: Quaternion }[] = [], tall = 1;
 
-  async function build({ rows, hide }: AstroTitle, locale: Locale, widest: number, room: number) {
+  async function build({ rows, hide }: AstroTitle, locale: Locale, widest: number, room: number, lift: number) {
     building = true;
     const [font, fat] = FACES[locale], cut: { shape: BufferGeometry | null; wide: number }[][] = [];
-    await document.fonts.load(font.replace('$', '100px'), rows.join(''));
+    await Promise.all([font, slim(font)].map(one => document.fonts.load(one.replace('$', '100px'), rows.join(''))));
     for (const row of rows) {
       cut.push([]);
       for (const char of row) {
@@ -43,9 +44,9 @@ export function title() {
       }
     }
     const wides = cut.map(row => row.reduce((sum, one) => sum + one.wide + GAP, -GAP)), highs = cut.map(row => Math.max(...row.map(one => { one.shape?.computeBoundingBox(); return one.shape?.boundingBox?.max.y ?? 0; })));
-    const size = Math.min(1.9, widest * R / Math.max(...wides), room / highs.reduce((sum, high) => sum + high, 0)), fresh: Sign[] = [], spots: typeof perches = [];
+    const size = Math.min(1.9, widest * R / Math.max(...wides), room / highs.reduce((sum, high) => sum + high, 0)), fresh: Sign[] = [], steps: (typeof perches)[] = [];
     cut.forEach((row, r) => {
-      const high = highs.slice(r + 1).reduce((sum, one) => sum + one, 0) * size, tops: typeof perches = [];
+      const high = lift + highs.slice(r + 1).reduce((sum, one) => sum + one, 0) * size, tops: typeof perches = [];
       let x = -wides[r] / 2;
       for (const one of row) {
         const lon = (x + one.wide / 2) * size / (R + high) / Math.cos(LAT);
@@ -58,9 +59,12 @@ export function title() {
         const [cx, cy] = crest(one.shape, one.wide);
         tops.push({ spot: spot.clone().addScaledVector(AWAY.set(cx, cy, 0.17).applyQuaternion(base), size), base });
       }
-      // 隠れている子のすぐとなりには立たせず、端の字へずらす
-      if (!r) spots.push(...[0.12, 0.94].map(k => { const one = tops[Math.round((tops.length - 1) * k)]; return one.spot.distanceTo(tops[hide].spot) < 0.8 ? tops[k < 0.5 ? 0 : tops.length - 1] : one; }));
+      steps.push(tops);
     });
+    // ロボットは、いちばん上の段に立つ。積み木のように積んで、下に張り出した段があるときは、その両端に立つ（上の段に立つと、標志に重なる）
+    const low = wides.indexOf(Math.max(...wides)), out = low > 0 && (wides[low] - wides[low - 1]) * size > 1.5, tops = steps[out ? low : 0], away = steps[0][hide].spot;
+    // 隠れている子のすぐとなりには立たせず、端の字へずらす
+    const spots = (out ? [0, 1] : [0.12, 0.94]).map(k => { const one = tops[Math.round((tops.length - 1) * k)]; return one.spot.distanceTo(away) < 0.8 ? tops[k < 0.5 ? 0 : tops.length - 1] : one; });
     for (const old of signs) { old.mesh.geometry.dispose(); all.remove(old.mesh); }
     signs = fresh; perches = spots; hidden = hide; tall = highs[0] * size;
     for (const one of signs) all.add(one.mesh);
@@ -82,10 +86,10 @@ export function title() {
       one.down = den.open = true;
       return true;
     },
-    /** widest は、字の並びが広がってよい角度。room は、地面から標志までの高さ */
-    tick(dt: number, words: AstroTitle, locale: Locale, widest: number, room: number, seen: boolean, over: number, calm: boolean) {
-      const key = `${locale}:${words.rows.join('/')}:${widest.toFixed(2)}:${room.toFixed(1)}`;
-      if (words.rows.length && key !== made && !building) { made = key; void build(words, locale, widest, room); clock = 0; }
+    /** widest は、字の並びが広がってよい角度。room は、地面から標志までの高さ。lift は、地平の線に隠れる高さ（字の足もとを、そこまで持ち上げる。隠れると、P が D に見える） */
+    tick(dt: number, words: AstroTitle, locale: Locale, widest: number, room: number, lift: number, seen: boolean, over: number, calm: boolean) {
+      const key = `${locale}:${words.rows.join('/')}:${widest.toFixed(2)}:${room.toFixed(1)}:${lift}`;
+      if (words.rows.length && key !== made && !building) { made = key; void build(words, locale, widest, room, lift); clock = 0; }
       if (seen) clock += dt;
       for (const [i, one] of signs.entries()) {
         const goal = seen && clock > one.late ? 1 : 0;

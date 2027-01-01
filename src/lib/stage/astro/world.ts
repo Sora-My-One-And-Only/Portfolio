@@ -3,7 +3,7 @@ import { rest } from '../../rest';
 import type { Staged } from '../../scene/runner';
 import { soundFX } from '../../sound';
 import { strain } from '../../strain';
-import { compiled } from '../practice';
+import { built } from '../send';
 import { bits } from './bits';
 import { cable } from './cable';
 import { crew } from './crew';
@@ -15,7 +15,7 @@ import { DYES, GAP, pods } from './pods';
 import { facing, nearest, rig } from './rig';
 import { mix, seatOf, sitting, type Seat } from './seats';
 import { lights, reflections, sky } from './studio';
-import { title } from './title';
+import { LAT, title } from './title';
 
 const [PIXELS, PIXELS_LIGHT] = [2_500_000, 1_100_000], TURN = Math.PI * 2;
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a: number, b: number, x: number) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -157,11 +157,13 @@ export const ASTRO_WORLD: Staged = {
       // 字の大きさは、表紙にいるときの幅だけで決める（ほかの章の席では、作り直さない）
       if (!spread || (here && chapter < 0.02 && aside < 0.01)) {
         // 標志のすぐ下まで、積んでよい高さ。地面と、1 つ上との、画面での差から出す
-        const mark = document.querySelector('#top .world-mark')?.getBoundingClientRect().bottom ?? 0, [low, up] = [0, 1].map(h => eye.pin(STAND.set(0, Math.cos(0.26), Math.sin(0.26)).multiplyScalar(R + h)).y);
+        const mark = document.querySelector('#top .world-mark')?.getBoundingClientRect().bottom ?? 0, at = (lat: number, h = 0) => eye.pin(STAND.set(0, Math.cos(lat), Math.sin(lat)).multiplyScalar(R + h)).y, [low, up] = [at(LAT), at(LAT, 1)];
         spread = Math.round(half * 40) / 40;
-        room = Math.round(clamp((low - mark - high * 0.006) / (low - up), 0.8, 6) * 10) / 10;
+        // 字の立つ所より手前に、地平の線（いちばん高く見える地面）があるので、そこに隠れる分だけ、字を持ち上げる
+        lift = Math.round(clamp((low - Math.min(...Array.from({ length: 30 }, (_, i) => at(i * 0.03)))) / (low - up), 0, 0.5) * 50) / 50;
+        room = Math.round(clamp((low - mark - high * 0.006) / (low - up) - lift, 0.8, 6) * 10) / 10;
       }
-      sign.tick(dt, deck.title, deck.locale, 1.66 * spread, room, seen(0), over, calm);
+      sign.tick(dt, deck.title, deck.locale, 1.66 * spread, room, lift, seen(0), over, calm);
       if (sign.den.ready) { folk.move('letter', sign.den.spot, sign.den.base); folk.perch(sign.perches()); }
       folk.move('knock', face.den.spot, face.den.base);
       green.tick(dt, turn, seen, { at: mouse.at, by: mouse.by }, roll, calm, clamp((sign.tall() - 0.2) / 0.55, 0.3));
@@ -175,6 +177,7 @@ export const ASTRO_WORLD: Staged = {
       // 選んだ作品の色が、足もとから広がる
       const near = clamp(Math.round(deck.at), 0, 4), dyes = globe.shared;
       if (near !== old && seen(2)) { dyes.old.value.set(DYES[old][0]); dyes.dye.value.set(DYES[near][0]); old = near; dyes.dyed.value = calm ? 9 : 0.1; dyes.hub.value.copy(pod.list[near].spot).normalize(); }
+      dyes.tide.value = clock * 0.9;
       if (dyes.dyed.value < 4) dyes.dyed.value += dt * 3.2; else dyes.old.value.copy(dyes.dye.value);
 
       // ケーブル：プロフィールと連絡先の章で、画面の部品までつながる
@@ -194,7 +197,7 @@ export const ASTRO_WORLD: Staged = {
       if (first) { first = false; onReady(); }
       quality = weary(gap);
     }
-    let lash = 0, spread = 0, room = 1.3;
+    let lash = 0, spread = 0, room = 1.3, lift = 0;
 
     async function build() {
       // 入った瞬間に止まらないように、1 つずつ、休みながら組み立てる
@@ -210,7 +213,9 @@ export const ASTRO_WORLD: Staged = {
       const cord = cable(); scene.add(cord.all);
       await rest(); if (stopped) return;
       fit(); eye.set({ x: 0, y: 0, r: 500 }, 1000, 1000);
-      await compiled(renderer, [[scene, camera]]);
+      // 地面の絵が届いてから、プログラムも絵も、1 つずつ先に送っておく
+      await globe.ready; if (stopped) return;
+      await built(renderer, [[scene, camera]]);
       if (stopped) return;
       parts.cord = cord;
       raf = requestAnimationFrame(frame);
@@ -227,6 +232,7 @@ export const ASTRO_WORLD: Staged = {
       cancelAnimationFrame(raf);
       heard();
       parts.sign?.stop();
+      globe.stop();
       canvas.removeEventListener('webglcontextlost', lost);
       removeEventListener('pointermove', point);
       removeEventListener('pointerdown', press);

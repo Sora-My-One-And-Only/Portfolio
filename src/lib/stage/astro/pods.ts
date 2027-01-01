@@ -1,8 +1,9 @@
 import { BufferGeometry, DoubleSide, Group, Mesh, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { plant } from './planet';
 import { picture, screen } from './screen';
-import { blob } from './shapes';
-import { bezel as frame, JOINT, plastic, SHELL } from './studio';
+import { blob, CANDY, CHROME, front, gasket, join, paint, RUBBER } from './shapes';
+import { bezel as frame, JOINT, LED, plastic, SEAL, SHELL, SILVER, toy } from './studio';
+import { etched } from './traces';
 import { FRONT_WORKS } from '../../../content/front-page';
 
 /** となりのカプセルとの間（ラジアン） */
@@ -25,8 +26,11 @@ function half(shape: BufferGeometry, up: boolean) {
 /** 作品のカプセル 5 つ。選ばれたものだけ、画面に絵がともる。押すとつぶれ、離すと、上の殻が飛んで開く */
 export function pods() {
   const all = new Group(), shell = blob(RX, RY, RZ, 4.6, 60), [top, low] = [half(shell, true), half(shell, false)];
-  const white = plastic(SHELL, { side: DoubleSide }), glass = frame(), joint = plastic(JOINT);
-  const [bezel, belt, foot, face] = [blob(W / 2 + 0.12, H / 2 + 0.12, 0.2, 9, 88), blob(RX + 0.05, 0.085, RZ + 0.05, 4.6, 44), blob(0.42, 0.2, 0.5, 3.2, 20), new PlaneGeometry(W, H)];
+  // 上下の殻の合わせ目は、黒いゴムの帯で、真ん中に灯りの線が 1 本通る。画面のまわりも、ゴムの縁
+  const white = etched(plastic(SHELL, { side: DoubleSide, roughness: 0.3 }), RX * 2, RZ * 4.4), glass = frame(), trim = toy();
+  const [bezel, face] = [blob(W / 2 + 0.12, H / 2 + 0.12, 0.2, 9, 88), new PlaneGeometry(W, H)];
+  const belt = join(paint(blob(RX + 0.022, 0.075, RZ + 0.022, 4.6, 72), SEAL, RUBBER), paint(blob(RX + 0.03, 0.02, RZ + 0.03, 4.6, 72), LED), paint(gasket(W / 2 + 0.15, H / 2 + 0.15, 9, front(RX, RY, RZ, 4.6), 0.075), SEAL, RUBBER));
+  const foot = join(paint(blob(0.42, 0.19, 0.5, 3.2, 24), JOINT, CANDY), paint(blob(0.34, 0.06, 0.42, 3, 24).translate(0, 0.19, 0), SILVER, CHROME), paint(blob(0.44, 0.045, 0.52, 3.2, 24).translate(0, -0.13, 0), SEAL, RUBBER));
   const list = FRONT_WORKS.map((work, i) => {
     const place = new Group(), body = new Group(), led = screen(W / H, 74), [spot, base] = [new Vector3(), new Quaternion()];
     plant(2, (i - 2) * GAP, 0.09, base, spot);
@@ -34,11 +38,11 @@ export function pods() {
     const make = (shape: BufferGeometry, skin: ConstructorParameters<typeof Mesh>[1], y = 0, z = 0) => { const one = new Mesh(shape, skin); one.position.set(0, y, z); one.castShadow = one.receiveShadow = true; body.add(one); return one; };
     const lid = make(top, white);
     make(low, plastic(DYES[i][1], { side: DoubleSide }));
-    make(belt, joint);
+    make(belt, trim);
     make(bezel, glass, 0, RZ - 0.02);
     const pane = make(face, led.skin, 0, RZ + 0.2);
     pane.castShadow = pane.receiveShadow = false;
-    for (const side of [-1, 1]) { const one = make(foot, joint, 0.1, 0.1); one.position.x = side * 1.35; one.removeFromParent(); place.add(one); }
+    for (const side of [-1, 1]) { const one = make(foot, trim, 0.1, 0.1); one.position.x = side * 1.35; one.removeFromParent(); place.add(one); }
     body.position.y = RY + 0.2;
     place.add(body);
     all.add(place);

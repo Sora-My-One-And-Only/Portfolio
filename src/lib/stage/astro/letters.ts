@@ -1,11 +1,12 @@
 import { BufferAttribute, BufferGeometry, Color, ShapeUtils, Vector2 } from 'three';
 import { area, trace, type Loop } from '../../trace';
+import { CANDY, GLOSS } from './shapes';
 import { JOINT } from './studio';
 
 const N = 150;
 
-/** 書体の 1 字を、角のまるい、ふっくらした形にして、輪郭をたどる。どの言語の字も、同じ樹脂の字になる */
-function outline(char: string, font: string, fat: number) {
+/** 書体の 1 字を、角のまるい、ふっくらした形にして、輪郭をたどる。どの言語の字も、同じ樹脂の字になる。fat は太らせる幅、pare は、縁を削る量（0〜0.4） */
+function outline(char: string, font: string, fat: number, soft = 0.016, pare = 0) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = N;
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
@@ -15,12 +16,23 @@ function outline(char: string, font: string, fat: number) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = N * fat;
   // 角は、いちど太らせてからぼかし、しきい値で切って、まるくする
-  ctx.filter = `blur(${N * 0.016}px)`;
+  ctx.filter = `blur(${N * soft}px)`;
   ctx.fillText(char, N / 2, N * 0.8);
   if (fat) ctx.strokeText(char, N / 2, N * 0.8);
   const px = ctx.getImageData(0, 0, N, N).data;
+  // 輪郭の線で削ると、画の重なりが切れる書体がある。ぼかした縁の、切る高さを上げて削る
+  if (pare) for (let i = 3; i < px.length; i += 4) px[i] = Math.max(0, px[i] - pare * 255);
   return trace(px, N).map(loop => even(loop));
 }
+
+/** 太らせると画がくっついて、読めない塊になる字（志・望・策など）は、くっつかない所まで細くする：同じ書体の、1 段細い太さ（slim）に替え、それでもだめなら、さらに削る。縁のまるみ（bevel）も、細い画に合わせて小さくする */
+function plump(char: string, font: string, fat: number) {
+  // くっつくと、かたまりの数が減り、ふさがったすき間が穴になって増える。どちらの数も、もとの字とそろうものだけを使う
+  const thin = slim(font), parts = (loops: Loop[]) => { const solid = loops.filter(loop => area(loop) > 0).length; return `${solid} ${loops.length - solid}`; }, goal = parts(outline(char, thin, 0, 0.004, 0.2)), ways: [string, number, number, number][] = [[font, fat, 0.016, 0], [font, fat * 0.3, 0.011, 0], [thin, 0, 0.01, 0], [thin, 0, 0.009, 0.16], [thin, 0, 0.009, 0.3]];
+  for (let i = 0; ; i++) { const loops = outline(char, ...ways[i]); if (i === ways.length - 1 || parts(loops) === goal) return { loops, bevel: 0.05 - i * 0.006 }; }
+}
+/** 画の多い字に使う、1 段細い太さ。字を作る前に、どちらの太さも読みこんでおく */
+export const slim = (font: string) => font.replace(/^[89]00/, '700');
 
 /** 点の間を、そろえ直す（細かすぎると、面の数が増え、つやが波うつ） */
 function even(loop: Loop, gap = 2.7): Loop {
@@ -39,12 +51,12 @@ function even(loop: Loop, gap = 2.7): Loop {
 
 const holds = (loop: Loop, [x, y]: [number, number]) => loop.reduce((odd, p, i) => { const q = loop[(i + 1) % loop.length]; return (p[1] > y) !== (q[1] > y) && x < (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) + p[0] ? !odd : odd; }, false);
 
-/** 立体の 1 字。高さ 1 で、下の端が y = 0。正面は白、側面は青で、縁はまるい。wide は、字の幅 */
+/** 立体の 1 字。高さ 1 で、下の端が y = 0。正面は白い塗り、側面は青い金属の塗りで、縁はまるい。wide は、字の幅 */
 export function letter(char: string, font: string, { deep = 0.34, fat = 0.035, face = '#ffffff', wall = JOINT }: { deep?: number; fat?: number; face?: string; wall?: string } = {}) {
-  const loops = outline(char, font, fat), size = 1 / (N * 0.78), bevel = 0.05;
+  const { loops, bevel } = plump(char, font, fat), size = 1 / (N * 0.78);
   const xs = loops.flat().map(p => p[0]), [left, right] = [Math.min(...xs), Math.max(...xs)];
-  const at: number[] = [], normal: number[] = [], tint: number[] = [], index: number[] = [], [white, blue] = [new Color(face), new Color(wall)];
-  const put = (x: number, y: number, z: number, n: [number, number, number], c: Color) => { at.push((x - (left + right) / 2) * size, (N * 0.8 - y) * size, z); normal.push(...n); tint.push(c.r, c.g, c.b); return at.length / 3 - 1; };
+  const at: number[] = [], normal: number[] = [], tint: number[] = [], make: number[] = [], index: number[] = [], [white, blue] = [new Color(face), new Color(wall)];
+  const put = (x: number, y: number, z: number, n: [number, number, number], c: Color) => { at.push((x - (left + right) / 2) * size, (N * 0.8 - y) * size, z); normal.push(...n); tint.push(c.r, c.g, c.b); make.push(...(c === blue ? CANDY : GLOSS), 0); return at.length / 3 - 1; };
   // 側面は青のまま縁の手前まで立ち、そこから白い縁が、4 段でまるく前へ回る
   const rows: [number, number, number, number, Color][] = [[0, 0, 1, 0, blue], [0, deep - bevel, 1, 0, blue], ...[0, 0.25, 0.5, 0.75, 1].map((k): [number, number, number, number, Color] => { const a = k * Math.PI / 2; return [bevel * (1 - Math.cos(a)), deep - bevel + bevel * Math.sin(a), Math.cos(a), Math.sin(a), white]; })];
   const insets: { loop: Loop; ids: number[]; outer: boolean }[] = [];
@@ -64,6 +76,7 @@ export function letter(char: string, font: string, { deep = 0.34, fat = 0.035, f
   shape.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
   shape.setAttribute('normal', new BufferAttribute(new Float32Array(normal), 3));
   shape.setAttribute('color', new BufferAttribute(new Float32Array(tint), 3));
+  shape.setAttribute('make', new BufferAttribute(new Float32Array(make), 4));
   shape.setIndex(index);
   return { shape, wide: (right - left) * size };
 }
