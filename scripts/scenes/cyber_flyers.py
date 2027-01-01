@@ -164,9 +164,10 @@ def pipeway_belly(w: Heap, font):
         w.tube(mat, [(-1, y, z), (SPAN + 1, y, z)], r, 18)
     # 踏み板の網
     w.boxes('steel', [(-1, 0.9, 0.1 + 0.2 * k) for k in range(18)], [(SPAN + 1, 1.0, 0.16 + 0.2 * k) for k in range(18)], 0.0)
-    w.boxes('steel', [(2.4 * k - 0.10, 0.0, 0.0) for k in range(9)], [(2.4 * k + 0.10, 0.2, HIGH) for k in range(9)], 0.01)
+    # 縦の梁は、横の梁より、少しだけ手前へ出す（同じ面で重ねると、重なった所が、すき間の影で真っ黒になる）
+    w.boxes('steel', [(2.4 * k - 0.10, -0.02, 0.0) for k in range(9)], [(2.4 * k + 0.10, 0.2, HIGH) for k in range(9)], 0.01)
     w.boxes('steel', [(-1, 0.0, 0.0), (-1, 0.0, HIGH - 0.2)], [(SPAN + 1, 0.2, 0.2), (SPAN + 1, 0.2, HIGH)], 0.01)
-    w.boxes('warm', [(2.2 + 4.8 * k, -0.02, 1.7) for k in range(4)], [(2.6 + 4.8 * k, 0.05, 1.9) for k in range(4)], 0.02)
+    w.boxes('warm', [(2.2 + 4.8 * k, -0.06, 1.7) for k in range(4)], [(2.6 + 4.8 * k, 0.05, 1.9) for k in range(4)], 0.02)
 
 
 CARS = (lambda w, f: flyer(w, f), lambda w, f: flyer(w, f, True), lambda w, f: van(w, f), lambda w, f: van(w, f, True))

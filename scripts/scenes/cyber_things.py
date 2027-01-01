@@ -13,11 +13,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from craft import ready  # noqa: E402
+from cyber_coats import coats  # noqa: E402
 from cyber_film import shoot, sun  # noqa: E402
 from cyber_flyers import CARS, HIGH, SPAN, SPANS  # noqa: E402
 from cyber_folk import FOLK, PROPS  # noqa: E402
 from cyber_heap import Heap  # noqa: E402
-from cyber_parts import PAINTS, skins  # noqa: E402
+from cyber_parts import PAINTS  # noqa: E402
 from cyber_signs import BADGES, BLADES, TALL, WIDE  # noqa: E402
 from kit import arguments, start  # noqa: E402
 
@@ -101,8 +102,8 @@ def main():
     ready()
     font = bpy.data.fonts.load(str(FONT))
     PAINTS.update(MORE)
-    paints = {**skins(), **{name: glowing(name, *one) for name, one in GLOWS.items()}, 'paper': paper()}
-    for name, rough in (('hull', 0.32), ('van', 0.4), ('window', 0.08), ('zinc', 0.4), ('bag', 0.22), ('film', 0.12), ('canopy-red', 0.35), ('coat-red', 0.4), ('coat-dark', 0.5), ('coat-olive', 0.55)):
+    paints = {**coats(), **{name: glowing(name, *one) for name, one in GLOWS.items()}, 'paper': paper()}
+    for name, rough in (('hull', 0.32), ('van', 0.4), ('window', 0.08), ('bag', 0.22), ('film', 0.12), ('canopy-red', 0.35), ('coat-red', 0.4), ('coat-dark', 0.5), ('coat-olive', 0.55)):
         paints[name].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = rough
     # 透ける傘
     paints['film'].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 0.30

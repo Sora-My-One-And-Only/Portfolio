@@ -42,7 +42,7 @@ def workshop(w: Heap):
         w.disc('rubber', 2.45 + 0.10 * k, 0.33, 0.33, [(0.02, 0.62 - 0.17 * k), (0, 0.58 - 0.17 * k), (0, 0.50 - 0.17 * k), (0.05, 0.46 - 0.17 * k), (0.14, 0.47 - 0.17 * k), (0.15, 0.55 - 0.17 * k)], smooth=True)
     fascia(w, '修理 REPAIR')
     holes = [(0.55, 2.7, 0.95 + STOREY * s, 2.35 + STOREY * s) for s in (2, 3)]
-    panels(w, 'concrete', (0, 1.625, BAY), [STOREY * s for s in (1, 2, 3, 4)], holes)
+    panels(w, 'plaster', (0, 1.625, BAY), [STOREY * s for s in (1, 2, 3, 4)], holes)
     floors(w)
     for s in storeys(w, 1):
         if s == 1:
@@ -89,7 +89,7 @@ def noodles(w: Heap):
     for k in range(9):
         w.prism('cloth-a' if k % 2 else 'cloth-c', [(WALL, 3.62), (0.03, 3.16), (0.03, 3.06), (0.05, 3.06), (0.05, 3.14), (WALL, 3.58)], 0.05 + 0.35 * k, 0.05 + 0.35 * (k + 1))
     holes = [(0.4, 1.4, STOREY + 1.0, STOREY + 2.4), (1.85, 2.85, STOREY + 1.0, STOREY + 2.4), (0.5, 2.75, 7.35, 8.9), (0.5, 2.75, 10.6, 12.0)]
-    panels(w, 'stone', (0, BAY), [STOREY * s for s in (1, 2, 3, 4)], holes)
+    panels(w, 'tile-brown', (0, BAY), [STOREY * s for s in (1, 2, 3, 4)], holes)
     for k, (a, b, c, d) in enumerate(holes):
         window(w, a, b, c, d, 1 if k < 2 else 2, 2 if k < 2 else 1, mat='wood' if k < 2 else 'steel')
     floors(w, 'stone')
@@ -136,7 +136,7 @@ def lobby(w: Heap):
     w.box('steel', (0.30, 0.02, 3.10), (2.95, WALL, 3.24), 0.02)
     w.boxes('lamp', [(0.62 + 0.62 * k, 0.16, 3.075) for k in range(4)], [(0.76 + 0.62 * k, 0.30, 3.10) for k in range(4)], 0.004)
     holes = [(0.55, 2.7, 4.35, 5.65), (0.55, 1.35, 7.4, 8.9), (1.9, 2.7, 7.4, 8.9), (0.55, 2.7, 10.85, 12.15)]
-    panels(w, 'pale', (0, BAY), [STOREY * s for s in (1, 2, 3, 4)], holes, 0.62, 0.02, 0.03)
+    panels(w, 'plaster-pale', (0, BAY), [STOREY * s for s in (1, 2, 3, 4)], holes, 0.62, 0.02, 0.03)
     for k, (a, b, c, d) in enumerate(holes):
         w.loft('concrete', (a, b, c, d), 0.24, [(-0.13, 0.66), (-0.13, 0.46), (-0.08, 0.40), (0.02, 0.42), (0.09, 0.62), (0.11, 1.0)], cap=False, parts=6)
         w.loft('glass', (a, b, c, d), 0.24, [(0.10, 0.98), (0.11, 0.98)], parts=6)
