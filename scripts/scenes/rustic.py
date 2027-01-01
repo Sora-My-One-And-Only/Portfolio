@@ -25,6 +25,19 @@ def woods(h):
     return h
 
 
+def lights(h):
+    """ろうそく・油の炎・明かりのガラス"""
+    h.skin('candle', None, tint=(0.10, 0.05, 0.02), rough=0.5, glow=((1.0, 0.40, 0.085), 0.62), vary=0)
+    h.skin('flame', None, tint=(0.2, 0.1, 0.04), rough=0.5, glow=((1.0, 0.62, 0.24), 5.0), vary=0)
+    h.skin('pane', None, tint=(0.65, 0.60, 0.48), rough=0.12, clear=0.22, vary=0, two=True)
+
+
+def lights_on(h):
+    woods(h)
+    lights(h)
+    return h
+
+
 def face(a, b):
     """a から b へ立つ壁の、表を手前（-y）に見る置き方"""
     return T(a[0], a[1], 0) @ R('Z', WAY(a, b))

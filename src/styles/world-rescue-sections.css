@@ -1,7 +1,8 @@
 /* バイオハザード RE:4 の世界の章。どの章も画面いっぱいに留まり、スクロールすると、流れずに、その場で次の画面へ溶けて替わる */
 
 .rs-screen, .rs-cover, .rs-ending { position: relative; }
-.rs-stage { position: relative; display: grid; gap: 26px; padding: 84px 20px 60px; }
+/* 中身が少なくても、1 画面の高さは取る。短いと、縦に長い窓では、読んでいるうちに、うしろが次の部屋へ移って真っ暗になる */
+.rs-stage { position: relative; display: grid; gap: 26px; align-content: start; min-height: 100svh; padding: 84px 20px 60px; }
 :is(.rs-screen, .rs-ending) h2 { font-family: var(--font-display); font-size: clamp(28px, 2.3vw, 46px); font-weight: 400; line-height: 1.25; letter-spacing: 0.02em; }
 
 /* ---- 表紙：はじめの画面の一覧 ---- */
@@ -32,9 +33,12 @@
 
 /* ---- 作品：アタッシュケース ---- */
 .rs-works > header p { margin-top: 8px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
-/* 升目の場所は、かばんを撮るときに計算した値（scripts/scenes/rescue_props.py の case） */
-.rs-case { position: relative; aspect-ratio: 1.4384; background: url('../assets/scenes/rescue/case.webp') 0 0 / 100% 100%; }
-.rs-case ul { position: absolute; left: 7.06%; top: 7.29%; width: 85.88%; height: 76.22%; display: grid; grid-template: repeat(10, 1fr) / repeat(16, 1fr); background: linear-gradient(90deg, rgb(226 214 184 / 0.20) 1px, transparent 1px) 0 0 / 6.25% 100%, linear-gradient(rgb(226 214 184 / 0.20) 1px, transparent 1px) 0 0 / 100% 10%; box-shadow: inset -1px -1px 0 rgb(226 214 184 / 0.20); }
+/* 升目の場所は、かばんを撮るときに計算した値（scripts/scenes/rescue_props.py の case）。かばんの写真の下に、机に落ちる影を敷く */
+.rs-case { position: relative; isolation: isolate; aspect-ratio: 1.4398; }
+.rs-case::before, .rs-case::after { content: ""; position: absolute; z-index: -1; inset: 0; }
+.rs-case::before { inset: 4% 1.5% 11%; border-radius: 5% / 7%; box-shadow: 0 12px 34px 8px rgb(0 0 0 / 0.72); }
+.rs-case::after { background: url('../assets/scenes/rescue/case.webp') 0 0 / 100% 100%; }
+.rs-case ul { position: absolute; left: 7.1%; top: 8.43%; width: 85.8%; height: 76.23%; display: grid; grid-template: repeat(10, 1fr) / repeat(16, 1fr); }
 .rs-case li { min-width: 0; min-height: 0; }
 .rs-case li button { display: grid; place-items: center; width: 100%; height: 100%; padding: 3px; background: rgb(18 30 28 / 0.82); box-shadow: inset 0 0 0 1px rgb(140 170 150 / 0.5); cursor: pointer; transition: background 200ms, box-shadow 200ms; }
 .rs-case li button img { width: 100%; height: 100%; object-fit: contain; min-height: 0; filter: brightness(0.82) drop-shadow(0 4px 6px rgb(0 0 0 / 0.6)); transition: filter 200ms, scale 260ms cubic-bezier(0.16, 1, 0.3, 1), translate 260ms; }
@@ -55,8 +59,6 @@
 .rs-works .world-more button:hover { color: #fff; border-color: #eab05f; }
 
 /* ---- ゲーム分析：武器商人の品書き ---- */
-/* 記事が少なくても、1 画面の高さは取る。短いと、縦に長い窓では、読んでいるうちに、うしろが次の部屋へ移って真っ暗になる */
-.rs-stall { align-content: start; min-height: 100svh; }
 .rs-wares { padding: 22px 18px 26px; background: rgb(10 11 13 / 0.84); }
 .rs-wares > p { margin: 8px 0 16px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
 .rs-wares ol { margin-bottom: 18px; }
@@ -71,7 +73,6 @@
 .rs-ware { display: none; }
 
 /* ---- 連絡先：タイプライターの紙 ---- */
-.rs-desk { align-content: start; min-height: 100svh; }
 .rs-page { position: relative; isolation: isolate; overflow: clip; padding: 44px 30px 40px; font-family: var(--rs-type); }
 /* 紙の絵は、破れた縁と、左上の留め具が入らないよう、枠より大きく敷く */
 .rs-page::before { content: ''; position: absolute; z-index: -1; inset: -8% -3% -8% -26%; background: url('../assets/scenes/rescue/sheet.webp') center / cover; }
@@ -92,7 +93,8 @@
 
 /* 狭い画面では、下に並ぶ持ち物の欄に隠れない分を空ける */
 @media not all and (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
-  .rs-ending { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  /* 下の章の並び（62px）の分だけ、いちばん下まで送ると、題名が上へ押し上げられる。右上のボタンに重ならない所まで下げておく */
+  .rs-ending { padding-top: max(15vh, 138px); padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .rs-ending .world-colophon { position: static; max-width: min(100%, 34em); }
   /* 横に広くても、行が長くなりすぎないように、真ん中へ寄せる */
   .rs-stage { max-width: 900px; margin-inline: auto; }
@@ -149,7 +151,8 @@
   @media (max-width: 1399px) { .rs-photo > div { zoom: 1; } }
   @media (max-width: 1279px) { .rs-photo { left: 38.6cqw; width: min(22cqw, 40cqh); } }
 
-  .rs-case { inset: 0; width: auto; aspect-ratio: auto; background: none; box-shadow: none; pointer-events: none; }
+  .rs-case { inset: 0; width: auto; aspect-ratio: auto; pointer-events: none; }
+  :root:not([data-scene='off']) .rs-case::before, :root:not([data-scene='off']) .rs-case::after { content: none; }
   .rs-case ul { left: 0; top: 0; width: 1152px; height: 711px; transform: var(--sheet); transform-origin: 0 0; pointer-events: var(--hit, auto); }
   .rs-works > :is(header, article, .world-more) { left: 69.4cqw; right: 2.4cqw; }
   .rs-works > header { top: calc(6cqh + 24px); }
@@ -203,12 +206,15 @@
   .rs-page a { font-size: 22px; }
   /* かばんとタイプライターが届くまでと、描けない端末では、ほぼ同じ所に、升目と紙だけを置く */
   :root:not([data-scene='on']) {
-    .rs-case ul { --u: min(1cqh, 0.5625cqw); left: calc(34cqw - 46.7 * var(--u)); top: calc(50cqh - 26.3 * var(--u)); width: calc(93.4 * var(--u)); height: calc(57.1 * var(--u)); transform: none; }
+    .rs-case ul { --u: min(1cqh, 0.5625cqw); left: calc(34cqw - 46.7 * var(--u)); top: calc(50cqh - 25.2 * var(--u)); width: calc(93.4 * var(--u)); height: calc(57.1 * var(--u)); transform: none; /* 升目の筋は、かばんの底の布に押してある。かばんがない間だけ、ここで引く */ background: linear-gradient(90deg, rgb(226 214 184 / 0.20) 1px, transparent 1px) 0 0 / 6.25% 100%, linear-gradient(rgb(226 214 184 / 0.20) 1px, transparent 1px) 0 0 / 100% 10%; box-shadow: inset -1px -1px 0 rgb(226 214 184 / 0.20); }
     .rs-page { left: calc(50cqw - 21.3cqh); top: 14.4cqh; width: 40.9cqh; height: 53.8cqh; padding: 3.9cqh 3cqh 0; transform: none; }
     .rs-page::before { opacity: 1; }
     .rs-page h2 { font-size: 3.2cqh; }
     .rs-page :is(p, a) { font-size: 1.96cqh; }
   }
+  /* 描けないと分かったら、狭い画面と同じ、真上から撮ったかばんの写真を、同じ所に置く（届くのを待っている間は、あとで動いて見えるので、升目だけにする） */
+  :root[data-scene='off'] .rs-case { --u: min(1cqh, 0.5625cqw); inset: auto; left: calc(34cqw - 54.4 * var(--u)); top: calc(50cqh - 31.6 * var(--u)); width: calc(108.8 * var(--u)); aspect-ratio: 1.4398; }
+  :root[data-scene='off'] .rs-case ul { left: 7.1%; top: 8.43%; width: 85.8%; height: 76.23%; background: none; box-shadow: none; }
   .rs-desk .world-actions { left: max(64cqw, 50cqw + 24.8cqh); top: 46cqh; width: min(20cqw, 34cqh); flex-direction: column; }
   .rs-desk .world-actions > * { justify-content: center; }
 }

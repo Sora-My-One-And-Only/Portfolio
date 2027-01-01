@@ -1,7 +1,7 @@
 """
-バイオハザード RE:4 の世界の、夜の村を、はじめから自分で組む：石と板の納屋・庭先の道具・たき火の石組み・武器商人の台。
+バイオハザード RE:4 の世界の、夜の村を、はじめから自分で組む：石と板の納屋・庭先の道具・たき火の石組み（武器商人の台は make_stall.py）。
 
-使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_village.py -- [farmhouse | yard | firepit | stall]
+使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_village.py -- [farmhouse | yard | firepit]
 できたら: node scripts/pack-models.mjs rescue
 """
 import math
@@ -13,16 +13,10 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from heap import Heap, R, T, TAU  # noqa: E402
 from kit import arguments, start  # noqa: E402
-from rustic import barrel, boards, crate, crest, door, face, lamp, log, nailed, quoins, roof, window, woodpile, woods  # noqa: E402
+from rustic import barrel, boards, crate, crest, door, face, lamp, lights_on, log, nailed, quoins, roof, window, woodpile  # noqa: E402
 
 # 主屋の大きさ：半幅・手前・奥・1 階の高さ・軒・棟
 W, F, B, FLOOR, EAVE, TOP = 3.5, -4.6, 4.6, 2.55, 4.75, 8.3
-
-
-def lights(h):
-    h.skin('candle', None, tint=(0.10, 0.05, 0.02), rough=0.5, glow=((1.0, 0.40, 0.085), 0.62), vary=0)
-    h.skin('flame', None, tint=(0.2, 0.1, 0.04), rough=0.5, glow=((1.0, 0.62, 0.24), 5.0), vary=0)
-    h.skin('pane', None, tint=(0.65, 0.60, 0.48), rough=0.12, clear=0.22, vary=0, two=True)
 
 
 def farmhouse():
@@ -208,12 +202,6 @@ def farmhouse():
     h.send('farmhouse', 1.5, 0.92, 0.0, views=((-42, 7), (138, 10), (-85, 4)))
 
 
-def lights_on(h):
-    woods(h)
-    lights(h)
-    return h
-
-
 def firepit():
     """石で囲んだたき火。燃えて黒くなった薪が、真ん中で組んである"""
     h = lights_on(Heap(3))
@@ -352,65 +340,8 @@ def yard():
     h.send('yard', 0.9, 0.9, 0.0, views=((-30, 14), (-75, 10)))
 
 
-def stall():
-    """武器商人の台：幌を張った荷台と、布をかけた台、うしろの棚。品物は、別のモデルを上に置く。原点は、台の真ん中の足もと、手前が表"""
-    # うしろの棚までの奥行き。台との間に、武器商人が立てるだけ空ける
-    back = 1.30
-    h = lights_on(Heap(12))
-    h.skin('drape', 'hessian_230', 0.42, (0.115, 0.062, 0.150), 1.0, bump=0.8, vary=0.05, two=True)
-    h.skin('hood', 'hessian_230', 0.7, (0.24, 0.20, 0.17), 1.0, vary=0.06, two=True)
-    # 台
-    for x in (-1.15, 1.15):
-        for y in (-0.36, 0.36):
-            h.beam('timber', (x + 0.10 * math.copysign(1, x), y * 1.25, 0), (x, y, 0.86), 0.075, 0.075, (0, 1, 0), 0.01)
-        h.box('timber', (x - 0.05, -0.40, 0.80), (x + 0.05, 0.40, 0.88), 0.01, 1)
-    h.box('timber', (-1.2, -0.03, 0.28), (1.2, 0.04, 0.36), 0.01, 0)
-    for i in range(4):
-        h.box('plank', (-1.40, -0.46 + i * 0.232, 0.88), (1.40, -0.232 + i * 0.232, 0.92), 0.006, 0, crook=0.004)
-    # 台にかけた厚い布。手前に垂れて、裾が波打つ
-    fold = lambda u, v: 0.035 * math.sin(u * 34 + 1.2 * math.sin(u * 7)) * max(0, v - 0.42)
-    h.grid('drape', lambda u, v: (-1.22 + u * 2.44, 0.36 - 0.86 * min(1, v / 0.42) - fold(u, v), 0.926 - max(0, v - 0.42) * 1.05 - 0.02 * math.sin(u * 9) * (v > 0.9)), 84, 14, uv=lambda u, v: (u * 2.44, v * 1.6))
-    # 骨組みと幌
-    for x in (-1.55, 1.55):
-        h.box('timber', (x - 0.045, back - 0.05, 0), (x + 0.045, back + 0.04, 2.60), 0.012, 2)
-        h.box('timber', (x - 0.045, -0.85, 0), (x + 0.045, -0.76, 2.05), 0.012, 2)
-        h.beam('timber', (x, -0.95, 2.03), (x, back + 0.10, 2.58), 0.07, 0.07, (0, 0, 1), 0.01)
-    for y, z in ((-0.80, 2.06), (back, 2.57)):
-        h.box('timber', (-1.72, y - 0.04, z), (1.72, y + 0.04, z + 0.08), 0.012, 0)
-    sag = lambda u, v: 0.09 * math.sin(math.pi * (u * 3 % 1)) * math.sin(math.pi * min(1, v * 1.1))
-    h.grid('hood', lambda u, v: (-1.78 + 3.56 * u, -1.05 + (back + 1.25) * v, 2.06 + 0.60 * v - sag(u, v) + 0.03), 40, 18, uv=lambda u, v: (u * 3.5, v * 2.6))
-    h.grid('hood', lambda u, v: (-1.78 + 3.56 * u, -1.05 - 0.02 * math.sin(u * 40), 2.09 - 0.30 * v * (1 + 0.35 * math.cos(u * TAU * 7))), 60, 4, uv=lambda u, v: (u * 3.5, v * 0.3), flip=True)
-    # うしろの板と棚。小瓶や箱が並ぶ
-    for i in range(16):
-        x = -1.52 + i * 0.19
-        h.box('board', (x + 0.003, back, 0.10 + h.rng.uniform(-0.05, 0.03)), (x + 0.187, back + 0.025, 2.44 + h.rng.uniform(-0.05, 0.05)), 0.005, 2, tone=0.7)
-    for z in (1.22, 1.68):
-        h.box('plank', (-1.45, back - 0.24, z), (1.45, back, z + 0.03), 0.006, 0)
-        for x in (-1.2, 0, 1.2):
-            h.beam('timber', (x, back, z - 0.16), (x, back - 0.20, z), 0.03, 0.03, (1, 0, 0), 0.004)
-    # 台の上の、青い火をたく鉄の鉢（火は、サイトの側で置く）
-    with h.at(T(0.04, -0.12, 0.925)):
-        h.lathe('iron', [(0, 0.035), (0.075, 0.038), (0.118, 0.066), (0.132, 0.100), (0.140, 0.102), (0.138, 0.092), (0.124, 0.056), (0.080, 0.024), (0, 0.020)], 26)
-        for i in range(3):
-            a = TAU * i / 3 + 0.4
-            h.pipe('iron', [(math.cos(a) * 0.075, math.sin(a) * 0.075, 0.034), (math.cos(a) * 0.105, math.sin(a) * 0.105, 0.0)], [0.010, 0.007], 6)
-        for i in range(16):
-            a, r = h.rng.uniform(0, TAU), h.rng.uniform(0, 0.085)
-            with h.at(T(math.cos(a) * r, math.sin(a) * r, 0.066), R('Z', h.rng.uniform(0, 180)), R('X', h.rng.uniform(-30, 30))):
-                h.box('dark', (-0.028, -0.020, -0.012), (0.028, 0.020, 0.016), 0.006, crook=0.006)
-    # 縁につるした明かりと、足もとの荷
-    h.pipe('iron', [(-1.25, -0.82, 2.04), (-1.25, -0.82, 1.92)], 0.006, 5)
-    with h.at(T(-1.25, -0.82, 1.52)):
-        lamp(h)
-    with h.at(T(1.95, -0.10, 0), R('Z', -12)):
-        crate(h, (0.62, 0.55, 0.50))
-    with h.at(T(-2.05, 0.15, 0)):
-        barrel(h, 0.80, 0.30)
-    h.send('stall', 0.7, 0.9, 0.0, views=((18, 9), (160, 14)))
-
-
 if __name__ == '__main__':
-    makers = {one.__name__: one for one in (farmhouse, yard, firepit, stall)}
+    makers = {one.__name__: one for one in (farmhouse, yard, firepit)}
     for name in arguments() or makers:
         start()
         makers[name]()

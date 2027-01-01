@@ -1,5 +1,5 @@
 """
-バイオハザード RE:4 の世界に隠れている、頭巾をかぶったうさぎの人形たち：鐘が鳴ると教会に集まる村人と、武器商人。
+バイオハザード RE:4 の世界に隠れている、頭巾をかぶったうさぎの人形：鐘が鳴ると教会に集まる村人。武器商人（make_dealer.py）も、ここの体と頭巾を使う。
 体の形に布を落として、しわを作る（cloth.py）。顔は、麻袋を縫った人形で、目は、標志と同じ、ばつの字のボタン。
 長さは m、足もとが原点、正面が -y。
 
@@ -14,8 +14,8 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from cloth import capsule, carve, drape, points, rims, shape, thin, union  # noqa: E402
-from heap import Heap, R, S, T  # noqa: E402
+from cloth import capsule, carve, drape, rims, shape, thin, union  # noqa: E402
+from heap import Heap, R, T  # noqa: E402
 from kit import arguments, mesh, start  # noqa: E402
 
 TAU = math.tau
@@ -23,8 +23,8 @@ TAU = math.tau
 HEAD, SIZE = np.array([0, -0.035, 1.60]), np.array([0.128, 0.128, 0.150])
 
 
-def skins(h, cloak):
-    h.skin('cloak', 'hessian_230', 0.42, cloak, 1.0, bump=0.8, vary=0.0, two=True)
+def skins(h, cloak, art='hessian_230', tile=0.42):
+    h.skin('cloak', art, tile, cloak, 1.0, bump=0.8, vary=0.0, two=True)
     h.skin('sack', 'hessian_230', 0.16, (0.60, 0.47, 0.31), 1.0, bump=1.0, vary=0.0)
     h.skin('thread', None, tint=(0.030, 0.022, 0.018), rough=0.9, vary=0.0)
     h.skin('bone', None, tint=(0.66, 0.62, 0.52), rough=0.42, vary=0.0)
@@ -159,8 +159,6 @@ def dressed(h, arms, droop, seed, robe_faces, hood_faces, wide=0.50):
 
 # 前で手を組み、袖の中に入れている
 PRAYS = [((s * 0.170, 0.010, 1.335), (s * 0.235, 0.055, 1.080), (s * 0.055, -0.175, 1.030)) for s in (-1, 1)]
-# 台に手を置いている
-LEANS = [((s * 0.170, 0.000, 1.330), (s * 0.255, -0.110, 1.120), (s * 0.200, -0.330, 1.060)) for s in (-1, 1)]
 
 
 def villager(name, droop, seed, wide):
@@ -171,65 +169,7 @@ def villager(name, droop, seed, wide):
     h.send(name, far=0.30, depth=1.0, floor=0.0, angle=80, views=((205, 12), (18, 8)), samples=64, size=700)
 
 
-def paw(h, x, y, z, s):
-    """台に載せた、縫いぐるみの手"""
-    n, m = 18, 12
-    verts = []
-    for j in range(m + 1):
-        for i in range(n):
-            a, b = TAU * i / n, math.pi * j / m
-            way = np.array([math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b)])
-            # 指先は太く、手首へ細くなる。底は平ら
-            fat = 1 + 0.16 * -way[1]
-            verts.append((way[0] * 0.047 * fat, way[1] * 0.064, max(-0.022, way[2] * 0.034 * fat)))
-    faces = [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(m) for i in range(n)]
-    with h.at(T(x, y, z), R('Z', -10 * s)):
-        h.add('sack', verts, faces)
-        for k in (-1, 0, 1):
-            h.pipe('thread', [(k * 0.021, -0.069 + 0.004 * abs(k), -0.004), (k * 0.020, -0.066 + 0.004 * abs(k), 0.014), (k * 0.018, -0.046, 0.0315), (k * 0.016, -0.022, 0.0345)], 0.0019, 5)
-
-
-def dealer():
-    """武器商人。口もとを隠す布と、背中の大きな荷。手は、台のふちに載せる"""
-    start()
-    h = Heap(9)
-    skins(h, (0.150, 0.088, 0.190))
-    h.skin('scarf', 'hessian_230', 0.22, (0.40, 0.085, 0.055), 1.0, vary=0.0, two=True)
-    h.skin('bag', 'hessian_230', 0.30, (0.34, 0.22, 0.13), 1.0, vary=0.06)
-    h.skin('strap', None, tint=(0.075, 0.040, 0.022), rough=0.7, vary=0.05)
-    h.skin('brass', None, tint=(0.55, 0.36, 0.13), rough=0.38, metal=0.9, vary=0.0)
-    dressed(h, LEANS, 0.55, 7, 2600, 3400, 0.46)
-    # 巻いた布：頭の下をひと回りし、前で重なって、端が垂れる
-    for turn, (low, wide, fat) in enumerate(((1.468, 0.176, 0.040), (1.505, 0.166, 0.034))):
-        ring = []
-        for k in range(40):
-            a = TAU * k / 40
-            front = max(0, -math.sin(a))
-            ring.append((math.cos(a + turn) * wide, HEAD[1] + 0.012 + math.sin(a + turn) * wide * 1.02, low + 0.016 * math.sin(a * 2 + turn * 2) + 0.010 * front))
-        h.pipe('scarf', ring, [fat * (1 + 0.16 * math.sin(k * 0.9 + turn * 2)) for k in range(40)], 12, closed=True, flat=(0.72, 1.0), wobble=0.05)
-    h.grid('scarf', lambda u, v: (0.052 + (u - 0.5) * (0.090 + 0.03 * v) + 0.012 * math.sin(v * 5), HEAD[1] - 0.196 - 0.03 * v + 0.010 * math.sin(u * 9 + v * 4), 1.470 - 0.24 * v), 8, 10, uv=lambda u, v: (u * 0.1, v * 0.24))
-    # 背中の荷：ふくらんだ袋と、巻いた毛布、ぶら下げた小びん
-    n, m = 28, 18
-    verts = []
-    for j in range(m + 1):
-        for i in range(n):
-            a, b = TAU * i / n, math.pi * j / m
-            c = lambda v, p: math.copysign(abs(v) ** p, v)
-            lump = 1 + 0.035 * math.sin(a * 3 + b * 2) + 0.03 * math.sin(a * 5 - b * 4)
-            verts.append((c(math.cos(a), 0.6) * c(math.sin(b), 0.55) * 0.290 * lump, 0.315 + c(math.sin(a), 0.6) * c(math.sin(b), 0.55) * 0.155 * lump, 1.255 + c(math.cos(b), 0.7) * 0.300))
-    h.add('bag', verts, [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(m) for i in range(n)])
-    h.pipe('scarf', [(x, 0.300 + 0.008 * math.sin(x * 9), 1.625 - 0.02 * math.cos(x * 5)) for x in np.linspace(-0.345, 0.345, 12)], 0.078, 16, wobble=0.05, tone=0.55)
-    for s in (-1, 1):
-        h.pipe('strap', [(s * 0.170 + 0.082 * math.cos(a) * 0, 0.300 + 0.084 * math.cos(a), 1.624 + 0.084 * math.sin(a)) for a in np.linspace(0, TAU, 16)[:-1]], 0.010, 6, closed=True, flat=(1.9, 0.5))
-        h.pipe('strap', [(s * 0.140, 0.180, 1.52), (s * 0.150, 0.060, 1.475), (s * 0.160, -0.100, 1.43), (s * 0.165, -0.185, 1.33), (s * 0.170, -0.170, 1.16)], 0.016, 6, flat=(1.6, 0.4))
-    for x, tall in ((0.33, 0.12), (0.37, 0.09), (-0.335, 0.11)):
-        with h.at(T(x, 0.25, 1.36)):
-            h.lathe('brass' if tall < 0.1 else 'strap', [(0.0, 0.0), (0.030, 0.003), (0.034, 0.02), (0.034, tall * 0.62), (0.014, tall * 0.82), (0.014, tall), (0.0, tall)], 14)
-    for s in (-1, 1):
-        paw(h, s * 0.215, -0.395, 1.030, s)
-    h.send('re-dealer', far=0.30, depth=1.0, angle=80, views=((18, 6), (-35, 14)), samples=64, size=700)
-
-
-MODELS = {'folk-a': lambda: villager('re-folk-a', 0.0, 1, 0.48), 'folk-b': lambda: villager('re-folk-b', 0.8, 4, 0.54), 'dealer': dealer}
-for one in arguments() or MODELS:
-    MODELS[one]()
+MODELS = {'folk-a': lambda: villager('re-folk-a', 0.0, 1, 0.48), 'folk-b': lambda: villager('re-folk-b', 0.8, 4, 0.54)}
+if __name__ == '__main__':
+    for one in arguments() or MODELS:
+        MODELS[one]()

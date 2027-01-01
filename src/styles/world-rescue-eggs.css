@@ -26,7 +26,7 @@
 
 /* ---- かばんの中の、拳銃と金のたまご。景色が見えている広い画面では実物が入っているので、拳銃は押す所だけを、たまごは何も出さない ---- */
 .rs-case .rs-gun { display: none; }
-.rs-case .rs-gem { grid-area: 10 / 11 / 11 / 12; place-self: center; width: 62%; aspect-ratio: 0.74; rotate: 34deg; border-radius: 50% / 58% 58% 42% 42%; background: radial-gradient(circle at 36% 30%, #fff3c4 0 6%, #f6c14e 26%, #b87414 62%, #5c3205 100%); box-shadow: 0 3px 6px rgb(0 0 0 / 0.7), 0 0 14px rgb(255 190 80 / 0.28); }
+.rs-case .rs-gem { grid-area: 10 / 16 / 11 / 17; place-self: center; width: 62%; aspect-ratio: 0.74; rotate: 34deg; border-radius: 50% / 58% 58% 42% 42%; background: radial-gradient(circle at 36% 30%, #fff3c4 0 6%, #f6c14e 26%, #b87414 62%, #5c3205 100%); box-shadow: 0 3px 6px rgb(0 0 0 / 0.7), 0 0 14px rgb(255 190 80 / 0.28); }
 
 @media (min-width: 1100px) and (min-height: 620px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 235/100) {
   :root[data-scene='on'] .rs-case .rs-gun { display: block; }

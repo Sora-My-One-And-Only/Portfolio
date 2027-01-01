@@ -3,7 +3,7 @@
 
 使い方: blender -b --factory-startup -P scripts/scenes/rescue_props.py -- 物,物… 出力フォルダ [倍率] [細かさ]
   右下の十字の枠: file bag lantern letter ／ 紙: sheet（留め具の付いた古い書類）
-  入口: door（木の扉 1 枚。右の扉は、左右を返して使う） ／ 狭い画面の作品の章: case（真上から見た、開いたかばんの下半分。make_arms.py の tray）
+  入口: door（木の扉 1 枚。右の扉は、左右を返して使う） ／ 狭い画面の作品の章: case（真上から見た、開いたかばんの下半分。かばんは make_case.py、持ち物は make_arms.py）
 撮った png は、python scripts/scenes/rescue_props.py --webp 出力フォルダ で src/assets/scenes/rescue/ へ縮めて置く
 """
 import math
@@ -105,25 +105,56 @@ def lantern():
     fit('lantern', (300, 560), 1.05, front=True, exposure=1.6)
 
 
+# かばんの中の持ち物と、升目での場所（左の列・上の行・右の列・下の行）。case.ts の pack と同じ
+PACKED = {'rifle': (0, 5, 9, 7), 'pistol': (0, 7, 4, 10), 'medkit': (4, 7, 7, 10), 'shells': (7, 7, 8, 10), 'flash': (8, 7, 9, 10), 'knife': (9, 8, 15, 10)}
+
+
+def pack(name, seat, side, far, near, floor):
+    """持ち物を 1 つ、升目の真ん中へ置く。大きさは、升目に収まるように決める（銃だけは、横の長さで決める）"""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(HOME / f'own/re-{name}.glb'))
+    parts = [o for o in bpy.data.objects if o not in before]
+    bpy.context.view_layer.update()
+    spots = np.array([o.matrix_world @ Vector(c) for o in parts if o.type == 'MESH' for c in o.bound_box])
+    lo, hi = spots.min(0), spots.max(0)
+    (c0, r0, c1, r1), at = seat, lambda c, r: (-side + c / 8 * side, far + r / 10 * (near - far))
+    (x0, y0), (x1, y1) = at(c0, r0), at(c1, r1)
+    wide = name == 'rifle'
+    scale = 0.92 * ((x1 - x0) / (hi[0] - lo[0]) if wide else min((x1 - x0) / (hi[0] - lo[0]), (y0 - y1) / (hi[1] - lo[1])))
+    seat = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(seat)
+    seat.scale = (scale, scale * (0.86 if wide else 1), scale)
+    seat.location = ((x0 + x1) / 2 - (lo[0] + hi[0]) / 2 * seat.scale[0], (y0 + y1) / 2 - (lo[1] + hi[1]) / 2 * seat.scale[1], floor - lo[2] * scale)
+    for one in parts:
+        if one.parent is None:
+            one.parent = seat
+
+
 def case():
-    """真上から見た、かばんの下半分。升目の場所は、src/lib/stage/rescue/case.ts の GRID と同じ"""
-    bpy.ops.import_scene.gltf(filepath=str(HOME / 'own/re-tray.glb'))
-    lamp('AREA', 11, (1.0, 0.82, 0.58), (-0.75, 0.55, 1.05), (0, -0.28, 0), 0.25)
-    lamp('AREA', 2.2, (0.62, 0.76, 1.0), (0.9, -0.9, 1.1), (0, -0.28, 0), 0.8)
+    """真上から見た、かばんの下半分。持ち物も、画面の中の実物と同じ升目に詰めてある"""
+    from make_case import FAR, FLOOR, NEAR, SIDE, tray
+    tray('re-tray-alone', False).dress()
+    for name, seat in PACKED.items():
+        pack(name, seat, SIDE, FAR, NEAR, -FLOOR + 0.001)
+    # 革と真鍮のつやは、まわりに置いた明るい板が映ったもの
+    lamp('AREA', 15, (1.0, 0.82, 0.58), (-0.95, 0.75, 1.15), (0, -0.28, 0), 0.30)
+    lamp('AREA', 9, (1.0, 0.86, 0.68), (0.1, 1.5, 0.9), (0, -0.28, 0), 1.3)
+    lamp('AREA', 5, (1.0, 0.80, 0.56), (-0.2, -1.9, 0.9), (0, -0.28, 0), 1.3)
+    lamp('AREA', 3.4, (0.62, 0.76, 1.0), (1.5, -0.6, 0.9), (0, -0.28, 0), 0.8)
     # 写す幅と高さ（m）。奥の縁が上。升目は、縁より低い所にあるので、そのぶん小さく写る
-    wide, high, far, lens = 0.94, 0.664, 3.2, 122.55
+    wide, high, far = 0.94, 0.664, 3.2
     lens = 36 * far / wide
     mid = (0, -0.314)
-    shoot(f'{out}/case.png', [round(v * SCALE) for v in (1504, 1504 * high / wide)], (*mid, far), (0, 0, 0), lens, 0.9, SAMPLES)
+    shoot(f'{out}/case.png', [round(v * SCALE) for v in (1504, 1504 * high / wide)], (*mid, far), (0, 0, 0), lens, 1.3, SAMPLES)
     # 余白を切り落としたあとの、升目の場所を CSS の値で書き出す（world-rescue-sections.css の .rs-case）
     picture = bpy.data.images.load(f'{out}/case.png')
     w, h = picture.size
     seen = np.array(picture.pixels[:]).reshape(h, w, 4)[::-1, :, 3] > 0
     xs, ys = np.flatnonzero(seen.any(0)), np.flatnonzero(seen.any(1))
     x0, x1, y0, y1 = xs[0], xs[-1] + 1, ys[0], ys[-1] + 1
-    k = far / (far + 0.085)
-    at = lambda x, z: (((x * k + wide / 2) / wide * w - x0) / (x1 - x0) * 100, ((high / 2 + (z + mid[1]) * k) / high * h - y0) / (y1 - y0) * 100)
-    (l, t), (r, b) = at(-0.405, 0.03), at(0.405, 0.53)
+    k = far / (far + FLOOR)
+    at = lambda x, y: (((x * k + wide / 2) / wide * w - x0) / (x1 - x0) * 100, ((high / 2 - (y - mid[1]) * k) / high * h - y0) / (y1 - y0) * 100)
+    (l, t), (r, b) = at(-SIDE, FAR), at(SIDE, NEAR)
     print(f'CSS aspect-ratio {(x1 - x0) / (y1 - y0):.4f} left {l:.2f}% top {t:.2f}% width {r - l:.2f}% height {b - t:.2f}%')
 
 

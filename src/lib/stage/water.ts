@@ -1,4 +1,4 @@
-import { Color, HalfFloatType, PlaneGeometry, ShaderMaterial, UniformsUtils, type Camera, type Scene, type WebGLRenderer } from 'three';
+import { Color, HalfFloatType, LinearMipmapLinearFilter, PlaneGeometry, ShaderMaterial, UniformsUtils, type Camera, type Scene, type WebGLRenderer } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
 export interface Water {
@@ -34,22 +34,27 @@ void main() {
 #include <fog_pars_fragment>
 float hash2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + 1.0), f.x), f.y); }
-float swell(vec2 p) { return soft(p * 1.3 + vec2(clock * 0.21, clock * 0.13)) * 0.55 + soft(p * 3.1 - vec2(clock * 0.27, -clock * 0.18)) * 0.3 + soft(p * 7.3 + vec2(-clock * 0.3, clock * 0.42)) * 0.15; }
+float swell(vec2 p, vec3 keep) { return soft(p * 1.3 + vec2(clock * 0.21, clock * 0.13)) * 0.55 * keep.x + soft(p * 3.1 - vec2(clock * 0.27, -clock * 0.18)) * 0.3 * keep.y + soft(p * 7.3 + vec2(-clock * 0.3, clock * 0.42)) * 0.15 * keep.z; }
 void main() {
   vec3 ray = place - cameraPosition;
   float far = length(ray);
-  vec2 e = vec2(0.045, 0.0);
-  float h = swell(place.xz);
-  vec2 slope = vec2(swell(place.xz + e.xy) - h, swell(place.xz + e.yx) - h) / e.x * ${(0.052 * ripple).toFixed(4)} / (1.0 + far * 0.05);
+  vec2 e = vec2(0.045, 0.0), dot_ = fwidth(place.xz);
+  // 遠くでは、1 画素に波がいくつも入る。そのまま描くと、画素ごとにちがう所を映して、四角い粒になる。
+  // 細かすぎる波は消して、消した分だけ、映りこみを縦に流す（ほんものの水面も、遠くほど縦に伸びて映る）
+  vec3 keep = 1.0 - smoothstep(vec3(0.2), vec3(0.75), max(dot_.x, dot_.y) * vec3(1.3, 3.1, 7.3));
+  float h = swell(place.xz, keep), steep = ${(0.052 * ripple).toFixed(4)} / (1.0 + far * 0.05), lost = steep * dot(1.0 - keep, vec3(0.36, 0.47, 0.55));
+  vec2 slope = vec2(swell(place.xz + e.xy, keep) - h, swell(place.xz + e.yx, keep) - h) / e.x * steep;
   vec3 up = normalize(vec3(-slope.x, 1.0, -slope.y));
   vec3 way = ray / far;
   float face = saturate(dot(-way, up));
   float mirror = 0.03 + 0.97 * pow(1.0 - face, 5.0);
   mirror = mix(mirror, 1.0, 0.10);
   vec2 seen = seat.xy / seat.w + slope * vec2(0.55, 1.1);
-  vec3 back = texture2D(tDiffuse, seen).rgb;
+  vec2 wide = max(abs(dFdx(seen)) + abs(dFdy(seen)), lost * vec2(1.4, 2.8));
+  vec3 back = textureGrad(tDiffuse, seen, vec2(wide.x, 0.0), vec2(0.0, wide.y)).rgb;
   vec3 half_ = normalize(airSun.xyz - way);
-  vec3 lit = back + airGlow * pow(saturate(dot(up, half_)), 900.0) * 9.0;
+  float keen = 1.0 / (1.0 + 1800.0 * lost * lost);
+  vec3 lit = back + airGlow * pow(saturate(dot(up, half_)), 900.0 * keen) * 9.0 * keen;
   gl_FragColor = vec4(mix(deep, lit, mirror), mix(${murk.toFixed(3)}, 1.0, mirror));
   #include <fog_fragment>
 }`,
@@ -57,7 +62,8 @@ void main() {
   const plane = new Reflector(new PlaneGeometry(...size), { textureWidth: pixels, textureHeight: pixels, clipBias: 0.002, multisample: 0, shader: { ...shader, uniforms: UniformsUtils.clone(shader.uniforms) } });
   const material = plane.material as ShaderMaterial;
   Object.assign(material, { transparent: true, fog: true, depthWrite: true });
-  plane.getRenderTarget().texture.type = HalfFloatType;
+  // 小さくした絵も持たせて、流す所ではそれを使う
+  Object.assign(plane.getRenderTarget().texture, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, anisotropy: 8 });
   plane.rotation.x = -Math.PI / 2;
   plane.position.set(...at);
   // 奥の水面が、手前の透ける物を消さないように、いちばん後に描く

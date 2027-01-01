@@ -33,25 +33,27 @@ def strands(h, key, low, high, r, turns, gap=0.022, sides=6):
 
 def rope():
     h = Heap(3)
-    h.skin('rope', 'hessian_230', 0.10, (0.60, 0.47, 0.30), 1.0, vary=0.06)
-    h.skin('wool', 'hessian_230', 0.12, (1.0, 1.0, 1.0), 1.0, vary=0.02, bump=1.6)
+    h.skin('rope', 'rope_yarn', 0.085, (0.62, 0.48, 0.29), 1.0, vary=0.06)
+    h.skin('wool', 'wool_felt', 0.11, (1.0, 1.0, 1.0), 1.0, vary=0.0, bump=1.3)
     strands(h, 'rope', 0.16, 0.66, 0.021, 7)
     strands(h, 'rope', 1.40, 8.2, 0.021, 7, 0.028)
-    # 握る所：紅白のらせんに巻いた毛糸。両端は、綱へすぼまる
-    n, m = 18, 60
-    verts, tones, seats = [], [], []
-    for j in range(m + 1):
-        t = j / m
-        r = 0.052 * min(1, 1.6 * math.sin(math.pi * (0.03 + 0.94 * t)) ** 0.5) * (1 + 0.05 * math.sin(t * 63))
+    # 握る所：赤と生成りの、太い毛糸の束を 4 本よる（色の境は、束と束の間の溝になる）。両端は、綱へすぼまる
+    n, turns, sides = 54, 2.3, 10
+    for k in range(4):
+        path, fat, tones = [], [], []
         for i in range(n + 1):
-            a = TAU * i / n
-            wool = 1 + 0.10 * h.rng.uniform(-1, 1) * (i % n != 0)
-            verts.append((math.cos(a) * r * wool, math.sin(a) * r * wool, 0.60 + 0.86 * t))
-            stripe = (i / n + t * 4.5) % 1
-            tones.append((RED if stripe < 0.42 else CREAM) * h.rng.uniform(0.86, 1.06))
-            seats.append((TAU * i / n * 0.05, 0.86 * t))
-    faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)]
-    h.add('wool', verts, faces, loose=False, tone=np.array(tones), uv=seats)
+            t = i / n
+            slim = min(1, 1.5 * math.sin(math.pi * (0.02 + 0.96 * t)) ** 0.55)
+            a = TAU * (k / 4 + t * turns)
+            path.append((math.cos(a) * (0.010 + 0.022 * slim), math.sin(a) * (0.010 + 0.022 * slim), 0.60 + 0.86 * t))
+            # 手で握る真ん中は、つぶれて、手あかで暗い
+            held = math.exp(-((t - 0.52) / 0.20) ** 2)
+            fat.append((0.010 + 0.0205 * slim) * (1 + 0.055 * math.sin(i * 1.9 + k * 2) + 0.03 * math.sin(i * 0.7 + k)) * (1 - 0.06 * held))
+            tones += [(RED, CREAM)[k % 2] * 1.55 * (1 - 0.32 * held + 0.05 * math.sin(i * 1.1 + k * 3))] * (sides + 1)
+        h.pipe('wool', path, fat, sides, tone=np.array(tones), caps=False, wobble=0.05)
+    # 束を留める、綱の巻き
+    for z, r in ((0.622, 0.028), (1.437, 0.029)):
+        h.pipe('rope', [(math.cos(a) * r, math.sin(a) * r, z + 0.0023 * a) for a in np.linspace(0, TAU * 3, 46)], 0.0072, 6)
     # 下の端の結び目と、ほつれた房
     for k in range(3):
         z = 0.185 + 0.024 * k

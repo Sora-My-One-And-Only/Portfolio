@@ -12,6 +12,7 @@ from contextlib import contextmanager
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
 from craft import OWN, QUICK, look, pick, ready
@@ -34,6 +35,19 @@ def S(x, y=None, z=None):
     return Matrix.Diagonal((x, x if y is None else y, x if z is None else z, 1))
 
 
+def under(made, spots, dark, flat):
+    """厚みのない物（flat の頂点）に、すぐ下の面の陰りを写す"""
+    thin = set(flat.tolist())
+    faces = [tuple(p.vertices) for p in made.polygons if p.vertices[0] not in thin]
+    tree = BVHTree.FromPolygons(spots.tolist(), faces)
+    for i in flat:
+        at, _, face, _ = tree.find_nearest(spots[i])
+        near = list(faces[face])
+        weight = 1 / (np.linalg.norm(spots[near] - np.array(at), axis=1) + 1e-5)
+        dark[i] = weight @ dark[near] / weight.sum()
+    return dark
+
+
 class Heap:
     """部品をためて、最後に 1 つのモデルにする"""
 
@@ -44,10 +58,10 @@ class Heap:
 
     # ---- 質感 ----
 
-    def skin(self, key, art=None, tile=1.0, tint=(1, 1, 1), rough=1.0, metal=0.0, bump=1.0, vary=0.12, glow=None, clear=None, two=False):
+    def skin(self, key, art=None, tile=1.0, tint=(1, 1, 1), rough=1.0, metal=0.0, bump=1.0, vary=0.12, glow=None, clear=None, two=False, thin=False):
         """
         art は、くり返しの質感の名前（なければ 1 色）。tile は、絵 1 枚の幅（m）。tint は掛ける色（リニア）。vary は、部品ごとの明るさの幅。
-        glow は（色, 強さ）、clear は透ける割合
+        glow は（色, 強さ）、clear は透ける割合。thin は、箔や押し筋のような、厚みのない物：まわりに陰りを落とさず、すぐ下の面の陰りを、そのまままとう
         """
         name = f'{art}#{key}' if art else key
         m = bpy.data.materials.new(name)
@@ -62,7 +76,7 @@ class Heap:
             m.surface_render_method = 'BLENDED'
         if bump != 1.0:
             m['bump'] = bump
-        self.skins[key] = dict(mat=m, art=art, tile=tile, tint=tint, rough=rough, metal=metal, bump=bump, vary=vary, seat=len(self.skins), grain=GRAIN.get(art))
+        self.skins[key] = dict(mat=m, art=art, tile=tile, tint=tint, rough=rough, metal=metal, bump=bump, vary=vary, seat=len(self.skins), grain=GRAIN.get(art), thin=thin)
         return key
 
     def tone(self, key, tone=None):
@@ -96,7 +110,10 @@ class Heap:
         tones = tone if isinstance(tone, np.ndarray) and tone.ndim == 2 else np.repeat(self.tone(key, tone)[None], len(verts), 0)
         shift = self.rng.uniform(0, 7, 2) if loose else np.zeros(2)
         seats = []
-        if uv is not None:
+        if not skin['art']:
+            # 1 色だけの質感には、絵の場所も要らない（ばらばらの数は縮まず、ファイルが大きくなる）
+            seats = [np.zeros((len(face), 2)) for face in faces]
+        elif uv is not None:
             spots = np.asarray(uv, float) / skin['tile'] + (shift if loose else 0)
             seats = [spots[list(face)] for face in faces]
         else:
@@ -420,6 +437,12 @@ class Heap:
                         tree.links.new(way.outputs[0], b.inputs['Normal'])
             tree.links.new(colour, b.inputs['Base Color'])
 
+    def flat(self, obj):
+        """厚みのない物（thin）の、頂点の番号"""
+        slots = [i for i, slot in enumerate(obj.material_slots) if any(s['thin'] and s['mat'] == slot.material for s in self.skins.values())]
+        made, read = obj.data, lambda what, name: (lambda a: (what.foreach_get(name, a), a)[1])(np.empty(len(what), np.int32))
+        return np.unique(read(made.loops, 'vertex_index')[np.repeat(np.isin(read(made.polygons, 'material_index'), slots), read(made.polygons, 'loop_total'))])
+
     def send(self, name, far=1.6, depth=1.0, floor=None, angle=52, views=((35, 12), (215, 20)), samples=48, size=900, also=(), touch=None):
         """陰りを焼き、.glb に書き出す。far は、陰りの届く長さ（m）。depth は濃さ。floor は、焼くときだけ置く地面の高さ。also は、いっしょに書き出す形（葉など）。touch は、陰りを焼く前に、形に手を入れる関数"""
         obj = self.whole(name, angle)
@@ -442,9 +465,21 @@ class Heap:
                 bpy.ops.mesh.primitive_plane_add(size=400, location=(0, 0, floor))
                 ground = bpy.context.object
             scene.cycles.samples = 12 if QUICK else samples
+            flat, spots = self.flat(obj), np.empty(n * 3, np.float32)
+            made.vertices.foreach_get('co', spots)
+            if len(flat):
+                # 焼く間だけ、遠くへどけておく
+                away = spots.reshape(-1, 3).copy()
+                away[flat] += (0, 0, 1000)
+                made.vertices.foreach_set('co', away.ravel())
+                made.update()
             pick(obj)
             bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
             made.color_attributes['Color'].data.foreach_get('color', dark)
+            if len(flat):
+                made.vertices.foreach_set('co', spots)
+                made.update()
+                dark = under(made, spots.reshape(-1, 3), dark.reshape(-1, 4), flat).ravel()
             if ground:
                 bpy.data.objects.remove(ground)
         dark = dark.reshape(-1, 4)

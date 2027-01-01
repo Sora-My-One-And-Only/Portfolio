@@ -1,5 +1,5 @@
 """
-バイオハザード RE:4 の世界で、かばんと武器商人の台に置く持ち物を、はじめから自分で作る：拳銃・小銃・ナイフ・閃光弾・散弾の箱・救急箱・アタッシュケース。
+バイオハザード RE:4 の世界で、かばんと武器商人の台に置く持ち物を、はじめから自分で作る：拳銃・小銃・ナイフ・閃光弾・散弾の箱・救急箱（かばんそのものは make_case.py）。
 どれも、横から見た形で組み、最後に寝かせる（上から見ると、横向きに見える）。長さは m、原点は、寝かせた物の真ん中の底。
 
 使い方: SHOTS=<絵の置き場所> blender -b --factory-startup -P scripts/scenes/make_arms.py -- [名前 …]
@@ -167,11 +167,6 @@ def nickel(name='nickel'):
 
 def brass(name='brass', dirty=0.9):
     return painted(name, (0.50, 0.31, 0.10), 0.32, 0.95, under=(0.80, 0.58, 0.26), under_metal=1.0, radius=0.0014, amount=0.6, dirt=(0.05, 0.035, 0.02), dirty=dirty, reach=0.006, vary=0.04, scale=8, mottle=0.25)
-
-
-def rim(name='rim'):
-    """かばんの縁の、古びてくすんだ真鍮"""
-    return painted(name, (0.21, 0.135, 0.055), 0.52, 0.85, under=(0.46, 0.33, 0.15), under_metal=0.95, radius=0.0014, amount=0.7, dirt=(0.035, 0.026, 0.016), dirty=0.9, reach=0.008, vary=0.03, scale=7, mottle=0.35)
 
 
 def dark(name='dark'):
@@ -399,134 +394,6 @@ def medkit():
     pipe('handle', curve([(-0.028, -0.0130, 0.0700), (-0.030, -0.0130, 0.0830), (-0.020, -0.0130, 0.0890), (0.020, -0.0130, 0.0890), (0.030, -0.0130, 0.0830), (0.028, -0.0130, 0.0700)], 5), 0.0032, metal, 12)
 
 
-# ---- アタッシュケース ----
-
-def loop(half_x, half_y, corner, parts=7):
-    """角の丸い四角の線（x・y）。右手前の角から、左回り"""
-    out = []
-    for sx, sy, a in ((1, -1, -90), (1, 1, 0), (-1, 1, 90), (-1, -1, 180)):
-        for k in range(parts + 1):
-            t = math.radians(a + 90 * k / parts)
-            out.append((sx * (half_x - corner) + math.cos(t) * corner, sy * (half_y - corner) + math.sin(t) * corner))
-    return out
-
-
-def dish(name, half_x, half_y, corner, profile, mat, cap=False, turns=None, parts=7):
-    """角の丸い四角に沿って、断面（内側へ入る幅, 高さ）を 1 周させた形。cap なら、終わりをふさぐ。turns は、残す角（0〜3）とその前後の長さ"""
-    rings = [loop(half_x - inset, half_y - inset, max(0.002, corner - inset), parts) for inset, _ in profile]
-    n = len(rings[0])
-    verts = [(x, y, z) for ring, (_, z) in zip(rings, profile) for x, y in ring]
-    faces = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(len(profile) - 1) for i in range(n)]
-    if turns is not None:
-        seat = parts + 1
-        faces = [f for f in faces if (f[0] % n) // seat == turns and (f[1] % n) // seat == turns]
-    if cap:
-        faces.append(tuple(range((len(profile) - 1) * n, len(profile) * n)))
-    return mesh(name, verts, faces, [mat], smooth=True)
-
-
-def stitches(half_x, half_y, corner, z, mat, step=0.0092, long=0.0058, thick=0.0008):
-    """縫い目を、ぐるりと 1 周"""
-    line = [Vector((*p, z)) for p in loop(half_x, half_y, corner, 10)]
-    line.append(line[0])
-    verts, faces, left = [], [], 0.0
-    for a, b in zip(line, line[1:]):
-        size = (b - a).length
-        way = (b - a).normalized() if size > 1e-6 else Vector((1, 0, 0))
-        side = Vector((-way.y, way.x, 0))
-        while left + long < size:
-            p, q, n = a + way * left, a + way * (left + long), len(verts)
-            for m, w, h in ((p, 0.6, 0.1), ((p + q) / 2, 1, 1.0), (q, 0.6, 0.1)):
-                verts += [tuple(m + side * thick * w), tuple(m + Vector((0, 0, thick * h))), tuple(m - side * thick * w)]
-            faces += [(n, n + 1, n + 4, n + 3), (n + 1, n + 2, n + 5, n + 4), (n + 3, n + 4, n + 7, n + 6), (n + 4, n + 5, n + 8, n + 7)]
-            left += step
-        left -= size
-    return mesh('stitches', verts, faces, [mat], smooth=True)
-
-
-CASE = dict(half_x=0.456, half_y=0.291, corner=0.040)
-
-
-def corners(z0, z1, mat, top):
-    """角に打った、真鍮の当て金"""
-    for turn in range(4):
-        dish('corner', CASE['half_x'] + 0.0012, CASE['half_y'] + 0.0012, CASE['corner'] + 0.0012, [(0.012, z0), (0.004, z0 + (0.003 if top else -0.003)), (0, z0 + (0.012 if top else -0.012)), (0, z1)], mat, turns=turn, parts=9)
-
-
-def tray():
-    """アタッシュケースの下の皿。底の布が z = -0.088、縁が z = 0。奥（ちょうつがい）が y = 0、手前へ 0.582"""
-    hide, metal, thread, cloth, dim = leather(), brass(dirty=0.8), painted('thread', (0.42, 0.31, 0.18), 0.8, amount=0.1, scale=9), Skin('cloth', (0.040, 0.030, 0.024), 0.95), nickel()
-    cloth = cloth.raise_(cloth.noise(700, 2), 0.0002).paint((0.075, 0.058, 0.046), cloth.ramp(cloth.noise(14, 5), 0.4, 0.8)).done()
-    move = Matrix.Translation((0, -CASE['half_y'], 0))
-    before = set(bpy.data.objects)
-    dish('outer', **CASE, profile=[(0.020, -0.132), (0.008, -0.130), (0.002, -0.124), (0, -0.114), (0, -0.0050)], mat=hide)
-    dish('lip', **CASE, profile=[(-0.0012, -0.0085), (-0.0026, -0.0070), (-0.0026, -0.0010), (-0.0012, 0.0006), (0.0110, 0.0006), (0.0125, -0.0010), (0.0125, -0.0090)], mat=rim())
-    dish('inner', **CASE, profile=[(0.0120, -0.0060), (0.0135, -0.0100), (0.0150, -0.0760), (0.0200, -0.0850), (0.0290, -0.0880)], mat=cloth, cap=True)
-    dish('welt', **CASE, profile=[(0.0128, -0.0085), (0.0165, -0.0095), (0.0175, -0.0125), (0.0165, -0.0155), (0.0130, -0.0165)], mat=hide)
-    for z in (-0.0200, -0.1080):
-        line = stitches(CASE['half_x'] + 0.0004, CASE['half_y'] + 0.0004, CASE['corner'], z, thread)
-    corners(-0.1320, -0.0920, metal, True)
-    # 手前の掛け金と、持ち手
-    y = -CASE['half_y']
-    for x in (-0.255, 0.255):
-        bevel(slab('plate', (x - 0.034, y - 0.0040, -0.062), (x + 0.034, y + 0.002, -0.010), metal, 0), 0.0024, 3)
-        bevel(slab('slide', (x - 0.012, y - 0.0085, -0.040), (x + 0.012, y - 0.003, -0.022), dim, 0), 0.0020, 3)
-        for sx in (-0.027, 0.027):
-            for z in (-0.055, -0.017):
-                screw(x + sx, z, y - 0.0040, dim, 0.0028, sx * 3000)
-    for x in (-0.078, 0.078):
-        bevel(slab('seat', (x - 0.013, y - 0.0050, -0.078), (x + 0.013, y + 0.002, -0.048), metal, 0), 0.0024, 3)
-        torus('loop', (x, y - 0.0110, -0.063), (1, 0, 0), 0.0100, 0.0024, metal, 10, 24)
-    grip = curve([(-0.078, y - 0.0180, -0.063), (-0.070, y - 0.0330, -0.063), (-0.040, y - 0.0420, -0.063), (0.040, y - 0.0420, -0.063), (0.070, y - 0.0330, -0.063), (0.078, y - 0.0180, -0.063)], 6)
-    n = len(grip)
-    pipe('grip', grip, [0.0055 + 0.0045 * math.sin(math.pi * i / (n - 1)) ** 0.6 for i in range(n)], hide, 18)
-    for x in (-0.30, 0.30):
-        rod('hinge', 0.0052, x - 0.040, x + 0.040, 0.0005, metal, y=CASE['half_y'] + 0.0030)
-    for one in [one for one in bpy.data.objects if one not in before]:
-        one.matrix_world = move @ one.matrix_world
-
-
-def lid():
-    """アタッシュケースのふた。閉じた形（縁が z = 0、天が z = 0.062）で作り、サイトの側で、奥の縁を軸に開く"""
-    hide, metal, thread, cloth, strap = leather(), brass(dirty=0.8), painted('thread', (0.42, 0.31, 0.18), 0.8, amount=0.1, scale=9), Skin('cloth', (0.075, 0.050, 0.036), 0.92), leather('strap', (0.15, 0.072, 0.036), 340)
-    cloth = cloth.raise_(cloth.noise(700, 2), 0.0002).paint((0.115, 0.080, 0.058), cloth.ramp(cloth.noise(12, 5), 0.4, 0.8)).grime((0.02, 0.014, 0.010), 0.02, 0.8).done()
-    move = Matrix.Translation((0, -CASE['half_y'], 0))
-    before = set(bpy.data.objects)
-    dish('outer', **CASE, profile=[(0, 0.0050), (0, 0.046), (0.002, 0.056), (0.008, 0.062), (0.020, 0.064)], mat=hide, cap=True)
-    dish('lip', **CASE, profile=[(0.0125, 0.0090), (0.0125, 0.0010), (0.0110, -0.0002), (-0.0012, -0.0002), (-0.0026, 0.0010), (-0.0026, 0.0070), (-0.0012, 0.0085)], mat=rim())
-    inner = dish('inner', **CASE, profile=[(0.0290, 0.0560), (0.0200, 0.0535), (0.0150, 0.0450), (0.0135, 0.0100), (0.0120, 0.0060)], mat=cloth)
-    ring = loop(CASE['half_x'] - 0.029, CASE['half_y'] - 0.029, 0.011)
-    mesh('floor', [(x, y, 0.0560) for x, y in ring], [tuple(range(len(ring)))[::-1]], [cloth])
-    dish('welt', **CASE, profile=[(0.0130, 0.0165), (0.0165, 0.0155), (0.0175, 0.0125), (0.0165, 0.0095), (0.0128, 0.0085)], mat=hide)
-    for z in (0.0200,):
-        stitches(CASE['half_x'] + 0.0004, CASE['half_y'] + 0.0004, CASE['corner'], z, thread)
-    corners(0.0640, 0.0300, metal, False)
-    # 内側の物入れ：革の袋と、とめ具
-    x0, x1, y0, y1 = -0.39, 0.39, -0.02, 0.225
-    n = 40
-    verts, faces = [], []
-    for j in range(7):
-        for i in range(n + 1):
-            u, v = i / n, j / 6
-            puff = 0.016 * math.sin(math.pi * min(1, v * 1.4)) * (0.8 + 0.2 * math.cos(u * TAU * 3))
-            verts.append((x0 + (x1 - x0) * u, y1 + (y0 - y1) * v, 0.0545 - puff))
-    for j in range(6):
-        for i in range(n):
-            a = j * (n + 1) + i
-            faces.append((a, a + 1, a + n + 2, a + n + 1))
-    pocket = mesh('pocket', verts, faces, [strap], smooth=True)
-    pocket.modifiers.new('thick', 'SOLIDIFY').thickness = 0.002
-    bevel(slab('trim', (x0 - 0.004, y0 - 0.014, 0.046), (x1 + 0.004, y0 + 0.004, 0.054), hide, 0), 0.0025, 3)
-    for x in (-0.13, 0.13):
-        bevel(slab('tab', (x - 0.016, y0 - 0.050, 0.0425), (x + 0.016, y0 + 0.060, 0.0455), hide, 0), 0.0012, 2)
-        stud = lathe('stud', [(0, -0.0040), (0.0050, -0.0036), (0.0066, -0.0010), (0.0066, 0.001)], metal, 22)
-        stud.location = (x, y0 + 0.042, 0.0425)
-    for x in (-0.255, 0.255):
-        bevel(slab('hasp', (x - 0.018, -CASE['half_y'] - 0.0045, 0.0060), (x + 0.018, -CASE['half_y'] + 0.002, 0.030), metal, 0), 0.0020, 3)
-    for one in [one for one in bpy.data.objects if one not in before]:
-        one.matrix_world = move @ one.matrix_world
-
-
 TOP = ((0, 89), (30, 40))
 MAKERS = {
     'pistol': lambda: craft('re-pistol', lying(pistol), 1024, TOP, 32, 0.5, 0.012),
@@ -535,8 +402,6 @@ MAKERS = {
     'flash': lambda: craft('re-flash', lying(flash), 512, TOP, 32, 0.5, 0.012),
     'shells': lambda: craft('re-shells', lying(shells), 512, TOP, 32, 0.5, 0.012),
     'medkit': lambda: craft('re-medkit', lying(medkit), 512, TOP, 34, 0.5, 0.02),
-    'tray': lambda: craft('re-tray', tray, 1024, ((0, 60), (200, 30)), 40, 0.6, 0.06),
-    'lid': lambda: craft('re-lid', lid, 1024, ((0, -50), (200, 40)), 40, 0.6, 0.05),
 }
 
 if __name__ == '__main__':
