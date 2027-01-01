@@ -4,7 +4,7 @@ import type { Passage } from './types';
 const FRAGMENT = `${HEAD}
 /** 狭い画面の版面なら 1（styles/world-astro-phone.css と同じ境目） */
 uniform float slim;
-const vec3 WHITE = vec3(0.965, 0.972, 1.0), ORANGE = vec3(1.0, 0.43, 0.10), GREEN = vec3(0.45, 0.83, 0.29);
+const vec3 WHITE = vec3(0.965, 0.972, 1.0), ORANGE = vec3(1.0, 0.43, 0.10);
 
 /** ページと同じ、青い空。d は、星球の縁までの遠さ */
 vec3 sky_(vec2 p, float d) {
@@ -17,21 +17,35 @@ vec3 sky_(vec2 p, float d) {
   return c + vec3(0.7, 0.85, 1.0) * step(0.74, k) * smoothstep(0.034, 0.016, spot);
 }
 float square(float x) { return x * x; }
-/** ページの草地（lib/stage/astro/soils.ts）と同じ、厚い葉の重なり。n は、星球の面の向き。ふたが飛んで、輪の内側にページが見えたとき、地面がつながって見えるように */
-vec3 leafy(vec3 n) {
-  // 真上から測った角度を、そのまま升目にする。端でも、葉が伸びない
-  vec2 g = atan(n.xz, vec2(n.y)) * 17.0, id = floor(g);
-  vec3 c = GREEN * 0.42;
-  float top = -1.0;
-  for (int i = 0; i < 9; i++) {
-    vec2 k = id + vec2(i % 3 - 1, i / 3 - 1), d = g - k - 0.2 - 0.6 * vec2(hash(k + 1.7), hash(k + 4.1));
-    float high = hash(k + 8.3), far = length(d), petal = abs(cos(atan(d.y, d.x) * 2.5 + high * TAU)), rim = 0.30 + 0.56 * sqrt(petal) - far;
-    if (rim <= 0.0 || high < top) continue;
-    top = high;
-    c = GREEN * mix(0.62, 1.20, smoothstep(0.0, 0.46, far)) * (0.88 + 0.16 * high) * mix(0.62, 1.0, smoothstep(0.0, 0.09, rim)) * (1.0 - 0.16 * smoothstep(0.99, 1.0, petal));
+/**
+ * ページの芝（lib/stage/astro/blade.ts）と同じ、1 枚ずつ立つ葉。手前の列から調べて、はじめに当たった葉の色を返す。
+ * from は星球の真ん中から見た場所、big はその半径。ふたが飛んで、輪の内側にページが見えたとき、芝がつながって見えるように
+ */
+vec4 leafy(vec2 from, float big) {
+  // 狭い画面では、星球の下のほうまで見える。葉を大きくし、列をつめて、列の間が輪の縞に見えないようにする
+  float much = slim > 0.5 ? 1.55 : 1.0, down = big - length(from), tall = big * 0.040 * much, along = atan(from.x, from.y) * 19.0 / much, step_ = slim > 0.5 ? 0.032 : 0.046;
+  if (down < -tall) return vec4(0.0);
+  float row = floor(acos(clamp(1.0 - (down + tall * 1.1) / big, -1.0, 1.0)) / step_);
+  for (float k = 0.0; k < 9.0; k++) {
+    // この列の根もとから測った、葉の上での高さ（先が 1）
+    float id = row - k, base = big * (1.0 - cos((id + 0.5) * step_)), high = (base - down) / tall;
+    if (id < 0.0 || high < -0.22 * much) break;
+    float u = along * (1.0 + 0.02 * id) + hash(vec2(id, 3.7)) * 9.0, cell = floor(u * 2.0);
+    for (float i = -2.0; i < 3.0; i++) {
+      // 1 株の葉は、左右へ 1 枚ずつ、弓なりに開く
+      vec2 one = vec2(cell + i, id);
+      float luck = hash(one + 1.3), mid = u - (cell + i + 0.5 + 0.7 * (hash(one + 7.9) - 0.5)) * 0.5;
+      vec2 t = (high + 0.44 * much * (hash(one + 9.1) - 0.5)) / vec2(0.62 + 0.38 * luck, 0.62 + 0.38 * hash(one + 5.1)), bow = (0.10 + 0.66 * t) * t * vec2(0.35 + 0.65 * hash(one + 2.9), -0.35 - 0.65 * luck);
+      vec2 side = (mid - bow) / (0.195 * (0.60 + 0.40 * sin(min(t * 2.4, 1.0) * 1.57)) * max(vec2(0.001), 1.0 - t * t)) + step(1.0, t) * 9.0;
+      bool left = abs(side.y) < abs(side.x);
+      float at = left ? side.y : side.x, up = left ? t.y : t.x;
+      if (abs(at) > 1.0 || up < 0.0) continue;
+      vec3 c = mix(vec3(0.07, 0.38, 0.08), vec3(0.20, 0.70, 0.12), smoothstep(0.0, 0.42, up));
+      c = mix(c, vec3(0.52, 0.90, 0.24), smoothstep(0.30, 1.0, up) * 0.78 + 0.14 * smoothstep(0.6, 1.0, abs(at)));
+      return vec4(c * (slim > 0.5 ? 0.82 : 1.0) * (1.0 + (left ? 0.13 : -0.13) * sign(at)) * mix(vec3(0.82, 0.90, 0.92), vec3(1.14, 1.05, 0.95), hash(one + 11.0)), 1.0);
+    }
   }
-  // 地平の近くは、葉が細かくつぶれるので、平らな色へ戻す
-  return mix(GREEN * 0.92, c, smoothstep(0.04, 0.22, n.z));
+  return vec4(vec3(0.07, 0.36, 0.09), step(0.0, down));
 }
 /** つやのある樹脂の、光の当たり方。n は面の向き */
 vec3 gloss(vec3 tint, vec3 n) {
@@ -104,11 +118,9 @@ void main() {
 
   vec3 c = sky_(p, hill);
   // 緑の星球。ページの表紙と、同じ所にある
-  float ground = smoothstep(pixel, -pixel, hill);
-  vec2 from01 = vec2(p.x, p.y - top + big) / big;
-  vec3 grass = ground > 0.0 ? leafy(vec3(from01, sqrt(max(0.0, 1.0 - dot(from01, from01))))) * mix(0.94, 1.10, smoothstep(-0.55, 0.0, hill)) : vec3(0.0);
+  vec4 grass = leafy(vec2(p.x, p.y - top + big), big);
   float shadow = ease(0.55, 0.75, time) * exp(-square((p.x) / 0.36) - square((p.y - top + 0.035) / 0.05));
-  c = mix(c, grass * (1.0 - 0.5 * shadow), ground);
+  c = mix(c, grass.rgb * (1.0 - 0.5 * shadow), grass.a);
   if (time <= 0.0) c = over(space(p), emblem(p));
   else {
     // 玉の中の宇宙：縁へ行くほど、丸く引きこまれる

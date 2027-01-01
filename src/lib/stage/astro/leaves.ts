@@ -11,11 +11,11 @@ function pile() {
   return {
     put(p: Vector3, n: Vector3, c: Color) { at.push(p.x, p.y, p.z); out.push(n.x, n.y, n.z); tint.push(c.r, c.g, c.b); return at.length / 3 - 1; },
     face(a: number, b: number, c: number) { index.push(a, b, c); },
-    done(make = LEAF) {
+    done() {
       const shape = new BufferGeometry();
       for (const [name, list] of [['position', at], ['normal', out], ['color', tint]] as const) shape.setAttribute(name, new BufferAttribute(new Float32Array(list), 3));
       shape.setIndex(index);
-      return finish(shape, make);
+      return finish(shape, LEAF);
     },
   };
 }
@@ -43,25 +43,4 @@ export function crown(r: number, [x, y, z]: readonly [number, number, number], s
   }
   // 葉のすき間からのぞく、暗い中身
   return join(all.done(), paint(blob(r * 0.97, r * 0.97, r * 0.97, 2, 16).translate(x, y, z), deep));
-}
-
-/** 草の株：先へ行くほど細く明るい、厚みのある葉。真ん中で折れて、表にも裏にも光が流れる。[横・丈・倒れ・向き] を、葉の数だけ */
-export function tuft(blades: readonly (readonly [x: number, high: number, lean: number, yaw: number])[], root: string, tip: string, wide = 0.085) {
-  const all = pile(), [low, high, pick] = [new Color(root), new Color(tip), new Color()], [p, n, across, way] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()], rows = 5;
-  for (const [x, tall, lean, yaw] of blades) for (const side of [1, -1]) {
-    across.set(Math.cos(yaw), 0, -Math.sin(yaw));
-    way.set(Math.sin(yaw), 0, Math.cos(yaw));
-    const ids: number[][] = [];
-    for (let j = 0; j <= rows; j++) {
-      const t = j / rows, w = wide * (1 - t ** 1.7) * (0.7 + 0.6 * Math.min(1, t * 3)), bend = lean * t * t;
-      ids.push([-1, 0, 1].map(k => {
-        p.set(x, -0.05 + tall * (t - 0.16 * Math.abs(lean) * t * t), 0).addScaledVector(way, bend * tall).addScaledVector(across, k * w * 0.5).addScaledVector(way, (Math.abs(k) - 0.5) * w * 0.34);
-        // 向きは、地面の上向きへ寄せておく（1 枚ずつの裏表で、明るさがちらつかない）
-        n.copy(way).multiplyScalar(side * 0.8).addScaledVector(across, k * 0.5).addScaledVector(UP, 0.75 + lean * side * 0.4).normalize();
-        return all.put(p, n, pick.copy(low).lerp(high, t ** 0.8 * (k ? 1 : 0.82)));
-      }));
-    }
-    for (let j = 0; j < rows; j++) for (const k of [0, 1]) { const [a, b, c, d] = [ids[j][k], ids[j][k + 1], ids[j + 1][k], ids[j + 1][k + 1]]; if (side > 0) { all.face(a, b, c); all.face(b, d, c); } else { all.face(a, c, b); all.face(b, c, d); } }
-  }
-  return all.done([0, 0.5, 0.12]);
 }

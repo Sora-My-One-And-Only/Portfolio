@@ -2,8 +2,8 @@ import { DataTexture, LinearFilter, RepeatWrapping, SRGBColorSpace, type Texture
 import table from '../../../assets/surfaces/gpt/table.json';
 import { skinUrl, tiling } from '../skins';
 
-/** 絵で敷く地面：葉の草地・丸石・色紙のかけら。art は色だけ、mat は R=右への傾き・G=上への傾き・B=すき間ほど暗い。くり返し 1 回分の長さ（星球の半径が 10）と、色の平均は、絵の表にある */
-const LAID = { lawn: 'toy-lawn', stone: 'toy-pebbles', flake: 'toy-flakes' } as const;
+/** 絵で敷く地面：丸石・色紙のかけら。art は色だけ、mat は R=右への傾き・G=上への傾き・B=すき間ほど暗い。くり返し 1 回分の長さ（星球の半径が 10）と、色の平均は、絵の表にある */
+const LAID = { stone: 'toy-pebbles', flake: 'toy-flakes' } as const;
 const per = (id: keyof typeof LAID) => (10 / table[LAID[id]].size[0]).toFixed(4);
 /** 絵が届くまでと、届かなかったときの、1 色の絵（色は、絵の平均） */
 function plain(rgb: [number, number, number], colour: boolean) {
@@ -17,7 +17,7 @@ function plain(rgb: [number, number, number], colour: boolean) {
 export function soils() {
   const flat: [number, number, number] = [128, 128, 255];
   const maps: Record<string, { value: Texture }> = {
-    lawnArt: { value: plain([85, 172, 16], true) }, lawnMat: { value: plain(flat, false) }, stoneArt: { value: plain([238, 165, 92], true) }, stoneMat: { value: plain(flat, false) },
+    stoneArt: { value: plain([238, 165, 92], true) }, stoneMat: { value: plain(flat, false) },
     flakeArt: { value: plain([190, 172, 245], true) }, flakeMat: { value: plain(flat, false) }, sandMat: { value: plain(flat, false) },
   };
   const take = async (name: string, url: string, colour: boolean) => { try { const one = await tiling(url, colour, 2), old = maps[name].value; maps[name].value = one; old.dispose(); } catch { /* 届かなければ、1 色のまま */ } };
@@ -30,12 +30,12 @@ export function soils() {
  * 出したもの：earth（色）・lean（面の傾き。p か q の座標）・rough・coat・open（すき間の暗さ。1 で、開けている）
  */
 export const SOILS = `
-uniform sampler2D lawnArt, lawnMat, stoneArt, stoneMat, flakeArt, flakeMat, sandMat;
+uniform sampler2D stoneArt, stoneMat, flakeArt, flakeMat, sandMat;
 uniform float tide;
 vec3 earth, lean; float rough, coat, open;
 /** k 番の章の絵を読む。読むのは、その章の 1 枚だけ */
-vec3 inkOf(int k, vec2 u, vec2 x, vec2 y) { if (k == 0) return textureGrad(lawnArt, u, x, y).rgb; if (k == 1) return textureGrad(stoneArt, u, x, y).rgb; return textureGrad(flakeArt, u, x, y).rgb; }
-vec3 matOf(int k, vec2 u, vec2 x, vec2 y) { if (k == 0) return textureGrad(lawnMat, u, x, y).rgb; if (k == 1) return textureGrad(stoneMat, u, x, y).rgb; return textureGrad(flakeMat, u, x, y).rgb; }
+vec3 inkOf(int k, vec2 u, vec2 x, vec2 y) { if (k == 1) return textureGrad(stoneArt, u, x, y).rgb; return textureGrad(flakeArt, u, x, y).rgb; }
+vec3 matOf(int k, vec2 u, vec2 x, vec2 y) { if (k == 1) return textureGrad(stoneMat, u, x, y).rgb; return textureGrad(flakeMat, u, x, y).rgb; }
 /** i 番（横・上・前後）の向きから写すときの座標。xy が絵の向き、z が奥行き */
 vec3 facet(int i, vec3 v) { return i == 0 ? v.zyx : i == 1 ? v.xzy : v; }
 /** 絵を読む所（u）と、画面の 1 画素あたりの動き（x・y）。中心からの角度をそのまま長さにするので、端でも伸びない */
@@ -77,15 +77,11 @@ void pads(vec3 q, out vec3 mid, out float tall) {
 /** k 番の章の地面。near は、次の章との境までの道のり（ラジアン）。low は、その章の色、inked は、作品の色が届いた升の色を返す所。計算するのは、その章の分だけ */
 void soil(int k, vec3 p, vec3 px, vec3 py, vec3 q, float near, vec3 low) {
   switch (k) {
-  case 0: case 1: case 5: {
-    lay(k, p, px, py, k == 0 ? ${per('lawn')} : k == 1 ? ${per('stone')} : ${per('flake')});
-    if (k == 0) {
-      // 星球が遠くて、葉が数画素しかないときは、1 枚ずつの明暗をやわらげる（細かい斑点に見えるため）
-      float tiny = 0.6 * smoothstep(0.014, 0.036, length(px)); earth = mix(earth, vec3(${table[LAID.lawn].mean.join(', ')}), tiny); open = mix(open, 0.9, tiny); lean *= 1.0 - tiny;
-      // 広い目で見た、草の濃い所と薄い所
-      float wide = drift(p * 0.9 + 0.4); earth *= mix(vec3(0.80, 0.90, 0.95), vec3(1.16, 1.06, 0.95), smoothstep(-0.6, 0.6, wide)); earth *= mix(vec3(0.50, 0.58, 0.60), vec3(0.84, 0.86, 0.80), open);
-      lean *= 0.85; rough = mix(0.85, 0.58, open); coat = 0.12 * open;
-    } else if (k == 1) {
+  // 芝の生えている土。葉（lawn.ts）のすき間から、少しだけ見える
+  case 0: earth = low * mix(vec3(0.05, 0.11, 0.09), vec3(0.09, 0.19, 0.12), smoothstep(-0.6, 0.6, drift(p * 0.9 + 0.4))); lean = vec3(0.0); rough = 0.95; coat = 0.0; open = 0.7; break;
+  case 1: case 5: {
+    lay(k, p, px, py, k == 1 ? ${per('stone')} : ${per('flake')});
+    if (k == 1) {
       float lid = smoothstep(0.5, 0.9, open); earth *= mix(0.86, 1.06, lid); lean *= mix(0.3, 0.95, lid); rough = mix(0.88, 0.3, lid); coat = lid;
     } else {
       earth *= mix(0.66, 1.04, open); rough = 0.36; coat = 0.55 * open; lean *= 1.1;

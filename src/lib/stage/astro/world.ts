@@ -6,10 +6,11 @@ import { strain } from '../../strain';
 import { built } from '../send';
 import { bits } from './bits';
 import { cable } from './cable';
-import { crew } from './crew';
+import { crew, stands } from './crew';
 import { deck, onCue, spot } from './deck';
-import { garden } from './garden';
+import { feet, garden } from './garden';
 import { host, VISOR } from './host';
+import { lawn } from './lawn';
 import { NOON, plant, planet, R } from './planet';
 import { DYES, GAP, pods } from './pods';
 import { facing, nearest, rig } from './rig';
@@ -40,7 +41,7 @@ export const ASTRO_WORLD: Staged = {
     renderer.setPixelRatio(1);
 
     const scene = new Scene(), eye = rig(), camera = eye.camera, globe = planet(), ball = globe.ball, lamp = lights(light ? 1024 : 2048), back = sky();
-    const parts: { green: ReturnType<typeof garden>; sign: ReturnType<typeof title>; folk: ReturnType<typeof crew>; pod: ReturnType<typeof pods>; face: ReturnType<typeof host>; dust: ReturnType<typeof bits>; cord: ReturnType<typeof cable> } = {} as never;
+    const parts: { green: ReturnType<typeof garden>; grass: ReturnType<typeof lawn>; sign: ReturnType<typeof title>; folk: ReturnType<typeof crew>; pod: ReturnType<typeof pods>; face: ReturnType<typeof host>; dust: ReturnType<typeof bits>; cord: ReturnType<typeof cable> } = {} as never;
     let [raf, last, clock, stopped, quality, size] = [0, 0, 0, false, 1, ''];
     const weary = strain(25, 30, 0.84, 0.5);
     let [angle, fast, belt, whirl, chapter] = [0, 0, 0, 0, 0];
@@ -66,7 +67,7 @@ export const ASTRO_WORLD: Staged = {
       if (here === 3 && parts.face.spot.distanceTo(a) < 6.2) return knock();
       if (here === 5 && TREE.distanceTo(a) < 3.4) shake(0.42);
       if (a.length() > R + 2.6) return;
-      parts.green.knock(a); parts.folk.startle(a);
+      parts.green.knock(a); parts.grass.knock(a); parts.folk.startle(a);
       parts.dust.spray(b.copy(a).setLength(R + 0.1), c.copy(a).normalize(), 5, 3.4, 0.7);
       blip(here);
     }
@@ -111,7 +112,7 @@ export const ASTRO_WORLD: Staged = {
     }
 
     function draw(dt: number, gap: number) {
-      const { green, sign, folk, pod, face, dust, cord } = parts, [wide, high, scale] = fit(), page = still(), here = page === null ? sitting() : null;
+      const { green, grass, sign, folk, pod, face, dust, cord } = parts, [wide, high, scale] = fit(), page = still(), here = page === null ? sitting() : null;
       // 席と章：トップページの章 → 専用ページの隅、の順に重ねる
       const ease = (value: number, goal: number, speed: number) => calm || first ? goal : value + (goal - value) * Math.min(1, dt * speed);
       if (here) { seat = here.seat; chapter = calm ? Math.round(here.chapter) : here.chapter; } else if (page !== null) chapter = page;
@@ -161,12 +162,15 @@ export const ASTRO_WORLD: Staged = {
         spread = Math.round(half * 40) / 40;
         // 字の立つ所より手前に、地平の線（いちばん高く見える地面）があるので、そこに隠れる分だけ、字を持ち上げる
         lift = Math.round(clamp((low - Math.min(...Array.from({ length: 30 }, (_, i) => at(i * 0.03)))) / (low - up), 0, 0.5) * 50) / 50;
-        room = Math.round(clamp((low - mark - high * 0.006) / (low - up) - lift, 0.8, 6) * 10) / 10;
+        // 芝の葉の分だけ、さらに持ち上げる
+        const foot = at(LAT, lift); lift += grass.fit(half, high > wide * 1.1, lat => (at(lat) - foot) / (low - up));
+        room = Math.round(clamp((low - mark - high * 0.006) / (low - up) - lift, 0.8, 6) * 20) / 20;
       }
       sign.tick(dt, deck.title, deck.locale, 1.66 * spread, room, lift, seen(0), over, calm);
       if (sign.den.ready) { folk.move('letter', sign.den.spot, sign.den.base); folk.perch(sign.perches()); }
       folk.move('knock', face.den.spot, face.den.base);
-      green.tick(dt, turn, seen, { at: mouse.at, by: mouse.by }, roll, calm, clamp((sign.tall() - 0.2) / 0.55, 0.3));
+      green.tick(dt, turn, seen, { at: mouse.at, by: mouse.by }, roll, calm);
+      grass.tick(dt, now, { at: mouse.at, by: mouse.by }, b.copy(roll).applyQuaternion(undo), calm);
       const finale = deck.found.size >= 5 ? soft(5.8, 6, now) : 0;
       const shown = (id: string) => id === 'letter' ? 1 : id === 'knock' ? +face.open : id === 'tree' ? 0.86 : id === 'cable' ? deck.tug : 0;
       folk.tick(dt, turn, seen, { at: a.copy(mouse.at).addScaledVector(b.set(0, 0, 9).applyQuaternion(undo), 1), live: mouse.live && mouse.free && mouse.at.y < 90 }, speed, b.copy(roll).applyQuaternion(undo), deck.found, shown, finale, calm);
@@ -204,7 +208,9 @@ export const ASTRO_WORLD: Staged = {
       scene.environment = await reflections(renderer); if (stopped) return;
       scene.environmentIntensity = 0.9;
       scene.add(back.quad, lamp.all, ball);
-      await rest(); parts.green = garden(light); ball.add(parts.green.all);
+      await rest(); parts.green = garden(); ball.add(parts.green.all);
+      // 物とロボットの足もとをよけて、芝を生やす
+      await rest(); parts.grass = lawn(globe.shared.edges, globe.shared.unspin, [...feet(0), ...stands(0).map(({ lon, lat, size }) => ({ at: plant(0, lon, lat, q, new Vector3()), r: 0.12 * size }))], light); ball.add(parts.grass.all);
       await rest(); parts.sign = title(); ball.add(parts.sign.all);
       await rest(); parts.folk = crew(); ball.add(parts.folk.all);
       await rest(); parts.pod = pods(); ball.add(parts.pod.all);
@@ -231,7 +237,7 @@ export const ASTRO_WORLD: Staged = {
       stopped = true;
       cancelAnimationFrame(raf);
       heard();
-      parts.sign?.stop();
+      parts.sign?.stop(); parts.grass?.stop();
       globe.stop();
       canvas.removeEventListener('webglcontextlost', lost);
       removeEventListener('pointermove', point);

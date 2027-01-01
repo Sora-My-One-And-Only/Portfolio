@@ -76,7 +76,7 @@ export function title() {
   const [q, s] = [new Quaternion(), new Vector3()];
   let clock = 0;
   return {
-    all, den, hidden: () => hidden, perches: () => perches, tall: () => tall,
+    all, den, hidden: () => hidden, perches: () => perches,
     near(at: Vector3) { let [best, far] = [-1, 0.95]; signs.forEach((one, i) => { const d = s.copy(one.spot).addScaledVector(AWAY.set(0, 1, 0).applyQuaternion(one.base), one.size * 0.45).distanceTo(at) / one.size; if (d < far) { far = d; best = i; } }); return best; },
     push(i: number) {
       const one = signs[i];
@@ -88,7 +88,7 @@ export function title() {
     },
     /** widest は、字の並びが広がってよい角度。room は、地面から標志までの高さ。lift は、地平の線に隠れる高さ（字の足もとを、そこまで持ち上げる。隠れると、P が D に見える） */
     tick(dt: number, words: AstroTitle, locale: Locale, widest: number, room: number, lift: number, seen: boolean, over: number, calm: boolean) {
-      const key = `${locale}:${words.rows.join('/')}:${widest.toFixed(2)}:${room.toFixed(1)}:${lift}`;
+      const key = `${locale}:${words.rows.join('/')}:${widest.toFixed(2)}:${room.toFixed(2)}:${lift}`;
       if (words.rows.length && key !== made && !building) { made = key; void build(words, locale, widest, room, lift); clock = 0; }
       if (seen) clock += dt;
       for (const [i, one] of signs.entries()) {
