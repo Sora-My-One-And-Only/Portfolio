@@ -63,6 +63,8 @@
 @keyframes pt-arrive { from { opacity: 0; transform: translateX(18px); } }
 
 /* ---- 03 分析：琥珀色の文字の端末 ---- */
+/* 記事が少なくても、1 画面の高さは取る。短いと、縦に長い窓では、読んでいるうちに、うしろが次の部屋へ移ってしまう */
+.pt-analysis { align-content: start; min-height: 100svh; }
 .pt-terminal { --amber: #ffb547; --amber-2: #e39a35; padding: 24px 18px 30px; background: #0d0702; border-radius: 10px; color: var(--amber); font-family: 'IBM Plex Mono', 'Noto Sans JP', 'Noto Sans SC', monospace; text-shadow: 0 0 9px rgb(255 160 40 / 0.45); }
 .pt-list h2 { font-size: 27px; font-weight: 500; }
 .pt-list > p { margin-top: 6px; font-size: 15px; line-height: 1.6; color: var(--amber-2); }

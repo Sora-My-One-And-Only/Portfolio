@@ -55,6 +55,8 @@
 .rs-works .world-more button:hover { color: #fff; border-color: #eab05f; }
 
 /* ---- ゲーム分析：武器商人の品書き ---- */
+/* 記事が少なくても、1 画面の高さは取る。短いと、縦に長い窓では、読んでいるうちに、うしろが次の部屋へ移って真っ暗になる */
+.rs-stall { align-content: start; min-height: 100svh; }
 .rs-wares { padding: 22px 18px 26px; background: rgb(10 11 13 / 0.84); }
 .rs-wares > p { margin: 8px 0 16px; font-size: 16px; line-height: 1.7; color: var(--c-ink-2); }
 .rs-wares ol { margin-bottom: 18px; }
