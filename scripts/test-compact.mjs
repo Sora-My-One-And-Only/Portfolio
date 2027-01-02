@@ -74,6 +74,15 @@ test('省資源の一覧で使う各表紙は同じ比率の小さい WebP、本
   }
 });
 
+test('裏のスレッドで描いても、public の絵は、ページと同じ場所から読む', () => {
+  const js = buildSync({ entryPoints: ['src/lib/asset-url.ts'], bundle: true, write: false, format: 'cjs', define: { 'import.meta.env.BASE_URL': '"./"' } }).outputFiles[0].text;
+  const from = (document, self) => { const module = { exports: {} }; new Function('module', 'exports', 'document', 'self', js)(module, module.exports, document, self); return module.exports.assetUrl; };
+  assert.equal(from({}, {})('analysis/a.webp'), './analysis/a.webp');
+  const worker = from(undefined, { location: { href: 'https://example.test/Portfolio/assets/world.worker-abc.js' } });
+  assert.equal(worker('analysis/a.webp'), 'https://example.test/Portfolio/analysis/a.webp');
+  assert.equal(worker('https://example.test/b.webp'), 'https://example.test/b.webp');
+});
+
 test('一度の引っ掛かりや休止中は画質を落とさず、遅れが続くと段階的に下げて下限を守る', () => {
   const small = rasterBudget(true, 25, 30, 0.5, 0.84, 30);
   const full = rasterBudget(false, 25, 30, 0.5, 0.84, 30);
