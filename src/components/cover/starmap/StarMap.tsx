@@ -44,9 +44,11 @@ export const StarMap: FC<{
   /** 真ん中の標志が落ち着いたか（hooks/useGateSettled.ts）。それまでは、ボタンを出さない */
   settled: boolean;
   entering: boolean;
+  /** 標志の絵が間に合わない。待たずに飛びこむ */
+  late: boolean;
   onEnter: (place: Place, flight: Promise<void>) => Promise<void>;
   ref: Ref<StarMapControl>;
-}> = ({ locale, stage, showing, onPreview, settled, entering, onEnter, ref }) => {
+}> = ({ locale, stage, showing, onPreview, settled, entering, late, onEnter, ref }) => {
   const t = WORLD_COPY[locale];
   const [root, canvas, icon, knob] = [useRef<HTMLDivElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLButtonElement>(null)];
   const seats = useRef<(HTMLButtonElement | null)[]>([]);
@@ -65,7 +67,7 @@ export const StarMap: FC<{
   const chosen = going ?? picked;
   const pointed = chosen ? indexOf(chosen) : -1;
 
-  const { pull, front, spread, life } = useStarMap({ open, picked: pointed, origin, diving: going !== null, aligned: going === showing }, images, {
+  const { pull, front, spread, life } = useStarMap({ open, picked: pointed, origin, diving: going !== null, aligned: going === showing, late }, images, {
     root, canvas, icon, stage, seats,
     onArrive() { landed.current?.(); },
   });

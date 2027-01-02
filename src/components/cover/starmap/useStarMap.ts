@@ -62,6 +62,8 @@ export interface MapState {
   diving: boolean;
   /** 飛びこむ球と、そこから現れる標志がそろった */
   aligned: boolean;
+  /** 標志の絵が間に合わない。そろうのを待たずに飛びこみ、画布に残っている別の標志は見せない */
+  late: boolean;
 }
 
 /**
@@ -228,7 +230,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         const scale = dive > 0 ? mix(1, goal, held) : Math.min(mix(1, goal, held), 1 - 0.7 * smooth(phase, 0.02, 0.5));
         logo.style.transform = held + led > 0.001 ? `translate(${(x - wide / 2) * led}px, ${(y - high / 2) * led}px) scale(${scale})` : '';
         // 0 にすると、ブラウザが絵を手放し、また現れるときに描き直して、画面が止まる。目に見えない濃さを残す
-        logo.style.opacity = `${Math.max(1 - smooth(phase, 0.72, 0.8), reveal, 0.002)}`;
+        const other = now.current.late && !now.current.aligned;
+        logo.style.opacity = `${Math.max(other ? 0 : 1 - smooth(phase, 0.72, 0.8), reveal, 0.002)}`;
       });
       const aimed = picked >= 0 ? SPOTS[picked].home : 0;
       ropes.slice(SPOTS.length).forEach((rope, i) => Object.assign(rope, { lit: aimed === i + 1 ? 0.5 * lit[picked] : 0, strength: 0.8 * (1 - smooth(dive, 0.25, 0.55)), grown: smooth(phase, 0.42, 0.78) }));
@@ -292,8 +295,8 @@ export function useStarMap(state: MapState, pictures: Picture[], { root, canvas,
         if (diving) {
           // 星図が透け始める（veil、0.5 から）までは、下の宇宙は見えない。先に動かすと、3 枚の画布が重なって、飛びこむ動きが重くなる
           if (dive > WAKES) back();
-          const limit = now.current.aligned ? 1 : 0.22;
-          dive = calm.matches ? (now.current.aligned ? 1 : 0) : Math.min(limit, dive + step / DIVES);
+          const clear = now.current.aligned || now.current.late;
+          dive = calm.matches ? Number(clear) : Math.min(clear ? 1 : 0.22, dive + step / DIVES);
         } else {
           dive = 0;
           phase = calm.matches ? (open ? 1 : 0) : clamp(phase + (open ? step / OPENS : -step / CLOSES));

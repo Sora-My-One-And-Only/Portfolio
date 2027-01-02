@@ -203,3 +203,12 @@ test('順に替えて鳴らす音は、書いてある数だけ、ファイル�
   const named = Object.entries(JSON.parse(takes.replaceAll("'", '"'))).flatMap(([name, many]) => Array.from({ length: many - 1 }, (_, at) => `${name}-${at + 2}.mp3`));
   assert.deepEqual(found.sort(), named.sort());
 });
+
+test('出入りの音の大きさの表は、ファイルのある音だけを、下げる方向にだけ直す', () => {
+  const levels = JSON.parse(readFileSync('src/lib/audio/passage-levels.json', 'utf8'));
+  const files = new Set(readdirSync('public/audio/worlds', { recursive: true }).map(file => file.replaceAll('\\', '/')));
+  for (const [cue, worlds] of Object.entries(levels)) for (const [world, level] of Object.entries(worlds)) {
+    assert.ok(files.has(`${world}/${cue}.mp3`), `${world}/${cue}`);
+    assert.ok(level > 0.2 && level < 1, `${world}/${cue}: ${level}`);
+  }
+});

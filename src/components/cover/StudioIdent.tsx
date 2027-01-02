@@ -19,7 +19,7 @@ export interface IdentControl {
   show: (place: Place | null) => void;
   present: (key: string, fromMap: boolean) => Promise<boolean>;
   skip: () => void;
-  /** 入るときに渡す、この行き先の標志。まだ描けないうちは null */
+  /** 入るときに渡す、この行き先の標志。まだ描けていなければ、何も描いていない絵を渡す */
   emblem: (key: string) => Emblem | null;
 }
 
@@ -46,8 +46,12 @@ export const StudioIdent: FC<{
   shown.current = onShow;
 
   const emblem = (key: string): Emblem | null => {
-    const now = player.current;
-    return ref.current && now && { live: ref.current, portrait: now.portrait(key), hold: now.hold };
+    const [now, live] = [player.current, ref.current];
+    if (!live) return null;
+    if (now && live.dataset.edition === key) return { live, portrait: now.portrait(key), hold: now.hold };
+    const portrait = document.createElement('canvas');
+    portrait.width = portrait.height = 1;
+    return { live, portrait, hold: still => now?.hold(still), bare: true };
   };
   useImperativeHandle(control, () => ({
     show: place => player.current?.show(place),

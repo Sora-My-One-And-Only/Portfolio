@@ -156,7 +156,7 @@ test('Every logo has a rest to live on at, between forming and coming loose', ()
 
 // Run the real 2D player on a manual clock. Stub only the individual paintings
 // so both edition lists can be checked without decoding their texture sheets.
-function theatre(set, reduced = false) {
+function theatre(set, reduced = false, formed = false) {
   use(set)
   const ids = lineup()
   let callback, clock = 0
@@ -185,7 +185,7 @@ function theatre(set, reduced = false) {
   const original = Object.fromEntries(Object.keys(globals).map(key => [key, globalThis[key]]))
   Object.assign(globalThis, globals)
   const screen = canvas()
-  const player = playCover(screen, () => {}, error => { throw error }, true, false, {
+  const player = playCover(screen, () => {}, error => { throw error }, true, formed, {
     frame(key, _, at) { sound.push([key, at]) }, stopMark() {}, prepareMark() {},
   })
   function step(count, interval = 40) { for (let i = 0; i < count; i++) callback(clock += interval) }
@@ -250,6 +250,24 @@ test('Choosing any globe plays its own entrance, holds it, and never splices in 
         assert.equal(frames.length, seen, 'Do not restart the reel during the handoff')
         player.show(null)
       }
+    } finally { close() }
+  }
+})
+
+test('A logo that stands there formed is silent until it leaves', () => {
+  for (const set of [flat, drawn]) {
+    const { player, sound, step, close } = theatre(set, false, true)
+    try {
+      step(1)
+      assert.deepEqual(sound, [], 'The first frame comes before the clock has moved')
+      player.hold(true)
+      player.hold(false)
+      step(1)
+      assert.deepEqual(sound, [], 'Nor when the curtain of the finale lets it go')
+      step(40)
+      assert.deepEqual(sound, [], 'It lingers in silence')
+      step(20)
+      assert.ok(sound.length && sound[0][1] > restOf(0) * 3.75, 'Its leaving may be heard')
     } finally { close() }
   }
 })

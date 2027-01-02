@@ -229,8 +229,9 @@ export function playCover(canvas, onChange, fail, night = false, formed = false,
     if (changed) {take(queue[0]); time = idle = linger = 0}
     draw(changed)
     // Follow the displayed pose, including a delayed build. Never play a map preview
-    // or an offscreen portrait as a new entrance.
-    if (disposed || wanted >= 0 || (idle && time === rest)) audio?.stopMark()
+    // or an offscreen portrait as a new entrance. A logo that stood there formed from the start
+    // is at rest before its clock has moved: not even its first frame may sound.
+    if (disposed || wanted >= 0 || time === rest) audio?.stopMark()
     else audio?.frame(worlds[here].key, worlds[queue[0]].key, time * COVER_MS / 1000)
   }
   function stand() {
