@@ -1,9 +1,10 @@
 import { Mesh, Scene, Vector3, type Vector3Tuple } from 'three';
 import { clamp, mix, ramp } from '../maths';
 import { between } from './hunter';
+import { hydrant } from './hydrant';
 import { stuff } from './look';
 import { BITE, CATCH, GULP, LEAVE, SIT, STOMP } from './poses';
-import { coin, hydrant, pizza } from './props';
+import { coin, pizza } from './props';
 import { type Cast, embers, lights, own, type Room } from './room';
 import { street } from './street';
 import { wield } from './sword';
@@ -14,9 +15,9 @@ const arc = (from: Vector3Tuple, to: Vector3Tuple, high: number, t: number): Vec
 const REST: Vector3Tuple = [-0.88, 0.777, 0.30];
 /** 表紙：夜の通り。道に突き立てた大剣のつばに腰掛けて、ぴざを食べている */
 export function gate({ me, edge, cloth }: Cast, small: boolean): Room {
-  const scene = new Scene(), town = street({ sky: ['#050816', '#10163a', '#2c2a5c'], disc: ['#8d9cd8', 5.6, 0.2, 9.0], warm: ['#ff9a3e', 0.95, 0.16], glow: '#ffa954', haze: '#0d1230' }, cloth, small), food = pizza(), post = hydrant(), sparks = embers(small ? 40 : 80, [9, 5, 6], [0, 2.4, -1]), snack = food.slice.clone(), mouth = new Vector3(0, 2.86, 0.2), shake = new Vector3();
-  lights(scene, { key: ['#dfe8ff', 230, [-4.6, 6.4, 6.2], [0.15, 1.6, 0], 0.42], rim: ['#a9bcff', 3.4, [1.6, 6, -9]], side: ['#3a50b0', 0.55, [-7, 4, -3]], near: [['#ff2a3a', 26, [2.5, 2.0, 1.5]], ['#ffae5c', 34, [-3.3, 3.3, 0.9]]], sky: ['#5f70c0', '#120e18', 0.34], fog: ['#0d1230', 12, 66], small });
-  scene.add(town.all, sparks.one, post, food.box, food.slice, snack); post.position.set(REST[0], 0, REST[2]); post.rotation.y = 0.35; food.box.position.set(...REST); food.box.rotation.y = 0.5;
+  const scene = new Scene(), town = street({ sky: ['#04070d', '#0d1826', '#20303f'], disc: ['#a9b8d0', 5.6, 0.2, 9.0], warm: ['#ffd08a', 0.95, 0.24], glow: ['#ffd2a0', 2.6] }, cloth, small), food = pizza(), post = hydrant(cloth.chips, 0.35), sparks = embers(small ? 40 : 80, [9, 5, 6], [0, 2.4, -1]), snack = food.slice.clone(), mouth = new Vector3(0, 2.86, 0.2), shake = new Vector3();
+  lights(scene, { key: ['#dfe8ff', 230, [-4.6, 6.4, 6.2], [0.15, 1.6, 0], 0.42], rim: ['#b4c8e8', 3.4, [1.6, 6, -9]], side: ['#3f6fa0', 0.55, [-7, 4, -3]], near: [['#ff2a3a', 26, [2.5, 2.0, 1.5]], ['#ffae5c', 34, [-3.3, 3.3, 0.9]]], sky: ['#7f9ac0', '#14161a', 0.62], fog: ['#101c29', 12, 66], small });
+  scene.add(town.all, sparks.one, post, food.box, food.slice, snack); post.position.set(REST[0], 0, REST[2]); food.box.position.set(...REST); food.box.rotation.y = 0.5;
   return { scene, wide: { pane: [0.45, 0.085, 0.50, 0.90], mid: [0.0, 1.66, 0], tall: 3.12, wide: 2.5, far: 9, eye: 1.42 }, slim: { mid: [0.05, 1.55, 0], tall: 3.55, wide: 2.3, far: 9, eye: 1.42 }, egg: 'pizza', spot: new Vector3(REST[0], REST[1] + 0.03, REST[2]), r: 0.27, mouth,
     tick({ time, at, look, calm }) {
       const t = at('pizza'), bump = t > 0.30 ? Math.exp(-5.5 * (t - 0.30)) * Math.sin((t - 0.30) * 46) : 0; scene.add(me.all, edge.all); edge.all.visible = true; edge.heat.value = 0; edge.reach.value = [0, 0]; town.tick(time); sparks.tick(time);
@@ -34,8 +35,8 @@ export function gate({ me, edge, cloth }: Cast, small: boolean): Room {
 }
 /** お礼：朝の通り。剣を肩にかついで、帰っていく */
 export function dawn({ me, edge, cloth }: Cast, small: boolean): Room {
-  const scene = new Scene(), town = street({ sky: ['#223a72', '#c8727e', '#ffc07a'], disc: ['#ffc48a', 4.6, 0.4, 3.4], warm: ['#ffcf8e', 0.7, 0.08], glow: '#ffc98a', haze: '#c98a80', gleam: 0.46 }, cloth, small), money = coin(stuff({ shine: 'lit += diffuseColor.rgb * 0.42;' })), sparks = embers(small ? 24 : 46, [8, 4, 6], [0, 1.9, 0], '#ffc27a'), mouth = new Vector3(0.0, 2.42, 0);
-  lights(scene, { key: ['#ffd9b4', 210, [-5.0, 5.2, 6.4], [0, 1.0, 0], 0.40], rim: ['#ffb066', 2.7, [0.5, 2.6, -9]], side: ['#ff8a70', 1.2, [7, 3, -3]], near: [['#ffb26e', 10, [1.8, 1.4, -2.2]], ['#8fa4ff', 6, [-2.6, 2.0, 2.0]]], sky: ['#e8b4b8', '#3a2c38', 0.95], fog: ['#c98a80', 12, 84], small }); scene.add(town.all, money, sparks.one);
+  const scene = new Scene(), town = street({ sky: ['#3f5072', '#a7899f', '#f3bd9f'], disc: ['#ffd9b0', 4.6, 0.4, 3.4], warm: ['#ffd49a', 0.7, 0.08], glow: ['#ffc98a', 1.6], gleam: 0.6 }, cloth, small), money = coin(stuff({ shine: 'lit += diffuseColor.rgb * 0.42;' })), sparks = embers(small ? 24 : 46, [8, 4, 6], [0, 1.9, 0], '#ffc27a'), mouth = new Vector3(0.0, 2.42, 0);
+  lights(scene, { key: ['#ffd9b4', 210, [-5.0, 5.2, 6.4], [0, 1.0, 0], 0.40], rim: ['#ffc69a', 2.7, [0.5, 2.6, -9]], side: ['#e8a08c', 1.0, [7, 3, -3]], near: [['#ffb26e', 8, [1.8, 1.4, -2.2]], ['#9fb4e0', 6, [-2.6, 2.0, 2.0]]], sky: ['#b4b4d0', '#2e2b32', 1.0], fog: ['#b9a0ac', 12, 84], small }); scene.add(town.all, money, sparks.one);
   return { scene, wide: { pane: [0.42, 0.10, 0.52, 0.88], mid: [0.12, 1.12, 0], tall: 2.75, wide: 2.8, far: 9, eye: 1.30 }, slim: { mid: [0.16, 1.18, 0], tall: 2.75, wide: 2.3, far: 9, eye: 1.30 }, egg: 'coin', spot: new Vector3(-0.72, 0.03, 1.0), r: 0.17, mouth,
     tick({ time, at, look }) {
       const t = at('coin'), up = ramp(0.35, 0.95, t) * (1 - ramp(3.5, 4.0, t)), glance = t >= 0 ? ramp(1.0, 1.5, t) * (1 - ramp(3.7, 4.2, t)) : 0; scene.add(me.all, edge.all); edge.all.visible = true; edge.heat.value = 0; edge.reach.value = [0, 0]; town.tick(time); sparks.tick(time);

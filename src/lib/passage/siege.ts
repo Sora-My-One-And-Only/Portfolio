@@ -4,22 +4,30 @@ import type { Passage } from './types';
 /** 板の前に着いて、画面がふさがる時刻 */
 const INSIDE = 1.55;
 const FRAGMENT = `${HEAD}
-const vec3 SUN = vec3(1.0, 0.55, 0.17); const float CUT = 0.06, DONE = 0.78, FALL = 0.84, INSIDE = ${INSIDE.toFixed(2)};
-/** 板 1 枚の、割れた半分。i は何枚目か（8 と 9 は、ばってんに打った黄色い板）、side は左右、fly は 0 で打ちつけたまま、1 で飛び去ったあと */
+const vec3 SUN = vec3(1.0, 0.55, 0.17), GLOW = vec3(1.0, 0.72, 0.42); const float CUT = 0.06, DONE = 0.78, FALL = 0.84, INSIDE = ${INSIDE.toFixed(2)};
+/** 折れた所の、木のとげ。板の幅の向き（y）の、細い筋ごとに、長さが違う */
+float spike(float y, float salt) { vec3 h = hash3(floor(y) * 1.7 + salt * 13.0); float t = fract(y), tip = mix(0.15, 0.85, h.y); return h.x * h.x * (t < tip ? t / tip : (1.0 - t) / (1.0 - tip)); }
+/** 板 1 枚の、割れた半分。i は何枚目か（8 と 9 は、ばってんに打った黄色い板）、side は左右、fly は 0 で打ちつけたまま、1 で飛び去ったあと。塗りも傷みも、表紙の戸口の板に合わせる */
 vec4 slab(vec2 p, float i, float side, float fly) {
   vec3 h = hash3(i * 3.7 + 1.0), g = hash3(i * 2.0 + side + 31.0); bool diag = i > 7.5; float wide = max(aspect, 0.9), lean = diag ? (i > 8.5 ? -1.0 : 1.0) * atan(1.0, wide) * 0.88 : 0.034 * (h.x - 0.5), thick = diag ? 0.112 : 0.121 + 0.008 * h.y, span = diag ? length(vec2(wide, 1.0)) * 1.2 : wide * 1.25;
   float snap = diag ? 0.04 : (h.z - 0.5) * wide * 0.8, mid = 0.5 * (side * span + snap), late = clamp(fly * 1.30 - 0.30 * h.x, 0.0, 1.0); vec2 at = vec2(0.0, diag ? 0.0 : (i - 3.5) * 0.264 + 0.012 * (h.y - 0.5)) + turn(-lean) * vec2(mid, 0.0);
   // 真ん中から外へ、手前へ、回りながら飛んで、落ちていく
   vec2 q = turn(lean + side * late * (0.8 + 1.5 * g.x)) * (p - at - normalize(at + vec2(0.001)) * late * (0.75 + 1.1 * g.y) - vec2(side * late * 0.55, 0.16 * late - 1.25 * late * late)) / (1.0 + 0.9 * late); q.x += mid;
-  float jag = snap + 0.085 * abs(fract(q.y * 8.0 + h.z * 5.0) - 0.5) + 0.036 * abs(fract(q.y * 21.0 + h.x * 3.0) - 0.5) - 0.03, cut = side * (q.x - jag), end = span - side * q.x, rim = min(min(cut, end), thick - abs(q.y)), a = smoothstep(-0.0015, 0.0025, fly > 0.0 ? rim : min(end, thick - abs(q.y)) + step(cut, 0.0) * -9.0); if (a <= 0.0) return vec4(0.0);
-  float vein = noise(vec2(q.x * 1.5 + i * 7.0, q.y * 26.0 + i * 3.0)) * 0.7 + noise(vec2(q.x * 4.0 + i, q.y * 62.0)) * 0.3; vec3 wood = (diag ? vec3(0.50, 0.265, 0.050) : mix(vec3(0.150, 0.118, 0.092), vec3(0.215, 0.165, 0.120), h.y)) * (0.66 + 0.52 * vein) * (0.82 + 0.24 * q.y / thick);
-  // うしろの光が、板の縁を染める。折れた所は、明るい木の色
-  wood += SUN * (0.34 * exp(-(thick - abs(q.y)) * 52.0) + 0.55 * late * exp(-max(0.0, cut) * 30.0)) * (diag ? 0.55 : 1.0); a *= 1.0 - ease(0.70, 1.0, late); return vec4(wood * a, a);
+  float edge = min(span - side * q.x, thick - abs(q.y)); if (edge < -0.0015) return vec4(0.0);
+  float jag = snap + 0.190 * spike(q.y * 15.0 + h.z * 5.0, i) + 0.070 * spike(q.y * 41.0 + h.x * 3.0, i + 4.0) + 0.06 * sin(q.y * 13.0 + h.x * 6.0) - 0.06, cut = side * (q.x - jag), a = smoothstep(-0.0015, 0.0025, fly > 0.0 ? min(cut, edge) : edge - 9.0 * step(cut, 0.0)); if (a <= 0.0) return vec4(0.0);
+  // 木目：流れる年輪の筋と、細かい繊維。brush は、刷毛の跡、worn は、塗りのはげた所
+  float vein = noise(vec2(q.x * 1.5 + i * 7.0, q.y * 24.0 + i * 3.0)) * 0.45 + noise(vec2(q.x * 5.0 + i, q.y * 70.0)) * 0.25 + noise(vec2(q.x * 7.0 + i, q.y * 170.0)) * 0.30, ring = smoothstep(0.62, 1.0, abs(2.0 * fract(q.y * 17.0 + 3.2 * noise(vec2(q.x * 0.9 + i * 3.0, q.y * 5.0 + i))) - 1.0)), brush = diag ? noise(vec2(q.x * 2.0 + i, q.y * 120.0)) : vein, worn = noise(vec2(q.x * 2.2 + i * 5.0, q.y * 21.0 + i * 2.0)) * 0.75 + 0.25 * vein + 0.12 * ring + 0.10 * smoothstep(0.010, 0.0, thick - abs(q.y));
+  // くすんだ緑がかった黄色と、刷毛で塗った黄色。はげた所は、松の地の色
+  vec3 wood = mix((diag ? vec3(0.83, 0.610, 0.155) : mix(vec3(0.400, 0.328, 0.158), vec3(0.480, 0.394, 0.192), h.y)) * (0.70 + 0.42 * brush) * (1.0 - 0.26 * ring), vec3(0.560, 0.385, 0.215) * (0.62 + 0.55 * vein) * (1.0 - 0.30 * ring), smoothstep(0.80, 0.86, worn)) * (0.86 + 0.20 * q.y / thick);
+  // 両わきの釘と、そこから、にじんださび
+  float nail = diag ? 1.0 : length(vec2(abs(q.x) - wide + 0.13, abs(q.y) - thick * 0.48)); wood = mix(wood * mix(vec3(1.0), vec3(0.46, 0.29, 0.18), 0.85 * smoothstep(0.045, 0.008, nail)), vec3(0.32, 0.30, 0.28), smoothstep(0.0115, 0.0085, nail));
+  // 折れた所は、塗っていない、明るい木。うしろの光が、板の縁を染める
+  wood = mix(wood, vec3(0.80, 0.615, 0.375) * (0.55 + 0.60 * vein), min(1.0, late * 24.0) * smoothstep(0.050, 0.012, cut + 0.03 * (vein - 0.5))); wood += GLOW * (0.20 * exp(-(thick - abs(q.y)) * 60.0) + 0.22 * late * exp(-max(0.0, cut) * 30.0)); a *= 1.0 - ease(0.70, 1.0, late); return vec4(wood * a, a);
 }
-/** 板でふさいだ戸口。すきまから、だいだい色の光が漏れる。fly が進むと、砕けて開く */
+/** 板でふさいだ戸口。すきまから、低い日が漏れる。fly が進むと、砕けて開く */
 vec4 boards(vec2 p, float fly) {
-  vec4 sum = vec4(0.0); for (int n = 9; n >= 0; n--) for (int s = -1; s < 2; s += 2) { sum += slab(p, float(n), float(s), fly) * (1.0 - sum.a); if (sum.a > 0.995) return vec4(sum.rgb, 1.0); }
-  float a = 1.0 - ease(0.02, 0.30, fly); return sum + vec4(mix(SUN, vec3(1.0, 0.76, 0.42), exp(-dot(p, p) * 0.9)) * 0.94 * a, a) * (1.0 - sum.a);
+  vec4 sum = vec4(0.0); for (int n = 9; n >= 0; n--) for (int s = -1; s < 2; s += 2) { if (fly <= 0.0 && n < 8 && abs(p.y - (float(n) - 3.5) * 0.264) > 0.19) continue; /* 打ちつけたままの間は、遠い段を調べない */ sum += slab(p, float(n), float(s), fly) * (1.0 - sum.a); if (sum.a > 0.995) return vec4(sum.rgb, 1.0); }
+  float a = 1.0 - ease(0.02, 0.30, fly); return sum + vec4(mix(vec3(0.95, 0.60, 0.29), vec3(1.0, 0.85, 0.58), exp(-dot(p, p) * 0.9)) * 0.96 * a, a) * (1.0 - sum.a);
 }
 /** 切り取る四角の、ふちの上の場所。左の下から、上へ、右へ、下へと回る */
 vec2 along(float s, vec2 b) { return s < 2.0 * b.y ? vec2(-b.x, s - b.y) : s < 2.0 * (b.x + b.y) ? vec2(s - 2.0 * b.y - b.x, b.y) : s < 4.0 * b.y + 2.0 * b.x ? vec2(b.x, 3.0 * b.y + 2.0 * b.x - s) : vec2(4.0 * b.y + 3.0 * b.x - s, -b.y); }

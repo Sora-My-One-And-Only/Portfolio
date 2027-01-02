@@ -10,7 +10,7 @@ import { type Rig, type Trip, rest } from '../journey';
 import { nook } from '../nook';
 import { plays, type Turn } from '../plays';
 import { prepared } from '../send';
-import { dress, undress } from '../skins';
+import { dress, skinUrl, tiling, undress } from '../skins';
 import { box, projectTargets, placeTargets, seenAt, type View } from '../views';
 import { easel } from './easel';
 import { dawn, gate } from './gate';
@@ -20,6 +20,7 @@ import { jukebox } from './jukebox';
 import { studio } from './look';
 import { office } from './office';
 import type { Cloth, Room } from './room';
+import { stones } from './stone';
 import { LONG, sword, WIDE as THICK } from './sword';
 import { turner } from './turn';
 
@@ -27,7 +28,7 @@ import type { Screen } from '../projector';
 
 /** 彩蛋ごとの、長さ・ひとこと・動きを減らす設定のときに見せる形・ある章 */
 /** 着せる材質（assets/surfaces/gpt の名前） */
-const CLOTH: Record<keyof Cloth, string> = { cobble: 'cobble', ashlar: 'ashlar', brick: 'brick-orange', wood: 'wood-mahogany', plaster: 'plaster-worn' };
+const CLOTH: Record<Exclude<keyof Cloth, 'stones' | 'chips'>, string> = { brick: 'brick-orange', wood: 'wood-mahogany', plaster: 'plaster-worn', boards: 'wood-floor' };
 const PLAYS: Record<Egg, Turn<DmcWord>> = {
   pizza: { long: 5.2, lines: [['olive', 1.9, 4.3]], still: [1.35, 3.4], chapter: 0 }, throttle: { long: 5.0, lines: [['rev', 1.9, 4.0]], still: [2.2, 3.4], chapter: 1 }, jukebox: { long: 5.4, lines: [['fix', 1.3, 3.7]], still: [1.6, 3.4], chapter: 2 },
   feather: { long: 5.0, lines: [['yield', 1.0, 3.7]], still: [2.0, 3.4], chapter: 3 }, phone: { long: 5.8, lines: [['closed', 1.7, 3.9]], still: [2.6, 3.4], chapter: 4 }, coin: { long: 4.7, lines: [['heads', 1.5, 3.7]], still: [2.0, 3.4], chapter: 5 },
@@ -39,12 +40,12 @@ export async function build(canvas: HTMLCanvasElement | OffscreenCanvas, { calm,
   const lite = !!remote || compactGraphics();
   const renderer = new WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' }); renderer.debug.checkShaderErrors = import.meta.env.DEV; renderer.setPixelRatio(1); renderer.setClearColor(0, 1); renderer.shadowMap.enabled = !lite;
   // 服と通りの質感は、映りこみの準備や粘土の形を待たずに取りにいける。
-  const [env, make, fabrics] = await Promise.all([
-    studio(renderer), makings(rest, small),
-    Promise.all(Object.entries(CLOTH).map(async ([key, file]) => [key, await dress(file, 0.15)] as const)),
+  const [env, make, slabs, chips, fabrics] = await Promise.all([
+    studio(renderer), makings(rest, small), stones(), tiling(skinUrl('paint-worn', 'mask'), false, 4),
+    Promise.all(Object.entries(CLOTH).map(async ([key, file]) => [key, await dress(file, 0.15, 4)] as const)),
   ]);
-  const cloth = Object.fromEntries(fabrics) as Cloth;
-  const cast = { me: hunter(make), edge: sword(make.wear), cloth }, rooms: Room[] = [];
+  const skins = Object.fromEntries(fabrics) as Omit<Cloth, 'stones' | 'chips'>;
+  const cast = { me: hunter(make), edge: sword(make.wear), cloth: { ...skins, stones: slabs, chips } }, rooms: Room[] = [];
   for (const build of [gate, hilt, jukebox, wings, office, dawn]) {
     if (gone()) break;
     const one = build(cast, small);
@@ -101,6 +102,6 @@ export async function build(canvas: HTMLCanvasElement | OffscreenCanvas, { calm,
       const turned = acts.at('feather'); const aimed = turned > (calm ? 0 : 0.35) && turned < 3.9;
       if (remote) remote.marks.aimed = aimed; else document.documentElement.toggleAttribute('data-aimed', aimed);
     },
-    drop() { removeEventListener('pointermove', move); acts.stop(); torn?.drop(); document.documentElement.removeAttribute('data-aimed'); for (const name of ['--blade-x', '--blade-y', '--blade-l', '--blade-h']) document.documentElement.style.removeProperty(name); rooms.forEach(one => one.drop?.()); cast.me.drop(); cast.edge.drop(); undress(cloth); board.drop(); finish.drop(); nooks?.drop(); raw.depthTexture?.dispose(); env.dispose(); [raw, ...sheets].forEach(one => one.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+    drop() { removeEventListener('pointermove', move); acts.stop(); torn?.drop(); document.documentElement.removeAttribute('data-aimed'); for (const name of ['--blade-x', '--blade-y', '--blade-l', '--blade-h']) document.documentElement.style.removeProperty(name); rooms.forEach(one => one.drop?.()); cast.me.drop(); cast.edge.drop(); undress(skins); chips.dispose(); Object.values(slabs).forEach(one => Object.values(one).forEach(map => map.dispose())); board.drop(); finish.drop(); nooks?.drop(); raw.depthTexture?.dispose(); env.dispose(); [raw, ...sheets].forEach(one => one.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }
