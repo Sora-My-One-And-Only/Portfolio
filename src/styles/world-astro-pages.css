@@ -1,10 +1,15 @@
-/* ASTRO BOT の世界：専用ページ。青い空に、つやのある白い板を 1 枚置き、その上に紺で書く。隅では、星球が回り続ける */
+/* ASTRO BOT の世界：専用ページ。青い空に、つやのある白い板を 1 枚置き、その上に紺で書く。広い窓では、右の隅に、開いた章の星球が小さく浮かぶ */
 
-.as-aside { position: fixed; z-index: -1; right: calc(var(--u) * -14); bottom: calc(var(--u) * -30); width: calc(var(--u) * 58); height: calc(var(--u) * 58); border-radius: 50%; pointer-events: none; }
+/* 隅の星球の席。白い板で半分切れると、何の絵か分からなくなるので、ふだんは画面の下へ沈めておく */
+.as-aside { --w: calc(var(--u) * 40); position: fixed; z-index: -1; right: 4vw; bottom: calc(var(--u) * -70); width: var(--w); height: var(--w); border-radius: 50%; pointer-events: none; }
+/* 板の右に場所のある広い窓では、主役ごと、まるごと見せる */
+@media (min-width: 1720px) { .as-aside { --w: min((100vw - 1320px) * 0.44 - 20px, var(--u) * 44); right: calc((100vw - 1320px) / 4 - var(--w) / 2); bottom: 34px; } }
 .world-astro > .relative.z-10:not(main) {
   --c-bg: #f3f6ff; --c-surface: #ffffff; --c-inset: #e4eaff; --c-ink: #0a1259; --c-ink-2: #26327f; --c-ink-3: #47539b; --c-rule: #c3cdf6; --c-accent: #1a35e0; --c-accent-2: #1a35e0;
   min-height: 100vh; padding: 118px 0 120px; color: var(--c-ink);
 }
+/* 広い窓では、上の帯が大きくなる（world-astro.css の zoom）ので、板もその分下げる */
+@media (min-width: 1900px) { .world-astro > .relative.z-10:not(main) { padding-top: 148px; } } @media (min-width: 2400px) { .world-astro > .relative.z-10:not(main) { padding-top: 192px; } }
 .world-astro > .relative.z-10:not(main) > :first-child { position: relative; width: min(1320px, 100% - var(--as-x) * 1.3); margin: 0 auto; padding: clamp(24px, 3.4vw, 64px) clamp(20px, 4vw, 76px) clamp(40px, 5vw, 90px); border-radius: clamp(28px, 3.4vw, 56px); background: linear-gradient(180deg, #fff, #f3f6ff 340px); box-shadow: inset 0 3px 0 #fff, inset 0 -12px 26px rgb(30 60 220 / 0.12), 0 14px 0 var(--as-side), 0 44px 60px rgb(6 12 90 / 0.45); }
 /* 風船がおおいきるまでは、去るページを薄くしない（作品のページは、共通の部品が、自分で先に消えていく） */
 body:has(> .as-balloon) .world-astro > .relative.z-10:not(main) > :first-child { opacity: 1 !important; transform: none !important; }

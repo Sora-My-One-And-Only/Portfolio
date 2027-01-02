@@ -1,12 +1,26 @@
 import { SceneTextureLoader } from '../scene-textures';
-import { ShaderMaterial, SRGBColorSpace, Vector2, type Texture } from 'three';
+import { ShaderMaterial, SRGBColorSpace, Vector2, type Texture, type WebGLRenderer } from 'three';
 
-const loader = new SceneTextureLoader(), kept = new Map<string, Texture>();
-/** 絵を読む。1 度読んだものは、使い回す */
-export function picture(url: string) {
+const loader = new SceneTextureLoader(), kept = new Map<string, { art: Texture; /** 届いたか（届かなければ false） */ come: Promise<boolean> }>();
+/** 1 度読んだ絵は、使い回す */
+function asked(url: string) {
   let one = kept.get(url);
-  if (!one) { one = loader.load(url); one.colorSpace = SRGBColorSpace; one.anisotropy = 8; kept.set(url, one); }
+  if (!one) {
+    let tell = (_: boolean) => {}; const come = new Promise<boolean>(done => { tell = done; });
+    const art = loader.load(url, () => tell(true), undefined, () => tell(false)); art.colorSpace = SRGBColorSpace; art.anisotropy = 4;
+    kept.set(url, one = { art, come });
+  }
   return one;
+}
+/** 絵を読む */
+export const picture = (url: string) => asked(url).art;
+/** 絵を 1 枚ずつ読み、届いたら、先に GPU へ送っておく（映した瞬間に止まらないように。まとめて送ると、その間、画面が止まる） */
+export async function stock(renderer: WebGLRenderer, urls: string[], gone: () => boolean) {
+  for (const url of urls) {
+    const { art, come } = asked(url), here = await come;
+    if (gone()) return;
+    if (here) { renderer.initTexture(art); await new Promise(next => requestAnimationFrame(next)); }
+  }
 }
 
 /**

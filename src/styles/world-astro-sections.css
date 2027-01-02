@@ -2,60 +2,61 @@
 
 .world-astro main > section { position: relative; min-height: 100vh; overflow: clip; }
 
-/* ---- 表紙：空に標志、地平に立体の字 ---- */
-.as-cover { --r: calc(var(--u) * 158); --top: 61vh; --ground: #5db92a; }
-.as-cover-mark { position: absolute; left: 50%; top: calc(61vh - var(--u) * 51.5); width: calc(var(--u) * 34); height: calc(var(--u) * 34); translate: -50%; }
-.as-job { position: absolute; left: 0; right: 0; top: calc(61vh - var(--u) * 13); text-align: center; font: 800 calc(var(--u) * 11)/1.2 var(--font-display); color: #fff; text-shadow: 0 0.06em 0 var(--as-side); } html[data-scene='on'] .as-job { opacity: 0; }
+/* 星球の真ん中の高さは --mid、大きさは --r。主役の頭が衛星に、器の文章が下の端にかからないように、どちらも窓の高さから決める */
+/* ---- 表紙：空に標志、舞台の手前に立体の字 ---- */
+.as-cover { --r: calc(var(--u) * 61); --mid: 60vh; --top: calc(var(--mid) - var(--r)); --ground: #12c4ff; }
+.as-cover-mark { --size: calc(var(--u) * 31); position: absolute; left: 50%; top: calc(var(--mid) - var(--u) * 53); width: var(--size); height: var(--size); translate: -50%; }
+.as-job { position: absolute; left: 0; right: 0; top: calc(var(--mid) - var(--u) * 12); text-align: center; font: 800 calc(var(--u) * 11)/1.2 var(--font-display); color: #fff; text-shadow: 0 0.06em 0 var(--as-side); } html[data-scene='on'] .as-job { opacity: 0; }
 
 /* ---- プロフィール：右に星球がまるごと、左に言葉とキー ---- */
-.as-about { --x: 73%; --r: calc(var(--u) * 32); --top: calc(62vh - var(--r)); --ground: #f5b56b; display: grid; align-items: center; padding: 124px var(--as-x) 60px; }
+.as-about { --x: 74%; --r: calc(var(--u) * 31); --top: calc(65vh - var(--r)); --ground: #ffa51a; --floor: #ffd27a; display: grid; align-items: center; padding: 124px var(--as-x) 60px; }
 .as-about-words { position: relative; width: min(46vw, 900px); }
 .as-about .as-lead { margin-top: 1.1em; }
 .as-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7em 2em; margin-top: 1.5em; } .as-facts dt { font-size: var(--as-small); color: var(--c-ink-2); } .as-facts dd { font-weight: 700; line-height: 1.5; } .as-facts small { display: block; font-size: var(--as-small); font-weight: 400; color: var(--c-ink-2); }
 /* 押しこめる、大きなキー */
 .as-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 18px; margin-top: 2em; }
-.as-keys button { position: relative; display: block; width: 100%; height: 100%; min-height: clamp(76px, 11vh, 150px); padding: 0.95em 1.2em 1em; border-radius: 22px; background: linear-gradient(180deg, #fff, #eaefff 38%, #dfe6ff); box-shadow: inset 0 -4px 8px rgb(30 60 220 / 0.16), inset 0 2px 0 #fff, 0 9px 0 var(--as-side), 0 20px 22px rgb(6 12 90 / 0.34); color: var(--as-navy); text-align: left; cursor: pointer; transition: translate 460ms var(--as-spring), scale 460ms var(--as-spring), box-shadow 460ms var(--as-spring); }
+.as-keys button { position: relative; display: grid; align-content: start; width: 100%; height: 100%; min-height: clamp(76px, min(11vh, 7.4vw), 150px); padding: 0.95em 1.2em 1em; border-radius: 22px; background: linear-gradient(180deg, #fff, #eaefff 38%, #dfe6ff); box-shadow: inset 0 -4px 8px rgb(30 60 220 / 0.16), inset 0 2px 0 #fff, 0 9px 0 var(--as-side), 0 20px 22px rgb(6 12 90 / 0.34); color: var(--as-navy); text-align: left; cursor: pointer; transition: translate 460ms var(--as-spring), scale 460ms var(--as-spring), box-shadow 460ms var(--as-spring); }
 .as-keys b { display: block; font: 800 1.16em/1.3 var(--font-sans); } .as-keys span { display: block; margin-top: 0.3em; font-size: var(--as-small); line-height: 1.55; color: #26348c; }
 .as-keys li:nth-child(1) button { --as-side: #ff6a1a; } .as-keys li:nth-child(2) button { --as-side: #12b868; } .as-keys li:nth-child(3) button { --as-side: #ff2d6c; } .as-keys li:nth-child(4) button { --as-side: #0aa2ff; }
 .as-keys button:hover { translate: 0 -6px; box-shadow: inset 0 -4px 8px rgb(30 60 220 / 0.16), inset 0 2px 0 #fff, 0 15px 0 var(--as-side), 0 30px 28px rgb(6 12 90 / 0.32); }
 .as-keys button:active { translate: 0 8px; scale: 1.03 0.94; box-shadow: inset 0 -4px 8px rgb(30 60 220 / 0.16), inset 0 2px 0 #fff, 0 1px 0 var(--as-side); transition-duration: 70ms; }
-.as-tug { position: absolute; right: calc(var(--as-x) * 0.7); bottom: 13%; width: 92px; height: 72px; touch-action: none; cursor: grab; transition: translate 700ms var(--as-spring); } .as-tug[data-held] { cursor: grabbing; transition: none; }
 
 /* 低い窓：行と余白を詰めて、4 つのキーまで収める */
 @media (min-width: 1024px) and (max-height: 780px) { .as-about { padding: 92px var(--as-x) 26px; } .as-about .as-lead { margin-top: 0.7em; line-height: 1.65; } .as-facts { margin-top: 1em; gap: 0.4em 2em; } .as-keys { margin-top: 1.3em; gap: 17px 16px; } .as-keys button { min-height: 0; padding: 0.7em 1.1em 0.8em; } .as-keys span { line-height: 1.45; } }
 @media (min-width: 1024px) and (max-width: 1279px) { .as-about { --x: 76%; } }
 
-/* ---- ゲーム分析：右に、地面から顔を出した大きなロボット ---- */
-.as-analysis { --x: 68%; --r: calc(var(--u) * 75); --top: 58vh; --ground: #ff93ad; }
-.as-shelf { position: absolute; left: var(--as-x); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 30vw; padding: 104px 0 34px; }
+/* ---- ゲーム分析：右に、砂から顔を出した大きなロボット。題名は、器に印刷する ---- */
+.as-analysis { --x: 65.6%; --r: min(var(--u) * 48, 45vh); --mid: 56vh; --top: calc(var(--mid) - var(--r)); --ground: #b9a4ff; --floor: #ffbccb; }
+.as-shelf { position: absolute; left: var(--as-x); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 28vw; padding: 104px 0 34px; }
 .as-shelf .as-title { white-space: nowrap; font-size: clamp(38px, min(3.7vw, 7.2vh), 104px); }
 .as-shelf .as-lead { margin-top: 0.7em; font-size: var(--as-small); line-height: 1.7; }
-.as-games { width: 100%; margin: 1vh 0 2vh; } .as-games button { position: relative; display: block; width: 100%; padding: 0.38em 0 0.38em 1.7em; text-align: left; font: 700 clamp(15px, min(1.12vw, 2vh), 30px)/1.32 var(--font-sans); color: #fff; cursor: pointer; transition: translate 380ms var(--as-spring); }
+.as-games { width: 100%; max-width: calc(65.6vw - var(--r) * 1.03 - var(--as-x) - 20px); margin: 1vh 0 2vh; } .as-games button { position: relative; display: block; width: 100%; text-wrap: balance; padding: 0.38em 0 0.38em 1.7em; text-align: left; font: 700 clamp(15px, min(1.12vw, 2vh), 30px)/1.32 var(--font-sans); color: #fff; cursor: pointer; transition: translate 380ms var(--as-spring); }
 /* 先頭の灯り：いま顔に映っている記事だけ、橙の玉がふくらむ */
 .as-games button::before { content: ''; position: absolute; left: 0; top: 50%; width: 0.95em; height: 0.95em; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #fff, rgb(255 255 255 / 0) 34%), #6f8bff; translate: 0 -50%; scale: 0.42; transition: scale 460ms var(--as-spring), background-color 160ms; }
 .as-games button[aria-current] { translate: 0.4em; } .as-games button[aria-current]::before { background-color: var(--as-orange); scale: 1; }
-.as-visor { --px: 68%; --py: calc(58vh - var(--u) * 17); --pw: calc(var(--u) * 63); position: absolute; left: var(--px); top: var(--py); width: var(--pw); aspect-ratio: 1920 / 620; translate: -50% -50%; rotate: var(--pa, 0rad); cursor: pointer; border-radius: calc(var(--u) * 1.8); overflow: hidden; } .as-visor > img { width: 100%; height: 100%; object-fit: cover; } html[data-scene='on'] .as-visor > img { opacity: 0; } html:not([data-scene='on']) .as-visor { box-shadow: 0 0 0 calc(var(--u) * 2) #05070f, 0 0 0 calc(var(--u) * 5) #f2f5ff; }
-.as-caption { position: absolute; left: 68%; top: calc(58vh + var(--u) * 7.4); display: grid; justify-items: center; gap: 0.6em; width: min(48vw, calc(var(--u) * 86)); translate: -50%; text-align: center; color: var(--as-navy); animation: as-print 520ms var(--as-spring); } .as-kind { font: 700 var(--as-small)/1.4 var(--font-sans); }
-.as-caption h3 { max-width: calc(var(--u) * 74); font: 800 clamp(20px, min(2vw, 3.6vh), 52px)/1.42 var(--font-sans); text-wrap: balance; } .as-caption .btn-3d-primary { margin-top: 0.5em; white-space: nowrap; }
+.as-visor { --px: var(--x); --py: calc(var(--mid) - var(--r) * 0.36); --pw: calc(var(--r) * 1.3); position: absolute; left: var(--px); top: var(--py); width: var(--pw); aspect-ratio: 1920 / 620; translate: -50% -50%; cursor: pointer; border-radius: calc(var(--u) * 1.8); overflow: hidden; } .as-visor > img { width: 100%; height: 100%; object-fit: cover; } html[data-scene='on'] .as-visor > img { opacity: 0; } html:not([data-scene='on']) .as-visor { box-shadow: 0 0 0 calc(var(--u) * 2) #05070f, 0 0 0 calc(var(--u) * 5) #f2f5ff; }
+/* 器に印刷する文章。狭い画面では、印刷するのは題名までで、ボタンは星球の下に置く（world-astro-phone.css） */
+.as-print { display: contents; }
+.as-caption { position: absolute; left: var(--x); top: calc(var(--mid) + var(--r) * 0.46); display: grid; justify-items: center; gap: 0.35em; width: calc(var(--r) * 1.56); translate: -50%; text-align: center; color: var(--as-navy); animation: as-print 520ms var(--as-spring); } .as-kind { font: 700 var(--as-small)/1.4 var(--font-sans); }
+.as-caption h3 { max-width: calc(var(--r) * 1.44); font: 800 clamp(18px, min(1.76vw, 2.9vh), 48px)/1.36 var(--font-sans); text-wrap: balance; } .as-caption .btn-3d-primary { margin-top: 0.4em; white-space: nowrap; }
 @keyframes as-print { from { scale: 1.05 0.86; translate: -50% 12px; } }
 
-/* ---- 連絡先：左に星球、ケーブルの先に、ボタンの差し込み口 ---- */
-.as-contact { --x: 22.5%; --r: calc(var(--u) * 32); --top: calc(62vh - var(--r)); --ground: #bda9f4; display: grid; align-items: center; padding: 120px var(--as-x) 60px; }
+/* ---- 連絡先：左に、雲の星球とポスト ---- */
+.as-contact { --x: 23.5%; --r: calc(var(--u) * 30); --top: calc(64vh - var(--r)); --ground: #14c8bd; --floor: #eaf8ff; display: grid; align-items: center; padding: 120px var(--as-x) 60px; }
 .as-contact-words { position: relative; justify-self: end; width: min(46vw, 900px); }
 .as-contact .as-lead { margin-top: 1.1em; color: #fff; } .as-address { display: inline-block; margin-top: 1.1em; font: 700 clamp(18px, min(1.5vw, 2.8vh), 36px)/1.4 var(--font-sans); color: #fff; border-bottom: 3px solid var(--as-orange); overflow-wrap: anywhere; } .as-address:hover { color: var(--c-accent); }
-/* 差し込み口の付いた、白い台 */
-.as-socket { position: relative; width: max-content; max-width: 100%; margin-top: 2.6em; padding: 20px 26px 27px 74px; border-radius: 30px; background: linear-gradient(180deg, #fff, #dfe6ff); box-shadow: inset 0 -5px 10px rgb(30 60 220 / 0.18), 0 9px 0 var(--as-side), 0 24px 28px rgb(6 12 90 / 0.4); }
-.as-socket::before { content: ''; position: absolute; left: 20px; top: 50%; width: 34px; height: 46px; margin-top: -25px; border-radius: 14px; background: linear-gradient(180deg, transparent 24%, #000 24% 36%, transparent 36% 62%, #000 62% 74%, transparent 74%), #1a2a8f; box-shadow: inset 0 4px 6px rgb(0 0 40 / 0.7); }
-.as-socket > i { position: absolute; left: -56px; top: 50%; width: 60px; height: 44px; margin-top: -24px; }
+.as-call { width: max-content; max-width: 100%; margin-top: 2.4em; }
 
-/* ---- お礼 ---- */
-.as-ending { --r: calc(var(--u) * 85); --top: 60vh; --ground: #cfe5f8; }
-.as-thanks { position: absolute; left: 50%; top: calc(60vh - var(--u) * 45); width: min(88vw, calc(var(--u) * 150)); translate: -50%; text-align: center; }
-.as-thanks h2 { font: 800 clamp(34px, min(5vw, 9vh), 128px)/1.24 var(--font-display); color: #fff; text-wrap: balance; text-shadow: 0 0.02em 0 #1735e8, 0 0.04em 0 #1735e8, 0 0.06em 0 #1431dc, 0 0.08em 0 #112bcb, 0 0.13em 0.12em rgb(4 10 80 / 0.5); } .as-thanks h2:lang(zh) { font-weight: 900; } .as-thanks h2:lang(en) { font-weight: 400; } .as-thanks span { display: inline-block; }
-.as-ending .world-actions { position: absolute; left: 0; right: 0; top: calc(60vh + var(--u) * 19); justify-content: center; }
+/* ---- お礼：真ん中に、小さな船と、見つけたロボットたち。言葉とボタンは、器に印刷する ---- */
+.as-ending { --r: min(var(--u) * 54, 46vh); --mid: 57vh; --top: calc(var(--mid) - var(--r)); --ground: #3fd0ff; }
+.as-thanks { position: absolute; left: 50%; top: calc(var(--mid) + var(--r) * 0.46); width: calc(var(--r) * 1.6); translate: -50%; text-align: center; }
+.as-thanks h2 { font: 800 clamp(26px, min(3.1vw, 4.5vh), 84px)/1.24 var(--font-display); color: var(--as-navy); text-wrap: balance; } .as-thanks h2:lang(zh) { font-weight: 900; } .as-thanks h2:lang(en) { font-weight: 400; } .as-thanks span { display: inline-block; }
+.as-ending .world-actions { position: absolute; left: 0; right: 0; top: calc(var(--mid) + var(--r) * 0.65); justify-content: center; }
+
+/* 横に長い窓：標志を、衛星のすぐ下に置き、星球を少し下げる */
+@media (min-width: 1024px) and (min-aspect-ratio: 3/2) { .as-cover { --mid: 64vh; } .as-cover-mark { --size: calc(var(--u) * 29); top: 11vh; } }
+/* 縦に長い窓：上が空きすぎないように、星球を上げる */
+@media (min-width: 1024px) and (max-aspect-ratio: 1/1) { .as-cover { --mid: 54vh; } .as-about { --top: calc(58vh - var(--r)); } .as-analysis { --mid: 50vh; } .as-contact { --top: calc(57vh - var(--r)); } .as-ending { --mid: 52vh; } }
 .world-astro .world-colophon { --ink: #fff; --halo: #1431c0; }
-/* 横長でない窓では、左下の隅まで、明るい空色の地面が来る */
-@media (max-aspect-ratio: 8/5) { .world-astro .world-colophon { --ink: #061a5c; --halo: #a8ddff; } }
-@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 8/5) { .world-astro .world-colophon { margin-left: 5vw; } }
 /* 2 行に積む。横に並べると、星球の明るい縁にかかって読めない */
 @media (min-width: 1024px) { .world-astro .world-colophon > :not(.world-notice) { display: block; width: max-content; margin-left: 0; } }

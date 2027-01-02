@@ -9,17 +9,17 @@ export const deck = {
   at: 0, pressed: false, over: -1,
   /** 記事の並びの、いまの番号と、大きな顔に映す絵 */
   article: 0, covers: [] as string[],
-  /** 連絡のボタンに触れているか。プロフィールの章で、ケーブルの先を引いている量（0〜1） */
-  calling: false, tug: 0,
-  /** もう見つけた、走り去ったロボット。ページを開いている間だけ覚えていて、お礼の章で並んで待つ */
+  /** プロフィールの、指しているキーの番号（なければ -1）。連絡のボタンに触れているか */
+  card: -1, calling: false,
+  /** もう見つけた、迷子のロボット。ページを開いている間だけ覚えていて、お礼の章で並んで待つ */
   found: new Set<string>(),
 };
 
 type Cue = 'burst' | 'shut' | 'find' | 'cheer' | 'hop' | 'whirl';
 const heard = new Set<(cue: Cue, value: number | string) => void>();
-/** 画面から場面へ、1 回だけの合図を送る（カプセルを割る・閉じる・見つけた・喜ぶ・跳ねる・勢いよく回す） */
+/** 画面から場面へ、1 回だけの合図を送る（作品を開く・戻ってきた・見つけた・喜ぶ・跳ねる・勢いよく回す） */
 export const cue = (name: Cue, value: number | string = 0) => heard.forEach(one => one(name, value));
 export function onCue(listen: (cue: Cue, value: number | string) => void) { heard.add(listen); return () => { heard.delete(listen); }; }
 
-/** 走り去ったロボットを見つけた。その子が、跳び上がって喜ぶ */
+/** 迷子のロボットを見つけた。その子が、跳び上がって喜ぶ */
 export function spot(id: string) { if (deck.found.has(id)) return; deck.found.add(id); cue('cheer', id); }

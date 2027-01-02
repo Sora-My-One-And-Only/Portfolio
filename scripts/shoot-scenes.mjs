@@ -27,7 +27,7 @@ const SHOTS = {
   ring: { at: 0.86, x: 0.55 }, kratos: { at: 0, x: 0.62 }, rift: { at: 0, x: 0.5 },
   sky: { at: 0, x: 0.66 }, rebirth: { at: 0.86, x: 0.5 }, pair: { at: 0, x: 0.5 },
   rescue: { at: 0.16, x: 0.66 }, last: { at: 0.16, x: 0.5 }, well: { at: 0.5, x: 0.5 },
-  ghost: { at: 0, x: 0.7 }, astro: { at: 0.16, x: 0.67 }, persona: { at: 0, x: 0.34, piece: true }, nier: { at: 0, x: 0.62, piece: true },
+  ghost: { at: 0, x: 0.7 }, astro: { at: 1, x: 0.5 }, persona: { at: 0, x: 0.34, piece: true }, nier: { at: 0, x: 0.62, piece: true },
   zelda: { at: 0, x: 0.62, piece: true }, xvi: { at: 0, x: 0.65 }, dive: { at: 0, x: 0.7 }, arc: { at: 0.84, x: 0.6 },
   scarlet: { at: 0, x: 0.68 }, ryza: { at: 0, x: 0.64 }, walk: { at: 1, x: 0.5 }, gta6: { at: 1, x: 0.54, piece: true },
   rdr2: { at: 1, x: 0.56, piece: true }, wilds: { at: 0, x: 0.66, piece: true }, siege: { at: 0.16, x: 0.4 }, sifu: { at: 0, x: 0.7 },

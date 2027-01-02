@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, SphereGeometry, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, LatheGeometry, SphereGeometry, Vector2, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** 角の丸い塊。e が 2 なら楕円体で、大きいほど箱に近づく。丸みが途切れないので、つやが玩具らしく流れる */
@@ -52,6 +52,25 @@ export function band(rx: number, high: number, rz: number, e = 2, seg = 18) {
   const shape = new BufferGeometry();
   shape.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
   shape.setIndex(index);
+  shape.computeVertexNormals();
+  return shape;
+}
+/** 縁のまるい円盤。縦の軸のまわりの、つまみ・ふた・台座など。high は厚みの半分、soft は縁のまるみ */
+export function puck(r: number, high: number, soft = high, seg = 48) {
+  const arc = [0, 0.25, 0.5, 0.75, 1].map(k => [r - soft + Math.sin(k * Math.PI / 2) * soft, Math.cos(k * Math.PI / 2) * soft] as const);
+  return lathe([[0, -high], ...arc.map(([x, y]) => [x, -high + soft - y] as const), ...[...arc].reverse().map(([x, y]) => [x, high - soft + y] as const), [0, high]], seg);
+}
+/** 断面（半径・高さ。下から上へ）を、縦の軸のまわりに、ひと回りさせた形 */
+export function lathe(line: readonly (readonly [number, number])[], seg = 64) { const one = new LatheGeometry(line.map(([r, y]) => new Vector2(r, y)), seg); one.deleteAttribute('uv'); return one as BufferGeometry; }
+/** 殻の面（onto）にはめこんだ、角の丸い板。殻の丸みに沿い、縁だけが、まるく沈む。uv は、板の左下から右上まで */
+export function inlay(wide: number, high: number, e: number, onto: (x: number, y: number) => number, lift = 0.05, rings = 14, around = 72) {
+  const at: number[] = [], uv: number[] = [], index: number[] = [], put = (x: number, y: number, k: number) => { at.push(x, y, onto(x, y) + lift * (1 - k ** 8)); uv.push(x / wide / 2 + 0.5, y / high / 2 + 0.5); };
+  put(0, 0, 0);
+  for (let j = 1; j <= rings; j++) for (let i = 0; i < around; i++) { const a = i / around * Math.PI * 2, k = Math.sin(j / rings * Math.PI / 2), r = outline(a, wide, high, e) * k; put(Math.cos(a) * r, Math.sin(a) * r, k); }
+  for (let i = 0; i < around; i++) index.push(0, 1 + i, 1 + (i + 1) % around);
+  for (let j = 0; j < rings - 1; j++) for (let i = 0; i < around; i++) { const [a, b] = [1 + j * around + i, 1 + j * around + (i + 1) % around]; index.push(a, a + around, b, b, a + around, b + around); }
+  const shape = new BufferGeometry();
+  shape.setAttribute('position', new BufferAttribute(new Float32Array(at), 3)); shape.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); shape.setIndex(index);
   shape.computeVertexNormals();
   return shape;
 }

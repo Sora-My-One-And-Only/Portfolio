@@ -11,7 +11,7 @@ export const SHELL = '#fbfbfd', GLASS = '#04050c', JOINT = '#0f7dff', LED = '#19
 export const plastic = (color: ColorRepresentation, more: MeshPhysicalMaterialParameters = {}) => new MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.09, ...more });
 
 /** 輪郭のすぐ内側では、透明な塗りの映りこみを弱める。青い壁だけが映って、白い殻のまわりに、とぎれとぎれの暗い線が出るため */
-export const EDGE = 'smoothstep(0.0, 0.34, dot(normal, normalize(vViewPosition)))';
+const EDGE = 'smoothstep(0.0, 0.34, dot(normal, normalize(vViewPosition)))';
 
 /**
  * 1 つの物の中で、塊ごとに仕上げを変えられる玩具の質感。色（color）と仕上げ（make：金属・ざらつき・透明な塗り・蛇腹の山の番号）は、頂点が持つ（shapes.ts の paint）。
@@ -42,13 +42,13 @@ export function toy(more: MeshPhysicalMaterialParameters = {}) {
 /** 画面の黒い縁。映りこみを抑えて、絵のまわりを静かにする */
 export const bezel = () => plastic(GLASS, { roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.6, envMapIntensity: 0.14 });
 
-/** 映りこむ、撮影用の小部屋：青い壁に、大きな白い灯りを 3 枚 */
+/** 映りこむ、撮影用の小部屋：暗い青の壁に、大きな白い灯りを 3 枚。壁を明るくすると、どの色にも白がかぶって、玩具の色が濁る */
 export async function reflections(renderer: WebGLRenderer) {
   const room = new Scene();
   const wall = new Mesh(new SphereGeometry(20, 32, 24), new ShaderMaterial({
     side: BackSide,
     vertexShader: 'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'varying vec3 at; void main() { float h = at.y; vec3 c = mix(vec3(0.12, 0.25, 0.56), vec3(0.72, 0.84, 1.0), smoothstep(-0.7, 0.75, h)); gl_FragColor = vec4(c + vec3(0.12), 1.0); }',
+    fragmentShader: 'varying vec3 at; void main() { float h = at.y; vec3 c = mix(vec3(0.03, 0.06, 0.20), vec3(0.20, 0.28, 0.48), smoothstep(-0.7, 0.75, h)); gl_FragColor = vec4(c, 1.0); }',
   }));
   room.add(wall);
   const lamp = (x: number, y: number, z: number, w: number, h: number, power: number) => {
@@ -66,7 +66,7 @@ export async function reflections(renderer: WebGLRenderer) {
 
 /** 影の出る主な灯りと、輪郭を起こす、うしろからの青い灯り */
 export function lights(map = 2048) {
-  const all = new Group(), key = new DirectionalLight('#fff7ee', 3.1), rim = new DirectionalLight('#5f8dff', 1.3), front = new DirectionalLight('#ffffff', 0.62);
+  const all = new Group(), key = new DirectionalLight('#fff7ee', 2.7), rim = new DirectionalLight('#5f8dff', 1.3), front = new DirectionalLight('#ffffff', 1.05);
   key.castShadow = true;
   key.shadow.mapSize.set(map, map);
   key.shadow.normalBias = 0.05;
@@ -74,8 +74,8 @@ export function lights(map = 2048) {
   key.shadow.radius = 3.4;
   rim.position.set(9, 7, -12);
   front.position.set(3, 5, 20);
-  all.add(key, key.target, rim, front, new HemisphereLight('#ffffff', '#a4c9ff', 0.95));
-  const from = new Vector3(-0.5, 0.86, 0.62).normalize();
+  all.add(key, key.target, rim, front, new HemisphereLight('#ffffff', '#b9d0ff', 1.55));
+  const from = new Vector3(-0.46, 0.78, 0.86).normalize();
   return {
     all,
     /** 見えている所だけに、影の絵を合わせる */
@@ -88,22 +88,24 @@ export function lights(map = 2048) {
   };
 }
 
-/** 青い宇宙。真ん中ほど明るく、星は少しだけ。星球のまわりには、うすい空気の光 */
+/** 青い宇宙。真ん中ほど明るく、星は少しだけ。星球の器のまわりにだけ、うすい空気の光 */
 export function sky() {
   const paint = new ShaderMaterial({
     depthWrite: false, depthTest: false, toneMapped: false,
-    uniforms: { frame: { value: new Vector2(1, 1) }, ball: { value: new Vector3(0, 0, 1) }, clock: { value: 0 } },
+    uniforms: { frame: { value: new Vector2(1, 1) }, ball: { value: new Vector3(0, 0, 1) }, flatness: { value: 0.3 }, clock: { value: 0 } },
     vertexShader: 'varying vec2 uv01; void main() { uv01 = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 1.0, 1.0); }',
     fragmentShader: `
-      varying vec2 uv01; uniform vec2 frame; uniform vec3 ball; uniform float clock;
+      varying vec2 uv01; uniform vec2 frame; uniform vec3 ball; uniform float clock, flatness;
       float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
       void main() {
         vec2 px = uv01 * frame;
         float far = distance(px, vec2(0.5, 0.56) * frame) / length(frame) * 1.7;
         vec3 c = mix(lin(vec3(0.110, 0.225, 0.985)), lin(vec3(0.030, 0.070, 0.520)), smoothstep(0.05, 1.0, far));
-        float d = (distance(px, ball.xy) - ball.z) / frame.y;
-        c += lin(vec3(0.10, 0.52, 1.0)) * (0.62 * exp(-max(d, 0.0) * 13.0) + 0.16 * exp(-max(d, 0.0) * 3.2));
+        // 星球の輪郭：下は半円、上は、斜めから見た舞台の楕円
+        vec2 from = px - ball.xy; from.y /= from.y > 0.0 ? flatness : 1.0;
+        float long_ = length(from), d = (long_ - ball.z) * long_ / length(vec2(from.x, from.y / (px.y > ball.y ? flatness : 1.0))) / frame.y;
+        c += lin(vec3(0.10, 0.52, 1.0)) * (0.50 * exp(-max(d, 0.0) * 15.0) + 0.20 * exp(-max(d, 0.0) * 3.4));
         // 星は、升目に 1 つずつ。ほとんどの升は空のまま
         vec2 cell = floor(px / 86.0), in01 = fract(px / 86.0);
         float r = hash(cell), s = 0.7 + 1.5 * hash(cell + 7.0);
@@ -116,5 +118,5 @@ export function sky() {
   const quad = new Mesh(new PlaneGeometry(2, 2), paint);
   quad.frustumCulled = false;
   quad.renderOrder = -10;
-  return { quad, set(width: number, height: number, x: number, y: number, r: number, clock: number) { paint.uniforms.frame.value.set(width, height); paint.uniforms.ball.value.set(x, height - y, r); paint.uniforms.clock.value = clock; } };
+  return { quad, set(width: number, height: number, x: number, y: number, r: number, flatness: number, clock: number) { paint.uniforms.frame.value.set(width, height); paint.uniforms.ball.value.set(x, height - y, r); paint.uniforms.flatness.value = flatness; paint.uniforms.clock.value = clock; } };
 }

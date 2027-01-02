@@ -7,7 +7,7 @@ import { deck } from '../../../lib/stage/astro/deck';
 import { WorldMark } from '../WorldMark';
 import { AstroSecret } from './AstroSecret';
 
-/** 表紙：地平に、職種の名前が立体の字で立ち、その上の空に標志。字も木もロボットも、押せば返事をする（字を描くのは lib/stage/astro/title） */
+/** 表紙：地平に、職種の名前が立体の字で立ち、その上の空に標志。字もロボットも、押せば返事をする（字を描くのは lib/stage/astro/title） */
 export const AstroCover: FC<{ locale: Locale }> = ({ locale }) => {
   const title = ASTRO_WORDS[locale].title[useWide() ? 'wide' : 'tall'];
   useEffect(() => { deck.title = title; deck.locale = locale; }, [title, locale]);

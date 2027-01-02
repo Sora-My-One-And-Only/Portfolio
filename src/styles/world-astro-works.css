@@ -1,35 +1,37 @@
-/* ASTRO BOT の世界：作品のカプセル。広い画面では、章を画面に留め、スクロールで星球を横に転がす */
+/* ASTRO BOT の世界：作品のゲーム機。広い画面では、章を画面に留め、スクロールで星球を横に回す */
 
-.as-works { --r: calc(var(--u) * 126); --hor: 57.5vh; --top: var(--hor); --ground: #fccf90; }
+.as-works { --r: min(var(--u) * 50, 45vh); --mid: 56vh; --top: calc(var(--mid) - var(--r)); --ground: #ffd03e; --floor: #ffb01e; /* 左右の端から、ゲーム機までの幅 */ --side: min(24vw, 50vw - var(--r) * 0.84 - var(--as-x) - 12px); }
 .as-works[data-pinned] { height: calc(100vh + (var(--works) - 1) * 57.5vh); overflow: visible !important; }
 .as-works-view { position: relative; height: 100vh; min-height: 640px; overflow: clip; } .as-works[data-pinned] > .as-works-view { position: sticky; top: 0; }
-.as-works .as-head { position: absolute; z-index: 2; left: var(--as-x); top: max(118px, 11.5vh); width: 24vw; } .as-works .as-title { font-size: clamp(40px, min(5.2vw, 9.2vh), 128px); } .as-works .as-title:is(:lang(ja), :lang(zh)) { white-space: nowrap; } .as-works .as-lead { margin-top: 0.8em; font-size: var(--as-small); line-height: 1.7; }
+.as-works .as-head { position: absolute; z-index: 2; left: var(--as-x); top: max(112px, 11.5vh); width: var(--side); } .as-works .as-title { font-size: clamp(38px, min(4vw, 8.4vh), 108px); } .as-works .as-title:is(:lang(ja), :lang(zh)) { white-space: nowrap; } .as-works .as-lead { margin-top: 0.8em; font-size: var(--as-small); line-height: 1.7; }
 .as-works .world-more { display: grid; justify-items: start; gap: 2px; margin-top: 1em; } .world-astro .world-more button { min-height: 40px; padding: 0; font: 700 var(--as-small)/1.4 var(--font-sans); color: #fff; border-bottom: 2px solid var(--as-orange); } .world-astro .world-more button:hover { color: var(--c-accent); }
-.as-names { position: absolute; z-index: 2; right: var(--as-x); top: max(128px, 12.5vh); display: grid; justify-items: end; gap: 2px; }
+.as-names { position: absolute; z-index: 2; right: var(--as-x); top: max(118px, 12.5vh); max-width: var(--side); display: grid; justify-items: end; gap: 2px; }
 .as-names button { position: relative; min-height: 40px; padding: 0.3em 1.7em 0.3em 0.4em; font: 700 var(--as-text)/1.3 var(--font-sans); color: #fff; text-align: right; cursor: pointer; transition: translate 380ms var(--as-spring); }
 .as-names button::before { content: ''; position: absolute; right: 0; top: 50%; width: 0.95em; height: 0.95em; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #fff, rgb(255 255 255 / 0) 34%), #6f8bff; translate: 0 -50%; scale: 0.42; transition: scale 460ms var(--as-spring), background-color 160ms; } .as-names button:hover::before { scale: 0.7; } .as-names button[aria-current] { translate: -0.4em; } .as-names button[aria-current]::before { background-color: var(--as-orange); scale: 1; }
 
-@media (min-width: 1024px) and (max-height: 780px) { .as-works { --r: calc(var(--u) * 118); --hor: 55.5vh; } .as-names { top: 102px; } .as-names button { min-height: 38px; } }
+/* つかんで回す所。画面と左右のボタンは、場面のゲーム機の上に、ぴったり重なる（場所は、場面が --px・--py・--pw に書く） */
+.as-belt { position: absolute; inset: 0 0 auto; height: calc(var(--mid) + var(--u) * 14); cursor: grab; } .as-belt:active { cursor: grabbing; }
+.as-pane { --px: 50%; --py: calc(var(--mid) - var(--u) * 22); --pw: calc(var(--u) * 52); position: absolute; left: var(--px); top: var(--py); width: var(--pw); aspect-ratio: 10.4 / 5.85; translate: -50% -50%; border-radius: calc(var(--u) * 1.6); overflow: hidden; cursor: pointer; } .as-pane > img { width: 100%; height: 100%; object-fit: cover; } html[data-scene='on'] .as-pane > img { opacity: 0; }
+html:not([data-scene='on']) .as-pane { box-shadow: 0 0 0 calc(var(--u) * 1.2) #05070f, 0 0 0 calc(var(--u) * 3) #f2f5ff; }
+.as-arrow { --px: calc(50% - var(--u) * 33); --py: calc(var(--mid) - var(--u) * 26); --pw: calc(var(--u) * 11); position: absolute; left: var(--px); top: var(--py); display: grid; place-items: center; width: var(--pw); height: var(--pw); translate: -50% -50%; border-radius: 50%; color: var(--as-navy); cursor: pointer; } .as-arrow[data-pin-to='next'] { --px: calc(50% + var(--u) * 33); } .as-arrow svg { width: 48%; height: 48%; stroke-width: 3; } .as-arrow:disabled { cursor: default; }
+html[data-scene='on'] .as-arrow svg { opacity: 0; } html:not([data-scene='on']) .as-arrow { background: linear-gradient(180deg, #fff, #dde5ff); box-shadow: 0 7px 0 var(--as-side); } html:not([data-scene='on']) .as-arrow:disabled { scale: 0; }
 
-/* つかんで回す所。真ん中の画面は、場面のカプセルの上に、ぴったり重なる */
-.as-belt { position: absolute; inset: 0 0 auto; height: calc(var(--hor) + var(--u) * 3); cursor: grab; } .as-belt:active { cursor: grabbing; }
-.as-pane { --px: 50%; --py: calc(var(--hor) - var(--u) * 20.6); --pw: calc(var(--u) * 54); position: absolute; left: var(--px); top: var(--py); width: var(--pw); aspect-ratio: 4.3 / 2.42; translate: -50% -50%; rotate: var(--pa, 0rad); border-radius: calc(var(--u) * 1.4); overflow: hidden; cursor: pointer; } .as-pane > img { width: 100%; height: 100%; object-fit: cover; } html[data-scene='on'] .as-pane > img { opacity: 0; }
-html:not([data-scene='on']) .as-pane { box-shadow: 0 0 0 calc(var(--u) * 1.6) #05070f, 0 0 0 calc(var(--u) * 5) #f2f5ff; }
-.as-arrow { --wide: clamp(56px, 3.9vw, 96px); position: absolute; bottom: calc(var(--u) * 3); display: grid; place-items: center; width: var(--wide); height: var(--wide); border-radius: 50%; background: linear-gradient(180deg, #fff, #dde5ff); box-shadow: inset 0 -4px 8px rgb(30 60 220 / 0.18), 0 7px 0 var(--as-side), 0 16px 18px rgb(6 12 90 / 0.36); color: var(--as-navy); cursor: pointer; transition: translate 420ms var(--as-spring), scale 420ms var(--as-spring), box-shadow 420ms var(--as-spring); }
-.as-arrow[data-way='prev'] { left: calc(50% - var(--u) * 38.5 - var(--wide) / 2); } .as-arrow[data-way='next'] { right: calc(50% - var(--u) * 38.5 - var(--wide) / 2); } .as-arrow svg { width: 48%; height: 48%; stroke-width: 3; }
-.as-arrow:hover { translate: 0 -4px; } .as-arrow:active { translate: 0 6px; scale: 1.06 0.9; box-shadow: inset 0 -4px 8px rgb(30 60 220 / 0.18), 0 1px 0 var(--as-side); transition-duration: 70ms; } .as-arrow:disabled { scale: 0; }
+/* 器に印刷した説明。星球がひと回りする間に、横へ回りこんで隠れ、裏を通って、次の作品の分が出てくる */
+.as-label { position: absolute; inset: 0; pointer-events: none; --size: clamp(15px, min(1vw, 1.82vh), 26px); }
+.as-label article { --turn: calc((var(--i) - var(--at, 0)) * 360deg); position: absolute; left: 50%; top: calc(var(--mid) + var(--r) * 0.365); display: grid; justify-items: center; width: calc(var(--r) * 1.66); translate: calc(-50% + sin(var(--turn)) * var(--r) * 0.94); scale: max(0.05, cos(var(--turn))) 1; text-align: center; color: var(--as-navy); opacity: clamp(0, (cos(var(--turn)) - 0.2) * 3, 1); }
+.as-label article:not([data-here]) { opacity: 0; } .as-label article[data-here] > * { pointer-events: auto; }
+.as-specs { display: flex; flex-wrap: wrap; justify-content: center; font: 700 var(--as-small)/1.4 var(--font-sans); } .as-specs dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .as-specs > div + div { margin-left: 0.9em; padding-left: 0.9em; border-left: 2px solid rgb(10 18 89 / 0.3); }
+.as-label h3 { margin-top: 0.12em; font: 800 clamp(25px, min(2.8vw, 4.3vh), 76px)/1.16 var(--font-display); } .as-label h3:lang(zh) { font-weight: 900; } .as-label h3:lang(en) { font-weight: 400; } .as-label h3 small { font: 700 max(13px, 0.42em)/1.4 var(--font-sans); }
+.as-summary { max-width: min(44em, var(--r) * 1.44); margin-top: 0.5em; font-size: var(--size); line-height: 1.6; text-wrap: balance; } .as-summary:lang(en) { line-height: 1.45; }
+.as-label .world-actions { justify-content: center; margin-top: 0.9em; font-size: var(--as-small); }
+/* 低い窓：行と余白を詰めて、器の説明とボタンまで収める。幅も狭い窓では、左右の言葉がゲーム機にかからないように、星球を小さくする */
+@media (min-width: 1024px) and (max-height: 780px) { .as-works { --r: min(var(--u) * 50, 43vh); --mid: 56.5vh; } .as-names { top: 102px; } .as-names button { min-height: 38px; } .as-label article { top: calc(var(--mid) + var(--r) * 0.366); width: calc(var(--r) * 1.8); } .as-label h3 { font-size: 28px; } .as-specs { font-size: 12.8px; } .as-specs > div + div { margin-left: 0.75em; padding-left: 0.75em; } .as-label .world-actions { margin-top: 0.45em; gap: 10px; flex-wrap: nowrap; white-space: nowrap; } .as-label :is(.btn-3d-primary, .btn-3d-secondary) { min-height: 42px; padding-inline: 1.1em; } .as-label { --size: 14px; } .as-summary, .as-summary:lang(en) { max-width: calc(var(--r) * 1.42); margin-top: 0.3em; line-height: 1.42; } .as-summary:lang(en) { font-size: 13px; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .as-works { --r: min(var(--u) * 46, 44vh); } .as-works .as-title { font-size: 38px; } .as-works .world-more { margin-top: 0.5em; } .as-specs { font-size: 12.5px; } .as-specs > div + div { margin-left: 0.7em; padding-left: 0.7em; } }
+/* 縦に長い窓：上が空きすぎないように、星球を上げる */
+@media (min-width: 1024px) and (max-aspect-ratio: 1/1) { .as-works { --mid: 53vh; --side: 30vw; } }
 
-/* 足もとの地面に印刷した説明。星球の中心を軸に、カプセルと一緒に回る */
-.as-ground { position: absolute; inset: 0; pointer-events: none; }
-.as-ground article { position: absolute; left: 50%; top: calc(var(--hor) + var(--u) * 6.4); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 clamp(24px, 2.6vw, 64px); width: calc(var(--u) * 104); translate: -50%; rotate: calc((var(--i) - var(--at, 0)) * 41.253deg); transform-origin: 50% calc(var(--r) - var(--u) * 6.4); color: var(--as-navy); }
-.as-ground article:not([data-here]) { opacity: 0; } .as-ground article { transition: opacity 180ms; } .as-ground article[data-here] > * { pointer-events: auto; }
-.as-ground .as-kind { grid-column: 1 / -1; margin-bottom: 0.25em; text-align: center; }
-.as-ground h3 { grid-column: 1 / -1; justify-self: center; max-width: calc(var(--u) * 92); text-align: center; font: 800 clamp(26px, min(3.1vw, 5.6vh), 84px)/1.16 var(--font-display); } .as-ground h3:lang(zh) { font-weight: 900; } .as-ground h3:lang(en) { font-weight: 400; } .as-ground h3 small { font: 700 max(13px, 0.42em)/1.4 var(--font-sans); }
-.as-ground { --size: clamp(15px, min(1vw, 1.82vh), 26px); } .as-summary { margin-top: 0.9em; font-size: var(--size); line-height: 1.7; } .as-summary:lang(en) { line-height: 1.55; }
-.as-ground dl { display: grid; align-content: start; gap: 0.35em; margin-top: 0.9em; font-size: var(--size); line-height: 1.5; } .as-ground dl > div { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: 0.8em; } .as-ground dt { font-weight: 800; }
-.as-ground .world-actions { grid-column: 1 / -1; justify-content: center; margin-top: 1.1em; font-size: var(--as-small); }
 /* 次の章へ転がり出すときは、説明が先に、足もとへ引っこむ */
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
-  .as-works[data-pinned] .as-ground { animation: as-sink 1s linear both; animation-timeline: --as-works; animation-range: exit 0% exit 34%; } .as-works[data-pinned] { view-timeline: --as-works; }
+  .as-works[data-pinned] .as-label { animation: as-sink 1s linear both; animation-timeline: --as-works; animation-range: exit 0% exit 34%; } .as-works[data-pinned] { view-timeline: --as-works; }
 } }
 @keyframes as-sink { to { opacity: 0; translate: 0 30vh; } }

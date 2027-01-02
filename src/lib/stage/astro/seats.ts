@@ -1,5 +1,5 @@
-/** 章と、星球の面の番号（planet.ts の NOON の順）。記事と連絡先の間には、章のない海の面を 1 つはさむ */
-const STOPS: [string, number][] = [['top', 0], ['about', 1], ['works', 2], ['analysis', 3], ['contact', 5], ['ending', 6]];
+/** 章の並び。星球の舞台の、表と裏に、順に出てくる */
+const STOPS = ['top', 'about', 'works', 'analysis', 'contact', 'ending'] as const;
 export interface Seat { x: number; y: number; r: number }
 
 const read = (box: Element | null | undefined): Seat | null => {
@@ -12,11 +12,11 @@ export const seatOf = (name: 'aside') => read(document.querySelector(`[data-seat
 
 /**
  * いまの章（小数）と、星球の席。席は、章ごとに置いた丸い枠（data-seat）で、場所と大きさは CSS が決める。
- * 次の章の頭が画面の下から上まで動く間に、席を 1 つ移り、星球もちょうど 1 章ぶん転がる
+ * 次の章の頭が画面の下から上まで動く間に、席を 1 つ移る。真ん中を過ぎると、舞台が裏返って、次の章になる（flip.ts）
  */
 export function sitting(): { chapter: number; seat: Seat } | null {
-  const list = STOPS.flatMap(([id, k]) => { const one = document.getElementById(id); return one ? [{ k, one }] : []; });
-  if (list.length < 5) return null;
+  const list = STOPS.flatMap((id, k) => { const one = document.getElementById(id); return one ? [{ k, one }] : []; });
+  if (list.length < STOPS.length) return null;
   let i = 0, f = 0;
   for (let n = 1; n < list.length; n++) {
     const top = list[n].one.getBoundingClientRect().top;
@@ -26,6 +26,6 @@ export function sitting(): { chapter: number; seat: Seat } | null {
   }
   const here = read(list[i].one.querySelector('[data-seat]')), next = f > 0 ? read(list[i + 1].one.querySelector('[data-seat]')) : null;
   if (!here) return null;
-  const from = list[i].k, to = list[Math.min(i + 1, list.length - 1)].k, k = f * f * (3 - 2 * f);
-  return { chapter: from + (to - from) * k, seat: next ? mix(here, next, k) : here };
+  const k = f * f * (3 - 2 * f);
+  return { chapter: i + k, seat: next ? mix(here, next, k) : here };
 }
