@@ -38,7 +38,7 @@ const SHAPES: Record<Eyes, (x: number, y: number, side: number) => boolean> = {
 const CELL = [256, 128];
 
 /** 目の絵を 1 枚にまとめる。点の 1 つずつが光って見えるように、芯を白くし、まわりをにじませる */
-export function eyeSheet() {
+function eyeSheet() {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [CELL[0] * 4, CELL[1] * 2];
   const ctx = canvas.getContext('2d')!;

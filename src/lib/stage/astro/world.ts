@@ -1,34 +1,44 @@
 import { compactGraphics } from '../../graphics';
-import { NeutralToneMapping, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
+import { Group, NeutralToneMapping, type Object3D, PCFShadowMap, Quaternion, Scene, Vector3, WebGLRenderer } from 'three';
+import { FRONT_WORKS } from '../../../content/front-page';
 import { rest } from '../../rest';
 import type { Staged } from '../../scene/runner';
 import { soundFX } from '../../sound';
 import { strain } from '../../strain';
 import { built } from '../send';
 import { bits } from './bits';
-import { cable } from './cable';
+import { clouds } from './clouds';
 import { crew, stands } from './crew';
 import { deck, onCue, spot } from './deck';
-import { feet, garden } from './garden';
-import { host, VISOR } from './host';
+import { flip } from './flip';
+import { gacha } from './gacha';
+import { garden } from './garden';
+import { sand } from './ground';
+import { ARROW, dyeOf, handheld, PANE } from './handheld';
+import { around, head, VISOR } from './head';
 import { lawn } from './lawn';
-import { NOON, plant, planet, R } from './planet';
-import { DYES, GAP, pods } from './pods';
-import { facing, nearest, rig } from './rig';
+import { bowl, plant, R } from './planet';
+import { post } from './post';
+import { rig } from './rig';
+import { stock } from './screen';
 import { mix, seatOf, sitting, type Seat } from './seats';
+import { ship } from './ship';
 import { lights, reflections, sky } from './studio';
-import { LAT, title } from './title';
+import { line, title } from './title';
 
-const [PIXELS, PIXELS_LIGHT] = [2_500_000, 1_100_000], TURN = Math.PI * 2;
+const [PIXELS, PIXELS_LIGHT] = [2_500_000, 1_100_000];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = (a: number, b: number, x: number) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
-/** 章（小数）を、星球の角度に。お礼の先は、ひと回りして表紙 */
-const angleOf = (c: number) => { const i = Math.floor(clamp(c, 0, 6)), next = NOON[i + 1] ?? TURN; return NOON[i] + (next - NOON[i]) * clamp(c - i); };
+/** 章ごとの、見下ろす角度（度）と、器の色・帯の色（作品の章は、選んだ作品の色になる） */
+const PITCH = [13, 20, 10, 14, 19, 14], SHELLS = [['#12c4ff', '#00a2f2'], ['#ffa51a', '#f98404'], ['#ff6a1a', '#ea4f00'], ['#b9a4ff', '#a189ff'], ['#14c8bd', '#06a7a6'], ['#3fd0ff', '#1fb6f7']] as const;
+/** 器に、文章を印刷する章 */
+const PRINTED = [2, 3, 5];
 /** 触れても、場面が受け取らない所 */
 const TAKEN = 'a, button, input, select, textarea, label, [role=dialog], [data-keep]';
+const [X, STAND, FRONT] = [new Vector3(1, 0, 0), new Vector3(), new Vector3()];
 
 /**
- * ASTRO BOT の世界：つやつやの、玩具の星球が 1 つ。章は、星球の面の 1 つずつで、スクロールすると転がってくる。
- * 立っているものは、どれも触れると返事をする。星球の場所と大きさは、画面の丸い枠（data-seat）に合わせる。
+ * ASTRO BOT の世界：宇宙に浮かぶ、カプセルの玩具の星球が 1 つ。下半分は 1 色の器で、上に、まるい舞台がはまっている。
+ * 章が替わると、舞台がくるりと裏返って、次の星球になる。舞台に立つ主役は、いつも 1 つだけで、その中に、迷子のロボットが 1 体かくれている
  */
 export const ASTRO_WORLD: Staged = {
   run(canvas, still, onFail, onReady) {
@@ -42,50 +52,59 @@ export const ASTRO_WORLD: Staged = {
     renderer.shadowMap.type = PCFShadowMap;
     renderer.setPixelRatio(1);
 
-    const scene = new Scene(), eye = rig(), camera = eye.camera, globe = planet(), ball = globe.ball, lamp = lights(light ? 1024 : 2048), back = sky();
-    const parts: { green: ReturnType<typeof garden>; grass: ReturnType<typeof lawn>; sign: ReturnType<typeof title>; folk: ReturnType<typeof crew>; pod: ReturnType<typeof pods>; face: ReturnType<typeof host>; dust: ReturnType<typeof bits>; cord: ReturnType<typeof cable> } = {} as never;
-    let [raf, last, clock, stopped, quality, size] = [0, 0, 0, false, 1, ''];
+    const scene = new Scene(), eye = rig(), camera = eye.camera, globe = new Group(), dish = bowl(), lamp = lights(light ? 1024 : 2048), back = sky(), turn = flip(calm);
+    /** 章ごとの地面と主役・いま上を向いている章の、ロボットや花 */
+    const faces = PITCH.map(() => new Group()), upper = new Group();
+    const parts: { green: ReturnType<typeof garden>; grass: ReturnType<typeof lawn>; sign: ReturnType<typeof title>; folk: ReturnType<typeof crew>; toy: ReturnType<typeof gacha>; play: ReturnType<typeof handheld>; face: ReturnType<typeof head>; mail: ReturnType<typeof post>; puffs: ReturnType<typeof clouds>; craft: ReturnType<typeof ship>; dust: ReturnType<typeof bits> } = {} as never;
+    let [raf, last, clock, stopped, ready, quality, size] = [0, 0, 0, false, false, 1, ''];
     const weary = strain(25, 30, 0.84, 0.5);
-    let [angle, fast, belt, whirl, chapter] = [0, 0, 0, 0, 0];
-    let [seat, aside, old] = [null as Seat | null, 0, 2];
-    let [shaken, warned, before, first] = [0, 0, new Vector3(), true];
-    const turn = new Quaternion(), undo = new Quaternion(), roll = new Vector3(), [a, b, c, q] = [new Vector3(), new Vector3(), new Vector3(), new Quaternion()];
-    /** マウス。at は、いま指している所（星球の座標）、by は、その動く速さ */
+    let [chapter, aside, pitch, first] = [0, 0, PITCH[0], true], seat: Seat | null = null;
+    let [bob, bobBy, lookX, lookY] = [0, 0, 0, 0];
+    let [spread, room, reading, work, stocked] = [0, 3, 0, -1, 0];
+    const [a, b, before, lean, q] = [new Vector3(), new Vector3(), new Vector3(), new Quaternion(), new Quaternion()];
+    /** マウス。at は、いま指している所（舞台の座標）、by は、その動く速さ */
     const mouse = { x: 0, y: 0, live: false, free: true, at: new Vector3(0, 99, 0), by: new Vector3() };
 
     const point = (event: PointerEvent) => { if (event.pointerType !== 'mouse') return; mouse.x = event.clientX; mouse.y = event.clientY; mouse.live = true; mouse.free = !(event.target as Element | null)?.closest?.(TAKEN); };
     const press = (event: MouseEvent) => {
       const mousey = !('pointerType' in event) || (event as PointerEvent).pointerType === 'mouse';
       // マウスは押した瞬間に、指は離して「押した」と決まってから返事をする（スクロールと区別するため）
-      if ((event.type === 'click') === mousey || event.button || !parts.cord || (event.target as Element | null)?.closest?.(TAKEN)) return;
+      if ((event.type === 'click') === mousey || event.button || !ready || turn.busy || (event.target as Element | null)?.closest?.(TAKEN)) return;
       touch(event.clientX, event.clientY);
     };
+    const blip = (n: number) => soundFX.playBlip(420 + n * 60);
     /** 場面の 1 点を押した */
     function touch(x: number, y: number) {
-      eye.ground(x, y, a);
-      a.applyQuaternion(undo.copy(turn).invert());
-      const here = Math.round(chapter), blip = (n: number) => soundFX.playBlip(420 + n * 60);
-      if (here === 0) { const i = parts.sign.near(a); if (i >= 0) { blip(i); if (parts.sign.push(i)) spot('letter'); return; } }
-      if (here === 3 && parts.face.spot.distanceTo(a) < 6.2) return knock();
-      if (here === 5 && TREE.distanceTo(a) < 3.4) shake(0.42);
-      if (a.length() > R + 2.6) return;
-      parts.green.knock(a); parts.grass.knock(a); parts.folk.startle(a);
-      parts.dust.spray(b.copy(a).setLength(R + 0.1), c.copy(a).normalize(), 5, 3.4, 0.7);
+      const here = turn.now; eye.aim(x, y, lean);
+      if (here === 0) { const i = parts.sign.near(eye.off); if (i >= 0) { blip(i); if (parts.sign.push(i)) spot('letter'); return; } }
+      if (here === 1) { if (eye.off(parts.toy.knob) < 1.1) return crank(); if (eye.off(parts.toy.heart) < 3 || eye.off(parts.toy.dome) < 2.9) { blip(4); parts.toy.rattle(); parts.folk.startle(parts.toy.heart, 9); return; } }
+      if (here === 2 && eye.off(parts.play.heart) < 6.4) { blip(6); parts.play.shut(); return; }
+      if (here === 3 && parts.face.spots.some(one => eye.off(one) < 2.6)) return tap(3);
+      if (here === 4 && eye.off(parts.mail.heart) < 3.4) return tap(4);
+      if (here === 5 && eye.off(parts.craft.heart) < 3) { blip(5); parts.craft.knock(); parts.folk.cheer(); return; }
+      if (!eye.ground(a)) return;
+      parts.green.knock(a); parts.grass.knock(a); parts.puffs.knock(a); parts.folk.startle(a); parts.dust.spray(b.copy(a).setY(a.y + 0.1), 5, 3.4, 0.7);
       blip(here);
     }
-    function knock() { soundFX.playBlip(240 + warned * 40); warned++; parts.folk.startle(parts.face.spot, 8); if (parts.face.knock(clock)) spot('knock'); }
-    function shake(by: number) { shaken += by; if (shaken > 1 && !deck.found.has('tree')) { parts.dust.spray(b.copy(TREE).setLength(R + 3), c.copy(TREE).normalize(), 18, 4); parts.folk.startle(TREE, 4); spot('tree'); } }
+    /** 自販機のハンドルを回す。3 つめのカプセルから、迷子が出てくる */
+    function crank() { const many = parts.toy.crank(); blip(many); parts.folk.startle(parts.toy.heart, 9); if (many >= 3 && !deck.found.has('crank')) window.setTimeout(() => { if (stopped) return; parts.dust.spray(a.set(4.5, 1.4, 5.6), 26, 5, 1); parts.folk.leap('crank', a.setY(0.2), 2.6); spot('crank'); }, calm ? 0 : 820); }
+    /** 大きな頭か、ポストをたたく。続けて 3 回で、中の迷子が飛び出す */
+    function tap(k: 3 | 4) {
+      blip(k + 2);
+      if (k === 3) { if (parts.face.knock(clock)) { parts.dust.spray(parts.face.den.spot, 26, 5, 1); spot('knock'); } }
+      else if (parts.mail.knock(clock)) { parts.dust.spray(parts.mail.mouth, 26, 6, 1); if (!deck.found.has('mail')) parts.folk.leap('mail', parts.mail.mouth, 2.4); spot('mail'); }
+    }
+    /** 手で強く払うと、回る台が、余計に回る。しがみついていた子が、振り落とされて見つかる */
+    function fling(way: number) { parts.play.whirl(way); if (turn.now === 2 && !deck.found.has('spin')) window.setTimeout(() => { if (stopped) return; parts.dust.spray(parts.play.den.spot, 20, 5, 1); parts.folk.leap('spin', parts.play.den.spot, 2.2); spot('spin'); }, calm ? 0 : 520); }
     const heard = onCue((name, value) => {
-      if (!parts.cord) return;
-      if (name === 'burst') { const one = parts.pod.list[+value]; parts.pod.burst(+value); plant(2, (+value - 2) * GAP, 0.09, q, a, 2.6); parts.dust.spray(a, b.copy(a).normalize(), 40, 7.5, 1.3); parts.folk.startle(one.spot, 5); }
-      else if (name === 'shut') parts.pod.close();
-      else if (name === 'whirl') fling(+value);
-      else if (name === 'hop') { plant(+value, 0, 0.3, q, a); parts.folk.startle(a, 9); }
+      if (!ready) return;
+      if (name === 'burst') { parts.play.burst(); parts.dust.spray(a.copy(parts.play.heart).setZ(2.4), 44, 7.5, 1.3); return; }
+      if (name === 'shut') return parts.play.shut();
+      if (name === 'whirl') return fling(+value);
+      if (name === 'hop') { bobBy -= 2; parts.folk.startle(a.set(0, 1, 2), 12); }
       else if (name === 'cheer') parts.folk.cheer(value ? String(value) : undefined);
-      else if (name === 'find') { if (value === 'letter') { parts.sign.push(parts.sign.hidden()); spot('letter'); } else if (value === 'knock') { knock(); } else if (value === 'tree') shake(0.4); else if (value === 'spin') fling(); }
+      else if (name === 'find') { if (value === 'letter') { parts.sign.push(parts.sign.hidden()); spot('letter'); } else if (value === 'crank') crank(); else if (value === 'spin') fling(1); else for (let i = 0; i < 3; i++) tap(value === 'knock' ? 3 : 4); }
     });
-    /** 手で強く払うと、星球が勢いよく、ひと回りする。しがみついていた子が、振り落とされて見つかる */
-    const fling = (way = 1) => { if (calm || !whirl) { whirl = way; lash = 0; } if (chapter > 1.9 && chapter < 2.1) spot('spin'); };
 
     function fit() {
       const [wide, high] = [Math.max(2, canvas.clientWidth), Math.max(2, canvas.clientHeight)], scale = Math.min(lite ? 1 : 1.5, devicePixelRatio || 1, Math.sqrt((lite ? 400_000 : light ? PIXELS_LIGHT : PIXELS) / (wide * high))) * quality;
@@ -94,14 +113,11 @@ export const ASTRO_WORLD: Staged = {
       return [wide, high, scale] as const;
     }
 
-    /** 画面の部品を、場面の中の板の上へ重ねる（押す・焦点・ページを開くときの絵のため） */
-    function lay(name: 'pane' | 'visor', at: Vector3, wide: number, tilt: number) {
-      const box = document.querySelector<HTMLElement>(`[data-${name}]`), home = box?.offsetParent?.getBoundingClientRect();
-      if (!box || !home) return;
-      const { x, y, k } = eye.pin(at);
-      box.style.setProperty('--px', `${(x - home.left).toFixed(1)}px`); box.style.setProperty('--py', `${(y - home.top).toFixed(1)}px`);
-      box.style.setProperty('--pw', `${(wide * k).toFixed(1)}px`); box.style.setProperty('--pa', `${tilt.toFixed(4)}rad`);
-      box.dataset.pinned = '';
+    /** 画面の部品を、場面の中の物の上へ重ねる（押す・焦点・ページを開くときの絵のため）。wide は、物の幅 */
+    function lay(name: string, at: Object3D, wide: number) {
+      const box = document.querySelector<HTMLElement>(`[data-pin-to='${name}']`), home = box?.offsetParent?.getBoundingClientRect(); if (!box || !home) return;
+      const { x, y, k } = eye.pin(at.getWorldPosition(a)), next = `${Math.round(x - home.left)} ${Math.round(y - home.top)} ${Math.round(wide * k)}`; if (box.dataset.laid === next) return;
+      box.dataset.laid = next; next.split(' ').forEach((px, i) => box.style.setProperty(['--px', '--py', '--pw'][i], `${px}px`));
     }
 
     function frame(now: number) {
@@ -114,7 +130,7 @@ export const ASTRO_WORLD: Staged = {
     }
 
     function draw(dt: number, gap: number) {
-      const { green, grass, sign, folk, pod, face, dust, cord } = parts, [wide, high, scale] = fit(), page = still(), here = page === null ? sitting() : null;
+      const { green, grass, sign, folk, toy, play, face, mail, puffs, craft, dust } = parts, [wide, high, scale] = fit(), page = still(), here = page === null ? sitting() : null;
       // 席と章：トップページの章 → 専用ページの隅、の順に重ねる
       const ease = (value: number, goal: number, speed: number) => calm || first ? goal : value + (goal - value) * Math.min(1, dt * speed);
       if (here) { seat = here.seat; chapter = calm ? Math.round(here.chapter) : here.chapter; } else if (page !== null) chapter = page;
@@ -123,112 +139,88 @@ export const ASTRO_WORLD: Staged = {
       seat ??= corner ?? { x: wide / 2, y: high * 1.5, r: high };
       const place = aside > 0.002 && corner ? mix(seat, corner, aside) : seat;
       eye.set(place, wide, high);
-      const goal = nearest(angle, angleOf(chapter)), was = angle;
-      if (calm || first) { angle = goal; fast = 0; } else {
-        // 重さのある玩具：少し遅れて転がりだし、行きすぎずに止まる
-        fast += ((goal - angle) * 190 - fast * 27) * dt;
-        fast = clamp(fast, -9, 9);
-        angle += fast * dt;
-      }
-      const now = chapter, close = (k: number) => 1 - soft(0.16, 0.8, Math.abs(now - k)), half = Math.asin(clamp(wide / 2 / place.r, 0, 0.98));
-      // 帯の回り：作品では、選んだカプセルへ
-      const spins = (deck.at - 2) * GAP * close(2);
-      const beltWas = belt;
-      // 払われた星球は、ちょうどひと回りして、元の所に止まる
-      if (whirl) { lash += dt / WHIRL_SECONDS; if (lash >= 1 || calm) lash = whirl = 0; }
-      belt = spins + whirl * TURN * (1 - (1 - lash) ** 3);
-      facing(turn, angle, belt);
-      globe.seams(close, angle, belt, high > wide * 1.1);
-      ball.quaternion.copy(turn);
-      const spinning = first ? 0 : nearest(0, belt - beltWas) / Math.max(dt, 0.004), rolling = first ? 0 : (angle - was) / Math.max(dt, 0.004);
-      roll.set(-rolling, 0, spinning);
-      const speed = Math.hypot(rolling * 0.62, spinning);
 
-      undo.copy(turn).invert();
+      // 舞台：章が替わったら、裏返す。返り始めると、器の色も流れて替わる
+      const coat = (k: number) => (k === 2 ? dyeOf(Math.max(0, Math.min(FRONT_WORKS.length - 1, Math.round(deck.at)))) : SHELLS[k]);
+      if (first) { turn.settle(Math.round(chapter)); dish.dye(coat(turn.now), 9); }
+      const news = turn.tick(dt, Math.round(chapter));
+      const same = Math.round(deck.at); if (news === 'turn' || (turn.now === 2 && work !== same)) dish.dye(coat(turn.now), calm ? 9 : -0.1);
+      work = same;
+      // 画面に映す絵は、その章の 1 つ手前に着いてから読む（開いた瞬間に、見るか分からない大きな絵まで、まとめて取りに行かない）：プロフィールで作品の絵、作品で記事の絵
+      if (page === null && stocked < Math.min(2, turn.now)) void stock(renderer, [FRONT_WORKS.map(one => one.image), deck.covers][stocked++], () => stopped);
+      if (news === 'lock') { bobBy -= 3.4; for (let i = 0; i < 8; i++) { const way = i / 8 * Math.PI * 2; dust.spray(a.set(Math.cos(way) * 9.4, 0.5, Math.sin(way) * 9.4), 2, 3.6, 0.8); } }
+      const i = Math.floor(chapter), seen = turn.seen;
+      pitch = ease(pitch, PITCH[i] + (PITCH[Math.min(5, i + 1)] - PITCH[i]) * (chapter - i), 9);
+      // 宙に浮いた玩具：ゆっくり揺れ、マウスのほうへ、少しだけ向く
+      const live = mouse.live && !calm; lookX = ease(lookX, live ? mouse.x / wide - 0.5 : 0, 4); lookY = ease(lookY, live ? mouse.y / high - 0.5 : 0, 4);
+      bobBy += (-bob * 90 - bobBy * 9) * dt; bob += bobBy * dt;
+      globe.rotation.set(pitch * Math.PI / 180 + 0.010 * Math.sin(clock * 0.8) + lookY * 0.05, lookX * 0.1, 0.012 * Math.sin(clock * 0.55));
+      globe.position.y = bob * 0.5;
+      faces.forEach((one, k) => { one.visible = turn.on(k); if (one.visible) one.rotation.x = turn.lean(k); });
+      upper.rotation.x = turn.lean(turn.now);
+      lean.copy(globe.quaternion).multiply(q.setFromAxisAngle(X, upper.rotation.x));
+      reading = ease(reading, +PRINTED.includes(turn.now), 6); dish.tick(dt, reading);
+
       if (mouse.live && mouse.free) {
-        eye.ground(mouse.x, mouse.y, a);
-        a.applyQuaternion(undo);
+        eye.aim(mouse.x, mouse.y, lean); eye.ground(a);
         mouse.by.copy(a).sub(before).divideScalar(Math.max(dt, 0.008)).clampLength(0, 30);
-        if (mouse.at.y > 90) mouse.by.set(0, 0, 0);
+        if (mouse.at.y > 90 || turn.busy) mouse.by.set(0, 0, 0);
         before.copy(a); mouse.at.copy(a);
-        if (Math.abs(now - 5) < 0.3 && TREE.distanceTo(a) < 3.2) shake(mouse.by.length() * dt * 0.09);
-      } else { mouse.by.set(0, 0, 0); if (!mouse.free) mouse.at.set(0, 99, 0); }
-      shaken = Math.max(0, shaken - dt * 0.12);
+      } else { mouse.by.set(0, 0, 0); mouse.at.set(0, 99, 0); }
 
-      const seen = (k: number) => Math.abs(now - k) < 0.62;
-      const over = seen(0) && mouse.live && mouse.free && !calm ? sign.near(mouse.at) : -1;
       // 字の大きさは、表紙にいるときの幅だけで決める（ほかの章の席では、作り直さない）
       if (!spread || (here && chapter < 0.02 && aside < 0.01)) {
-        // 標志のすぐ下まで、積んでよい高さ。地面と、1 つ上との、画面での差から出す
-        const mark = document.querySelector('#top .world-mark')?.getBoundingClientRect().bottom ?? 0, at = (lat: number, h = 0) => eye.pin(STAND.set(0, Math.cos(lat), Math.sin(lat)).multiplyScalar(R + h)).y, [low, up] = [at(LAT), at(LAT, 1)];
-        spread = Math.round(half * 40) / 40;
-        // 字の立つ所より手前に、地平の線（いちばん高く見える地面）があるので、そこに隠れる分だけ、字を持ち上げる
-        lift = Math.round(clamp((low - Math.min(...Array.from({ length: 30 }, (_, i) => at(i * 0.03)))) / (low - up), 0, 0.5) * 50) / 50;
-        // 芝の葉の分だけ、さらに持ち上げる
-        const foot = at(LAT, lift); lift += grass.fit(half, high > wide * 1.1, lat => (at(lat) - foot) / (low - up));
-        room = Math.round(clamp((low - mark - high * 0.006) / (low - up) - lift, 0.8, 6) * 20) / 20;
+        // 標志のすぐ下まで、積んでよい高さ。地面と、1 つ上との、画面での差から出す。3 段に積むときは、いちばん上の字のうしろからのぞく耳が標志に届くので、もう少し空ける
+        const mark = document.querySelector('#top .world-mark')?.getBoundingClientRect().bottom ?? 0, at = (up: number) => eye.pin(plant(0, line(0), q, STAND, up).applyAxisAngle(X, PITCH[0] * Math.PI / 180)), { y: low, k } = at(0);
+        spread = clamp(Math.round(wide * 0.87 / k * 5) / 5, 6, 16.2); room = Math.round(clamp((low - mark - high * (deck.title.rows.length > 2 ? 0.03 : 0.008)) / (low - at(1).y), 0.8, 8) * 20) / 20;
       }
-      sign.tick(dt, deck.title, deck.locale, 1.66 * spread, room, lift, seen(0), over, calm);
-      if (sign.den.ready) { folk.move('letter', sign.den.spot, sign.den.base); folk.perch(sign.perches()); }
-      folk.move('knock', face.den.spot, face.den.base);
-      green.tick(dt, turn, seen, { at: mouse.at, by: mouse.by }, roll, calm);
-      grass.tick(dt, now, { at: mouse.at, by: mouse.by }, b.copy(roll).applyQuaternion(undo), calm);
-      const finale = deck.found.size >= 5 ? soft(5.8, 6, now) : 0;
-      const shown = (id: string) => id === 'letter' ? 1 : id === 'knock' ? +face.open : id === 'tree' ? 0.86 : id === 'cable' ? deck.tug : 0;
-      folk.tick(dt, turn, seen, { at: a.copy(mouse.at).addScaledVector(b.set(0, 0, 9).applyQuaternion(undo), 1), live: mouse.live && mouse.free && mouse.at.y < 90 }, speed, b.copy(roll).applyQuaternion(undo), deck.found, shown, finale, calm);
-      pod.tick(dt, clock, deck.at, deck.pressed, deck.over, seen(2), turn, calm);
-      face.tick(dt, clock, deck.covers[deck.article] ?? '', seen(3), deck.found.has('knock') || face.knocked, turn, mouse.at, calm);
+      const over = seen(0) && mouse.at.y < 90 && !calm ? sign.near(eye.off) : -1;
+      sign.tick(dt, deck.title, deck.locale, spread, room, seen(0), over, calm);
+      if (sign.den.ready) { folk.move('letter', sign.den.spot, sign.den.base); folk.perch(sign.perches()); grass.mow(sign.wide); }
+      const push = { at: mouse.at, by: mouse.by };
+      green.tick(dt, seen, push, calm); grass.tick(dt, push, calm);
+      if (faces[1].visible) toy.tick(dt, seen(1), deck.card, calm);
+      const spun = faces[2].visible ? play.tick(dt, clock, { at: deck.at, pressed: deck.pressed, over: deck.over, seen: seen(2), calm }) : 0, fast = turn.now === 2 && !turn.busy ? spun : 0; folk.move('spin', play.den.spot, play.den.base);
+      if (faces[3].visible) face.tick(dt, clock, deck.covers[deck.article] ?? '', seen(3), deck.found.has('knock'), calm); folk.move('knock', face.den.spot, face.den.base);
+      if (faces[4].visible) { puffs.tick(dt, clock, push, calm); mail.tick(dt, clock, seen(4), deck.calling, calm); }
+      const finale = deck.found.size >= 5 ? soft(4.8, 5, chapter) : 0, shown = (id: string) => +(id === 'letter' || id === 'spin');
+      if (faces[5].visible) craft.tick(dt, clock, seen(5), finale, calm);
+      folk.tick(dt, seen, { at: b.copy(mouse.at).addScaledVector(FRONT.set(0, 0, 7).applyQuaternion(q.copy(lean).invert()), 1), live: mouse.at.y < 90 }, fast, deck.found, shown, finale, calm);
       dust.tick(dt);
 
-      // 選んだ作品の色が、足もとから広がる
-      const near = clamp(Math.round(deck.at), 0, 4), dyes = globe.shared;
-      if (near !== old && seen(2)) { dyes.old.value.set(DYES[old][0]); dyes.dye.value.set(DYES[near][0]); old = near; dyes.dyed.value = calm ? 9 : 0.1; dyes.hub.value.copy(pod.list[near].spot).normalize(); }
-      dyes.tide.value = clock * 0.9;
-      if (dyes.dyed.value < 4) dyes.dyed.value += dt * 3.2; else dyes.old.value.copy(dyes.dye.value);
-
-      // ケーブル：プロフィールと連絡先の章で、画面の部品までつながる
-      const wire = Math.abs(now - 1) < 0.45 ? 1 : Math.abs(now - 5) < 0.45 ? 5 : 0, pin = wire && page === null ? document.querySelector(`[data-plug='${wire}']`)?.getBoundingClientRect() : null;
-      plant(wire || 1, wire === 5 ? 0.62 : 0.5, wire === 5 ? 0.86 : 0.92, q, a); a.applyQuaternion(turn); b.copy(a).normalize();
-      const plugged = deck.calling ? 0.7 : 0;
-      cord.tick(dt, a, b, pin?.width ? eye.plane(pin.left + pin.width / 2, pin.top + pin.height / 2, 10.8, c).addScaledVector(AHEAD, plugged) : null, AHEAD, calm);
-
-      const { x, y, r } = place, view = clamp(wide / 2 / r * R * 1.08, 6.6, 13.4), whole = soft(9.5, 13, view);
-      lamp.aim(a.set(0, R * 0.9 * (1 - whole) + whole, 2.6 + whole), view);
-      back.set(wide * scale, high * scale, x * scale, y * scale, r * scale, clock);
+      const { x, y, r } = place, view = clamp(wide / 2 / r * R * 1.08, 7, 13);
+      lamp.aim(a.set(0, 1.6, 0.6), view);
+      back.set(wide * scale, high * scale, x * scale, y * scale, r * scale, Math.sin(globe.rotation.x) + 0.06, clock);
       renderer.render(scene, camera);
-      const pane = pod.list[near];
-      if (seen(2)) lay('pane', pane.pane.getWorldPosition(a), pod.size[0], (near - deck.at) * GAP);
-      if (seen(3)) lay('visor', face.pane.getWorldPosition(a), VISOR[0], 0);
-
+      if (page === null && !turn.busy) { if (turn.now === 2) { lay('pane', play.pins.pane, PANE); lay('prev', play.pins.prev, ARROW); lay('next', play.pins.next, ARROW); } else if (turn.now === 3) lay('visor', face.pane, VISOR); }
       if (first) { first = false; onReady(); }
       quality = weary(gap);
     }
-    let lash = 0, spread = 0, room = 1.3, lift = 0;
 
     async function build() {
       // 入った瞬間に止まらないように、1 つずつ、休みながら組み立てる
       scene.environment = await reflections(renderer); if (stopped) return;
       scene.environmentIntensity = 0.9;
-      scene.add(back.quad, lamp.all, ball);
-      await rest(); parts.green = garden(); ball.add(parts.green.all);
-      // 物とロボットの足もとをよけて、芝を生やす
-      await rest(); parts.grass = lawn(globe.shared.edges, globe.shared.unspin, [...feet(0), ...stands(0).map(({ lon, lat, size }) => ({ at: plant(0, lon, lat, q, new Vector3()), r: 0.12 * size }))], light || lite); ball.add(parts.grass.all);
-      await rest(); parts.sign = title(); ball.add(parts.sign.all);
-      await rest(); parts.folk = crew(); ball.add(parts.folk.all);
-      await rest(); parts.pod = pods(); ball.add(parts.pod.all);
-      await rest(); parts.face = host(); ball.add(parts.face.place);
-      await rest(); parts.dust = bits(R); ball.add(parts.dust.mesh);
-      const cord = cable(); scene.add(cord.all);
+      scene.add(back.quad, lamp.all, globe); globe.add(dish.all, upper, ...faces);
+      await rest(); parts.green = garden(); upper.add(parts.green.all);
+      await rest(); parts.grass = lawn(stands(0), stands(5), light || lite); faces[0].add(parts.grass.cover); faces[5].add(parts.grass.ending);
+      await rest(); parts.sign = title(); faces[0].add(parts.sign.all);
+      await rest(); parts.folk = crew(); upper.add(parts.folk.all);
+      await rest(); parts.toy = gacha(parts.folk.sheet); faces[1].add(sand('#f7b64a', '#ffdb8a', (x, z) => Math.hypot(x, z + 1.6) - 2.7), parts.toy.all);
+      await rest(); parts.play = handheld(PITCH[2]); faces[2].add(parts.play.all);
+      await rest(); parts.face = head(PITCH[3]); faces[3].add(sand('#ff9db6', '#ffc8d6', around, 0.9), parts.face.all);
+      await rest(); parts.puffs = clouds([{ x: 0, z: -1.2, r: 2 }, { x: 5.0, z: 4.4, r: 0.8 }, ...stands(4)]); faces[4].add(parts.puffs.under, parts.puffs.mesh);
+      await rest(); parts.mail = post(parts.folk.sheet); faces[4].add(parts.mail.all);
+      await rest(); parts.craft = ship(parts.folk.sheet); faces[5].add(parts.craft.all);
+      await rest(); parts.dust = bits(); upper.add(parts.dust.mesh);
       await rest(); if (stopped) return;
       fit(); eye.set({ x: 0, y: 0, r: 500 }, 1000, 1000);
-      // 地面の絵が届いてから、プログラムも絵も、1 つずつ先に送っておく
-      await globe.ready; if (stopped) return;
+      // プログラムも絵も、1 つずつ先に送っておく
       await built(renderer, [[scene, camera]]);
       if (stopped) return;
-      parts.cord = cord;
+      ready = true;
       raf = requestAnimationFrame(frame);
     }
-    const TREE = plant(5, 0.42, 0.04, q, new Vector3(), 1.6).clone();
     const lost = (event: Event) => { event.preventDefault(); stop(); onFail(event); };
     canvas.addEventListener('webglcontextlost', lost);
     addEventListener('pointermove', point, { passive: true });
@@ -240,7 +232,6 @@ export const ASTRO_WORLD: Staged = {
       cancelAnimationFrame(raf);
       heard();
       parts.sign?.stop(); parts.grass?.stop();
-      globe.stop();
       canvas.removeEventListener('webglcontextlost', lost);
       removeEventListener('pointermove', point);
       removeEventListener('pointerdown', press);
@@ -252,4 +243,3 @@ export const ASTRO_WORLD: Staged = {
     return { pulse: () => false, stop };
   },
 };
-const AHEAD = new Vector3(1, 0, 0), STAND = new Vector3(), WHIRL_SECONDS = 1.7;

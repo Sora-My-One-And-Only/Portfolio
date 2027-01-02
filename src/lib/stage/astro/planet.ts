@@ -1,86 +1,65 @@
-import { Color, Matrix3, Matrix4, Mesh, Quaternion, SphereGeometry, Vector2, Vector3 } from 'three';
-import { SOILS, soils } from './soils';
-import { plastic } from './studio';
+import { BackSide, Color, Group, Mesh, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { GLOSS, lathe, paint } from './shapes';
+import { plastic, SHELL, toy } from './studio';
 
-/** 星球の半径。章は、横の軸のまわりに並ぶ（ひと回りすると、表紙に戻る） */
-export const R = 10;
-const deg = Math.PI / 180;
-/** 表紙・プロフィール・作品・記事・海・連絡先・お礼の、真ん中の角度と、地面の始まる角度。海には章がなく、記事から連絡先へ転がる間に通る */
-export const NOON = [0, 62, 108, 156, 204, 256, 308].map(a => a * deg);
-const EDGES = [-11, 52, 97, 146, 194, 245, 298].map(a => a * deg);
-/** その章を見ている間に、画面の下の端まで見えている地面の長さ。継ぎ目は、ここまで下がっていて、次の章へ転がるにつれて上がってくる */
-const REACH = [48, 76, 54, 68, 66, 74, 66].map(a => a * deg);
-/** 縦に長い画面では、章が長く、文章も地面の下のほうまで続く。途中で色が変わらないように、ずっと下まで延ばす */
-const DEEP = [92, 76, 104, 104, 92, 74, 86].map(a => a * deg);
-/** 章ごとの地面の色。絵で敷く章（丸石・かけら）は、絵の色を使う。表紙の草地は、葉を 1 枚ずつ生やす（lawn.ts） */
-const GROUNDS = ['#4fc02c', '#ffae1f', '#f4c665', '#ff7f9c', '#14c8b6', '#b9a2ff', '#62c8f5'];
+/** カプセルの玩具の星球。R は、下の器の半径。器の口には、まるい舞台が 1 枚はまっていて、章が替わると、裏返る。STAGE は、舞台の半径 */
+export const R = 10, STAGE = 9.3;
+/** 舞台は、真ん中がゆるく盛り上がる。DOME は盛り上がる高さ、LIP は縁の厚みの半分 */
+const [DOME, LIP] = [0.85, 0.14];
+/** 盛り上がりを、大きな球の一部と見たときの、球の半径と、真ん中の高さ */
+export const BEND = (STAGE ** 2 + DOME ** 2) / (2 * DOME), CORE = LIP + DOME - BEND;
+/** 舞台の、x（右へ）・z（手前へ）の所の、地面の高さ */
+export const rise = (x: number, z: number) => Math.sqrt(Math.max(0, BEND ** 2 - x * x - z * z)) + CORE;
 
-/** 1 つの大きな球。章ごとに、地面の材質が違う（soils.ts）。章の境には、厚みのある縁どうしの継ぎ目がある。境は、ゆるく波うつ */
-export function planet() {
-  const ground = soils(), shared = {
-    paints: { value: GROUNDS.map(one => new Color(one)) }, edges: { value: [...EDGES] }, dye: { value: new Color(GROUNDS[2]) }, old: { value: new Color(GROUNDS[2]) }, dyed: { value: 9 },
-    hub: { value: new Vector3(0, 1, 0) }, unspin: { value: new Matrix3() }, tide: { value: 0 }, noon: { value: NOON.map(a => new Vector2(Math.cos(a), Math.sin(a))) },
-  };
-  const skin = plastic('#ffffff', { envMapIntensity: 0.7 });
-  skin.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, shared, ground.maps);
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 spot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nspot = position;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 spot;
-      uniform vec3 paints[7], dye, old, hub; uniform float edges[7], dyed; uniform vec2 noon[7]; uniform mat3 unspin, normalMatrix;
-      ${SOILS}
-      float wave(float x, float k) { return 0.034 * sin(x * 7.0 + k * 2.1) + 0.017 * sin(x * 17.0 + k); }
-      vec3 noonward(vec3 v, vec2 t) { return vec3(v.x, v.y * t.x + v.z * t.y, v.z * t.x - v.y * t.y); }
-      /** その場所の材質を、earth・rough などへ出し、面の向き（球の座標）を返す */
-      vec3 ground(vec3 n) {
-        // 継ぎ目は、横に転がしても（作品の帯）、いつも横向きのまま動かさない。模様だけが、地面と一緒に流れる
-        vec3 v = unspin * n, nx = dFdx(n), ny = dFdy(n);
-        float a = atan(v.z, v.y), x = asin(clamp(v.x, -1.0, 1.0)), best = 9.0, next = 9.0; int k = 0;
-        for (int i = 0; i < 7; i++) {
-          float d = mod(a - edges[i] + PI, PI2) - PI + wave(x, float(i)), s = d < 0.0 ? d + PI2 : d;
-          if (s < best) { best = s; k = i; }
-          next = min(next, d > 0.0 ? PI2 - d : -d);
-        }
-        float flat01 = max(0.12, cos(x)), from = best * flat01, to = next * flat01, edge = min(from, to);
-        vec2 t = noon[k];
-        // 作品の帯は、回っても模様が付いてくるように、球そのものの向きで敷く。ほかの章は、章の真ん中を上にして敷く
-        soil(k, noonward(n, t), noonward(nx, t), noonward(ny, t), n, to, paints[k]);
-        if (k != 2) lean = vec3(lean.x, lean.y * t.x - lean.z * t.y, lean.z * t.x + lean.y * t.y);
-        // 継ぎ目：どちらの地面も、縁がまるく落ちこみ、間が暗い。海と砂浜の間だけは、溝にしない
-        float sea = (k == 3 && to < from) || (k == 4 && from < to) ? 0.0 : 1.0, lip = smoothstep(0.045, 0.0, edge) * sea;
-        vec3 down = transpose(unspin) * vec3(0.0, -v.z, v.y) * (from < to ? -1.0 : 1.0) / max(flat01, 0.2);
-        earth *= mix(1.0, 0.66, smoothstep(0.03, 0.0, edge) * sea); coat *= 1.0 - lip; rough = mix(rough, 0.7, lip);
-        return normalize(n + lean * (1.0 - lip) + down * lip * lip * 1.3);
-      }`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 facing = ground(normalize(spot)); diffuseColor.rgb = earth;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
-      .replace('#include <normal_fragment_maps>', 'normal = normalize(normalMatrix * facing);')
-      .replace('#include <clearcoat_normal_fragment_begin>', 'vec3 clearcoatNormal = normal;')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = coat;')
-      .replace('#include <aomap_fragment>', `float hollow = mix(0.45, 1.0, open);
-      reflectedLight.indirectDiffuse *= hollow; reflectedLight.indirectSpecular *= hollow; clearcoatSpecularIndirect *= hollow;`);
-  };
-  const ball = new Mesh(new SphereGeometry(R, 160, 120), skin);
-  ball.receiveShadow = ball.castShadow = true;
-  return {
-    ball, shared,
-    /** 地面の絵が届いたら（届かなくても）、済む */
-    ready: ground.ready, stop: ground.stop,
-    /** 継ぎ目を、いまの章に合わせて動かす。close は、その章にどれだけ近いか（0〜1）。angle は章の角度、belt は横の回り */
-    seams(close: (k: number) => number, angle: number, belt: number, tall: boolean) {
-      shared.unspin.value.setFromMatrix4(m0.makeRotationX(angle).multiply(m1.makeRotationZ(belt)).multiply(m2.makeRotationX(-angle)));
-      for (let k = 0; k < 7; k++) { const next = (k + 1) % 7, plain = EDGES[next] + (next ? 0 : Math.PI * 2), at = Math.max(plain, plain + (NOON[k] + (tall ? DEEP : REACH)[k] - plain) * close(k)); shared.edges.value[next] = at - (next ? 0 : Math.PI * 2); }
-      // 延びた地面の先の継ぎ目は、追いこされないように、順に押し下げる
-      for (let k = 1; k < 7; k++) shared.edges.value[k] = Math.max(shared.edges.value[k], shared.edges.value[k - 1] + 0.14);
-    },
-  };
+const [UP, NORMAL, side] = [new Vector3(0, 1, 0), new Vector3(), new Quaternion()];
+/** 舞台の x・z の所に、地面にまっすぐ立てる。up は地面からの高さ、yaw は向き */
+export function plant(x: number, z: number, turn: Quaternion, spot: Vector3, up = 0, yaw = 0) {
+  NORMAL.set(x, Math.sqrt(Math.max(0, BEND ** 2 - x * x - z * z)), z).divideScalar(BEND);
+  turn.setFromUnitVectors(UP, NORMAL).multiply(side.setFromAxisAngle(UP, yaw));
+  return spot.set(x, rise(x, z), z).addScaledVector(NORMAL, up);
 }
 
-const [m0, m1, m2] = [new Matrix4(), new Matrix4(), new Matrix4()];
-const [EX, EZ, side, fore] = [new Vector3(1, 0, 0), new Vector3(0, 0, 1), new Quaternion(), new Quaternion()];
-/** 章 k の真ん中から、lon（右へ）・lat（手前へ）だけ離れた所に立てる */
-export function plant(k: number, lon: number, lat: number, turn: Quaternion, spot: Vector3, up = 0) {
-  // Rx(章) · Rz(横) · Rx(手前)
-  turn.setFromAxisAngle(EX, NOON[k]).multiply(side.setFromAxisAngle(EZ, -lon)).multiply(fore.setFromAxisAngle(EX, lat));
-  return spot.set(0, R + up, 0).applyQuaternion(turn);
+/** 器の縁の輪の、断面（半径・高さ）。どの星球も、この厚くて白い縁を持つ */
+const RIM: [number, number][] = [[9.42, -1.1], [9.42, 0.1], [9.47, 0.24], [9.58, 0.33], [9.74, 0.36], [9.94, 0.33], [10.08, 0.22], [10.16, 0.04], [10.19, -0.2], [10.19, -0.9], [10.16, -1.06], [10.08, -1.17], [9.9, -1.24]];
+
+/**
+ * 星球の下半分：1 色の、つやを抑えた殻に、少し濃い帯が、太さを変えて何本か巻いてある。上の縁は、厚くて白い。
+ * 模様のある絵は貼らない。どの章でも形は同じで、色だけが、縁から底へ流れて入れ替わる
+ */
+export function bowl() {
+  const all = new Group(), dyes = { hue: { value: new Color() }, deep: { value: new Color() }, was: { value: new Color() }, wasDeep: { value: new Color() }, wash: { value: 9 }, reading: { value: 0 } };
+  const skin = plastic('#ffffff', { roughness: 0.56, clearcoat: 0.5, clearcoatRoughness: 0.3, envMapIntensity: 0.6 });
+  skin.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, dyes);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 spot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nspot = position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 spot; uniform vec3 hue, deep, was, wasDeep; uniform float wash, reading;
+      float strip(float at, float from, float to) { return smoothstep(from - 0.006, from + 0.006, at) * smoothstep(to + 0.006, to - 0.006, at); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      // low は、縁から底までの角度（縁で 0、底で 1.57）。帯の境は、手で塗ったように、ゆるく波うつ
+      vec3 v = normalize(spot); float around = atan(v.x, v.z), low = asin(clamp(-v.y, 0.0, 1.0)), at = low + 0.010 * sin(around * 3.0 + low * 9.0) + 0.005 * sin(around * 7.0 - low * 15.0);
+      float band = max(max(strip(at, 0.27, 0.40), 0.55 * strip(at, 0.52, 0.58)), max(strip(at, 0.78, 1.02), 0.7 * strip(at, 1.22, 1.30)));
+      // 文章を印刷する章では、うしろが静かになるように、帯をうすくする
+      band *= 1.0 - 0.45 * reading;
+      // 新しい色は、縁から底へ流れこむ
+      float fresh = smoothstep(wash + 0.03, wash - 0.03, low + 0.03 * sin(around * 5.0));
+      // 縁のすぐ下は、縁の影になる。文章を印刷する章では、影もうすくする
+      diffuseColor.rgb = mix(mix(was, wasDeep, band), mix(hue, deep, band), fresh) * mix(0.42 + 0.36 * reading, 1.0, smoothstep(0.112, 0.20, low));`)
+      // 影の側も、色が濁らないように、少しだけ自分の色で明るくする
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * 0.30;')
+      // 殻に文章を印刷する章では、下のほうも暗くしない
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb, reading * 0.8);\n#include <opaque_fragment>');
+  };
+  const from = Math.PI / 2 + 0.118, shell = new Mesh(new SphereGeometry(R, 128, 40, 0, Math.PI * 2, from, Math.PI - from), skin);
+  const inner = new Mesh(new SphereGeometry(9.5, 64, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), plastic('#16206e', { side: BackSide, roughness: 0.7, clearcoat: 0 }));
+  const trim = new Mesh(paint(lathe([...RIM].reverse(), 128), SHELL, GLOSS), toy());
+  // 殻は、影を受けない。縁の影は上で描いてあるし、上に立つ物の影が曲面に落ちると、楔の形の染みに見える
+  trim.receiveShadow = trim.castShadow = inner.receiveShadow = true; all.add(shell, trim, inner);
+  return {
+    all,
+    /** 殻の色を替える。at に 9 を渡すと、すぐに替わる */
+    dye([hue, deep]: readonly [string, string, ...string[]], at = 0) { dyes.was.value.copy(dyes.hue.value); dyes.wasDeep.value.copy(dyes.deep.value); dyes.hue.value.set(hue); dyes.deep.value.set(deep); dyes.wash.value = at; },
+    /** reading は、殻に文章が載っている度合い（0〜1） */
+    tick(dt: number, reading: number) { if (dyes.wash.value < 2) dyes.wash.value += dt * 3; dyes.reading.value = reading; },
+  };
 }

@@ -1,9 +1,10 @@
 import { BufferAttribute, BufferGeometry, Color, ShapeUtils, Vector2 } from 'three';
 import { area, trace, type Loop } from '../../trace';
-import { CANDY, GLOSS } from './shapes';
-import { JOINT } from './studio';
+import { GLOSS, type Make } from './shapes';
 
 const N = 150;
+/** 字の側面の仕上げ。つやを抑えないと、上を向いた面が白くとんで、青が薄くなる */
+const WALL: Make = [0, 0.6, 0.14];
 
 /** 書体の 1 字を、角のまるい、ふっくらした形にして、輪郭をたどる。どの言語の字も、同じ樹脂の字になる。fat は太らせる幅、pare は、縁を削る量（0〜0.4） */
 function outline(char: string, font: string, fat: number, soft = 0.016, pare = 0) {
@@ -51,12 +52,12 @@ function even(loop: Loop, gap = 2.7): Loop {
 
 const holds = (loop: Loop, [x, y]: [number, number]) => loop.reduce((odd, p, i) => { const q = loop[(i + 1) % loop.length]; return (p[1] > y) !== (q[1] > y) && x < (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]) + p[0] ? !odd : odd; }, false);
 
-/** 立体の 1 字。高さ 1 で、下の端が y = 0。正面は白い塗り、側面は青い金属の塗りで、縁はまるい。wide は、字の幅 */
-export function letter(char: string, font: string, { deep = 0.34, fat = 0.035, face = '#ffffff', wall = JOINT }: { deep?: number; fat?: number; face?: string; wall?: string } = {}) {
+/** 立体の 1 字。高さ 1 で、下の端が y = 0。正面は白い塗り、側面は青い樹脂で、縁はまるい。wide は、字の幅 */
+export function letter(char: string, font: string, { deep = 0.34, fat = 0.035, face = '#ffffff', wall = '#0030cc' }: { deep?: number; fat?: number; face?: string; wall?: string } = {}) {
   const { loops, bevel } = plump(char, font, fat), size = 1 / (N * 0.78);
   const xs = loops.flat().map(p => p[0]), [left, right] = [Math.min(...xs), Math.max(...xs)];
   const at: number[] = [], normal: number[] = [], tint: number[] = [], make: number[] = [], index: number[] = [], [white, blue] = [new Color(face), new Color(wall)];
-  const put = (x: number, y: number, z: number, n: [number, number, number], c: Color) => { at.push((x - (left + right) / 2) * size, (N * 0.8 - y) * size, z); normal.push(...n); tint.push(c.r, c.g, c.b); make.push(...(c === blue ? CANDY : GLOSS), 0); return at.length / 3 - 1; };
+  const put = (x: number, y: number, z: number, n: [number, number, number], c: Color) => { at.push((x - (left + right) / 2) * size, (N * 0.8 - y) * size, z); normal.push(...n); tint.push(c.r, c.g, c.b); make.push(...(c === blue ? WALL : GLOSS), 0); return at.length / 3 - 1; };
   // 側面は青のまま縁の手前まで立ち、そこから白い縁が、4 段でまるく前へ回る
   const rows: [number, number, number, number, Color][] = [[0, 0, 1, 0, blue], [0, deep - bevel, 1, 0, blue], ...[0, 0.25, 0.5, 0.75, 1].map((k): [number, number, number, number, Color] => { const a = k * Math.PI / 2; return [bevel * (1 - Math.cos(a)), deep - bevel + bevel * Math.sin(a), Math.cos(a), Math.sin(a), white]; })];
   const insets: { loop: Loop; ids: number[]; outer: boolean }[] = [];

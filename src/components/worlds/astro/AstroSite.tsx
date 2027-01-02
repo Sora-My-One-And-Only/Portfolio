@@ -20,8 +20,8 @@ import { AstroWorks } from './AstroWorks';
 const ASIDE = { 'works-list': 2, 'spec-detail': 2, 'idea-book': 2, 'profile-detail': 1, 'interest-detail': 1, 'analysis-detail': 3, main: 0 } as const;
 
 /**
- * ASTRO BOT の世界。触れたものが、みんな返事をする、1 つの玩具の星球。
- * どの章も、星球の面の 1 つで、スクロールすると転がってくる。作品はカプセル、記事は大きなロボットの顔、連絡先はケーブルの先。
+ * ASTRO BOT の世界。どの章も、カプセルの玩具の星球が 1 つと、その上に立つ主役が 1 つ。章が替わると、舞台が裏返って、次の主役が出てくる。
+ * 表紙は題名の字、プロフィールはカプセル自販機、作品は携帯ゲーム機、記事は大きなロボットの顔、連絡先はポスト、お礼は小さな船。どの主役にも、迷子が 1 体かくれている
  */
 const AstroSite: FC<WorldSiteProps> = props => {
   const { nav, scroll, onLeave } = props, { locale } = nav, main = nav.page.kind === 'main';

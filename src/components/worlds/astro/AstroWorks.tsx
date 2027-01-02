@@ -7,6 +7,7 @@ import { useGlide } from '../../../hooks/useGlide';
 import { usePinnedSteps } from '../../../hooks/usePinnedSteps';
 import { useWide } from '../../../hooks/useWide';
 import { carry } from '../../../lib/carry';
+import { phrase } from '../../../lib/phrase';
 import { soundFX } from '../../../lib/sound';
 import { cue, deck } from '../../../lib/stage/astro/deck';
 import type { WorksProps } from '../props';
@@ -18,12 +19,12 @@ import { AstroSecret } from './AstroSecret';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** 星球を勢いよく回したと見なす、払う速さ（px／ミリ秒）と、払った幅（画面の幅に対して） */
 const [FLUNG, FAR] = [2.2, 0.2];
-/** 最後に見ていた作品。作品のページから戻ったときに、同じカプセルを見せる */
+/** 最後に見ていた作品。作品のページから戻ったときに、同じ作品を見せる */
 let last = 0;
 
 /**
- * 作品：星球の上に並んだ、カプセル。スクロールすると、星球が横に転がって、次のカプセルが来る（つかんで回しても、同じ）。
- * 胸の画面に作品の絵がともり、足もとの地面に、名前と説明が印刷してある。押すと、つぶれて、殻がはじけて、絵が飛び出す
+ * 作品：星球に立つ、兎の耳の携帯ゲーム機。画面に作品の絵が映り、器には、名前と説明が印刷してある。
+ * スクロールするか、左右の丸いボタンを押すか、つかんで回すと、星球がひと回りして、次の作品になる。画面を押すと、跳ねて、絵が飛び出す
  */
 export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenIdeas }) => {
   const c = EDITORIAL_COPY[locale], words = ASTRO_WORDS[locale], many = FRONT_WORKS.length, pinned = useWide() && !calm;
@@ -37,7 +38,7 @@ export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
     return glide.at.on('change', put);
   }, [glide.at]);
 
-  // 作品のページから戻ったら、開いたままの殻を、上から落として閉じる
+  // 作品のページから戻ったら、画面をもう一度ともす
   useEffect(() => cue('shut'), []);
 
   const { hand } = usePinnedSteps(area, { count: many, index, go: glide.go, on: pinned, held });
@@ -49,11 +50,11 @@ export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
   const pick = (i: number) => { hand(); glide.go(i); };
 
   const open: WorksProps['onOpen'] = (work, play) => {
-    const image = area.current?.querySelector<HTMLElement>('[data-pane] img') ?? null;
+    const image = area.current?.querySelector<HTMLElement>('.as-pane img') ?? null;
     if (calm) return onOpen(work, play);
     cue('burst', index);
     soundFX.playDone();
-    // 殻がはじけるのを見せてから、絵を手前へ飛ばす
+    // ゲーム機が跳ねるのを見せてから、絵を手前へ飛ばす
     window.setTimeout(() => { carry(image, '.work-stage img', { ms: 820, className: 'as-carried' }); onOpen(work, play); }, 210);
   };
   const press = (down: boolean) => (event: PointerEvent) => { if (event.button === 0) deck.pressed = down; };
@@ -64,26 +65,27 @@ export const AstroWorks: FC<WorksProps> = ({ locale, onOpen, onOpenList, onOpenI
         <i className="as-ball" data-seat aria-hidden="true" />
         <header className="as-head">
           <h2 className="as-title">{c.worksTitle}</h2>
-          <p className="as-lead">{c.worksLead}</p>
+          <p className="as-lead">{phrase(c.worksLead, locale)}</p>
           <WorksMore locale={locale} onOpenList={onOpenList} onOpenIdeas={onOpenIdeas} />
         </header>
         <nav className="as-names" aria-label={words.names}>
           {FRONT_WORKS.map((one, i) => <button key={one.id} type="button" aria-current={i === index || undefined} onClick={() => pick(i)}>{one.title[locale].split(/｜|: /)[0]}</button>)}
         </nav>
         <div className="as-belt" {...glide.bind} role="group" aria-label={c.worksTitle}>
-          <button type="button" className="as-pane" data-pane aria-label={project.title[locale]} onPointerDown={press(true)} onPointerUp={press(false)} onPointerLeave={press(false)} onPointerCancel={press(false)} onClick={() => open(project)}>
+          <button type="button" className="as-pane" data-pin-to="pane" aria-label={project.title[locale]} onPointerDown={press(true)} onPointerUp={press(false)} onPointerLeave={press(false)} onPointerCancel={press(false)} onClick={() => open(project)}>
             <img src={project.image} alt="" draggable={false} style={{ objectPosition: project.focus }} />
           </button>
-          <button type="button" className="as-arrow" data-way="prev" onClick={() => pick(index - 1)} disabled={!index} aria-label={words.prev} onPointerEnter={() => { deck.over = index - 1; }} onPointerLeave={() => { deck.over = -1; }}><ChevronLeft /></button>
-          <button type="button" className="as-arrow" data-way="next" onClick={() => pick(index + 1)} disabled={index === many - 1} aria-label={words.next} onPointerEnter={() => { deck.over = index + 1; }} onPointerLeave={() => { deck.over = -1; }}><ChevronRight /></button>
+          <button type="button" className="as-arrow" data-pin-to="prev" onClick={() => pick(index - 1)} disabled={!index} aria-label={words.prev} onPointerEnter={() => { deck.over = index - 1; }} onPointerLeave={() => { deck.over = -1; }}><ChevronLeft /></button>
+          <button type="button" className="as-arrow" data-pin-to="next" onClick={() => pick(index + 1)} disabled={index === many - 1} aria-label={words.next} onPointerEnter={() => { deck.over = index + 1; }} onPointerLeave={() => { deck.over = -1; }}><ChevronRight /></button>
         </div>
-        <div className="as-ground">
+        <div className="as-label">
           {FRONT_WORKS.map((one, i) => (
             <article key={one.id} style={{ '--i': i } as CSSProperties} data-here={i === index || undefined} inert={i !== index}>
-              <p className="as-kind">{one.roleTag[locale]}</p>
-              <WorkTitle title={one.title[locale]} as="h3" />
-              <p className="as-summary">{one.summary[locale]}</p>
-              <dl>{one.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+              <div className="as-print">
+                <dl className="as-specs">{one.metrics.map(item => <div key={item.label.en}><dt>{item.label[locale]}</dt><dd>{item.value[locale]}</dd></div>)}</dl>
+                <WorkTitle title={one.title[locale]} as="h3" />
+              </div>
+              <p className="as-summary">{phrase(one.summary[locale], locale)}</p>
               <WorkActions project={one} locale={locale} onOpen={open} />
             </article>
           ))}
