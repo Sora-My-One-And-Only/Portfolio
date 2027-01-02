@@ -97,8 +97,8 @@ const PASSAGES: Record<Place, Passage> = {
   pt: PT,
 };
 
-/** 押した標志：いま動いている画布・整った形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため） */
-export interface Emblem { live: HTMLCanvasElement; portrait: HTMLCanvasElement; hold: (still: boolean) => void }
+/** 押した標志：いま動いている画布・整った形の絵・流れを止めておく口（次の標志の組み立てで、画面が引っかかるため）。bare は、絵が間に合わず、画布に別の標志が残っているとき */
+export interface Emblem { live: HTMLCanvasElement; portrait: HTMLCanvasElement; hold: (still: boolean) => void; bare?: boolean }
 export interface Trip {
   place: Place;
   /** 表紙から入るときの標志。ページから表紙へ戻るときは null */
@@ -293,7 +293,7 @@ export async function travel(trip: Trip) {
       if (last - start > PATIENCE * 1000) throw Error('passage timed out');
     }
     // 待つ間も標志は流れ続けているので、いま見えている姿から始める
-    if (emblem) was.getContext('2d')!.drawImage(emblem.live, 0, 0, was.width, was.height);
+    if (emblem && !emblem.bare) was.getContext('2d')!.drawImage(emblem.live, 0, 0, was.width, was.height);
     document.body.append(canvas);
     emblem?.hold(true);
     shown = true;

@@ -33,6 +33,8 @@ export const UniverseGate: FC<{
   const [busy, setBusy] = useState(false);
   const [entering, setEntering] = useState(false);
   const settled = useGateSettled();
+  /** 標志の絵が間に合わないので、標志なしで飛びこむ */
+  const [late, setLate] = useState(false);
   const locked = useRef(false);
 
   async function enter(place: Place, key: string, flight?: Promise<void>) {
@@ -46,9 +48,12 @@ export const UniverseGate: FC<{
     window.addEventListener('keydown', skip);
     window.addEventListener('pointerdown', again);
     try {
-      // The camera is already in flight. A failed build cancels both, even
-      // if the camera is still waiting for the new drawing.
-      if (!await player.present(key, !!flight)) return;
+      // 遅い回線では、標志の絵が届かないことがある。ここでやめると、押しても何も起きないように見えるので、標志なしで、そのまま入る
+      if (!await player.present(key, !!flight)) {
+        setLate(true);
+        // ふだんは、標志が現れたときに用意し始める道のり。飛んでいる間に組み立てておかないと、着いてから、何もない宇宙で待たせる
+        onNear(place);
+      }
       await flight;
       if (player !== ident.current) return;
       const emblem = player.emblem(key);
@@ -59,6 +64,7 @@ export const UniverseGate: FC<{
       locked.current = false;
       if (player === ident.current) {
         player.show(null);
+        setLate(false);
         setEntering(false);
       }
     }
@@ -78,7 +84,7 @@ export const UniverseGate: FC<{
         </motion.div>
       </div>
       <GateVoice locale={locale} hushed={busy} />
-      <StarMap ref={map} locale={locale} stage={stage} showing={showing} settled={settled} entering={entering} onPreview={place => ident.current?.show(place)}
+      <StarMap ref={map} locale={locale} stage={stage} showing={showing} settled={settled} entering={entering} late={late} onPreview={place => ident.current?.show(place)}
         onEnter={(place, flight) => enter(place, place, flight)} />
       <GateSound locale={locale} shown={settled && !entering} />
       <div className="cover-dark z-10" aria-hidden="true" />

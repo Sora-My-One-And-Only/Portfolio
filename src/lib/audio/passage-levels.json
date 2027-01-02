@@ -11,7 +11,13 @@
     "nier": 0.8,
     "zelda": 0.85,
     "persona": 0.82,
-    "rescue": 0.87
+    "rescue": 0.87,
+    "hifi": 0.86,
+    "control": 0.84,
+    "fallout": 0.82,
+    "mgs": 0.82,
+    "splat": 0.78,
+    "kirby": 0.88
   },
   "arrive": {
     "sora": 0.35,
@@ -21,6 +27,12 @@
     "well": 0.73,
     "portal": 0.8,
     "cyber": 0.82,
-    "outer": 0.86
+    "outer": 0.86,
+    "hifi": 0.76,
+    "control": 0.88,
+    "fallout": 0.86,
+    "forest": 0.86,
+    "splat": 0.86,
+    "mario": 0.85
   }
 }

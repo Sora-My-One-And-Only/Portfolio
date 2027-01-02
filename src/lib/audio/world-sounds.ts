@@ -37,6 +37,7 @@ const TRICKS: ReadonlySet<Place> = new Set(['strand', 'well', 'last', 'arcane'])
 const HUSHED: ReadonlySet<string> = new Set(['strand/arrive']);
 
 // 標志の直後に突出する紙・低音・金属音だけを整える。世界内の操作音はそのまま。
+// 値は、GPT が標志に続けて聴いて決めた。その世界の enter・arrive を作り直したら、値も聴き直して決める（前の音に合わせた値なので）
 const PASSAGE_LEVEL: Record<'enter' | 'arrive', Partial<Record<Place, number>>> = passageLevels;
 
 /** 何通りか作ってある音と、その数。2 つ目からは、ファイルの名前に -2・-3 と付く。何度も聞く音が、毎回まったく同じにならないよう、順に替えて鳴らす */
