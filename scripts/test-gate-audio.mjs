@@ -6,7 +6,7 @@ import { WORLD_IDS } from '../src/lib/worlds.ts';
 import timing from '../src/lib/ident/timing.json' with { type: 'json' };
 
 const code = buildSync({
-  stdin: { resolveDir: process.cwd(), contents: "export { GateSounds } from './src/lib/audio/star-map'; export { WorldMusic } from './src/lib/audio/world-music';" },
+  stdin: { resolveDir: process.cwd(), contents: "export { GateSounds } from './src/lib/audio/star-map'; export { WorldMusic } from './src/lib/audio/world-music'; export { turnSfx } from './src/lib/audio/sfx-outlet';" },
   format: 'cjs', bundle: true, write: false, define: { 'import.meta.env.BASE_URL': '"./"' },
 }).outputFiles[0].text;
 const complete = () => new Promise(resolve => setImmediate(resolve));
@@ -48,7 +48,7 @@ test('The gate loop keeps its position on the map, mutes even before fade-in and
   document.dispatchEvent(new Event('visibilitychange'));
   score.setMap(true);
   score.setMap(false);
-  assert.deepEqual(targets.slice(1).map(([v]) => v), [.36, .3, .36]);
+  assert.deepEqual(targets.slice(1).map(([v]) => v), [.18, .135, .18]);
   assert.deepEqual(filter, [1750, 16000]);
   assert.equal(started.length, 1);
   assert.equal(stopped.length, 0);
@@ -63,15 +63,16 @@ test('The gate loop keeps its position on the map, mutes even before fade-in and
 function room(reduce = false) {
   const document = new EventTarget();
   const calls = [], played = [];
-  const param = () => ({ setTargetAtTime() {}, setValueAtTime(x) { this.value = x; }, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
+  const param = () => ({ setTargetAtTime(x) { this.goal = x; }, setValueAtTime(x) { this.value = x; }, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
   const node = () => ({
-    connect(other) { return other; },
+    connect(other) { this.to = other; return other; },
     start(at, offset, duration) { if (this.buffer) played.push({ name: this.buffer.name, offset, duration, source: this }); },
     stop() { this.stopped = true; },
   });
   const ctx = {
-    currentTime: 0, state: 'running',
+    currentTime: 0, state: 'running', destination: {},
     createBufferSource: () => ({ ...node(), playbackRate: param() }),
+    createStereoPanner: () => ({ ...node(), pan: param() }),
     createGain: () => ({ ...node(), gain: param(), context: ctx }),
     createOscillator: () => ({ ...node(), frequency: param() }),
     decodeAudioData: async name => ({ duration: name.includes('focus') ? 17.6 : timing.coverMs / 1000, name }),
@@ -85,7 +86,7 @@ function room(reduce = false) {
   };
   new Function('module', 'document', 'fetch', 'matchMedia', code)(mod, document, fetch, () => ({ matches: reduce }));
   const gate = new mod.exports.GateSounds(() => ctx);
-  return { gate, ctx, document, calls, played };
+  return { gate, ctx, document, calls, played, turnSfx: mod.exports.turnSfx };
 }
 
 test('Both gate reels cover every destination, including separate sounds for matching artwork', () => {
@@ -233,6 +234,60 @@ test('Hovering primes the downbeat without playing it or retaining every visited
   assert.equal(calls.filter(k => k === 'drawn/hifi').length, 1);
   gate.prepareMark('splat');
   assert.equal(calls.filter(k => k === 'drawn/splat').length, 2);
+});
+
+test('Every sound of the gate goes through the one knob of the effects', async () => {
+  const { gate, ctx, played, turnSfx } = room();
+  gate.enable(true);
+  gate.prepare(false);
+  gate.map('open');
+  await complete();
+  gate.frame('sora', 'hifi', 0);
+  gate.focus('hifi', .5);
+  gate.travel('open', 0);
+  gate.map('turn', 1);
+  assert.deepEqual(played.map(p => p.name), ['sora', 'drawn/focus', 'open', 'turn']);
+  const knobs = new Set(played.map(({ source }) => {
+    let node = source;
+    while (node.to !== ctx.destination) node = node.to;
+    return node;
+  }));
+  assert.equal(knobs.size, 1);
+  const [{ gain }] = knobs;
+  assert.equal(gain.value, 1);
+  turnSfx(0);
+  assert.equal(gain.goal, 0);
+  turnSfx(.6);
+  assert.equal(gain.goal, 1);
+});
+
+test('Trying out the volume keeps the next logos, and waits for a reel that was let go', async () => {
+  const { gate, ctx, calls, played } = room();
+  gate.prepare(true);
+  gate.enable(true);
+  await complete();
+  gate.frame('hifi', 'kirby', 0);
+  await complete();
+  gate.sample();
+  assert.equal(played.at(-1).name, 'flat/focus');
+  assert.equal(played.at(-1).offset, [...WORLD_IDS, 'sora'].sort().indexOf('sora')*.4);
+  ctx.currentTime += .1;
+  gate.frame('hifi', 'kirby', .1);
+  assert.equal(calls.filter(k => k === 'flat/hifi' || k === 'flat/kirby').length, 2);
+  // Switched off and on again: the reel has to be read once more
+  gate.enable(false);
+  gate.enable(true);
+  const before = played.length;
+  gate.sample();
+  assert.equal(played.length, before);
+  await complete();
+  assert.deepEqual(played.slice(before).map(p => p.name), ['flat/focus']);
+  gate.enable(false);
+  gate.enable(true);
+  gate.sample();
+  ctx.currentTime += 1.5;
+  await complete();
+  assert.equal(played.length, before + 1);
 });
 
 test('A return from the map can play the opening pluck on the very first frame', async () => {

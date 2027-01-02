@@ -1,3 +1,5 @@
+import { Knob } from './knob';
+
 /**
  * 表版の音ぜんたいの出口。曲・低い音・効果音は、それぞれ別の AudioContext で鳴るが、どれも最後にここを通す。
  * 訪問者が決めた音量を掛け、急に大きくなった音だけを抑えて、静かな曲に合わせた音量のままでも驚かせすぎないようにする。
@@ -11,16 +13,14 @@ export const masterGain = (volume: number) => 2.2 * Math.min(1, Math.max(0, volu
 /** ブラウザの圧縮器は、小さい音をこの倍率で持ち上げてしまう（下の設定で実測した値）。その分を先に引いておく */
 const MAKEUP = 2.463;
 
-let volume = DEFAULT_VOLUME;
-/** 音の入口と、音量のつまみ */
-const outlets = new Map<BaseAudioContext, { enter: GainNode; level: GainNode }>();
+const level = new Knob(DEFAULT_VOLUME, masterGain);
+/** 音の入口 */
+const entries = new WeakMap<BaseAudioContext, GainNode>();
 
 /** ctx の音をつなぐ先。1 つの ctx に 1 つだけ作る */
 export function outlet(ctx: BaseAudioContext): AudioNode {
-  const made = outlets.get(ctx);
-  if (made) return made.enter;
-  const level = ctx.createGain();
-  level.gain.value = masterGain(volume);
+  const made = entries.get(ctx);
+  if (made) return made;
   const evenOut = ctx.createDynamicsCompressor();
   evenOut.threshold.value = -22;
   evenOut.knee.value = 10;
@@ -31,15 +31,9 @@ export function outlet(ctx: BaseAudioContext): AudioNode {
   undo.gain.value = 1 / MAKEUP;
   // 音量は圧縮のあとに掛ける。先に掛けると、音量を上げても、大きい音だけが上がらない。
   const enter = ctx.createGain();
-  enter.connect(evenOut).connect(undo).connect(level).connect(ctx.destination);
-  outlets.set(ctx, { enter, level });
+  enter.connect(evenOut).connect(undo).connect(level.on(ctx));
+  entries.set(ctx, enter);
   return enter;
 }
 
-export function setMasterVolume(next: number) {
-  volume = next;
-  for (const [ctx, { level }] of outlets) {
-    if (ctx.state === 'closed') outlets.delete(ctx);
-    else level.gain.setTargetAtTime(masterGain(next), ctx.currentTime, 0.04);
-  }
-}
+export const setMasterVolume = (volume: number) => level.turn(volume);

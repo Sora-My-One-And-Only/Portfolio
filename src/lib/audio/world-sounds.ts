@@ -1,6 +1,7 @@
 import { assetUrl } from '../asset-url';
 import { hasSound, type Place, type WorldId } from '../worlds';
 import { stringTone } from './pluck';
+import { sfxOutlet } from './sfx-outlet';
 import passageLevels from './passage-levels.json';
 
 /**
@@ -166,7 +167,7 @@ export class WorldSounds {
     if (!this.out) {
       this.out = ctx.createGain();
       this.out.gain.value = LEVEL;
-      this.out.connect(ctx.destination);
+      this.out.connect(sfxOutlet(ctx));
     }
     if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
     return { ctx, out: this.out };

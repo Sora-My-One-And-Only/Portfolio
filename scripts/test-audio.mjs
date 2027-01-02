@@ -6,7 +6,7 @@ import { buildSync } from 'esbuild';
 const code = buildSync({
   stdin: {
     resolveDir: process.cwd(),
-    contents: "export * from './src/lib/sound'; export * from './src/content/music'; export { LINES } from './src/lib/audio/girl-voice';",
+    contents: "export * from './src/lib/sound'; export * from './src/content/music'; export { LINES } from './src/lib/audio/girl-voice'; export { DEFAULT_SFX_VOLUME, sfxGain } from './src/lib/audio/sfx-outlet';",
   },
   format: 'cjs', bundle: true, write: false,
   define: { 'import.meta.env.BASE_URL': '"./"' },
@@ -88,6 +88,30 @@ test('ミュート中は選曲しても読み込まず、再訪時に設定を�
   assert.equal(after.audio.src, './audio/' + track.id + '.mp3');
   assert.equal(after.audio.volume, 0.42 ** 2 * track.gain);
   assert.equal(after.audio.loop, true);
+});
+
+test('効果音の音量は、曲と別に覚える。はじめの位置では、1 つずつの音に決めた大きさのまま鳴る', () => {
+  const saved = {};
+  const { soundFX, DEFAULT_SFX_VOLUME, sfxGain } = setup(saved);
+  assert.equal(soundFX.getSnapshot().sfxVolume, DEFAULT_SFX_VOLUME);
+  assert.equal(sfxGain(DEFAULT_SFX_VOLUME), 1);
+  assert.equal(sfxGain(0), 0);
+  // いっぱいまで上げても、いちばん大きい録音が割れない倍率に留める
+  assert.ok(sfxGain(1) < 3);
+  const { volume } = soundFX.getSnapshot();
+  soundFX.setSfxVolume(0.35);
+  soundFX.setSfxVolume(NaN);
+  assert.equal(soundFX.getSnapshot().volume, volume);
+  soundFX.setVolume(0.5);
+  const after = setup(saved).soundFX.getSnapshot();
+  assert.deepEqual([after.volume, after.sfxVolume], [0.5, 0.35]);
+  soundFX.setSfxVolume(7);
+  assert.equal(soundFX.getSnapshot().sfxVolume, 1);
+});
+
+test('音の出口へ直接つなぐのは、曲と、音量のつまみだけ。ほかの音は、つまみを通す', () => {
+  const direct = readdirSync('src', { recursive: true }).map(file => file.replaceAll('\\', '/')).filter(file => /\.[jt]sx?$/.test(file) && /\.destination\b/.test(readFileSync(`src/${file}`, 'utf8')));
+  assert.deepEqual(direct.sort(), ['knob', 'world-band', 'world-music'].map(name => `lib/audio/${name}.ts`));
 });
 
 test('宇宙では原版の曲を流さず、世界から戻っても選曲とリピートを覚えている', () => {

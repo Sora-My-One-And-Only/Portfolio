@@ -1,9 +1,11 @@
-import { useRef, useState, type FC } from 'react';
+import { useRef, useState, type FC, type SyntheticEvent } from 'react';
 import { motion } from 'motion/react';
 import type { Locale } from '../../content/interface-copy';
+import { useGateSettled } from '../../hooks/useGateSettled';
 import { EASE_OUT_EXPO } from '../../lib/motion';
 import type { Emblem } from '../../lib/passage/run';
 import type { Place } from '../../lib/worlds';
+import { GateSound } from './GateSound';
 import { GateVoice } from './GateVoice';
 import { MultiverseBackdrop } from './MultiverseBackdrop';
 import { StudioIdent, type IdentControl } from './StudioIdent';
@@ -14,6 +16,7 @@ import { StarMap, type StarMapControl } from './starmap/StarMap';
  * 映画の会社ロゴの冒頭のように、標志を真ん中に留め、うしろの宇宙へ、いくつものゲームの世界のかけらが流れ出ていく。
  * 標志のまわりには、枠も、置いたままの説明の文字も出さない。着いたときに、うさぎが、左下の会話の枠で話すだけ（GateVoice）。流れている標志を押すと、その世界へ入る：原版の標志は、自分の表紙を持ついつものサイトへ、ほかは、そのゲームの世界のページへ。
  * 待たずに行き先を選びたい人のために、標志の下に銀河が浮かび、押すと、この宇宙から外へ引いて、すべての世界を抱えた銀河を、外から眺められる（starmap/）。
+ * 右上の隅の小さな印は、曲と効果音の音量（GateSound）。
  */
 export const UniverseGate: FC<{
   locale: Locale;
@@ -29,6 +32,7 @@ export const UniverseGate: FC<{
   /** 標志か銀河を押した。うさぎは、話をやめる */
   const [busy, setBusy] = useState(false);
   const [entering, setEntering] = useState(false);
+  const settled = useGateSettled();
   const locked = useRef(false);
 
   async function enter(place: Place, key: string, flight?: Promise<void>) {
@@ -59,8 +63,10 @@ export const UniverseGate: FC<{
       }
     }
   }
+  // 音量を変えている間は、うさぎに、そのまま話させる
+  const press = ({ target }: SyntheticEvent) => { if (!(target as Element).closest('.cover-sound')) setBusy(true); };
   return (
-    <main className="cover-space cover-locked relative isolate flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[var(--cover-bg)] pointer-events-none" onClickCapture={() => setBusy(true)} onPointerDownCapture={() => setBusy(true)}>
+    <main className="cover-space cover-locked relative isolate flex h-dvh w-full select-none flex-col items-center justify-center overflow-hidden bg-[var(--cover-bg)] pointer-events-none" onClickCapture={press} onPointerDownCapture={press}>
       <div className="absolute inset-0"><MultiverseBackdrop stage={stage} /></div>
       <div ref={stage} inert={entering} className="cover-logo relative z-20">
         <motion.div
@@ -72,8 +78,9 @@ export const UniverseGate: FC<{
         </motion.div>
       </div>
       <GateVoice locale={locale} hushed={busy} />
-      <StarMap ref={map} locale={locale} stage={stage} showing={showing} entering={entering} onPreview={place => ident.current?.show(place)}
+      <StarMap ref={map} locale={locale} stage={stage} showing={showing} settled={settled} entering={entering} onPreview={place => ident.current?.show(place)}
         onEnter={(place, flight) => enter(place, place, flight)} />
+      <GateSound locale={locale} shown={settled && !entering} />
       <div className="cover-dark z-10" aria-hidden="true" />
     </main>
   );

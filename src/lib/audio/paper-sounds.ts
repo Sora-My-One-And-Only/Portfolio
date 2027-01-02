@@ -6,11 +6,12 @@ import { cry, laugh } from './ghost-girl';
 import { speakLine, type Line } from './girl-voice';
 import { strikeKey } from './key-sounds';
 import { OMOTE_VOLUME } from './levels';
-import { outlet } from './master';
+import { DEFAULT_VOLUME, masterGain, outlet } from './master';
 import { flipSwitch, rattleLock } from './lock-sounds';
 import { beatOnce, breatheOut } from './body-sounds';
 import { crackle, flip, scratchPaper } from './pencil-sounds';
 import { playSample } from './samples';
+import { sfxOutlet } from './sfx-outlet';
 import { createFinaleSounds, type FinaleSounds } from './finale-sounds';
 import { welcome } from './welcome';
 import { angleOf, placeAround, somewhere } from './space';
@@ -37,18 +38,23 @@ class PaperVoice {
   private readonly output: GainNode;
   /** 高い音を丸めずに出す口。表版の音（扉のきしみなど）が使う */
   readonly bare: GainNode;
+  /** 表版の外で、うさぎが話すときの口。表版と同じ大きさに聞こえるよう、表版のはじめの音量を掛けておく */
+  readonly away: GainNode;
   readonly noise: AudioBuffer;
 
   constructor(readonly ctx: AudioContext) {
     this.bare = ctx.createGain();
     this.bare.gain.value = OMOTE_VOLUME;
     this.bare.connect(outlet(ctx));
+    this.away = ctx.createGain();
+    this.away.gain.value = OMOTE_VOLUME * masterGain(DEFAULT_VOLUME);
+    this.away.connect(sfxOutlet(ctx));
     this.output = ctx.createGain();
     const soften = ctx.createBiquadFilter();
     soften.type = 'lowpass';
     soften.frequency.value = 1280;
     soften.Q.value = 0.55;
-    this.output.connect(soften).connect(ctx.destination);
+    this.output.connect(soften).connect(sfxOutlet(ctx));
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = this.noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -57,7 +63,7 @@ class PaperVoice {
   }
 
   mute() {
-    for (const node of [this.output, this.bare]) {
+    for (const node of [this.output, this.bare, this.away]) {
       node.gain.setTargetAtTime(0, this.ctx.currentTime, 0.004);
       window.setTimeout(() => node.disconnect(), 40);
     }
@@ -218,9 +224,9 @@ export class PaperSounds {
     this.play('body', ({ ctx, bare }) => breatheOut(ctx, bare, signal));
   }
 
-  /** 表版の表紙で、うさぎの台詞が 1 文字出た（erasing なら 1 文字消えた）とき */
+  /** 表版の表紙か、宇宙の入口で、うさぎの台詞が 1 文字出た（erasing なら 1 文字消えた）とき */
   playKey(erasing: boolean) {
-    this.play('key', ({ ctx, noise, bare }) => strikeKey(ctx, noise, bare, erasing));
+    this.play('key', ({ ctx, noise, bare, away }) => strikeKey(ctx, noise, this.knocking() ? bare : away, erasing));
   }
 
   /** 表版で、鍵のかかった項目を押したとき。pan は押した所（-1〜1） */

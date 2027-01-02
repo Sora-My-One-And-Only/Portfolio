@@ -5,6 +5,7 @@ import { TRACKS, WORLD_TRACKS } from '../../content/music';
 import { SETTINGS_COPY } from '../../content/settings-copy';
 import { useSoundSettings } from '../../hooks/useSiteSettings';
 import { hasSound } from '../../lib/worlds';
+import { VolumeInput } from '../common/VolumeInput';
 
 const Switch: FC<{ on: boolean; label: string; note: string; icon: ReactNode; onToggle: () => void }> = ({
   on,
@@ -40,12 +41,21 @@ const Switch: FC<{ on: boolean; label: string; note: string; icon: ReactNode; on
   </button>
 );
 
+/** 音量 1 本分。上下の 2 本は、名前の長さが違っても、つまみの端がそろうように、同じ升目に並べる */
+const Volume: FC<{ label: string; value: number; onChange: (value: number) => void; onDone?: () => void }> = ({ label, value, onChange, onDone }) => (
+  <label className="contents">
+    {label}
+    <VolumeInput value={value} className="h-7 min-w-0 cursor-pointer accent-[var(--c-accent)]" onChange={onChange} onDone={onDone} />
+    <span aria-hidden className="text-right font-mono">{Math.round(value * 100)}%</span>
+  </label>
+);
+
 const control = 'flex h-9 w-9 shrink-0 items-center justify-center cursor-pointer hover:bg-[var(--c-inset)] hover:text-[var(--c-accent)] transition-colors';
 
 export const SoundSettings: FC<{ locale: Locale }> = ({ locale }) => {
   const t = SETTINGS_COPY[locale];
-  const { soundState, toggleBgm, toggleSfx, stepTrack, selectTrack, setVolume, toggleRepeat } = useSoundSettings();
-  const { bgmEnabled, sfxEnabled, track, repeatOne, volume, world } = soundState;
+  const { soundState, toggleBgm, toggleSfx, stepTrack, selectTrack, setVolume, setSfxVolume, sampleSfx, toggleRepeat } = useSoundSettings();
+  const { bgmEnabled, sfxEnabled, track, repeatOne, volume, sfxVolume, world } = soundState;
   const silent = world && !hasSound(world) ? t.worldSilent : null;
 
   return (
@@ -83,15 +93,10 @@ export const SoundSettings: FC<{ locale: Locale }> = ({ locale }) => {
             <Repeat1 size={16} />
           </button>
         </div>}
-        <label className="flex items-center gap-3 px-2 text-[11px] text-[var(--c-ink-2)]">
-          {t.volume}
-          <input
-            type="range" min="0" max="100" value={Math.round(volume * 100)}
-            className="h-7 min-w-0 flex-1 cursor-pointer accent-[var(--c-accent)]"
-            onChange={e => setVolume(e.target.valueAsNumber / 100)}
-          />
-          <span aria-hidden className="w-8 text-right font-mono">{Math.round(volume * 100)}%</span>
-        </label>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_2rem] items-center gap-x-3 px-2 text-[11px] text-[var(--c-ink-2)]">
+          <Volume label={t.volume} value={volume} onChange={setVolume} />
+          <Volume label={t.sfxVolume} value={sfxVolume} onChange={setSfxVolume} onDone={sampleSfx} />
+        </div>
       </div>
     </section>
   );

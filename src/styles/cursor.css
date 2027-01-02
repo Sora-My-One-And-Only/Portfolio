@@ -10,7 +10,7 @@ html.has-custom-cursor * {
   cursor: var(--cursor-arrow, auto) !important;
 }
 /* 文字入力の場所だけは I 字カーソルを残す */
-html.has-custom-cursor :is(input, textarea, [contenteditable="true"]) {
+html.has-custom-cursor :is(input:not([type="range"]), textarea, [contenteditable="true"]) {
   cursor: text !important;
 }
 

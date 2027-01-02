@@ -5,6 +5,7 @@ import { TRACKS, type MusicTrack } from '../content/music';
 import { DEFAULT_VOLUME, setMasterVolume } from './audio/master';
 import { MusicPlayer } from './audio/music-player';
 import { PaperSounds } from './audio/paper-sounds';
+import { DEFAULT_SFX_VOLUME, turnSfx } from './audio/sfx-outlet';
 import { GateSounds, type MapCue } from './audio/star-map';
 import { WorldBand } from './audio/world-band';
 import { WorldMusic } from './audio/world-music';
@@ -17,6 +18,7 @@ const keys = {
   track: 'kurogane_bgm_track',
   repeatOne: 'kurogane_bgm_repeat',
   volume: 'kurogane_bgm_volume',
+  sfxVolume: 'kurogane_sfx_volume',
   omoteVolume: 'kurogane_omote_volume',
 };
 
@@ -42,8 +44,10 @@ export interface SoundEngineSnapshot {
   bgmPlaying: boolean;
   track: MusicTrack;
   repeatOne: boolean;
+  /** 里版の曲の音量と、効果音の音量（0〜1）。宇宙の入口・いつものサイト・ゲームの世界で、同じ値を使う */
   volume: number;
-  /** 表版の音ぜんたいの音量（0〜1）。里版の曲の音量とは別 */
+  sfxVolume: number;
+  /** 表版の音ぜんたいの音量（0〜1）。里版の音量とは別 */
   omoteVolume: number;
   hushed: boolean;
   gate: boolean;
@@ -51,9 +55,12 @@ export interface SoundEngineSnapshot {
   world: WorldId | null;
 }
 
+/** 曲の音量の、はじめの位置 */
+export const DEFAULT_BGM_VOLUME = 0.27;
+
 function loadSettings(): SoundEngineSnapshot {
   const id = read('track');
-  const level = (key: 'volume' | 'omoteVolume', usual: number) => {
+  const level = (key: 'volume' | 'sfxVolume' | 'omoteVolume', usual: number) => {
     const value = Number(read(key) || NaN);
     return value >= 0 && value <= 1 ? value : usual;
   };
@@ -63,7 +70,8 @@ function loadSettings(): SoundEngineSnapshot {
     bgmPlaying: false,
     track: TRACKS.find(track => track.id === id) ?? TRACKS[0],
     repeatOne: read('repeatOne') === 'true',
-    volume: level('volume', 0.27),
+    volume: level('volume', DEFAULT_BGM_VOLUME),
+    sfxVolume: level('sfxVolume', DEFAULT_SFX_VOLUME),
     omoteVolume: level('omoteVolume', DEFAULT_VOLUME),
     hushed: false,
     gate: false,
@@ -94,6 +102,7 @@ class SoundEngine {
 
   constructor() {
     setMasterVolume(this.state.omoteVolume);
+    turnSfx(this.state.sfxVolume);
     if (typeof window !== 'undefined') {
       this.music = new MusicPlayer(this.state, () => this.stepTrack(1), playing => { if (!this.state.world && !this.state.gate) this.setPlaying(playing); });
     }
@@ -166,6 +175,14 @@ class SoundEngine {
     this.updateMusic('volume');
   }
 
+  setSfxVolume(value: number) {
+    if (!Number.isFinite(value)) return;
+    this.state.sfxVolume = Math.min(1, Math.max(0, value));
+    save('sfxVolume', this.state.sfxVolume);
+    turnSfx(this.state.sfxVolume);
+    this.notify();
+  }
+
   setOmoteVolume(value: number) {
     this.state.omoteVolume = value;
     save('omoteVolume', value);
@@ -179,6 +196,8 @@ class SoundEngine {
   playPageTurn(way: 'open' | 'back' | 'turn' = 'open') { if (!this.worlds.play(way)) this.effects.playPageTurn(); }
   /** 作品や項目を、その場で切り替えた */
   playTurn() { if (!this.worlds.play('turn')) this.effects.playSelect(); }
+  /** 効果音の音量を決めている人に、いまの大きさを、そこで鳴る音で 1 つ聞かせる */
+  sampleSfx() { if (this.state.gate) this.gate.sample(); else this.playPageTurn(); }
   /** アドレスを写せた */
   playDone() { if (!this.worlds.play('done')) this.effects.playSelect(); }
   /** その世界だけの音。いつものサイトでは鳴らない */
