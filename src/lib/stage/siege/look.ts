@@ -1,9 +1,9 @@
 import { Color, DoubleSide, FrontSide, Matrix4, ShaderMaterial, type Side, type Texture, Vector2, Vector3, type Vector3Tuple, Vector4 } from 'three';
 import { cloudy } from '../noise';
-import type { Dress } from '../skins';
 import { STRIPS } from '../strips';
 import { SUNLIT } from '../sunlit';
 import { ALONG, type Wear } from '../weave';
+import type { Surface } from './surfaces';
 
 /** どの部屋も同じもの。値は world が、毎コマ入れ替える */
 export const light = {
@@ -63,24 +63,32 @@ vec3 lit(vec3 base, vec3 n, vec3 at, float gloss, float metal) {
   float sharp = exp2(2.0 + 7.0 * gloss); for (int i = 0; i < 2; i++) { if (lamps[i].w <= 0.0) continue; vec3 l = lamps[i].xyz - at; float ld = dot(l, l); l /= sqrt(ld); c += lampTones[i] * lamps[i].w / (0.4 + ld) * (body * (0.10 + 0.90 * max(0.0, dot(n, l))) * mix(1.0, dim, 0.7) + F * pow(max(0.0, dot(n, normalize(v + l))), sharp) * (sharp + 8.0) * 0.045); }
   return c;
 }`;
-/** 三方向から貼る（向きの付いていない壁やかけらに、伸びずに質感を着せる） */
-export const TRI = `
-vec3 tri(sampler2D t, vec3 p, vec3 w) { return texture2D(t, p.zy).rgb * w.x + texture2D(t, p.xz).rgb * w.y + texture2D(t, p.xy).rgb * w.z; }
-vec3 bumped(sampler2D t, vec3 p, vec3 n, vec3 w, float k) { vec2 a = texture2D(t, p.zy).xy * 2.0 - 1.0, b = texture2D(t, p.xz).xy * 2.0 - 1.0, c = texture2D(t, p.xy).xy * 2.0 - 1.0; return normalize(n + k * (vec3(0.0, a.y, a.x) * w.x + vec3(b.x, 0.0, b.y) * w.y + vec3(c.x, c.y, 0.0) * w.z)); }`;
+/** 升目ごとの、いつも同じ乱数（0〜1）。れんが・床板・塗りだれの、1 つずつの違いに使う */
+export const DICE = `
+float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec3 h3(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yxz + 33.33); return fract((q.xxy + q.yzz) * q.zyx); }`;
 
-/** 着せる材質。keep は、材質のもとの色を残す割合（あとは、部品の色で染める） */
-export interface Surface extends Dress { keep: number }
-interface Look {
+/** 色を、光の強さに直して、GLSL の 3 つの数に */
+export const tone = (hex: string) => { const v = Number.parseInt(hex.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255].map(one => ((one / 255) ** 2.2).toFixed(4)).join(', '); };
+/** 腰の高さで塗り分けた壁（stuff の paint に入れる）。up は、部品に付けた色と同じ、上の色。low は、下の色。境目に、細い線が 1 本入る */
+export const coat = (up: string, low: string, at = 1.02) => `{ float d6 = vSpot.y - ${at.toFixed(2)}, w6 = max(0.0015, fwidth(vSpot.y)); base *= mix(vec3(${tone(low)}) / vec3(${tone(up)}), vec3(1.0), smoothstep(-w6, w6, d6)); base *= 1.0 - 0.5 * smoothstep(0.006 + w6, 0.006 - w6, abs(d6)); }`;
+
+/** 材質の絵を、uniform に */
+const dressed = (skin: Surface) => ({ art: { value: skin.art }, ...skin.mat ? { mat: { value: skin.mat } } : { nor: { value: skin.nor }, orm: { value: skin.orm } } });
+/** 材質を着せる GLSL。部品の面は、どれも平らなので、いちばん向いている 1 方向からだけ貼る（3 方向から貼って混ぜるより、読む回数が 3 分の 1 で済み、ぼけない） */
+const skinned = (skin: Surface, size: number, bump: number, lay: boolean) => `{ vec3 q3 = ${lay ? 'vLay' : 'vSpot'} / ${size.toFixed(2)}, d3 = abs(${lay ? 'vWay' : 'rest'}); bool bx = d3.x > 0.708, by = d3.y > 0.708; vec2 q2 = bx ? q3.zy : by ? q3.xz : q3.xy; vec3 a3 = texture2D(art, q2).rgb * ${skin.gain.toFixed(3)}, o3 = texture2D(${skin.mat ? 'mat' : 'orm'}, q2).rgb; vec2 t3 = ${skin.mat ? 'o3.rg' : 'texture2D(nor, q2).rg'} * 2.0 - 1.0; high = o3.b; raw = a3;
+        base *= mix(vec3(dot(a3, vec3(0.30, 0.55, 0.15))), a3, ${skin.keep.toFixed(2)}) * ${skin.mat ? '(0.72 + 0.28 * smoothstep(0.0, 0.5, high))' : '(0.40 + 0.60 * o3.r)'}; ${skin.mat ? '' : 'gloss *= clamp(2.1 - 1.7 * o3.g, 0.3, 1.8);'} vec3 lean = bx ? vec3(0.0, t3.y, t3.x) : by ? vec3(t3.x, 0.0, t3.y) : vec3(t3, 0.0); ${lay ? 'lean.xy = vec2(lean.x * vTurn.x - lean.y * vTurn.y, lean.x * vTurn.y + lean.y * vTurn.x);' : ''} n = normalize(n + lean * ${bump.toFixed(2)}); }`;
+export interface Look {
   side?: Side; /** 頂点の動き（p と n を書き替える GLSL） */ sway?: string; /** 頂点の側だけの下ごしらえ */ before?: string; /** 両方の側の uniform など */ head?: string; /** 色の側だけの下ごしらえ */ lib?: string;
-  /** 色（base）・照り（gloss・metal）・向き（n）を書き替える GLSL。at・vSpot・vRest・vUv が使える */ paint?: string;
+  /** 色（base）・照り（gloss・metal）・向き（n）を書き替える GLSL。at・vSpot・vRest・vUv と、着せた質感の、もとの色（raw）・高さ（high）が使える */ paint?: string;
   /** 空気の前に、光（c）へ足すもの */ glow?: string; /** 汚れ・色むらの強さ */ dirt?: number; uniforms?: ShaderMaterial['uniforms']; clear?: boolean;
-  /** 着せる質感・1 回りの大きさ（m）・でこぼこの強さ */ skin?: Surface; size?: number; bump?: number;
+  /** 着せる質感・1 回りの大きさ（m）・でこぼこの強さ。lay は、部品ごとに向きと場所を変えて貼るか（頂点の vLay・vWay・vTurn を使う。shards.ts の FLY が書く） */ skin?: Surface; size?: number; bump?: number; lay?: boolean;
   /** 着せる生地（部品の metal に足した番号で決まる）・生地の目の細かさ・折りじわの強さ（float の式）・帯の形に貼る場所と生地の番号 */ wear?: Wear; fine?: number; crumple?: string; sheet?: [at: string, kind: number];
   /** 細長い灯りの映りこみの強さ */ shiny?: number;
 }
 /** 部屋の中の物の材料。頂点の色を使い、uv には（照り・金物らしさ）を入れておく */
-export const stuff = (room: Den, { side = FrontSide, sway = '', before = '', head = '', lib = '', paint = '', glow = '', dirt = 0.25, uniforms = {}, clear = false, skin, size = 2, bump = 0.7, wear: cloth, fine = 0.7, crumple = '0.0', sheet, shiny = 0 }: Look = {}) => new ShaderMaterial({
-  side, vertexColors: true, uniforms: { ...light, ...room, ...uniforms, ...cloth?.own, ...skin && { art: { value: skin.art }, nor: { value: skin.nor }, orm: { value: skin.orm } } }, transparent: clear, depthWrite: !clear,
+export const stuff = (room: Den, { side = FrontSide, sway = '', before = '', head = '', lib = '', paint = '', glow = '', dirt = 0.25, uniforms = {}, clear = false, skin, size = 2, bump = 0.7, lay = false, wear: cloth, fine = 0.7, crumple = '0.0', sheet, shiny = 0 }: Look = {}) => new ShaderMaterial({
+  side, vertexColors: true, uniforms: { ...light, ...room, ...uniforms, ...cloth?.own, ...skin && dressed(skin) }, transparent: clear, depthWrite: !clear,
   vertexShader: `uniform float time; ${head}${before}\nvarying vec3 vAt, vN, vTint, vSpot, vRest; varying vec2 vUv;
     void main() {
       vec3 p = position, n = normal; mat4 m = modelMatrix; vSpot = position; vRest = normal; vTint = color; vUv = uv;
@@ -90,11 +98,11 @@ export const stuff = (room: Den, { side = FrontSide, sway = '', before = '', hea
       ${sway}
       vec4 w = m * vec4(p, 1.0); vAt = w.xyz; vN = mat3(m) * n; gl_Position = projectionMatrix * viewMatrix * w;
     }`,
-  fragmentShader: `${AIR}${SUNLIT}${LIT}${TRI}${skin ? 'uniform sampler2D art, nor, orm;' : ''}${shiny ? STRIPS : ''}${cloth ? `${Object.keys(cloth.own).map(one => `uniform sampler2D ${one};`).join(' ')} uniform mat4 modelMatrix;\n${cloth.head}\n${sheet ? ALONG : ''}` : ''}${head}${lib}\nvarying vec3 vAt, vN, vTint, vSpot, vRest; varying vec2 vUv;
+  fragmentShader: `${AIR}${SUNLIT}${LIT}${DICE}${skin ? `uniform sampler2D art, ${skin.mat ? 'mat' : 'nor, orm'};` : ''}${lay ? 'varying vec3 vLay, vWay; varying vec2 vTurn;' : ''}${shiny ? STRIPS : ''}${cloth ? `${Object.keys(cloth.own).map(one => `uniform sampler2D ${one};`).join(' ')} uniform mat4 modelMatrix;\n${cloth.head}\n${sheet ? ALONG : ''}` : ''}${head}${lib}\nvarying vec3 vAt, vN, vTint, vSpot, vRest; varying vec2 vUv;
     void main() {
       vec3 at = vAt, base = vTint, n = ${side === DoubleSide ? 'normalize(gl_FrontFacing ? vN : -vN)' : 'normalize(vN)'}, rest = normalize(vRest); float gloss = vUv.x, metal = vUv.y, clear = 1.0;
-      float g = 0.6 * n3(vSpot * 9.0) + 0.4 * n3(vSpot * 31.0 + 7.0); base *= 1.0 + ${dirt.toFixed(2)} * (g - 0.5) * 2.0; gloss *= 0.75 + 0.5 * g;
-      ${skin ? `{ vec3 w3 = pow(abs(rest), vec3(5.0)), q3 = vSpot / ${size.toFixed(2)}; w3 /= w3.x + w3.y + w3.z; vec3 a3 = tri(art, q3, w3) * ${skin.gain.toFixed(3)}, o3 = tri(orm, q3, w3); base *= mix(vec3(dot(a3, vec3(0.30, 0.55, 0.15))), a3, ${skin.keep.toFixed(2)}) * (0.40 + 0.60 * o3.r); gloss *= clamp(2.1 - 1.7 * o3.g, 0.3, 1.8); n = normalize(n + bumped(nor, q3, rest, w3, ${bump.toFixed(2)}) - rest); }` : ''}
+      float g = 0.6 * n3(vSpot * 9.0) + 0.4 * n3(vSpot * 31.0 + 7.0); base *= 1.0 + ${dirt.toFixed(2)} * (g - 0.5) * 2.0; gloss *= 1.0 + ${Math.min(0.5, dirt * 2).toFixed(2)} * (g - 0.5);
+      float high = 0.5; vec3 raw = vec3(1.0); ${skin ? skinned(skin, size, bump, lay) : ''}
       int kind = ${sheet ? sheet[1] / 2 : 'int(metal * 0.5 + 0.01)'}; ${sheet ? '' : 'metal -= float(kind) * 2.0;'} float much = 1.0;
       ${paint}
       ${cloth ? `{ vec4 diffuseColor = vec4(base, 1.0); vec3 spot = ${sheet ? sheet[0] : `vSpot * ${fine.toFixed(2)}`}, face = ${sheet ? 'vec3(0.0, 0.0, 1.0)' : 'rest'}; float crumple = ${crumple}; ${cloth.on} base = diffuseColor.rgb; n = normalize(n + ${sheet ? `along(n, at, (${sheet[0]}).xy, matBend.xy)` : 'mat3(modelMatrix) * matBend'}); }` : ''}
