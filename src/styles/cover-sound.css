@@ -1,0 +1,74 @@
+/* 宇宙の入口の、曲と効果音の音量（cover/GateSound）。標志のまわりには何も置かないので、右上の隅に、小さな印を 1 つだけ、薄く浮かべる。
+   押すと、下につまみが 1 本ずつ出る。枠の地は、うさぎの会話の枠（cover-voice.css）と同じもの */
+.cover-sound {
+  --gap: max(8px, 1.6svh);
+  position: absolute;
+  z-index: 22;
+  top: calc(var(--gap) + env(safe-area-inset-top));
+  right: calc(var(--gap) + env(safe-area-inset-right));
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font-size: calc(var(--say-size) * 0.9);
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+.cover-sound[data-shown] { opacity: 1; }
+.cover-sound[data-shown] .cover-sound-knob, .cover-sound[data-open] .cover-sound-panel { pointer-events: auto; }
+
+.cover-sound-knob {
+  display: grid;
+  place-items: center;
+  width: max(44px, 2.9em);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #dfe8ff;
+  opacity: 0.6;
+  transition: opacity 240ms;
+  cursor: pointer;
+}
+.cover-sound-knob:is(:hover, :focus-visible), .cover-sound[data-open] .cover-sound-knob { opacity: 1; }
+.cover-sound-knob svg { width: 1.45em; height: 1.45em; stroke-width: 1.6; }
+
+.cover-sound-panel {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 10em);
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gap));
+  padding: 0.4em 1.1em 0.4em 0.5em;
+  transform-origin: 100% 0;
+}
+/* 曲は星雲の青紫、効果音は青緑。2 本を、色でも見分けられるようにする */
+.cover-sound-row { --glow: 172 184 255; display: contents; }
+.cover-sound-row[data-kind='sfx'] { --glow: 128 232 214; }
+.cover-sound-row > button { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: rgb(var(--glow)); transition: background-color 200ms; cursor: pointer; }
+@media (hover: hover) { .cover-sound-row > button:hover { background-color: rgb(var(--glow) / 0.14); } }
+.cover-sound-row > button svg { width: 1.25em; height: 1.25em; stroke-width: 1.7; }
+.cover-sound-row > span { padding-right: 0.9em; white-space: nowrap; transition: opacity 200ms; }
+.cover-sound-row[data-off] > :is(button, span) { opacity: 0.55; }
+/* 曲の印には、消してある形がないので、線を 1 本引く */
+.cover-sound-row[data-off][data-kind='music'] > button::after { content: ''; position: absolute; width: 1.6em; height: 1.5px; background: currentColor; rotate: 45deg; }
+
+/* つまみは、細い光の筋の上を動く、小さな星。筋は、つまみの真ん中が動く幅にそろえる */
+.cover-sound input {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: linear-gradient(90deg, rgb(var(--glow)) calc(var(--level) * 100%), rgb(190 210 255 / 0.3) 0) 50% 50% / calc(100% - 22px) 2px no-repeat;
+  cursor: pointer;
+}
+.cover-sound input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fff 22%, rgb(var(--glow)) 36%, rgb(var(--glow) / 0.3) 50%, rgb(var(--glow) / 0) 70%); transition: scale 160ms ease-out; }
+.cover-sound input::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: radial-gradient(circle, #fff 22%, rgb(var(--glow)) 36%, rgb(var(--glow) / 0.3) 50%, rgb(var(--glow) / 0) 70%); transition: scale 160ms ease-out; }
+.cover-sound input::-moz-range-track { background: none; }
+.cover-sound input:is(:hover, :active)::-webkit-slider-thumb { scale: 1.2; }
+.cover-sound input:is(:hover, :active)::-moz-range-thumb { scale: 1.2; }
+
+.cover-sound :is(button, input):focus-visible { outline: 1px solid #bcd0ff; outline-offset: -4px; }
+.cover-sound input:focus-visible { border-radius: 10px; outline-offset: -8px; }
+/* いつものサイトの、指すと光る効果は出さない（四角い光が、宇宙の上に見えるため） */
+.cover-sound button:is([data-cursor-target], [data-cursor-leave]) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) { .cover-sound, .cover-sound-knob, .cover-sound-row > :is(button, span) { transition: none; } }

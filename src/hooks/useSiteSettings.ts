@@ -14,9 +14,7 @@ export function useSoundSettings() {
   const toggleSfx = () => {
     const next = !soundState.sfxEnabled;
     soundFX.setSfxEnabled(next);
-    if (next) {
-      soundFX.playPageTurn();
-    }
+    if (next) soundFX.sampleSfx();
   };
 
   return {
@@ -24,6 +22,8 @@ export function useSoundSettings() {
     stepTrack: (direction: 1 | -1) => soundFX.stepTrack(direction),
     selectTrack: (id: string) => soundFX.selectTrack(id),
     setVolume: (value: number) => soundFX.setVolume(value),
+    setSfxVolume: (value: number) => soundFX.setSfxVolume(value),
+    sampleSfx: () => soundFX.sampleSfx(),
     setOmoteVolume: (value: number) => soundFX.setOmoteVolume(value),
     toggleRepeat: () => soundFX.setRepeatOne(!soundState.repeatOne),
   };

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FC } from 'react';
+import { useCallback, useRef, useState, type FC } from 'react';
 import { Volume1, Volume2, VolumeX } from 'lucide-react';
+import { useDismiss } from '../../hooks/useDismiss';
 import { useSoundSettings } from '../../hooks/useSiteSettings';
 import type { OmoteCopy } from '../../content/omote/copy';
 import { VolumeSlider } from './VolumeSlider';
@@ -12,17 +13,7 @@ export const SoundControl: FC<{ t: OmoteCopy }> = ({ t }) => {
   const on = soundState.bgmEnabled;
   const Icon = !on ? VolumeX : soundState.omoteVolume < 0.35 ? Volume1 : Volume2;
 
-  useEffect(() => {
-    if (!open) return;
-    const outside = ({ target }: Event) => { if (!root.current?.contains(target as Node)) setOpen(false); };
-    const escape = ({ key }: KeyboardEvent) => { if (key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', escape);
-    };
-  }, [open]);
+  useDismiss(root, open, useCallback(() => setOpen(false), []));
 
   return (
     <div ref={root} className="relative text-[var(--c-ink)]">

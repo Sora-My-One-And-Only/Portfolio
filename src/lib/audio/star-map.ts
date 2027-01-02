@@ -1,5 +1,6 @@
 import { assetUrl } from '../asset-url';
 import { WORLD_IDS, type Place } from '../worlds';
+import { sfxOutlet } from './sfx-outlet';
 
 export type MapCue = 'open' | 'close' | 'set' | 'turn';
 type Channel = 'mark' | 'focus' | 'travel' | 'turn';
@@ -9,7 +10,8 @@ type Take = { buffer?: AudioBuffer; failed?: number };
 /** make-gate-audio.py の focus。44 枚を 1 本にして、指すたびに通信しない。 */
 const FOCUS: Place[] = ['sora' as const, ...WORLD_IDS].sort();
 const SLOT = .4;
-const VOLUME = { mark: .105, focus: .114, turn: .11, travel: .14 };
+/** 入口の曲（world-music.ts の GATE）と重ねて、聴いて決めた組。片方だけを変えない */
+const VOLUME = { mark: .12, focus: .114, turn: .16, travel: .18 };
 const drawnRoot = new Set(['sora', 'return', 'arcane']);
 
 /** 宇宙の標志と銀河。音の時計を動く絵に合わせる。音のために絵を待たせない。 */
@@ -21,7 +23,8 @@ export class GateSounds {
   private readonly voices = new Map<Channel, Voice | Synced>();
   private lastFocus = -Infinity;
   private lastTurn = -Infinity;
-  private pending?: { cue: MapCue; at: number; direction: number };
+  /** 読み終わりしだい鳴らす音。until（音の時計の秒）を過ぎたら、もう遅いので鳴らさない */
+  private pending?: { name: string; until: number; play: (clip: AudioBuffer) => void };
 
   constructor(private readonly context: () => AudioContext | null) {
     if (typeof document === 'undefined') return;
@@ -76,11 +79,9 @@ export class GateSounds {
     }).then(buffer => {
       take.buffer = buffer;
       const pending = this.pending;
-      if (!buffer || !pending || name !== pending.cue || this.takes.get(name) !== take) return;
+      if (!buffer || name !== pending?.name || this.takes.get(name) !== take) return;
       this.pending = undefined;
-      if (this.ready() === ctx && ctx.currentTime - pending.at < .16) {
-        this.immediate(ctx, pending.cue, buffer, pending.direction);
-      }
+      if (this.ready() === ctx && ctx.currentTime < pending.until) pending.play(buffer);
     }).catch(() => { take.failed = ctx.currentTime; });
     return undefined;
   }
@@ -113,8 +114,8 @@ export class GateSounds {
       const pan = ctx.createStereoPanner();
       pan.pan.value = Math.max(-.72, Math.min(.72, side));
       if (channel === 'turn') pan.pan.linearRampToValueAtTime(-pan.pan.value, now + duration);
-      gain.connect(pan).connect(ctx.destination);
-    } else gain.connect(ctx.destination);
+      gain.connect(pan).connect(sfxOutlet(ctx));
+    } else gain.connect(sfxOutlet(ctx));
     this.voices.set(channel, { name, source, gain, at: now, position: offset, rate: 1 });
     source.start(now, offset, duration);
   }
@@ -183,9 +184,22 @@ export class GateSounds {
     if (!ctx || ctx.currentTime - this.lastFocus < .09) return;
     this.lastFocus = ctx.currentTime;
     this.prepareMark(place);
-    const name = this.family + '/focus', buffer = this.load(ctx, name);
+    const reel = this.load(ctx, this.family + '/focus');
+    if (reel) this.chime(ctx, reel, place, side);
+  }
+
+  private chime(ctx: AudioContext, reel: AudioBuffer, place: Place, side: number) {
     const i = FOCUS.indexOf(place);
-    if (buffer && i >= 0) this.play(ctx, 'focus', name, buffer, i*SLOT, side, SLOT-.02);
+    if (i >= 0) this.play(ctx, 'focus', this.family + '/focus', reel, i*SLOT, side, SLOT-.02);
+  }
+
+  /** 音量を決めている人に、いまの大きさを 1 つ聞かせる。次に流れる標志の音は、読んだまま残しておく。切ってあった音を戻した直後は、読み終わってから */
+  sample() {
+    const ctx = this.ready(), name = this.family + '/focus';
+    if (!ctx) return;
+    const play = (reel: AudioBuffer) => this.chime(ctx, reel, 'sora', 0), reel = this.load(ctx, name);
+    if (reel) play(reel);
+    else this.pending = { name, until: ctx.currentTime + 1, play };
   }
 
   /** 回転と「視差効果を減らす」設定時は、カメラのフレーム待ちをしない。 */
@@ -226,7 +240,7 @@ export class GateSounds {
     if (ctx.state !== 'running') return;
     if (cue === 'turn' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (clip) this.immediate(ctx, cue, clip, direction);
-      else this.pending = { cue, at: ctx.currentTime, direction };
+      else this.pending = { name: cue, until: ctx.currentTime + .16, play: late => this.immediate(ctx, cue, late, direction) };
     }
   }
 }

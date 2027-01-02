@@ -16,6 +16,7 @@ export const SETTINGS_COPY: Record<
     next: string;
     volume: string;
     sfx: string;
+    sfxVolume: string;
     sfxNote: string;
     /** ゲームの世界のページでの、効果音の説明 */
     worldSfxNote: string;
@@ -42,6 +43,7 @@ export const SETTINGS_COPY: Record<
     next: '次の曲',
     volume: 'BGM 音量',
     sfx: '効果音',
+    sfxVolume: '効果音の音量',
     sfxNote: 'ページをめくる音',
     worldSfxNote: 'この世界だけの効果音',
     worldSilent: 'この世界の音は準備中',
@@ -66,6 +68,7 @@ export const SETTINGS_COPY: Record<
     next: '下一首',
     volume: '音乐音量',
     sfx: '音效',
+    sfxVolume: '音效音量',
     sfxNote: '翻页的声音',
     worldSfxNote: '这个主题专属的音效',
     worldSilent: '这个主题的声音还在做',
@@ -90,6 +93,7 @@ export const SETTINGS_COPY: Record<
     next: 'Next track',
     volume: 'Music volume',
     sfx: 'Sound effects',
+    sfxVolume: 'Effects volume',
     sfxNote: 'The sound of turning pages',
     worldSfxNote: 'Sounds made for this world',
     worldSilent: 'Sound for this world is on its way',

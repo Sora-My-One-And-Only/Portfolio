@@ -9,6 +9,11 @@ const EDGE = 0.25;
 const [RISE, FALL, FOLLOW] = [1.5, 0.45, 0.12];
 /** 絵がいつも拍に乗っている世界の、1 小節の長さ（秒）。曲も、ちょうど小節の切れ目で繰り返すように切ってある */
 const BAR: Partial<Record<Score, number>> = { hifi: 4 * 60 / BPM };
+/**
+ * 宇宙の入口で、曲に掛ける大きさ（銀河を外から眺める間は far）。小さな打音を覆わないように、各世界の曲より、ずっと引く。
+ * 標志と銀河の音（star-map.ts の VOLUME）と重ねて、聴いて決めた組なので、片方だけを変えない
+ */
+const GATE = { near: .36, far: .27 };
 
 /**
  * at（音の時計の秒）に鳴り始めるとき、絵の時計では、小節の頭から何秒めか。拍のない世界では 0。
@@ -78,8 +83,7 @@ export class WorldMusic {
 
   private get volume() {
     if (this.world !== 'gate') return this.level();
-    // 小さな打音を埋めず、銀河を開くとさらに一段引く。各世界の音量には触れない。
-    return document.hidden ? 0 : this.level() * (this.outside ? .6 : .72);
+    return document.hidden ? 0 : this.level() * (this.outside ? GATE.far : GATE.near);
   }
 
   /** いまの世界と設定に合わせる */

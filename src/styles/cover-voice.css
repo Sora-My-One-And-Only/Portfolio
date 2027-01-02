@@ -40,18 +40,22 @@
   gap: 0.7em;
   min-height: var(--say-tall);
   padding: 0.55em 1.5em 0.55em 0.9em;
+  transform-origin: 0 100%;
+}
+/* 会話の枠と、音量の枠（cover-sound.css）の地。明るい星雲やかけらが、うしろを通っても読めるようにする */
+.cover-voice-box,
+.cover-sound-panel {
   border: 1px solid rgb(150 200 255 / 0.36);
   border-radius: 0.9em;
-  /* 明るい星雲やかけらが、うしろを通っても読めるようにする */
   background: linear-gradient(rgb(12 20 44 / 0.8), rgb(5 9 24 / 0.88));
   box-shadow: 0 0 1.6em rgb(80 150 255 / 0.18), inset 0 0 1.4em rgb(100 170 255 / 0.12);
   color: var(--cover-ink);
   opacity: 0;
   transform: translateY(0.6em) scale(0.97);
-  transform-origin: 0 100%;
   transition: opacity 0.3s ease-out, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.cover-voice[data-open] .cover-voice-box {
+.cover-voice[data-open] .cover-voice-box,
+.cover-sound[data-open] .cover-sound-panel {
   opacity: 1;
   transform: none;
 }
@@ -74,5 +78,5 @@
 .cover-voice-line[data-open] { opacity: 1; transition-duration: 0.12s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cover-voice-box { transform: none; transition: opacity 0.2s; }
+  .cover-voice-box, .cover-sound-panel { transform: none; transition: opacity 0.2s; }
 }

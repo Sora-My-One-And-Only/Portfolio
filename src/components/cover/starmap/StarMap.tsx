@@ -1,9 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type FC, type KeyboardEvent, type MouseEvent, type PointerEvent, type Ref, type RefObject, type WheelEvent } from 'react';
 import type { Locale } from '../../../content/interface-copy';
 import { WORLD_COPY } from '../../../content/worlds';
-import { useCurtain } from '../../../hooks/useCurtain';
 import { modest } from '../../../lib/ident/device.js';
-import { useLanding } from '../../../lib/passage/landing';
 import { soundFX } from '../../../lib/sound';
 import type { Place } from '../../../lib/worlds';
 import { CLUSTERS, indexOf, SPOTS } from './places';
@@ -18,8 +16,6 @@ const pictureOf = (id: Place, kind: 'small' | 'flat/small' | 'scenes') => pictur
  */
 const picturesOf = () => SPOTS.map(({ id }) => ({ scene: pictureOf(id, 'scenes'), emblem: pictureOf(id, modest() ? 'flat/small' : 'small') }));
 
-/** 標志が落ち着いてから、ボタンを出す（ミリ秒） */
-const APPEARS_MS = 1500;
 /** 入れずに残ったとき、はじめに戻すまで（ミリ秒） */
 const RETURNS_MS = 1600;
 /** ホイールで次の銀河へ回したあと、続けて回さない長さ（ミリ秒） */
@@ -45,10 +41,12 @@ export const StarMap: FC<{
   showing: Place | null;
   /** 真ん中の標志を、この行き先のものにして待たせる。null なら、また流れ始める */
   onPreview: (place: Place | null) => void;
+  /** 真ん中の標志が落ち着いたか（hooks/useGateSettled.ts）。それまでは、ボタンを出さない */
+  settled: boolean;
   entering: boolean;
   onEnter: (place: Place, flight: Promise<void>) => Promise<void>;
   ref: Ref<StarMapControl>;
-}> = ({ locale, stage, showing, onPreview, entering, onEnter, ref }) => {
+}> = ({ locale, stage, showing, onPreview, settled, entering, onEnter, ref }) => {
   const t = WORLD_COPY[locale];
   const [root, canvas, icon, knob] = [useRef<HTMLDivElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null), useRef<HTMLButtonElement>(null)];
   const seats = useRef<(HTMLButtonElement | null)[]>([]);
@@ -57,10 +55,7 @@ export const StarMap: FC<{
   const [origin, setOrigin] = useState(0);
   const [picked, setPicked] = useState<Place | null>(null);
   const [going, setGoing] = useState<Place | null>(null);
-  const [settled, setSettled] = useState(false);
-  const covered = useCurtain('mark');
-  const flying = useLanding();
-  const shown = settled && !covered && !flying && !entering;
+  const shown = settled && !entering;
   const landed = useRef<(() => void) | null>(null);
   useEffect(() => () => landed.current?.(), []);
   /** 指で触れて選んだ行き先。もう一度押したら入る */
@@ -69,12 +64,6 @@ export const StarMap: FC<{
   const grip = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
   const chosen = going ?? picked;
   const pointed = chosen ? indexOf(chosen) : -1;
-
-  useEffect(() => {
-    if (covered || flying) return;
-    const timer = window.setTimeout(() => setSettled(true), APPEARS_MS);
-    return () => window.clearTimeout(timer);
-  }, [covered, flying]);
 
   const { pull, front, spread, life } = useStarMap({ open, picked: pointed, origin, diving: going !== null, aligned: going === showing }, images, {
     root, canvas, icon, stage, seats,
